@@ -131,16 +131,6 @@ fn analytics_count_on(model : Model, day : Int32, event : String) -> Int32 {
 }
 
 ///|
-fn analytics_wrap_index(day_index : Int32, length : Int32) -> Int32 {
-  let raw = day_index % length
-  if raw < 0 {
-    raw + length
-  } else {
-    raw
-  }
-}
-
-///|
 fn analytics_event_count_on(model : Model, day : Int32) -> Int32 {
   let prefix = "\{day}|"
   let mut count = 0

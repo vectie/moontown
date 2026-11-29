@@ -70,8 +70,10 @@ test "all four exterior gates connect to actual core arrival without changing th
   town_landmarks_init()
   let center = town_landmark_find("center").unwrap()
   let start = street_road_point(core, (center.door.x, center.door.y), 4).unwrap().point
-  for hub in targets {
-    let route = street_road_route(merged, start, (hub.x, hub.y)).unwrap()
+  for i, hub in targets {
+    guard street_road_route(merged, start, (hub.x, hub.y)) is Some(route) else {
+      fail("disconnected \{boundary.exits[i].side} exterior gate")
+    }
     assert_true(route.length() > 5)
     assert_true(street_road_route(merged, (hub.x, hub.y), start) is Some(_))
     let id = @frontier.node_id(hub)

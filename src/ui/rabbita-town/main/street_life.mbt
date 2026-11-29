@@ -40,7 +40,7 @@ let street_life_clock : StreetLifeClock = { last: -1, elapsed: 0, }
 let street_life_plans : Array[StreetLifePlan] = []
 
 ///|
-let street_life_plan_key : Ref[String] = Ref::new("")
+let street_life_plan_key : Ref[String] = Ref::Ref("")
 
 ///|
 fn StreetLifeClock::advance(
@@ -58,7 +58,7 @@ fn StreetLifeClock::advance(
 
 ///|
 fn street_life_spot(place : String) -> (Double, Double)? {
-  let local = match place {
+  let local_street = match place {
     "chat-a" => Some((-48.0, 139.0))
     "chat-b" => Some((-35.0, 145.0))
     "reader" => Some((95.0, 147.0))
@@ -74,7 +74,7 @@ fn street_life_spot(place : String) -> (Double, Double)? {
     "lane-east" => Some((65.0, 155.0))
     _ => None
   }
-  match local {
+  match local_street {
     Some((x, y)) =>
       town_landmark_find("center").map(l => {
         let p = town_landmark_at(l, x, y)
@@ -209,7 +209,7 @@ fn street_life_prepare() -> Unit {
     "coffee-a", "coffee-b", "browse-a", "browse-b", "arrival-a", "arrival-b", "arrival-c",
     "chat-a", "chat-b", "reader", "lane-west", "lane-middle", "lane-east",
   ].filter_map(street_life_spot)
-  let key = "\{gate.0}:\{gate.1}:" + points.to_json().stringify()
+  let key = "\{gate.0}:\{gate.1}:" + Json(points).stringify()
   if street_life_plan_key.val == key {
     return
   }
@@ -286,19 +286,18 @@ fn street_life_frame(
     }
   })
   street_life_readout(
-    result
-    .map(a => {
-      let row : Json = {
-        "id": "scenery-\{a.sprite}",
-        "x": a.point.0.to_json(),
-        "y": a.point.1.to_json(),
-        "pose": a.pose.to_json(),
-        "attentive": a.attentive.to_json(),
-      }
-      row
-    })
-    .to_json()
-    .stringify(),
+    Json(
+      result.map(a => {
+        let row : Json = {
+          "id": "scenery-\{a.sprite}",
+          "x": Json(a.point.0),
+          "y": Json(a.point.1),
+          "pose": Json(a.pose),
+          "attentive": Json(a.attentive),
+        }
+        row
+      }),
+    ).stringify(),
   )
   result
 }

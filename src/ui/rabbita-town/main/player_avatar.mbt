@@ -6,7 +6,7 @@
 let player_walk_speed = 2.4
 
 ///|
-let player_avatar_colors = [
+let player_avatar_colors : ReadOnlyArray[String] = [
   "#f2c94c", "#34d399", "#38bdf8", "#f472b6", "#a78bfa", "#fb923c",
 ]
 

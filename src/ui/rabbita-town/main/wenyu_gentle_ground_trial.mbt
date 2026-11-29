@@ -86,7 +86,7 @@ extern "js" fn wenyu_gentle_ground_overlay(
 // One immutable network lookup per compiled world. User edits replace world.
 let wenyu_render_roads : Ref[
   (@energy_valley_contract.CompiledTownWorld, Map[String, TownCanvasRoadCell])?,
-] = Ref::new(None)
+] = Ref::Ref(None)
 
 ///|
 fn wenyu_roads_for_frame(

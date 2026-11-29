@@ -2,6 +2,7 @@
 /// Compatibility DTO at the typed-Wenyu/compiler boundary. Production Canvas
 /// never reads this record; the world compiler translates it into a semantic
 /// `Place` with a `BuildingProfile` before rendering or interaction.
+#derive(ToJson, FromJson)
 priv struct GoldenValleyBuilding {
   /// Stable identity for a player-authored map delta. Generated civic
   /// buildings leave this empty and keep using their runtime module key.
@@ -16,7 +17,7 @@ priv struct GoldenValleyBuilding {
   entrance_x : Int32?
   entrance_y : Int32?
   floors : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
 let golden_valley_world_cache : Map[Int32, ExactEnergyValleyWorld] = Map([])

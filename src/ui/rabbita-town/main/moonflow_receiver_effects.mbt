@@ -24,7 +24,7 @@ fn execute_moonflow_receiver_cmd(
         action,
         request.run_id,
         request.handoff_token,
-        intake.to_json().stringify(),
+        Json(intake).stringify(),
       ),
     )
   })

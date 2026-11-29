@@ -4,6 +4,9 @@ fn golden_valley_tile_key(x : Int32, y : Int32) -> String {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum GoldenValleyPlacementBlock {
   PlacementOutOfBounds
   PlacementTransportOrWater
@@ -13,7 +16,7 @@ priv enum GoldenValleyPlacementBlock {
   PlacementOccupied
   PlacementNeedsRoad
   PlacementSiteContractRejected
-} derive(Debug, Eq)
+}
 
 ///|
 fn golden_valley_building_contains(
@@ -457,18 +460,6 @@ fn golden_valley_custom_building_has_road_access_in_world(
     }
   }
   false
-}
-
-///|
-fn golden_valley_custom_building_has_road_access(
-  model : Model,
-  building : GoldenValleyBuilding,
-) -> Bool {
-  let world = ecosystem_contract_world_for_model(
-    model,
-    active_energy_valley_seed(),
-  )
-  golden_valley_custom_building_has_road_access_in_world(world, building)
 }
 
 ///|

@@ -18,11 +18,12 @@ pub fn route(Graph, String, String) -> Array[Point]?
 // Errors
 
 // Types and methods
+#derive(@json.FromJson)
 pub(all) struct Edge {
   a : String
   b : String
   bridge : Bool
-} derive(@json.FromJson)
+}
 
 pub(all) struct Graph {
   nodes : Array[Node]
@@ -30,16 +31,18 @@ pub(all) struct Graph {
 }
 pub impl @json.FromJson for Graph
 
+#derive(@json.FromJson)
 pub(all) struct Node {
   id : String
   x : Double
   y : Double
-} derive(@json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Point {
   x : Double
   y : Double
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

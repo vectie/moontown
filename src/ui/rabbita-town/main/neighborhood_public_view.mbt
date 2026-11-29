@@ -24,7 +24,7 @@ fn neighborhood_event_status(event : Json, now_ms : Double) -> String {
       neighborhood_field(event, "starts_ms"),
       neighborhood_field(event, "ends_ms"),
     ) {
-    (Some(Number(starts)), Some(Number(ends))) =>
+    (Some(Number(starts, ..)), Some(Number(ends, ..))) =>
       if now_ms >= ends {
         "报名截止"
       } else if now_ms >= starts {
@@ -373,7 +373,7 @@ fn neighborhood_followup(state : NeighborhoodState, event_id : String) -> Json? 
 fn neighborhood_registration_open(event : Json) -> Bool {
   neighborhood_text(event, "state") == "published" &&
   (match neighborhood_field(event, "ends_ms") {
-    Some(Number(ends)) => browser_now_ms() < ends
+    Some(Number(ends, ..)) => browser_now_ms() < ends
     _ => false
   })
 }

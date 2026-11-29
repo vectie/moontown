@@ -736,15 +736,15 @@ test "direction update rewards walking only after visible movement" {
 ///|
 test "avatar wizard follows name persona color and edit remains reachable" {
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let name_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_avatar_wizard(dispatch, init_model())),
+  let name_html = render_test_dom(
+    component_of_html(render_avatar_wizard(dispatch, init_model())),
   )
   assert_true(name_html.contains("你叫什么"))
   assert_true(name_html.contains("id=\"avatar-wizard-title\""))
   assert_true(!name_html.contains("你的气质"))
   assert_true(name_html.contains("disabled"))
-  let persona_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let persona_html = render_test_dom(
+    component_of_html(
       render_avatar_wizard(dispatch, {
         ..init_model(),
         avatar_wizard_step: 1,
@@ -754,8 +754,8 @@ test "avatar wizard follows name persona color and edit remains reachable" {
   )
   assert_true(persona_html.contains("你的气质"))
   assert_true(!persona_html.contains("wizard-color-grid"))
-  let color_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let color_html = render_test_dom(
+    component_of_html(
       render_avatar_wizard(dispatch, {
         ..init_model(),
         avatar_wizard_step: 2,
@@ -792,8 +792,8 @@ test "town life dialogs expose their mode and accessible names" {
     knowledge_dialog_open: true,
     knowledge_target_building: "测试工坊",
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       div([
         render_phone_panel(dispatch, model),
         render_knowledge_dialog(dispatch, model),
@@ -814,8 +814,8 @@ test "placement and reward feedback render in one collision-free stack" {
     energy_toast: "道路仅可铺在自然地表或河面",
     life_toast: "获得 30 谷光值",
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_energy_valley_toast_stack(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_energy_valley_toast_stack(dispatch, model)),
   )
   assert_true(html.contains("town-toast-stack pointer-events-none"))
   assert_true(html.contains("class=\"town-toast\""))
@@ -834,8 +834,8 @@ test "quest tracker reports only the contiguous ordered progress" {
       "create-avatar", "first-chat", "build-knowledge", "publish-knowledge", "collect-building",
     ],
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_quest_tracker(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_quest_tracker(dispatch, model)),
   )
   assert_true(html.contains("镇务 2/7"))
   assert_true(html.contains("在镇上走一段路"))

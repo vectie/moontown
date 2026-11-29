@@ -14,10 +14,12 @@ priv struct EcosystemPlanningFragment {
 }
 
 ///|
-/// A top-level block is one of the 75 four-neighbor components enclosed by the
-/// authoritative Wenyu road rows. Its ordinal and canonical anchor never
-/// change when water, parks, roads, or buildings are added as local deltas.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EcosystemPlanningBlock {
+  /// A top-level block is one of the 75 four-neighbor components enclosed by the
+  /// authoritative Wenyu road rows. Its ordinal and canonical anchor never
+  /// change when water, parks, roads, or buildings are added as local deltas.
   ordinal : Int32
   canonical_anchor : EcosystemGridPoint
   cells : Array[EcosystemGridPoint]
@@ -29,14 +31,16 @@ priv struct EcosystemPlanningBlock {
 }
 
 ///|
-/// A connected buildable island inside one stable road-enclosed block. The
-/// accepted RoadNetwork and compiled typed water/wetland are both hard
-/// boundaries here. Raw label pixels can contain candidate seams later
-/// consumed by bridge/road repair; only accepted compiler output determines
-/// these regions. Multiple islands intentionally retain their shared top-level
-/// identity: Wenyu roads define the legal block, while water defines its usable
-/// subregions.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EcosystemPlanningLandRegion {
+  /// A connected buildable island inside one stable road-enclosed block. The
+  /// accepted RoadNetwork and compiled typed water/wetland are both hard
+  /// boundaries here. Raw label pixels can contain candidate seams later
+  /// consumed by bridge/road repair; only accepted compiler output determines
+  /// these regions. Multiple islands intentionally retain their shared top-level
+  /// identity: Wenyu roads define the legal block, while water defines its usable
+  /// subregions.
   canonical_anchor : EcosystemGridPoint
   cells : Array[EcosystemGridPoint]
   boundary : @energy_valley_contract.Polygon
@@ -49,10 +53,11 @@ priv struct EcosystemReferenceComponent {
 }
 
 ///|
+#derive(Eq)
 priv struct EcosystemEligibleParcelTile {
   land_use : @energy_valley_contract.LandUse
   custom : Bool
-} derive(Eq)
+}
 
 ///|
 priv struct EcosystemBoundaryEdge {

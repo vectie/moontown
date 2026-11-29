@@ -1,7 +1,7 @@
 ///|
 test "status provenance legend separates live evidence from ambient preview" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_knowledge_flow_preview_legend(init_model())),
+  let html = render_test_dom(
+    component_of_html(render_knowledge_flow_preview_legend(init_model())),
   )
   assert_true(html.contains("地图来源"))
   assert_true(html.contains("● REAL · 运行时证据"))
@@ -27,8 +27,8 @@ test "stale retained projection never claims agents are currently running" {
     energy_valley_runtime: stale,
   }
   let snapshot = ecosystem_contract_town_snapshot(model, 20260727)
-  let status_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let status_html = render_test_dom(
+    component_of_html(
       render_energy_valley_status_panel(
         dashboard_test_dispatch(),
         model,
@@ -51,8 +51,8 @@ test "stale retained projection never claims agents are currently running" {
   let inspector_snapshot = ecosystem_contract_town_snapshot(
     inspector_model, 20260727,
   )
-  let inspector_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let inspector_html = render_test_dom(
+    component_of_html(
       render_energy_valley_inspector(
         dashboard_test_dispatch(),
         inspector_model,

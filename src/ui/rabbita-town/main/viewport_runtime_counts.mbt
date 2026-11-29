@@ -13,11 +13,6 @@ fn count_execution_status(
 }
 
 ///|
-fn execution_status_needs_attention(status : @core.TaskExecutionStatus) -> Bool {
-  status == Failed || status == Stale || status == ReviewQueued
-}
-
-///|
 fn execution_status_is_active_run(status : @core.TaskExecutionStatus) -> Bool {
   status == Running || status == RunConfirmed
 }
@@ -33,6 +28,8 @@ fn execution_status_requires_review(status : @core.TaskExecutionStatus) -> Bool 
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct ExecutionCountSummary {
   packet_ready : Int32
   proposal_imported : Int32
@@ -68,13 +65,6 @@ fn execution_count_summary(
 }
 
 ///|
-fn ExecutionCountSummary::active_run_flow(
-  self : ExecutionCountSummary,
-) -> Int32 {
-  self.running + self.run_confirmed
-}
-
-///|
 fn ExecutionCountSummary::active_or_unresolved(
   self : ExecutionCountSummary,
 ) -> Int32 {
@@ -84,9 +74,4 @@ fn ExecutionCountSummary::active_or_unresolved(
   self.review_queued +
   self.awaiting_acceptance +
   self.stale
-}
-
-///|
-fn ExecutionCountSummary::issue_count(self : ExecutionCountSummary) -> Int32 {
-  self.stale + self.failed
 }

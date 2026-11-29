@@ -1,11 +1,14 @@
 ///|
+#derive(Eq)
 enum TemplateLaunchState {
   TemplateLaunchAbsent
   TemplateLaunchAccepted
   TemplateLaunchRejected
-} derive(Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 struct TemplateLaunchSelection {
   state : TemplateLaunchState
   template_id : String
@@ -134,16 +137,6 @@ fn initial_template_launch() -> TemplateLaunchSelection {
     current_browser_query_param("template_catalog_digest").trim().to_owned(),
     current_browser_query_param("template_source_digest").trim().to_owned(),
   )
-}
-
-///|
-fn initial_template_id() -> String {
-  let launch = initial_template_launch()
-  if launch.state == TemplateLaunchAccepted {
-    launch.template_id
-  } else {
-    ""
-  }
 }
 
 ///|

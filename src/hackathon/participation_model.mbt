@@ -71,8 +71,7 @@ struct RemoveMemberRequest {
 }
 
 ///|
-#derive(FromJson)
-#warnings("-reserved_keyword")
+#derive(FromJson(fields(pkg_val(rename="package"))))
 struct SubmissionPackageRequest {
   submission : Submission
   pkg_val : SubmissionPackage

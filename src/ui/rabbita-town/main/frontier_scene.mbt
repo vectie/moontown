@@ -62,7 +62,7 @@ fn frontier_draw_ground(
       }
     }
   }
-  frontier_paint_meadow(context, patches.to_json().stringify(), width, height)
+  frontier_paint_meadow(context, Json(patches).stringify(), width, height)
   frontier_draw_edge_ground(context, width, height)
   let corners = [
     (0.0, 0.0),
@@ -112,7 +112,7 @@ fn frontier_draw_ground(
       }
     }
     left.append(right.rev())
-    frontier_paint_water(context, left.to_json().stringify(), width, height)
+    frontier_paint_water(context, Json(left).stringify(), width, height)
   }
   let lots : Array[@frontier.Lot] = []
   let roads : Array[@frontier.Road] = []
@@ -133,8 +133,8 @@ fn frontier_draw_ground(
   }
   frontier_paint_roads(
     context,
-    roads.to_json().stringify(),
-    lots.to_json().stringify(),
+    Json(roads).stringify(),
+    Json(lots).stringify(),
     width,
     height,
   )
@@ -321,12 +321,7 @@ fn frontier_draw_edge_ground(
       cells.push([x, y, terrain, (1.0 - d / 20).max(0)])
     }
   }
-  frontier_paint_edge_ground(
-    context,
-    cells.to_json().stringify(),
-    width,
-    height,
-  )
+  frontier_paint_edge_ground(context, Json(cells).stringify(), width, height)
 }
 
 ///|

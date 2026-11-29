@@ -134,27 +134,29 @@ fn render_avatar_wizard(
         ),
         div(
           class="wizard-color-grid",
-          player_avatar_colors.mapi((index, color) => {
-            button(
-              class=if model.avatar_draft_color == index {
-                "wizard-color wizard-color-active"
-              } else {
-                "wizard-color"
-              },
-              style=["background: \{color}"],
-              on_click=dispatch(AvatarDraftColor(index)),
-              attrs=@html.Attrs::build()
-                .aria_label("形象色 \{index + 1}")
-                .aria_pressed(
-                  if model.avatar_draft_color == index {
-                    "true"
-                  } else {
-                    "false"
-                  },
-                ),
-              "",
-            )
-          }),
+          [
+            ..player_avatar_colors.mapi((index, color) => {
+              button(
+                class=if model.avatar_draft_color == index {
+                  "wizard-color wizard-color-active"
+                } else {
+                  "wizard-color"
+                },
+                style=["background: \{color}"],
+                on_click=dispatch(AvatarDraftColor(index)),
+                attrs=@html.Attrs::build()
+                  .aria_label("形象色 \{index + 1}")
+                  .aria_pressed(
+                    if model.avatar_draft_color == index {
+                      "true"
+                    } else {
+                      "false"
+                    },
+                  ),
+                "",
+              )
+            }),
+          ],
         ),
         div(class="wizard-preview", [
           img(

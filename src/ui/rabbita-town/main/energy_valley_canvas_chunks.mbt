@@ -1,12 +1,15 @@
 ///|
-/// A presentation chunk groups tile traversal only. The semantic world keeps
-/// one independently editable cell for every road, tree, and building tile.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct GoldenCanvasTileChunk {
+  /// A presentation chunk groups tile traversal only. The semantic world keeps
+  /// one independently editable cell for every road, tree, and building tile.
   min_x : Int32
   max_x : Int32
   min_y : Int32
   max_y : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 let golden_canvas_tile_chunk_size = 16

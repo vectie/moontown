@@ -78,7 +78,9 @@ extern "js" fn town_water_texture_ready() -> Bool =
 ///|
 /// One bounded 1024×576 color texture and one exact native-grid clip, shared by
 /// every camera. Only this paint transport touches pixels, never source assets.
-extern "js" fn town_water_texture_prepare(distance : Array[Double]) -> Unit =
+extern "js" fn town_water_texture_prepare_ffi(
+  distance : FixedArray[Double],
+) -> Unit =
   #| d=>{
   #| const w=256,h=144,s=4,canvas=document.createElement('canvas');canvas.width=w*s;canvas.height=h*s;
   #| const c=canvas.getContext('2d'),data=c.createImageData(w*s,h*s),mask=new Path2D(),ripples=[];
@@ -99,6 +101,13 @@ extern "js" fn town_water_texture_prepare(distance : Array[Double]) -> Unit =
   #| }
 
 ///|
+// Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
+#cfg(target="js")
+fn town_water_texture_prepare(distance : Array[Double]) -> Unit {
+  town_water_texture_prepare_ffi(FixedArray::from_array(distance[:]))
+}
+
+///|
 extern "js" fn town_water_texture_draw(
   c : @dom.CanvasRenderingContext2D,
   width : Int32,
@@ -113,22 +122,44 @@ extern "js" fn town_water_texture_draw(
 ///|
 /// Separate from the cached ground: water keeps moving while the camera rests.
 /// The conservative road occupancy excludes bridge decks and road crossings.
-extern "js" fn town_water_ripples_draw(
+extern "js" fn town_water_ripples_draw_ffi(
+  c : @dom.CanvasRenderingContext2D,
+  width : Int32,
+  height : Int32,
+  time : Double,
+  reduced : Bool,
+  road_occupied : (Int32, Int32, Int32, Int32) -> Bool,
+) -> Unit =
+  #| (c,w,h,time,reduced,roadOccupied)=>{
+  #| const a=globalThis.__townSunnyWater,cam=globalThis.__moontownGoldenValleyCamera;if(!a||!cam?.livingRoom||cam.z<.55)return;
+  #| const z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
+  #| c.lineCap='round';c.lineWidth=.025;c.strokeStyle='rgba(235,255,247,.5)';
+  #| for(const [x,y,tx,ty] of a.ripples){const sx=w/2+(32*(x-y)-cam.x)*z,sy=h/2+(16*(x+y)-cam.y)*z;if(sx< -80||sx>w+80||sy< -80||sy>h+80)continue;
+  #| const x0=Math.max(0,Math.floor(x)-1),y0=Math.max(0,Math.floor(y)-1),x1=Math.min(256,x0+3),y1=Math.min(144,y0+3);
+  #| if(roadOccupied(x0,y0,x1,y1))continue;
+  #| const phase=reduced?.35:(time*.1+x*.31+y*.17)%1,shift=(phase-.5)*.8,px=x+tx*shift,py=y+ty*shift;
+  #| c.globalAlpha=reduced?.65:Math.sin(phase*Math.PI)*.7;c.beginPath();c.moveTo(px-tx*.33,py-ty*.33);c.quadraticCurveTo(px-ty*.09,py+tx*.09,px+tx*.33,py+ty*.33);c.stroke();}
+  #| c.restore();
+  #| }
+
+///|
+// Read the live occupancy prefix through a narrow callback rather than copying
+// 37,265 integers each animation frame or caching stale mutable road data.
+#cfg(target="js")
+fn town_water_ripples_draw(
   c : @dom.CanvasRenderingContext2D,
   width : Int32,
   height : Int32,
   time : Double,
   reduced : Bool,
   roads : Array[Int32],
-) -> Unit =
-  #| (c,w,h,time,reduced,roads)=>{
-  #| const a=globalThis.__townSunnyWater,cam=globalThis.__moontownGoldenValleyCamera;if(!a||!cam?.livingRoom||cam.z<.55||roads.length!==257*145)return;
-  #| const z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
-  #| c.lineCap='round';c.lineWidth=.025;c.strokeStyle='rgba(235,255,247,.5)';
-  #| for(const [x,y,tx,ty] of a.ripples){const sx=w/2+(32*(x-y)-cam.x)*z,sy=h/2+(16*(x+y)-cam.y)*z;if(sx< -80||sx>w+80||sy< -80||sy>h+80)continue;
-  #| const x0=Math.max(0,Math.floor(x)-1),y0=Math.max(0,Math.floor(y)-1),x1=Math.min(256,x0+3),y1=Math.min(144,y0+3);
-  #| if(roads[y1*257+x1]-roads[y0*257+x1]-roads[y1*257+x0]+roads[y0*257+x0]>0)continue;
-  #| const phase=reduced?.35:(time*.1+x*.31+y*.17)%1,shift=(phase-.5)*.8,px=x+tx*shift,py=y+ty*shift;
-  #| c.globalAlpha=reduced?.65:Math.sin(phase*Math.PI)*.7;c.beginPath();c.moveTo(px-tx*.33,py-ty*.33);c.quadraticCurveTo(px-ty*.09,py+tx*.09,px+tx*.33,py+ty*.33);c.stroke();}
-  #| c.restore();
-  #| }
+) -> Unit {
+  guard roads.length() == 257 * 145 else { return }
+  town_water_ripples_draw_ffi(c, width, height, time, reduced, (x0, y0, x1, y1) => {
+    roads[y1 * 257 + x1] -
+    roads[y0 * 257 + x1] -
+    roads[y1 * 257 + x0] +
+    roads[y0 * 257 + x0] >
+    0
+  })
+}

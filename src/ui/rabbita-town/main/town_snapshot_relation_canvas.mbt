@@ -1,6 +1,8 @@
 ///|
-/// One renderer-ready relation derived exclusively from the accepted snapshot.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct TownSnapshotCanvasRelation {
+  /// One renderer-ready relation derived exclusively from the accepted snapshot.
   relation_id : @energy_valley_contract.StableId
   source_place_id : @energy_valley_contract.StableId
   target_place_id : @energy_valley_contract.StableId

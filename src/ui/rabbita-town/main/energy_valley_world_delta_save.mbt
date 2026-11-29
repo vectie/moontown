@@ -1,24 +1,29 @@
 ///|
-/// JSON-facing mirror of the pure contract's versioned WorldDelta. Stable IDs
-/// are stored as strings because the contract intentionally keeps StableId's
-/// representation opaque. Loading always canonicalizes them again before the
-/// delta is validated or compiled.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(ToJson, FromJson)
 priv struct EnergyValleySave {
+  /// JSON-facing mirror of the pure contract's versioned WorldDelta. Stable IDs
+  /// are stored as strings because the contract intentionally keeps StableId's
+  /// representation opaque. Loading always canonicalizes them again before the
+  /// delta is validated or compiled.
   budget : Int32
   buildings : Array[GoldenValleyBuilding]
   roads : Array[String]
   parks : Array[String]
   /// Optional for saves written before custom buildings had durable IDs.
   next_authored_building_sequence : Int32?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct SavedWorldDeltaBuilding {
   id : String
   building : GoldenValleyBuilding
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct SavedWorldDeltaBuildingMovement {
   id : String
   x : Int32
@@ -27,33 +32,40 @@ priv struct SavedWorldDeltaBuildingMovement {
   depth : Int32
   entrance_x : Int32?
   entrance_y : Int32?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct SavedWorldDeltaDeletion {
   id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 priv struct SavedWorldDeltaGridPoint {
   x : Int32
   y : Int32
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(ToJson, FromJson, Debug, Eq)
 priv struct SavedWorldDeltaRoad {
   id : String
   path : Array[SavedWorldDeltaGridPoint]
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct SavedWorldDeltaPark {
   id : String
   x : Int32
   y : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv enum SavedWorldDeltaOperation {
   AddBuilding(SavedWorldDeltaBuilding)
   MoveBuilding(SavedWorldDeltaBuildingMovement)
@@ -64,9 +76,12 @@ priv enum SavedWorldDeltaOperation {
   AddPark(SavedWorldDeltaPark)
   MovePark(SavedWorldDeltaPark)
   DeletePark(SavedWorldDeltaDeletion)
-} derive(ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(ToJson, FromJson)
 priv struct EnergyValleyWorldDeltaLedger {
   schema_version : String
   base_blueprint_id : String
@@ -78,7 +93,7 @@ priv struct EnergyValleyWorldDeltaLedger {
   /// Optional so already-published v3 ledgers remain decodable.
   content_digest : Int32?
   next_authored_building_sequence : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn energy_valley_world_delta_schema() -> String {
@@ -296,11 +311,6 @@ fn energy_valley_base_contract_world_for_seed(
 ///|
 fn energy_valley_base_blueprint_digest_for_seed(seed : Int32) -> String {
   energy_valley_base_contract_world_for_seed(seed).blueprint_digest
-}
-
-///|
-fn energy_valley_base_blueprint_digest(_model : Model) -> String {
-  energy_valley_base_blueprint_digest_for_seed(active_energy_valley_seed())
 }
 
 ///|
@@ -695,22 +705,6 @@ fn energy_valley_project_contract_world_delta(
 }
 
 ///|
-fn energy_valley_empty_world_delta_for_seed(
-  seed : Int32,
-) -> EnergyValleyWorldDeltaLedger {
-  {
-    schema_version: energy_valley_world_delta_schema(),
-    base_blueprint_id: "blueprint/wenyu-energy-valley",
-    base_blueprint_digest: energy_valley_base_blueprint_digest_for_seed(seed),
-    revision: 1,
-    budget: 2400,
-    operations: [],
-    content_digest: Some(energy_valley_saved_operations_digest([])),
-    next_authored_building_sequence: 1,
-  }
-}
-
-///|
 fn energy_valley_world_delta_targets_seed(
   ledger : EnergyValleyWorldDeltaLedger,
   seed : Int32,
@@ -765,116 +759,6 @@ fn energy_valley_model_budget(model : Model) -> Int32 {
 ///|
 fn energy_valley_model_next_authored_building_sequence(model : Model) -> Int32 {
   model.energy_world_delta.next_authored_building_sequence.max(1)
-}
-
-///|
-fn energy_valley_model_append_delta_operations(
-  model : Model,
-  operations : Array[SavedWorldDeltaOperation],
-  budget : Int32,
-  next_authored_building_sequence : Int32,
-) -> Model {
-  ignore(next_authored_building_sequence)
-  let mut next = model
-  let mut first_spend = budget - energy_valley_model_budget(model)
-  let building_aliases : Map[String, String] = Map([])
-  for operation in operations {
-    match operation {
-      AddBuilding(value) => {
-        let (updated, identified) = town_life_world_add_building(
-          next,
-          value.building,
-          first_spend,
-        )
-        next = updated
-        building_aliases[value.id] = golden_valley_nonempty_authored_id(
-          identified,
-        ).unwrap()
-        first_spend = 0
-      }
-      MoveBuilding(value) => {
-        let resolved_id = building_aliases.get(value.id).unwrap_or(value.id)
-        let buildings = energy_valley_model_buildings(next)
-        let current = match
-          buildings.search_by(building => {
-            golden_valley_nonempty_authored_id(building) == Some(resolved_id)
-          }) {
-          Some(index) => Some(buildings[index])
-          None =>
-            if buildings.length() == 1 {
-              Some(buildings[0])
-            } else {
-              None
-            }
-        }
-        match current {
-          Some(building) => {
-            let physical_id = golden_valley_nonempty_authored_id(building).unwrap_or(
-              resolved_id,
-            )
-            next = town_life_world_move_entity(
-              next,
-              WorldBuilding,
-              physical_id,
-              WorldBuildingPayload({
-                ..building,
-                x: value.x,
-                y: value.y,
-                width: value.width,
-                depth: value.depth,
-                entrance_x: value.entrance_x,
-                entrance_y: value.entrance_y,
-              }),
-            )
-          }
-          None => ()
-        }
-      }
-      DeleteBuilding(value) =>
-        next = town_life_world_delete_entity(
-          next,
-          WorldBuilding,
-          building_aliases.get(value.id).unwrap_or(value.id),
-          (budget - energy_valley_model_budget(next)).max(0),
-        )
-      AddRoad(value) | MoveRoad(value) =>
-        for point in value.path {
-          let entity_id = "road-cell-\{point.x}-\{point.y}"
-          if town_life_world_current_incarnation(next, WorldRoadCell, entity_id)
-            is None {
-            next = town_life_world_add_road_cell(next, point, first_spend)
-            first_spend = 0
-          }
-        }
-      DeleteRoad(_) => ()
-      AddPark(value) => {
-        next = town_life_world_add_park(next, value.x, value.y, first_spend)
-        first_spend = 0
-      }
-      MovePark(value) =>
-        next = town_life_world_move_entity(
-          next,
-          WorldPark,
-          value.id,
-          WorldParkPayload(value),
-        )
-      DeletePark(value) =>
-        next = town_life_world_delete_entity(next, WorldPark, value.id, 0)
-    }
-  }
-  next
-}
-
-///|
-fn energy_valley_model_add_building_delta(
-  model : Model,
-  building : GoldenValleyBuilding,
-  budget : Int32,
-  next_authored_building_sequence : Int32,
-) -> Model {
-  energy_valley_model_add_building_delta_with_identity(
-    model, building, budget, next_authored_building_sequence,
-  ).0
 }
 
 ///|
@@ -939,27 +823,6 @@ fn energy_valley_model_delete_park_delta(
     energy_valley_saved_park_id(x, y),
     0,
   )
-}
-
-///|
-fn energy_valley_active_saved_roads(
-  ledger : EnergyValleyWorldDeltaLedger,
-) -> Map[String, SavedWorldDeltaRoad] {
-  let roads : Map[String, SavedWorldDeltaRoad] = Map([])
-  for operation in ledger.operations {
-    match operation {
-      AddRoad(value) => roads[value.id] = value
-      MoveRoad(value) => if roads.contains(value.id) { roads[value.id] = value }
-      DeleteRoad(value) => roads.remove(value.id)
-      AddBuilding(_)
-      | MoveBuilding(_)
-      | DeleteBuilding(_)
-      | AddPark(_)
-      | MovePark(_)
-      | DeletePark(_) => ()
-    }
-  }
-  roads
 }
 
 ///|

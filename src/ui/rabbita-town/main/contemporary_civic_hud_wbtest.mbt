@@ -1,13 +1,13 @@
 ///|
 test "MoonTown topbar keeps its identity and discloses town state" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_energy_valley_topbar(dispatch, init_model())),
+  let html = render_test_dom(
+    component_of_html(render_energy_valley_topbar(dispatch, init_model())),
   )
   assert_true(html.contains("town-topbar-leading"))
   assert_true(html.contains("town-topbar-trailing"))
-  assert_eq(html.split("town-topbar-leading").length(), 2)
-  assert_eq(html.split("town-topbar-trailing").length(), 2)
+  assert_eq(html.split("town-topbar-leading").count(), 2)
+  assert_eq(html.split("town-topbar-trailing").count(), 2)
   assert_true(html.contains("<details"))
   assert_true(html.contains("class=\"town-topbar-disclosure\""))
   assert_true(html.contains("town-topbar-controls"))
@@ -33,8 +33,8 @@ test "graduated MoonTown quest keeps a clear Knowledge Square next action" {
       "publish-knowledge", "collect-building",
     ],
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_quest_tracker(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_quest_tracker(dispatch, model)),
   )
   assert_true(html.contains("常住居民"))
   assert_true(html.contains("继续共建：分享或收藏知识"))
@@ -51,8 +51,8 @@ test "active quest uses MoonTown town-duty copy" {
     player: Some(test_player_avatar()),
     quest_done: ["create-avatar"],
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_quest_tracker(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_quest_tracker(dispatch, model)),
   )
   assert_true(html.contains("镇务 2/7"))
   assert_true(!html.contains("进度 1/7"))
@@ -69,10 +69,10 @@ test "five-slot primary dock discloses every specialist tool" {
       "publish-knowledge", "collect-building",
     ],
   }
-  let dock_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_energy_valley_tool_dock(dispatch, model)),
+  let dock_html = render_test_dom(
+    component_of_html(render_energy_valley_tool_dock(dispatch, model)),
   )
-  assert_eq(dock_html.split("town-dock-primary").length(), 6)
+  assert_eq(dock_html.split("town-dock-primary").count(), 6)
   assert_true(dock_html.contains("<details"))
   assert_true(dock_html.contains("class=\"town-dock-more\""))
   assert_true(dock_html.contains(">扩建<"))
@@ -83,8 +83,8 @@ test "five-slot primary dock discloses every specialist tool" {
     ] {
     assert_true(dock_html.contains(label))
   }
-  let rail_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_town_action_rail(dispatch, model, false, 7)),
+  let rail_html = render_test_dom(
+    component_of_html(render_town_action_rail(dispatch, model, false, 7)),
   )
   assert_true(rail_html.contains("<details"))
   assert_true(
@@ -115,8 +115,8 @@ test "graduated resident actions use one keyboard-native disclosure" {
       "publish-knowledge", "collect-building",
     ],
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_player_chip(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_player_chip(dispatch, model)),
   )
   assert_true(html.contains("<details"))
   assert_true(html.contains("class=\"player-chip-disclosure\""))
@@ -139,17 +139,15 @@ test "HUD disclosures form one native exclusive group" {
       "publish-knowledge", "collect-building",
     ],
   }
-  let html = @rabbita.render_to_string(
-      @rabbita.static_cell(render_energy_valley_topbar(dispatch, model)),
+  let html = render_test_dom(
+      component_of_html(render_energy_valley_topbar(dispatch, model)),
     ) +
-    @rabbita.render_to_string(
-      @rabbita.static_cell(render_energy_valley_tool_dock(dispatch, model)),
+    render_test_dom(
+      component_of_html(render_energy_valley_tool_dock(dispatch, model)),
     ) +
-    @rabbita.render_to_string(
-      @rabbita.static_cell(render_player_chip(dispatch, model)),
-    ) +
-    @rabbita.render_to_string(
-      @rabbita.static_cell(render_town_action_rail(dispatch, model, false, 7)),
+    render_test_dom(component_of_html(render_player_chip(dispatch, model))) +
+    render_test_dom(
+      component_of_html(render_town_action_rail(dispatch, model, false, 7)),
     )
-  assert_eq(html.split("name=\"moontown-hud-disclosure\"").length(), 5)
+  assert_eq(html.split("name=\"moontown-hud-disclosure\"").count(), 5)
 }

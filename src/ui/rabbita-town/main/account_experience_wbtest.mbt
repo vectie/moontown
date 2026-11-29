@@ -1,6 +1,6 @@
 ///|
 test "shared identity is a member, not a visitor subscription or platform administrator" {
-  let member = {
+  let member_account = {
     ..visitor_account_experience(),
     user_id: "lunanexa:sha256:abc",
     display_name: "Alice",
@@ -10,13 +10,13 @@ test "shared identity is a member, not a visitor subscription or platform admini
       "town.public.explore", "town.public.discover", "compute.own.view",
     ],
   }
-  assert_true(account_experience_valid(member))
-  assert_eq(member.kind(), MemberExperience)
+  assert_true(account_experience_valid(member_account))
+  assert_eq(member_account.kind(), MemberExperience)
   assert_false(
-    account_experience_valid({ ..member, roles: ["platform-admin"], }),
+    account_experience_valid({ ..member_account, roles: ["platform-admin"], }),
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_account_navigation(member)),
+  let html = render_test_dom(
+    component_of_html(render_account_navigation(member_account)),
   )
   assert_true(html.contains("Alice"))
   assert_true(html.contains(">算力<"))
@@ -132,8 +132,8 @@ test "four account experiences keep distinct navigation" {
 
 ///|
 test "account navigation exposes tenant and accessible label without duplicate plan badge" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_account_navigation(
         account_experience_test_value(
           "enterprise",
@@ -152,8 +152,8 @@ test "account navigation exposes tenant and accessible label without duplicate p
 
 ///|
 test "non-admin operations denial provides a recovery action" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_account_operations_denied()),
+  let html = render_test_dom(
+    component_of_html(render_account_operations_denied()),
   )
   assert_true(html.contains("Operations access is restricted"))
   assert_true(html.contains("Return to the town"))
@@ -162,8 +162,8 @@ test "non-admin operations denial provides a recovery action" {
 
 ///|
 test "management surfaces render a live status region" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_account_management_surface("billing")),
+  let html = render_test_dom(
+    component_of_html(render_account_management_surface("billing")),
   )
   assert_true(html.contains("Personal billing"))
   assert_true(html.contains("id=\"account-management-root\""))
@@ -172,8 +172,8 @@ test "management surfaces render a live status region" {
 
 ///|
 test "administrator navigation and heading expose system settings" {
-  let navigation = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let navigation = render_test_dom(
+    component_of_html(
       render_account_navigation(
         account_experience_test_value(
           "admin",
@@ -184,8 +184,8 @@ test "administrator navigation and heading expose system settings" {
     ),
   )
   assert_true(navigation.contains("admin=settings"))
-  let surface = @rabbita.render_to_string(
-    @rabbita.static_cell(render_account_management_surface("settings")),
+  let surface = render_test_dom(
+    component_of_html(render_account_management_surface("settings")),
   )
   assert_true(surface.contains("System settings"))
 }

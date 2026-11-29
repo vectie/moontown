@@ -1721,3 +1721,55 @@ existing documentation and record concrete pitfalls here.
   Main192.168.2.191/enp4s0 and robot192.168.55.101/eno1 retained; no VM,
   reboot, cluster, other-host or ToDesk operation. Evidence/rollback:
   `output/network-repair-191-20261123/REPORT.md`.
+
+## 2026-11-29 · MoonBit 1.0 RC1 source migration
+
+- Inventory includes both `src/ui/rabbita-town` and `src/ui/landmark-studio`;
+  scanning only a root `ui/` directory misses them. Check browser entrypoints
+  explicitly as well as the native root and keep test imports in WB scope.
+- Reserved source identifiers keep their original JSON keys through derive
+  field renames. New case-insensitive HTTP keys preserve original spelling;
+  normalize at old String-map boundaries. Use errdefer for cancellation cleanup.
+- Do not use bulk IDE rename for Unicode-rich sources: an earlier migration
+  attempt corrupted UTF-16 offsets. Use semantic navigation and source-checked
+  edits; automation and safe lexical transforms are retained as .mbtx evidence.
+- Static HTML uses the public renderer; effect tests mount an isolated DOM and
+  use the supported command runtime. Await async tests and keep fixture globals
+  alive until their command resolves. No framework-private VDOM/command hacks.
+- Retained compatibility projections and WB traits have declaration-level lint
+  exceptions. Compiler-confirmed test-only helpers live in WB files. Empty or
+  dead helper source remains recoverable in Git/private migration evidence.
+- No public Town resources or cluster service was deployed during this SDK
+  migration. Renderer FPS and on-device acceptance remain release checks.
+- Full suite evidence and the current test outcome are in LunaNexa's
+  `docs/MOONBIT_1_SUITE_MIGRATION_20261129.md` and its referenced private logs.
+- Array-to-FixedArray FFI adapters must preserve cache ownership: mesh buffers
+  are cached on the mesh and invalidated on mutation; installation arrays cross
+  as opaque JS Value identity keys, never as inspected JS arrays. Water ripples
+  query live prefix occupancy without copying the entire grid every frame.
+- Install async browser globals only after the synchronous driver yields. Save,
+  reset and restore cached media-query objects with the fixture's matchMedia.
+- North-exit repair: the generated boundary anchored to a synthetic node removed
+  from the current core map. Regenerate it from the current arrival component,
+  using the original OSM source in the retained `moontown-main-shore` worktree as
+  the script's optional input. Core geometry, all four exit positions/directions
+  and river mouths stay unchanged. Rebuilds are deterministic; full browser tests
+  pass 919/919, including bidirectional four-gate connectivity.
+
+## 2026-11-29 · Migration integration into main
+
+- The existing `main` worktree is `moontown-main-shore`; qualify the merge in
+  an isolated worktree with committed dependency refs so ongoing work is not
+  included in the checks or rewritten. Preserve the eight newer exhibition/ELF
+  commits already on main.
+- Generated `landmark-studio/navigation.json` is Git-ignored and differs between
+  the main and migration worktrees. Use main's input when qualifying its merged
+  tree; the four-exit regression also passes against that input. Do not silently
+  replace main's navigation asset with the migration checkout's copy.
+- Merge checks and preservation evidence are retained in LunaNexa's
+  `output/moontown-main-merge-20261129/`.
+- RC1 interprets structured native linker settings as executable configuration
+  unless package kind is explicit. `image_preview`, `creative_contest` and
+  `activity_curation` are foreign libraries; keep their C stubs and linker flags.
+  Run the production native build as well as checks/tests to catch missing-main
+  link failures on these packages.

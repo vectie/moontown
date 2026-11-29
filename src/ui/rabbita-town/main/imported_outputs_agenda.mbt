@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 priv struct AgendaState {
   events : Result[Array[@imported_output_contract.CalendarEvent], String]?
   occurrences : Result[Array[@imported_output_contract.CalendarEvent], String]?
@@ -11,7 +12,7 @@ priv struct AgendaState {
   location : String
   selected : Array[Int32]
   raw : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum AgendaMsg {

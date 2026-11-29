@@ -203,7 +203,7 @@ test "GeoJSON lifecycle resets state and rejects stale or mismatched verified re
     dismissed,
   )
   let scheduler = ImportedSurfaceScheduler::{ effects: 0, }
-  @cmd.Scheduler::add(scheduler, command)
+  imported_surface_run(scheduler, command)
   assert_eq(scheduler.effects, 0)
   assert_eq(after.imported_outputs.geo, initial_geo())
 }
@@ -266,7 +266,7 @@ test "GeoJSON feature pagination and whole-feature schematic caps keep exports c
   }
   let collection : Json = {
     "type": "FeatureCollection",
-    "features": source.to_json(),
+    "features": Json(source),
   }
   let state = imported_geo_fixture(collection.stringify())
   let html = imported_fixture_render(state)

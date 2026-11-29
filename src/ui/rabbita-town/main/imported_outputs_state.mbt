@@ -281,7 +281,7 @@ fn imported_outputs_transition(
       download_generation,
       selection,
       ok,
-      message
+      message,
     ) => {
       if !imported_outputs_accepts_download(
           state, generation, download_generation, selection,

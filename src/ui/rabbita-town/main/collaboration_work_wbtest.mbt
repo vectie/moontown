@@ -49,8 +49,8 @@ test "oneoff rendered form exposes explicit run retained contributions independe
     previous_revision: "r-prior",
     work: Some(work),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_work(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_work(dispatch, state)),
   )
   for
     expected in [
@@ -82,8 +82,8 @@ test "oneoff rendered form exposes explicit run retained contributions independe
 test "oneoff unconfigured authority renders an ordinary blocker and cannot pretend a plan is an outcome" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let state = collaboration_test_state()
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_work(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_work(dispatch, state)),
   )
   assert_false(html.contains("开始执行"))
   assert_true(html.contains("尚未开始"))
@@ -95,8 +95,8 @@ test "oneoff unconfigured authority renders an ordinary blocker and cannot prete
     status: "partial",
     result_digest: "sha256:partial",
   }
-  let pending = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let pending = render_test_dom(
+    component_of_html(
       render_collaboration_work(dispatch, { ..state, work: Some(result), }),
     ),
   )

@@ -53,7 +53,7 @@ fn snapshot_worker_summary(worker : @core.WorkerRef) -> String {
   } else {
     "\{capability_count} declared capabilities"
   }
-  if worker.role.to_string() == "Watcher" && worker.status == Idle {
+  if Show::to_string(worker.role) == "Watcher" && worker.status == Idle {
     return "\{worker.name} is on duty for the 30-minute standing-watch loop. Idle means waiting between checks, not offline; the mayor message feed shows the latest check result."
   }
   "\{worker.name} is projected from persisted town state with status \{worker.status}, role \{worker.role}, and \{capability_text}."

@@ -1,5 +1,6 @@
 ///|
 /// Private projections live only in this in-memory state, never local storage.
+#derive(Debug)
 struct NeighborhoodState {
   open : Bool
   snapshot : Json?
@@ -19,9 +20,10 @@ struct NeighborhoodState {
   contact : String
   followup_message : String
   followup_consent : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum NeighborhoodMsg {
   Preview
   Open
@@ -35,14 +37,15 @@ enum NeighborhoodMsg {
   SetFollowupConsent(Bool)
   Action(String, Json)
   Loaded(Int32, String, String)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum NeighborhoodRequest {
   PublicLoad(Int32)
   Load(Int32)
   Submit(Int32, String, String, Json)
-} derive(Debug)
+}
 
 ///|
 fn initial_neighborhood_state() -> NeighborhoodState {
@@ -100,14 +103,9 @@ fn neighborhood_flag(value : Json, key : String) -> Bool {
 ///|
 fn neighborhood_number(value : Json, key : String) -> Int32 {
   match neighborhood_field(value, key) {
-    Some(Number(number)) => number.to_int()
+    Some(Number(number, ..)) => number.to_int()
     _ => 0
   }
-}
-
-///|
-fn neighborhood_snapshot(model : Model) -> Json? {
-  model.neighborhood.snapshot
 }
 
 ///|

@@ -4,8 +4,8 @@
 // stub or restore its globals early. Each harness keeps its original assertions
 // and finally cleanup; this queue also releases after a rejected harness.
 extern "js" fn serial_watch_bridge_fixture(
-  run : () -> @js.Promise,
-) -> @js.Promise =
+  run : () -> @js.Promise[@js.Value],
+) -> @js.Promise[@js.Value] =
   #| run => {
   #|   const key = "__moontownWatchBridgeFixtureQueue";
   #|   const previous = globalThis[key] || Promise.resolve();

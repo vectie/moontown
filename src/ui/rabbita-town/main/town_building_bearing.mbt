@@ -1,7 +1,9 @@
 ///|
-/// Geographic axes in the SAME registered ground coordinates as the roads.
-/// Not a screen rotation. Positive u is east, positive v is north; z stays up.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct TownBuildingBearing {
+  /// Geographic axes in the SAME registered ground coordinates as the roads.
+  /// Not a screen rotation. Positive u is east, positive v is north; z stays up.
   east : WenyuScenePoint
   north : WenyuScenePoint
   deviation : Double

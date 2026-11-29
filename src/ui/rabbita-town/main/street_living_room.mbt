@@ -127,13 +127,13 @@ fn street_featured_item(
     return published.get(0)
   }
   let upcoming = published.filter(item => {
-    neighborhood_field(item, "ends_ms") is Some(Number(ends)) && ends > now
+    neighborhood_field(item, "ends_ms") is Some(Number(ends, ..)) && ends > now
   })
   if !upcoming.is_empty() {
     upcoming.sort_by((a, b) => {
       let start = fn(item) {
         match neighborhood_field(item, "starts_ms") {
-          Some(Number(n)) => n
+          Some(Number(n, ..)) => n
           _ => 1.0e30
         }
       }
@@ -435,12 +435,11 @@ fn street_project_entries(width : Int32, height : Int32) -> Unit {
   )
   guard points.length() == 5 else { return }
   street_place_entries(
-    points
-    .map(p => {
-      [golden_screen_x(p.0, p.1, width), golden_screen_y(p.0, p.1, height)]
-    })
-    .to_json()
-    .stringify(),
+    Json(
+      points.map(p => {
+        [golden_screen_x(p.0, p.1, width), golden_screen_y(p.0, p.1, height)]
+      }),
+    ).stringify(),
     width,
     height,
   )

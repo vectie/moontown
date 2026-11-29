@@ -27,7 +27,7 @@ fn civic_truth_model(
 
 ///|
 fn civic_truth_html(html : @rabbita.Html) -> String {
-  @rabbita.render_to_string(@rabbita.static_cell(html))
+  render_test_dom(component_of_html(html))
 }
 
 ///|

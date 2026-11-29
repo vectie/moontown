@@ -155,8 +155,8 @@ test "material watch draft survives mode toggles frozen edits repeated saves and
 test "material watch form explains real source selection and pending fields are frozen" {
   let dispatch : Dispatch[Msg] = Emit(_ => @rabbita.none)
   let complete = material_watch_form_fixture()
-  let rendered = @rabbita.render_to_string(
-    @rabbita.static_cell(render_request_composer(dispatch, complete)),
+  let rendered = render_test_dom(
+    component_of_html(render_request_composer(dispatch, complete)),
   )
   assert_true(rendered.contains("本地资料"))
   assert_true(
@@ -166,8 +166,8 @@ test "material watch form explains real source selection and pending fields are 
   assert_true(rendered.contains("watch-material-sources"))
   assert_true(rendered.contains("watch-material-acceptance"))
   assert_true(rendered.contains("watch-material-next-action"))
-  let pending = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let pending = render_test_dom(
+    component_of_html(
       render_request_composer(
         dispatch,
         operator_request_submitting_model(complete),

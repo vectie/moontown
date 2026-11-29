@@ -2,7 +2,7 @@
 extern "js" fn inspect_moonflow_receiver_json(
   run_id : String,
   handoff_token : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (runId, token) => {
   #|   const run = String(runId || "");
   #|   const handoff = String(token || "");
@@ -46,7 +46,7 @@ extern "js" fn inspect_moonflow_receiver_json(
 
 ///|
 async fn wait_moonflow_receiver_inspection(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> String noraise {
   promise.wait().cast() catch {
     _ =>
@@ -61,7 +61,7 @@ extern "js" fn execute_moonflow_receiver_json(
   run_id : String,
   handoff_token : String,
   intake_json : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (productEndpoint, action, runId, token, intakeJson) => {
   #|   const requestedAction = action === "reconcile" ? "reconcile" : "start";
   #|   const run = String(runId || "");
@@ -128,7 +128,7 @@ extern "js" fn execute_moonflow_receiver_json(
 
 ///|
 async fn wait_moonflow_receiver_settlement(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> String noraise {
   promise.wait().cast() catch {
     _ =>

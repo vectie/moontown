@@ -174,15 +174,15 @@ test "resident activity fallbacks never expose local paths" {
 test "resident rendering exposes actions and safe evidence without path leaks" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   let base = resident_explorer_test_model()
-  let directory_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_resident_explorer(dispatch, base)),
+  let directory_html = render_test_dom(
+    component_of_html(render_resident_explorer(dispatch, base)),
   )
   assert_true(directory_html.contains("月灯"))
   assert_true(directory_html.contains("AI智能体实验室"))
   assert_false(directory_html.contains("{agent.name}"))
   let selected = { ..base, selection: Agent("agent-moon"), }
-  let profile_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_selected_resident_profile(dispatch, selected)),
+  let profile_html = render_test_dom(
+    component_of_html(render_selected_resident_profile(dispatch, selected)),
   )
   assert_true(profile_html.contains("定位工作建筑"))
   assert_true(profile_html.contains("用此上下文创建工作请求"))
@@ -214,8 +214,8 @@ test "resident work receipt redacts a path-bearing task title" {
       projection: Some({ ..projection, tasks: [unsafe_task], }),
     },
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_selected_resident_profile(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_selected_resident_profile(dispatch, model)),
   )
   assert_true(html.contains("任务标题包含本地路径"))
   assert_false(html.contains("/private/example/runtime.log"))

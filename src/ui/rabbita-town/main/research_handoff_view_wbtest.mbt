@@ -17,8 +17,8 @@ fn research_handoff_test_reply(handoff_id : String) -> String {
 ///|
 fn render_research_handoff_test_html(state : ResearchHandoffState) -> String {
   let dispatch : Dispatch[Msg] = fn(_message) { @rabbita.none }
-  @rabbita.render_to_string(
-    @rabbita.static_cell(
+  render_test_dom(
+    component_of_html(
       render_research_handoff_panel(dispatch, {
         ..init_model(),
         research_handoff: state,
@@ -83,7 +83,7 @@ test "retained result exposes reconciliation without claiming review acceptance"
     review_status: "pending",
     callback_status: "pending-reconcile",
     callback_http_status: 0,
-    package: None,
+    package_payload: None,
     error: "MoonFind is temporarily unavailable.",
   }
   let html = render_research_handoff_test_html(

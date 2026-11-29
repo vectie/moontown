@@ -6,21 +6,22 @@ import {
 }
 
 // Values
-pub fn exact_energy_valley_cols() -> Int
+pub fn exact_energy_valley_cols() -> Int32
 
-pub fn exact_energy_valley_default_seed() -> UInt
+pub fn exact_energy_valley_default_seed() -> UInt32
 
-pub fn exact_energy_valley_generate(UInt) -> ExactEnergyValleyWorld
+pub fn exact_energy_valley_generate(UInt32) -> ExactEnergyValleyWorld
 
 pub fn exact_energy_valley_generate_default() -> ExactEnergyValleyWorld
 
-pub fn exact_energy_valley_generate_int(Int) -> ExactEnergyValleyWorld
+pub fn exact_energy_valley_generate_int(Int32) -> ExactEnergyValleyWorld
 
-pub fn exact_energy_valley_rows() -> Int
+pub fn exact_energy_valley_rows() -> Int32
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ExactEnergyValleyBuilding {
   id : String
   archetype : String
@@ -28,25 +29,27 @@ pub(all) struct ExactEnergyValleyBuilding {
   name : String
   glyph : String
   style : String
-  x : Int
-  y : Int
-  width : Int
-  depth : Int
-  entrance_x : Int
-  entrance_y : Int
-  floors : Int
+  x : Int32
+  y : Int32
+  width : Int32
+  depth : Int32
+  entrance_x : Int32
+  entrance_y : Int32
+  floors : Int32
   vitality : Double
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ExactEnergyValleyLandmarks {
-  civic_core_x : Int
-  civic_core_y : Int
-  river_crossing_y : Int
-  feeder_head_x : Int
-  bridge_columns : Array[Int]
-  south_arterial_y : Int
-} derive(@debug.Debug)
+  civic_core_x : Int32
+  civic_core_y : Int32
+  river_crossing_y : Int32
+  feeder_head_x : Int32
+  bridge_columns : Array[Int32]
+  south_arterial_y : Int32
+}
 
+#derive(@debug.Debug)
 pub(all) struct ExactEnergyValleyTile {
   mut terrain : String
   mut base_terrain : String
@@ -55,46 +58,56 @@ pub(all) struct ExactEnergyValleyTile {
   variation : Double
   mut building_id : String?
   mut river_flow : Double?
-  mut road_mask : Int?
+  mut road_mask : Int32?
   mut structure : String?
-  mut structure_floors : Int?
-  mut structure_width : Int?
-  mut structure_depth : Int?
-} derive(@debug.Debug)
+  mut structure_floors : Int32?
+  mut structure_width : Int32?
+  mut structure_depth : Int32?
+}
 
+#derive(@debug.Debug)
 pub(all) struct ExactEnergyValleyWorld {
-  seed : UInt
-  cols : Int
-  rows : Int
+  seed : UInt32
+  cols : Int32
+  rows : Int32
   tiles : Array[Array[ExactEnergyValleyTile]]
   buildings : Array[ExactEnergyValleyBuilding]
   landmarks : ExactEnergyValleyLandmarks
-} derive(@debug.Debug)
+}
 pub fn ExactEnergyValleyWorld::building_for_module(Self, String) -> ExactEnergyValleyBuilding?
-pub fn ExactEnergyValleyWorld::structure_at(Self, Int, Int) -> (String, Int)?
-pub fn ExactEnergyValleyWorld::terrain_at(Self, Int, Int) -> String?
-pub fn ExactEnergyValleyWorld::tile_at(Self, Int, Int) -> ExactEnergyValleyTile?
-pub fn ExactEnergyValleyWorld::variation_at(Self, Int, Int) -> Double?
+pub fn ExactEnergyValleyWorld::structure_at(Self, Int32, Int32) -> (String, Int32)?
+pub fn ExactEnergyValleyWorld::terrain_at(Self, Int32, Int32) -> String?
+pub fn ExactEnergyValleyWorld::tile_at(Self, Int32, Int32) -> ExactEnergyValleyTile?
+pub fn ExactEnergyValleyWorld::variation_at(Self, Int32, Int32) -> Double?
 
-type NeighborhoodEventForm derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NeighborhoodEventForm
 
-type NeighborhoodManageMsg derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NeighborhoodManageMsg
 
-type NeighborhoodManageSection derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NeighborhoodManageSection
 
-type NeighborhoodManageState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NeighborhoodManageState
 
-type NeighborhoodMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type NeighborhoodMsg
 
-type NeighborhoodRequest derive(@debug.Debug)
+#derive(@debug.Debug)
+type NeighborhoodRequest
 
-type NeighborhoodState derive(@debug.Debug)
+#derive(@debug.Debug)
+type NeighborhoodState
 
-type NeighborhoodStoryForm derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NeighborhoodStoryForm
 
 type TemplateLaunchSelection
 
-type TemplateLaunchState derive(Eq)
+#derive(Eq)
+type TemplateLaunchState
 
 // Type aliases
 

@@ -1,38 +1,37 @@
 ///|
-/// Browser-only metadata around one serialized `TownLifeSave`. Domain merge
-/// semantics stay in `town_life_persistence.mbt`; V3 transport shards are
-/// immutable facts identified by `(writer_id, sequence)`.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeTransportEnvelope {
+  /// Browser-only metadata around one serialized `TownLifeSave`. Domain merge
+  /// semantics stay in `town_life_persistence.mbt`; V3 transport shards are
+  /// immutable facts identified by `(writer_id, sequence)`.
   transport_version : Int32
   writer_id : String
   sequence : Int32
   written_at_ms : Double
   payload : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-/// `localStorage` enumeration order is unspecified, so the JS boundary emits
-/// encoded key/value entries and MoonBit sorts them before reconciliation.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeTransportEntry {
+  /// `localStorage` enumeration order is unspecified, so the JS boundary emits
+  /// encoded key/value entries and MoonBit sorts them before reconciliation.
   key : String
   raw : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, FromJson)
 priv struct TownLifeTransportWriterStamp {
   writer_id : String
   sequence : Int32
-} derive(Debug, Eq, FromJson)
-
-///|
-/// Testable projection of the mutable coordination lease. Leases contain no
-/// domain state and may be removed only after their writer has no live shard.
-priv struct TownLifeTransportLease {
-  key : String
-  writer_id : String
-  released : Bool
-  updated_at_ms : Double
-} derive(Debug, Eq)
+}
 
 ///|
 /// One domain-valid payload selected for reconciliation. V3 envelopes with
@@ -54,9 +53,6 @@ priv struct TownLifeTransportReadableSaves {
 
 ///|
 let town_life_transport_version = 3
-
-///|
-let town_life_v3_checkpoint_prefix = "moontown-town-life-v3-checkpoint:"
 
 ///|
 let town_life_v3_shard_prefix = "moontown-town-life-v3-shard:"
@@ -129,7 +125,7 @@ fn town_life_transport_latest_valid_v3_saves(
       continue
     }
     match town_life_transport_decode_envelope(entry.raw) {
-      Some(envelope) if entry.key.starts_with(town_life_v3_shard_prefix) &&
+      Some(envelope) if entry.key.has_prefix(town_life_v3_shard_prefix) &&
         entry.key ==
         town_life_v3_shard_key(envelope.writer_id, envelope.sequence) => {
         accepted_shard_keys.push(entry.key)
@@ -177,82 +173,6 @@ fn town_life_v3_shard_key(writer_id : String, sequence : Int32) -> String {
 }
 
 ///|
-/// Pure mirror of the destructive half of browser compaction. No captured key
-/// is removable before the new cumulative shard is verified, and a changed or
-/// unobserved immutable shard never appears in the result.
-fn town_life_transport_exact_delete_keys(
-  new_shard_key : String,
-  new_shard_verified : Bool,
-  captured : ArrayView[TownLifeTransportEntry],
-  current : ArrayView[TownLifeTransportEntry],
-) -> Array[String] {
-  if !new_shard_verified {
-    return []
-  }
-  let keys : Array[String] = []
-  for candidate in captured {
-    if candidate.key == new_shard_key ||
-      !candidate.key.starts_with(town_life_v3_shard_prefix) {
-      continue
-    }
-    if current.any(entry => {
-        entry.key == candidate.key && entry.raw == candidate.raw
-      }) &&
-      !keys.contains(candidate.key) {
-      keys.push(candidate.key)
-    }
-  }
-  keys.sort_by((left, right) => left.compare(right))
-  keys
-}
-
-///|
-/// Pure mirror of the transport's phase boundary: asynchronous compaction is
-/// eligible only after the exact immutable shard is already present. Keeping
-/// this check separate makes the navigation/cancel safety invariant testable.
-fn town_life_transport_verified_shard_present(
-  shard : TownLifeTransportEntry,
-  current : ArrayView[TownLifeTransportEntry],
-) -> Bool {
-  current.any(entry => entry.key == shard.key && entry.raw == shard.raw)
-}
-
-///|
-fn town_life_transport_delete_keys_after_durable_append(
-  new_shard : TownLifeTransportEntry,
-  captured : ArrayView[TownLifeTransportEntry],
-  current : ArrayView[TownLifeTransportEntry],
-) -> Array[String] {
-  town_life_transport_exact_delete_keys(
-    new_shard.key,
-    town_life_transport_verified_shard_present(new_shard, current),
-    captured,
-    current,
-  )
-}
-
-///|
-fn town_life_transport_reclaimable_lease_keys(
-  now_ms : Double,
-  own_writer_id : String,
-  active_writer_ids : ArrayView[String],
-  leases : ArrayView[TownLifeTransportLease],
-) -> Array[String] {
-  let abandoned_after_ms = 7.0 * 24.0 * 60.0 * 60.0 * 1000.0
-  let keys : Array[String] = []
-  for lease in leases {
-    if lease.writer_id != own_writer_id &&
-      !active_writer_ids.contains(lease.writer_id) &&
-      (lease.released || now_ms - lease.updated_at_ms >= abandoned_after_ms) &&
-      !keys.contains(lease.key) {
-      keys.push(lease.key)
-    }
-  }
-  keys.sort_by((left, right) => left.compare(right))
-  keys
-}
-
-///|
 /// V1 is migration input only. V3's permanent fence prevents this source from
 /// being consulted again after the one-time import.
 extern "js" fn browser_town_life_v1_migration_save_text() -> String =
@@ -267,7 +187,9 @@ extern "js" fn browser_town_life_v1_migration_save_text() -> String =
 ///|
 /// V2 is also migration input only. This reader deliberately has no runtime
 /// subscription: old deployed V2 writers are ignored once the V3 fence lands.
-extern "js" fn browser_town_life_v2_migration_raw_entries() -> Array[String] =
+extern "js" fn browser_town_life_v2_migration_raw_entries_ffi() -> FixedArray[
+  String,
+] =
   #| () => {
   #|   const checkpointKey = "moontown-town-life-v2";
   #|   const writerPrefix = "moontown-town-life-v2-writer:";
@@ -291,6 +213,13 @@ extern "js" fn browser_town_life_v2_migration_raw_entries() -> Array[String] =
   #|   } catch (_) {}
   #|   return entries;
   #| }
+
+///|
+// Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
+#cfg(target="js")
+fn browser_town_life_v2_migration_raw_entries() -> Array[String] {
+  Array::from_fixed_array(browser_town_life_v2_migration_raw_entries_ffi())
+}
 
 ///|
 fn browser_town_life_v2_migration_save_texts() -> Array[String] {
@@ -343,7 +272,7 @@ extern "js" fn browser_fence_town_life_v3_migration() -> Unit =
 /// List V3 checkpoints and immutable shards. The exact raw shard set is kept
 /// as a short-lived observed manifest for the next cumulative write. A
 /// compactor can delete only byte-identical keys from that captured set.
-extern "js" fn browser_town_life_v3_raw_entries() -> Array[String] =
+extern "js" fn browser_town_life_v3_raw_entries_ffi() -> FixedArray[String] =
   #| () => {
   #|   const checkpointPrefix = "moontown-town-life-v3-checkpoint:";
   #|   const shardPrefix = "moontown-town-life-v3-shard:";
@@ -374,8 +303,15 @@ extern "js" fn browser_town_life_v3_raw_entries() -> Array[String] =
   #| }
 
 ///|
-extern "js" fn browser_restrict_town_life_v3_observed_shards(
-  accepted_keys : Array[String],
+// Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
+#cfg(target="js")
+fn browser_town_life_v3_raw_entries() -> Array[String] {
+  Array::from_fixed_array(browser_town_life_v3_raw_entries_ffi())
+}
+
+///|
+extern "js" fn browser_restrict_town_life_v3_observed_shards_ffi(
+  accepted_keys : FixedArray[String],
 ) -> Unit =
   #| (acceptedKeys) => {
   #|   const observed = globalThis.__moontownTownLifeV3Observed;
@@ -383,6 +319,17 @@ extern "js" fn browser_restrict_town_life_v3_observed_shards(
   #|   const accepted = new Set(acceptedKeys);
   #|   observed.entries = observed.entries.filter(entry => accepted.has(entry.key));
   #| }
+
+///|
+// Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
+#cfg(target="js")
+fn browser_restrict_town_life_v3_observed_shards(
+  accepted_keys : Array[String],
+) -> Unit {
+  browser_restrict_town_life_v3_observed_shards_ffi(
+    FixedArray::from_array(accepted_keys[:]),
+  )
+}
 
 ///|
 /// A syntactically valid transport envelope is not automatically safe to

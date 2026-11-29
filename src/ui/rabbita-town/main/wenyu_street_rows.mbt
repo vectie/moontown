@@ -1,17 +1,30 @@
 ///|
 /// A snapshot replacement supplies new immutable arrays. District loading can
 /// change reservation masks once for an existing array.
-extern "js" fn wenyu_visible_installations(
-  items : Array[@energy_valley_contract.Installation],
+// Arrays cross this boundary only as opaque identity keys or callback results;
+// JavaScript never reads their representation. Preserve identity without copies.
+extern "js" fn wenyu_visible_values(
+  items : @js.Value,
   ready : Bool,
-  filter : () -> Array[@energy_valley_contract.Installation],
-) -> Array[@energy_valley_contract.Installation] =
+  filter : () -> @js.Value,
+) -> @js.Value =
   #| (items,ready,filter)=>{
   #|   const cache=globalThis.__wenyuVisibleInstallations ??= new WeakMap();
   #|   let row=cache.get(items);
   #|   if(!row || row.ready!==ready){ row={ready,items:filter()};cache.set(items,row); }
   #|   return row.items;
   #| }
+
+///|
+fn wenyu_visible_installations(
+  items : Array[@energy_valley_contract.Installation],
+  ready : Bool,
+  filter : () -> Array[@energy_valley_contract.Installation],
+) -> Array[@energy_valley_contract.Installation] {
+  wenyu_visible_values(@js.Value::cast_from(items), ready, () => {
+    @js.Value::cast_from(filter())
+  }).cast()
+}
 
 ///|
 /// Cache the fixed installations at their original position in the painter's

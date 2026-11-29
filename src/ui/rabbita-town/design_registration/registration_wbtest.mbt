@@ -6,8 +6,8 @@ extern "js" fn read_design_fixture(name : String) -> String =
 ///|
 test "identity and mesh boundary splitting preserve endpoints" {
   let field = identity()
-  let a : Point = { x: 3.0, y: 5.0 }
-  let b : Point = { x: 31.0, y: 20.0 }
+  let a : Point = { x: 3.0, y: 5.0, }
+  let b : Point = { x: 31.0, y: 20.0, }
   assert_eq(field.project(a), a)
   let path = field.segment(a, b)
   assert_eq(path[0], a)
@@ -27,14 +27,17 @@ test "invalid design does not move geographic evidence" {
 ///|
 test "a deformed segment follows the mesh rather than cutting across mapped vertices" {
   let field = identity()
-  field.offsets[5 * 33 + 6] = { x: 1.5, y: -0.5 }
-  let a : Point = { x: 31.0, y: 28.0 }
-  let b : Point = { x: 67.0, y: 54.0 }
+  field.offsets[5 * 33 + 6] = { x: 1.5, y: -0.5, }
+  let a : Point = { x: 31.0, y: 28.0, }
+  let b : Point = { x: 67.0, y: 54.0, }
   let path = field.segment(a, b)
   assert_true(field.minimum_area() > 0.5)
   for step in 0..<=100 {
     let t = step.to_double() / 100.0
-    let p = field.project({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+    let p = field.project({
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+    })
     let mut best = 1000.0
     for index in 1..<path.length() {
       let left = path[index - 1]
@@ -45,7 +48,7 @@ test "a deformed segment follows the mesh rather than cutting across mapped vert
         distance2(left, right))
         .max(0.0)
         .min(1.0)
-      best = best.min(distance2(p, { x: left.x + dx * u, y: left.y + dy * u }))
+      best = best.min(distance2(p, { x: left.x + dx * u, y: left.y + dy * u, }))
     }
     assert_true(best < 0.000000001)
   }
@@ -81,13 +84,13 @@ test "actual design fit improves corridors without folding or changing the perim
   assert_true(field.maximum_displacement() <= 10.0)
   for x in 0..<=256 {
     for y in [0.0, 144.0] {
-      let p : Point = { x: x.to_double(), y }
+      let p : Point = { x: x.to_double(), y, }
       assert_eq(field.project(p), p)
     }
   }
   for y in 0..<=144 {
     for x in [0.0, 256.0] {
-      let p : Point = { x, y: y.to_double() }
+      let p : Point = { x, y: y.to_double(), }
       assert_eq(field.project(p), p)
     }
   }

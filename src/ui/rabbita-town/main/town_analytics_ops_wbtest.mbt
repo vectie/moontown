@@ -186,8 +186,8 @@ test "ops overview exposes five accessible truthful views" {
     analytics: [],
     energy_valley_runtime: energy_valley_runtime_loading_state(),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_ops_center(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_ops_center(dispatch, model)),
   )
   assert_true(html.contains("视图 1 · 本机活动"))
   assert_true(html.contains("视图 2 · 本日行为构成"))
@@ -205,8 +205,8 @@ test "ops overview exposes five accessible truthful views" {
 ///|
 test "ops report copy states local persistence without delivery claims" {
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_ops_reports(dispatch, init_model())),
+  let html = render_test_dom(
+    component_of_html(render_ops_reports(dispatch, init_model())),
   )
   assert_true(html.contains("随本机小镇生活存档保存"))
   assert_true(
@@ -258,9 +258,7 @@ test "scheduled ops reports catch up each completed day with day-local counts" {
 
 ///|
 test "talent examples do not expose a no-op invitation" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_ops_growth()),
-  )
+  let html = render_test_dom(component_of_html(render_ops_growth()))
   assert_true(html.contains("邀请通道未接入"))
   assert_true(html.contains("disabled"))
   assert_true(html.contains("邀请未开放"))

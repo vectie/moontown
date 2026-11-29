@@ -82,7 +82,6 @@ pub async fn receive_download(
 /// Private stage observer enables deterministic failure/cancellation tests on
 /// the same commit code used in production. No filesystem implementation is
 /// substituted, and the public path supplies a no-op observer.
-#warnings("-deprecated")
 async fn receive_download_impl(
   view : @transfer.PackageView,
   response : @http.Response,
@@ -106,13 +105,21 @@ async fn receive_download_impl(
   }
   // CreateNew and 0600 are the security boundary; randomness avoids ordinary
   // collisions, it is not used as a capability or credential.
-  let suffix = "\{@async.now()}-\{@random.Rand::new().uint64()}"
+  let suffix = "\{@async.now()}-\{@random.Rand().uint64()}"
   let temp = output_path + ".part-" + suffix
   let binding_temp = temp + ".binding.json"
   let receipt_temp = temp + ".receipt.json"
   let owned : Array[String] = []
   let opened : Ref[@fs.File?] = Ref(None)
   let committed = Ref(false)
+  errdefer @async.protect_from_cancel(() => {
+    if opened.val is Some(file) {
+      file.close()
+    }
+    if !committed.val {
+      remove_owned(owned)
+    }
+  })
   @async.with_timeout(limits.total_timeout_ms, () => {
     let file = @fs.open(
       temp,
@@ -197,20 +204,15 @@ async fn receive_download_impl(
       after_step("committed")
     })
   }) catch {
-    error => {
-      if opened.val is Some(file) {
-        file.close()
-      }
+    error =>
       // The final rename is the commit point. A delayed cancellation must not
       // remove an already verified package with both durable sidecars.
       if !committed.val {
-        remove_owned(owned)
         match error {
           ClientError(_) as error => raise error
           _ => raise ClientError("download_failed")
         }
       }
-    }
   }
   {
     package_path: output_path,

@@ -102,8 +102,8 @@ test "town today only offers resident navigation for projected Agents" {
   assert_eq(entries.length(), 1)
   assert_eq(entries[0].agent_id, None)
   assert_false(entries[0].title.contains("Scout正在推进"))
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_town_chronicle(dashboard_test_dispatch(), {
         ..init_model(),
         town_chronicle_open: true,
@@ -200,8 +200,8 @@ test "town today separates terminal retry history from current blockers" {
   assert_true(groups.any(group => group.label == "AI科学花园"))
   assert_true(groups.any(group => group.label == "山谷市集"))
 
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_town_chronicle(dashboard_test_dispatch(), {
         ..init_model(),
         town_chronicle_open: true,
@@ -236,8 +236,8 @@ test "town today local history rejects malformed and unknown activity" {
 ///|
 test "town today renders navigation, evidence, and explicit truth boundaries" {
   let state = town_chronicle_test_runtime(110000.0)
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_town_chronicle(dashboard_test_dispatch(), {
         ..init_model(),
         town_chronicle_open: true,
@@ -259,8 +259,8 @@ test "town today renders navigation, evidence, and explicit truth boundaries" {
 
 ///|
 test "closed town today drawer renders nothing" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_town_chronicle(dashboard_test_dispatch(), {
         ..init_model(),
         town_chronicle_open: false,

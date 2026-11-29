@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq)
 enum NeighborhoodManageSection {
   ManageStories
   ManageEvents
   ManageFollowups
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct NeighborhoodStoryForm {
   id : String
   title : String
@@ -13,9 +15,10 @@ struct NeighborhoodStoryForm {
   body : String
   consent : Bool
   consent_revision : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct NeighborhoodEventForm {
   id : String
   title : String
@@ -24,11 +27,12 @@ struct NeighborhoodEventForm {
   starts : String
   ends : String
   capacity : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Only local, editable intent lives here. All authority and saved state come
 /// from the current account's /mine response, never from this form.
+#derive(Debug, Eq)
 struct NeighborhoodManageState {
   section : NeighborhoodManageSection
   story : NeighborhoodStoryForm?
@@ -38,9 +42,10 @@ struct NeighborhoodManageState {
   notice : String
   work_context : String
   roster_page : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 enum NeighborhoodManageMsg {
   Section(NeighborhoodManageSection)
   NewStory
@@ -63,7 +68,7 @@ enum NeighborhoodManageMsg {
   ResolveFollowup(String)
   ContinueWork(String)
   ClearWorkContext
-} derive(Debug, Eq)
+}
 
 ///|
 fn initial_neighborhood_manage_state() -> NeighborhoodManageState {
@@ -132,7 +137,7 @@ extern "js" fn neighborhood_manage_new_id(prefix : String) -> String =
 ///|
 fn neighborhood_manage_number(value : Json, key : String) -> Double {
   match neighborhood_field(value, key) {
-    Some(Number(number)) => number
+    Some(Number(number, ..)) => number
     _ => -1.0
   }
 }

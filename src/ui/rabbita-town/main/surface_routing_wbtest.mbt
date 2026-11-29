@@ -85,8 +85,8 @@ test "dashboard panel query opens the canonical runtime board" {
 
 ///|
 fn render_canonical_handoff_layer_test_html(model : Model) -> String {
-  @rabbita.render_to_string(
-    @rabbita.static_cell(
+  render_test_dom(
+    component_of_html(
       render_energy_valley_handoff_layer(dashboard_test_dispatch(), model),
     ),
   )

@@ -47,20 +47,6 @@ fn golden_valley_runtime_tasks_for_building(
 }
 
 ///|
-fn golden_valley_runtime_agents_for_building(
-  state : EnergyValleyRuntimeState,
-  building : GoldenValleyBuilding,
-) -> Array[EnergyValleyRuntimeAgent] {
-  let key = golden_valley_building_module_key(building)
-  if key.is_empty() {
-    return []
-  }
-  energy_valley_runtime_active_agents(state).filter(agent => {
-    agent.buildingModuleKey.unwrap_or("") == key
-  })
-}
-
-///|
 fn golden_valley_runtime_known_agents_for_building(
   state : EnergyValleyRuntimeState,
   building : GoldenValleyBuilding,
@@ -79,19 +65,6 @@ fn golden_valley_runtime_known_agents_for_building(
 }
 
 ///|
-fn golden_valley_building_for_runtime_key(
-  buildings : Array[GoldenValleyBuilding],
-  key : String,
-) -> GoldenValleyBuilding? {
-  for building in buildings {
-    if golden_valley_building_module_key(building) == key {
-      return Some(building)
-    }
-  }
-  None
-}
-
-///|
 fn golden_valley_work_status_color(status : String) -> String {
   match status {
     "running" => "#6ee7b7"
@@ -102,32 +75,5 @@ fn golden_valley_work_status_color(status : String) -> String {
     "completed" => "#86efac"
     "assigned" => "#7dd3fc"
     _ => "#94a3b8"
-  }
-}
-
-///|
-fn golden_valley_primary_building_status(
-  tasks : Array[EnergyValleyRuntimeWorkItem],
-) -> String {
-  for
-    status in [
-      "running", "waiting_review", "blocked", "assigned", "queued", "failed", "awaiting_acceptance",
-      "completed",
-    ] {
-    if tasks.any(task => task.status == status) {
-      return status
-    }
-  }
-  ""
-}
-
-///|
-fn golden_valley_runtime_agent_work_status(
-  state : EnergyValleyRuntimeState,
-  agent : EnergyValleyRuntimeAgent,
-) -> String {
-  match energy_valley_runtime_task_for_agent(state, agent) {
-    Some(task) => task.status
-    None => agent.status
   }
 }

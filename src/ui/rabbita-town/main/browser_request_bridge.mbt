@@ -5,7 +5,7 @@ extern "js" fn submit_operator_request_json(
   target_book_id : String,
   cadence_ticks : String,
   quality_threshold : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (title, prompt, targetBookId, cadenceTicks, qualityThreshold) => {
   #|   try {
   #|     const response = await fetch("./api/operator-requests", {
@@ -47,7 +47,7 @@ extern "js" fn submit_book_template_request_json(
   websites : String,
   cadence_ticks : String,
   analysis_method : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (title, bookId, purpose, websites, cadenceTicks, analysisMethod) => {
   #|   try {
   #|     const response = await fetch("./api/book-template-requests", {
@@ -103,7 +103,7 @@ extern "js" fn submit_moonclaw_guide_json(
   message : String,
   context : String,
   session_id : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (message, context, sessionId) => {
   #|   try {
   #|     const response = await fetch("./api/agent/chat", {
@@ -130,7 +130,9 @@ extern "js" fn submit_moonclaw_guide_json(
   #| }
 
 ///|
-async fn wait_request_response_json(promise : @js.Promise) -> String noraise {
+async fn wait_request_response_json(
+  promise : @js.Promise[@js.Value],
+) -> String noraise {
   promise.wait().cast() catch {
     _ =>
       "{\"ok\":false,\"error\":\"Request failed before a response was available.\"}"

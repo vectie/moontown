@@ -34,12 +34,14 @@ pub fn data_center_report(load_percent : Int32) -> Json {
 }
 
 ///|
+#derive(FromJson)
 priv struct DcAuthority {
   agent_boundary : String
   local_control_plane : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 priv struct DcMachine {
   id : String
   label : String
@@ -51,29 +53,33 @@ priv struct DcMachine {
   healthy : Bool
   running_workloads : Int32
   observed_at_unix_ms : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct DcCluster {
   state : String
   machines : Array[DcMachine]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct DcGateway {
   state : String
   model_count : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 priv struct DcRoute {
   id : String
   label : String
   state : String
   evidence : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct DcProjection {
   schema : String
   mode : String
@@ -82,7 +88,7 @@ priv struct DcProjection {
   gateway : DcGateway
   local_cluster : DcCluster
   remote_routes : Array[DcRoute]
-} derive(FromJson)
+}
 
 ///|
 /// Validate and project only approved fields; never echo arbitrary imported JSON.
@@ -151,8 +157,8 @@ pub fn data_center_observation(text : String) -> Json {
     "gateway_state": snapshot.gateway.state,
     "model_count": snapshot.gateway.model_count,
     "cluster_state": snapshot.local_cluster.state,
-    "machines": machines.to_json(),
-    "remote_routes": snapshot.remote_routes.to_json(),
+    "machines": Json(machines),
+    "remote_routes": Json(snapshot.remote_routes),
     "physical_mapping": "unassigned",
     "sensor_coverage": "No power, thermal, network counters or rack locations in this contract",
   }

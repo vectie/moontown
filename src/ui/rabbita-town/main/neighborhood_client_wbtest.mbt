@@ -77,7 +77,7 @@ test "neighborhood personal replies precede registration history without boilerp
   let html = disclosure_test_html(
     render_neighborhood_mine(_ => @rabbita.none, model),
   )
-  let before_registration = html.split_once("我的报名").unwrap().0.to_string()
+  let before_registration = html.split_once("我的报名").unwrap().0.to_owned()
   assert_true(before_registration.contains("确认分享时间"))
   assert_true(before_registration.contains("已有回复"))
   assert_false(before_registration.contains("高级 · 回复说明"))
@@ -124,8 +124,8 @@ test "neighborhood starts empty and anonymous reads do not invent content or pri
   assert_true(anonymous.mine is None)
   assert_eq(anonymous.mine_error, "")
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_neighborhood_feed(dispatch, anonymous)),
+  let html = render_test_dom(
+    component_of_html(render_neighborhood_feed(dispatch, anonymous)),
   )
   assert_true(html.contains("还没有公开活动"))
   assert_false(html.contains("demo"))
@@ -434,8 +434,8 @@ test "neighborhood story text is escaped and private projections never enter pub
       "events": [],
     }),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_neighborhood_feed(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_neighborhood_feed(dispatch, state)),
   )
   assert_true(html.contains("&lt;script&gt;"))
   assert_true(html.contains("Neighbor"))
@@ -455,8 +455,8 @@ test "neighborhood mine login offers an effective refresh and no private managem
       section: "mine",
     },
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_neighborhood_panel(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_neighborhood_panel(dispatch, model)),
   )
   assert_true(html.contains("刷新登录"))
   assert_true(html.contains("https://suanli.kechuangfuwu.com:8443/user/"))

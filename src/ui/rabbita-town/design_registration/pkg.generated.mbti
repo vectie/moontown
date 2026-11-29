@@ -3,10 +3,11 @@ package "vectie/moontown-rabbita/design_registration"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn fit(Json, Json, Json) -> Field
+pub fn fit(@json.Json, @json.Json, @json.Json) -> Field
 
 pub fn identity() -> Field
 
@@ -17,18 +18,19 @@ pub struct Field {
   offsets : Array[Point]
   before_rms : Double
   after_rms : Double
-  iterations : Int
+  iterations : Int32
 }
 pub fn Field::maximum_displacement(Self) -> Double
 pub fn Field::minimum_area(Self) -> Double
 pub fn Field::project(Self, Point) -> Point
 pub fn Field::segment(Self, Point, Point) -> Array[Point]
-pub fn Field::water_conflict_edges(Self, Json, Json) -> Int
+pub fn Field::water_conflict_edges(Self, @json.Json, @json.Json) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Point {
   x : Double
   y : Double
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

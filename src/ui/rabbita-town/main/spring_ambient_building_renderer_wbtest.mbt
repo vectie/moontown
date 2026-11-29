@@ -23,7 +23,7 @@ fn spring_ambient_test_building(
 
 ///|
 test "spring ambient renderer exposes exactly eighty assets" {
-  let paths : Map[String, Unit] = {}
+  let paths : Map[String, Unit] = Map([])
   for
     style in [
       "lowrise", "row", "block", "tower", "courtyard", "campus", "civic", "industrial",

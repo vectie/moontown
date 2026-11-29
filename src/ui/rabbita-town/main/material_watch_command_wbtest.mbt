@@ -1,47 +1,16 @@
 ///|
-struct MaterialWatchTestScheduler {}
-
-///|
-impl @cmd.Scheduler for MaterialWatchTestScheduler with fn run_effect(
-  self,
-  _kind,
-  effect,
-) {
-  effect(self)
-}
-
-///|
-impl @cmd.Scheduler for MaterialWatchTestScheduler with fn queue_message(
-  _self,
-  _path,
-  _message,
-) {
-
-}
-
-///|
-impl @cmd.Scheduler for MaterialWatchTestScheduler with fn drain_message(_self) {
-
-}
-
-///|
-impl @cmd.Scheduler for MaterialWatchTestScheduler with fn hooks(_self) {
-  { url_request: None, url_changed: None, }
-}
-
-///|
 // Local fetch stub around the real update -> command -> mode bridge, not a
 // reconstruction of its payload. No server is contacted.
 extern "js" fn capture_material_watch_command(
-  start : ((String) -> Unit) -> Unit,
+  start : ((String) -> Unit) -> () -> Unit,
   local_material : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (start, localMaterial) => {
   #|   const names = ["fetch", "__moontownRefreshRuntimeSnapshots"];
   #|   const originals = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   #|   const install = (name, value) => Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
   #|   const check = (ok, message) => { if (!ok) throw new Error(message); };
-  #|   let timer;
+  #|   let timer, close = () => {};
   #|   try {
   #|     let bodyText = "";
   #|     let count = 0;
@@ -65,7 +34,7 @@ extern "js" fn capture_material_watch_command(
   #|       return { ok: true, text: async () => JSON.stringify({ ok: true, request_id: "request-material", standing_goal_id: "goal-material" }) };
   #|     });
   #|     install("__moontownRefreshRuntimeSnapshots", () => new Promise(() => {}));
-  #|     const response = new Promise(resolve => start(resolve));
+  #|     const response = new Promise(resolve => { close = start(resolve); });
   #|     const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("command did not dispatch its received result")), 1000); });
   #|     const result = JSON.parse(await Promise.race([response, timeout]));
   #|     check(result.ok && result.request_id === "request-material", "command result lost");
@@ -73,6 +42,7 @@ extern "js" fn capture_material_watch_command(
   #|     return bodyText;
   #|   } finally {
   #|     clearTimeout(timer);
+  #|     close();
   #|     for (const [name, descriptor] of originals) {
   #|       if (descriptor) Object.defineProperty(globalThis, name, descriptor);
   #|       else delete globalThis[name];
@@ -84,7 +54,7 @@ extern "js" fn capture_material_watch_command(
 fn run_material_watch_test_command(
   model : Model,
   done : (String) -> Unit,
-) -> Unit {
+) -> () -> Unit {
   let dispatch : Dispatch[Msg] = Emit(msg => {
     match msg {
       OperatorRequestSubmitted(_id, raw) => done(raw)
@@ -92,16 +62,17 @@ fn run_material_watch_test_command(
     }
     @rabbita.none
   })
-  let scheduler = MaterialWatchTestScheduler::{ }
+  let (scheduler, close) = fixture_command_host()
   let (command, pending) = submit_operator_request_update(dispatch, model)
   let (repeated, _) = submit_operator_request_update(dispatch, pending)
-  @cmd.Scheduler::add(scheduler, command)
-  @cmd.Scheduler::add(scheduler, repeated)
+  fixture_run_command(scheduler, command)
+  fixture_run_command(scheduler, repeated)
+  close
 }
 
 ///|
-test "material watch actual filled form command emits integration fixture body" {
-  @js.async_test(() => {
+async test "material watch actual filled form command emits integration fixture body" {
+  town_test_async(async fn() {
     let captured : String = serial_watch_bridge_fixture(() => {
         capture_material_watch_command(
           done => {
@@ -117,8 +88,8 @@ test "material watch actual filled form command emits integration fixture body" 
 }
 
 ///|
-test "material watch toggled back to cadence command retains legacy FFI body" {
-  @js.async_test(() => {
+async test "material watch toggled back to cadence command retains legacy FFI body" {
+  town_test_async(async fn() {
     let model = update_operator_request_form(
       material_watch_form_fixture(),
       OperatorRequestWatchMode(CadenceWatch),

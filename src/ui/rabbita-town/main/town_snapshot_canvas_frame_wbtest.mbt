@@ -186,6 +186,7 @@ extern "js" fn canvas_frame_test_install_harness(with_canvas : Bool) -> Unit =
   #|     "addEventListener",
   #|     "removeEventListener",
   #|     "matchMedia",
+  #|     "__townReducedMotion",
   #|     "__moontownGoldenValleyCamera",
   #|     "__moontownGoldenValleyCameraArtVersion",
   #|     "__moontownGoldenValleyCanvasSchedule",
@@ -202,6 +203,7 @@ extern "js" fn canvas_frame_test_install_harness(with_canvas : Bool) -> Unit =
   #|   const descriptors = new Map(
   #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
   #|   );
+  #|   delete globalThis.__townReducedMotion;
   #|   const callbacks = new Map();
   #|   const globalListeners = new Map();
   #|   const bucket = (table, name) => {
@@ -726,8 +728,8 @@ test "one page render threads the exact same TownSnapshot through its surfaces" 
   )
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   canvas_frame_test_install_harness(false)
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_page_with_snapshot(dispatch, model, supplied),
     ),
   )

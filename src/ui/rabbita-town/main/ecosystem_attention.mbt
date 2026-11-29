@@ -1,16 +1,22 @@
 ///|
-/// Provenance is carried on every visible intention and attention signal.
-/// Only `RuntimeLive` may use present-tense claims about real work.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_constructor-unused_value")
+#derive(Debug, Eq)
 priv enum EcosystemProvenance {
+  /// Provenance is carried on every visible intention and attention signal.
+  /// Only `RuntimeLive` may use present-tense claims about real work.
   RuntimeLive
   RuntimeRecord
   AmbientPreview
   LocalPlayer
   AuthoredPlace
   LocalPlace
-} derive(Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value-unused_constructor")
+#derive(Debug, Eq)
 priv enum EcosystemBehavior {
   Coordinate
   Research
@@ -23,14 +29,17 @@ priv enum EcosystemBehavior {
   Rest
   Deliver
   Celebrate
-} derive(Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value-unused_constructor")
+#derive(Debug, Eq)
 priv enum EcosystemDisclosureLevel {
   Glance
   Nearby
   Inspect
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct EcosystemPlaceCharacter {
@@ -46,6 +55,9 @@ priv struct EcosystemPlaceCharacter {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct EcosystemPlaceProfile {
   id : String
   name : String
@@ -65,9 +77,10 @@ priv struct EcosystemPlaceProfile {
   entrance_x : Int32
   entrance_y : Int32
   provenance : EcosystemProvenance
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv struct EcosystemScheduleBeat {
   duration_ticks : Int32
   place_id : String
@@ -75,9 +88,12 @@ priv struct EcosystemScheduleBeat {
   short_intention : String
   detail : String
   interaction_label : String
-} derive(Debug)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct EcosystemPreviewResidentProfile {
   id : String
   name : String
@@ -90,9 +106,12 @@ priv struct EcosystemPreviewResidentProfile {
   focus : Int32
   phase_offset : Int32
   schedule : Array[EcosystemScheduleBeat]
-} derive(Debug)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct EcosystemIntention {
   resident_id : String
   resident_name : String
@@ -103,9 +122,10 @@ priv struct EcosystemIntention {
   interaction_label : String
   started_tick : Int32
   provenance : EcosystemProvenance
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv struct EcosystemAttentionSignal {
   id : String
   subject_id : String
@@ -125,29 +145,38 @@ priv struct EcosystemAttentionSignal {
   cooldown_key : String
   cooldown_ticks : Int32
   provenance : EcosystemProvenance
-} derive(Debug)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct EcosystemAttentionReceipt {
   cooldown_key : String
   last_shown_tick : Int32
   show_count : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct EcosystemRankedAttention {
   signal : EcosystemAttentionSignal
   score : Int32
-} derive(Debug)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct EcosystemDisclosure {
   glance : String
   nearby : String
   inspect : String
   provenance_badge : String
   interaction_label : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn ecosystem_positive_mod(value : Int32, modulus : Int32) -> Int32 {
@@ -574,11 +603,6 @@ fn ecosystem_place_profile_for_module(
     entrance_y: civic.entrance_y,
     provenance: AuthoredPlace,
   }
-}
-
-///|
-fn ecosystem_civic_place_profiles() -> Array[EcosystemPlaceProfile] {
-  exact_energy_valley_module_templates().map(ecosystem_place_profile_for_module)
 }
 
 ///|
@@ -1389,48 +1413,7 @@ fn ecosystem_rank_attention(
   if limit < 0 || ranked.length() <= limit {
     ranked
   } else {
-    ranked[:limit].to_array()
-  }
-}
-
-///|
-fn ecosystem_record_attention(
-  history : Array[EcosystemAttentionReceipt],
-  signal : EcosystemAttentionSignal,
-  now_tick : Int32,
-  capacity : Int32,
-) -> Array[EcosystemAttentionReceipt] {
-  let next = history.copy()
-  let mut found = false
-  for index, receipt in next {
-    if receipt.cooldown_key == signal.cooldown_key {
-      next[index] = {
-        cooldown_key: receipt.cooldown_key,
-        last_shown_tick: now_tick,
-        show_count: receipt.show_count + 1,
-      }
-      found = true
-    }
-  }
-  if !found {
-    next.push({
-      cooldown_key: signal.cooldown_key,
-      last_shown_tick: now_tick,
-      show_count: 1,
-    })
-  }
-  let safe_capacity = capacity.max(1)
-  next.sort_by((left, right) => {
-    if left.last_shown_tick != right.last_shown_tick {
-      right.last_shown_tick - left.last_shown_tick
-    } else {
-      left.cooldown_key.compare(right.cooldown_key)
-    }
-  })
-  if next.length() <= safe_capacity {
-    next
-  } else {
-    next[:safe_capacity].to_array()
+    ranked[:limit].to_owned()
   }
 }
 
@@ -1446,19 +1429,6 @@ fn ecosystem_attention_disclosure(
     inspect: "\{signal.headline}\n\{signal.detail}",
     provenance_badge: ecosystem_provenance_badge(signal.provenance),
     interaction_label: signal.interaction_label,
-  }
-}
-
-///|
-fn ecosystem_attention_label(
-  signal : EcosystemAttentionSignal,
-  level : EcosystemDisclosureLevel,
-) -> String {
-  let disclosure = ecosystem_attention_disclosure(signal)
-  match level {
-    Glance => disclosure.glance
-    Nearby => disclosure.nearby
-    Inspect => disclosure.inspect
   }
 }
 
@@ -1532,20 +1502,6 @@ fn ecosystem_preview_canvas_intention(
     nearby_count,
     ecosystem_live_work_place_ids(model),
   )
-}
-
-///|
-fn ecosystem_place_profile_by_id(
-  model : Model,
-  seed : Int32,
-  place_id : String,
-) -> EcosystemPlaceProfile? {
-  for profile in ecosystem_place_profiles(model, seed) {
-    if profile.id == place_id {
-      return Some(profile)
-    }
-  }
-  None
 }
 
 ///|

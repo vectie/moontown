@@ -4,34 +4,6 @@ struct ImportedSurfaceScheduler {
 }
 
 ///|
-impl @cmd.Scheduler for ImportedSurfaceScheduler with fn run_effect(
-  self,
-  _kind,
-  _effect,
-) {
-  self.effects += 1
-}
-
-///|
-impl @cmd.Scheduler for ImportedSurfaceScheduler with fn queue_message(
-  _self,
-  _path,
-  _message,
-) {
-
-}
-
-///|
-impl @cmd.Scheduler for ImportedSurfaceScheduler with fn drain_message(_self) {
-
-}
-
-///|
-impl @cmd.Scheduler for ImportedSurfaceScheduler with fn hooks(_self) {
-  { url_request: None, url_changed: None, }
-}
-
-///|
 extern "js" fn imported_surface_verified_download() -> ImportedOutputDownload =
   #| () => ({ ok: true, message: "", bytes: new TextEncoder().encode("x".repeat(42)) })
 
@@ -65,7 +37,7 @@ fn imported_surface_save_effects(before : Model, after : Model) -> Int32 {
     after,
   )
   let scheduler = ImportedSurfaceScheduler::{ effects: 0, }
-  @cmd.Scheduler::add(scheduler, command)
+  imported_surface_run(scheduler, command)
   scheduler.effects
 }
 
@@ -84,7 +56,7 @@ fn imported_surface_assert_fenced(before : Model, after : Model) -> Unit raise {
     event in [
       ImportedCatalogLoaded(
         before.imported_outputs.generation,
-        imported_fixture_catalog().to_json().stringify(),
+        Json(imported_fixture_catalog()).stringify(),
       ),
       ImportedTextLoaded(
         before.imported_outputs.generation,
@@ -201,8 +173,8 @@ test "imported outputs common boundary preserves legacy state and command" {
   assert_eq(actual.tick, legacy.tick)
   let old_scheduler = ImportedSurfaceScheduler::{ effects: 0, }
   let new_scheduler = ImportedSurfaceScheduler::{ effects: 0, }
-  @cmd.Scheduler::add(old_scheduler, legacy_command)
-  @cmd.Scheduler::add(new_scheduler, actual_command)
+  imported_surface_run(old_scheduler, legacy_command)
+  imported_surface_run(new_scheduler, actual_command)
   assert_eq(old_scheduler.effects, new_scheduler.effects)
   // Already conflicting state is fenced before a stale response can emit save.
   assert_eq(
@@ -364,9 +336,9 @@ test "imported outputs competing-surface guard covers every primary surface with
     assert_eq(after.energy_first_agent_open, competing.energy_first_agent_open)
     assert_eq(after.knowledge_dialog_open, competing.knowledge_dialog_open)
     assert_eq(
-      after.energy_world_delta.to_json(),
-      competing.energy_world_delta.to_json(),
+      Json(after.energy_world_delta),
+      Json(competing.energy_world_delta),
     )
-    assert_eq(after.posts.to_json(), competing.posts.to_json())
+    assert_eq(Json(after.posts), Json(competing.posts))
   }
 }

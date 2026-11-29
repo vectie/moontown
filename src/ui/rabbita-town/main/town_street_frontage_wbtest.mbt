@@ -100,7 +100,7 @@ test "entrance walks are short and start at the street-facing lot edge" {
     deviation: 0,
   }
   let close = town_street_entry_geometry(b, 3, 0, 0, { x: 2.5, y: 0, })
-  assert_true(close is Some(({ x: 1.5, y: 0, .. }, { x: 2.5, y: 0, .. })))
+  assert_true(close is Some(({ x: 1.5, y: 0, }, { x: 2.5, y: 0, })))
   assert_true(town_street_entry_geometry(b, 3, 0, 0, { x: 7, y: 0, }) is None)
   assert_true(town_street_entry_geometry(b, 3, 0, 0, { x: 0, y: 0, }) is None)
 }

@@ -10,9 +10,12 @@ fn energy_valley_intersection_road_preview_active() -> Bool {
 }
 
 ///|
-/// One explicit authoring-only spring cutout. It is never constructed from a
-/// Place, TownCanvasBuilding, parcel, or any other semantic snapshot projection.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct IntersectionRoadPreviewBuilding {
+  /// One explicit authoring-only spring cutout. It is never constructed from a
+  /// Place, TownCanvasBuilding, parcel, or any other semantic snapshot projection.
   id : String
   style : String
   asset_path : String
@@ -22,7 +25,7 @@ priv struct IntersectionRoadPreviewBuilding {
   depth : Int32
   apron : Int32
   depth_key : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Cache the presentation-only procedural layer by blueprint identity. Lot
@@ -580,7 +583,7 @@ fn intersection_road_preview_procedural_buildings(
       })
       for source in sources {
         if raw.length() >= 64 ||
-          source.authored_id is Some ||
+          source.authored_id is Some(_) ||
           !intersection_road_preview_procedural_style_allowed(source.style) {
           continue
         }

@@ -2,6 +2,7 @@
 /// A renderer-neutral identity for every semantic thing that can receive
 /// attention or interaction in the Energy Valley. The bridge deliberately
 /// stays package-local while the world compiler contract is being proven.
+#derive(Debug, Eq)
 priv enum EcosystemPlaceKind {
   EcosystemCivicBuilding
   EcosystemAmbientBuilding
@@ -9,9 +10,10 @@ priv enum EcosystemPlaceKind {
   EcosystemMetroStation
   EcosystemPublicRealm
   EcosystemLandmark
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv enum EcosystemAffordanceKind {
   EcosystemInspect
   EcosystemEnter
@@ -22,51 +24,57 @@ priv enum EcosystemAffordanceKind {
   EcosystemTravel
   EcosystemPublish
   EcosystemGather
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv struct EcosystemGridPoint {
   x : Int32
   y : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv struct EcosystemFootprint {
   x : Int32
   y : Int32
   width : Int32
   depth : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv struct EcosystemTrait {
   key : String
   value : String
   salience : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Attention is split by channel so a future camera, resident brain, or
 /// activity feed can decide why a place matters instead of relying on one
 /// opaque popularity score. All values are clamped to 0..100.
+#derive(Debug, Eq)
 priv struct EcosystemAttentionProfile {
   visual : Int32
   social : Int32
   activity : Int32
   urgency : Int32
   novelty : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Stable resource binding carried by the geographic source. Dynamic task,
 /// agent, health, and activity facts belong exclusively to `TownSnapshot` and
 /// the runtime overlay; keeping them out of this type makes it impossible for
 /// a cached world to retain a stale "live" claim.
+#derive(Debug, Eq)
 priv struct EcosystemPlaceRuntimeBinding {
   runtime_key : String?
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv struct EcosystemPlace {
   id : String
   source_id : String
@@ -79,11 +87,12 @@ priv struct EcosystemPlace {
   traits : Array[EcosystemTrait]
   attention : EcosystemAttentionProfile
   runtime : EcosystemPlaceRuntimeBinding
-} derive(Debug, Eq)
+}
 
 ///|
 /// `threshold` is the point on the place boundary; `access_point` is the road
 /// or public-space point a resident reaches before crossing that threshold.
+#derive(Debug, Eq)
 priv struct EcosystemEntrance {
   id : String
   place_id : String
@@ -94,11 +103,12 @@ priv struct EcosystemEntrance {
   portal_kind : String
   primary : Bool
   accessible : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// A frontage is an explicit semantic edge between a place portal and the
 /// same road cell rendered and used by the current pathfinder.
+#derive(Debug, Eq)
 priv struct EcosystemRoadFrontage {
   id : String
   place_id : String
@@ -108,13 +118,14 @@ priv struct EcosystemRoadFrontage {
   road_mask : Int32
   distance : Int32
   direct : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 /// A pedestrian spur is the physical, cardinal path between an indirect
 /// doorway and the shared road graph. The path always starts at the entrance
 /// threshold and ends on `road_cell_id`; direct frontages intentionally do not
 /// allocate a second path over an already-adjacent road.
+#derive(Debug, Eq)
 priv struct EcosystemPedestrianSpur {
   id : String
   place_id : String
@@ -122,11 +133,12 @@ priv struct EcosystemPedestrianSpur {
   road_cell_id : String
   path : Array[EcosystemGridPoint]
   distance : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 /// Typed road facts are emitted once so rendering, navigation, and future
 /// simulation code can converge on the same connectivity contract.
+#derive(Debug, Eq)
 priv struct EcosystemRoadCell {
   id : String
   x : Int32
@@ -138,9 +150,10 @@ priv struct EcosystemRoadCell {
   streetlight : Bool
   street_tree : Bool
   boardwalk_mask : Int32
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv struct EcosystemWorldAffordance {
   id : String
   kind : EcosystemAffordanceKind
@@ -150,13 +163,16 @@ priv struct EcosystemWorldAffordance {
   attention_weight : Int32
   enabled : Bool
   evidence : String
-} derive(Debug, Eq)
+}
 
 ///|
-/// Compatibility snapshot over the existing mutable tile world. It does not
-/// mutate generation or rendering; it contains only spatial/program facts so
-/// runtime refreshes cannot contaminate or invalidate the static world cache.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct EcosystemWorldSnapshot {
+  /// Compatibility snapshot over the existing mutable tile world. It does not
+  /// mutate generation or rendering; it contains only spatial/program facts so
+  /// runtime refreshes cannot contaminate or invalidate the static world cache.
   schema : String
   seed : UInt32
   cols : Int32
@@ -168,9 +184,12 @@ priv struct EcosystemWorldSnapshot {
   roads : Array[EcosystemRoadCell]
   road_network : @energy_valley_contract.RoadNetwork
   affordances : Array[EcosystemWorldAffordance]
-} derive(Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct EcosystemFrontageCandidate {
   threshold : EcosystemGridPoint
   road : EcosystemGridPoint
@@ -178,7 +197,7 @@ priv struct EcosystemFrontageCandidate {
   direction : String
   distance : Int32
   direct : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 fn ecosystem_world_schema() -> String {

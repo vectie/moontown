@@ -393,15 +393,6 @@ fn energy_valley_major_road_at(
 }
 
 ///|
-fn energy_valley_local_road_at(
-  seed : Int32,
-  grid_x : Int32,
-  grid_y : Int32,
-) -> Bool {
-  energy_valley_framework_local_road_at(seed, grid_x, grid_y)
-}
-
-///|
 fn energy_valley_road_at(seed : Int32, grid_x : Int32, grid_y : Int32) -> Bool {
   energy_valley_framework_road_at(seed, grid_x, grid_y)
 }
@@ -554,15 +545,4 @@ fn energy_valley_tile_kind_at(
       }
     }
   }
-}
-
-///|
-fn energy_valley_buildable_at(
-  seed : Int32,
-  grid_x : Int32,
-  grid_y : Int32,
-) -> Bool {
-  !energy_valley_water_at(seed, grid_x, grid_y) &&
-  !energy_valley_wetland_at(seed, grid_x, grid_y) &&
-  !energy_valley_road_at(seed, grid_x, grid_y)
 }

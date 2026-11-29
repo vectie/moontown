@@ -6,7 +6,7 @@ extern "js" fn collaboration_generation(value : Int32) -> Unit =
 extern "js" fn collaboration_fetch(
   endpoint : String,
   request : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, request) => {
   #|   const requested = JSON.parse(request);
   #|   const unavailable = message => JSON.stringify({contract_version: "moontown.collaboration.reply.v1", request_id: requested.request_id, action: requested.action, ok: false, error: message, books: [], drafts: [], saved: null, prepared: null, work: null, outcomes: [], outcome: null, source_listing: null});
@@ -28,7 +28,7 @@ extern "js" fn collaboration_fetch_download(
   filename : String,
   expected_digest : String,
   expected_size : Int32,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, request, generation, filename, expectedDigest, expectedSize) => {
   #|   try {
   #|     const response = await fetch(endpoint, {method: "POST", headers: {"Content-Type":"application/json"}, body: request});
@@ -57,7 +57,7 @@ extern "js" fn collaboration_fetch_download(
   #| }
 
 ///|
-async fn collaboration_wait(promise : @js.Promise) -> String noraise {
+async fn collaboration_wait(promise : @js.Promise[@js.Value]) -> String noraise {
   promise.wait().cast() catch {
     _ => ""
   }
@@ -92,31 +92,31 @@ fn collaboration_payload(
     "artifact_path": path,
     "payload": if action == "cross-dossier-inquiry" {
       match state.cross_dossier_inquiry_input() {
-        Ok(input) => input.to_json()
+        Ok(input) => Json(input)
         Err(_) => Json::null()
       }
     } else if action == "retained-inquiry" {
       match state.retained_inquiry_input() {
-        Ok(input) => input.to_json()
+        Ok(input) => Json(input)
         Err(_) => Json::null()
       }
     } else if action == "claim-challenge" {
       match state.claim_challenge_input() {
-        Ok(input) => input.to_json()
+        Ok(input) => Json(input)
         Err(_) => Json::null()
       }
     } else if action == "source-list" {
       { "book_id": state.source_book }
     } else if action == "outcome-inspect" || action == "outcome-export" {
       match state.outcome_key {
-        Some(key) => key.to_json()
+        Some(key) => Json(key)
         None => Json::null()
       }
     } else {
       collaboration_work_payload(state)
     },
     "draft": if action == "save" {
-      state.draft.to_json()
+      Json(state.draft)
     } else {
       Json::null()
     },
@@ -178,11 +178,11 @@ fn collaboration_outcome_download(
 fn collaboration_work_payload(state : @collaboration.Client) -> Json {
   let fields : Map[String, Json] = Map([])
   for key, value in state.work_fields {
-    fields[key["work_".length():].to_owned()] = value.to_json()
+    fields[key["work_".length():].to_owned()] = Json(value)
   }
   if state.work is Some(work) {
-    fields["result_digest"] = work.result_digest.to_json()
-    fields["review_version"] = work.review_version.to_json()
+    fields["result_digest"] = Json(work.result_digest)
+    fields["review_version"] = Json(work.review_version)
   }
   Json::object(fields)
 }

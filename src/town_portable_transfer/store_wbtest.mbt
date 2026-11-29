@@ -443,7 +443,8 @@ async test "slow read total deadline cancellation truncation and mismatches expo
     }
     task.cancel()
     task.wait() catch {
-      error => assert_true(@async.is_cancellation_error(error))
+      @async.WaitedTaskAlreadyCancelled => ()
+      error => raise error
     }
   })
   let index = store.load_index()

@@ -1,20 +1,24 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/wenyu-landmark-studio/models"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
-pub fn data_center_observation(String) -> Json
+pub fn data_center_observation(String) -> @json.Json
 
-pub fn data_center_report(Int) -> Json
+pub fn data_center_report(Int32) -> @json.Json
 
-pub fn data_center_study() -> Json
+pub fn data_center_study() -> @json.Json
 
-pub fn future_center_map_parts(Int) -> Json
+pub fn future_center_map_parts(Int32) -> @json.Json
 
-pub fn interior_study() -> Json
+pub fn interior_study() -> @json.Json
 
-pub fn studies() -> Json
+pub fn studies() -> @json.Json
 
-pub fn town_interior_study(String) -> Json
+pub fn town_interior_study(String) -> @json.Json
 
 // Errors
 

@@ -1,8 +1,8 @@
 ///|
 extern "js" fn collaboration_download_fixture(
   mode : String,
-  run : () -> @js.Promise,
-) -> @js.Promise =
+  run : () -> @js.Promise[@js.Value],
+) -> @js.Promise[@js.Value] =
   #| async (mode, run) => {
   #|   const prior = {fetch: globalThis.fetch, document: globalThis.document, generation: globalThis.__townCollaborationGeneration, create: URL.createObjectURL, revoke: URL.revokeObjectURL, timeout: globalThis.setTimeout};
   #|   let clicks = 0;
@@ -30,28 +30,30 @@ extern "js" fn collaboration_download_fixture(
 
 ///|
 async test "collaboration actual download bridge verifies bytes and fences stale callbacks" {
-  let expected = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-  for mode in ["ready", "tamper", "stale", "http-error"] {
-    let result = collaboration_wait(
-      collaboration_download_fixture(mode, fn() {
-        collaboration_fetch_download(
-          "/api/collaboration", "{}", 7, "source.bin", expected, 3,
-        )
-      }),
-    )
-    if mode == "ready" {
-      assert_true(result.contains("clicks=1|bytes=abc"), msg=result)
-    } else {
-      assert_true(result.contains("clicks=0|bytes="), msg=result)
-      if mode == "tamper" {
-        assert_true(result.contains("digest"), msg=result)
-      }
-      if mode == "stale" {
-        assert_true(result.contains("selection changed"), msg=result)
-      }
-      if mode == "http-error" {
-        assert_true(result.contains("Captured source changed"), msg=result)
+  town_test_async(async fn() {
+    let expected = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    for mode in ["ready", "tamper", "stale", "http-error"] {
+      let result = collaboration_wait(
+        collaboration_download_fixture(mode, fn() {
+          collaboration_fetch_download(
+            "/api/collaboration", "{}", 7, "source.bin", expected, 3,
+          )
+        }),
+      )
+      if mode == "ready" {
+        assert_true(result.contains("clicks=1|bytes=abc"), msg=result)
+      } else {
+        assert_true(result.contains("clicks=0|bytes="), msg=result)
+        if mode == "tamper" {
+          assert_true(result.contains("digest"), msg=result)
+        }
+        if mode == "stale" {
+          assert_true(result.contains("selection changed"), msg=result)
+        }
+        if mode == "http-error" {
+          assert_true(result.contains("Captured source changed"), msg=result)
+        }
       }
     }
-  }
+  })
 }

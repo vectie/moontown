@@ -2,8 +2,8 @@
 test "Policy Hall alone exposes the contextual question action" {
   let buildings = golden_valley_buildings(20260727)
   let dispatch = moonclaw_guide_test_dispatch()
-  let policy_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let policy_html = render_test_dom(
+    component_of_html(
       render_policy_hall_question_action(dispatch, buildings[1]),
     ),
   )
@@ -15,8 +15,8 @@ test "Policy Hall alone exposes the contextual question action" {
     policy_html.contains("aria-label=\"打开 Moonclaw，询问昌平政策\""),
   )
   assert_eq(
-    @rabbita.render_to_string(
-      @rabbita.static_cell(
+    render_test_dom(
+      component_of_html(
         render_policy_hall_question_action(dispatch, buildings[0]),
       ),
     ),
@@ -26,8 +26,8 @@ test "Policy Hall alone exposes the contextual question action" {
 
 ///|
 test "Policy Hall publication has a keyboard-operable map entry" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_policy_hall_map_entry(moonclaw_guide_test_dispatch(), init_model()),
     ),
   )
@@ -43,8 +43,8 @@ test "Policy Hall publication has a keyboard-operable map entry" {
     energy_selected_building: Some(golden_valley_buildings(20260727)[1]),
   }
   assert_eq(
-    @rabbita.render_to_string(
-      @rabbita.static_cell(
+    render_test_dom(
+      component_of_html(
         render_policy_hall_map_entry(moonclaw_guide_test_dispatch(), selected),
       ),
     ),
@@ -72,10 +72,8 @@ test "Policy Hall guide explains evidence boundaries and gathers intake facts" {
     phone_contact: moonclaw_guide_contact_id,
     energy_selected_building: Some(buildings[1]),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
-      render_phone_panel(moonclaw_guide_test_dispatch(), model),
-    ),
+  let html = render_test_dom(
+    component_of_html(render_phone_panel(moonclaw_guide_test_dispatch(), model)),
   )
   assert_true(html.contains("Policy Hall · 昌平政策问答"))
   assert_true(html.contains("答复边界"))

@@ -1,30 +1,4 @@
 ///|
-fn render_module_metric(label : String, value : String) -> @rabbita.Html {
-  div(class="module-metric", [
-    span(class="module-metric-label", label),
-    p(value),
-  ])
-}
-
-///|
-fn render_module_metric_grid(
-  worker_label : String,
-  queue_pressure : Int32,
-  health : Int32,
-) -> @rabbita.Html {
-  div(class="module-metric-grid", [
-    render_module_metric("Worker", worker_label),
-    render_module_metric("Queue", "\{queue_pressure}%"),
-    render_module_metric("Health", "\{health}%"),
-  ])
-}
-
-///|
-fn render_module_next_action(next_action : String) -> @rabbita.Html {
-  p(class="module-next-action", "Next: \{next_action}")
-}
-
-///|
 fn render_module_signal(
   signal_class : String,
   signal : String,

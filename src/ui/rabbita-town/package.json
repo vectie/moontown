@@ -2,6 +2,10 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "jsdom": "30.0.0"
+  },
+  "imports": {
+    "#test-dom": "./test-dom-harness.mjs"
   }
 }

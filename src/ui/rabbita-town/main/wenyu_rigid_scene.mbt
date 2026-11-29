@@ -24,7 +24,7 @@ let wenyu_scene_road_prefix : Array[Int32] = []
 ///|
 // One offline-generated label per cell. Zero denotes unpartitioned land,
 // not a verified parcel and not an operational planning ID.
-let wenyu_scene_parcels : Ref[Array[Int32]] = Ref::new([])
+let wenyu_scene_parcels : Ref[Array[Int32]] = Ref::Ref([])
 
 ///|
 fn wenyu_scene_read_parcels(runs : Array[Json]) -> Array[Int32]? {
@@ -140,7 +140,7 @@ fn wenyu_scene_prepare() -> Bool {
     is {
       "schema": String(
         "moontown.wenyu_bank_scene.v2"
-        | "moontown.wenyu_bank_scene.v3"
+        | "moontown.wenyu_bank_scene.v3",
       ),
       "parcelRuns": Array(runs),
       "roadCells": Array(rows),

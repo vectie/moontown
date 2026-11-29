@@ -178,7 +178,7 @@ test "left dike and connected walking streets preserve every registered OSM vert
   let inner : Set[Double] = Set([])
   for id in ids {
     if id is Number(n, ..) {
-      inner.add(n)
+      inner.insert(n)
     }
   }
   guard scene is { "paths": Array(paths), .. } &&

@@ -5,8 +5,8 @@ version = "0.1.9"
 import {
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
-  "vectie/lepusa@0.1.4",
-  "vectie/moonlib@0.1.19",
+  "vectie/lepusa@0.1.7",
+  "vectie/moonlib@0.1.24",
   "vectie/moonchat@0.1.0",
 }
 

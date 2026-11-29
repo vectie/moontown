@@ -23,7 +23,7 @@ fn picker_reply(state : @collaboration.Client, book : String) -> String {
       detail: "Listing truncated and incomplete; unreadable entries: 1. Paths only, save captures bytes.",
     }),
   }
-  reply.to_json().stringify()
+  Json(reply).stringify()
 }
 
 ///|
@@ -51,8 +51,8 @@ test "source picker compiled controls select paths without capture search and fe
     searched.toggle_source("raw/nested/source.bin").draft,
     selected.draft,
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_composer(dispatch, searched)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_composer(dispatch, searched)),
   )
   for
     text in [
@@ -109,7 +109,7 @@ test "source picker compiled controls select paths without capture search and fe
 }
 
 ///|
-extern "js" fn native_picker_evidence() -> @js.Promise =
+extern "js" fn native_picker_evidence() -> @js.Promise[@js.Value] =
   #| async () => {
   #|   const path = globalThis.process?.env?.MOONTOWN_PICKER_EVIDENCE;
   #|   if (!path) return "";
@@ -145,7 +145,7 @@ async test "source picker native listing and saved immutable revision cross comp
   let observed : @collaboration.Reply = @json.from_json(observed_json)
   let observed = { ..observed, source_listing: Some(listing), }
   let selected = initial
-    .settle(initial.generation, "source-list", observed.to_json().stringify())
+    .settle(initial.generation, "source-list", Json(observed).stringify())
     .toggle_source("raw/nested/source.bin")
   assert_eq(
     selected.draft.participants[0].source_paths,
@@ -163,14 +163,14 @@ async test "source picker native listing and saved immutable revision cross comp
   let reopened = opening.settle(
     opening.generation,
     "load",
-    reply.to_json().stringify(),
+    Json(reply).stringify(),
   )
   assert_false(reopened.dirty)
   assert_eq(reopened.revision, saved.revision)
   assert_eq(reopened.sources[0].digest, digest)
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_composer(dispatch, reopened)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_composer(dispatch, reopened)),
   )
   assert_true(html.contains(saved.revision))
   assert_true(html.contains(digest))

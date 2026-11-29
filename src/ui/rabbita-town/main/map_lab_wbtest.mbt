@@ -128,8 +128,8 @@ test "Map Lab inventory exposes semantic StableIds and accepted ledger counts" {
 test "Map Lab stays behind one accessible advanced control" {
   let dispatch = map_lab_test_dispatch()
   let closed_model = init_model()
-  let closed_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let closed_html = render_test_dom(
+    component_of_html(
       render_map_lab(
         dispatch,
         map_lab_test_view(closed_model),
@@ -143,8 +143,8 @@ test "Map Lab stays behind one accessible advanced control" {
   assert_false(closed_html.contains("id=\"map-lab-panel\""))
 
   let open_model = { ..init_model(), map_lab_open: true, }
-  let open_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let open_html = render_test_dom(
+    component_of_html(
       render_map_lab(
         dispatch,
         map_lab_test_view(open_model),
@@ -327,8 +327,8 @@ test "Map Lab exposes rejected placements as searchable diagnostics" {
 ///|
 test "Map Lab canvas exists only while diagnostics are open" {
   let closed_model = init_model()
-  let closed_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let closed_html = render_test_dom(
+    component_of_html(
       render_map_lab_canvas(
         map_lab_test_snapshot(closed_model),
         map_lab_test_canvas_view(closed_model),
@@ -337,8 +337,8 @@ test "Map Lab canvas exists only while diagnostics are open" {
   )
   assert_false(closed_html.contains("map-lab-canvas"))
   let open_model = { ..init_model(), map_lab_open: true, }
-  let open_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let open_html = render_test_dom(
+    component_of_html(
       render_map_lab_canvas(
         map_lab_test_snapshot(open_model),
         map_lab_test_canvas_view(open_model),

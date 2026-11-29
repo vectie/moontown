@@ -1,4 +1,6 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct LiveAutonomyOperatorView {
   template_request_count : Int32
   pending_template_request_count : Int32

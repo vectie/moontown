@@ -28,8 +28,8 @@ test "building interior is a complete layer with Agent work and compute lift" {
     active_energy_valley_seed(),
   )
   let building = golden_valley_buildings(active_energy_valley_seed())[0]
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_building_interior(
         dispatch, model, snapshot, building,
       ),
@@ -64,16 +64,16 @@ test "outdoor indoor and underground render as mutually exclusive planes" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   let base = { ..init_model(), energy_intro_open: false, }
   let building = golden_valley_buildings(active_energy_valley_seed())[0]
-  let indoor_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let indoor_html = render_test_dom(
+    component_of_html(
       render_energy_valley_page(dispatch, {
         ..base,
         town_spatial_layer: TownSpatialLayer::Indoor(building),
       }),
     ),
   )
-  let underground_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let underground_html = render_test_dom(
+    component_of_html(
       render_energy_valley_page(dispatch, {
         ..base,
         town_spatial_layer: TownSpatialLayer::Underground(Some(building)),

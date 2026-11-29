@@ -1,39 +1,46 @@
 ///|
-/// Spatial entity families persisted in the TownLife V3 event log.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv enum TownLifeWorldKind {
+  /// Spatial entity families persisted in the TownLife V3 event log.
   WorldBuilding
   WorldRoadCell
   WorldPark
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Typed payload carried by an add or move event. Road authority is one
 /// event-addressable cell, never a whole connected component.
+#derive(ToJson, FromJson)
 priv enum TownLifeWorldPayload {
   WorldBuildingPayload(GoldenValleyBuilding)
   WorldRoadCellPayload(SavedWorldDeltaGridPoint)
   WorldParkPayload(SavedWorldDeltaPark)
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv enum TownLifeWorldAction {
   WorldAdd(TownLifeWorldPayload)
   WorldMove(TownLifeWorldPayload)
   WorldDelete
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Reset is a causal epoch/watermark. Events from older epochs can be dropped
 /// permanently because a stale shard cannot win against this maximum epoch.
+#derive(ToJson, FromJson)
 priv struct TownLifeWorldEpoch {
   id : String
   dot : TownLifeDot
   stamp : TownLifeCausalStamp
   base_budget : Int32
   base_next_authored_sequence : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct TownLifeWorldEvent {
   id : String
   dot : TownLifeDot
@@ -44,25 +51,29 @@ priv struct TownLifeWorldEvent {
   incarnation_id : String
   action : TownLifeWorldAction
   budget_delta : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// One independently mergeable world history for an exact blueprint build.
 /// A digest mismatch is a different state and is never rebound implicitly.
+#derive(ToJson, FromJson)
 priv struct TownLifeWorldState {
   blueprint_id : String
   blueprint_digest : String
   epoch : TownLifeWorldEpoch
   events : Array[TownLifeWorldEvent]
-} derive(ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct TownLifeWorldRejectedEvent {
   event_id : String
   entity_id : String
   reason_code : String
   reason : String
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct TownLifeWorldResolvedIncarnation {
@@ -81,6 +92,8 @@ priv struct TownLifeWorldTransition {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct TownLifeWorldProjection {
   ledger : EnergyValleyWorldDeltaLedger
   rejected : Array[TownLifeWorldRejectedEvent]
@@ -370,7 +383,7 @@ fn town_life_world_merge_states(
   right : ArrayView[TownLifeWorldState],
 ) -> Array[TownLifeWorldState] {
   let joined : Map[String, TownLifeWorldState] = Map([])
-  for raw in left.to_array() + right.to_array() {
+  for raw in left.to_owned() + right.to_owned() {
     let state = town_life_world_normalize_state(raw)
     if state.blueprint_id.is_empty() || state.blueprint_digest.is_empty() {
       continue
@@ -635,7 +648,7 @@ fn town_life_world_event_payload_valid(event : TownLifeWorldEvent) -> Bool {
   if event.action is WorldAdd(_) &&
     (
       event.id != event.incarnation_id ||
-      !event.id.starts_with("\{event.dot.writer_id}:\{event.dot.sequence}:")
+      !event.id.has_prefix("\{event.dot.writer_id}:\{event.dot.sequence}:")
     ) {
     return false
   }
@@ -848,19 +861,6 @@ fn town_life_world_effective_event(
 }
 
 ///|
-fn town_life_world_active_incarnations(
-  histories : ArrayView[TownLifeWorldResolvedIncarnation],
-) -> Array[TownLifeWorldResolvedIncarnation] {
-  let result : Array[TownLifeWorldResolvedIncarnation] = []
-  for incarnation in histories {
-    if incarnation.deletion is None {
-      result.push(incarnation)
-    }
-  }
-  result
-}
-
-///|
 fn town_life_world_operations_for_active(
   active : ArrayView[TownLifeWorldResolvedIncarnation],
 ) -> Array[SavedWorldDeltaOperation] {
@@ -915,7 +915,7 @@ fn town_life_world_ledger(
   for event in state.events {
     if event.kind == WorldBuilding &&
       event.action is WorldAdd(_) &&
-      !event.dot.writer_id.starts_with("0-world-import-") {
+      !event.dot.writer_id.has_prefix("0-world-import-") {
       next_sequence += 1
     }
   }
@@ -1423,11 +1423,11 @@ fn town_life_world_restore_required_road_deletions(
   Array[TownLifeWorldRejectedEvent],
 ) {
   if deleted.is_empty() {
-    return (raw_active.to_array(), [])
+    return (raw_active.to_owned(), [])
   }
   let world = energy_valley_base_contract_world_for_seed(seed)
   let base_roads = town_life_world_base_road_cells(world)
-  let active = raw_active.to_array()
+  let active = raw_active.to_owned()
   let active_points : Map[String, SavedWorldDeltaGridPoint] = Map([])
   let active_by_tile : Map[String, TownLifeWorldResolvedIncarnation] = Map([])
   let deleted_by_tile : Map[String, TownLifeWorldResolvedIncarnation] = Map([])
@@ -1685,7 +1685,7 @@ fn town_life_world_filter_geometry(
   let accepted_by_key : Map[String, TownLifeWorldResolvedIncarnation] = Map([])
   let rejected : Array[TownLifeWorldRejectedEvent] = []
   let occupied : Map[String, String] = Map([])
-  let ordered = candidates.to_array()
+  let ordered = candidates.to_owned()
   ordered.sort_by((a, b) => town_life_world_event_compare(a.add, b.add))
   for incarnation in ordered {
     if incarnation.kind == WorldRoadCell {
@@ -1919,7 +1919,7 @@ fn town_life_world_projection_core(
               reason_code: "inactive-transition",
               reason: "Delete targets an incarnation that is not active.",
             })
-          Some(current) => {
+          Some(_) => {
             active_by_key.remove(key)
             if transition.incarnation.kind == WorldRoadCell {
               deleted_road_cells[key] = transition.incarnation
@@ -2228,16 +2228,6 @@ fn town_life_world_projection(
 }
 
 ///|
-/// Structural performance guard: road-cell count never increases cheap spatial
-/// validation passes. Full TownSnapshot compilation is outside CRDT projection.
-fn town_life_world_fast_path_validation_pass_bound(
-  state : TownLifeWorldState,
-) -> Int32 {
-  ignore(state)
-  2
-}
-
-///|
 fn town_life_world_projection_for_states(
   states : ArrayView[TownLifeWorldState],
   seed : Int32,
@@ -2491,51 +2481,6 @@ fn town_life_world_delete_entity(
       } else {
         0
       },
-    },
-    seed,
-  )
-}
-
-///|
-fn town_life_world_move_entity(
-  model : Model,
-  kind : TownLifeWorldKind,
-  entity_id : String,
-  payload : TownLifeWorldPayload,
-) -> Model {
-  if kind == WorldRoadCell ||
-    !town_life_world_payload_matches_kind(kind, payload) {
-    return model
-  }
-  let seed = active_energy_valley_seed()
-  let current = town_life_world_ensure_seed_state(
-    town_life_refresh_model_from_storage(model),
-    seed,
-  )
-  let incarnation = match
-    town_life_world_current_incarnation(current, kind, entity_id) {
-    Some(value) => value
-    None => return model
-  }
-  let state = town_life_world_state_for_seed(
-    current.town_life_world_states,
-    seed,
-  )
-  let (dot, stamp, event_id, stamped) = town_life_next_event(
-    current, "world-move",
-  )
-  town_life_world_store_event(
-    stamped,
-    {
-      id: event_id,
-      dot,
-      stamp,
-      epoch_id: state.epoch.id,
-      kind,
-      entity_id,
-      incarnation_id: incarnation.incarnation_id,
-      action: WorldMove(payload),
-      budget_delta: 0,
     },
     seed,
   )

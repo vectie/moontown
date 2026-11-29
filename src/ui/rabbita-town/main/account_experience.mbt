@@ -1,13 +1,19 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum AccountExperienceKind {
   VisitorExperience
   MemberExperience
   PaidExperience
   EnterpriseExperience
   AdminExperience
-} derive(Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, FromJson)
 priv struct AccountExperience {
   contract_id : String
   user_id : String
@@ -21,22 +27,26 @@ priv struct AccountExperience {
   tenant_choices : Array[AccountTenantChoice]
   home_surface : String
   visitor : Bool
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct AccountTenantChoice {
   tenant_id : String
   tenant_name : String
   plan : String
   roles : Array[String]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct AccountNavItem {
   label : String
   href : String
   primary : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum AccountSurfaceRenderPlan {
@@ -205,17 +215,6 @@ fn account_navigation_href(
   }
   let separator = if href.contains("?") { "&" } else { "?" }
   href + separator + "demo=1&account=" + account_experience_query_name(kind)
-}
-
-///|
-fn account_experience_name(kind : AccountExperienceKind) -> String {
-  match kind {
-    VisitorExperience => "游客"
-    MemberExperience => "统一账户"
-    PaidExperience => "个人"
-    EnterpriseExperience => "团队"
-    AdminExperience => "管理员"
-  }
 }
 
 ///|

@@ -1,7 +1,9 @@
 ///|
-/// One road-enclosed Wenyu block. Cells are encoded as `y * cols + x` so the
-/// layout stays compact while every placement caller shares the same identity.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EnergyValleyRoadBlock {
+  /// One road-enclosed Wenyu block. Cells are encoded as `y * cols + x` so the
+  /// layout stays compact while every placement caller shares the same identity.
   ordinal : Int32
   anchor_x : Int32
   anchor_y : Int32
@@ -13,10 +15,12 @@ priv struct EnergyValleyRoadBlock {
 }
 
 ///|
-/// One dry four-neighbor region inside a road block. Water and wetland may
-/// split a legal road enclosure into several placement regions without
-/// changing the parent block identity.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EnergyValleyRoadBlockRegion {
+  /// One dry four-neighbor region inside a road block. Water and wetland may
+  /// split a legal road enclosure into several placement regions without
+  /// changing the parent block identity.
   ordinal : Int32
   block_ordinal : Int32
   anchor_x : Int32
@@ -29,10 +33,12 @@ priv struct EnergyValleyRoadBlockRegion {
 }
 
 ///|
-/// Package-local placement authority. The canonical Wenyu road rows preserve
-/// the 75 authored block identities; degraded startup derives the same shape
-/// from the typed road graph available to the Canvas and pathfinder.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EnergyValleyRoadBlockLayout {
+  /// Package-local placement authority. The canonical Wenyu road rows preserve
+  /// the 75 authored block identities; degraded startup derives the same shape
+  /// from the typed road graph available to the Canvas and pathfinder.
   blocks : Array[EnergyValleyRoadBlock]
   regions : Array[EnergyValleyRoadBlockRegion]
   block_by_tile : Array[Array[Int32]]

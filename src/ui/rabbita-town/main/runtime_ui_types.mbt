@@ -1,4 +1,6 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct WorkerSim {
   id : String
   title : String

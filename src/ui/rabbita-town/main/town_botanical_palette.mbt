@@ -8,16 +8,16 @@ fn town_botanical_tree_kind(
   seed : Double,
   waterside : Bool,
 ) -> Int32 {
-  let local = (seed * 1000.0).floor().to_int().abs() % 10
-  if waterside && local < 6 {
+  let local_color = (seed * 1000.0).floor().to_int().abs() % 10
+  if waterside && local_color < 6 {
     return 3
   }
   let grove = energy_valley_mod(x / 13 * 7 + y / 11 * 3, 5)
   let dominant = [0, 1, 2, 4, 5][grove]
-  if local < 7 {
+  if local_color < 7 {
     dominant
   } else {
-    [0, 1, 2, 4, 5][local % 5]
+    [0, 1, 2, 4, 5][local_color % 5]
   }
 }
 

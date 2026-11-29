@@ -15,7 +15,7 @@ extern "js" fn inspect_research_handoff_json(
   handoff_url : String,
   handoff_contract : String,
   handoff_id : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, handoffUrl, handoffContract, handoffId) => {
   #|   const requestedUrl = String(handoffUrl || "");
   #|   try {
@@ -53,7 +53,7 @@ extern "js" fn inspect_research_handoff_json(
 
 ///|
 async fn wait_research_handoff_inspection(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> String noraise {
   promise.wait().cast() catch {
     _ =>
@@ -68,7 +68,7 @@ extern "js" fn execute_research_handoff_json(
   handoff_url : String,
   handoff_contract : String,
   handoff_id : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, action, handoffUrl, handoffContract, handoffId) => {
   #|   const requestedAction = action === "reconcile" ? "reconcile" : "start";
   #|   const requestedUrl = String(handoffUrl || "");
@@ -118,7 +118,7 @@ extern "js" fn execute_research_handoff_json(
 
 ///|
 async fn wait_research_handoff_execution(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> String noraise {
   promise.wait().cast() catch {
     _ =>

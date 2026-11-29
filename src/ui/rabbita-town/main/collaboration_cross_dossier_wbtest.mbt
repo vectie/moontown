@@ -37,8 +37,8 @@ test "cross dossier UI retains added excerpts across inspection and sends the ex
     )
     .edit("inquiry_add_dossier", "add")
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_outcomes(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_outcomes(dispatch, state)),
   )
   for
     expected in [
@@ -73,10 +73,10 @@ test "cross dossier UI retains added excerpts across inspection and sends the ex
     } else {
     fail("Expected cross-dossier save API request")
   }
-  assert_eq(payload, input.to_json())
+  assert_eq(payload, Json(input))
   let removed = state.edit(
     "inquiry_remove_dossier",
-    original.key.to_json().stringify(),
+    Json(original.key).stringify(),
   )
   assert_eq(removed.inquiry_dossiers.length(), 1)
   assert_true(removed.cross_dossier_inquiry_preview() is Err(_))

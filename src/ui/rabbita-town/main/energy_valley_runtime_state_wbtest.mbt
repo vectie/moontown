@@ -243,8 +243,8 @@ test "runtime building lens exposes auditable work behind disclosure" {
     1,
     110000.0,
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_module_work_lens(
         state,
         wenyu_module_building_test_module(),

@@ -11,6 +11,7 @@ priv struct TownBearingVertex {
 priv struct TownBearingMesh {
   points : Array[Double]
   colors : Array[String]
+  mut paint_buffers : (FixedArray[Double], FixedArray[String])?
 }
 
 ///|
@@ -30,6 +31,7 @@ fn town_bearing_quad(
   ps : Array[TownBearingVertex],
   color : String,
 ) -> Unit {
+  mesh.paint_buffers = None
   for p in ps {
     mesh.points.push((bearing.east.x * p.u + bearing.north.x * p.v) * span)
     mesh.points.push((bearing.east.y * p.u + bearing.north.y * p.v) * span)
@@ -223,7 +225,7 @@ fn town_bearing_make_mesh(
   style : String,
   variant : Int32,
 ) -> TownBearingMesh {
-  let mesh : TownBearingMesh = { points: [], colors: [], }
+  let mesh : TownBearingMesh = { points: [], colors: [], paint_buffers: None, }
   let archetype = town_bearing_archetype(style, variant)
   let blocks = archetype.blocks
   // Back-to-front ground anchors, with roofs and their fixtures attached to
@@ -446,10 +448,10 @@ fn town_bearing_mesh(
 }
 
 ///|
-extern "js" fn town_bearing_paint_mesh(
+extern "js" fn town_bearing_paint_mesh_ffi(
   c : @dom.CanvasRenderingContext2D,
-  points : Array[Double],
-  colors : Array[String],
+  points : FixedArray[Double],
+  colors : FixedArray[String],
   sx : Double,
   sy : Double,
   zoom : Double,
@@ -481,6 +483,31 @@ extern "js" fn town_bearing_paint_mesh(
   #| }
 
 ///|
+// Own the native JS buffers with the mesh: bitmap-cache identity must survive
+// repeated frames, without copying all vertices on every paint.
+#cfg(target="js")
+fn town_bearing_paint_mesh(
+  c : @dom.CanvasRenderingContext2D,
+  mesh : TownBearingMesh,
+  sx : Double,
+  sy : Double,
+  zoom : Double,
+) -> Unit {
+  let (points, colors) = match mesh.paint_buffers {
+    Some(buffers) => buffers
+    None => {
+      let buffers = (
+        FixedArray::from_array(mesh.points[:]),
+        FixedArray::from_array(mesh.colors[:]),
+      )
+      mesh.paint_buffers = Some(buffers)
+      buffers
+    }
+  }
+  town_bearing_paint_mesh_ffi(c, points, colors, sx, sy, zoom)
+}
+
+///|
 fn town_bearing_draw_building(
   context : @dom.CanvasRenderingContext2D,
   building : IntersectionRoadPreviewBuilding,
@@ -493,8 +520,7 @@ fn town_bearing_draw_building(
   let mesh = town_bearing_mesh(building, bearing?, variant?)
   town_bearing_paint_mesh(
     context,
-    mesh.points,
-    mesh.colors,
+    mesh,
     golden_screen_x(x, y, width),
     golden_screen_y(x, y, height),
     golden_valley_camera_zoom(),
@@ -514,7 +540,7 @@ fn town_bearing_draw_lot(
   let (x, y) = intersection_road_preview_building_center(building)
   let b = bearing.unwrap_or_else(() => town_building_bearing(building))
   let span = town_bearing_span(b, building.width, building.depth)
-  let mesh : TownBearingMesh = { points: [], colors: [], }
+  let mesh : TownBearingMesh = { points: [], colors: [], paint_buffers: None, }
   town_bearing_roof(mesh, b, span, 0, 0, 1, 1, 0, "#adc393")
   town_bearing_roof(mesh, b, span, 0, 0, 0.92, 0.92, 0.001, "#e5dfce")
   for
@@ -540,8 +566,7 @@ fn town_bearing_draw_lot(
   town_bearing_roof(mesh, b, span, 0.35, -0.37, 0.15, 0.10, 0.002, "#93af78")
   town_bearing_paint_mesh(
     context,
-    mesh.points,
-    mesh.colors,
+    mesh,
     golden_screen_x(x, y, width),
     golden_screen_y(x, y, height),
     golden_valley_camera_zoom(),

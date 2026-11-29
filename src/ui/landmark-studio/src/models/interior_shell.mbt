@@ -365,7 +365,7 @@ pub fn interior_study() -> Json {
   }
   {
     "study": ToJson::to_json(study),
-    "zones": zones.to_json(),
+    "zones": Json(zones),
     "subdivisions": [
       { "parent": "304", "ids": ["304-1", "304-2", "304-3", "304-4", "304-5"] },
       { "parent": "307", "ids": ["307-A", "307-B"] },
