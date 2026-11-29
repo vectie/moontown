@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct Point {
   x : Double
   y : Double
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct Sample {
@@ -15,15 +16,15 @@ priv struct Sample {
 /// perimeter and positive triangle areas prevent folds in this regular mesh.
 pub struct Field {
   offsets : Array[Point]
-  pub before_rms : Double
-  pub after_rms : Double
-  pub iterations : Int
+  before_rms : Double
+  after_rms : Double
+  iterations : Int32
 }
 
 ///|
 pub fn identity() -> Field {
   {
-    offsets: Array::make(33 * 19, { x: 0.0, y: 0.0 }),
+    offsets: Array::make(33 * 19, { x: 0.0, y: 0.0, }),
     before_rms: 0.0,
     after_rms: 0.0,
     iterations: 0,
@@ -31,7 +32,7 @@ pub fn identity() -> Field {
 }
 
 ///|
-fn triangle(p : Point) -> Array[(Int, Double)] {
+fn triangle(p : Point) -> Array[(Int32, Double)] {
   let cx = (p.x / 8.0).to_int().max(0).min(31)
   let cy = (p.y / 8.0).to_int().max(0).min(17)
   let u = (p.x / 8.0 - cx.to_double()).max(0.0).min(1.0)
@@ -53,7 +54,7 @@ pub fn Field::project(self : Field, p : Point) -> Point {
     x += self.offsets[index].x * weight
     y += self.offsets[index].y * weight
   }
-  { x, y }
+  { x, y, }
 }
 
 ///|
@@ -79,7 +80,7 @@ pub fn Field::segment(self : Field, a : Point, b : Point) -> Array[Point] {
   for t in cuts {
     if t - previous > 0.0000001 {
       result.push(
-        self.project({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }),
+        self.project({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, }),
       )
       previous = t
     }
@@ -98,7 +99,7 @@ fn area(a : Point, b : Point, c : Point) -> Double {
 }
 
 ///|
-fn mesh_point(offsets : Array[Point], i : Int) -> Point {
+fn mesh_point(offsets : Array[Point], i : Int32) -> Point {
   {
     x: (i % 33 * 8).to_double() + offsets[i].x,
     y: (i / 33 * 8).to_double() + offsets[i].y,
@@ -106,7 +107,7 @@ fn mesh_point(offsets : Array[Point], i : Int) -> Point {
 }
 
 ///|
-fn safe_vertex(offsets : Array[Point], i : Int) -> Bool {
+fn safe_vertex(offsets : Array[Point], i : Int32) -> Bool {
   let x = i % 33
   let y = i / 33
   if offsets[i].x * offsets[i].x + offsets[i].y * offsets[i].y > 100.0 {
@@ -139,7 +140,7 @@ pub fn Field::minimum_area(self : Field) -> Double {
   let mut result = 1.0
   for y in 0..<18 {
     for x in 0..<32 {
-      let a = self.project({ x: (x * 8).to_double(), y: (y * 8).to_double() })
+      let a = self.project({ x: (x * 8).to_double(), y: (y * 8).to_double(), })
       let b = self.project({
         x: ((x + 1) * 8).to_double(),
         y: (y * 8).to_double(),
@@ -170,7 +171,7 @@ pub fn Field::water_conflict_edges(
   self : Field,
   source : Json,
   terrain : Json,
-) -> Int {
+) -> Int32 {
   let terrain_rows = rows(terrain)
   if terrain_rows.length() != 144 ||
     terrain_rows.any(row => row.length() != 256) {
@@ -244,8 +245,8 @@ fn number(value : Json) -> Double {
 ///|
 fn point(value : Json) -> Point {
   match value {
-    Array([x, y, ..]) => { x: number(x) / 1000.0, y: number(y) / 1000.0 }
-    _ => { x: 0.0, y: 0.0 }
+    Array([x, y, ..]) => { x: number(x) / 1000.0, y: number(y) / 1000.0, }
+    _ => { x: 0.0, y: 0.0, }
   }
 }
 
@@ -272,7 +273,7 @@ fn nearest_grid(
       let wet = labels[y][x] == 'r' || labels[y][x] == 'l'
       if (bridge && code == 'b') ||
         (!bridge && (code == 'M' || code == 'R') && !wet) {
-        grid[y * 256 + x] = Some({ x: x.to_double(), y: y.to_double() })
+        grid[y * 256 + x] = Some({ x: x.to_double(), y: y.to_double(), })
       }
     }
   }
@@ -283,7 +284,7 @@ fn nearest_grid(
         let index = if reverse { 256 * 144 - 1 - ordinal } else { ordinal }
         let x = index % 256
         let y = index / 256
-        let p : Point = { x: x.to_double(), y: y.to_double() }
+        let p : Point = { x: x.to_double(), y: y.to_double(), }
         let mut best = match grid[index] {
           Some(q) => distance2(p, q)
           None => 1000000000.0
@@ -374,7 +375,7 @@ pub fn fit(source : Json, design : Json, terrain : Json) -> Field {
       for step in 0..<steps {
         let t = (step.to_double() + 0.5) / steps.to_double()
         samples.push({
-          point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
+          point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, },
           bridge,
         })
       }
@@ -401,7 +402,7 @@ pub fn fit(source : Json, design : Json, terrain : Json) -> Field {
         }
       }
     }
-    let deltas = Array::make(33 * 19, { x: 0.0, y: 0.0 })
+    let deltas = Array::make(33 * 19, { x: 0.0, y: 0.0, })
     for y in 1..<18 {
       for x in 1..<32 {
         let i = y * 33 + x
@@ -419,7 +420,7 @@ pub fn fit(source : Json, design : Json, terrain : Json) -> Field {
           (ny - current.y) * 0.8 -
           current.y * 0.002
         let scale = (0.35 / (dx * dx + dy * dy).sqrt().max(0.000001)).min(1.0)
-        deltas[i] = { x: dx * scale, y: dy * scale }
+        deltas[i] = { x: dx * scale, y: dy * scale, }
       }
     }
     let mut accepted = false
@@ -452,7 +453,7 @@ pub fn fit(source : Json, design : Json, terrain : Json) -> Field {
         let next_score = score(candidate, samples, land, bridges)
         if next_score < best_score - 0.000001 {
           best_score = next_score
-          field = { ..candidate, after_rms: next_score }
+          field = { ..candidate, after_rms: next_score, }
           accepted = true
           break
         }
@@ -463,5 +464,5 @@ pub fn fit(source : Json, design : Json, terrain : Json) -> Field {
       break
     }
   }
-  { ..field, before_rms: initial, after_rms: best_score }
+  { ..field, before_rms: initial, after_rms: best_score, }
 }

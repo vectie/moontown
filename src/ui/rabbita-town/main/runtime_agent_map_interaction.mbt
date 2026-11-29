@@ -10,28 +10,34 @@ priv struct RuntimeAgentMapPosition {
 }
 
 ///|
-/// A runtime Agent follows the same semantic lifecycle as an ambient resident.
-/// `RuntimeRouteUnreachable` is deliberately distinct from `RuntimeRouteInside`:
-/// missing Place/portal/road evidence must never be presented as arrival.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum RuntimeAgentRoutePhase {
+  /// A runtime Agent follows the same semantic lifecycle as an ambient resident.
+  /// `RuntimeRouteUnreachable` is deliberately distinct from `RuntimeRouteInside`:
+  /// missing Place/portal/road evidence must never be presented as arrival.
   RuntimeRouteTraveling
   RuntimeRouteArriving
   RuntimeRouteInside
   RuntimeRouteUnreachable
-} derive(Debug, Eq)
+}
 
 ///|
-/// One evidence-backed runtime journey. The route is the contract's
-/// Place -> primary portal -> pedestrian RoadNetwork -> primary portal path.
-/// A sprite position exists only while the Agent is actually outside.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct RuntimeAgentJourney {
+  /// One evidence-backed runtime journey. The route is the contract's
+  /// Place -> primary portal -> pedestrian RoadNetwork -> primary portal path.
+  /// A sprite position exists only while the Agent is actually outside.
   phase : RuntimeAgentRoutePhase
   path : Array[(Double, Double)]
   position : (Double, Double)?
   facing_left : Bool
   progress_per_mille : Int32
   since_tick : Int32
-} derive(Debug)
+}
 
 ///|
 /// Keep route timing identical to the canvas renderer. Centralizing the value
@@ -282,19 +288,6 @@ fn golden_valley_runtime_agent_journey(
       ),
     ),
   )
-}
-
-///|
-/// Pure route-position calculation used by interaction tests and by the live
-/// clock wrapper. The caller supplies elapsed time so route geometry can be
-/// verified without a browser clock.
-fn golden_valley_runtime_agent_world_position_at(
-  model : Model,
-  seed : Int32,
-  agent : EnergyValleyRuntimeAgent,
-  elapsed_seconds : Double,
-) -> (Double, Double)? {
-  golden_valley_runtime_agent_journey_at(model, seed, agent, elapsed_seconds).position
 }
 
 ///|

@@ -1,10 +1,11 @@
-///|
+----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/shell",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }
+----
 
 ///|
 async fn main {
@@ -12,7 +13,10 @@ async fn main {
     [_, count, size] => (@string.parse_int(count), @string.parse_int(size))
     [_, count] => (@string.parse_int(count), 4)
     [_] => (4, 4)
-    _ => fail("Usage: moon run scripts/test-rabbita-sharded.mbtx [SHARDS] [FILES_PER_BATCH]")
+    _ =>
+      fail(
+        "Usage: moon run scripts/test-rabbita-sharded.mbtx [SHARDS] [FILES_PER_BATCH]",
+      )
   }
   guard workers >= 1 && workers <= 8 else {
     fail("SHARDS must be between 1 and 8")

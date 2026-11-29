@@ -58,36 +58,3 @@ fn find_module_for_book(book_id : String) -> WenyuTownModule? {
   }
   None
 }
-
-///|
-fn find_module_book_projection(
-  model : Model,
-  civic : WenyuTownModule,
-) -> BookProjectionFragment? {
-  for projection in model.module_projections {
-    if module_book_matches(civic, projection.book_id) {
-      return Some(projection)
-    }
-  }
-  None
-}
-
-///|
-fn find_module_civic_health(
-  model : Model,
-  civic : WenyuTownModule,
-) -> CivicServiceHealthSnapshot? {
-  match model.civic_status {
-    Some(status) => {
-      for health in status.services {
-        if module_book_matches(civic, health.book_id) ||
-          normalize_module_binding_key(health.service_id) ==
-          normalize_module_binding_key(civic.id) {
-          return Some(health)
-        }
-      }
-      None
-    }
-    None => None
-  }
-}

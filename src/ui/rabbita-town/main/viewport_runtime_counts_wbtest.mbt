@@ -1,7 +1,7 @@
 ///|
 fn runtime_count_test_worker(status : @core.WorkerStatus) -> WorkerSim {
   {
-    id: "worker-\{status.to_string()}",
+    id: "worker-\{Show::to_string(status)}",
     title: "Runtime Worker",
     role: "test",
     book_id: "book",
@@ -19,7 +19,7 @@ fn runtime_count_test_worker_with_role(
   role : String,
 ) -> WorkerSim {
   {
-    id: "worker-\{status.to_string()}-\{role}",
+    id: "worker-\{Show::to_string(status)}-\{role}",
     title: "Runtime Worker",
     role,
     book_id: "book",
@@ -38,7 +38,7 @@ fn runtime_count_test_execution(
   @core.TaskExecutionRecord::new(
     task_id="task-town-shell-code-patch",
     book_id="wenyu-town-shell",
-    packet_id="packet-\{status.to_string()}",
+    packet_id="packet-\{Show::to_string(status)}",
     packet_path="packet.json",
     status~,
     summary="test execution",

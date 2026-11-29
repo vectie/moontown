@@ -9,10 +9,6 @@ extern "js" fn authoritative_energy_valley_transport_ready() -> Bool =
   #|   "moontown.energy-valley.transport.v1"
 
 ///|
-extern "js" fn authoritative_energy_valley_transport_digest() -> String =
-  #| () => globalThis.__moontownEnergyValleyTransport?.payloadSha256 || ""
-
-///|
 extern "js" fn authoritative_energy_valley_transport_record_count(
   bridge : Bool,
 ) -> Int32 =

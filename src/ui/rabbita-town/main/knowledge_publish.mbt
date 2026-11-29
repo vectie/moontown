@@ -173,12 +173,13 @@ fn knowledge_runtime_result_link(
 }
 
 ///|
+#derive(Eq)
 priv enum KnowledgeRuntimeEvidenceState {
   RuntimeVerifiedEvidence
   RuntimeReviewEvidence
   RuntimeInProgressEvidence
   RuntimeFailedEvidence
-} derive(Eq)
+}
 
 ///|
 fn knowledge_runtime_progress_is_evidence(

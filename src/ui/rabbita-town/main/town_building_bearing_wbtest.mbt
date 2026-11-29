@@ -136,7 +136,7 @@ test "local geographic north varies across the projective map and mesh verticals
     @math.atan2(32.0 * (b.north.x - b.north.y), -16.0 * (b.north.x + b.north.y))
   }
   assert_true((angle(a) - angle(b)).abs() > 0.001)
-  let mesh : TownBearingMesh = { points: [], colors: [], }
+  let mesh : TownBearingMesh = { points: [], colors: [], paint_buffers: None, }
   town_bearing_quad(
     mesh,
     b,
@@ -164,7 +164,11 @@ test "reverse-bearing lots have windows on both exposed walls" {
   }
   let block = town_bearing_volume(0, 0, 0.6, 0.5, 3)
   for side in 0..<4 {
-    let mesh : TownBearingMesh = { points: [], colors: [], }
+    let mesh : TownBearingMesh = {
+      points: [],
+      colors: [],
+      paint_buffers: None,
+    }
     town_bearing_facade(
       mesh, bearing, 3, block, side, "block", "parallel-apartments",
     )

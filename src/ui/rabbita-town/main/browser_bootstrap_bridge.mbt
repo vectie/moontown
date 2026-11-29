@@ -134,10 +134,6 @@ extern "js" fn load_bootstrap_wenyu_modules_json() -> String =
   #| () => globalThis.__wenyuTownModulesJson || "{\"modules\":[]}"
 
 ///|
-extern "js" fn wenyu_modules_version() -> Int32 =
-  #| () => globalThis.__wenyuTownModulesVersion || 0
-
-///|
 extern "js" fn load_bootstrap_knowledge_domain_catalog_json() -> String =
   #| () => globalThis.__moontownKnowledgeDomainCatalogJson || ""
 

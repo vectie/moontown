@@ -271,8 +271,8 @@ fn update_neighborhood_manage(
         "title": form.title,
         "description": form.description,
         "location": form.location,
-        "starts_ms": browser_timestamp_ms(form.starts).to_json(),
-        "ends_ms": browser_timestamp_ms(form.ends).to_json(),
+        "starts_ms": Json(browser_timestamp_ms(form.starts)),
+        "ends_ms": Json(browser_timestamp_ms(form.ends)),
         "capacity": capacity,
       })
     }

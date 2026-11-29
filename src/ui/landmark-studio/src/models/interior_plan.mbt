@@ -11,6 +11,7 @@ fn plan_z(v : Double) -> Double {
 }
 
 ///|
+#derive(ToJson)
 priv struct InteriorZone {
   id : String
   name : String
@@ -18,7 +19,7 @@ priv struct InteriorZone {
   evidence : String
   proposal : String
   bounds : Array[Double]
-} derive(ToJson)
+}
 
 ///|
 fn interior_zones() -> Array[InteriorZone] {

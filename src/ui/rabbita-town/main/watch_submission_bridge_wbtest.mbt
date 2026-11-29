@@ -1,8 +1,8 @@
 ///|
 // Exercise the actual product FFI with local promises; never contact a server.
 extern "js" fn watch_bridge_deferred_regression(
-  submit : (String, String, String, String, String) -> @js.Promise,
-) -> @js.Promise =
+  submit : (String, String, String, String, String) -> @js.Promise[@js.Value],
+) -> @js.Promise[@js.Value] =
   #| async submit => {
   #|   const names = ["fetch", "__moontownRefreshRuntimeSnapshots"];
   #|   const originals = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
@@ -57,8 +57,8 @@ extern "js" fn watch_bridge_deferred_regression(
   #| }
 
 ///|
-test "watch bridge waits for HTTP but never waits for secondary snapshot refresh" {
-  @js.async_test(() => {
+async test "watch bridge waits for HTTP but never waits for secondary snapshot refresh" {
+  town_test_async(async fn() {
     let result : String = serial_watch_bridge_fixture(() => {
         watch_bridge_deferred_regression(submit_operator_request_json)
       })

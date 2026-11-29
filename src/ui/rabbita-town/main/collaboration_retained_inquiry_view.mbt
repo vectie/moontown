@@ -145,7 +145,7 @@ fn render_retained_inquiry(
           on_click=dispatch(
             CollaborationEdit(
               "inquiry_remove_dossier",
-              dossier.origin.to_json().stringify(),
+              Json(dossier.origin).stringify(),
             ),
           ),
           "移除此记录",

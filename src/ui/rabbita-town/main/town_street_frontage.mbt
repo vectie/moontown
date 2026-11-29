@@ -72,12 +72,12 @@ fn town_street_parse(svg : String) -> Array[TownStreetSegment] raise {
   let groups = svg.split("<g fill='none' stroke='#ffc46d'").to_array()
   guard groups.length() == 2 else { fail("Missing canonical road group") }
   let result : Array[TownStreetSegment] = []
-  let paths = groups[1].to_string().split("<path d='M").to_array()
+  let paths = groups[1].to_owned().split("<path d='M").to_array()
   for path in paths[1:] {
-    let raw = path.to_string().split("'").to_array()[0].to_string()
+    let raw = path.to_owned().split("'").to_array()[0].to_owned()
     let vertices : Array[WenyuScenePoint] = []
     for vertex in raw.split("L") {
-      let xy = vertex.to_string().split(",").to_array()
+      let xy = vertex.to_owned().split(",").to_array()
       guard xy.length() == 2 else { fail("Unsupported road vertex") }
       let x = @string.parse_double(xy[0])
       let y = @string.parse_double(xy[1])

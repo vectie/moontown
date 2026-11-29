@@ -1,6 +1,7 @@
 ///|
 // Renderer-neutral model commands. Architecture, planting and structure are
 // authored here; the JavaScript adapter only turns these commands into meshes.
+#derive(ToJson)
 priv struct Part {
   kind : String
   material : String
@@ -10,9 +11,10 @@ priv struct Part {
   rotation : Double
   points : Array[Array[Double]]
   caption : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct Study {
   id : String
   title : String
@@ -24,7 +26,7 @@ priv struct Study {
   detail_focus : Array[Double]
   detail_offset : Array[Double]
   parts : Array[Part]
-} derive(ToJson)
+}
 
 ///|
 fn primitive(

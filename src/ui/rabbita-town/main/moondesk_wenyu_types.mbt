@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 priv struct MoondeskHandoffArtifact {
   id : String
   title : String
@@ -9,16 +10,18 @@ priv struct MoondeskHandoffArtifact {
   target_path : String
   summary : String
   import_contract : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct MoondeskHandoffIndex {
   version : Int32
   description : String
   artifacts : Array[MoondeskHandoffArtifact]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct MoondeskBridgeRecord {
   id : String
   kind : String
@@ -28,23 +31,28 @@ priv struct MoondeskBridgeRecord {
   summary : String
   target : String
   created_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct MoondeskBridgeIndex {
   generated_at : String
   moondesk_root_available : Bool
   records : Array[MoondeskBridgeRecord]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct WenyuTownModuleConfig {
   version : Int32
   description : String
   modules : Array[WenyuTownModule]
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct WenyuTownModule {
   id : String
   enabled : Bool
@@ -67,19 +75,4 @@ priv struct WenyuTownModule {
   use_case : String
   agent_flow : String
   summary : String
-} derive(FromJson)
-
-///|
-priv struct WenyuModuleRuntimeState {
-  status_class : String
-  status_label : String
-  source_label : String
-  detail : String
-  running_count : Int32
-  waiting_count : Int32
-  review_count : Int32
-  blocked_count : Int32
-  completed_count : Int32
-  visible_agent_count : Int32
-  issue_count : Int32
 }

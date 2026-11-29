@@ -24,8 +24,8 @@ fn collaboration_test_state() -> @collaboration.Client {
 test "collaboration composer renders authored question Books exact sources reviewers and local actions" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let state = collaboration_test_state()
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_composer(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_composer(dispatch, state)),
   )
   for
     text in [
@@ -69,8 +69,8 @@ test "collaboration prepare and export have no additional acknowledgment gate" {
     revision: "r-example",
     prepared: Some(prepared),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_composer(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_composer(dispatch, state)),
   )
   assert_true(html.contains("下载任务包"))
   assert_true(html.contains("Download handoff.json"))
@@ -112,12 +112,12 @@ test "collaboration newer surface and close invalidate pending replies without c
 test "collaboration request desk routing uses the real third composer" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let model = { ..init_model(), request_composer: CollaborationComposer, }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_request_desk_workspace(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_request_desk_workspace(dispatch, model)),
   )
   assert_true(html.contains("协作研究"))
-  let buttons = @rabbita.render_to_string(
-    @rabbita.static_cell(render_request_shortcuts(dispatch, model)),
+  let buttons = render_test_dom(
+    component_of_html(render_request_shortcuts(dispatch, model)),
   )
   assert_true(buttons.contains("协作"))
 }

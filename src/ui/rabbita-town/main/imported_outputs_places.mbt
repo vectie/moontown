@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 priv struct PlacesState {
   columns : Array[Int32]
   show : Bool
   error : String
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum PlacesMsg {

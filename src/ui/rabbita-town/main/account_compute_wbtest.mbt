@@ -8,13 +8,13 @@ test "account compute distinguishes binding from machine telemetry" {
   assert_true(
     projection.scope
     is Some(
-      { state: "bound", account: Some({ display_name: "Alice", .. }), .. }
+      { state: "bound", account: Some({ display_name: "Alice", .. }), .. },
     ),
   )
   let machine = projection.local_cluster.machines[0]
   assert_eq(secret_compute_workload_label(machine), "工作负载未上报")
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_compute_account_scope(projection)),
+  let html = render_test_dom(
+    component_of_html(render_compute_account_scope(projection)),
   )
   assert_true(html.contains("Alice"))
   assert_true(html.contains("1 台授权机器"))
@@ -25,8 +25,8 @@ test "account compute distinguishes binding from machine telemetry" {
       machines: [{ ..machine, healthy: false, }],
     },
   }
-  let evidence = @rabbita.render_to_string(
-    @rabbita.static_cell(render_secret_compute_evidence(unknown, machine.id)),
+  let evidence = render_test_dom(
+    component_of_html(render_secret_compute_evidence(unknown, machine.id)),
   )
   assert_true(evidence.contains("健康状态未上报"))
   assert_false(evidence.contains("健康检查异常"))
@@ -44,8 +44,8 @@ test "organization choices are action links not opaque identity fields" {
       organizations: [{ id: "org-a", label: "研发团队", }],
     }),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_compute_account_scope(projection)),
+  let html = render_test_dom(
+    component_of_html(render_compute_account_scope(projection)),
   )
   assert_true(html.contains("选择要查看的组织"))
   assert_true(html.contains("compute-organization=org-a"))
@@ -67,8 +67,8 @@ test "shared account entry preserves the deployed origin and never promises loca
     ] {
     assert_eq(shared_account_portal_url(origin), public_entry)
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_compute_account_scope(secret_compute_room_fallback()),
     ),
   )

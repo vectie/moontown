@@ -18,6 +18,7 @@ pub fn exact_energy_valley_default_seed() -> UInt32 {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ExactEnergyValleyTile {
   mut terrain : String
   mut base_terrain : String
@@ -31,9 +32,10 @@ pub(all) struct ExactEnergyValleyTile {
   mut structure_floors : Int32?
   mut structure_width : Int32?
   mut structure_depth : Int32?
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ExactEnergyValleyBuilding {
   id : String
   archetype : String
@@ -49,9 +51,10 @@ pub(all) struct ExactEnergyValleyBuilding {
   entrance_y : Int32
   floors : Int32
   vitality : Double
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ExactEnergyValleyLandmarks {
   civic_core_x : Int32
   civic_core_y : Int32
@@ -59,9 +62,10 @@ pub(all) struct ExactEnergyValleyLandmarks {
   feeder_head_x : Int32
   bridge_columns : Array[Int32]
   south_arterial_y : Int32
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ExactEnergyValleyWorld {
   seed : UInt32
   cols : Int32
@@ -69,7 +73,7 @@ pub(all) struct ExactEnergyValleyWorld {
   tiles : Array[Array[ExactEnergyValleyTile]]
   buildings : Array[ExactEnergyValleyBuilding]
   landmarks : ExactEnergyValleyLandmarks
-} derive(Debug)
+}
 
 ///|
 pub fn ExactEnergyValleyWorld::tile_at(

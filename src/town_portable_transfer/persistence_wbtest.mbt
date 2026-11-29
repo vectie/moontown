@@ -292,7 +292,8 @@ async test "cancellation immediately after durable reservation releases accounti
       }
       task.cancel()
       task.wait() catch {
-        error => assert_true(@async.is_cancellation_error(error))
+        @async.WaitedTaskAlreadyCancelled => ()
+        error => raise error
       }
     })
     let clean = portable_store(root, limits=test_limits())

@@ -214,38 +214,3 @@ fn golden_valley_runtime_agent_motion_seconds(
     )
   }
 }
-
-///|
-fn golden_valley_runtime_agent_activity(
-  state : EnergyValleyRuntimeState,
-  agent : EnergyValleyRuntimeAgent,
-) -> (String, String) {
-  let task = golden_valley_runtime_task_for_agent(state, agent)
-  let kind = match golden_valley_optional_nonempty(agent.activityKind) {
-    Some(value) => value
-    None =>
-      match task {
-        Some(value) => value.activityKind.unwrap_or(value.status).to_lower()
-        None => agent.status.to_lower()
-      }
-  }
-  let label = match golden_valley_optional_nonempty(agent.activityLabel) {
-    Some(value) => value
-    None =>
-      match task {
-        Some(value) => value.activityLabel.unwrap_or(kind)
-        None => kind
-      }
-  }
-  let glyph = match kind {
-    "researching" | "discovery" => "⌕"
-    "discussing" | "collaboration" => "↔"
-    "reviewing" | "review" | "waiting_review" | "waiting" => "✓"
-    "revising" | "revision_requested" => "↺"
-    "returning" => "⇠"
-    "delivering" | "completed" => "⇢"
-    "blocked" | "failed" => "!"
-    _ => "•"
-  }
-  (glyph, label)
-}

@@ -8,6 +8,9 @@ let frontier_core : @frontier.Rect = {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct FrontierExit {
   id : String
   side : String
@@ -15,9 +18,10 @@ priv struct FrontierExit {
   y : Double
   dx : Double
   dy : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct FrontierRiver {
   x : Double
   y : Double
@@ -25,15 +29,16 @@ priv struct FrontierRiver {
   dy : Double
   radius : Double
   drift : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct FrontierBoundary {
   nodes : Array[@landmark_routes.Node]
   edges : Array[@landmark_routes.Edge]
   exits : Array[FrontierExit]
   rivers : Array[FrontierRiver]
-} derive(FromJson)
+}
 
 ///|
 let frontier_boundaries : Array[FrontierBoundary] = []

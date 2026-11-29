@@ -5,6 +5,7 @@ priv struct MoonFlowReceiverRequest {
 }
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverBinding {
   handoff_token : String
   handoff_digest : String
@@ -15,9 +16,10 @@ priv struct MoonFlowReceiverBinding {
   status_path : String
   receipt_path : String
   return_path : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverRun {
   run_id : String
   book_id : String
@@ -28,47 +30,53 @@ priv struct MoonFlowReceiverRun {
   issued_projection_sequence : Int32
   issued_work_item_status : String
   issued_run_outcome : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverAuthority {
   requested_authority : String
   status : String
   granted : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverContracts {
   capability_status : String
   input_contracts : Array[String]
   output_contracts : Array[String]
   required_claim : String
   claim_ceiling : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverInputs {
   digest : String
   artifacts : Array[String]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverReview {
   required : Bool
   status : String
   acceptance_criteria : Array[String]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverEntrypoint {
   kind : String
   pack_id : String
   entrypoint_id : String
   path : String
   fallback_path : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverPayload {
   action_kind : String
   run : MoonFlowReceiverRun
@@ -78,9 +86,10 @@ priv struct MoonFlowReceiverPayload {
   evidence : Json
   review : MoonFlowReceiverReview
   app_entrypoint : MoonFlowReceiverEntrypoint
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct MoonFlowReceiverIntake {
   contract_id : String
   contract_version : String
@@ -88,9 +97,12 @@ priv struct MoonFlowReceiverIntake {
   handoff_ref : String
   binding : MoonFlowReceiverBinding
   payload : MoonFlowReceiverPayload
-} derive(ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct MoonFlowReceiverStatus {
   contract_id : String
   contract_version : String
@@ -109,9 +121,10 @@ priv struct MoonFlowReceiverStatus {
   status_path : String
   receipt_path : String
   return_path : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct MoonFlowReceiverInspectionReply {
   contract_version : String
   ok : Bool
@@ -120,9 +133,10 @@ priv struct MoonFlowReceiverInspectionReply {
   intake : Json?
   status : Json?
   error : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct MoonFlowReceiverSettlementReply {
   contract_version : String
   ok : Bool
@@ -130,7 +144,7 @@ priv struct MoonFlowReceiverSettlementReply {
   product_execution : Json?
   receiver_status : Json?
   error : String
-} derive(FromJson)
+}
 
 ///|
 priv enum MoonFlowReceiverState {
@@ -139,19 +153,19 @@ priv enum MoonFlowReceiverState {
   ReadyMoonFlowReceiver(
     MoonFlowReceiverRequest,
     MoonFlowReceiverIntake,
-    MoonFlowReceiverStatus
+    MoonFlowReceiverStatus,
   )
   ExecutingMoonFlowReceiver(
     MoonFlowReceiverRequest,
     MoonFlowReceiverIntake,
     MoonFlowReceiverStatus,
-    String
+    String,
   )
   SettledMoonFlowReceiver(
     MoonFlowReceiverRequest,
     MoonFlowReceiverIntake,
     MoonFlowReceiverStatus,
-    MoonFlowReceiverSettlementReply?
+    MoonFlowReceiverSettlementReply?,
   )
   BlockedMoonFlowReceiver(String)
 }

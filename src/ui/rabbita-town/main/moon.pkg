@@ -19,7 +19,6 @@ import {
   "vectie/moontown/energy_valley_contract",
   "vectie/moontown/world_frontier" @frontier,
   "vectie/moontown/health",
-  "vectie/moontown/ui",
   "vectie/moontown/collaboration_contract" @collaboration,
 }
 
@@ -29,4 +28,5 @@ pkgtype(kind: "executable")
 
 import {
   "moonbitlang/async",
+  "vectie/moontown/ui",
 } for "wbtest"

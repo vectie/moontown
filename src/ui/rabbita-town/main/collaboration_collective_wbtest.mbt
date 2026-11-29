@@ -19,13 +19,13 @@ test "collective UI exposes connected experiment fields and explicit new-round a
     }),
   }
   let state = { ..base, dirty: false, revision: "r-fixture", work: Some(work), }
-  let entry = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collective_experiment(dispatch, state, work)),
+  let entry = render_test_dom(
+    component_of_html(render_collective_experiment(dispatch, state, work)),
   )
   assert_true(entry.contains("验证新假设"))
   let opened = state.edit("work_collective_mode", "compose")
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collective_experiment(dispatch, opened, work)),
+  let html = render_test_dom(
+    component_of_html(render_collective_experiment(dispatch, opened, work)),
   )
   for
     expected in [

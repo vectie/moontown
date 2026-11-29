@@ -3,8 +3,8 @@ test "ecosystem attention digest stays bounded and labels preview provenance" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   let model = { ..init_model(), tick: 18, }
   let snapshot = ecosystem_contract_town_snapshot(model, 20260727)
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_ecosystem_attention_digest(dispatch, model, snapshot),
     ),
   )
@@ -13,7 +13,7 @@ test "ecosystem attention digest stays bounded and labels preview provenance" {
   assert_true(html.contains("AMBIENT · PREVIEW"))
   assert_true(html.contains("ecosystem-digest-action"))
   assert_true(html.contains("aria-label="))
-  assert_true(html.split("ecosystem-digest-item ").length() <= 4)
+  assert_true(html.split("ecosystem-digest-item ").count() <= 4)
 }
 
 ///|
@@ -32,8 +32,8 @@ test "ecosystem place story joins personality to semantic access and truth" {
   })
   assert_true(!occupied_buildings.is_empty())
   let building = occupied_buildings[0]
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_ecosystem_place_story(model, building, semantic_snapshot),
     ),
   )

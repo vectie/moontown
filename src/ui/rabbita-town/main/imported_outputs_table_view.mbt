@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 priv struct TableViewState {
   column : Int32
   exact : Bool
   sort_column : Int32
   descending : Bool
   columns : Array[Int32]?
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum TableViewMsg {

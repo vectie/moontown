@@ -2,8 +2,8 @@
 test "resident and town-today drawers expose stable non-modal relationships" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   let resident_model = resident_explorer_test_model()
-  let directory_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_resident_explorer(dispatch, resident_model)),
+  let directory_html = render_test_dom(
+    component_of_html(render_resident_explorer(dispatch, resident_model)),
   )
   assert_true(directory_html.contains("id=\"resident-explorer-panel\""))
   assert_true(directory_html.contains("aria-modal=\"false\""))
@@ -11,8 +11,8 @@ test "resident and town-today drawers expose stable non-modal relationships" {
     directory_html.contains("aria-controls=\"resident-profile-panel\""),
   )
 
-  let profile_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let profile_html = render_test_dom(
+    component_of_html(
       render_selected_resident_profile(dispatch, {
         ..resident_model,
         selection: Agent("agent-moon"),
@@ -26,8 +26,8 @@ test "resident and town-today drawers expose stable non-modal relationships" {
     profile_html.contains("aria-labelledby=\"resident-profile-title\""),
   )
 
-  let chronicle_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let chronicle_html = render_test_dom(
+    component_of_html(
       render_town_chronicle(dispatch, {
         ..init_model(),
         town_chronicle_open: true,
@@ -37,10 +37,8 @@ test "resident and town-today drawers expose stable non-modal relationships" {
   assert_true(chronicle_html.contains("id=\"town-chronicle-panel\""))
   assert_true(chronicle_html.contains("aria-modal=\"false\""))
 
-  let rail_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
-      render_town_action_rail(dispatch, init_model(), false, 7),
-    ),
+  let rail_html = render_test_dom(
+    component_of_html(render_town_action_rail(dispatch, init_model(), false, 7)),
   )
   assert_true(rail_html.contains("aria-controls=\"resident-explorer-panel\""))
   assert_true(rail_html.contains("aria-controls=\"town-chronicle-panel\""))
@@ -49,8 +47,8 @@ test "resident and town-today drawers expose stable non-modal relationships" {
 ///|
 test "real-work request uses the viewport-bounded accessible dialog contract" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_request_dialog(dispatch, init_model()),
     ),
   )

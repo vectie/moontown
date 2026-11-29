@@ -44,8 +44,8 @@ test "onboarding tool dock reveals only the current task control" {
     player: Some(test_player_avatar()),
     quest_done: ["create-avatar", "first-walk"],
   }
-  let visit_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_energy_valley_tool_dock(dispatch, visit_model)),
+  let visit_html = render_test_dom(
+    component_of_html(render_energy_valley_tool_dock(dispatch, visit_model)),
   )
   assert_true(visit_html.contains("视察"))
   assert_true(!visit_html.contains("铺路"))
@@ -54,8 +54,8 @@ test "onboarding tool dock reveals only the current task control" {
     ..visit_model,
     quest_done: ["create-avatar", "first-walk", "visit-building", "first-chat"],
   }
-  let build_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_energy_valley_tool_dock(dispatch, build_model)),
+  let build_html = render_test_dom(
+    component_of_html(render_energy_valley_tool_dock(dispatch, build_model)),
   )
   assert_true(!build_html.contains("研发塔楼"))
   assert_true(!build_html.contains("实验室"))

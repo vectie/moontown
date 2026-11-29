@@ -66,16 +66,6 @@ fn book_template_request_submit_label(submitting : Bool) -> String {
 }
 
 ///|
-fn book_template_request_intro() -> String {
-  "Use this for domain-specific books that fetch PDFs from approved websites, extract text, apply your method, and notify only when accepted knowledge changes."
-}
-
-///|
-fn book_template_request_target_label() -> String {
-  "Queues a new book"
-}
-
-///|
 fn render_book_template_request_field_grid(
   dispatch : Dispatch[Msg],
   model : Model,

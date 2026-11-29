@@ -159,7 +159,7 @@ test "verified followup save returns to one editor while stale replies keep thei
     model,
     state.generation,
     "retained-inquiry",
-    reply.to_json().stringify(),
+    Json(reply).stringify(),
   )
   assert_true(next.request_composer == CollaborationComposer)
   assert_eq(next.collaboration.draft, saved.draft)
@@ -170,7 +170,7 @@ test "verified followup save returns to one editor while stale replies keep thei
     model,
     state.generation - 1,
     "retained-inquiry",
-    reply.to_json().stringify(),
+    Json(reply).stringify(),
   )
   assert_true(stale.request_composer == ResultsComposer)
   assert_eq(stale.collaboration.draft, state.draft)
@@ -178,9 +178,7 @@ test "verified followup save returns to one editor while stale replies keep thei
     model,
     state.generation,
     "retained-inquiry",
-    { ..reply, ok: false, error: "Source changed", saved: None, }
-    .to_json()
-    .stringify(),
+    Json({ ..reply, ok: false, error: "Source changed", saved: None, }).stringify(),
   )
   assert_true(failed.request_composer == ResultsComposer)
   assert_eq(failed.collaboration.draft, state.draft)
@@ -204,7 +202,7 @@ test "endpoint failures give a short actionable notice with HTTP details in adva
     outcome: None,
     source_listing: None,
   }
-  let raw = reply.to_json().stringify()
+  let raw = Json(reply).stringify()
   let settled = state.settle(state.generation, "outcome-list", raw)
   assert_false(settled.busy())
   let html = disclosure_test_html(render_collaboration_notice(settled))

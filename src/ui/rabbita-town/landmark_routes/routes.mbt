@@ -1,22 +1,25 @@
 ///|
+#derive(ToJson, FromJson, Debug)
 pub(all) struct Point {
   x : Double
   y : Double
-} derive(ToJson, FromJson, Debug)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct Node {
   id : String
   x : Double
   y : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 pub(all) struct Edge {
   a : String
   b : String
   bridge : Bool
-} derive(FromJson)
+}
 
 ///|
 pub(all) struct Graph {

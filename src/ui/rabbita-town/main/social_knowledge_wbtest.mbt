@@ -126,8 +126,8 @@ test "phone lists real runtime Agents without fabricating chat" {
   assert_eq(next.phone_draft, "请继续研究")
   assert_true(next.life_toast.contains("消息没有伪装成已发送"))
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_phone_panel(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_phone_panel(dispatch, model)),
   )
   assert_true(html.contains("真实 Runtime Agent · 只读工作动态"))
   assert_true(html.contains("创建可追踪、可审核的工作请求"))
@@ -152,8 +152,8 @@ test "offline phone replies are explicitly local scripts" {
   assert_eq(analytics_count_on(next, day, "phone_send"), 1)
   assert_eq(analytics_count_on(next, day, "phone_receive"), 1)
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_phone_panel(dispatch, next)),
+  let html = render_test_dom(
+    component_of_html(render_phone_panel(dispatch, next)),
   )
   assert_true(html.contains("离线居民 · 本地剧本（非 AI）"))
   assert_true(html.contains("望月 · 本地剧本"))
@@ -225,8 +225,8 @@ test "phone marks stale Agents and preserves a vanished runtime identity" {
   assert_eq(queued_identity.id, "runtime:old-agent")
   assert_true(queued_identity.name.contains("已断开"))
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_phone_panel(dispatch, vanished_model)),
+  let html = render_test_dom(
+    component_of_html(render_phone_panel(dispatch, vanished_model)),
   )
   assert_true(html.contains("已断开的 Runtime Agent"))
   assert_true(!html.contains("望月 · Mayor"))
@@ -253,8 +253,8 @@ test "community square labels runtime evidence without promoting unfinished work
   assert_true(!posts[3].published)
   assert_true(!posts.any(post => knowledge_post_is_offline_example(post)))
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_square_panel(dispatch, model)),
+  let html = render_test_dom(
+    component_of_html(render_square_panel(dispatch, model)),
   )
   assert_true(html.contains("已完成 · 真实运行成果"))
   assert_true(html.contains("待审核 · 运行时证据"))
@@ -372,8 +372,8 @@ test "unfinished knowledge building is durable and recoverable from square" {
     square_open: true,
   }
   let dispatch : Dispatch[Msg] = Emit(fn(_msg) { @rabbita.none })
-  let square_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_square_panel(dispatch, deferred)),
+  let square_html = render_test_dom(
+    component_of_html(render_square_panel(dispatch, deferred)),
   )
   assert_true(square_html.contains("待完善知识大楼"))
   assert_true(square_html.contains("继续设置主题"))

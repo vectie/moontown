@@ -1,24 +1,28 @@
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeAuthority {
   agent_boundary : String
   local_control_plane : String
   claim : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeActiveTarget {
   app_type : String
   provider_label : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeGateway {
   state : String
   active_targets : Array[SecretComputeActiveTarget]
   model_count : Int32
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeMachine {
   id : String
   label : String
@@ -31,24 +35,29 @@ priv struct SecretComputeMachine {
   running_workloads : Int32
   observed_at_unix_ms : String
   metrics_reported : Bool?
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeLocalCluster {
   configured : Bool
   state : String
   machines : Array[SecretComputeMachine]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeRemoteRoute {
   id : String
   label : String
   state : String
   evidence : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeRoomProjection {
   schema : String
   mode : String
@@ -58,27 +67,30 @@ priv struct SecretComputeRoomProjection {
   local_cluster : SecretComputeLocalCluster
   remote_routes : Array[SecretComputeRemoteRoute]
   scope : SecretComputeAccountScope?
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeOrganization {
   id : String
   label : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeAccountScope {
   state : String
   audience : String?
   account : SecretComputeAccount?
   organizations : Array[SecretComputeOrganization]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 priv struct SecretComputeAccount {
   user_id : String
   display_name : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 fn secret_compute_room_fallback() -> SecretComputeRoomProjection {
@@ -265,73 +277,6 @@ fn render_secret_compute_status(state : String) -> @rabbita.Html {
 }
 
 ///|
-fn render_secret_compute_agents(model : Model) -> @rabbita.Html {
-  let agents = energy_valley_runtime_active_agents(model.energy_valley_runtime)
-  let rows : Array[@rabbita.Html] = []
-  for index, agent in agents {
-    if index >= 6 {
-      break
-    }
-    rows.push(
-      div(class="compute-agent-row", [
-        span(class="compute-agent-avatar", "AG"),
-        div(class="compute-agent-copy", [
-          @html.strong(agent.name),
-          span("\{agent.role} · \{agent.status}"),
-        ]),
-        span(class="compute-route-badge", "经 MoonGate"),
-      ]),
-    )
-  }
-  if rows.is_empty() {
-    rows.push(
-      div(class="compute-room-empty compact", [
-        @html.strong("当前没有活跃 Agent"),
-        span("真实运行出现后，Agent 会在这里进入治理路由。"),
-      ]),
-    )
-  }
-  section(class="compute-room-zone compute-agent-zone", [
-    header(class="compute-zone-head", [
-      div([p(class="compute-kicker", "TOWN AGENTS"), h2("执行入口")]),
-      span(class="compute-zone-count", "\{agents.length()}"),
-    ]),
-    div(class="compute-agent-list", rows),
-    p(
-      class="compute-zone-footnote",
-      "连接线表示可治理路径，不代表已经获得执行授权。",
-    ),
-  ])
-}
-
-///|
-fn render_secret_compute_gateway(
-  dispatch : Dispatch[Msg],
-  projection : SecretComputeRoomProjection,
-  selected : String,
-) -> @rabbita.Html {
-  button(
-    class="compute-gateway-core" +
-      (if selected == "moongate" { " is-selected" } else { "" }),
-    on_click=dispatch(SelectSecretComputeEndpoint("moongate")),
-    attrs=@html.Attrs::build()
-      .aria_label("查看 MoonGate 路由边界")
-      .aria_pressed(if selected == "moongate" { "true" } else { "false" }),
-    [
-      span(class="compute-gateway-orbit orbit-one", ""),
-      span(class="compute-gateway-orbit orbit-two", ""),
-      span(class="compute-gateway-mark", "MG"),
-      @html.strong("MoonGate"),
-      render_secret_compute_status(projection.gateway.state),
-      span(
-        class="compute-gateway-caption",
-        "凭据 · 路由 · 用量 · 故障转移",
-      ),
-    ],
-  )
-}
-
-///|
 fn secret_compute_memory_label(machine : SecretComputeMachine) -> String {
   if machine.memory_total_mib <= 0 {
     "显存未上报"
@@ -347,118 +292,6 @@ fn secret_compute_workload_label(machine : SecretComputeMachine) -> String {
   } else {
     "已上报工作负载：\{machine.running_workloads}"
   }
-}
-
-///|
-fn render_secret_compute_local_cluster(
-  dispatch : Dispatch[Msg],
-  projection : SecretComputeRoomProjection,
-  selected : String,
-) -> @rabbita.Html {
-  let rows : Array[@rabbita.Html] = []
-  for machine in projection.local_cluster.machines {
-    rows.push(
-      button(
-        class="compute-machine" +
-          secret_compute_state_class(machine.state) +
-          (if selected == machine.id { " is-selected" } else { "" }),
-        on_click=dispatch(SelectSecretComputeEndpoint(machine.id)),
-        attrs=@html.Attrs::build()
-          .aria_label("查看 \{machine.label}")
-          .aria_pressed(if selected == machine.id { "true" } else { "false" }),
-        [
-          span(class="compute-machine-rack", [
-            span(class="compute-machine-light", ""),
-            span(class="compute-machine-light", ""),
-            span(class="compute-machine-light", ""),
-          ]),
-          span(class="compute-machine-copy", [
-            @html.strong(machine.label),
-            span(
-              "\{machine.architecture} · \{machine.accelerator_count} accelerator",
-            ),
-            span(secret_compute_memory_label(machine)),
-          ]),
-          render_secret_compute_status(machine.state),
-        ],
-      ),
-    )
-  }
-  if rows.is_empty() {
-    rows.push(
-      div(class="compute-room-empty", [
-        @html.strong(
-          if projection.local_cluster.configured {
-            "LunaNexa 暂无可用机器证据"
-          } else {
-            "LunaNexa 尚未连接"
-          },
-        ),
-        span(
-          if projection.local_cluster.configured {
-            "控制面已配置，但节点心跳当前不可用。"
-          } else {
-            "在 MoonTown 服务端配置受信任的 LunaNexa 端点后，真实节点会以脱敏别名出现。"
-          },
-        ),
-      ]),
-    )
-  }
-  section(class="compute-room-zone compute-local-zone", [
-    header(class="compute-zone-head", [
-      div([
-        p(class="compute-kicker", "LOCAL · LUNANEXA"),
-        h2("本地机器阵列"),
-      ]),
-      render_secret_compute_status(projection.local_cluster.state),
-    ]),
-    div(class="compute-machine-grid", rows),
-    p(
-      class="compute-zone-footnote",
-      "只显示节点别名与容量摘要；地址、凭据、路径和容器身份不会进入小镇。",
-    ),
-  ])
-}
-
-///|
-fn render_secret_compute_remote_routes(
-  dispatch : Dispatch[Msg],
-  projection : SecretComputeRoomProjection,
-  selected : String,
-) -> @rabbita.Html {
-  let routes = projection.remote_routes.map(route => {
-    button(
-      class="compute-uplink" +
-        secret_compute_state_class(route.state) +
-        (if selected == route.id { " is-selected" } else { "" }),
-      on_click=dispatch(SelectSecretComputeEndpoint(route.id)),
-      attrs=@html.Attrs::build()
-        .aria_label("查看 \{route.label} MoonGate 路由")
-        .aria_pressed(if selected == route.id { "true" } else { "false" }),
-      [
-        span(class="compute-uplink-signal", [span(""), span(""), span("")]),
-        span(class="compute-uplink-copy", [
-          @html.strong(route.label),
-          span("MoonGate remote route"),
-        ]),
-        render_secret_compute_status(route.state),
-      ],
-    )
-  })
-  section(class="compute-room-zone compute-remote-zone", [
-    header(class="compute-zone-head", [
-      div([
-        p(class="compute-kicker", "REMOTE · MOONGATE"),
-        h2("远程算力上行"),
-      ]),
-      span(class="compute-zone-count", "\{projection.remote_routes.length()}"),
-    ]),
-    div(class="compute-uplink-grid", routes),
-    p(
-      class="compute-zone-footnote",
-      "未观测不是故障：它只表示 MoonGate 尚未提供匹配的活动目标或模型证据。",
-    ),
-  ])
 }
 
 ///|

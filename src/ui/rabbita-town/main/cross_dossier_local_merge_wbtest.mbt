@@ -76,7 +76,7 @@ test "cross dossier inquiry save preserves local unsaved draft guard and advance
     model,
     state.generation,
     "cross-dossier-inquiry",
-    reply.to_json().stringify(),
+    Json(reply).stringify(),
   )
   assert_true(next.request_composer == CollaborationComposer)
   assert_eq(next.collaboration.draft, saved.draft)
@@ -85,7 +85,7 @@ test "cross dossier inquiry save preserves local unsaved draft guard and advance
     model,
     state.generation - 1,
     "cross-dossier-inquiry",
-    reply.to_json().stringify(),
+    Json(reply).stringify(),
   )
   assert_true(stale.request_composer == ResultsComposer)
   assert_eq(stale.collaboration.draft, state.draft)
@@ -93,9 +93,7 @@ test "cross dossier inquiry save preserves local unsaved draft guard and advance
     model,
     state.generation,
     "cross-dossier-inquiry",
-    { ..reply, ok: false, error: "Source changed", saved: None, }
-    .to_json()
-    .stringify(),
+    Json({ ..reply, ok: false, error: "Source changed", saved: None, }).stringify(),
   )
   assert_true(failed.request_composer == ResultsComposer)
   assert_eq(failed.collaboration.draft, state.draft)

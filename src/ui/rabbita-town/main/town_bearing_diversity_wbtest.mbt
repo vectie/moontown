@@ -9,7 +9,7 @@ test "architectural vocabulary has 24 named and geometrically distinct designs" 
       assert_false(names.contains(design.name))
       names[design.name] = true
       let mesh = town_bearing_make_mesh(b, 3.0, family, variant)
-      let signature = mesh.points.to_json().stringify()
+      let signature = Json(mesh.points).stringify()
       assert_false(geometry.contains(signature))
       geometry[signature] = true
       assert_eq(mesh.points.length(), mesh.colors.length() * 12)

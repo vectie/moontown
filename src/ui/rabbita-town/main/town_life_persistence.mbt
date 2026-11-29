@@ -1957,10 +1957,10 @@ fn town_life_cumulative_save(
   model : Model,
   disk_texts : ArrayView[String],
 ) -> TownLifeSave {
-  let local = town_life_save_for_model(model)
+  let local_value = town_life_save_for_model(model)
   match town_life_aggregate_v3_saves(disk_texts) {
-    None => local
-    Some(disk) => town_life_reconcile_save(disk, local)
+    None => local_value
+    Some(disk) => town_life_reconcile_save(disk, local_value)
   }
 }
 

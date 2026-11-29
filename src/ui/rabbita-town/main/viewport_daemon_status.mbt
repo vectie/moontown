@@ -7,14 +7,6 @@ fn daemon_tick_count(model : Model) -> Int32 {
 }
 
 ///|
-fn daemon_tick_label(model : Model) -> String {
-  match model.daemon_snapshot {
-    Some(snapshot) => "Town check \{snapshot.tick_sequence}"
-    None => "Town check waiting"
-  }
-}
-
-///|
 fn daemon_cadence_label(model : Model) -> String {
   match model.daemon_snapshot {
     Some(snapshot) => {

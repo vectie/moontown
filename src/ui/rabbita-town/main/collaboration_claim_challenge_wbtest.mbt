@@ -41,8 +41,8 @@ fn claim_challenge_ui_fixture() -> @collaboration.Client raise {
 test "claim challenge actual report renders selected group quotes values digests and explicit mappings" {
   let state = claim_challenge_ui_fixture()
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_composer(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_composer(dispatch, state)),
   )
   for
     expected in [
@@ -64,7 +64,7 @@ test "claim challenge actual report renders selected group quotes values digests
     is { "payload": payload, "draft": Null, "action": "claim-challenge", .. } else {
     fail("Expected typed claim save request")
   }
-  assert_eq(payload, input.to_json())
+  assert_eq(payload, Json(input))
   let injected = state
     .edit(
       "claim_report",
@@ -74,8 +74,8 @@ test "claim challenge actual report renders selected group quotes values digests
       ),
     )
     .edit("claim_group", "0")
-  let escaped = @rabbita.render_to_string(
-    @rabbita.static_cell(render_claim_challenge(dispatch, injected)),
+  let escaped = render_test_dom(
+    component_of_html(render_claim_challenge(dispatch, injected)),
   )
   assert_true(escaped.contains("&lt;script&gt;"))
   assert_false(escaped.contains("<script>"))
@@ -112,7 +112,7 @@ test "claim selection repeated clicks group changes cancellation and stale callb
     outcome: None,
     source_listing: None,
   }
-  let raw = reply.to_json().stringify()
+  let raw = Json(reply).stringify()
   let cancelled = started.edit("claim_mode", "off")
   assert_false(cancelled.busy())
   assert_true(cancelled.claim_fields.is_empty())
@@ -134,15 +134,13 @@ test "claim selection repeated clicks group changes cancellation and stale callb
   let invalid = started.settle(
     started.generation,
     "claim-challenge",
-    {
+    Json({
       ..reply,
       saved: Some({
         ..saved,
         draft: { ..saved.draft, question: "Unexpected changed question", },
       }),
-    }
-    .to_json()
-    .stringify(),
+    }).stringify(),
   )
   assert_eq(invalid.draft, state.draft)
   assert_true(invalid.notice.contains("identity"))

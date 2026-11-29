@@ -19,7 +19,7 @@ fn reference_osm_cartoon_road_graph_prepare() -> Bool {
 extern "js" fn reference_osm_cartoon_road_graph_prepare_with_widths(
   primary : Double,
   secondary : Double,
-  local : Double,
+  local_point : Double,
   audit : () -> Bool,
 ) -> Bool =
   #| (primary, secondary, local, audit) => {
@@ -332,10 +332,6 @@ extern "js" fn reference_osm_cartoon_road_cycle_count() -> Int32 =
   #| () => globalThis.__moontownEnergyValleyCartoonRoadGraph?.metrics?.cycleRank ?? 0
 
 ///|
-extern "js" fn reference_osm_cartoon_road_bridge_count() -> Int32 =
-  #| () => globalThis.__moontownEnergyValleyCartoonRoadGraph?.metrics?.bridges ?? 0
-
-///|
 /// Validate the displayed-road portion of one complete building lot in a
 /// single graph query. Land, water, and inter-building checks stay in MoonBit.
 extern "js" fn reference_osm_cartoon_road_lot_valid(
@@ -378,14 +374,3 @@ extern "js" fn reference_osm_cartoon_road_corridor_cell_at(
   y : Int32,
 ) -> Bool =
   #| (x, y) => globalThis.__moontownEnergyValleyCartoonRoadGraph?.corridorCells?.has(`${x},${y}`) === true
-
-///|
-fn energy_valley_cartoon_road_rank_visible(
-  rank : String,
-  _zoom : Double,
-) -> Bool {
-  match rank {
-    "primary" | "secondary" | "local" => true
-    _ => false
-  }
-}

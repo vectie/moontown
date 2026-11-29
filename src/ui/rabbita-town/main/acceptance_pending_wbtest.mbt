@@ -55,9 +55,7 @@ test "acceptance pending execution is unresolved but not active review complete 
   assert_true(execution_feed_kind(AwaitingAcceptance) is QuietExecution)
   let cards = execution_stage_cards([execution])
   assert_eq(cards.length(), execution_stage_cards([]).length() + 1)
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(cards[cards.length() - 1]),
-  )
+  let html = render_test_dom(component_of_html(cards[cards.length() - 1]))
   assert_true(html.contains("Acceptance pending"))
 }
 
@@ -101,12 +99,12 @@ test "live wire acceptance pending validates and stays inactive while retaining 
   guard fields.get("tasks") is Some(Array(tasks)) && tasks[0] is Object(task) else {
     fail("expected task")
   }
-  task["status"] = "awaiting_acceptance".to_json()
+  task["status"] = Json("awaiting_acceptance")
   guard fields.get("agents") is Some(Array(agents)) &&
     agents[0] is Object(agent) else {
     fail("expected agent")
   }
-  agent["status"] = "idle".to_json()
+  agent["status"] = Json("idle")
   let state = energy_valley_runtime_state_from_text(
     raw.stringify(),
     1,

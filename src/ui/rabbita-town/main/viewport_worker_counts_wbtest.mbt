@@ -1,7 +1,7 @@
 ///|
 fn worker_count_test_worker(status : @core.WorkerStatus) -> WorkerSim {
   {
-    id: "worker-\{status.to_string()}",
+    id: "worker-\{Show::to_string(status)}",
     title: "Runtime Worker",
     role: "test",
     book_id: "book",

@@ -1,6 +1,6 @@
 ///|
 fn disclosure_test_html(view : @rabbita.Html) -> String {
-  @rabbita.render_to_string(@rabbita.static_cell(view))
+  render_test_dom(component_of_html(view))
 }
 
 ///|

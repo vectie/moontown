@@ -4,7 +4,7 @@
 extern "js" fn fetch_imported_outputs_json(
   endpoint : String,
   max_bytes : Int32,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, maxBytes) => {
   #|   try {
   #|     const response = await fetch(endpoint, { method: "GET", cache: "no-store", headers: { Accept: "application/json" } });
@@ -25,7 +25,9 @@ extern "js" fn fetch_imported_outputs_json(
   #| }
 
 ///|
-async fn wait_imported_outputs_json(promise : @js.Promise) -> String noraise {
+async fn wait_imported_outputs_json(
+  promise : @js.Promise[@js.Value],
+) -> String noraise {
   promise.wait().cast() catch {
     _ => ""
   }
@@ -167,7 +169,7 @@ extern "js" fn fetch_imported_output_download(
   endpoint : String,
   expected_bytes : Int32,
   expected_digest : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, expectedBytes, expectedDigest) => {
   #|   const blocked = message => ({ ok: false, message, bytes: null });
   #|   try {
@@ -207,7 +209,7 @@ extern "js" fn imported_output_download_error() -> ImportedOutputDownload =
 
 ///|
 async fn wait_imported_output_download(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> ImportedOutputDownload noraise {
   promise.wait().cast() catch {
     _ => imported_output_download_error()

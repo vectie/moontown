@@ -232,7 +232,7 @@ fn town_landmark_record(l : TownLandmark, buildings : Array[Json]) -> Json {
     "halfDepth": l.half_depth,
     "door": [l.door.x, l.door.y],
     "footprint": if buildings.is_empty() {
-      corners.map(p => [p.x, p.y]).to_json()
+      Json(corners.map(p => [p.x, p.y]))
     } else {
       Json::array([])
     },
@@ -242,11 +242,11 @@ fn town_landmark_record(l : TownLandmark, buildings : Array[Json]) -> Json {
     "blocks": if buildings.is_empty() {
       Json::array([])
     } else {
-      future_center_review_blocks
-      .map(b => {
-        Json::object({ "id": b.0, "ring": b.1.map(p => [p.x, p.y]).to_json() })
-      })
-      .to_json()
+      Json(
+        future_center_review_blocks.map(b => {
+          Json::object({ "id": b.0, "ring": Json(b.1.map(p => [p.x, p.y])) })
+        }),
+      )
     },
     "buildings": buildings,
   }
@@ -275,7 +275,7 @@ fn town_landmark_prepare() -> Unit {
     town_landmark_record(l, if l.id == "center" { parts } else { [] })
   })
   town_landmark_publish(
-    records.to_json().stringify(),
+    Json(records).stringify(),
     town_landmark_route_json,
     town_landmark_walk,
     town_landmark_playback,
@@ -356,7 +356,7 @@ fn town_landmark_route_result(path : Array[(Double, Double)]?) -> String {
     Some(path) =>
       Json::object({
         "ok": true,
-        "points": path.map(p => [p.0, p.1]).to_json(),
+        "points": Json(path.map(p => [p.0, p.1])),
         "authority": "local-simulation",
         "arrival": "road-side portal",
       }).stringify()
@@ -483,8 +483,8 @@ fn town_landmark_draw_walker(
   )
   town_landmark_draw_route(
     context,
-    town_landmark_route_points.map(p => [p.0, p.1]).to_json().stringify(),
-    [p.0, p.1].to_json().stringify(),
+    Json(town_landmark_route_points.map(p => [p.0, p.1])).stringify(),
+    Json([p.0, p.1]).stringify(),
     if length > 0 {
       distance / length
     } else {

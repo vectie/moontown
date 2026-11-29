@@ -320,9 +320,11 @@ fn energy_valley_grow_legacy_parcel_structures(
 }
 
 ///|
-/// Exact source-building evidence after the final road graph, civic footprints,
-/// and water have carved it into one legal block and dry region.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct EnergyValleyReferenceFragment {
+  /// Exact source-building evidence after the final road graph, civic footprints,
+  /// and water have carved it into one legal block and dry region.
   block_ordinal : Int32
   region_ordinal : Int32
   code : String

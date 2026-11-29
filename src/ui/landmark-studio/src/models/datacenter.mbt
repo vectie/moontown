@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 priv struct ComputeEntity {
   id : String
   name : String
@@ -6,23 +7,25 @@ priv struct ComputeEntity {
   position : Array[Double]
   detail : String
   visit : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ComputeFlow {
   id : String
   family : String
   title : String
   detail : String
   points : Array[Array[Double]]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct ComputeView {
   study : Study
   entities : Array[ComputeEntity]
   flows : Array[ComputeFlow]
-} derive(ToJson)
+}
 
 ///|
 fn dc_entity(
@@ -106,6 +109,6 @@ pub fn data_center_study() -> Json {
   {
     "schema": "moontown.datacenter-study.v1",
     "provenance": "Design scenario — not a surveyed facility or measured hardware",
-    "views": views.to_json(),
+    "views": Json(views),
   }
 }

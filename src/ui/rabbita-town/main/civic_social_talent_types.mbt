@@ -1,4 +1,6 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct ResidentSim {
   name : String
   venture : String
@@ -12,6 +14,8 @@ priv struct ResidentSim {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct CivicQuestSim {
   title : String
   area : String
@@ -32,6 +36,8 @@ priv struct SocialMatchSim {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct TalentSignalSim {
   name : String
   domain : String
@@ -44,6 +50,8 @@ priv struct TalentSignalSim {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct TalentRouteStopSim {
   order : Int32
   stop_title : String

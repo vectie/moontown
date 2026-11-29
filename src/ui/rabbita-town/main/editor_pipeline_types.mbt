@@ -1,13 +1,15 @@
 ///|
+#derive(FromJson)
 priv struct EditorPipelineStageSnapshot {
   id : String
   title : String
   status : String
   summary : String
   evidence : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineLifecycleSnapshot {
   change_id : String
   selected_feature : String
@@ -18,9 +20,10 @@ priv struct EditorPipelineLifecycleSnapshot {
   plan_ref : String
   repair_ref : String
   output_ref : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineMovementLoopSnapshot {
   module_id : String
   module_title : String
@@ -31,9 +34,10 @@ priv struct EditorPipelineMovementLoopSnapshot {
   output_ref : String
   return_ref : String
   missing_reason : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelinePlacementDiffSnapshot {
   module_id : String
   module_title : String
@@ -44,18 +48,20 @@ priv struct EditorPipelinePlacementDiffSnapshot {
   entrance_ref : String
   terrain_status : String
   reason : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineTerrainLayerSnapshot {
   layer_id : String
   title : String
   status : String
   evidence_ref : String
   summary : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineTerrainReasonSnapshot {
   module_id : String
   module_title : String
@@ -63,9 +69,10 @@ priv struct EditorPipelineTerrainReasonSnapshot {
   status : String
   placement_ref : String
   reason : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineStyleCandidateSnapshot {
   style_id : String
   title : String
@@ -75,9 +82,10 @@ priv struct EditorPipelineStyleCandidateSnapshot {
   rationale : String
   tradeoff : String
   selected : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineStyleSelectionSnapshot {
   target_module_id : String
   target_module_title : String
@@ -86,9 +94,10 @@ priv struct EditorPipelineStyleSelectionSnapshot {
   status : String
   decision_ref : String
   critique : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EditorPipelineSnapshot {
   contract : String
   status : String
@@ -107,4 +116,4 @@ priv struct EditorPipelineSnapshot {
   terrain_reasons : Array[EditorPipelineTerrainReasonSnapshot]
   style_candidates : Array[EditorPipelineStyleCandidateSnapshot]
   style_selection : EditorPipelineStyleSelectionSnapshot
-} derive(FromJson)
+}

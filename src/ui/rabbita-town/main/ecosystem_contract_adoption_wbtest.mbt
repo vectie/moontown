@@ -304,7 +304,7 @@ test "repeated runtime transport records compile to one semantic identity" {
       runtime_signal_ids[signal.id] = true
     }
   }
-  assert_eq(runtime_signal_ids.size(), 1)
+  assert_eq(runtime_signal_ids.length(), 1)
 }
 
 ///|

@@ -5,8 +5,8 @@ fn dashboard_test_dispatch() -> Dispatch[Msg] {
 
 ///|
 fn render_default_dashboard_test_html(model : Model) -> String {
-  @rabbita.render_to_string(
-    @rabbita.static_cell(
+  render_test_dom(
+    component_of_html(
       render_dashboard_page(
         dashboard_test_dispatch(),
         model,
@@ -158,9 +158,7 @@ test "dashboard ecosystem sections render only the selected detail surface" {
     residents.contains("aria-label=\"Advanced · 示例人物设定\""),
   )
   let resident = resident_sims(init_model())[0]
-  let card = @rabbita.render_to_string(
-    @rabbita.static_cell(render_resident_card(resident)),
-  )
+  let card = render_test_dom(component_of_html(render_resident_card(resident)))
   let disclosure = card.split("<details class=\"town-advanced\"").to_array()
   assert_eq(disclosure.length(), 2)
   assert_true(!disclosure[0].contains(resident.recent_action))

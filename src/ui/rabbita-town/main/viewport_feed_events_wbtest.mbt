@@ -130,7 +130,7 @@ test "feed item for event projects visible events and skips hidden events" {
         title: "Standing watch update / research-opc",
         detail: "NoChange",
         tone: "calm",
-      }
+      },
     ),
   )
   assert_true(

@@ -1,17 +1,23 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum EcosystemResidentPhase {
   EcosystemTraveling
   EcosystemArriving
   EcosystemInside
   EcosystemUnreachable
-} derive(Debug, Eq)
+}
 
 ///|
-/// A resident journey is computed from the resident's semantic schedule and
-/// the shared road graph. The sprite consumes this route record; the contract
-/// compiler projects it into `TownSnapshot.actor_presences`, which is the sole
-/// occupancy authority used by place surfaces.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug)
 priv struct EcosystemResidentActivity {
+  /// A resident journey is computed from the resident's semantic schedule and
+  /// the shared road graph. The sprite consumes this route record; the contract
+  /// compiler projects it into `TownSnapshot.actor_presences`, which is the sole
+  /// occupancy authority used by place surfaces.
   resident_id : String
   resident_name : String
   role : String
@@ -30,7 +36,7 @@ priv struct EcosystemResidentActivity {
   facing_left : Bool
   started_tick : Int32
   transition_tick : Int32
-} derive(Debug)
+}
 
 ///|
 fn ecosystem_schedule_position(

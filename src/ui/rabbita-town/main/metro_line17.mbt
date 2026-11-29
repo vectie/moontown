@@ -1,10 +1,12 @@
 ///|
-/// Beijing Subway Line 17 overlay: the real northern terminus of Line 17
-/// sits inside the Energy Valley (未来科学城北站 opened 2023-12-30, with
-/// 未来科学城站 one stop south), so the town map draws the line as a
-/// stylized teal alignment through the eastern campus — the single most
-/// recognizable modern landmark of the real district.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct MetroExit {
+  /// Beijing Subway Line 17 overlay: the real northern terminus of Line 17
+  /// sits inside the Energy Valley (未来科学城北站 opened 2023-12-30, with
+  /// 未来科学城站 one stop south), so the town map draws the line as a
+  /// stylized teal alignment through the eastern campus — the single most
+  /// recognizable modern landmark of the real district.
   label : String
   destination : String
   x : Double
@@ -145,13 +147,6 @@ fn metro_line17_stations() -> Array[MetroStation] {
 }
 
 ///|
-fn metro_line17_station_exit_count() -> Int32 {
-  metro_line17_stations().fold(init=0, fn(total, station) {
-    total + station.exits.length()
-  })
-}
-
-///|
 /// Resolve the exact display/installation point independently from the
 /// integer portal threshold used by the legacy pathfinding seam.
 fn metro_line17_station_exit_position(
@@ -169,15 +164,6 @@ fn metro_line17_station_exit_position(
     }
   }
   None
-}
-
-///|
-fn metro_station_exit_summary(station : MetroStation) -> String {
-  if station.exits.is_empty() {
-    return ""
-  }
-  let labels = station.exits.map(exit => exit.label).join(" / ")
-  "\{labels} 口 · \{station.exits[0].destination}"
 }
 
 ///|
@@ -327,7 +313,7 @@ extern "js" fn golden_draw_metro_station_exit(
 ///|
 /// Small floating legend so a first-time player understands the teal line.
 fn render_metro_legend(
-  dispatch : Dispatch[Msg],
+  _dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
   if !model.metro_visible {

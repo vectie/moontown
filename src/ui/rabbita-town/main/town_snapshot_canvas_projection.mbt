@@ -1,9 +1,12 @@
 ///|
-/// Immutable renderer facts derived only from `TownSnapshot`. These records
-/// deliberately contain presentation geometry, never mutable UI state. The
-/// canvas may choose colors and animation, but it cannot rediscover roads,
-/// buildings, entrances or identities from the legacy tile generator.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct TownCanvasRoadCell {
+  /// Immutable renderer facts derived only from `TownSnapshot`. These records
+  /// deliberately contain presentation geometry, never mutable UI state. The
+  /// canvas may choose colors and animation, but it cannot rediscover roads,
+  /// buildings, entrances or identities from the legacy tile generator.
   node_id : @energy_valley_contract.StableId
   x : Int32
   y : Int32
@@ -11,7 +14,7 @@ priv struct TownCanvasRoadCell {
   road_class : @energy_valley_contract.RoadClass
   bridge : Bool
   custom : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 fn town_canvas_road_class_priority(
@@ -141,20 +144,6 @@ fn town_snapshot_canvas_roads(
     })
   }
   result
-}
-
-///|
-fn town_snapshot_canvas_road_at(
-  roads : ArrayView[TownCanvasRoadCell],
-  x : Int32,
-  y : Int32,
-) -> TownCanvasRoadCell? {
-  for road in roads {
-    if road.x == x && road.y == y {
-      return Some(road)
-    }
-  }
-  None
 }
 
 ///|
@@ -295,17 +284,9 @@ fn town_snapshot_canvas_transport_terrain(
 }
 
 ///|
-fn town_snapshot_canvas_variation(
-  snapshot : @energy_valley_contract.TownSnapshot,
-  x : Int32,
-  y : Int32,
-) -> Double {
-  (ecosystem_stable_hash("\{snapshot.world.blueprint_digest}:\{x}:\{y}").abs() %
-  1000).to_double() /
-  1000.0
-}
-
-///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct TownCanvasBuilding {
   place_id : @energy_valley_contract.StableId
   name : String
@@ -320,7 +301,7 @@ priv struct TownCanvasBuilding {
   interior_seed : Int32
   module_key : String?
   authored_id : String?
-} derive(Debug, Eq)
+}
 
 ///|
 fn town_canvas_place_bounds(

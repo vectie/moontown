@@ -40,8 +40,8 @@ fn retained_inquiry_ui_fixture() -> @collaboration.Client raise {
 test "retained inquiry native fixture renders historical evidence editable fields selection gaps and exact save payload" {
   let state = retained_inquiry_ui_fixture()
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_outcomes(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_outcomes(dispatch, state)),
   )
   for
     expected in [
@@ -78,7 +78,7 @@ test "retained inquiry native fixture renders historical evidence editable field
     fail("Expected ordinary API inquiry request")
   }
   assert_eq(id, input.draft_id)
-  assert_eq(payload, input.to_json())
+  assert_eq(payload, Json(input))
   let removed = state.edit("inquiry_include_water", "no")
   assert_true(removed.retained_inquiry_preview() is Err(_))
   assert_eq(
@@ -113,7 +113,7 @@ test "retained inquiry native saved reply opens ordinary editing and Prepare whi
     outcome: None,
     source_listing: None,
   }
-  let raw = reply.to_json().stringify()
+  let raw = Json(reply).stringify()
   for
     interrupted in [
       started.dismiss(),
@@ -147,8 +147,8 @@ test "retained inquiry native saved reply opens ordinary editing and Prepare whi
   )
   assert_false(edited.begin("prepare", saved.draft.draft_id).busy())
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  let closed = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let closed = render_test_dom(
+    component_of_html(
       render_collaboration_outcomes(dispatch, state.edit("inquiry_mode", "off")),
     ),
   )

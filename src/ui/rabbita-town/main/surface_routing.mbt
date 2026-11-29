@@ -50,11 +50,6 @@ fn canonical_energy_valley_dashboard_href() -> String {
 }
 
 ///|
-fn canonical_energy_valley_module_href(module_id : String) -> String {
-  canonical_energy_valley_href() + "&module=\{module_id}"
-}
-
-///|
 fn energy_valley_dashboard_requested(panel : String) -> Bool {
   panel == "dashboard"
 }

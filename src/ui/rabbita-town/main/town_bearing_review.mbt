@@ -38,9 +38,9 @@ fn town_bearing_review(
     }
   }
   town_bearing_record_mix(
-    histogram.to_json().stringify(),
-    origins.to_json().stringify(),
-    archetypes.to_json().stringify(),
+    Json(histogram).stringify(),
+    Json(origins).stringify(),
+    Json(archetypes).stringify(),
   )
   town_street_record_review(
     town_street_segments.length(),

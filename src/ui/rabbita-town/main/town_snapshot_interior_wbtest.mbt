@@ -29,8 +29,8 @@ test "procedural interior renders only contract interaction slots" {
   let snapshot = @energy_valley_contract.town_snapshot(base.world, 1, [], [], actor_presences=[
     presence,
   ])
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_town_snapshot_place_interior(snapshot, place)),
+  let html = render_test_dom(
+    component_of_html(render_town_snapshot_place_interior(snapshot, place)),
   )
   assert_true(html.contains("TownSnapshot interior"))
   assert_true(html.contains("LIVE · interior-test"))

@@ -120,7 +120,7 @@ pub fn future_center_map_parts(number : Int32) -> Json {
   if number >= 1 && number <= 7 {
     future_center_block(parts, number, 0, 0)
   }
-  parts.to_json()
+  Json(parts)
 }
 
 ///|

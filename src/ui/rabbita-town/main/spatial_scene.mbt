@@ -1,7 +1,10 @@
 ///|
-/// The town owns selection and work context; the renderer only emits inspection
-/// events. Design entities never acquire runtime identity through visual proximity.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, FromJson, ToJson)
 priv struct SpatialSceneSelection {
+  /// The town owns selection and work context; the renderer only emits inspection
+  /// events. Design entities never acquire runtime identity through visual proximity.
   key : String
   view : String
   id : String
@@ -9,7 +12,7 @@ priv struct SpatialSceneSelection {
   detail : String
   scope : String
   visit : String
-} derive(Debug, Eq, FromJson, ToJson)
+}
 
 ///|
 fn spatial_scene_key(model : Model) -> String {
@@ -183,7 +186,7 @@ fn render_compute_spatial_stage(
       "workloads": if machine.metrics_reported == Some(false) {
         Json::null()
       } else {
-        machine.running_workloads.to_json()
+        Json(machine.running_workloads)
       },
       "observed_at": machine.observed_at_unix_ms,
     })

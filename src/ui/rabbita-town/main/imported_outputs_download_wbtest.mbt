@@ -80,7 +80,7 @@ fn imported_download_synthetic_catalog(
       },
     ],
   }
-  catalog.to_json().stringify()
+  Json(catalog).stringify()
 }
 
 ///|
@@ -100,7 +100,7 @@ fn imported_download_assert_gate(
   )
   let (command, after) = update_non_form_message(dispatch, event, before)
   let scheduler = ImportedSurfaceScheduler::{ effects: 0, }
-  @cmd.Scheduler::add(scheduler, command)
+  imported_surface_run(scheduler, command)
   assert_true(before.imported_outputs.open)
   assert_true(after.imported_outputs.open)
   if expected {
@@ -116,7 +116,7 @@ fn imported_download_assert_gate(
     let (_, moved) = update(dispatch, TogglePhone, before)
     let (late, _) = update(dispatch, event, moved)
     let stale_scheduler = ImportedSurfaceScheduler::{ effects: 0, }
-    @cmd.Scheduler::add(stale_scheduler, late)
+    imported_surface_run(stale_scheduler, late)
     assert_eq(stale_scheduler.effects, 0)
   } else {
     assert_eq(scheduler.effects, 0)
@@ -174,8 +174,8 @@ extern "js" fn imported_download_mock_response(
   status : Int32,
   null_body : Bool,
   endpoint : String,
-  run : () -> @js.Promise,
-) -> @js.Promise =
+  run : () -> @js.Promise[@js.Value],
+) -> @js.Promise[@js.Value] =
   #| async (bytes, headersJson, status, nullBody, endpoint, run) => {
   #|   const previous = globalThis.fetch;
   #|   globalThis.fetch = async url => {
@@ -200,7 +200,7 @@ async fn imported_download_assert_transport(
   let result = wait_imported_output_download(
     imported_download_mock_response(
       bytes,
-      headers.to_json().stringify(),
+      Json(headers).stringify(),
       status,
       null_body,
       endpoint,
@@ -217,4 +217,42 @@ async fn imported_download_assert_transport(
   if expected {
     assert_eq(imported_output_download_bytes(result), bytes)
   }
+}
+
+///|
+async test "download transport retains exact bytes and rejects changed metadata or body" {
+  town_test_async(async fn() {
+    let pending = imported_surface_pending_model()
+    let selection = pending.imported_outputs.selection.unwrap()
+    let catalog = Json(imported_fixture_catalog()).stringify()
+    let endpoint = "/fixture/imported-output"
+    let bytes = @utf8.encode("x".repeat(42))
+    let headers : Map[String, String] = {
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": "attachment; filename=output.txt",
+      "Content-Length": "42",
+      "X-Artifact-Digest": selection.digest,
+      "X-Content-Type-Options": "nosniff",
+    }
+    imported_download_assert_transport(
+      catalog, selection, bytes, headers, true, endpoint,
+    )
+    imported_download_assert_transport(
+      catalog,
+      selection,
+      bytes,
+      headers,
+      false,
+      endpoint,
+      status=404,
+    )
+    imported_download_assert_transport(
+      catalog, selection, b"short", headers, false, endpoint,
+    )
+    let changed = headers.copy()
+    changed["X-Artifact-Digest"] = imported_fixture_digest("f")
+    imported_download_assert_transport(
+      catalog, selection, bytes, changed, false, endpoint,
+    )
+  })
 }

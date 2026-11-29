@@ -48,24 +48,6 @@ fn projection_state(model : Model) -> @core.TownState {
 }
 
 ///|
-fn tasks_for_model(model : Model) -> Array[@core.TownTask] {
-  match model.state_source {
-    StateSourceKind::SnapshotFile =>
-      match model.projection_snapshot {
-        Some(snapshot) =>
-          if projection_snapshot_ready(snapshot) &&
-            !snapshot.town.tasks.is_empty() {
-            snapshot.town.tasks
-          } else {
-            []
-          }
-        _ => []
-      }
-    StateSourceKind::DemoSimulation => task_specs(model)
-  }
-}
-
-///|
 fn executions_for_model(model : Model) -> Array[@core.TaskExecutionRecord] {
   match model.state_source {
     StateSourceKind::SnapshotFile =>

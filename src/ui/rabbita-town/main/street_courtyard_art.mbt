@@ -50,11 +50,7 @@ fn street_courtyard_draw_ground(
       golden_screen_y(seat.0, seat.1, h),
     ])
   }
-  street_paint_terrace(
-    c,
-    basis.to_json().stringify(),
-    paths.to_json().stringify(),
-  )
+  street_paint_terrace(c, Json(basis).stringify(), Json(paths).stringify())
 }
 
 ///|
@@ -95,7 +91,7 @@ fn street_courtyard_draw_depth(
       }
       street_paint_furniture(
         c,
-        basis.to_json().stringify(),
+        Json(basis).stringify(),
         kind,
         x,
         z,

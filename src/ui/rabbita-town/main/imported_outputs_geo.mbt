@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 priv struct GeoState {
   features : Result[Array[@imported_output_contract.GeoFeature], String]?
   query : String
@@ -7,7 +8,7 @@ priv struct GeoState {
   selected : Array[Int32]
   page : Int32
   raw : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum GeoMsg {

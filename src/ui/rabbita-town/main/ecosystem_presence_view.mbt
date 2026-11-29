@@ -2,18 +2,22 @@
 /// One provenance class represented in the place-now surface. Counts include
 /// every active presence phase at the place, while occupancy itself remains a
 /// stricter `Inside`-only claim.
+#derive(Debug, Eq)
 priv struct EcosystemPresenceProvenanceGroup {
   label : String
   tone : String
   count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
-/// Renderer-facing projection of the authoritative actor-presence ledger.
-/// This deliberately contains no assigned-building or schedule fallback: if
-/// the snapshot does not place an actor here, the UI must not claim they are
-/// here.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct EcosystemPlacePresenceView {
+  /// Renderer-facing projection of the authoritative actor-presence ledger.
+  /// This deliberately contains no assigned-building or schedule fallback: if
+  /// the snapshot does not place an actor here, the UI must not claim they are
+  /// here.
   place_id : String
   occupant_names : Array[String]
   arriving_names : Array[String]
@@ -24,7 +28,7 @@ priv struct EcosystemPlacePresenceView {
   runtime_inside_count : Int32
   runtime_arriving_count : Int32
   provenance_groups : Array[EcosystemPresenceProvenanceGroup]
-} derive(Debug, Eq)
+}
 
 ///|
 fn ecosystem_presence_actor_name(

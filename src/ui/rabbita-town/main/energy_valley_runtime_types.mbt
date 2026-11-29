@@ -1,26 +1,32 @@
 ///|
+#derive(FromJson)
 priv struct EnergyValleyRuntimeResultLink {
   label : String
   url : String
   kind : String
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct EnergyValleyRuntimeParticipant {
   runId : String
   parentRunId : String?
   family : String
   status : String
   artifacts : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EnergyValleyRuntimeCollaboration {
   mode : String
   participants : Array[EnergyValleyRuntimeParticipant]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EnergyValleyRuntimeProgress {
   checkedSources : Int32?
   newSources : Int32?
@@ -28,9 +34,12 @@ priv struct EnergyValleyRuntimeProgress {
   rejectedFacts : Int32?
   pagesChanged : Int32?
   bookChanged : Bool?
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct EnergyValleyRuntimeWorkItem {
   id : String
   title : String
@@ -55,9 +64,10 @@ priv struct EnergyValleyRuntimeWorkItem {
   originBuildingModuleKey : String?
   destinationBuildingModuleKey : String?
   source : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EnergyValleyRuntimeAgent {
   id : String
   name : String
@@ -72,9 +82,10 @@ priv struct EnergyValleyRuntimeAgent {
   activityLabel : String?
   originBuildingModuleKey : String?
   destinationBuildingModuleKey : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct EnergyValleyRuntimeProjection {
   schema : String
   mode : String
@@ -85,26 +96,30 @@ priv struct EnergyValleyRuntimeProjection {
   history : Array[EnergyValleyRuntimeWorkItem]?
   agents : Array[EnergyValleyRuntimeAgent]
   message : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(Eq)
 priv enum EnergyValleyRuntimePhase {
   Loading
   Live
   Stale
   Unavailable
   Error
-} derive(Eq)
+}
 
 ///|
-/// One immutable start point for a specific Agent + work + route journey.
-/// Runtime refreshes may replace projection content without restarting this
-/// clock; a changed journey key receives a new tick and wall-clock origin.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct EnergyValleyRuntimePresenceClock {
+  /// One immutable start point for a specific Agent + work + route journey.
+  /// Runtime refreshes may replace projection content without restarting this
+  /// clock; a changed journey key receives a new tick and wall-clock origin.
   journey_key : String
   started_at_tick : Int32
   started_at_ms : Double
-} derive(Debug, Eq)
+}
 
 ///|
 priv struct EnergyValleyRuntimeState {

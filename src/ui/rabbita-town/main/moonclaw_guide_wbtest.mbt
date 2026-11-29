@@ -5,8 +5,8 @@ fn moonclaw_guide_test_dispatch() -> Dispatch[Msg] {
 
 ///|
 test "Moonclaw pet remains available before avatar creation" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_phone_fab(moonclaw_guide_test_dispatch(), init_model()),
     ),
   )
@@ -61,23 +61,23 @@ test "guide phone renders quick questions and announced async states" {
     phone_open: true,
     phone_contact: moonclaw_guide_contact_id,
   }
-  let ready_html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_phone_panel(dispatch, ready)),
+  let ready_html = render_test_dom(
+    component_of_html(render_phone_panel(dispatch, ready)),
   )
   assert_true(ready_html.contains("Moonclaw Guide · 真实本地 Agent"))
   assert_true(ready_html.contains("我现在应该先做什么？"))
   assert_true(ready_html.contains("问小爪关于 MoonTown 的问题"))
   assert_true(ready_html.contains("aria-busy=\"false\""))
-  let busy_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let busy_html = render_test_dom(
+    component_of_html(
       render_phone_panel(dispatch, { ..ready, moonclaw_guide_pending: true, }),
     ),
   )
   assert_true(busy_html.contains("Moonclaw 正在查看你的问题"))
   assert_true(busy_html.contains("aria-live=\"polite\""))
   assert_true(busy_html.contains("aria-busy=\"true\""))
-  let error_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let error_html = render_test_dom(
+    component_of_html(
       render_phone_panel(dispatch, {
         ..ready,
         moonclaw_guide_error: "gateway offline",

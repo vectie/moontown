@@ -561,13 +561,13 @@ test "storage bridge defers then enqueues relevant cross-tab signals" {
   let document_visibility_listeners = town_life_transport_test_storage_bridge_listener_count(
     "document", "visibilitychange",
   )
-  let local = {
+  let local_value = {
     ..base,
     player: None,
     town_life_player_stamp: None,
     town_life_writer_counters: [],
   }
-  let (_, updated) = update(dispatch, TownLifeStorageChanged, local)
+  let (_, updated) = update(dispatch, TownLifeStorageChanged, local_value)
   let updated_name = match updated.player {
     Some(player) => player.name
     None => ""

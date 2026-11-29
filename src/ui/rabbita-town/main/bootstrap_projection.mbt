@@ -125,12 +125,6 @@ fn model_projection_snapshot_ready(model : Model) -> Bool {
 }
 
 ///|
-fn model_projection_snapshot_waiting(model : Model) -> Bool {
-  model.state_source == StateSourceKind::SnapshotFile &&
-  !projection_snapshot_is_ready(model.projection_snapshot)
-}
-
-///|
 fn model_operational_data_ready(model : Model) -> Bool {
   if model.state_source == StateSourceKind::DemoSimulation {
     return true

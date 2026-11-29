@@ -1,21 +1,26 @@
 ///|
 /// Transient, read-only drawer state. Bodies never enter Town persistence.
+#derive(Debug, Eq)
 priv enum ImportedOutputsCatalogState {
   CatalogIdle
   CatalogLoading
   CatalogReady(@imported_output_contract.Catalog)
   CatalogUnavailable(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv enum ImportedOutputsTextState {
   TextIdle
   TextLoading
   TextReady(String)
   TextUnavailable(String)
-} derive(Debug, Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct ImportedOutputsState {
   open : Bool
   generation : Int32
@@ -34,7 +39,7 @@ priv struct ImportedOutputsState {
   agenda : AgendaState
   geo : GeoState
   places : PlacesState
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum ImportedOutputsMsg {
@@ -58,27 +63,31 @@ priv enum ImportedOutputsMsg {
     Int32,
     @imported_output_contract.Selection,
     Bool,
-    String
+    String,
   )
   ImportedCatalogLoaded(Int32, String)
   ImportedTextLoaded(Int32, @imported_output_contract.Selection, String)
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum ImportedOutputsRequest {
   FetchImportedCatalog(Int32)
   FetchImportedDownload(Int32, Int32, @imported_output_contract.Selection)
   FetchImportedText(Int32, @imported_output_contract.Selection)
   SaveFilteredTable(String, String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 priv enum ImportedOutputsDownloadState {
   DownloadIdle
   DownloadLoading
   DownloadReady
   DownloadUnavailable(String)
-} derive(Debug, Eq)
+}
 
 ///|
 #external

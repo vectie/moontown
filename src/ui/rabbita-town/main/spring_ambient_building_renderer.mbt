@@ -1,11 +1,14 @@
 ///|
-/// One bounded authored-skin choice for an ambient semantic building. Canvas
-/// integration consumes only this pure value; loading, drawing, fallback, and
-/// lifecycle ownership remain renderer concerns.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct GoldenSpringAmbientBuildingAssetCandidate {
+  /// One bounded authored-skin choice for an ambient semantic building. Canvas
+  /// integration consumes only this pure value; loading, drawing, fallback, and
+  /// lifecycle ownership remain renderer concerns.
   asset_path : String
   variant : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn golden_spring_ambient_style_supported(style : String) -> Bool {

@@ -13,10 +13,10 @@ priv struct OpsRuntimeMetrics {
 ///|
 fn svg_escape_text(text : String) -> String {
   text
-  .replace(old="&", new="&amp;")
-  .replace(old="<", new="&lt;")
-  .replace(old=">", new="&gt;")
-  .replace(old="\"", new="&quot;")
+  .replace_all(old="&", new="&amp;")
+  .replace_all(old="<", new="&lt;")
+  .replace_all(old=">", new="&gt;")
+  .replace_all(old="\"", new="&quot;")
 }
 
 ///|
@@ -239,6 +239,9 @@ fn ops_maybe_scheduled_report(model : Model) -> Model {
 }
 
 ///|
+// Only the internal SVG generators above supply chart markup; their variable
+// text is escaped, and colors are fixed application literals at every call.
+#warnings("-alert_xss_vulnerable")
 fn render_ops_chart(
   title : String,
   chart : String,

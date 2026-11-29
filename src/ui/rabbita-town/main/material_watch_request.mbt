@@ -1,10 +1,14 @@
 ///|
+#derive(Eq)
 priv enum WatchRequestMode {
   CadenceWatch
   LocalMaterialWatch
-} derive(Eq)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct MaterialWatchSnapshot {
   sources : Array[String]
   intent : String
@@ -12,7 +16,7 @@ priv struct MaterialWatchSnapshot {
   next_action : String
   plan_path : String
   baseline_status : String?
-} derive(FromJson)
+}
 
 ///|
 fn material_watch_source_paths(text : String) -> Array[String] {
@@ -57,7 +61,7 @@ fn material_watch_request_ready(model : Model) -> Bool {
 
 ///|
 // Both the command and regression tests use this exact UI-to-FFI boundary.
-fn submit_operator_request_model_json(model : Model) -> @js.Promise {
+fn submit_operator_request_model_json(model : Model) -> @js.Promise[@js.Value] {
   match model.request_watch_mode {
     CadenceWatch =>
       submit_operator_request_json(

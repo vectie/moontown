@@ -99,8 +99,8 @@ test "live runtime feed never fabricates ambient work events" {
     1,
     110000.0,
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_event_feed({
         ..init_model(),
         energy_valley_runtime: runtime,
@@ -128,8 +128,8 @@ test "real work dialog exposes the existing live request composers" {
     energy_request_open: true,
     request_composer: StandingWatchComposer,
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_request_dialog(dashboard_test_dispatch(), model),
     ),
   )
@@ -165,8 +165,8 @@ test "building inspector only claims real work assigned to that building" {
     energy_valley_runtime: runtime,
     energy_selected_building: Some(buildings[0]),
   }
-  let town_hall_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let town_hall_html = render_test_dom(
+    component_of_html(
       render_energy_valley_inspector(
         dashboard_test_dispatch(),
         town_hall_model,
@@ -184,8 +184,8 @@ test "building inspector only claims real work assigned to that building" {
     energy_valley_runtime: runtime,
     energy_selected_building: Some(buildings[1]),
   }
-  let policy_html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let policy_html = render_test_dom(
+    component_of_html(
       render_energy_valley_inspector(
         dashboard_test_dispatch(),
         policy_model,
@@ -209,8 +209,8 @@ test "runtime dashboard reveals recorded assignments instead of inert tabs" {
     1,
     110000.0,
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_dashboard(dashboard_test_dispatch(), {
         ..init_model(),
         energy_board_open: true,

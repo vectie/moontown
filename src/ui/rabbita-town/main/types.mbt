@@ -1,4 +1,6 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field-unused_constructor")
 priv enum Selection {
   Overview
   Node(String)
@@ -17,20 +19,23 @@ priv enum TownSpatialLayer {
 }
 
 ///|
+#derive(Eq)
 priv enum StateSourceKind {
   DemoSimulation
   SnapshotFile
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum EnergyWeather {
   Sunny
   Cloudy
   Rain
   Snow
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum EnergyTool {
   InspectTool
   RoadTool
@@ -40,11 +45,12 @@ priv enum EnergyTool {
   LaboratoryTool
   WorkshopTool
   TalentHomeTool
-} derive(Eq)
+}
 
 ///|
 /// Diagnostic layers exposed by Map Lab. These are deliberately presentation
 /// state only: toggling a layer never changes the compiled town or its ledger.
+#derive(Eq)
 priv enum MapLabLayer {
   MapLabSourceEvidence
   MapLabTerrain
@@ -56,17 +62,19 @@ priv enum MapLabLayer {
   MapLabActivity
   MapLabProvenance
   MapLabValidation
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum DashboardSection {
   DistrictSystems
   ResidentAgentsSection
   CivicQuestsSection
   SocialCapitalSection
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum RequestComposerFocus {
   RequestShortcuts
   StandingWatchComposer
@@ -74,7 +82,7 @@ priv enum RequestComposerFocus {
   CollaborationComposer
   ResultsComposer
   AttentionComposer
-} derive(Eq)
+}
 
 ///|
 /// A resident persona the player can talk to on the virtual phone.
@@ -88,81 +96,101 @@ priv struct PhoneContact {
 
 ///|
 /// One chat message inside a phone thread.
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct PhoneMessage {
   contact : String
   from_me : Bool
   text : String
   tick : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The player's own embodied resident in the valley.
+#derive(ToJson, FromJson)
 priv struct PlayerAvatar {
   name : String
   persona : String
   color : Int32
   sprite_index : Int32
   title : String
-} derive(ToJson, FromJson)
+}
 
 ///|
-/// Time-interpolated on-map motion for the player resident. Rendering is a
-/// pure function of (from, to, started_seconds), so no per-frame model writes
-/// are needed; the player simply stops at the destination.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(ToJson, FromJson)
 priv struct PlayerMotion {
+  /// Time-interpolated on-map motion for the player resident. Rendering is a
+  /// pure function of (from, to, started_seconds), so no per-frame model writes
+  /// are needed; the player simply stops at the destination.
   from_x : Double
   from_y : Double
   to_x : Double
   to_y : Double
   started_seconds : Double
   path : Array[(Double, Double)]
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Last accepted road position for the player's resident. Motion remains a
 /// transient animation, while this endpoint is durable across reloads.
+#derive(ToJson, FromJson)
 priv struct PlayerPosition {
   x : Double
   y : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Stable event identity allocated monotonically by one writer.
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeDot {
   writer_id : String
   sequence : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Lamport timestamp used for causal ordering. writer_id deterministically
 /// breaks ties between concurrent updates that observed the same logical time.
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeCausalStamp {
   lamport : Int32
   writer_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeWriterCounter {
   writer_id : String
   sequence : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-/// Events at or below this per-writer sequence were deliberately pruned.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifePruneWatermark {
+  /// Events at or below this per-writer sequence were deliberately pruned.
   writer_id : String
   through_sequence : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifePhoneEvent {
   id : String
   dot : TownLifeDot
   stamp : TownLifeCausalStamp
   value : PhoneMessage
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeTextEvent {
   id : String
   dot : TownLifeDot
@@ -171,21 +199,25 @@ priv struct TownLifeTextEvent {
   observed_dots : Array[TownLifeDot]?
   stamp : TownLifeCausalStamp
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-/// One grow-only attention counter cell for one writer and cooldown key.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeAttentionCounter {
+  /// One grow-only attention counter cell for one writer and cooldown key.
   writer_id : String
   cooldown_key : String
   count : Int32
   last_shown_tick : Int32
   dot : TownLifeDot
   stamp : TownLifeCausalStamp
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A knowledge building post that can be published and collected.
+#derive(ToJson, FromJson)
 priv struct KnowledgePost {
   id : String
   building_id : String?
@@ -200,31 +232,38 @@ priv struct KnowledgePost {
   published : Bool
   collected : Bool
   mine : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
-/// An idempotent source of valley spark. IDs are semantic (for example a
-/// quest id or one seed/day check-in), so concurrent tabs can union awards
-/// without either losing distinct rewards or counting one reward twice.
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifeSparkAward {
+  /// An idempotent source of valley spark. IDs are semantic (for example a
+  /// quest id or one seed/day check-in), so concurrent tabs can union awards
+  /// without either losing distinct rewards or counting one reward twice.
   id : String
   amount : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct TownLifePostTombstone {
   post_id : String
   incarnation_id : String
   reset_epoch : TownLifeCausalStamp?
   dot : TownLifeDot
   stamp : TownLifeCausalStamp
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Persisted town-life slice: avatar, progression, phone log, knowledge
 /// collection, and analytics day counters. A versioned checkpoint plus
 /// per-document writer shards keep the social layer durable without a backend
 /// or a cross-tab last-writer-wins race.
+#derive(ToJson, FromJson)
 priv struct TownLifeSave {
   player : PlayerAvatar?
   player_position : PlayerPosition?
@@ -261,9 +300,11 @@ priv struct TownLifeSave {
   /// per-incarnation tombstones, so rebuilding never reuses deletion identity.
   post_generation : Int32?
   deleted_post_ids : Array[String]?
-} derive(ToJson, FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
 priv struct Model {
   tick : Int32
   paused : Bool
@@ -425,6 +466,8 @@ priv struct Model {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_constructor")
 priv enum Msg {
   SetStreetLivingRoom(Bool)
   StreetOverview
@@ -440,7 +483,7 @@ priv enum Msg {
     Int32,
     Int32,
     @imported_output_contract.Selection,
-    ImportedOutputDownload
+    ImportedOutputDownload,
   )
   Tick
   ViewportControlNoop

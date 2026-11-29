@@ -32,8 +32,3 @@ fn reference_tile_kind_at(grid_x : Int32, grid_y : Int32) -> String? {
     Some(kind)
   }
 }
-
-///|
-fn tile_kind_at(grid_x : Int32, grid_y : Int32) -> String {
-  energy_valley_tile_kind_at(active_energy_valley_seed(), grid_x, grid_y)
-}

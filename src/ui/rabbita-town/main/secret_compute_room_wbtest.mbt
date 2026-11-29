@@ -34,8 +34,8 @@ test "compute room status uses text as well as color" {
 ///|
 test "compute room renders spatial and textual route evidence" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_secret_compute_room(dispatch, {
         ..init_model(),
         town_spatial_layer: TownSpatialLayer::Underground(None),
@@ -67,8 +67,8 @@ test "graphical compute room maps reported nodes and routes to physical assets" 
       #|{"schema":"moontown.secret-compute-room.v1","mode":"observed","observed_at":"2026-08-23T00:00:00Z","authority":{"agent_boundary":"MoonGate","local_control_plane":"LunaNexa","claim":"read-only redacted projection"},"gateway":{"state":"reachable","active_targets":[],"model_count":2},"local_cluster":{"configured":true,"state":"observed","machines":[{"id":"local-node-1","label":"Local node 1","state":"active","architecture":"nvidia-gb10","accelerator_count":1,"memory_total_mib":128000,"memory_free_mib":64000,"healthy":true,"running_workloads":1,"observed_at_unix_ms":"1000"}]},"remote_routes":[{"id":"kimi","label":"Kimi","state":"observed","evidence":"MoonGate reports a matching model."}]}
     ),
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_secret_compute_graphical_scene(
         dispatch,
         { ..init_model(), secret_compute_room_selected_id: "local-node-1", },

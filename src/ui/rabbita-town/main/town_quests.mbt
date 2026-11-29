@@ -143,16 +143,3 @@ fn complete_quest(model : Model, id : String) -> Model {
   }
   model
 }
-
-///|
-/// Combine quest completion with an optional extra toast suffix.
-fn complete_quest_with_note(model : Model, id : String, note : String) -> Model {
-  let next = complete_quest(model, id)
-  if note.is_empty() {
-    next
-  } else if quest_completed(model, id) {
-    { ..next, life_toast: next.life_toast + " · " + note, }
-  } else {
-    next
-  }
-}

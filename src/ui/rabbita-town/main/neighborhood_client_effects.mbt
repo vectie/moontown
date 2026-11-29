@@ -4,9 +4,9 @@
 /// credential; this browser cannot assign the server actor or hosting role.
 extern "js" fn fetch_neighborhood_json(
   endpoint : String,
-  method : String,
+  http_method : String,
   body : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (endpoint, method, body) => {
   #|   try {
   #|     const response = await fetch(endpoint, {
@@ -32,7 +32,9 @@ extern "js" fn fetch_neighborhood_json(
   #| }
 
 ///|
-async fn wait_neighborhood_json(promise : @js.Promise) -> String noraise {
+async fn wait_neighborhood_json(
+  promise : @js.Promise[@js.Value],
+) -> String noraise {
   promise.wait().cast() catch {
     _ => ""
   }

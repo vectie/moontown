@@ -2,8 +2,10 @@
 /// Actual native HTTP and the production download function; only browser file
 /// saving is observed with an in-memory DOM. No replacement fetch responses.
 extern "js" fn outcome_http_crossing(
-  download : (String, String, Int32, String, String, Int32) -> @js.Promise,
-) -> @js.Promise =
+  download : (String, String, Int32, String, String, Int32) -> @js.Promise[
+    @js.Value,
+  ],
+) -> @js.Promise[@js.Value] =
   #| async download => {
   #|   const endpoint = globalThis.process?.env?.MOONTOWN_OUTCOME_HTTP_URL;
   #|   if (!endpoint) return "not-configured";
@@ -49,18 +51,20 @@ extern "js" fn outcome_http_crossing(
 
 ///|
 async test "retained outcome actual native HTTP download bridge preserves bytes and fences stale selections" {
-  let result = collaboration_wait(
-    outcome_http_crossing(collaboration_fetch_download),
-  )
-  if result == "not-configured" {
-    println(
-      "Native HTTP crossing not configured; run verification with MOONTOWN_OUTCOME_HTTP_URL",
+  town_test_async(async fn() {
+    let result = collaboration_wait(
+      outcome_http_crossing(collaboration_fetch_download),
     )
-  } else {
-    assert_true(
-      result.has_prefix("native-http-bridge:verified|clicks=1|stale=4"),
-      msg=result,
-    )
-    println(result)
-  }
+    if result == "not-configured" {
+      println(
+        "Native HTTP crossing not configured; run verification with MOONTOWN_OUTCOME_HTTP_URL",
+      )
+    } else {
+      assert_true(
+        result.has_prefix("native-http-bridge:verified|clicks=1|stale=4"),
+        msg=result,
+      )
+      println(result)
+    }
+  })
 }

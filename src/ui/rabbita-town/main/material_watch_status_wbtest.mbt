@@ -65,8 +65,8 @@ test "material watch saved response shows plan before refresh without claiming a
   assert_false(saved.request_submitting)
   assert_true(saved.request_material_receipt is Some(_))
   assert_true(saved.request_status.contains("first due check"))
-  let rendered = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let rendered = render_test_dom(
+    component_of_html(
       render_material_watch_saved_requests({
         ..saved,
         standing_goals: [],
@@ -126,8 +126,8 @@ test "material watch reload restores saved sources intent acceptance and next ow
     watcher_records: [quiet, baseline],
     request_material_receipt: None,
   }
-  let rendered = @rabbita.render_to_string(
-    @rabbita.static_cell(render_material_watch_saved_requests(model)),
+  let rendered = render_test_dom(
+    component_of_html(render_material_watch_saved_requests(model)),
   )
   assert_true(rendered.contains("Customer assumption"))
   assert_true(rendered.contains("sources/customer.txt"))
@@ -154,8 +154,8 @@ test "material watch reload restores saved sources intent acceptance and next ow
       ),
     ),
   }
-  let rendered = @rabbita.render_to_string(
-    @rabbita.static_cell(render_material_watch_saved_requests(deduplicated)),
+  let rendered = render_test_dom(
+    component_of_html(render_material_watch_saved_requests(deduplicated)),
   )
   assert_eq(rendered.split("material-watch-saved").to_array().length(), 2)
   assert_true(rendered.contains("Target Book: research-material"))
@@ -210,8 +210,8 @@ test "material watch quiet change blocked and retained review are distinct and g
       "awaiting a confirmed baseline",
     ),
   )
-  let rendered = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let rendered = render_test_dom(
+    component_of_html(
       render_material_watch_saved_card(
         model,
         "Customer assumption",

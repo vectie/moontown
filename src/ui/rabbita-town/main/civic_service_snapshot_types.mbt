@@ -1,13 +1,19 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct ProtocolHistoryEntrySnapshot {
   step : String
   status : String
   title : String
   detail : String
   evidence_ref : String
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct CivicServiceHealthSnapshot {
   service_id : String
   title : String
@@ -35,9 +41,12 @@ priv struct CivicServiceHealthSnapshot {
   latest_review_items : Int32
   missing_required_paths : Array[String]
   notes : Array[String]
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct CivicServicePortfolioSnapshot {
   total : Int32
   operable_count : Int32
@@ -49,4 +58,4 @@ priv struct CivicServicePortfolioSnapshot {
   changed_count : Int32
   no_change_count : Int32
   services : Array[CivicServiceHealthSnapshot]
-} derive(FromJson)
+}

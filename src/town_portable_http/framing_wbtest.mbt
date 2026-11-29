@@ -137,7 +137,6 @@ impl @io.Reader for StalledReader with fn _get_internal_buffer(self) {
 }
 
 ///|
-#warnings("-deprecated-fragile_catch_all-unused_try")
 impl @io.Reader for StalledReader with fn _direct_read(
   self,
   target,
@@ -146,12 +145,10 @@ impl @io.Reader for StalledReader with fn _direct_read(
 ) {
   ignore((target, offset, max_len))
   self.read_calls += 1
-  self.gate.acquire() catch {
-    error => {
-      self.cancelled = @async.is_cancellation_error(error)
-      raise error
-    }
+  errdefer {
+    self.cancelled = @async.is_being_cancelled()
   }
+  self.gate.acquire()
   fail("stalled reader must only finish by cancellation")
 }
 

@@ -75,8 +75,8 @@ test "work selection crosses layers without inventing execution evidence" {
     spatial_selected_work(underground).unwrap().runId,
     Some("run-parent"),
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_spatial_work_journey(dispatch, underground)),
+  let html = render_test_dom(
+    component_of_html(render_spatial_work_journey(dispatch, underground)),
   )
   assert_true(html.contains("run-parent"))
   assert_true(html.contains("没有可验证的 Run"))
@@ -132,8 +132,8 @@ test "accepted request correlates by request id rather than task title" {
 ///|
 test "area routes show their content without active map controls behind them" {
   let dispatch : Dispatch[Msg] = Emit(fn(_) { @rabbita.none })
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let html = render_test_dom(
+    component_of_html(
       render_energy_valley_page(dispatch, {
         ..init_model(),
         dashboard_section: Some(SocialCapitalSection),

@@ -1,17 +1,19 @@
 ///|
+#derive(FromJson)
 priv struct TownRoomSlot {
   id : String
   name : String
   kind : String
   x : Double
   z : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct TownRoomInput {
   title : String
   slots : Array[TownRoomSlot]
-} derive(FromJson)
+}
 
 ///|
 /// Reuses the authored interior furniture for semantic town workspaces. This is

@@ -76,8 +76,8 @@ test "retained outcome rendered library has distinct plan dossier history and fa
     outcome_key: Some(entry.key()),
     outcome: Some(outcome),
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_collaboration_outcomes(dispatch, state)),
+  let html = render_test_dom(
+    component_of_html(render_collaboration_outcomes(dispatch, state)),
   )
   for
     expected in [
@@ -104,7 +104,7 @@ test "retained outcome rendered library has distinct plan dossier history and fa
         "revision": "r-first",
         "new_draft_id": "",
         "artifact_path": "",
-        "payload": entry.key().to_json(),
+        "payload": Json(entry.key()),
         "draft": Json::null(),
       } : Json),
   )

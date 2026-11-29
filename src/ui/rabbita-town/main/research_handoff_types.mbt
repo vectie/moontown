@@ -6,6 +6,9 @@ priv struct ResearchHandoffRequest {
 }
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct ResearchHandoffParticipant {
   book_id : String
   title : String
@@ -13,9 +16,10 @@ priv struct ResearchHandoffParticipant {
   current_question : String
   contribution : String
   next_artifact : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ResearchHandoffScenario {
   id : String
   title : String
@@ -31,18 +35,20 @@ priv struct ResearchHandoffScenario {
   review_reason : String
   quality_rules : Array[String]
   participants : Array[ResearchHandoffParticipant]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ResearchHandoff {
   contract_version : String
   handoff_id : String
   producer : String
   producer_run_id : String
   scenario : ResearchHandoffScenario
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ResearchHandoffInspectionReply {
   contract_version : String
   ok : Bool
@@ -50,9 +56,12 @@ priv struct ResearchHandoffInspectionReply {
   upstream_status : Int32
   handoff : Json?
   error : String
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson(fields(package_payload(rename="package"))))
 priv struct ResearchHandoffExecutionReply {
   contract_version : String
   ok : Bool
@@ -63,9 +72,9 @@ priv struct ResearchHandoffExecutionReply {
   review_status : String
   callback_status : String
   callback_http_status : Int32
-  package : Json?
+  package_payload : Json?
   error : String
-} derive(FromJson)
+}
 
 ///|
 priv enum ResearchHandoffState {
@@ -76,7 +85,7 @@ priv enum ResearchHandoffState {
   SettledResearchHandoff(
     ResearchHandoffRequest,
     ResearchHandoff,
-    ResearchHandoffExecutionReply
+    ResearchHandoffExecutionReply,
   )
   BlockedResearchHandoff(String)
 }

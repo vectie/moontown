@@ -82,7 +82,7 @@ fn imported_fixture_ready(size_bytes~ : Int32 = 42) -> ImportedOutputsState {
     loading,
     ImportedCatalogLoaded(
       loading.generation,
-      imported_fixture_catalog(size_bytes~).to_json().stringify(),
+      Json(imported_fixture_catalog(size_bytes~)).stringify(),
     ),
   )
   let (book, _) = imported_outputs_transition(
@@ -104,14 +104,14 @@ fn imported_fixture_reply(
     selection,
     content: Some(content),
   }
-  reply.to_json().stringify()
+  Json(reply).stringify()
 }
 
 ///|
 fn imported_fixture_render(state : ImportedOutputsState) -> String {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
-  @rabbita.render_to_string(
-    @rabbita.static_cell(render_imported_outputs_drawer(dispatch, state)),
+  render_test_dom(
+    component_of_html(render_imported_outputs_drawer(dispatch, state)),
   )
 }
 
@@ -123,7 +123,7 @@ test "imported outputs close refresh and reopen fence stale catalog responses" {
   )
   let (closed, _) = imported_outputs_transition(a, CloseImportedOutputs)
   let (b, _) = imported_outputs_transition(closed, OpenImportedOutputs)
-  let raw = imported_fixture_catalog().to_json().stringify()
+  let raw = Json(imported_fixture_catalog()).stringify()
   assert_eq(
     imported_outputs_transition(b, ImportedCatalogLoaded(a.generation, raw)).0,
     b,
@@ -374,7 +374,7 @@ test "imported outputs visible unavailable empty opaque too large and changed st
   }
   let (none, _) = imported_outputs_transition(
     loading,
-    ImportedCatalogLoaded(loading.generation, empty.to_json().stringify()),
+    ImportedCatalogLoaded(loading.generation, Json(empty).stringify()),
   )
   assert_true(imported_fixture_render(none).contains("No imported Books"))
   let (file, _) = imported_outputs_transition(
@@ -392,7 +392,7 @@ test "imported outputs visible unavailable empty opaque too large and changed st
     }
     let (blocked, _) = imported_outputs_transition(
       file,
-      ImportedTextLoaded(file.generation, key, reply.to_json().stringify()),
+      ImportedTextLoaded(file.generation, key, Json(reply).stringify()),
     )
     assert_true(imported_fixture_render(blocked).contains(reply.message))
     assert_true(
@@ -435,13 +435,13 @@ test "imported outputs drawer accessible and canonical toolbar integrated withou
   assert_false(html.contains("<iframe"))
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let model = { ..init_model(), imported_outputs: ready, }
-  let toolbar = @rabbita.render_to_string(
-    @rabbita.static_cell(render_town_action_rail(dispatch, model, false, 5)),
+  let toolbar = render_test_dom(
+    component_of_html(render_town_action_rail(dispatch, model, false, 5)),
   )
   assert_true(toolbar.contains("aria-controls=\"imported-outputs-panel\""))
   assert_true(toolbar.contains("Imported outputs"))
-  let canonical = @rabbita.render_to_string(
-    @rabbita.static_cell(
+  let canonical = render_test_dom(
+    component_of_html(
       render_town_surface_for_route(CanonicalEnergyValley, dispatch, model),
     ),
   )

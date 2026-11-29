@@ -9,7 +9,7 @@ extern "js" fn submit_local_material_request_json(
   material_sources : String,
   material_acceptance : String,
   material_next_action : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (title, prompt, targetBookId, cadenceTicks, qualityThreshold, sources, acceptance, nextAction) => {
   #|   try {
   #|     const response = await fetch("./api/operator-requests", {

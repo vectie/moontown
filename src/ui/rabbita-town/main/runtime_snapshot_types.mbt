@@ -1,10 +1,16 @@
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct ProjectionSnapshot {
   town : @core.TownState
   event_count : Int32
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct VisualAgentSnapshot {
   worker_id : String
   worker_name : String
@@ -27,9 +33,12 @@ priv struct VisualAgentSnapshot {
   grid_x : Int32
   grid_y : Int32
   z : Int32
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct VisualBuildingSnapshot {
   book_id : String
   title : String
@@ -41,9 +50,12 @@ priv struct VisualBuildingSnapshot {
   completed_count : Int32
   effect : String
   message : String
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct VisualModuleSnapshot {
   module_id : String
   book_id : String
@@ -56,25 +68,32 @@ priv struct VisualModuleSnapshot {
   completed_count : Int32
   active_agent_count : Int32
   message : String
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct VisualProjectionSnapshot {
   tick : Int32
   agents : Array[VisualAgentSnapshot]
   buildings : Array[VisualBuildingSnapshot]
   modules : Array[VisualModuleSnapshot]?
   messages : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct DaemonJobSnapshot {
   id : String
   kind : String
   interval_seconds : Int32
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct DaemonSnapshot {
   daemon_id : String
   lease_owner : String
@@ -82,9 +101,12 @@ priv struct DaemonSnapshot {
   last_heartbeat_event_count : Int32
   active_goal_ids : Array[String]
   jobs : Array[DaemonJobSnapshot]
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct LiveAutonomySnapshot {
   generated_at_ms : String
   tick : Int32
@@ -115,9 +137,12 @@ priv struct LiveAutonomySnapshot {
   planbook_engineering_digest_path : String
   latest_change_summary : String
   next_actions : Array[String]
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct StandingGoalSnapshot {
   id : String
   title : String
@@ -129,9 +154,12 @@ priv struct StandingGoalSnapshot {
   enabled : Bool
   source_policy : String
   quality_threshold : Int32
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct WatcherRunRecordSnapshot {
   goal_id : String
   tick : Int32
@@ -149,9 +177,12 @@ priv struct WatcherRunRecordSnapshot {
   task_id : String?
   run_id : String?
   next_due_tick : Int32
-} derive(FromJson)
+}
 
 ///|
+// Preserve compatibility/state projections and regression traits; WB uses are not counted by production lints.
+#warnings("-unused_field")
+#derive(FromJson)
 priv struct OperatorRequestSnapshot {
   id : String
   status : String
@@ -164,19 +195,22 @@ priv struct OperatorRequestSnapshot {
   quality_threshold : Int32
   standing_goal_id : String
   material_watch : MaterialWatchSnapshot?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct BookTemplateRequestSnapshot {
   status : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct BookTemplateRequestLedgerSnapshot {
   requests : Array[BookTemplateRequestSnapshot]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct RequestSubmitResult {
   ok : Bool
   request_id : String?
@@ -184,4 +218,4 @@ priv struct RequestSubmitResult {
   status : String?
   error : String?
   material_watch : MaterialWatchSnapshot?
-} derive(FromJson)
+}
