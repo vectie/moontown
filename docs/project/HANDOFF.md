@@ -1,5 +1,14 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Fab walkthrough navigation
+
+- Previous and next in the cutaway follow the wafer itinerary. The machine
+  chapter buttons still control the mechanism shown for the selected visit.
+  Reuse one inspection session when changing visits so the original route
+  button, camera and paused lot state survive until return.
+- The first and last visits stop at the route boundaries. Keep cyclic batch
+  movement separate from the walkthrough's ordered navigation.
+
 ## 2026-12-02 · Fab itinerary and editor keyboard review
 
 - The itinerary uses each visit's machine and chapter rather than opening

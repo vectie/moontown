@@ -316,44 +316,43 @@ function selectAssembly(id){
     showStep(part.step);
   }
 }
-function openInspection(visit,control){
-  if(inspection||(!visit&&focused<0))return;
-  const panel=$('lot-panel').closest('aside');
-  const routeReturn=visit?{
-    control,focused,panel,scrollTop:panel.scrollTop,itineraryTop:$('itinerary').scrollTop,
-  }:null;
-  if(visit){
-    selectStation(visit.station);
-    $('tool-name').textContent=visit.label+' · '+visit.id;
-  }
-  const machine=model.machines[focused];
+function returnInspectedMachine(machine){
+  machine.cover.position.set(0,0,0);
+  machine.cover.rotation.set(0,0,0);
+  machine.cover.visible=true;
+  machine.label.visible=true;
+  machine.mount.add(machine.root);
+}
+function showInspectedMachine(stationIndex,routeIndex){
+  const visit=route[routeIndex],machine=model.machines[stationIndex];
   machine.loadAssemblies();
-  inspection={machine,index:focused,step:0,time:0,opening:0,sequence:!visit,mode,routeReturn,
-    position:camera.position.clone(),rotation:camera.quaternion.clone(),
-    orbitTarget:orbit.target.clone(),yaw,pitch,following};
-  mode='inspect';following=false;pressed.clear();touches.clear();
+  if(inspection.machine)returnInspectedMachine(inspection.machine);
+  Object.assign(inspection,{machine,index:stationIndex,routeIndex,opening:0,sequence:!visit});
+  selectStation(stationIndex);
   machine.label.visible=false;
   detailScene.add(machine.root);
-  stage.dataset.mode=mode;
-  stage.dataset.machine=stations[focused].id;
-  orbit.enabled=true;
-  orbit.enablePan=false;
-  orbit.minDistance=2.2;orbit.maxDistance=24;
-  camera.fov=43;camera.updateProjectionMatrix();
-  setInspectionControls(true);
+  const station=stations[stationIndex];
+  stage.dataset.machine=station.id;
+  $('route-nav').hidden=!visit;
+  if(visit){
+    $('tool-name').textContent=visit.label+' · '+station.id;
+    setText($('route-position'),(routeIndex+1)+' / '+route.length);
+    $('route-prev').disabled=routeIndex===0;
+    $('route-next').disabled=routeIndex===route.length-1;
+  }
+  $('stations').hidden=!!visit;
   $('assemblies').hidden=machine.assemblies.length===0;
   $('assemblies').open=false;
   if(machine.assemblies.length){
     $('assembly').replaceChildren(new Option('整机',''),...machine.assemblies.map(part=>new Option(part.label,part.id)));
     selectAssembly('');
   }
-  const id=stations[focused].id;
   $('references').open=false;
-  for(const [link,[label,url]] of [['tool-reference',toolReferences[id]],['process-reference',processReferences[id]]]){
+  for(const [link,[label,url]] of [['tool-reference',toolReferences[station.id]],['process-reference',processReferences[station.id]]]){
     $(link).textContent=label;
     $(link).href=url;
   }
-  const buttons=stations[focused].steps.map(([title],index)=>{
+  const buttons=station.steps.map(([title],index)=>{
     const button=document.createElement('button');
     button.textContent=title;
     button.onclick=()=>{
@@ -365,18 +364,41 @@ function openInspection(visit,control){
   });
   $('steps').replaceChildren(...buttons);
   showStep(visit?.chapter??0);
+}
+function openInspection(routeIndex=-1){
+  if(inspection||(routeIndex<0&&focused<0))return;
+  const visit=route[routeIndex];
+  const panel=$('lot-panel').closest('aside');
+  const routeReturn=visit?{
+    control:itineraryRows[routeIndex].firstElementChild,focused,panel,
+    scrollTop:panel.scrollTop,itineraryTop:$('itinerary').scrollTop,
+  }:null;
+  inspection={mode,routeReturn,position:camera.position.clone(),rotation:camera.quaternion.clone(),
+    orbitTarget:orbit.target.clone(),yaw,pitch,following};
+  mode='inspect';following=false;pressed.clear();touches.clear();
+  stage.dataset.mode=mode;
+  orbit.enabled=true;
+  orbit.enablePan=false;
+  orbit.minDistance=2.2;orbit.maxDistance=24;
+  camera.fov=43;camera.updateProjectionMatrix();
+  setInspectionControls(true);
+  showInspectedMachine(visit?.station??focused,routeIndex);
   if(matchMedia('(max-width: 700px)').matches)$('selection').scrollIntoView({block:'start'});
   $('close-tool').focus({preventScroll:true});
+}
+function advanceInspectionVisit(direction,control,alternate){
+  if(!inspection?.routeReturn)return;
+  const index=inspection.routeIndex+direction;
+  const visit=route[index];
+  if(!visit)return;
+  showInspectedMachine(visit.station,index);
+  if(control.disabled)alternate.focus({preventScroll:true});
 }
 function closeInspection(restoreFocus=true){
   if(!inspection)return;
   const saved=inspection;
   inspection=null;
-  saved.machine.cover.position.set(0,0,0);
-  saved.machine.cover.rotation.set(0,0,0);
-  saved.machine.cover.visible=true;
-  saved.machine.label.visible=true;
-  saved.machine.mount.add(saved.machine.root);
+  returnInspectedMachine(saved.machine);
   orbit.enablePan=true;
   orbit.minDistance=3;orbit.maxDistance=95;
   if(saved.routeReturn)selectStation(saved.routeReturn.focused);
@@ -389,6 +411,7 @@ function closeInspection(restoreFocus=true){
   following=saved.following;
   setPressed($('follow'),following);
   setInspectionControls(false);
+  $('route-nav').hidden=true;
   delete stage.dataset.machine;
   delete stage.dataset.processStep;
   delete stage.dataset.coverLift;
@@ -494,6 +517,9 @@ function bind(){
   $('pause').onclick=()=>pause(playing);
   $('open-tool').onclick=()=>openInspection();
   $('close-tool').onclick=()=>closeInspection();
+  const previous=$('route-prev'),next=$('route-next');
+  previous.onclick=()=>advanceInspectionVisit(-1,previous,next);
+  next.onclick=()=>advanceInspectionVisit(1,next,previous);
   $('play-cycle').onclick=()=>{
     if(!inspection)return;
     if(inspection.machine.assemblyFocus)selectAssembly('');
@@ -534,7 +560,7 @@ function bind(){
     const button=document.createElement('button');
     button.type='button';
     button.textContent=visit.label;
-    button.onclick=()=>openInspection(visit,button);
+    button.onclick=()=>openInspection(index);
     step.append(button);
     list.append(step);itineraryRows.push(step);
   }

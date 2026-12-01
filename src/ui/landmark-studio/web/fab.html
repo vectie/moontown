@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MoonTown · 晶圆厂</title>
   <link rel="stylesheet" href="./viewer-ui.css">
-  <link rel="stylesheet" href="./fab.css?v=11">
+  <link rel="stylesheet" href="./fab.css?v=12">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body class="viewer viewer-fab">
@@ -56,6 +56,11 @@
           <h2 id="fab-tool-name"></h2>
           <button id="fab-play-cycle" class="viewer-icon-button" type="button" aria-label="播放完整工艺" title="播放完整工艺" hidden><span data-icon="play"></span></button>
         </div>
+        <div id="fab-route-nav" role="group" aria-label="工序导航" hidden>
+          <button id="fab-route-prev" class="viewer-icon-button" type="button" aria-label="上一工序" title="上一工序"><span data-icon="back"></span></button>
+          <output id="fab-route-position" aria-label="路线进度"></output>
+          <button id="fab-route-next" class="viewer-icon-button" type="button" aria-label="下一工序" title="下一工序"><span data-icon="back"></span></button>
+        </div>
         <p id="fab-tool-status" aria-live="polite"></p>
         <button id="fab-open-tool" class="viewer-primary" aria-controls="fab-process"><span data-icon="cube"></span>打开设备</button>
         <div id="fab-process" hidden>
@@ -95,6 +100,6 @@
       </details>
     </aside>
   </main>
-  <script type="module" src="./fab.js?v=18"></script>
+  <script type="module" src="./fab.js?v=19"></script>
 </body>
 </html>

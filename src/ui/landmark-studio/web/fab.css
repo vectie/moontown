@@ -36,6 +36,9 @@ body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-
 .fab-panel h2 { margin: 0 0 4px; font-size: 17px; }
 .fab-tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .fab-tool-heading h2 { margin: 0; }
+#fab-route-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#fab-route-next .viewer-icon { transform: rotate(180deg); }
+#fab-route-position { color: var(--viewer-muted); min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
 .fab-panel p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
 #fab-open-tool { width: 100%; }
 #fab-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
