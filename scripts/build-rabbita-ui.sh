@@ -27,7 +27,7 @@ node "$ui_dir/scripts/assemble-production-build.mjs"
 
 echo "[rabbita] verifying static product"
 node "$ui_dir/scripts/verify-production-build.mjs"
-moon -C "$ui_dir" test --target js --release main/town_landmarks_wbtest.mbt
+moon -C "$ui_dir" test --target js --release main/town_landmarks_wbtest.mbt main/frontier_boundary_wbtest.mbt
 moon run scripts/verify-science-city-studies.mbtx
 
 echo "[rabbita] build complete"

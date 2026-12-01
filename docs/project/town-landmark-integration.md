@@ -256,7 +256,8 @@ tests the forecourt's walking link. It tries full size first, then the largest
 uniform scale that fits at the same anchor and bearing. Below 70% it reports
 which anchor needs review. No road node is moved. The generator prints the fit
 of each building and writes the small MoonBit registration used by the town.
-Road reconstruction and the normal UI build both run this step.
+Run this step when reconstructing roads or updating the campus registration.
+The UI build verifies the tracked registration and compiled walking graph.
 
 Run `./scripts/build-rabbita-ui.sh` to assemble and verify the town. Packaging
 checks that all eight arrivals are in the same connected component of the

@@ -3,10 +3,25 @@ extern "js" fn frontier_test_asset(name : String) -> String =
   #| name => process.getBuiltinModule('fs').readFileSync('../' + name, 'utf8')
 
 ///|
-test "all four exterior gates connect to actual core arrival without changing the core graph" {
-  let core : @landmark_routes.Graph = @json.from_json(
+fn frontier_test_core_graph() -> @landmark_routes.Graph raise {
+  @json.from_json(
     @json.parse(frontier_test_asset("landmark-studio/web/navigation.json")),
   )
+}
+
+///|
+test "Future Center road arrivals share the canonical navigation graph" {
+  let graph = frontier_test_core_graph()
+  let center = town_landmark_arrival(graph, future_center_court).unwrap()
+  for building in future_center_buildings {
+    let arrival = town_landmark_arrival(graph, building).unwrap()
+    assert_true(@landmark_routes.route(graph, center, arrival) is Some(_))
+  }
+}
+
+///|
+test "all four exterior gates connect to actual core arrival without changing the core graph" {
+  let core = frontier_test_core_graph()
   let boundary : FrontierBoundary = @json.from_json(
     @json.parse(frontier_test_asset("assets/tilemap/wenyu-frontier-exits.json")),
   )

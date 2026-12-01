@@ -13,10 +13,8 @@ priv struct LandmarkProjectionRegistration {
 
 ///|
 test "shipped projections match the compiled building and bridge registration" {
-  guard @json.parse(landmark_projection_manifest()) is {
-    "registration": String(registration),
-    ..
-  } else {
+  guard @json.parse(landmark_projection_manifest())
+    is { "registration": String(registration), .. } else {
     fail("Missing landmark projection registration")
   }
   let projections : Array[LandmarkProjectionRegistration] = @json.from_json(
