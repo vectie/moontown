@@ -1,6 +1,6 @@
 import * as THREE from 'three';
+import { buildTrolleyMechanics, setTrolleyMotion, trolleySerial as SERIAL } from './equipment-cutaway-st.js';
 
-const SERIAL = 'OHT-ST01-0027';
 const DURATION = 48;
 const STAGES = [
   {name:'装配', start:0, x:-17, detail:'装配 Agent 将驱动轮组、控制器和升降组件装到同一台天车上。'},
@@ -267,22 +267,11 @@ function makeTrolley(parent) {
   body.userData.serial=SERIAL;
   box(body,'dark',0,0,0,1.42,.19,.8);
   box(body,'bench',0,-.17,0,1.30,.10,.74);
-  const drive=group(body,'Drive assembly');
-  box(drive,'steel',0,.26,0,1.28,.23,.54);
-  const wheels=[];
-  for (const x of [-.47,.47]) {
-    for (const z of [-.45,.45]) {
-      const wheel=disc(drive,'rubber',x,.38,z,.236,.10);
-      wheel.rotation.x=Math.PI/2;
-      const hub=disc(drive,'steel',x,.38,z+Math.sign(z)*.06,.13,.05);
-      hub.rotation.x=Math.PI/2;
-      wheels.push(wheel,hub);
-    }
-  }
+  const mechanics=buildTrolleyMechanics(body);
   const control=group(body,'Control assembly');
-  box(control,'navy',-.14,.15,-.16,.69,.20,.21);
-  box(control,'amber',-.38,.29,-.16,.073,.045,.09);
-  fasteners(control,0,.317,0);
+  box(control,'navy',.43,.15,-.16,.23,.20,.21);
+  box(control,'amber',.43,.29,-.16,.073,.045,.09);
+  fasteners(control,.38,.317,0);
   const housing=group(body,'Clean enclosure');
   box(housing,'shell',0,.06,.29,1.48,.47,.41);
   box(housing,'shell',0,.06,-.29,1.48,.47,.41);
@@ -291,12 +280,8 @@ function makeTrolley(parent) {
   serialPlate(housing);
   box(housing,'orange',.68,-.06,.14,.143,.18,.19);
   for (let i=0;i<4;i++) box(housing,'dark',-.41+.10*i,.14,-.51,.04,.09,.026);
-  const hook=group(body,'Telescoping gripper');
-  const belt=box(body,'rail',0,-.26,0,.16,.08,.09);
-  box(hook,'steel',0,0,0,.69,.12,.42);
-  for (const x of [-.31,.31]) box(hook,'dark',x,-.086,0,.105,.19,.30);
   const lamp=disc(housing,'amber',-.56,.32,.26,.10,.12);
-  return {body,drive,control,housing,wheels,hook,belt,lamp};
+  return {body,mechanics,control,housing,lamp};
 }
 
 function cart(parent) {
@@ -379,7 +364,7 @@ function track(time,keys) {
 
 const travel = [[0,-17],[5.4,-17],[9,-10],[10.7,-10],[13.4,-6.5],[15,-8],[16.6,-4.7],[18,-4.7],[27,8],[28,8],[29.7,10],[32.5,10],[36,15.7],[38.4,19.5],[43.7,19.5],[48,22.45]];
 const height = [[0,1.02],[9,1.02],[10.7,2.84],[16.6,2.84],[18,1.09],[30,1.09],[32.5,2.84]];
-const extension = [[0,-.48],[38.55,-.48],[40.8,-1.63],[41.55,-1.63],[43.45,-.48]];
+const extension = [[0,-.48],[38.55,-.48],[40.8,-1.515],[41.55,-1.515],[43.45,-.48]];
 
 export function buildWorkshop(scene) {
   const stageRoot=group(scene,'ST-01 manufacturing workshop');
@@ -413,17 +398,15 @@ export function buildWorkshop(scene) {
   const animate=time=>{
     const t=THREE.MathUtils.clamp(time,0,DURATION);
     const active=STAGES.findLastIndex(step=>t>=step.start);
-    const {body,drive,control,housing,wheels,hook,belt,lamp}=trolley;
+    const {body,mechanics,control,housing,lamp}=trolley;
     body.position.x=track(t,travel);
     body.position.y=track(t,height);
-    drive.position.set(-.75*(1-ease(t,.25,1.45)),.73*(1-ease(t,.75,2.1)),0);
+    mechanics.drive.position.set(-.75*(1-ease(t,.25,1.45)),.73*(1-ease(t,.75,2.1)),0);
+    mechanics.motor.position.z=.51*(1-ease(t,1.15,2.65));
+    mechanics.hoist.position.z=.48*(1-ease(t,2.2,3.6));
     control.position.set(.63*(1-ease(t,1.9,3.2)),.53*(1-ease(t,2.15,3.4)),.28*(1-ease(t,2.1,3.5)));
     housing.position.set(0,.99*(1-ease(t,3.3,5.3)),.66*(1-ease(t,3.65,5.4)));
-    for (const wheel of wheels) wheel.rotation.y=body.position.x*8.5;
-    hook.position.y=track(t,extension);
-    const beltLength=-hook.position.y-.21;
-    belt.scale.y=beltLength;
-    belt.position.y=-.21-beltLength/2;
+    setTrolleyMotion(mechanics, -body.position.x/.118, -track(t,extension), ease(t,40.8,41.55));
     lamp.material=t>=16.6?paint.green:paint.amber;
     vehicle.node.position.x=THREE.MathUtils.lerp(-4.7,8,ease(t,18,27));
     for (const wheel of vehicle.wheels) wheel.rotation.y=vehicle.node.position.x*5.12;
@@ -432,7 +415,7 @@ export function buildWorkshop(scene) {
     beacon.material=t<16.6&&active===1?paint.red:t>=16.6?paint.green:paint.amber;
     if (t>=41.55) {
       foup.position.x=body.position.x;
-      foup.position.y=body.position.y+hook.position.y-.285;
+      foup.position.y=body.position.y+mechanics.hook.position.y-.4;
     } else foup.position.set(19.5,.925,-2);
     for (const actor of actors) animateAgent(actor,t,active);
     const completed=t>=DURATION?STAGES.length:active;

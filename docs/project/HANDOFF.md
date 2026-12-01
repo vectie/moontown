@@ -1,5 +1,20 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Equipment mechanical cutaways
+
+- All 12 equipment bays open interactive cutaways. The ST-01 workshop and
+  cutaway share the trolley drive, encoder, hoist and gripper geometry.
+  Keep the load stationary until the jaws close, and follow the lifting
+  height from that point so the reference FOUP does not jump on pickup.
+- Assembly and operation samples must restore both hidden and visible mesh
+  poses. When a tool enters inspection, park the workshop clock and camera.
+  On exit restore the original scene, camera and playback state.
+- Load the selected cutaway family on demand. Cutaway assets have their
+  own measured release allowance. Use `scripts/check-equipment-cutaway.mbtx`
+  to check rendering, pose changes, repeatability and navigation.
+- Manufacturer information and patents support the functional relationships.
+  The demo uses representative dimensions. [Daifuku transport and hoist](https://patents.google.com/patent/US20240339346A1/en) · [Murata Machinery travel drive and encoder](https://patents.google.com/patent/US20110024377A1/en)
+
 ## 2026-12-02 · Equipment manufacturing campus
 
 - `landmark-studio/equipment.html` opens the standalone campus. `#st-01`

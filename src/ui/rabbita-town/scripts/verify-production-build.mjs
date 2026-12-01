@@ -20,6 +20,16 @@ const distRoot = path.join(frontendRoot, 'dist')
 // Round 2 adds a compressed theme reference, two real prize cutouts and the
 // exact new claim QR. Include their sidecars inside a further 1 MiB ceiling.
 const MAX_DIST_BYTES = 74 * 1024 * 1024
+const MAX_EQUIPMENT_CUTAWAY_BYTES = 160 * 1024
+const EQUIPMENT_CUTAWAY_MODULES = [
+  'equipment-cutaway.js',
+  'equipment-cutaway-geometry.js',
+  'equipment-cutaway-st.js',
+  'equipment-cutaway-vacuum.js',
+  'equipment-cutaway-optics.js',
+  'equipment-cutaway-wet.js',
+  'equipment-cutaway-package.js',
+].map(name => `landmark-studio/${name}`)
 const REQUIRED_BROWSER_FILES = [
   'landmark-studio/wlxk.html',
   'landmark-studio/fab.html',
@@ -37,6 +47,7 @@ const REQUIRED_BROWSER_FILES = [
   'landmark-studio/equipment.js',
   'landmark-studio/equipment-campus.js',
   'landmark-studio/equipment-workshop.js',
+  ...EQUIPMENT_CUTAWAY_MODULES,
   'index.html',
   'viewport.html',
   'operations.html',
@@ -100,6 +111,7 @@ const FORBIDDEN_RELEASE_FILES = new Set([
   'visual-projection.json',
 ])
 const TRANSFORMED_STUDIO_FILES = new Set([
+  ...EQUIPMENT_CUTAWAY_MODULES,
   'landmark-studio/equipment.js',
   'landmark-studio/equipment-campus.js',
   'landmark-studio/equipment-workshop.js',
@@ -335,9 +347,26 @@ const tourFiles = manifest.files.filter(f => /^landmark-studio\/wlxk\.html(?:\.g
 assert.equal(tourFiles.length, 3, 'the standalone tour requires HTML, gzip and ETag')
 const tourBytes = tourFiles.reduce((sum, file) => sum + file.bytes, 0)
 assert.ok(tourBytes < 576 * 1024, 'on-demand tour exceeds its 576 KiB release allowance')
+// The equipment viewer fetches these models when a cutaway opens. Keep both
+// their own release allowance and the existing town startup budget.
+const cutawayFiles = new Set(EQUIPMENT_CUTAWAY_MODULES.flatMap(module => [
+  module, `${module}.gz`, `${module}.etag`,
+]))
+for (const module of EQUIPMENT_CUTAWAY_MODULES) {
+  assert.ok(distPathSet.has(`${module}.etag`), `missing cutaway ETag: ${module}`)
+  if ((await stat(path.join(distRoot, module))).size > 1024) {
+    assert.ok(distPathSet.has(`${module}.gz`), `missing compressed cutaway: ${module}`)
+  }
+}
+const cutawayBytes = manifest.files.reduce(
+  (sum, file) => sum + (cutawayFiles.has(file.path) ? file.bytes : 0), 0,
+)
+assert.ok(cutawayBytes <= MAX_EQUIPMENT_CUTAWAY_BYTES,
+  `on-demand equipment cutaways use ${cutawayBytes} bytes; budget is ${MAX_EQUIPMENT_CUTAWAY_BYTES} bytes`)
+const streetBytes = totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes - cutawayBytes
 assert.ok(
-  totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes < MAX_DIST_BYTES,
-  `street and existing studios are ${((totalBytes-regionalBytes-baselineBytes-wheelBytes-tourBytes) / 1024 / 1024).toFixed(1)} MiB; budget is ${MAX_DIST_BYTES / 1024 / 1024} MiB`,
+  streetBytes < MAX_DIST_BYTES,
+  `street and existing studios are ${(streetBytes / 1024 / 1024).toFixed(1)} MiB; budget is ${MAX_DIST_BYTES / 1024 / 1024} MiB`,
 )
 
 console.log(

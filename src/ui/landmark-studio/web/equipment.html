@@ -12,6 +12,7 @@
   <header class="viewer-header">
     <div class="equipment-brand">
       <button id="equipment-back" class="viewer-icon-button" aria-label="返回园区" title="返回园区" hidden><span data-icon="back"></span></button>
+      <button id="equipment-close-cutaway" class="viewer-icon-button" aria-label="返回车间" title="返回车间" hidden><span data-icon="back"></span></button>
       <h1 id="equipment-title">设备制造园区</h1>
     </div>
     <div class="equipment-controls" aria-label="视角和播放">
@@ -42,6 +43,7 @@
           <h3 id="equipment-room-name"></h3>
           <p id="equipment-room-work"></p>
           <button id="equipment-enter" class="viewer-primary"><span data-icon="indoor"></span>进入车间</button>
+          <button id="equipment-inspect"><span data-icon="cube"></span>机械剖视</button>
         </section>
       </section>
       <section id="equipment-record" hidden>
@@ -49,6 +51,7 @@
           <h2>天车履历</h2>
           <output id="equipment-serial" aria-label="设备序列号"></output>
         </div>
+        <button id="equipment-inspect-trolley"><span data-icon="cube"></span>机械剖视</button>
         <p id="equipment-current" role="status"></p>
         <progress id="equipment-progress" max="1" value="0" aria-label="演示进度"></progress>
         <nav id="equipment-steps" aria-label="天车工序"></nav>
@@ -59,6 +62,23 @@
             <a href="https://www.daifuku.com/company/news/2026/0403_01/" target="_blank" rel="noreferrer">Daifuku · 洁净室试验线</a>
           </div>
         </details>
+      </section>
+      <section id="equipment-mechanics" hidden>
+        <div class="equipment-record-head">
+          <h2>机械总成</h2>
+          <output id="equipment-cutaway-id"></output>
+        </div>
+        <nav id="equipment-assemblies" aria-label="机械总成"></nav>
+        <p id="equipment-part-detail"></p>
+        <div class="equipment-operation">
+          <button id="equipment-assemble" aria-pressed="true">装配</button>
+          <button id="equipment-run" aria-pressed="false">运转</button>
+          <button id="equipment-shell" aria-pressed="false">外壳</button>
+        </div>
+        <div class="equipment-playback">
+          <button id="equipment-cycle" class="viewer-icon-button" aria-label="播放动作" title="播放动作"><span data-icon="play"></span></button>
+          <input id="equipment-phase" type="range" min="0" max="100" value="0" aria-label="动作进度">
+        </div>
       </section>
     </aside>
   </main>

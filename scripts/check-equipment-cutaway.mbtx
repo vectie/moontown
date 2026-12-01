@@ -1,0 +1,230 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+// Serve the assembled product. EQUIPMENT_URL can also select the source viewer.
+// Use EQUIPMENT_MODELS_ONLY=1 to check model animation while editing a tool.
+async fn main {
+  let check =
+    #|const assert = require('node:assert/strict');
+    #|const { mkdir } = require('node:fs/promises');
+    #|const { join } = require('node:path');
+    #|const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    #|const url = process.env.EQUIPMENT_URL || 'http://127.0.0.1:17883/landmark-studio/equipment.html';
+    #|const output = process.env.EQUIPMENT_SCREENSHOT_DIR;
+    #|const stationIds = ['ST-01','DP-02','LI-03','ET-04','IN-05','TE-06','WC-07','CT-08','IM-09','CP-10','PK-11','FT-12'];
+    #|
+    #|async function open(page) {
+    #|  const errors = [];
+    #|  const requests = [];
+    #|  page.on('pageerror', error => errors.push(error.message));
+    #|  page.on('request', request => {
+    #|    const pathname = new URL(request.url()).pathname;
+    #|    requests.push(pathname.slice(pathname.lastIndexOf('/') + 1));
+    #|  });
+    #|  assert.ok((await page.goto(url))?.ok(), 'Equipment viewer must load');
+    #|  await page.locator('#equipment-stage[data-mode="campus"][data-camera]').waitFor();
+    #|  await page.locator('#equipment-loading').waitFor({state:'hidden'});
+    #|  assert.deepEqual(requests.filter(name => name.startsWith('equipment-cutaway')), [], 'Campus startup must defer cutaways');
+    #|  return {
+    #|    requests,
+    #|    finish() {
+    #|      assert.deepEqual(errors, [], 'Unexpected browser error');
+    #|      assert.deepEqual(requests.filter(name => name === 'fab.html' || name === 'fab.js' || name.startsWith('fab-')), [],
+    #|        'Equipment inspection must stay inside the equipment campus');
+    #|    },
+    #|  };
+    #|}
+    #|
+    #|async function screenshot(page, name) {
+    #|  if (!output) return;
+    #|  await mkdir(output, {recursive:true});
+    #|  await page.screenshot({path:join(output, name + '.png')});
+    #|}
+    #|
+    #|async function visibleCutaway(page, id) {
+    #|  const scene = page.locator('#equipment-stage[data-view="cutaway"][data-cutaway="' + id + '"]');
+    #|  await scene.waitFor();
+    #|  const panel = page.locator('#equipment-mechanics');
+    #|  await panel.waitFor();
+    #|  const assemblies = panel.locator('#equipment-assemblies button');
+    #|  assert.ok(await assemblies.count() >= 4, id + ' needs at least four inspectable assemblies');
+    #|  return {scene, assemblies};
+    #|}
+    #|
+    #|async function shellAndMotion(page, assemblies) {
+    #|  const shell = page.locator('#equipment-shell');
+    #|  const initial = await shell.getAttribute('aria-pressed');
+    #|  assert.ok(initial === 'true' || initial === 'false');
+    #|  const canvas = page.locator('#equipment-canvas');
+    #|  const beforeShell = await canvas.screenshot();
+    #|  await shell.click();
+    #|  assert.equal(await shell.getAttribute('aria-pressed'), String(initial !== 'true'));
+    #|  assert.ok(!beforeShell.equals(await canvas.screenshot()), 'The shell switch must change the rendered model');
+    #|  if (initial === 'false') await shell.click();
+    #|  assert.equal(await shell.getAttribute('aria-pressed'), 'false');
+    #|  const phase = page.locator('#equipment-phase');
+    #|  await assemblies.first().click();
+    #|  await page.locator('#equipment-assemble').click();
+    #|  await page.locator('#equipment-assemble[aria-pressed=true]').waitFor();
+    #|  await phase.press('End');
+    #|  assert.equal(await phase.inputValue(), '100');
+    #|  await phase.press('Home');
+    #|  assert.equal(await phase.inputValue(), '0');
+    #|  await screenshot(page, 'cutaway-ST-01-wheel-assembly');
+    #|  await assemblies.last().click();
+    #|  await page.locator('#equipment-run').click();
+    #|  await page.locator('#equipment-run[aria-pressed=true]').waitFor();
+    #|  await phase.press('Home');
+    #|  const phaseBounds = await phase.boundingBox();
+    #|  if (phaseBounds) {
+    #|    await phase.click({position:{x:Math.round(phaseBounds.width * .65), y:Math.round(phaseBounds.height / 2)}});
+    #|    await screenshot(page, 'cutaway-ST-01-gripper-operation');
+    #|    await phase.press('Home');
+    #|  }
+    #|  await page.locator('#equipment-cycle').click();
+    #|  await page.waitForFunction(() => Number(document.getElementById('equipment-phase').value) > 0, null, {timeout:8000});
+    #|}
+    #|
+    #|async function exerciseTrolley(page) {
+    #|  const stage = page.locator('#equipment-stage');
+    #|  await page.locator('#equipment-enter').click();
+    #|  await page.locator('#equipment-stage[data-mode="workshop"]').waitFor();
+    #|  await page.locator('#equipment-steps button').nth(3).click();
+    #|  await page.locator('#equipment-stage[data-stage="3"]').waitFor();
+    #|  const parked = await stage.getAttribute('data-time');
+    #|  const pose = await stage.getAttribute('data-trolley');
+    #|  const serial = await page.locator('#equipment-serial').textContent();
+    #|  assert.equal(serial, 'OHT-ST01-0027');
+    #|  await page.locator('#equipment-inspect-trolley').click();
+    #|  const {assemblies} = await visibleCutaway(page, 'ST-01');
+    #|  assert.equal(await assemblies.count(), 4);
+    #|  assert.match((await assemblies.allTextContents()).join('｜'), /轮组.*电机.*吊带.*抓具/);
+    #|  await screenshot(page, 'cutaway-ST-01');
+    #|  await shellAndMotion(page, assemblies);
+    #|  await page.locator('#equipment-close-cutaway').click();
+    #|  await page.locator('#equipment-stage[data-mode="workshop"]:not([data-view="cutaway"])[data-stage="3"]').waitFor();
+    #|  assert.equal(await stage.getAttribute('data-time'), parked, 'Inspection must preserve the workshop clock');
+    #|  assert.equal(await stage.getAttribute('data-trolley'), pose, 'Inspection must preserve the parked trolley pose');
+    #|  assert.equal(await page.locator('#equipment-serial').textContent(), serial);
+    #|  await page.locator('#equipment-back').click();
+    #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
+    #|}
+    #|
+    #|async function exerciseRooms(page) {
+    #|  for (const id of stationIds.slice(1)) {
+    #|    await page.locator('#equipment-rooms [data-room="' + id + '"]').click();
+    #|    await page.locator('#equipment-inspect').click();
+    #|    const {assemblies} = await visibleCutaway(page, id);
+    #|    if (['LI-03','CT-08','PK-11'].includes(id)) await screenshot(page, 'cutaway-' + id);
+    #|    await assemblies.last().click();
+    #|    await page.locator('#equipment-run').click();
+    #|    await page.locator('#equipment-phase').press('Home');
+    #|    await page.locator('#equipment-close-cutaway').click();
+    #|    await page.locator('#equipment-stage[data-mode="campus"]:not([data-view="cutaway"])').waitFor();
+    #|    assert.equal(await page.locator('#equipment-rooms [data-room="' + id + '"]').getAttribute('aria-pressed'), 'true');
+    #|  }
+    #|}
+    #|
+    #|async function inspectModelMotion(page) {
+    #|  const models = await page.evaluate(async ids => {
+    #|    const {loadCutaway} = await import('./equipment-cutaway.js');
+    #|    function localTransforms(root) {
+    #|      root.updateMatrixWorld(true);
+    #|      const matrices = [];
+    #|      root.traverse(object => {
+    #|        if (!object.matrix.elements.every(Number.isFinite)) throw new Error('Non-finite cutaway transform: ' + object.name);
+    #|        if (object !== root) matrices.push(object.matrix.elements.map(value => Number(value.toFixed(5))));
+    #|      });
+    #|      return JSON.stringify(matrices);
+    #|    }
+    #|    const results = [];
+    #|    for (const id of ids) {
+    #|      const {root, shell, assemblies, animate} = await loadCutaway(id);
+    #|      if (root.getObjectById(shell.id) !== shell) throw new Error(id + ' shell must belong to its model');
+    #|      let meshes = 0;
+    #|      let shellMeshes = 0;
+    #|      root.traverse(object => { meshes += Number(object.isMesh === true); });
+    #|      shell.traverse(object => { shellMeshes += Number(object.isMesh === true); });
+    #|      const motion = assemblies.map(({name, target}, index) => {
+    #|        if (!target?.toArray().every(Number.isFinite)) throw new Error(id + ' ' + name + ' has no usable camera target');
+    #|        const modes = ['assemble','run'].map(mode => {
+    #|          animate(index, mode, 0);
+    #|          const initial = localTransforms(root);
+    #|          const snapshots = [.25,.5,.75,1].map(phase => {
+    #|            animate(index, mode, phase);
+    #|            return localTransforms(root);
+    #|          });
+    #|          animate(index, mode, 0);
+    #|          return {
+    #|            mode,
+    #|            moving: snapshots.some(snapshot => initial !== snapshot),
+    #|            repeatable: initial === localTransforms(root),
+    #|          };
+    #|        });
+    #|        return {name, modes};
+    #|      });
+    #|      results.push({id, meshes, shellMeshes, motion});
+    #|    }
+    #|    return results;
+    #|  }, stationIds);
+    #|  const failures = [];
+    #|  for (const {id, meshes, shellMeshes, motion} of models) {
+    #|    assert.ok(meshes > shellMeshes && shellMeshes > 0, id + ' needs a shell and mechanical geometry');
+    #|    assert.ok(motion.length >= 4, id + ' needs four assemblies');
+    #|    assert.equal(new Set(motion.map(assembly => assembly.name)).size, motion.length, id + ' repeats an assembly name');
+    #|    for (const {name, modes} of motion) {
+    #|      for (const {mode, moving, repeatable} of modes) {
+    #|        if (!moving) failures.push(id + ' ' + name + ' ' + mode + ' did not change actual local transforms');
+    #|        if (!repeatable) failures.push(id + ' ' + name + ' ' + mode + ' did not restore its initial pose');
+    #|      }
+    #|    }
+    #|  }
+    #|  assert.deepEqual(failures, []);
+    #|  const count = models.reduce((sum, model) => sum + model.motion.length, 0);
+    #|  console.log('Actual object transforms verified for ' + count + ' assemblies in 12 shops (assembly and operation).');
+    #|}
+    #|
+    #|async function mobile(page) {
+    #|  const network = await open(page);
+    #|  await page.locator('#equipment-inspect').tap();
+    #|  const {assemblies} = await visibleCutaway(page, 'ST-01');
+    #|  await assemblies.last().tap();
+    #|  await page.locator('#equipment-run').tap();
+    #|  assert.equal(await page.locator('#equipment-run').getAttribute('aria-pressed'), 'true');
+    #|  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    #|  await page.locator('#equipment-close-cutaway').tap();
+    #|  await page.locator('#equipment-stage[data-mode="campus"]:not([data-view="cutaway"])').waitFor();
+    #|  network.finish();
+    #|  console.log('Mobile: entry, assembly selection, operation, and return verified.');
+    #|}
+    #|
+    #|(async () => {
+    #|  const browser = await chromium.launch({channel: process.env.BROWSER_CHANNEL || 'chrome', args:['--enable-unsafe-swiftshader']});
+    #|  try {
+    #|    const desktop = await browser.newPage({viewport:{width:1440, height:900}, reducedMotion:'reduce'});
+    #|    const network = await open(desktop);
+    #|    if (process.env.EQUIPMENT_MODELS_ONLY === '1') {
+    #|      await inspectModelMotion(desktop);
+    #|      network.finish();
+    #|      return;
+    #|    }
+    #|    await exerciseTrolley(desktop);
+    #|    assert.equal(network.requests.filter(name => /^equipment-cutaway-(vacuum|optics|wet|package)/.test(name)).length, 0,
+    #|      'An ST-01 inspection must not load other model families');
+    #|    await exerciseRooms(desktop);
+    #|    await inspectModelMotion(desktop);
+    #|    network.finish();
+    #|    await desktop.close();
+    #|    const phone = await browser.newPage({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce'});
+    #|    await mobile(phone);
+    #|  } finally {
+    #|    await browser.close();
+    #|  }
+    #|})().catch(error => {console.error(error); process.exitCode = 1;});
+  @shell.Cmd("node", ["-e", check]).run()
+}

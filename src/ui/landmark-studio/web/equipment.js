@@ -50,6 +50,9 @@ try {
   let dirty = true;
   let frameId = 0;
   let lastFrame = 0;
+  let inspection = null;
+  let inspectionPending = false;
+  const inspectedModels = new Map();
   const keys = new Set();
   const angle = new THREE.Euler(0, 0, 0, 'YXZ');
   const projected = new THREE.Vector3();
@@ -316,24 +319,189 @@ try {
     setPlaying(true);
   }
 
+  function aimInspection(target, wide=false) {
+    let distance = wide ? 1 : .74;
+    distance *= 1.15 / Math.min(1.15, camera.aspect);
+    const offset = new THREE.Vector3(wide ? 5.4 : 3.6, wide ? 3.5 : 2.15, wide ? 9.8 : 7.8);
+    setOrbit(target, offset.multiplyScalar(distance), false);
+  }
+
+  function updateInspection() {
+    if (!inspection) return;
+    const { model, index, operation, phase } = inspection;
+    model.animate(index, operation, phase);
+    get('phase').value = String(Math.round(phase * 100));
+    stage.dataset.assembly = String(index);
+    stage.dataset.operation = operation;
+  }
+
+  function playInspection(active) {
+    if (!inspection) return;
+    inspection.playing = active;
+    const button = get('cycle');
+    const label = active ? '暂停动作' : '播放动作';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.replaceChildren(viewerIcon(active ? 'pause' : 'play'));
+    lastFrame = 0;
+    invalidate();
+  }
+
+  function selectAssembly(index, focusCamera) {
+    if (!inspection) return;
+    const { model, buttons } = inspection;
+    inspection.index = index;
+    inspection.phase = 0;
+    playInspection(false);
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    get('part-detail').textContent = model.assemblies[index].detail;
+    if (focusCamera) aimInspection(model.assemblies[index].target);
+    updateInspection();
+  }
+
+  function chooseOperation(operation) {
+    if (!inspection) return;
+    inspection.operation = operation;
+    inspection.phase = 0;
+    get('assemble').setAttribute('aria-pressed', String(operation === 'assemble'));
+    get('run').setAttribute('aria-pressed', String(operation === 'run'));
+    playInspection(false);
+    updateInspection();
+  }
+
+  async function openInspection(id, title, opener) {
+    if (inspection || inspectionPending) return;
+    inspectionPending = true;
+    opener.disabled = true;
+    const originWorld = world;
+    get('loading').textContent = '正在载入机械剖视…';
+    get('loading').hidden = false;
+    try {
+      let entry = inspectedModels.get(id);
+      if (!entry) {
+        const { loadCutaway } = await import('./equipment-cutaway.js');
+        const model = await loadCutaway(id);
+        const scene = environment(0xdceae1);
+        scene.add(model.root);
+        entry = { model, scene };
+        inspectedModels.set(id, entry);
+      }
+      if (originWorld !== world || (originWorld === 'campus' && id !== room.id)) {
+        get('loading').hidden = true;
+        return;
+      }
+      const buttons = entry.model.assemblies.map(({name}, index) => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.addEventListener('click', () => selectAssembly(index, true));
+        return button;
+      });
+      const saved = {
+        position: camera.position.clone(), rotation: camera.quaternion.clone(),
+        target: controls.target.clone(), minDistance: controls.minDistance,
+        title: get('title').textContent, playing, following, cameraGoal,
+        hint: get('hint').hidden, move: get('move').hidden,
+      };
+      inspection = { ...entry, id, buttons, saved, opener, playing:false, operation:'assemble', index:0, phase:0 };
+      setPlaying(false);
+      keys.clear();
+      controls.minDistance = 1.4;
+      for (const name of ['plan','record','back','walk','overview','play','hint','move','markers']) get(name).hidden = true;
+      get('title').textContent = title;
+      get('mechanics').hidden = false;
+      get('close-cutaway').hidden = false;
+      const returnLabel = originWorld === 'workshop' ? '返回车间' : '返回园区';
+      get('close-cutaway').setAttribute('aria-label', returnLabel);
+      get('close-cutaway').title = returnLabel;
+      get('cutaway-id').textContent = entry.model.serial ?? id;
+      get('assemblies').replaceChildren(...buttons);
+      get('shell').setAttribute('aria-pressed', 'false');
+      entry.model.shell.visible = false;
+      chooseOperation('assemble');
+      selectAssembly(0, false);
+      aimInspection(new THREE.Vector3(0, 1.55, 0), true);
+      get('loading').hidden = true;
+      get('close-cutaway').focus({ preventScroll:true });
+    } catch (error) {
+      console.error(error);
+      get('loading').textContent = '机械剖视载入失败，请再试一次。';
+    } finally {
+      opener.disabled = false;
+      inspectionPending = false;
+    }
+  }
+
+  function closeInspection() {
+    if (!inspection) return;
+    const {saved, opener} = inspection;
+    inspection = null;
+    controls.enabled = view !== 'walk';
+    controls.minDistance = saved.minDistance;
+    controls.target.copy(saved.target);
+    camera.position.copy(saved.position);
+    camera.quaternion.copy(saved.rotation);
+    if (controls.enabled) controls.update();
+    cameraGoal = saved.cameraGoal;
+    following = saved.following;
+    get('title').textContent = saved.title;
+    for (const name of ['mechanics','close-cutaway']) get(name).hidden = true;
+    for (const name of ['markers','walk','overview']) get(name).hidden = false;
+    get('hint').hidden = saved.hint;
+    get('move').hidden = saved.move;
+    get('plan').hidden = world !== 'campus';
+    for (const name of ['record','back','play']) get(name).hidden = world !== 'workshop';
+    setPlaying(saved.playing);
+    opener.focus({ preventScroll:true });
+  }
+
   get('back').addEventListener('click', () => showCampus(true));
   get('overview').addEventListener('click', () => setView('overview'));
   get('walk').addEventListener('click', () => setView('walk'));
-  get('reset').addEventListener('click', () => setView(view));
+  get('reset').addEventListener('click', () => {
+    if (inspection) aimInspection(new THREE.Vector3(0,1.55,0), true);
+    else setView(view);
+  });
   get('enter').addEventListener('click', () => showWorkshop(true));
   get('play').addEventListener('click', () => {
     if (time >= workshop.duration) replay();
     else setPlaying(!playing);
   });
   get('replay').addEventListener('click', replay);
+  get('inspect').addEventListener('click', event => openInspection(room.id, room.name + ' · 机械剖视', event.currentTarget));
+  get('inspect-trolley').addEventListener('click', event => openInspection('ST-01', '天车 · 机械剖视', event.currentTarget));
+  get('close-cutaway').addEventListener('click', closeInspection);
+  get('assemble').addEventListener('click', () => chooseOperation('assemble'));
+  get('run').addEventListener('click', () => chooseOperation('run'));
+  get('shell').addEventListener('click', () => {
+    inspection.model.shell.visible = !inspection.model.shell.visible;
+    get('shell').setAttribute('aria-pressed', String(inspection.model.shell.visible));
+    invalidate();
+  });
+  get('phase').addEventListener('input', event => {
+    inspection.phase = Number(event.currentTarget.value) / 100;
+    playInspection(false);
+    updateInspection();
+  });
+  get('cycle').addEventListener('click', () => {
+    if (inspection.phase >= 1) inspection.phase = 0;
+    playInspection(!inspection.playing);
+  });
   window.addEventListener('popstate', () => {
     if (location.hash === appliedHash) return;
+    if (inspection) closeInspection();
     if (location.hash === '#st-01') showWorkshop(false);
     else showCampus(false);
   });
 
   const walkKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && inspection) {
+      event.preventDefault();
+      closeInspection();
+    }
+  }, { capture:true });
   canvas.addEventListener('keydown', event => {
+    if (inspection || event.defaultPrevented) return;
     if (view === 'walk' && walkKeys.has(event.code)) {
       event.preventDefault();
       keys.add(event.code);
@@ -357,7 +525,7 @@ try {
 
   let pointer;
   canvas.addEventListener('pointerdown', event => {
-    if (view !== 'walk' || event.button !== 0) return;
+    if (inspection || view !== 'walk' || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0 };
   });
@@ -411,7 +579,7 @@ try {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    if (view === 'overview' && world === 'campus') setWide(false);
+    if (!inspection && view === 'overview' && world === 'campus') setWide(false);
     invalidate();
   }
 
@@ -438,10 +606,16 @@ try {
 
   function draw(now) {
     frameId = 0;
-    const moving = view === 'walk' && keys.size > 0;
-    const living = world === 'campus' && !reducedMotion && Boolean(campus.animate);
+    const moving = !inspection && view === 'walk' && keys.size > 0;
+    const living = !inspection && world === 'campus' && !reducedMotion && Boolean(campus.animate);
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .055) : 0;
     lastFrame = now;
+    if (inspection?.playing) {
+      const next = inspection.phase + dt / 3.6;
+      inspection.phase = inspection.operation === 'run' ? next % 1 : Math.min(1, next);
+      if (inspection.phase === 1) playInspection(false);
+      updateInspection();
+    }
     if (playing && world === 'workshop') {
       time = Math.min(workshop.duration, time + dt);
       updateProduction();
@@ -460,16 +634,18 @@ try {
       controls.update();
     }
     if (living) campus.animate(now / 1000);
-    if (dirty || moving || playing || living || cameraGoal) {
-      renderer.render(world === 'campus' ? campusScene : workshopScene, camera);
-      placeMarkers();
+    if (dirty || moving || playing || living || cameraGoal || inspection?.playing) {
+      renderer.render(inspection?.scene ?? (world === 'campus' ? campusScene : workshopScene), camera);
+      if (!inspection) placeMarkers();
       stage.dataset.mode = world;
-      stage.dataset.view = view;
+      stage.dataset.view = inspection ? 'cutaway' : view;
+      if (inspection) stage.dataset.cutaway = inspection.id;
+      else delete stage.dataset.cutaway;
       stage.dataset.camera = [...camera.position, ...camera.quaternion]
         .map(value => value.toFixed(3)).join(',');
       dirty = false;
     }
-    if (moving || playing || living || cameraGoal) {
+    if (moving || playing || living || cameraGoal || inspection?.playing) {
       if (frameId === 0) frameId = requestAnimationFrame(draw);
     } else {
       lastFrame = 0;

@@ -42,7 +42,9 @@ async fn main {
   for
     name in [
       "models.js", "fab.js", "fab-model.js", "equipment.js", "equipment-campus.js",
-      "equipment-workshop.js",
+      "equipment-workshop.js", "equipment-cutaway.js", "equipment-cutaway-geometry.js",
+      "equipment-cutaway-st.js", "equipment-cutaway-vacuum.js", "equipment-cutaway-optics.js",
+      "equipment-cutaway-wet.js", "equipment-cutaway-package.js",
     ] {
     let module_path = root + "/landmark-studio/" + name
     @shell.Cmd(esbuild, [

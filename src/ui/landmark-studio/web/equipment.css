@@ -33,6 +33,15 @@ body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidd
 .viewer #equipment-steps button { justify-content: flex-start; padding: 6px 10px }
 .equipment-step-number { font: 12px ui-monospace, monospace; min-width: 18px }
 #equipment-replay { margin-bottom: 12px }
+#equipment-inspect-trolley { margin-bottom: 12px }
+#equipment-selection > button { margin: 0 4px 4px 0 }
+#equipment-assemblies { display: grid; gap: 5px; margin-bottom: 14px }
+.viewer #equipment-assemblies button { justify-content: flex-start; text-align: left }
+#equipment-cutaway-id { font: 600 12px ui-monospace, monospace; color: var(--viewer-accent) }
+#equipment-part-detail { min-height: 44px }
+.equipment-operation, .equipment-playback { display: flex; align-items: center; gap: 6px; margin-top: 10px }
+.equipment-operation button { flex: 1 }
+.equipment-playback input { flex: 1; min-width: 0; accent-color: var(--viewer-accent) }
 @media (pointer: coarse) {
   #equipment-move { display: grid }
   #equipment-stage #equipment-hint { display: none }
