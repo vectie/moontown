@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Operator submission receipts and review drafts
+
+Research creation settles from the request receipt. A failed or stalled snapshot refresh can delay the queue display after the write has already committed. Keep refresh outside the submit promise, and keep the draft locked until a receipt with a request ID arrives or submission becomes unconfirmed.
+
+Collaborative review drafts belong to the selected decision, result, review version, and signed-in reviewer. A refresh that changes any of those clears the old selection and rationale. An interrupted response preserves the draft for retry under the original review version. Keep validation at the server and show the decision controls beside the matching reviewer’s row.
+
 ## 2026-12-01 · Fab-wide mechanical assemblies
 
 Every station now uses the same cutaway assembly picker and instanced hardware primitives. The model records animation anchors during construction and generates part instances when the machine is first inspected, so the walking view starts without the detailed geometry. Static assembly exports use the selected station's reference pose and share factory coordinates. The [station-by-station hardware list](fab-reference-catalog.md#inspectable-assemblies-across-the-line) links the public design basis.
