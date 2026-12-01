@@ -1,5 +1,19 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Fab itinerary and editor keyboard review
+
+- The itinerary uses each visit's machine and chapter rather than opening
+  every visit at the start of the machine's full sequence. The coat and
+  develop visits in particular share the same machine and start at different
+  chapters. A cutaway keeps the current batch and camera state and returns
+  focus and scroll position to the chosen visit.
+- Handle Escape in Map Lab before ignoring keystrokes from textboxes. Let
+  ongoing input method composition and already handled events take priority.
+- Run the browser source checks on the finished checkout. The map follow
+  assertion now covers the Map Lab guard and allows MoonBit formatter wrapping.
+- For the current locally assembled preview, use port 17881. Port 17880
+  served an earlier fab overlay during this review.
+
 ## 2026-12-02 · MoonTown release inputs and interaction review
 
 - Build the studio from `src/ui/landmark-studio/web` and the compiled MoonBit

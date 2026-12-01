@@ -44,6 +44,12 @@ async fn main {
     #|      assert.equal(await overlay.evaluate(c => getComputedStyle(c).pointerEvents), 'none');
     #|      assert.ok((await panel.boundingBox()).height < viewport.height * (viewport.width < 700 ? 0.48 : 0.85));
     #|      const search = panel.getByRole('textbox', { name: '查找地图实体' });
+    #|      await search.focus();
+    #|      await search.press('Escape');
+    #|      await panel.waitFor({ state: 'detached' });
+    #|      await page.getByLabel('地图设置', { exact: true }).click();
+    #|      await page.getByRole('button', { name: '打开地图编辑', exact: true }).click();
+    #|      await panel.waitFor();
     #|      await search.fill('road-segment/');
     #|      await panel.locator('.map-lab-entity-row').first().click();
     #|      const locate = panel.getByRole('button', { name: '在地图上定位', exact: true });
@@ -64,7 +70,7 @@ async fn main {
     #|      assert.equal(await page.locator('#map-lab-canvas').count(), 0);
     #|      assert.equal(new URL(page.url()).searchParams.get('view'), 'overview');
     #|      assert.deepEqual(errors, []);
-    #|      console.log(`${viewport.width}×${viewport.height}: editor open, browse road, locate at current zoom, arm tool and close passed.`);
+    #|      console.log(`${viewport.width}×${viewport.height}: editor entry, Escape from search, road lookup, locate, arm and close passed.`);
     #|      await page.close();
     #|    }
     #|  } finally { await browser.close(); }

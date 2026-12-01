@@ -340,7 +340,10 @@ test('the single map view replaces stale presentation after graph validation', a
   assert.doesNotMatch(page, /return render_energy_valley_intersection_reference_page/)
   assert.match(page, /render_golden_valley_canvas\(\s*dispatch,\s*snapshot,\s*town_canvas_view,\s*tool=model\.energy_tool,?\s*\)/)
   assert.match(page, /render_energy_valley_tool_dock\(dispatch, model\)/)
-  assert.match(page, /follow_enabled: model\.player_follow && !intersection_preview/)
+  assert.match(
+    page,
+    /follow_enabled:\s*model\.player_follow\s*&&\s*!intersection_preview\s*&&\s*!model\.map_lab_open/,
+  )
   assert.match(
     page,
     /if intersection_preview \{\s+@html\.nothing\s+\} else \{\s+render_metro_legend/,

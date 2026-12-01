@@ -4,7 +4,7 @@ import {compactGraphics,resizeScene} from './scene-resolution.js';
 import {initViewerUI,viewerIcon} from './viewer-ui.js';
 import {buildFab,floorLimit,poseTool,stations,toolReferences,processReferences} from './fab-model.js?v=13';
 import {decks,systems} from './fab-facilities.js';
-import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js?v=1';
+import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js?v=2';
 
 const lotNames=['WY-0241','WY-0242','WY-0243'];
 const route=makeRoute(stations),runs=startLots(route);
@@ -244,18 +244,22 @@ function updateText(){
     setText($('tool-status'),busy>=0?'正在处理 '+lotNames[busy]:'等待批次');
   }
 }
+function selectStation(index){
+  focused=index;
+  const station=stations[index];
+  $('selection').hidden=!station;
+  $('tool-name').textContent=station?station.name+' · '+station.id:'';
+  stationButtons.forEach((button,i)=>setPressed(button,i===index));
+}
 function chooseStation(index,move){
   if(inspection?.index===index)return;
   const switching=inspection!==null;
   if(switching)closeInspection(false);
-  focused=index;
-  const station=stations[index];
-  $('selection').hidden=false;
-  $('tool-name').textContent=station.name+' · '+station.id;
-  stationButtons.forEach((button,i)=>setPressed(button,i===index));
+  selectStation(index);
   if(switching){
     openInspection();
   }else if(move){
+    const station=stations[index];
     selectMode('walk');
     camera.position.set(Math.sign(station.x)*1.15,1.81,station.z+.74);
     lookAt(station.x,1.55,station.z);
@@ -312,11 +316,19 @@ function selectAssembly(id){
     showStep(part.step);
   }
 }
-function openInspection(){
-  if(focused<0||inspection)return;
+function openInspection(visit,control){
+  if(inspection||(!visit&&focused<0))return;
+  const panel=$('lot-panel').closest('aside');
+  const routeReturn=visit?{
+    control,focused,panel,scrollTop:panel.scrollTop,itineraryTop:$('itinerary').scrollTop,
+  }:null;
+  if(visit){
+    selectStation(visit.station);
+    $('tool-name').textContent=visit.label+' · '+visit.id;
+  }
   const machine=model.machines[focused];
   machine.loadAssemblies();
-  inspection={machine,index:focused,step:0,time:0,opening:0,sequence:true,mode,
+  inspection={machine,index:focused,step:0,time:0,opening:0,sequence:!visit,mode,routeReturn,
     position:camera.position.clone(),rotation:camera.quaternion.clone(),
     orbitTarget:orbit.target.clone(),yaw,pitch,following};
   mode='inspect';following=false;pressed.clear();touches.clear();
@@ -352,7 +364,7 @@ function openInspection(){
     return button;
   });
   $('steps').replaceChildren(...buttons);
-  showStep(0);
+  showStep(visit?.chapter??0);
   if(matchMedia('(max-width: 700px)').matches)$('selection').scrollIntoView({block:'start'});
   $('close-tool').focus({preventScroll:true});
 }
@@ -367,6 +379,7 @@ function closeInspection(restoreFocus=true){
   saved.machine.mount.add(saved.machine.root);
   orbit.enablePan=true;
   orbit.minDistance=3;orbit.maxDistance=95;
+  if(saved.routeReturn)selectStation(saved.routeReturn.focused);
   selectMode(saved.mode);
   camera.position.copy(saved.position);
   orbit.target.copy(saved.orbitTarget);
@@ -382,7 +395,14 @@ function closeInspection(restoreFocus=true){
   delete stage.dataset.processMotion;
   animateFab();
   updateText();
-  if(restoreFocus)$('open-tool').focus({preventScroll:true});
+  if(restoreFocus){
+    if(saved.routeReturn){
+      const {control,panel,scrollTop,itineraryTop}=saved.routeReturn;
+      panel.scrollTop=scrollTop;
+      $('itinerary').scrollTop=itineraryTop;
+      control.focus({preventScroll:true});
+    }else $('open-tool').focus({preventScroll:true});
+  }
   invalidate();
 }
 function drawInspection(dt){
@@ -472,7 +492,7 @@ function bind(){
   }
   $('reset').onclick=()=>{following=false;setPressed($('follow'),false);reset();};
   $('pause').onclick=()=>pause(playing);
-  $('open-tool').onclick=openInspection;
+  $('open-tool').onclick=()=>openInspection();
   $('close-tool').onclick=()=>closeInspection();
   $('play-cycle').onclick=()=>{
     if(!inspection)return;
@@ -510,7 +530,12 @@ function bind(){
       list=document.createElement('ol');list.start=index+1;
       $('itinerary').append(title,list);
     }
-    const step=document.createElement('li');step.textContent=visit.label;
+    const step=document.createElement('li');
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=visit.label;
+    button.onclick=()=>openInspection(visit,button);
+    step.append(button);
     list.append(step);itineraryRows.push(step);
   }
   stationButtons=stations.map((s,index)=>{

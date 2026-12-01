@@ -1,22 +1,23 @@
 // Teaching itinerary. The mask stays on during implantation and is stripped afterward.
 // The visits reuse the same bays across process layers; dwell times are for the scene.
+// Each visit lists its station, label, starting chapter, and optional track operation.
 const itinerary=[
   ['晶圆准备',[
-    ['ST-01','晶圆入库'],['WC-07','预清洗'],['DP-02','器件薄膜沉积'],
+    ['ST-01','晶圆入库',0],['WC-07','预清洗',1],['DP-02','器件薄膜沉积',1],
   ]],
   ['器件图形',[
-    ['CT-08','器件层涂胶与预烘','coat'],['LI-03','器件层曝光'],['CT-08','器件层烘烤与显影','develop'],
-    ['ET-04','图形转移'],['WC-07','去胶后清洗'],['IN-05','刻蚀后量测'],
+    ['CT-08','器件层涂胶与预烘',0,'coat'],['LI-03','器件层曝光',2],['CT-08','器件层烘烤与显影',2,'develop'],
+    ['ET-04','图形转移',2],['WC-07','去胶后清洗',1],['IN-05','刻蚀后量测',1],
   ]],
   ['掺杂窗口',[
-    ['CT-08','注入掩模涂胶与预烘','coat'],['LI-03','注入掩模曝光'],['CT-08','注入掩模烘烤与显影','develop'],
-    ['IM-09','掩模离子注入'],['WC-07','注入后去胶与清洗'],
+    ['CT-08','注入掩模涂胶与预烘',0,'coat'],['LI-03','注入掩模曝光',2],['CT-08','注入掩模烘烤与显影',2,'develop'],
+    ['IM-09','掩模离子注入',2],['WC-07','注入后去胶与清洗',1],
   ]],
   ['互连与平坦化',[
-    ['DP-02','互连薄膜沉积'],['CP-10','平坦化与抛后清洗'],['IN-05','平坦化量测'],
+    ['DP-02','互连薄膜沉积',1],['CP-10','平坦化与抛后清洗',1],['IN-05','平坦化量测',1],
   ]],
   ['测试与封装',[
-    ['TE-06','晶圆探针测试'],['PK-11','划片贴装与封装'],['FT-12','成品测试'],
+    ['TE-06','晶圆探针测试',2],['PK-11','划片贴装与封装',1],['FT-12','成品测试',1],
   ]],
 ];
 
@@ -37,12 +38,12 @@ export function railPosition(distance){
 }
 
 export function makeRoute(stations){
-  return itinerary.flatMap(([section,steps])=>steps.map(([id,label,operation])=>{
+  return itinerary.flatMap(([section,steps])=>steps.map(([id,label,chapter,operation])=>{
     const station=stations.findIndex(tool=>tool.id===id);
     if(station<0)throw new Error('Missing fab station '+id);
     const {x,z}=stations[station];
     const stop=x<0?end-z:40+railWidth+end+z;
-    return {id,station,stop,label,operation,section};
+    return {id,station,stop,label,chapter,operation,section};
   }));
 }
 

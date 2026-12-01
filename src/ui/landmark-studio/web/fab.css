@@ -24,8 +24,9 @@ body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-
 #fab-itinerary { max-height: 280px; overflow: auto; }
 #fab-itinerary h3 { margin: 0; }
 #fab-itinerary ol { margin: 0 0 8px; padding-inline-start: 24px; }
-#fab-itinerary li { padding: 4px 6px; border-radius: 5px; }
-#fab-itinerary [aria-current="step"] { background: var(--viewer-wash); color: var(--viewer-accent); font-weight: 650; }
+#fab-itinerary li { border-radius: 5px; }
+#fab-itinerary button { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; }
+#fab-itinerary [aria-current="step"] button { background: var(--viewer-wash); color: var(--viewer-accent); font-weight: 650; }
 #fab-stations { display: grid; gap: 5px; }
 #fab-stations button { justify-content: space-between; }
 #fab-stations small { font-variant-numeric: tabular-nums; }

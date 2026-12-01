@@ -1824,6 +1824,15 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|   if (globalThis.__moontownMapLabShortcuts) return;
   #|   globalThis.__moontownMapLabShortcuts = true;
   #|   globalThis.addEventListener("keydown", event => {
+  #|     if (event.defaultPrevented || event.isComposing) return;
+  #|     if (event.key === "Escape") {
+  #|       const close = globalThis.document?.getElementById("map-lab-close");
+  #|       if (close) {
+  #|         event.preventDefault();
+  #|         close.click();
+  #|       }
+  #|       return;
+  #|     }
   #|     const target = event.target;
   #|     if (target?.matches?.("input, textarea, select") ||
   #|         target?.isContentEditable) return;
@@ -1835,8 +1844,6 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|         event.preventDefault();
   #|         button.click();
   #|       }
-  #|     } else if (event.key === "Escape") {
-  #|       globalThis.document?.getElementById('map-lab-close')?.click();
   #|     }
   #|   });
   #| }
