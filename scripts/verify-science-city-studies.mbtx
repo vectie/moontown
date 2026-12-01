@@ -1,39 +1,45 @@
-///|
+----
 import {
-  "moonbitlang/x@0.4.50/fs",
+  "moonbitlang/x@0.5.9/fs",
   "moonbitlang/core/json",
 }
+----
 
 ///|
+#derive(FromJson)
 struct ElevationSource {
   id : String
   ring : String
   scale : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct StudyBlock {
   key : String
   base : Array[Double]
   units : Array[(String, Double, String, String)]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Study {
   blocks : Array[StudyBlock]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Entry {
   site : String
   id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Audit {
   placed : Array[Entry]
   held : Array[Entry]
-} derive(FromJson)
+}
 
 ///|
 fn main raise {

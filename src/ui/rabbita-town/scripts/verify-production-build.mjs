@@ -5,6 +5,7 @@ import path from 'node:path'
 import {
   AUTHORING_ONLY_ASSET_SEGMENTS,
   KNOWLEDGE_DOMAIN_CATALOG_TARGET,
+  resolveRuntimeAssetPath,
   runtimeAssetPaths,
 } from '../runtime_asset_manifest.js'
 
@@ -93,6 +94,11 @@ const FORBIDDEN_RELEASE_FILES = new Set([
   'town.json',
   'visual-projection.json',
 ])
+const TRANSFORMED_STUDIO_FILES = new Set([
+  'landmark-studio/models.js',
+  'landmark-studio/navigation.json',
+  'landmark-studio/vendor/three.core.js',
+])
 
 async function filesUnder(root, relativeDirectory = '') {
   const directory = path.join(root, relativeDirectory)
@@ -136,6 +142,15 @@ for (const relativePath of sourceStylePaths) {
 }
 for (const relativePath of runtimePaths) {
   assert.ok(distPathSet.has(relativePath), `missing product asset: ${relativePath}`)
+  if (relativePath.startsWith('landmark-studio/') &&
+      !TRANSFORMED_STUDIO_FILES.has(relativePath)) {
+    assert.ok(
+      (await readFile(path.join(distRoot, relativePath))).equals(
+        await readFile(resolveRuntimeAssetPath(assetRoot, relativePath)),
+      ),
+      `stale studio asset: ${relativePath}`,
+    )
+  }
 }
 for (const relativePath of distPathSet) {
   const searchable = `/${relativePath}`

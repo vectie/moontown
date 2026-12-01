@@ -1,10 +1,11 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.4.50/fs",
+  "moonbitlang/x@0.5.9/fs",
   "moonbitlang/core/string",
 }
+----
 
 ///|
 fn delta(writer : StringBuilder, value : Int32) -> Unit {
@@ -35,12 +36,13 @@ fn encode(points : Array[(Double, Double)]) -> String raise {
 }
 
 ///|
+#derive(FromJson)
 struct Edge {
   a : String
   b : String
   way : Double
   bridge : Bool
-} derive(FromJson)
+}
 
 ///|
 fn pack_graph(path : String) -> Unit raise {

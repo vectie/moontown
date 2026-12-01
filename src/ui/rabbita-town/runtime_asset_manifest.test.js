@@ -15,6 +15,13 @@ test('runtime asset manifest covers modules, residents, and operating art', asyn
   const paths = await runtimeAssetPaths(assetRoot)
   const pathSet = new Set(paths)
   assert.ok(pathSet.has('moonsuite-i18n.js'))
+  assert.ok(pathSet.has('landmark-studio/fab.html'))
+  assert.ok(pathSet.has('landmark-studio/navigation.json'))
+  assert.equal(
+    resolveRuntimeAssetPath(assetRoot, 'landmark-studio/fab.html'),
+    path.resolve(assetRoot, '../landmark-studio/web/fab.html'),
+  )
+  assert.equal(pathSet.has('landmark-studio/interior-reference.jpg'), false)
   assert.ok(pathSet.has('landmark-studio/town-projections/manifest.json'))
   assert.equal(pathSet.has('landmark-studio/town-projections/center.png'), false)
   const offices = Array.from({length: 7}, (_, i) => 'center-' + (i + 1))

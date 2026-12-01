@@ -1,4 +1,40 @@
 ///|
+extern "js" fn landmark_projection_manifest() -> String =
+  #| () => process.getBuiltinModule('fs').readFileSync('../landmark-studio/web/town-projections/manifest.json', 'utf8')
+
+///|
+#derive(FromJson)
+priv struct LandmarkProjectionRegistration {
+  id : String
+  east : Array[Double]
+  south : Array[Double]
+  elevation : Double
+}
+
+///|
+test "shipped projections match the compiled building and bridge registration" {
+  guard @json.parse(landmark_projection_manifest()) is {
+    "registration": String(registration),
+    ..
+  } else {
+    fail("Missing landmark projection registration")
+  }
+  let projections : Array[LandmarkProjectionRegistration] = @json.from_json(
+    @json.parse(registration),
+  )
+  town_landmarks_init()
+  let ids = projections.map(projection => projection.id)
+  assert_eq(ids.length(), town_landmark_volumes.length())
+  for landmark in town_landmark_volumes {
+    let i = ids.search_by(id => id == landmark.id).unwrap()
+    let projection = projections[i]
+    assert_eq(projection.east, [landmark.east.x, landmark.east.y])
+    assert_eq(projection.south, [landmark.south.x, landmark.south.y])
+    assert_true((projection.elevation - landmark.elevation).abs() < 1.0e-10)
+  }
+}
+
+///|
 test "landmark campus and bridge registration preserves geographic axes" {
   town_landmarks_init()
   assert_eq(town_landmark_registry.length(), 4)

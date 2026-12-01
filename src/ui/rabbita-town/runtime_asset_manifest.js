@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const FIXED_RUNTIME_ASSETS = [
+  'landmark-studio/models.js',
+  'landmark-studio/navigation.json',
   'coffee/cup.png',
   'coffee/logo.svg',
   'coffee/banxing-logo-20261112.png',
@@ -160,6 +162,11 @@ const RUNTIME_ASSET_DIRECTORIES = [
 ]
 
 const MODULE_CONFIG_PATH = 'tilemap/modules/wenyu-town-modules.json'
+const STUDIO_DIRECTORY = 'landmark-studio'
+const STUDIO_LOCAL_FILES = new Set([
+  'landmark-studio/interior-reference.jpg',
+  'landmark-studio/town-projections/center.png',
+])
 
 // The knowledge catalog is authored by MoonTown's domain-template layer rather
 // than the tile asset tree. The production assembler copies this canonical
@@ -186,6 +193,10 @@ function safeRuntimePath(relativePath) {
 
 export function resolveRuntimeAssetPath(assetRoot, relativePath) {
   const normalized = safeRuntimePath(relativePath)
+  const [directory, ...children] = normalized.split('/')
+  if (directory === STUDIO_DIRECTORY) {
+    return path.resolve(assetRoot, '../landmark-studio/web', ...children)
+  }
   const root = path.resolve(assetRoot)
   const resolved = path.resolve(root, ...normalized.split('/'))
   if (resolved !== root && !resolved.startsWith(`${root}${path.sep}`)) {
@@ -195,12 +206,14 @@ export function resolveRuntimeAssetPath(assetRoot, relativePath) {
 }
 
 async function directoryAssetPaths(assetRoot, relativeDirectory) {
-  const entries = await readdir(path.join(assetRoot, relativeDirectory), {
+  const entries = await readdir(resolveRuntimeAssetPath(assetRoot, relativeDirectory), {
     withFileTypes: true,
   })
   return entries
     .filter(entry => entry.isFile() && !entry.name.startsWith('.'))
     .map(entry => `${relativeDirectory}/${entry.name}`)
+    .filter(relativePath => !STUDIO_LOCAL_FILES.has(relativePath))
+    .filter(relativePath => !/\.(?:gz|etag)$/.test(relativePath))
 }
 
 async function configuredModuleAssetPaths(assetRoot) {

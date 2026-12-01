@@ -91,7 +91,7 @@ flowchart TD
 | 本机默认工作树 | `/Users/kq/Workspace/moontown`，核验时属于另一条分支 |
 | 用户供稿目录 | `/Users/kq/Downloads` |
 | 原作正式源文件 | `src/ui/landmark-studio/web/wlxk.html` |
-| 资源复制目录 | `src/ui/assets/landmark-studio/wlxk.html` |
+| 静态构建产物 | `src/ui/rabbita-town/dist/landmark-studio/wlxk.html` |
 | 本地完整构建资源 | `src/ui/rabbita-town/dist/landmark-studio/wlxk.html` |
 | 构建器 | `src/ui/rabbita-town/scripts/assemble-production-build.mjs` |
 | 发布校验器 | `src/ui/rabbita-town/scripts/verify-production-build.mjs` |
@@ -235,7 +235,6 @@ src/ui/landmark-studio/web/wlxk.html -text -whitespace
 可复用现有构建流程。
 
 ```sh
-moon run scripts/package-town-landmarks.mbtx
 node src/ui/rabbita-town/scripts/assemble-production-build.mjs
 node src/ui/rabbita-town/scripts/verify-production-build.mjs
 ```

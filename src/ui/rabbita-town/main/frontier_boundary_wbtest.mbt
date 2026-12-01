@@ -1,14 +1,14 @@
 ///|
 extern "js" fn frontier_test_asset(name : String) -> String =
-  #| name => process.getBuiltinModule('fs').readFileSync('../assets/' + name, 'utf8')
+  #| name => process.getBuiltinModule('fs').readFileSync('../' + name, 'utf8')
 
 ///|
 test "all four exterior gates connect to actual core arrival without changing the core graph" {
   let core : @landmark_routes.Graph = @json.from_json(
-    @json.parse(frontier_test_asset("landmark-studio/navigation.json")),
+    @json.parse(frontier_test_asset("landmark-studio/web/navigation.json")),
   )
   let boundary : FrontierBoundary = @json.from_json(
-    @json.parse(frontier_test_asset("tilemap/wenyu-frontier-exits.json")),
+    @json.parse(frontier_test_asset("assets/tilemap/wenyu-frontier-exits.json")),
   )
   assert_eq(boundary.exits.length(), 4)
   let mouths = boundary.rivers.map(r => @frontier.Mouth::{

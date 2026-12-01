@@ -1,43 +1,50 @@
-///|
+----
 import {
-  "moonbitlang/x@0.4.50/fs",
+  "moonbitlang/x@0.5.9/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/env",
 }
+----
 
 ///|
+#derive(FromJson)
 struct Point {
   x : Double
   y : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Geo {
   lon : Double
   lat : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Way {
   tags : Map[String, String]
   osmWayId : Double
   nodes : Array[Double]
   geometryWgs84 : Array[Geo]
   ground : Array[Point]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Roads {
   ways : Array[Way]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Imagery {
   bbox : Array[Double]
   size : Array[Double]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Building {
   model : Int32
   position : String
@@ -47,31 +54,34 @@ struct Building {
   halfWidth : Double
   halfDepth : Double
   arrival : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Block {
   id : String
   group : String
   boundary : Array[Array[Double]]
   buildings : Array[Building]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Court {
   block : String
   center : Array[Double]
   east : Array[Double]
   south : Array[Double]
   arrival : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Site {
   imagery : Imagery
   blocks : Array[Block]
   forecourt : Court
-} derive(FromJson)
+}
 
 ///|
 fn minus(a : Point, b : Point) -> Point {
@@ -192,12 +202,13 @@ fn literal(p : Point) -> String {
 }
 
 ///|
+#derive(FromJson)
 struct Projection {
   id : String
   east : Array[Double]
   south : Array[Double]
   elevation : Double
-} derive(FromJson)
+}
 
 ///|
 fn main raise {
@@ -440,7 +451,10 @@ fn main raise {
   review.write_string("]\n")
   result.write_string("]\n\n" + court + "\n" + review.to_string())
   if !checking {
-    @fs.write_string_to_file("docs/project/wenyu-protected-footprints.json", footprints.map(r => r.map(p => [p.x, p.y])).to_json().stringify())
+    @fs.write_string_to_file(
+      "docs/project/wenyu-protected-footprints.json",
+      ToJson::to_json(footprints.map(r => r.map(p => [p.x, p.y]))).stringify(),
+    )
     @fs.write_string_to_file(
       "src/ui/rabbita-town/main/future_center_registration.mbt",
       result.to_string(),

@@ -1,8 +1,9 @@
-///|
+----
 import {
-  "moonbitlang/x@0.5.5/fs",
+  "moonbitlang/x@0.5.9/fs",
   "moonbitlang/core/json",
 }
+----
 
 ///|
 fn field(j : Json, k : String) -> Json {
@@ -37,40 +38,8 @@ fn arr(j : Json) -> Array[Json] {
 }
 
 ///|
-fn copy_tree(source : String, target : String) -> Unit raise {
-  if !@fs.path_exists(target) {
-    @fs.create_dir(target)
-  }
-  for name in @fs.read_dir(source) {
-    // The original floor-plan photograph is private review material. Never
-    // publish it through the town's static asset tree.
-    if name == "interior-reference.jpg" {
-      continue
-    }
-    let from = source + "/" + name
-    let to = target + "/" + name
-    if @fs.is_dir(from) {
-      copy_tree(from, to)
-    } else {
-      @fs.write_bytes_to_file(to, @fs.read_file_to_bytes(from))
-    }
-  }
-}
-
-///|
 fn main raise {
-  // Original studies remain untouched. Product copies are generated inputs to
-  // the existing hashed/verified static asset assembly, not new source models.
-  let target = "src/ui/assets/landmark-studio"
-  let stale_private_reference = target + "/interior-reference.jpg"
-  if @fs.path_exists(stale_private_reference) {
-    @fs.remove_file(stale_private_reference)
-  }
-  let old_campus_tile = target + "/town-projections/center.png"
-  if @fs.path_exists(old_campus_tile) {
-    @fs.remove_file(old_campus_tile)
-  }
-  copy_tree("src/ui/landmark-studio/web", target)
+  let target = "src/ui/landmark-studio/web"
   let source = @json.parse(
     @fs.read_file_to_string("output/wenyu-road-town/roads.json"),
   )
@@ -172,6 +141,6 @@ fn main raise {
   }
   @fs.write_string_to_file(target + "/navigation.json", graph.stringify())
   println(
-    "Preserved studio copied; \{ns.length()} shared-node route vertices, \{edges.length()} edges",
+    "Studio navigation compiled; \{ns.length()} shared-node route vertices, \{edges.length()} edges",
   )
 }

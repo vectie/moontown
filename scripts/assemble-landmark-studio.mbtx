@@ -1,7 +1,8 @@
-///|
+----
 import {
-  "moonbitlang/x@0.5.5/fs",
+  "moonbitlang/x@0.5.9/fs",
 }
+----
 
 ///|
 // Run after `moon -C src/ui/landmark-studio build --target js --release`.

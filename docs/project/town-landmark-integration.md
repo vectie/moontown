@@ -10,11 +10,11 @@ image, original viewer, or material definition was replaced for map integration.
 The map adapter consumes the same compiled MoonBit model data and generic
 Three.js scene adapter. All three standalone viewers remain independently usable.
 
-`scripts/package-town-landmarks.mbtx` copies the studio into generated product
-assets. `scripts/build-rabbita-ui.sh` builds and packages it before the existing
-hashed static-product assembly. Generated copies are ignored by Git; sources are
-not. The asset manifest includes the nested pinned Three.js modules and license.
-The product budget increases from 69 to 72 MiB (measured release: 71.2 MiB).
+`scripts/build-rabbita-ui.sh` compiles the MoonBit models and packages the studio
+from `src/ui/landmark-studio/web`, including the pinned Three.js modules and
+license. The reviewed navigation graph lives beside the studio assets and the
+static assembler packs it for browsers. During road authoring,
+`scripts/package-town-landmarks.mbtx` regenerates that source graph.
 
 ## Placement evidence and limits
 

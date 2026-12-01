@@ -51,7 +51,7 @@ async fn main {
     .get(1)
     .unwrap_or("output/wenyu-road-town/roads.json")
   let source = @fs.read_file(source_path).json()
-  let base = @fs.read_file("src/ui/assets/landmark-studio/navigation.json").json()
+  let base = @fs.read_file("src/ui/landmark-studio/web/navigation.json").json()
   let terrain = arr(
     field(
       @fs.read_file("src/ui/assets/tilemap/wenyu_reference_labels.json").json(),

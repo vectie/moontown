@@ -105,6 +105,7 @@ moon info
 Build the deterministic static product from the repo root:
 
 ```bash
+npm install --prefix src/ui/rabbita-town --no-package-lock
 ./scripts/build-rabbita-ui.sh
 ```
 
@@ -112,6 +113,8 @@ The script formats and checks the MoonBit package, compiles its JS release
 entry, assembles the browser glue/CSS/product assets, writes a content-hashed
 `asset-manifest.json`, and verifies the result. Outputs land in
 `src/ui/rabbita-town/dist/`.
+The build reads the reviewed map and navigation inputs from the repository
+and compiles the studio models before packaging the standalone viewers.
 
 For live runtime data, serve that directory through the MoonBit desktop service
 (the same localhost service started by Lepusa). A plain static file server can

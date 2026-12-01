@@ -179,7 +179,7 @@ fn main raise {
   assert_eq(walked, scene.length())
   for
     filename in [
-      "src/ui/assets/landmark-studio/navigation.json",
+      "src/ui/landmark-studio/web/navigation.json",
       dir + "wenyu-frontier-exits.json",
     ] {
     let graph : Graph = @json.from_json(
