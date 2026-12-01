@@ -5,6 +5,6 @@
   "src/ui/landmark-studio/web/district-studies.json": "a6c19590ed800007848db0732b8ac379f220cfcd04abe550649bc20b837b4268",
   "src/ui/landmark-studio/web/region-anchors.json": "9f3fcfc44535552cad13f38dbbb1563ad496f7d0e711578b074b03ba1acfe1fe",
   "src/ui/landmark-studio/web/region-context.bin": "fb8f62bba3f90a0b96ea678f28e79a24afddc5fe510e8db12286b8468a385297",
-  "src/ui/landmark-studio/web/region-projections.json": "b4b4248eaeea5e255fee1d4c275504cae99ec898b08a313285c1b34e7ab3122f",
-  "src/ui/landmark-studio/web/town-projections/manifest.json": "c0b2e97a1eee8ba5b2136a877491b48dbd5c15f3d9934abf7365607fda3ce2a5"
+  "src/ui/landmark-studio/web/region-projections.json": "817a9e3e0093dcc76fdd17d45b25235cad3b99106d1d6d3276345cee6a2c0140",
+  "src/ui/landmark-studio/web/town-projections/manifest.json": "d0fc35d43316b28b605554092e84c836a8af939bfacaad13f002aed7d5c7eb8b"
 }
