@@ -976,26 +976,29 @@ fn energy_valley_canvas_click_model(
     | ResearchTowerTool
     | LaboratoryTool
     | WorkshopTool
-    | TalentHomeTool => {
-      let world = ecosystem_contract_world_for_model(
-        model,
-        active_energy_valley_seed(),
-      )
-      if !golden_valley_contract_polygon_in_bounds(
-          world,
-          golden_valley_contract_tile_footprint(x, y),
-        ) {
-        return { ..model, energy_toast: "这里不在能源谷范围内", }
-      }
-      match model.energy_tool {
-        RoadTool => golden_valley_place_road_model(model, x, y)
-        ParkTool => golden_valley_place_park_model(model, x, y)
-        DemolishTool => golden_valley_demolish_at_model(model, x, y)
-        ResearchTowerTool | LaboratoryTool | WorkshopTool | TalentHomeTool =>
-          golden_valley_place_custom_building_model(model, x, y)
-        InspectTool => model
-      }
-    }
+    | TalentHomeTool => energy_valley_edit_tile_model(model, x, y)
+  }
+}
+
+///|
+fn energy_valley_edit_tile_model(model : Model, x : Int32, y : Int32) -> Model {
+  let world = ecosystem_contract_world_for_model(
+    model,
+    active_energy_valley_seed(),
+  )
+  if !golden_valley_contract_polygon_in_bounds(
+      world,
+      golden_valley_contract_tile_footprint(x, y),
+    ) {
+    return { ..model, energy_toast: "这里不在能源谷范围内", }
+  }
+  match model.energy_tool {
+    RoadTool => golden_valley_place_road_model(model, x, y)
+    ParkTool => golden_valley_place_park_model(model, x, y)
+    DemolishTool => golden_valley_demolish_at_model(model, x, y)
+    ResearchTowerTool | LaboratoryTool | WorkshopTool | TalentHomeTool =>
+      golden_valley_place_custom_building_model(model, x, y)
+    InspectTool => model
   }
 }
 

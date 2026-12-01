@@ -14,6 +14,7 @@ fn map_lab_test_canvas_view(model : Model) -> MapLabCanvasViewState {
     open: model.map_lab_open,
     layers: model.map_lab_layers.copy(),
     selected_id: model.map_lab_selected_id,
+    draft: model.map_lab_draft,
   }
 }
 
@@ -24,6 +25,8 @@ fn map_lab_test_view(model : Model) -> MapLabViewState {
     layers: model.map_lab_layers.copy(),
     selected_id: model.map_lab_selected_id,
     query: model.map_lab_query,
+    draft: model.map_lab_draft,
+    feedback: model.map_lab_feedback,
   }
 }
 

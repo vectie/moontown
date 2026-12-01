@@ -295,6 +295,8 @@ fn init_model() -> Model {
       MapLabValidation,
     ],
     map_lab_selected_id: "",
+    map_lab_draft: None,
+    map_lab_feedback: "",
     map_lab_query: "",
   }
   town_life_world_apply_projection(model, world_projection)

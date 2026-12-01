@@ -1,5 +1,23 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Map Lab placement preview
+
+- Construction clicks in Map Lab stage one validated browser-local edit.
+  The accepted footprint follows the existing parcel, frontage and road
+  rules. If a building is moved to a nearby eligible site, its requested
+  footprint and accepted footprint are both shown. Cancel or Escape discards
+  the preview. Applying an edit rechecks current world state and reports
+  browser storage failures, retaining the preview for retry.
+- Preview evaluation must leave causal events, knowledge records, and budget
+  changes outside the live model. Onboarding still uses its existing direct
+  placement path. Recording an edit in the browser uses the existing world
+  ledger. Shared map authoring and post-save undo require separate workflows
+  for surveyed geometry and reversible causal operations.
+- The production build minifies the two on-demand fab modules alongside the
+  compiled studio model to keep the existing release size cap.
+- The interaction draws on QGIS's edit and save boundary, JOSM's reviewable
+  commands, and Tiled's visible grid snapping. [QGIS editing](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_vector/editing_geometry_attributes.html) · [JOSM command stack](https://josm.openstreetmap.de/wiki/Help/Dialog/CommandStack) · [Tiled shortcuts](https://doc.mapeditor.org/en/stable/manual/keyboard-shortcuts/).
+
 ## 2026-12-02 · Fab walkthrough navigation
 
 - Previous and next in the cutaway follow the wafer itinerary. The machine

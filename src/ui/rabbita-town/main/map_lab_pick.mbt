@@ -129,6 +129,12 @@ fn map_lab_set_open(model : Model, open : Bool) -> Model {
   if model.map_lab_open == open {
     model
   } else {
-    { ..model, map_lab_open: open, energy_tool: InspectTool, }
+    {
+      ..model,
+      map_lab_open: open,
+      energy_tool: InspectTool,
+      map_lab_draft: None,
+      map_lab_feedback: "",
+    }
   }
 }

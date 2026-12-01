@@ -463,6 +463,8 @@ priv struct Model {
   map_lab_layers : Array[MapLabLayer]
   map_lab_selected_id : String
   map_lab_query : String
+  map_lab_draft : MapLabDraft?
+  map_lab_feedback : String
 }
 
 ///|
@@ -609,5 +611,7 @@ priv enum Msg {
   ToggleMapLabLayer(MapLabLayer)
   SelectMapLabEntity(String)
   SetMapLabQuery(String)
+  ApplyMapLabDraft
+  DiscardMapLabDraft
   TownLifeStorageChanged
 }

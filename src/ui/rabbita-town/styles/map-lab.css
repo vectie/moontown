@@ -47,6 +47,7 @@
 
 .map-lab-launcher:focus-visible,
 .map-lab-icon-button:focus-visible,
+.map-lab-edit-apply:focus-visible,
 .map-lab-disclosure > summary:focus-visible,
 .map-lab-layer:focus-visible,
 .map-lab-entity-row:focus-visible,
@@ -88,6 +89,46 @@
 .map-lab-panel > * {
   flex-shrink: 0;
 }
+
+.map-lab-edit {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  border: 1px solid rgb(134 239 172 / 32%);
+  border-radius: 8px;
+  padding: 10px;
+  background: #13251f;
+}
+
+.map-lab-edit-title,
+.map-lab-edit-status,
+.map-lab-edit-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.map-lab-edit-title { font-weight: 650; }
+.map-lab-edit-error { color: #fecdd3; }
+.map-lab-edit-actions { display: flex; align-items: center; gap: 8px; }
+
+.map-lab-edit-apply {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid rgb(134 239 172 / 46%);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #264b38;
+  color: #f0fdf4;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.map-lab-edit-apply:hover:not(:disabled) { background: #315d46; }
+.map-lab-edit-apply:disabled { opacity: .48; cursor: default; }
 
 .map-lab-head {
   display: flex;

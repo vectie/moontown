@@ -64,13 +64,38 @@ async fn main {
     #|      assert.equal(after[2], before[2]);
     #|      await page.getByRole('button', { name: /^铺路/ }).click();
     #|      await page.waitForFunction(() => document.getElementById('energy-valley-canvas')?.dataset.townTool === 'paint');
+    #|      const storage = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage)
+    #|        .filter(([key]) => key.startsWith('moontown-town-life-v3')).sort()));
+    #|      const saved = await storage();
+    #|      const point = await page.evaluate(() => {
+    #|        const canvas = document.getElementById('energy-valley-canvas');
+    #|        const camera = window.__moontownGoldenValleyCamera;
+    #|        Object.assign(camera, {x: -10000, y: -10000});
+    #|        window.__moontownGoldenValleyRender('map-editor-test');
+    #|        for (const y of [innerHeight * .63, innerHeight * .77]) {
+    #|          for (const x of [innerWidth * .55, innerWidth * .78]) {
+    #|            if (document.elementFromPoint(x, y) === canvas) return {x, y};
+    #|          }
+    #|        }
+    #|        return null;
+    #|      });
+    #|      assert.ok(point, 'The editor must leave the canvas available');
+    #|      await page.mouse.click(point.x, point.y);
+    #|      const draft = panel.getByRole('region', { name: '编辑预览' });
+    #|      await draft.waitFor();
+    #|      assert.match(await draft.getByRole('alert').textContent(), /不在能源谷范围/);
+    #|      assert.equal(await draft.getByRole('button', { name: '应用到本机' }).isDisabled(), true);
+    #|      assert.equal(await storage(), saved);
+    #|      await draft.getByRole('button', { name: '取消预览' }).press('Escape');
+    #|      await draft.waitFor({ state: 'detached' });
+    #|      assert.ok(await panel.isVisible());
     #|      await panel.getByRole('button', { name: '关闭地图编辑', exact: true }).click();
     #|      await panel.waitFor({ state: 'detached' });
     #|      await page.locator('#street-overview').waitFor();
     #|      assert.equal(await page.locator('#map-lab-canvas').count(), 0);
     #|      assert.equal(new URL(page.url()).searchParams.get('view'), 'overview');
     #|      assert.deepEqual(errors, []);
-    #|      console.log(`${viewport.width}×${viewport.height}: editor entry, Escape from search, road lookup, locate, arm and close passed.`);
+    #|      console.log(`${viewport.width}×${viewport.height}: editor entry, search, locate, blocked draft, no storage write and Escape passed.`);
     #|      await page.close();
     #|    }
     #|  } finally { await browser.close(); }

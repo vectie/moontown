@@ -89,6 +89,7 @@ fn render_energy_valley_page_with_snapshot(
     open: model.map_lab_open,
     layers: model.map_lab_layers.copy(),
     selected_id: model.map_lab_selected_id,
+    draft: model.map_lab_draft,
   }
   if model.street_living_room && !model.map_lab_open {
     return render_street_living_room(dispatch, model, snapshot, {
@@ -145,6 +146,8 @@ fn render_energy_valley_page_with_snapshot(
     layers: model.map_lab_layers.copy(),
     selected_id: model.map_lab_selected_id,
     query: model.map_lab_query,
+    draft: model.map_lab_draft,
+    feedback: model.map_lab_feedback,
   }
   // The create-avatar wizard is onboarding stage zero. Treat it like the
   // later guided tasks so first-time visitors do not see the operator HUD,

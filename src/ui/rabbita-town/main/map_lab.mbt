@@ -1,5 +1,5 @@
 ///|
-/// Map Lab is a read-only diagnostic lens over the accepted semantic world.
+/// Map Lab inspects the accepted semantic world and previews local edits.
 /// The entity inventory is intentionally flattened so every rendered mark can
 /// be traced back to one StableId without teaching the panel renderer about
 /// legacy scene types.
@@ -64,6 +64,8 @@ priv struct MapLabViewState {
   layers : Array[MapLabLayer]
   selected_id : String
   query : String
+  draft : MapLabDraft?
+  feedback : String
 }
 
 ///|
@@ -1750,6 +1752,7 @@ fn render_map_lab_panel(
           town_ui_icon("close"),
         ),
       ]),
+      render_map_lab_draft(dispatch, view.draft, view.feedback),
       render_map_lab_selected(selected, anchor),
       render_map_lab_entity_browser(
         dispatch,
@@ -1826,7 +1829,8 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|   globalThis.addEventListener("keydown", event => {
   #|     if (event.defaultPrevented || event.isComposing) return;
   #|     if (event.key === "Escape") {
-  #|       const close = globalThis.document?.getElementById("map-lab-close");
+  #|       const close = globalThis.document?.getElementById("map-lab-draft-discard") ??
+  #|         globalThis.document?.getElementById("map-lab-close");
   #|       if (close) {
   #|         event.preventDefault();
   #|         close.click();

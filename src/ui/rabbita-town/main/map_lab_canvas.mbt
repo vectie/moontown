@@ -147,6 +147,7 @@ priv struct MapLabCanvasViewState {
   open : Bool
   layers : Array[MapLabLayer]
   selected_id : String
+  draft : MapLabDraft?
 }
 
 ///|
@@ -1077,6 +1078,35 @@ fn draw_map_lab_canvas(
               None => ()
             }
         }
+      }
+      if view.draft is Some(draft) {
+        let (stroke, fill) = if draft.error.is_empty() {
+          ("#86efac", "rgba(74,222,128,.24)")
+        } else {
+          ("#fda4af", "rgba(251,113,133,.22)")
+        }
+        map_lab_canvas_line_dash(context, true)
+        if draft.requested_footprint is Some(requested) {
+          map_lab_draw_polygon(
+            context,
+            requested,
+            width,
+            height,
+            "#fcd34d",
+            1.5,
+            None,
+          )
+        }
+        map_lab_draw_polygon(
+          context,
+          draft.footprint,
+          width,
+          height,
+          stroke,
+          2.5,
+          Some(fill),
+        )
+        map_lab_canvas_line_dash(context, false)
       }
       map_lab_canvas_restore(context)
     }

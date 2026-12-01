@@ -95,6 +95,8 @@ const FORBIDDEN_RELEASE_FILES = new Set([
   'visual-projection.json',
 ])
 const TRANSFORMED_STUDIO_FILES = new Set([
+  'landmark-studio/fab-model.js',
+  'landmark-studio/fab.js',
   'landmark-studio/models.js',
   'landmark-studio/navigation.json',
   'landmark-studio/vendor/three.core.js',

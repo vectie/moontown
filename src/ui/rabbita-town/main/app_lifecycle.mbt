@@ -341,7 +341,17 @@ fn update_non_form_message_before_imported_surface_fence(
     SetEnergyTool(tool) =>
       // Picking a build/demolish tool means the next click should build, not
       // walk — drop walk mode so the two never fight over the same tap.
-      model_only_update({ ..model, energy_tool: tool, walk_mode: false, })
+      model_only_update({
+        ..model,
+        energy_tool: tool,
+        walk_mode: false,
+        map_lab_draft: if tool == model.energy_tool {
+          model.map_lab_draft
+        } else {
+          None
+        },
+        map_lab_feedback: "",
+      })
     ToggleEnergyBoard => {
       let opening = !model.energy_board_open
       let next = if opening {
@@ -508,9 +518,16 @@ fn update_non_form_message_before_imported_surface_fence(
       )
     }
     EnergyCanvasClick(screen_x, screen_y) =>
-      if model.map_lab_open && model.energy_tool == InspectTool {
-        model_only_update(map_lab_canvas_click_model(model, screen_x, screen_y))
-      } else if model.street_living_room && !model.map_lab_open {
+      if model.map_lab_open {
+        if model.energy_tool == InspectTool {
+          model_only_update(
+            map_lab_canvas_click_model(model, screen_x, screen_y),
+          )
+        } else {
+          let (x, y) = golden_valley_screen_to_tile(screen_x, screen_y)
+          model_only_update(map_lab_stage_edit(model, x, y))
+        }
+      } else if model.street_living_room {
         model_only_update(street_walk_screen(model, screen_x, screen_y))
       } else {
         energy_canvas_click_routed(model, screen_x, screen_y)
@@ -776,6 +793,9 @@ fn update_non_form_message_before_imported_surface_fence(
         },
       )
     CloseMapLab => model_only_update(map_lab_set_open(model, false))
+    ApplyMapLabDraft => model_only_update(map_lab_apply_edit(model))
+    DiscardMapLabDraft =>
+      model_only_update({ ..model, map_lab_draft: None, map_lab_feedback: "", })
     ToggleMapLabLayer(layer) =>
       model_only_update({
         ..model,
