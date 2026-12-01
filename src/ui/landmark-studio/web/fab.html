@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MoonTown · 晶圆厂</title>
   <link rel="stylesheet" href="./viewer-ui.css">
-  <link rel="stylesheet" href="./fab.css?v=9">
+  <link rel="stylesheet" href="./fab.css?v=10">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body class="viewer viewer-fab">
@@ -46,6 +46,10 @@
         </div>
         <output id="fab-lot-status"></output>
         <progress id="fab-progress" max="1" value="0" aria-label="批次进度"></progress>
+        <details class="viewer-advanced">
+          <summary>工艺路线</summary>
+          <div id="fab-itinerary" class="viewer-advanced-body"></div>
+        </details>
       </section>
       <section id="fab-selection" class="viewer-selection" hidden>
         <div class="fab-tool-heading">
@@ -91,6 +95,6 @@
       </details>
     </aside>
   </main>
-  <script type="module" src="./fab.js?v=16"></script>
+  <script type="module" src="./fab.js?v=17"></script>
 </body>
 </html>

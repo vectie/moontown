@@ -13,8 +13,32 @@ initViewerUI();
 const $=id=>document.getElementById(id),viewport=$('viewport'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let renderer,scene,camera,controls,sun,views,current,model,flows,materials,highlight,selected;
 let family='none',activeFlow='',playing=false,raf=0,dirty=0,lastTime=0,flowTime=0,aspect=0;
-let rackId='A1',slotId='U3',cameraMode='overview';const labelNodes=new Map();
+let rackId,slotId,cameraMode='overview';const labelNodes=new Map();
 const names={site:'园区概览',hall:'01 号机房',rack:'机柜',server:'服务器',board:'系统主板'};
+const rackViews=['rack','server','board'],slotViews=['server','board'];
+let rackIds,slotIds;
+
+function applyLocation(){
+  const [level,rack,slot]=location.hash.slice(1).split('/');
+  const id=views.some(view=>view.study.id===level)?level:'site';
+  const nextRack=rackViews.includes(id)&&rackIds.includes(rack)?rack:rackIds[0];
+  const nextSlot=slotViews.includes(id)&&slotIds.includes(slot)?slot:slotIds[0];
+  if(current?.study.id===id&&rackId===nextRack&&slotId===nextSlot)return;
+  rackId=nextRack;slotId=nextSlot;
+  showView(id);
+}
+
+function navigateView(id,{rack=rackId,slot=slotId}={}){
+  const parts=[id];
+  if(rackViews.includes(id))parts.push(rackIds.includes(rack)?rack:rackIds[0]);
+  if(slotViews.includes(id))parts.push(slotIds.includes(slot)?slot:slotIds[0]);
+  const hash='#'+parts.join('/');
+  if(hash!==location.hash){
+    if(parent===window)history.pushState(null,'',hash);
+    else history.replaceState(history.state,'',hash);
+  }
+  applyLocation();
+}
 function invalidate(){dirty=5;if(!raf&&!document.hidden)raf=requestAnimationFrame(render);}
 function render(now){
   raf=0;if(document.hidden){lastTime=0;return;}const dt=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now;
@@ -68,7 +92,12 @@ function select(id,focus=false){
   }
   invalidate();
 }
-function enter(){if(!selected?.visit)return;if(current.study.id==='hall'&&/^[AB][1-6]$/.test(selected.id))rackId=selected.id;if(current.study.id==='rack'&&/^U\d+$/.test(selected.id))slotId=selected.id;showView(selected.visit);}
+function enter(){
+  if(!selected?.visit)return;
+  const rack=selected.visit==='rack'?selected.id:rackId;
+  const slot=selected.visit==='server'?selected.id:slotId;
+  navigateView(selected.visit,{rack,slot});
+}
 function layers(){
     if(renderer) renderer.shadowMap.needsUpdate=true;
   const cut=$('cutaway').checked;
@@ -99,7 +128,7 @@ function showView(id){
   const roads=modelRoads(data.study);if(roads.length){const life=streetLife(roads);model.context.add(life.root);streetClock=runStreet(life,$('scene'),()=>{if(!raf)raf=requestAnimationFrame(render)});viewport.dataset.traffic=String(life.count)}else delete viewport.dataset.traffic;
   $('device-selection').hidden=true;
   $('title').textContent=data.study.title;$('chapter').textContent=data.study.subtitle;
-  const context=id==='site'?names.site:`${names.hall}${['rack','server','board'].includes(id)?' / '+rackId:''}${['server','board'].includes(id)?' / '+slotId+'–'+(Number(slotId.slice(1))+1):''}${id==='board'?' / PCB':''}`;
+  const context=id==='site'?names.site:`${names.hall}${rackViews.includes(id)?' / '+rackId:''}${slotViews.includes(id)?' / '+slotId+'–'+(Number(slotId.slice(1))+1):''}${id==='board'?' / PCB':''}`;
   $('location').textContent=context;$('model-note').textContent='设计模型，非竣工模型。';
   $('entity-count').textContent=data.entities.length+' 项';$('entities').replaceChildren();$('labels').replaceChildren();labelNodes.clear();
   for(const [index,entity] of data.entities.entries()){
@@ -111,13 +140,15 @@ function showView(id){
   $('entity-kind').textContent='';$('entity-name').textContent='设备';$('entity-detail').textContent='';$('focus').disabled=true;$('enter').disabled=true;$('enter').hidden=true;$('enter').textContent='进入';
   $('cutaway').checked=['hall','server','board'].includes(id);$('cutaway').disabled=['rack','board'].includes(id);$('containment-option').hidden=id!=='hall';$('explode-option').hidden=!['server','board'].includes(id);$('explode').value=0;
   const s=data.study.span;sun.position.set(-s*.45,s*.85,s*.6);sun.target.position.fromArray(data.study.focus);Object.assign(sun.shadow.camera,{left:-s*.65,right:s*.65,top:s*.65,bottom:-s*.65,near:s*.005,far:s*3});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=s*.0002;sun.shadow.bias=-.00006;
-  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
-  layers();resetCamera();setFamily(family);history.replaceState(null,'','#'+data.study.id);$('status').textContent='';
+  $('levels').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
+  layers();resetCamera();setFamily(family);$('status').textContent='';
   document.querySelector('.inspector').scrollTop=0;$('entities').scrollTop=0;document.querySelector('main').scrollTop=0;
 }
 function toggleStats(open){$('stats').hidden=!open;$('open-stats').setAttribute('aria-expanded',String(open));if(open)$('close-stats').focus();else $('open-stats').focus();invalidate();}
 async function start(){
   await import('./models.js');views=globalThis.moonDataCenter?.views;if(!views?.length)throw new Error('请先构建 MoonBit 模型');
+  rackIds=views.find(view=>view.study.id==='hall').entities.filter(entity=>entity.visit==='rack').map(entity=>entity.id);
+  slotIds=views.find(view=>view.study.id==='rack').entities.filter(entity=>entity.visit==='server').map(entity=>entity.id);
   renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:!compactGraphics});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=!compactGraphics;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=THREE.SRGBColorSpace;
   scene=new THREE.Scene();scene.background=new THREE.Color('#e2e8dd');materials=createMaterials();
   materials.screen.emissive.set('#458f9e');materials.screen.emissiveIntensity=.25;
@@ -125,7 +156,7 @@ async function start(){
   scene.add(new THREE.HemisphereLight('#e7f2fc','#adac8e',2));sun=new THREE.DirectionalLight('#fff0d5',3);sun.castShadow=true;sun.shadow.mapSize.set(shadowSize(2048),shadowSize(2048));scene.add(sun,sun.target);
   const fill=new THREE.DirectionalLight('#d9eaf4',1.1);fill.position.set(1,1,-1);scene.add(fill);
   camera=new THREE.PerspectiveCamera(38,1,.001,2000);controls=new OrbitControls(camera,$('scene'));controls.enableDamping=!reduced.matches;controls.dampingFactor=.15;controls.minPolarAngle=.015;controls.maxPolarAngle=Math.PI-.015;controls.addEventListener('change',invalidate);
-  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  $('levels').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>navigateView(b.dataset.view)));
   document.querySelectorAll('[data-family]').forEach(b=>b.addEventListener('click',()=>setFamily(b.dataset.family)));
   const updatePlay=()=>{$('play').replaceChildren(viewerIcon(playing?'pause':'play'));$('play').title=playing?'暂停流动':'播放流动';$('play').setAttribute('aria-label',$('play').title);$('play').setAttribute('aria-pressed',String(playing));};
   $('play').addEventListener('click',()=>{playing=!playing;updatePlay();lastTime=0;invalidate();});
@@ -133,7 +164,7 @@ async function start(){
   $('focus').addEventListener('click',()=>selected&&select(selected.id,true));$('enter').addEventListener('click',enter);
   for(const id of ['cutaway','show-labels','containment'])$(id).addEventListener('change',layers);$('explode').addEventListener('input',layers);
   $('open-stats').addEventListener('click',()=>toggleStats($('stats').hidden));$('close-stats').addEventListener('click',()=>toggleStats(false));
-  initReports({onRack:id=>{rackId=id;showView('rack');toggleStats(false);},context:()=>({view:current.study.id,design_rack:rackId,design_slot:slotId,entity:selected?.id||null,flow_family:family,flow:activeFlow,camera:cameraMode})});
+  initReports({onRack:id=>{navigateView('rack',{rack:id});toggleStats(false);},context:()=>({view:current.study.id,design_rack:rackId,design_slot:slotId,entity:selected?.id||null,flow_family:family,flow:activeFlow,camera:cameraMode})});
   let pointerStart,lastPicked=null;
   $('scene').addEventListener('pointerdown',e=>{pointerStart=[e.clientX,e.clientY];});
   $('scene').addEventListener('pointerup',e=>{
@@ -155,6 +186,8 @@ async function start(){
   new ResizeObserver(resize).observe(viewport);document.addEventListener('visibilitychange',()=>{lastTime=0;if(!document.hidden)invalidate();});
   reduced.addEventListener('change',()=>{controls.enableDamping=!reduced.matches;if(reduced.matches){playing=false;updatePlay();}invalidate();});
   $('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;$('loading').hidden=false;$('loading').textContent='图形上下文丢失，请刷新恢复模型。';});
-  showView(views.some(v=>v.study.id===location.hash.slice(1))?location.hash.slice(1):'site');resize();$('loading').hidden=true;invalidate();
+  addEventListener('popstate',applyLocation);
+  addEventListener('hashchange',applyLocation);
+  applyLocation();resize();$('loading').hidden=true;invalidate();
 }
 start().catch(error=>{$('loading').hidden=false;$('loading').textContent='无法加载数据中心：'+error.message;console.error(error);});

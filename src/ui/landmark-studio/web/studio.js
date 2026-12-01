@@ -5,7 +5,7 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { createMaterials, buildStudy } from './scene-adapter.js';
 import {mobileStudy,modelRoads,streetLife,runStreet} from './scene-life.js';
 let life,lifeClock;
-import { references } from './references.js';
+import { references } from './references.js?v=2';
 import { initViewerUI } from './viewer-ui.js';
 initViewerUI();
 
@@ -54,7 +54,11 @@ function bindControls(target){
   controls.minDistance=8;controls.maxDistance=1500;controls.minPolarAngle=.015;controls.maxPolarAngle=Math.PI-.015;
   controls.maxZoom=12;controls.minZoom=.2;controls.autoRotateSpeed=.45;
   controls.autoRotate=$('rotate').checked&&!reducedMotion.matches;
-  controls.addEventListener('change',invalidate);controls.addEventListener('start',()=>{$('view-status').textContent='';});
+  controls.addEventListener('change',invalidate);controls.addEventListener('start',()=>selectViewControl(''));
+}
+
+function selectViewControl(name){
+  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('selected',b.dataset.view===name);b.setAttribute('aria-pressed',String(b.dataset.view===name));});
 }
 
 function view(name){
@@ -75,8 +79,7 @@ function view(name){
   offset.multiplyScalar(scale*Math.max(1,fit));
   controls.target.copy(target);camera.position.copy(target).add(offset);camera.zoom=1;camera.updateProjectionMatrix();controls.update();
   if(camera.isOrthographicCamera&&name==='detail'){camera.zoom=3.2;camera.updateProjectionMatrix();}
-  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('selected',b.dataset.view===name);b.setAttribute('aria-pressed',String(b.dataset.view===name));});
-  $('view-status').textContent=name==='hero'?'':({detail:'细节',top:'俯视',front:'正面',side:'侧面',reverse:'背面'}[name]||'');
+  selectViewControl(name);
   invalidate();
 }
 
@@ -103,6 +106,7 @@ function setClay(){
 
 function select(id){
   const next=data.find(d=>d.id===id)||data[0];
+  if(next===current)return;
   $('loading').hidden=false;
   lifeClock?.dispose();if(model){scene.remove(model.root);model.dispose();}
   current=next;model=buildStudy(mobileStudy(current),materials);scene.add(model.root);
@@ -121,13 +125,20 @@ function select(id){
   }
   model.context.visible=$('context').checked;setClay();
   for(const key of ['title','subtitle','description','note'])$(key).textContent=current[key];
-  $('ordinal').textContent=`0${data.indexOf(current)+1} / 04`;
   $('interior-link').style.display=current.id==='center'?'flex':'none';
-  $('reference-count').textContent=`${references[current.id].length} 张参考照片与图纸`;
-  document.querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.study===current.id)));
+  document.querySelectorAll('button[data-study]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.study===current.id)));
   $('viewport').dataset.study=current.id;$('viewport').dataset.parts=String(current.parts.length);
-  history.replaceState(null,'','#'+current.id);document.title=current.title+' · Wenyu Landmark Atelier';
+  document.title=current.title+' · MoonTown';
   view('hero');$('loading').hidden=true;invalidate();
+}
+
+function chooseStudy(id){
+  const hash='#'+id;
+  if(hash!==location.hash){
+    if(parent===window)history.pushState(history.state,'',hash);
+    else history.replaceState(history.state,'',hash);
+  }
+  select(id);
 }
 
 function showReferences(){
@@ -136,9 +147,9 @@ function showReferences(){
   for(const [title,kind,url,source] of references[current.id]){
     const figure=document.createElement('figure'),link=document.createElement('a'),img=document.createElement('img'),caption=document.createElement('figcaption'),sourceLink=document.createElement('a');
     link.href=url;link.target='_blank';link.rel='noopener noreferrer';img.src=url;img.alt=title;img.loading='lazy';img.referrerPolicy='no-referrer';link.append(img);
-    img.addEventListener('error',()=>{img.alt=title+' — preview unavailable; open the original publisher link below.';});
+    img.addEventListener('error',()=>{img.alt=title+' · 预览未加载，可打开原始来源';});
     caption.textContent=title;const tag=document.createElement('span');tag.className='source-kind';tag.textContent=kind;caption.append(tag);
-    sourceLink.href=source;sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceLink.textContent='Original publisher ↗';caption.append(sourceLink);figure.append(link,caption);$('reference-grid').append(figure);
+    sourceLink.href=source;sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceLink.textContent='原始来源 ↗';caption.append(sourceLink);figure.append(link,caption);$('reference-grid').append(figure);
   }
   $('reference-dialog').showModal();
 }
@@ -159,7 +170,11 @@ async function start(){
   fill=new THREE.DirectionalLight('#c4dfec',.7);fill.position.set(80,100,-120);scene.add(fill);
   ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:'#dce6e0',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-9;ground.receiveShadow=true;scene.add(ground);
   bindControls(new THREE.Vector3());
-  document.querySelectorAll('[data-study]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.study)));
+  document.querySelectorAll('button[data-study]').forEach(b=>b.addEventListener('click',()=>chooseStudy(b.dataset.study)));
+  $('studio-home').addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();chooseStudy('center');
+  });
   document.querySelectorAll('[data-light]').forEach(b=>b.addEventListener('click',()=>setLighting(b.dataset.light)));
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
   $('traffic').addEventListener('change',()=>lifeClock?.pause(!$('traffic').checked));
@@ -179,16 +194,19 @@ async function start(){
   $('scene').addEventListener('keydown',e=>{
     if(e.key==='Home'){e.preventDefault();view('hero');return;}
     const arrows={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
-    if(arrows[e.key]){e.preventDefault();const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=arrows[e.key][0];s.phi=THREE.MathUtils.clamp(s.phi+arrows[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));controls.update();invalidate();}
-    if(['+','=','-','_'].includes(e.key)){e.preventDefault();const factor=e.key==='+'||e.key==='='?.85:1.18;if(camera.isPerspectiveCamera)camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);else{camera.zoom=THREE.MathUtils.clamp(camera.zoom/factor,.2,12);camera.updateProjectionMatrix();}controls.update();invalidate();}
+    if(arrows[e.key]){e.preventDefault();selectViewControl('');const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=arrows[e.key][0];s.phi=THREE.MathUtils.clamp(s.phi+arrows[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));controls.update();invalidate();}
+    if(['+','=','-','_'].includes(e.key)){e.preventDefault();selectViewControl('');const factor=e.key==='+'||e.key==='='?.85:1.18;if(camera.isPerspectiveCamera)camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);else{camera.zoom=THREE.MathUtils.clamp(camera.zoom/factor,.2,12);camera.updateProjectionMatrix();}controls.update();invalidate();}
   });
   reducedMotion.addEventListener('change',()=>{controls.enableDamping=!reducedMotion.matches;if(reducedMotion.matches){controls.autoRotate=false;$('rotate').checked=false;}invalidate();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)invalidate();});
   $('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);fail(new Error('WebGL context lost'));});
   $('scene').addEventListener('webglcontextrestored',()=>location.reload());
   new ResizeObserver(resize).observe($('viewport'));
-  window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==current.id)select(location.hash.slice(1));});
-  setLighting('day');select(location.hash.slice(1)||'center');resize();
+  const applyLocation=()=>select(location.hash.slice(1));
+  window.addEventListener('popstate',applyLocation);
+  window.addEventListener('hashchange',applyLocation);
+  if(!location.hash)history.replaceState(history.state,'','#center');
+  setLighting('day');applyLocation();resize();
   // Read-only diagnostics, also reflected in the DOM for UI verification.
   Object.defineProperty(globalThis,'wenyuStudio',{get:()=>({study:current.id,parts:current.parts.length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,camera:camera.position.toArray(),projection,lightMode,frames:frameCount})});
 }

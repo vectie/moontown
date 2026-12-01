@@ -1,12 +1,23 @@
-// A teaching itinerary through representative FEOL, patterning and interconnect
-// operations. The visits reuse real bays; dwell times are scene timing.
+// Teaching itinerary. The mask stays on during implantation and is stripped afterward.
+// The visits reuse the same bays across process layers; dwell times are for the scene.
 const itinerary=[
-  ['ST-01','晶圆入库'],['WC-07','预清洗'],['DP-02','第一层薄膜'],
-  ['CT-08','涂胶与预烘','coat'],['LI-03','EUV 曝光'],['CT-08','曝光后烘烤与显影','develop'],
-  ['ET-04','图形转移'],['WC-07','去胶后清洗'],['IN-05','刻蚀后量测'],
-  ['IM-09','掺杂工艺示例'],['DP-02','后续薄膜'],['CP-10','平坦化与抛后清洗'],
-  ['IN-05','平坦化量测'],['TE-06','晶圆探针测试'],['PK-11','划片贴装与封装'],
-  ['FT-12','成品测试'],
+  ['晶圆准备',[
+    ['ST-01','晶圆入库'],['WC-07','预清洗'],['DP-02','器件薄膜沉积'],
+  ]],
+  ['器件图形',[
+    ['CT-08','器件层涂胶与预烘','coat'],['LI-03','器件层曝光'],['CT-08','器件层烘烤与显影','develop'],
+    ['ET-04','图形转移'],['WC-07','去胶后清洗'],['IN-05','刻蚀后量测'],
+  ]],
+  ['掺杂窗口',[
+    ['CT-08','注入掩模涂胶与预烘','coat'],['LI-03','注入掩模曝光'],['CT-08','注入掩模烘烤与显影','develop'],
+    ['IM-09','掩模离子注入'],['WC-07','注入后去胶与清洗'],
+  ]],
+  ['互连与平坦化',[
+    ['DP-02','互连薄膜沉积'],['CP-10','平坦化与抛后清洗'],['IN-05','平坦化量测'],
+  ]],
+  ['测试与封装',[
+    ['TE-06','晶圆探针测试'],['PK-11','划片贴装与封装'],['FT-12','成品测试'],
+  ]],
 ];
 
 const end=20;
@@ -26,20 +37,20 @@ export function railPosition(distance){
 }
 
 export function makeRoute(stations){
-  const visits=itinerary.map(([id,label,operation])=>{
+  return itinerary.flatMap(([section,steps])=>steps.map(([id,label,operation])=>{
     const station=stations.findIndex(tool=>tool.id===id);
     if(station<0)throw new Error('Missing fab station '+id);
     const {x,z}=stations[station];
     const stop=x<0?end-z:40+railWidth+end+z;
-    return {id,station,stop,label,operation};
-  });
-  return visits;
+    return {id,station,stop,label,operation,section};
+  }));
 }
 
 export function startLots(visits){
-  return [0,4,13].map(index=>({
-    index,distance:visits[index].stop,local:0,remaining:0,transfer:false,queued:false,completed:0,
-  }));
+  return ['ST-01','LI-03','TE-06'].map(id=>{
+    const index=visits.findIndex(visit=>visit.id===id);
+    return {index,distance:visits[index].stop,local:0,remaining:0,transfer:false,queued:false,completed:0};
+  });
 }
 
 export function tickRoutes(visits,lots,dt){
@@ -69,7 +80,8 @@ export function tickRoutes(visits,lots,dt){
 
 export function routeView(visits,lot){
   const visit=visits[lot.index];
-  const next=visits[(lot.index+1)%visits.length];
+  const nextIndex=(lot.index+1)%visits.length;
+  const next=visits[nextIndex];
   const pose=railPosition(lot.distance);
   const packing=visit.id==='PK-11'&&lot.transfer;
   const packages=packing||visit.id==='FT-12'&&!lot.transfer;
@@ -78,6 +90,7 @@ export function routeView(visits,lot){
   const travelDistance=mod(next.stop-visit.stop);
   const progress=lot.transfer?1-lot.remaining/travelDistance:lot.local/dwell;
   return {...pose,step:visit.station,operation:visit.operation,destination:lot.transfer?next.label:visit.label,
+    destinationIndex:lot.transfer?nextIndex:lot.index,
     local:lot.local,transfer:lot.transfer,queued:lot.queued,lowering,
     packages,empty:packages||visit.id==='FT-12',packageZ:packages?(packing?Math.min(20,pose.z):20):12,
     phase:(lot.index+progress*.92)/visits.length};

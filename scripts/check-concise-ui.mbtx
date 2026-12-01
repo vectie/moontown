@@ -1,7 +1,8 @@
-///|
+----
 import {
   "moonbitlang/x@0.5.5/fs",
 }
+----
 
 ///|
 // Presentation-only guard: never remove control bindings, permission checks,

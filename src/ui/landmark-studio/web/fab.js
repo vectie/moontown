@@ -4,7 +4,7 @@ import {compactGraphics,resizeScene} from './scene-resolution.js';
 import {initViewerUI,viewerIcon} from './viewer-ui.js';
 import {buildFab,floorLimit,poseTool,stations,toolReferences,processReferences} from './fab-model.js?v=13';
 import {decks,systems} from './fab-facilities.js';
-import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js';
+import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js?v=1';
 
 const lotNames=['WY-0241','WY-0242','WY-0243'];
 const route=makeRoute(stations),runs=startLots(route);
@@ -35,6 +35,8 @@ const chapterViews={
 };
 let frame=0,lastFrame=0,elapsed=0,lastText=-1;
 let mode='walk',playing=!reduced.matches,following=false,focused=-1,lot=0;
+const itineraryRows=[];
+let activeVisit=-1;
 let inspection=null,detailScene;
 let facilityDeck='stack',facilitySystem='';
 let yaw=0,pitch=0,pointer=null;
@@ -227,6 +229,11 @@ function updateText(){
     s.local<1.15?'正在装载':s.local>=4.85?'正在出站':'加工中';
   setText($('lot-status'),status+' · '+s.destination);
   $('progress').value=s.phase;
+  if(activeVisit!==s.destinationIndex){
+    itineraryRows[activeVisit]?.removeAttribute('aria-current');
+    activeVisit=s.destinationIndex;
+    itineraryRows[activeVisit].setAttribute('aria-current','step');
+  }
   setText($('completed'),String(runs.reduce((sum,run)=>sum+run.completed,0)));
   setText($('active'),String(lotNames.length));
   stationButtons.forEach((button,i)=>{
@@ -495,6 +502,17 @@ function bind(){
     }
   });
   for(const [index,name] of lotNames.entries())$('lot').add(new Option(name,String(index)));
+  let section='',list;
+  for(const [index,visit] of route.entries()){
+    if(visit.section!==section){
+      section=visit.section;
+      const title=document.createElement('h3');title.textContent=section;
+      list=document.createElement('ol');list.start=index+1;
+      $('itinerary').append(title,list);
+    }
+    const step=document.createElement('li');step.textContent=visit.label;
+    list.append(step);itineraryRows.push(step);
+  }
   stationButtons=stations.map((s,index)=>{
     const button=document.createElement('button'),status=document.createElement('small');
     button.append(s.name,status);setPressed(button,false);

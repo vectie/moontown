@@ -1,0 +1,109 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn main {
+  let script =
+    #|const assert = require('node:assert/strict');
+    #|const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    #|const base = process.env.VIEWER_STUDIO_URL || 'http://127.0.0.1:17880/landmark-studio/';
+    #|const url = new URL('datacenter.html',base).href;
+    #|const studio = new URL('index.html',base).href;
+    #|async function check(page, level, context, hash) {
+    #|  await page.locator(`#viewport[data-view="${level}"]`).waitFor();
+    #|  assert.equal(await page.locator('#location').textContent(),context);
+    #|  assert.equal(await page.locator(`#levels [data-view="${level}"]`).getAttribute('aria-pressed'),'true');
+    #|  assert.equal(new URL(page.url()).hash,hash);
+    #|}
+    #|async function checkStudy(view,id){
+    #|  await view.locator(`#viewport[data-study="${id}"][data-camera]`).waitFor();
+    #|  assert.equal(await view.locator(`button[data-study="${id}"]`).getAttribute('aria-pressed'),'true');
+    #|  assert.equal(await view.locator('#viewport').getAttribute('aria-pressed'),null);
+    #|}
+    #|(async()=>{
+    #|  const browser=await chromium.launch({channel:'chrome'});
+    #|  try {
+    #|    const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+    #|    const errors=[];
+    #|    page.on('pageerror',error=>errors.push(error.message));
+    #|    await page.goto(url+'#hall');
+    #|    await check(page,'hall','01 号机房','#hall');
+    #|    const devices=page.locator('details.viewer-picker').filter({has:page.locator('#entities')});
+    #|    await devices.locator('summary').click();
+    #|    await devices.locator('[data-entity=B4]').click();
+    #|    await page.locator('#enter').click();
+    #|    await check(page,'rack','01 号机房 / B4','#rack/B4');
+    #|    await devices.locator('[data-entity=U5]').click();
+    #|    await page.locator('#enter').click();
+    #|    await check(page,'server','01 号机房 / B4 / U5–6','#server/B4/U5');
+    #|    await page.locator('#levels [data-view=board]').click();
+    #|    await check(page,'board','01 号机房 / B4 / U5–6 / PCB','#board/B4/U5');
+    #|    await page.goBack();
+    #|    await check(page,'server','01 号机房 / B4 / U5–6','#server/B4/U5');
+    #|    await page.goBack();
+    #|    await check(page,'rack','01 号机房 / B4','#rack/B4');
+    #|    await page.goForward();
+    #|    await check(page,'server','01 号机房 / B4 / U5–6','#server/B4/U5');
+    #|    await page.goForward();
+    #|    await check(page,'board','01 号机房 / B4 / U5–6 / PCB','#board/B4/U5');
+    #|    await page.reload();
+    #|    await check(page,'board','01 号机房 / B4 / U5–6 / PCB','#board/B4/U5');
+    #|    await page.locator('#open-stats').click();
+    #|    await page.locator('#stats details.viewer-picker summary').click();
+    #|    await page.locator('#rack-table').getByRole('button',{name:'A2',exact:true}).click();
+    #|    await check(page,'rack','01 号机房 / A2','#rack/A2');
+    #|    assert.equal(await page.locator('#stats').isVisible(),false);
+    #|    await page.goto(url+'#board');
+    #|    await check(page,'board','01 号机房 / A1 / U3–4 / PCB','#board');
+    #|    await page.goto(url+'#board/invalid/invalid');
+    #|    await check(page,'board','01 号机房 / A1 / U3–4 / PCB','#board/invalid/invalid');
+    #|    assert.deepEqual(errors,[]);
+    #|    const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});
+    #|    await mobile.goto(url+'#server/B4/U5');
+    #|    await check(mobile,'server','01 号机房 / B4 / U5–6','#server/B4/U5');
+    #|    assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth),390);
+    #|    await mobile.locator('#levels [data-view=board]').tap();
+    #|    await check(mobile,'board','01 号机房 / B4 / U5–6 / PCB','#board/B4/U5');
+    #|    console.log('Data center rack and slot links, report entry, Back/Forward, reload, and mobile navigation passed.');
+    #|    await mobile.close();
+    #|    await page.goto(studio+'#center');
+    #|    await checkStudy(page,'center');
+    #|    await page.locator('button[data-study=vision]').click();
+    #|    await checkStudy(page,'vision');
+    #|    assert.equal(new URL(page.url()).hash,'#vision');
+    #|    await page.locator('button[data-study=arch-bridge]').click();
+    #|    await checkStudy(page,'arch-bridge');
+    #|    await page.goBack();
+    #|    await checkStudy(page,'vision');
+    #|    await page.goForward();
+    #|    await checkStudy(page,'arch-bridge');
+    #|    await page.locator('button[data-view=top]').click();
+    #|    assert.equal(await page.locator('button[data-view=top]').getAttribute('aria-pressed'),'true');
+    #|    await page.locator('#scene').press('ArrowRight');
+    #|    assert.equal(await page.locator('button[data-view=top]').getAttribute('aria-pressed'),'false');
+    #|    await page.route(/^https:\/\//,route=>route.abort());
+    #|    await page.locator('#references').click();
+    #|    const source=page.getByRole('link',{name:'原始来源 ↗'}).first();
+    #|    await source.waitFor();
+    #|    assert.match(await source.getAttribute('href'),/^https:\/\//);
+    #|    await page.locator('#close-references').click();
+    #|    assert.deepEqual(errors,[]);
+    #|    await page.goto(new URL('navigation.json',base).href);
+    #|    await page.setContent(`<iframe src="${studio}#center" width="1100" height="690"></iframe>`);
+    #|    const frame=page.frameLocator('iframe');
+    #|    await checkStudy(frame,'center');
+    #|    const entries=await page.evaluate(()=>history.length);
+    #|    await frame.locator('button[data-study=vision]').click();
+    #|    await checkStudy(frame,'vision');
+    #|    await frame.locator('#studio-home').click();
+    #|    await checkStudy(frame,'center');
+    #|    assert.equal(await page.evaluate(()=>history.length),entries);
+    #|    console.log('Architecture study Back/Forward, preset state, sources, and iframe history passed.');
+    #|  } finally {await browser.close();}
+    #|})().catch(error=>{console.error(error);process.exitCode=1;});
+  @shell.Cmd("node", ["-e", script]).run()
+}

@@ -23,6 +23,16 @@ async fn main {
     #|  const stage=view.locator('#fab-stage[data-ready=true]');
     #|  await stage.waitFor();
     #|  await view.locator('#fab-stage[data-camera]').waitFor();
+    #|  await view.locator('#fab-pause').click();
+    #|  const itinerary=view.locator('#fab-itinerary');
+    #|  assert.equal(await itinerary.isVisible(),false);
+    #|  await view.getByText('工艺路线',{exact:true}).click();
+    #|  assert.equal(await itinerary.locator('h3').count(),5);
+    #|  await view.locator('#fab-lot').selectOption('2');
+    #|  assert.equal(await itinerary.locator('[aria-current=step]').textContent(),'晶圆探针测试');
+    #|  await view.locator('#fab-lot').selectOption('0');
+    #|  await view.getByText('工艺路线',{exact:true}).click();
+    #|  await view.locator('#fab-pause').click();
     #|  const initial=await stage.getAttribute('data-camera');
     #|  const carrier=await stage.getAttribute('data-pods');
     #|  const agents=await stage.getAttribute('data-agent-positions');
@@ -221,7 +231,7 @@ async fn main {
     #|        const {makeRoute,startLots,tickRoutes,routeView}=await import('./fab-route.js');
     #|        const route=makeRoute(stations),lots=startLots(route);
     #|        let minimum=Infinity,sawTrays=false;
-    #|        for(let tick=0;tick<18000;tick++){
+    #|        for(let tick=0;tick<24000;tick++){
     #|          tickRoutes(route,lots,.05);
     #|          for(let i=0;i<lots.length;i++)for(let j=i+1;j<lots.length;j++){
     #|            const gap=Math.abs(lots[i].distance-lots[j].distance);
@@ -230,12 +240,14 @@ async fn main {
     #|          sawTrays ||= lots.some(lot=>routeView(route,lot).packages);
     #|        }
     #|        return {minimum,sawTrays,completed:lots.map(lot=>lot.completed),
-    #|          trackVisits:route.filter(visit=>visit.id==='CT-08').map(visit=>visit.operation)};
+    #|          trackVisits:route.filter(visit=>visit.id==='CT-08').map(visit=>visit.operation),
+    #|          implantPass:route.filter(visit=>visit.section==='掺杂窗口').map(visit=>visit.id)};
     #|      });
     #|      assert.ok(logistics.minimum>=1.899,'carrier clearance '+JSON.stringify(logistics));
     #|      assert.ok(logistics.completed.every(value=>value>=3),JSON.stringify(logistics));
     #|      assert.equal(logistics.sawTrays,true);
-    #|      assert.deepEqual(logistics.trackVisits,['coat','develop']);
+    #|      assert.deepEqual(logistics.trackVisits,['coat','develop','coat','develop']);
+    #|      assert.deepEqual(logistics.implantPass,['CT-08','LI-03','CT-08','IM-09','WC-07']);
     #|      console.log('Factory route',logistics);
     #|      await exercise(page,page);
     #|      const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});
