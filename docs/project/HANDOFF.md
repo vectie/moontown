@@ -53,6 +53,161 @@ Deployed `github/main` `08ab19e5` to `moontown-platform` by replacing only the `
 Legacy authoring `.mbtx` helpers still need RC1 frontmatter/package-version adaptations; this release applied them only in its isolated source tree. Recompiling landmark models invalidates projection signatures: rebake landmark and regional projections and both camera atlases rather than changing signature files to bypass checks. Retain the main navigation graph (`9599231f…`) and current tracked boundary as a pair.
 
 The registry TLS certificate expired on November 28. Transfers used its Kubernetes-attested public key and verified OCI digests; the release was imported into the assigned node's cache with an explicit digest reference. Trust settings were not weakened or changed, and no registry restart occurred. Uncached pulls remain blocked until certificate renewal. The local/remote deployment receipts retain the full details.
+## 2026-11-27 · BNO055 source preserved on .191
+
+- Found `/home/elf/bno055` on .23:3 C++ readers,3 ARM64 binaries and2 Python
+  examples. All8 originals copied unchanged to .191/QaQ at
+  `/home/jiaanguo/Workspace/elf-bno055-transfer-20261127`, with a portable
+  `.tar.gz` beside it. Archive SHA256 is
+  `b6092d7ca5d1857a80df84877091c6922a1689f58325aae4af9958253256b69a`.
+- Source/destination hashes match;3 C++ programs pass ARM syntax checks and
+  compile/link into separate x86_64 verification outputs on .191. No sensor
+  programs or new services were run there. Dependency/migration notes and known
+  original bugs: `ELF_BNO055_TRANSFER_2026-11-27.md`. No credentials copied.
+- Bus numbers differ between examples: fixed reader uses i2c-1/0x28; read and
+  simple test use i2c-4/0x29. Preserve originals and configure a working copy
+  when moving to another board. User subsequently plugged a sensor into .192;
+  its hardware status must be checked independently from this source backup.
+- .192 is now reachable and also uses `elf` (elf2/elf2 failed), with the same
+  `elf2-desktop` hostname and ELF2 hardware string as .23. Distinguish by IP and
+  host key, not hostname. It has no `/home/elf/bno055`; USB enumeration shows a
+  RealSense D455 and QinHeng USB serial device. Sensor identity clarification is
+  pending; do not assume the D455 is the BNO055 or probe unrelated I2C devices.
+
+## 2026-11-27 · Exhibition idle cursor
+
+- Native Lepusa exhibition now hides the cursor initially and after1.8s idle;
+  deliberate mouse movement/click reveals it. Ignore displacement below4px
+  from the last accepted point so jitter/stationary layout events do not wake
+  it. The selector covers buttons too, avoiding cursor shape changes as moving
+  ticker cards pass underneath. Ordinary web visitors retain normal cursors.
+- Real .23 WebView probe verified cursorHidden=true and computed cursor=none
+  while ticker still advanced. Original native manifest restored and app
+  restarted. New CSS/JS are immutable cursor-v4 resources, HTTPS hashes pass.
+  Two browser engines cover reveal/idle/jitter/keyboard and continuing playback;
+  no global GNOME cursor settings, OS input devices or background agents changed.
+- Evidence: `output/coffee-display-cursor-20261127/`; publisher
+  `scripts/publish-coffee-display-cursor.mbtx`. Native probe accepts an optional
+  expected script revision, retaining the previous4k-v2 default for old checks.
+
+## 2026-11-27 · Partner label refinement
+
+- Owner deferred native4K generation and requested only the label change.
+  Preserve the current cover. Light/inverted partner lettering became illegible
+  over snow and was rejected; it was never published. Keep original raster
+  wordmarks and brand colors, without CSS inversion or drop-shadow treatments.
+- The winter label now has a warmer translucent paper gradient with subtle
+  corners, replacing the white panel. Mobile retains the transparent flow row.
+  Checked4K,1024×600,1024×768 and390px in WebKit; no horizontal overflow.
+- Label publisher changes only CSS and HTML; preserves artwork, logos, QR and
+  ticker hashes. Guard mkdir with exists when restaging: the current standalone
+  async fs still errors on an existing directory even with recursive=true.
+
+## 2026-11-27 · 4K display asset and native ticker repair
+
+- Responsive4K layout still served1672×941 artwork. Desktop>=1800px now
+  selects `winter-cover-4k-v2.webp`3840×2160, about1.04MiB. This is an
+  ImageGen restoration exported/upscaled to4K, not native4K generation;
+  the tool still returned1672×941. Mobile retains its100KiB source.
+  Exact prompt/hashes: `COFFEE_DISPLAY_4K_2026-11-27.md`.
+- CSS hover paused the ticker even while data-paused=false. Remove that
+  hidden pause; retain explicit pause/dialog/keyboard reading behavior.
+  Native exhibition autoplays despite desktop reduced-motion; ordinary
+  browsers honor it. Pointer/programmatic focus must not freeze playback.
+- Actual WebView on .23 measured76.944px movement in1.6s. Original runtime
+  manifest restored after the temporary title-based probe; normal topic and
+  fullscreen checks passed again. Public Chromium/WebKit4K and mobile tests
+  passed. Board still exposes only1024×600 DSI; physical4K awaits a screen.
+  The5-minute app updater needs internet and defers while paused/enlarging.
+
+## 2026-11-27 · ELF 2 native exhibition app
+
+- Correct board is `192.168.2.23`, hardware `ELF 2 Board`, hostname
+  `elf2-desktop`, desktop user `elf`; hostname is not the SSH username.
+- Installed Lepusa ARM64 app0.1.3, opening the existing `/disp/` website.
+  Actual build compiler is `v1.0.0-rc1+3c0520448 (2026-11-26)`, not final1.0.
+  User-scoped systemd services and XDG autostart reuse existing GDM autologin.
+  A real reboot passed: automatic start, loaded theme and native fullscreen.
+- External4K detection selects only advertised3840×2160 modes, scale1,
+  closest60Hz, temporary external-only output; absent4K preserves current
+  display. Board currently has only1024×600 DSI. Physical HDMI4K and hotplug
+  still need an attached screen; never report those as already verified.
+- Moon async masks termination signals while GTK owns its blocking main loop.
+  The isolated Lepusa build applies `scripts/patches/lepusa-linux-gtk-stop.patch`
+  to unblock those signals and stop on the GLib thread, then restore masks and
+  handlers. Normal stop252ms; Linux backend9/9 pass. Shared Lepusa source stays
+  unchanged. Headless backend tests need an unavailable Wayland display and a
+  PATH without SDK binaries so fixture servers cannot accidentally start.
+- Full WebKit page accessibility and noninteractive GNOME screenshots are
+  unavailable. Proof uses real native window geometry plus page-ready topic
+  title after ticker creation and image decoding; no browser screenshot is
+  presented as a board capture. Build/install/stop commands, compatibility
+  patches, package hashes and evidence: `COFFEE_DISPLAY_ELF_2026-11-27.md`.
+
+## 2026-11-27 · Fourth issue release
+
+- Owner approved the exact 把冬天泡开 cover and scheduled Nov30 opening,
+  Dec3 20:00 submissions close/22:00 voting opens, Dec4 18:00 voting closes/
+  20:00 awards (Asia/Shanghai). Do not move these deadlines to preview time.
+- Cover has its title baked in; the HTML heading remains accessible but is
+  visually clipped. Phones show the complete composition, then existing logos,
+  entry/QR and the unchanged18-work winner ticker. WebP derivatives are369KiB
+  and100KiB; the exact1672×941 master is retained, not advertised as native4K.
+- Reuse participation SVG bytes/campaign03: its canonical route selects the
+  current event. New direct visits use campaign04. Fourth claim notifications
+  use the existing community account QR; third group code expires Nov30.
+- Third archive is `/coffee-week03/`; share redirects require an entry ID and
+  third event campaign. Event/account-scoped drafts copy across canonical and
+  archive routes without deleting their source or importing into fourth drafts.
+- `scripts/*coffee-week04*.mbtx` stage/hash/package qualified UI overlays and
+  guarded releases. Keep the native runtime and full hosted-app base pinned;
+  never replace MoonBook/MoonClaw/Studio with a coffee-only build.
+- Fourth cover and scheduled event are now live. QA natural seal/settlement,
+  3/2/1 voting and prize publication passed; formal pre-open writes rejected
+  without consuming quota. Third state is byte-for-byte preserved. Release
+  details and pins: `COFFEE_WEEK04_2026-11-27.md`. Screenshots include320/390px,
+  portrait977px and4K. Refresh pre-existing open tabs to load updated modules.
+- MoonBit String.replace changes only the first match. Use replace_all for
+  multi-occurrence release derivation and inspect IDs/paths before shipping.
+  Historical publishers need a newly adapted frontmatter copy for current Moon;
+  do not edit historical release scripts or receipts in place.
+
+
+## 2026-11-27 · Fourth-theme cover preview
+
+- The owner selected 把冬天泡开 and requested one artful cover preview, avoiding
+  a cartoon look. V1 is a single16:9 silkscreen/paper-collage composition: a
+  luminous amber coffee cup, cold blue snow town and one steam/road ribbon that
+  thaws snow into terracotta and blossom. The exact theme and small fourth-issue
+  line are baked into this preview; avoid double titles if later adapting it.
+- Preview and exact built-in ImageGen prompt are retained in
+  `output/coffee-week04-cover-20261127/{winter-thaw-cover-v1.png,request.json}`.
+  This is a preview, not a fourth-event opening or a live cover replacement.
+
+## 2026-11-27 · Third-issue award ticker
+
+- The owner selected 勺子《惬意》 as the third first prize and authorized five
+  generated display works to fill2 second/3 third slots. Record owner selection,
+  not vote-based settlement: the formal event has one approved entry and0 votes.
+  `COFFEE_WEEK03_AWARDS_2026-11-27.md` records all asset paths and exact prompts.
+- Third groups lead the existing single ticker; earlier groups, current cover,
+  QR bytes, borderless play/two-line pause controls and CSS are retained. New
+  image masters are read on enlargement;384px thumbnails keep18-work initial
+  image cost under1MiB. Preserve the real winner's exact PNG hash.
+- Management display backup/receipt: `coffee-week03-awards-20261127`. The
+  publisher checks the actual approved winner before switching HTML last.
+- The fourth topic was subsequently selected as 把冬天泡开; see the preview
+  note above. The fourth event/schedule has not been opened by that preview.
+- Browser QA passed at390px and4K, including original enlargement and resumed
+  rolling. Use full-page capture for the4K screenshot: viewport-only capture
+  clipped the large emulated surface even though its DOM bounds were correct.
+
+## 2026-11-27 · Management Moon script compatibility
+
+- The management `.moon-new/bin/moon` now requires `.mbtx` imports inside
+  opening/closing `----` frontmatter. Historical bare-import scripts fail before
+  execution. Adapt a new copy for read-only audits; preserve old release scripts
+  and receipts. The updated third-round audit completed successfully.
 
 ## 2026-11-23 · NAT 对照实验恢复内网访问
 
@@ -1653,3 +1808,21 @@ existing documentation and record concrete pitfalls here.
   the script's optional input. Core geometry, all four exit positions/directions
   and river mouths stay unchanged. Rebuilds are deterministic; full browser tests
   pass 919/919, including bidirectional four-gate connectivity.
+
+## 2026-11-29 · Migration integration into main
+
+- The existing `main` worktree is `moontown-main-shore`; qualify the merge in
+  an isolated worktree with committed dependency refs so ongoing work is not
+  included in the checks or rewritten. Preserve the eight newer exhibition/ELF
+  commits already on main.
+- Generated `landmark-studio/navigation.json` is Git-ignored and differs between
+  the main and migration worktrees. Use main's input when qualifying its merged
+  tree; the four-exit regression also passes against that input. Do not silently
+  replace main's navigation asset with the migration checkout's copy.
+- Merge checks and preservation evidence are retained in LunaNexa's
+  `output/moontown-main-merge-20261129/`.
+- RC1 interprets structured native linker settings as executable configuration
+  unless package kind is explicit. `image_preview`, `creative_contest` and
+  `activity_curation` are foreign libraries; keep their C stubs and linker flags.
+  Run the production native build as well as checks/tests to catch missing-main
+  link failures on these packages.

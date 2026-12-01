@@ -1,3 +1,5 @@
+pkgtype(kind: "foreign_library")
+
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
