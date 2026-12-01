@@ -1,0 +1,156 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+// Serve the production artifact, then run this script with EQUIPMENT_URL.
+async fn main {
+  let check =
+    #|const assert = require('node:assert/strict');
+    #|const { mkdir } = require('node:fs/promises');
+    #|const { join } = require('node:path');
+    #|const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    #|const url = process.env.EQUIPMENT_URL || 'http://127.0.0.1:17883/landmark-studio/equipment.html';
+    #|const out = process.env.EQUIPMENT_SCREENSHOT_DIR;
+    #|const stationIds = ['ST-01','DP-02','LI-03','ET-04','IN-05','TE-06','WC-07','CT-08','IM-09','CP-10','PK-11','FT-12'];
+    #|async function open(page) {
+    #|  const errors = [];
+    #|  const fabRequests = [];
+    #|  page.on('pageerror', error => errors.push(error.message));
+    #|  page.on('request', request => {
+    #|    if (/\/fab(?:[.-]|\/)/.test(new URL(request.url()).pathname)) fabRequests.push(request.url());
+    #|  });
+    #|  const response = await page.goto(url);
+    #|  assert.ok(response?.ok(), 'Independent equipment viewer must load');
+    #|  await page.locator('#equipment-stage[data-mode="campus"][data-view="overview"][data-camera]').waitFor();
+    #|  await page.locator('#equipment-loading').waitFor({ state: 'hidden' });
+    #|  const stations = page.locator('#equipment-rooms button');
+    #|  assert.deepEqual(await stations.evaluateAll(buttons => buttons.map(button => button.dataset.room)), stationIds);
+    #|  return () => {
+    #|    assert.deepEqual(errors, [], 'Unexpected browser errors');
+    #|    assert.deepEqual(fabRequests, [], 'Independent campus must not load wafer production');
+    #|  };
+    #|}
+    #|async function screenshot(page, name) {
+    #|  if (!out) return;
+    #|  await mkdir(out, { recursive: true });
+    #|  await page.screenshot({ path: join(out, name + '.png') });
+    #|}
+    #|async function changed(stage, field, value, message) {
+    #|  await stage.page().waitForFunction(({ field, value }) => {
+    #|    const current = document.getElementById('equipment-stage')?.dataset[field];
+    #|    return current && current !== value;
+    #|  }, { field, value }, { timeout: 8000 }).catch(error => { throw new Error(message, { cause: error }); });
+    #|}
+    #|async function desktop(page) {
+    #|  const checkRequests = await open(page);
+    #|  const stage = page.locator('#equipment-stage');
+    #|  const camera = () => stage.getAttribute('data-camera');
+    #|  const enter = page.locator('#equipment-enter');
+    #|  const plan = page.locator('#equipment-plan');
+    #|  const serialLabel = page.locator('#equipment-serial');
+    #|  const steps = page.locator('#equipment-steps button');
+    #|  const play = page.locator('#equipment-play');
+    #|  const canvas = page.locator('#equipment-canvas');
+    #|  await screenshot(page, 'equipment-campus');
+    #|  for (const id of stationIds.slice(1)) {
+    #|    const prior = await camera();
+    #|    await plan.locator('[data-room="' + id + '"]').click();
+    #|    await changed(stage, 'camera', prior, 'Selecting ' + id + ' must move the camera');
+    #|    assert.ok((await page.locator('#equipment-room-work').textContent()).trim(), id + ' has no manufacturing description');
+    #|  }
+    #|  await plan.locator('[data-room="ST-01"]').click();
+    #|  await enter.click();
+    #|  await page.locator('#equipment-stage[data-mode="workshop"][data-stage="0"]').waitFor();
+    #|  const serial = (await serialLabel.textContent()).trim();
+    #|  assert.ok(serial, 'The workshop must identify its trolley');
+    #|  assert.equal(await steps.count(), 5);
+    #|  await screenshot(page, 'equipment-workshop');
+    #|  for (const [index, name] of ['装配', '测试', '运输', '安装', '接盒'].entries()) {
+    #|    assert.match(await steps.nth(index).textContent(), new RegExp(name));
+    #|    await steps.nth(index).click();
+    #|    await page.locator('#equipment-stage[data-stage="' + index + '"]').waitFor();
+    #|    assert.equal((await serialLabel.textContent()).trim(), serial);
+    #|  }
+    #|  const handoffPose = await stage.getAttribute('data-trolley');
+    #|  const agentPose = await stage.getAttribute('data-agents');
+    #|  const foupPose = await stage.getAttribute('data-foup');
+    #|  assert.ok(handoffPose && agentPose && foupPose, 'Trolley, FOUP and agent transforms must be observable');
+    #|  await play.click();
+    #|  await Promise.all([
+    #|    changed(stage, 'trolley', handoffPose, 'The trolley or FOUP must move during handoff'),
+    #|    changed(stage, 'agents', agentPose, 'Agents must move while the equipment is working'),
+    #|    changed(stage, 'foup', foupPose, 'The first FOUP must leave the loading bay'),
+    #|  ]);
+    #|  await page.locator('#equipment-stage[data-complete="true"]').waitFor({ timeout: 45000 });
+    #|  assert.equal((await serialLabel.textContent()).trim(), serial);
+    #|  assert.equal(await page.locator('#equipment-progress').evaluate(progress => progress.value), 1);
+    #|  const [trolleyX, trolleyY] = (await stage.getAttribute('data-trolley')).split(',').map(Number);
+    #|  const [foupX, foupY] = (await stage.getAttribute('data-foup')).split(',').map(Number);
+    #|  const loadingHeight = Number(foupPose.split(',')[1]);
+    #|  assert.ok(Math.abs(trolleyX - foupX) < .01 && foupY < trolleyY && foupY > loadingHeight + .4,
+    #|    'The first FOUP should leave the loading bay suspended from the same trolley');
+    #|  await screenshot(page, 'equipment-handoff');
+    #|  await page.locator('#equipment-walk').click();
+    #|  await page.locator('#equipment-stage[data-view="walk"]').waitFor();
+    #|  await canvas.focus();
+    #|  const beforeWalk = (await camera()).split(',').slice(0, 3).map(Number);
+    #|  await page.keyboard.down('w');
+    #|  try {
+    #|    await page.waitForFunction(([x, , z]) => {
+    #|      const current = document.getElementById('equipment-stage').dataset.camera;
+    #|      const [nextX, , nextZ] = current.split(',').map(Number);
+    #|      return Math.hypot(nextX - x, nextZ - z) > .25;
+    #|    }, beforeWalk, { timeout: 8000 });
+    #|  } finally {
+    #|    await page.keyboard.up('w');
+    #|  }
+    #|  const beforeLook = await camera();
+    #|  const box = await canvas.boundingBox();
+    #|  assert.ok(box, 'The walk canvas should stay visible');
+    #|  await page.mouse.move(box.x + box.width * .5, box.y + box.height * .6);
+    #|  await page.mouse.down();
+    #|  await page.mouse.move(box.x + box.width * .6, box.y + box.height * .66, { steps: 8 });
+    #|  await page.mouse.up();
+    #|  await changed(stage, 'camera', beforeLook, 'Dragging should turn the walk camera');
+    #|  await page.locator('#equipment-replay').click();
+    #|  await page.locator('#equipment-stage[data-stage="0"]').waitFor();
+    #|  assert.equal((await serialLabel.textContent()).trim(), serial);
+    #|  await page.locator('#equipment-back').click();
+    #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
+    #|  assert.equal(page.url(), url);
+    #|  checkRequests();
+    #|  console.log('Desktop: 12 workshop cameras, 5 trolley stages, serial ' + serial + ', visible motion, walk, and return.');
+    #|}
+    #|async function mobile(page) {
+    #|  const checkRequests = await open(page);
+    #|  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    #|  await page.locator('#equipment-enter').tap();
+    #|  await page.locator('#equipment-stage[data-mode="workshop"]').waitFor();
+    #|  await page.locator('#equipment-walk').tap();
+    #|  await page.locator('#equipment-stage[data-view="walk"]').waitFor();
+    #|  await page.getByRole('button', { name: '向前', exact: true }).waitFor();
+    #|  await page.locator('#equipment-steps button').last().tap();
+    #|  await page.locator('#equipment-stage[data-stage="4"]').waitFor();
+    #|  await page.locator('#equipment-back').tap();
+    #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
+    #|  checkRequests();
+    #|  console.log('Mobile: room entry, walk controls, handoff selection, and return.');
+    #|}
+    #|(async () => {
+    #|  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-unsafe-swiftshader'] });
+    #|  try {
+    #|    const desktopPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    #|    await desktop(desktopPage);
+    #|    await desktopPage.close();
+    #|    const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    #|    await mobile(mobilePage);
+    #|  } finally {
+    #|    await browser.close();
+    #|  }
+    #|})().catch(error => { console.error(error); process.exitCode = 1; });
+  @shell.Cmd("node", ["-e", check]).run()
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoonTown · 设备制造园区</title>
+  <link rel="stylesheet" href="./viewer-ui.css">
+  <link rel="stylesheet" href="./equipment.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body class="viewer viewer-equipment">
+  <header class="viewer-header">
+    <div class="equipment-brand">
+      <button id="equipment-back" class="viewer-icon-button" aria-label="返回园区" title="返回园区" hidden><span data-icon="back"></span></button>
+      <h1 id="equipment-title">设备制造园区</h1>
+    </div>
+    <div class="equipment-controls" aria-label="视角和播放">
+      <button id="equipment-overview" aria-pressed="true"><span data-icon="cube"></span>总览</button>
+      <button id="equipment-walk" aria-pressed="false"><span data-icon="indoor"></span>步行</button>
+      <button id="equipment-reset" class="viewer-icon-button" aria-label="复位视角" title="复位视角"><span data-icon="reset"></span></button>
+      <button id="equipment-play" class="viewer-icon-button" aria-label="暂停演示" title="暂停演示" hidden><span data-icon="pause"></span></button>
+    </div>
+  </header>
+  <main>
+    <section id="equipment-stage" aria-label="设备制造三维场景">
+      <canvas id="equipment-canvas" tabindex="0" aria-label="拖动调整视角。在步行视角使用 WASD 或方向键。"></canvas>
+      <div id="equipment-markers" aria-label="场景位置"></div>
+      <div id="equipment-move" aria-label="步行方向" hidden>
+        <button type="button" data-move="KeyW" aria-label="向前">↑</button>
+        <button type="button" data-move="KeyA" aria-label="向左">←</button>
+        <button type="button" data-move="KeyS" aria-label="向后">↓</button>
+        <button type="button" data-move="KeyD" aria-label="向右">→</button>
+      </div>
+      <p id="equipment-hint" class="viewer-hint" hidden>WASD 移动 · 拖动环视</p>
+      <p id="equipment-loading" role="status">正在载入园区…</p>
+    </section>
+    <aside class="equipment-panel" aria-label="车间与设备履历">
+      <section id="equipment-plan">
+        <h2>制造车间</h2>
+        <nav id="equipment-rooms" aria-label="制造车间"></nav>
+        <section id="equipment-selection" aria-live="polite">
+          <h3 id="equipment-room-name"></h3>
+          <p id="equipment-room-work"></p>
+          <button id="equipment-enter" class="viewer-primary"><span data-icon="indoor"></span>进入车间</button>
+        </section>
+      </section>
+      <section id="equipment-record" hidden>
+        <div class="equipment-record-head">
+          <h2>天车履历</h2>
+          <output id="equipment-serial" aria-label="设备序列号"></output>
+        </div>
+        <p id="equipment-current" role="status"></p>
+        <progress id="equipment-progress" max="1" value="0" aria-label="演示进度"></progress>
+        <nav id="equipment-steps" aria-label="天车工序"></nav>
+        <button id="equipment-replay"><span data-icon="reset"></span>从装配开始</button>
+        <details class="viewer-advanced">
+          <summary>制造参考</summary>
+          <div class="viewer-advanced-body">
+            <a href="https://www.daifuku.com/company/news/2026/0403_01/" target="_blank" rel="noreferrer">Daifuku · 洁净室试验线</a>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="./equipment.js"></script>
+</body>
+</html>

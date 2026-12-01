@@ -1,5 +1,18 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Equipment manufacturing campus
+
+- `landmark-studio/equipment.html` opens the standalone campus. `#st-01`
+  opens the detailed trolley workshop. The campus has 12 overview bays and
+  loads the ST-01 geometry only when opened.
+- The ST-01 clock determines the positions of the same trolley and test
+  FOUP throughout the run. Seeking, pausing and replaying use that same
+  clock. The first pickup happens on the workshop's trial track. There is
+  no wafer-fab handoff in this version.
+- Check both views with `scripts/check-equipment-workshop.mbtx`. Keep the
+  world position, carrier pose and FOUP attachment checks in addition to
+  checking the step labels.
+
 ## 2026-12-02 · Map Lab batch editing
 
 - Keep draft geometry, knowledge changes and causal dots together in each

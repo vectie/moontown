@@ -32,6 +32,11 @@ const REQUIRED_BROWSER_FILES = [
   'landmark-studio/fab-facilities.js',
   'landmark-studio/fab-moonmold.js',
   'landmark-studio/fab.css',
+  'landmark-studio/equipment.html',
+  'landmark-studio/equipment.css',
+  'landmark-studio/equipment.js',
+  'landmark-studio/equipment-campus.js',
+  'landmark-studio/equipment-workshop.js',
   'index.html',
   'viewport.html',
   'operations.html',
@@ -95,6 +100,9 @@ const FORBIDDEN_RELEASE_FILES = new Set([
   'visual-projection.json',
 ])
 const TRANSFORMED_STUDIO_FILES = new Set([
+  'landmark-studio/equipment.js',
+  'landmark-studio/equipment-campus.js',
+  'landmark-studio/equipment-workshop.js',
   'landmark-studio/fab-model.js',
   'landmark-studio/fab.js',
   'landmark-studio/models.js',

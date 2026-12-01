@@ -39,7 +39,11 @@ async fn main {
   ]).run()
   // The offline projection signature uses the canonical compiler output below.
   // Minify only the shipped ES module; retain all geometry and public exports.
-  for name in ["models.js", "fab.js", "fab-model.js"] {
+  for
+    name in [
+      "models.js", "fab.js", "fab-model.js", "equipment.js", "equipment-campus.js",
+      "equipment-workshop.js",
+    ] {
     let module_path = root + "/landmark-studio/" + name
     @shell.Cmd(esbuild, [
       module_path,
