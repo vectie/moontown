@@ -41,13 +41,14 @@ fn neighborhood_test_error(status : Int32, code : String) -> String {
 ///|
 fn neighborhood_test_ready(actor~ : String = "alice") -> NeighborhoodState {
   let state = neighborhood_transition(initial_neighborhood_state(), Open).0
+  let snapshot = neighborhood_test_snapshot(actor~)
+  let public = neighborhood_transition(
+      state,
+      Loaded(state.generation, "public", neighborhood_test_reply(snapshot)),
+    ).0
   neighborhood_transition(
-    state,
-    Loaded(
-      state.generation,
-      "mine",
-      neighborhood_test_reply(neighborhood_test_snapshot(actor~)),
-    ),
+    public,
+    Loaded(state.generation, "mine", neighborhood_test_reply(snapshot)),
   ).0
 }
 
@@ -189,6 +190,30 @@ test "neighborhood public response cannot grant private state or roll back newer
     neighborhood_field(public.snapshot.unwrap(), "mine") is Some(Null),
   )
   assert_eq(neighborhood_text(public.mine.unwrap(), "actor_id"), "alice")
+}
+
+///|
+test "neighborhood authenticated snapshot keeps the feed usable when the parallel public read fails" {
+  let opened = neighborhood_transition(initial_neighborhood_state(), Open).0
+  let authenticated = neighborhood_transition(
+      opened,
+      Loaded(
+        opened.generation,
+        "mine",
+        neighborhood_test_reply(neighborhood_test_snapshot(actor="alice")),
+      ),
+    ).0
+  let finished = neighborhood_transition(
+      authenticated,
+      Loaded(
+        opened.generation,
+        "public",
+        neighborhood_test_error(503, "unavailable"),
+      ),
+    ).0
+  assert_true(finished.snapshot is Some(_))
+  assert_eq(finished.error, "")
+  assert_false(finished.loading)
 }
 
 ///|
@@ -345,6 +370,109 @@ test "neighborhood followup needs current explicit consent and never reuses it" 
 }
 
 ///|
+test "neighborhood participation drafts stay on their own event" {
+  let selected = neighborhood_transition(
+      neighborhood_test_ready(),
+      SelectEvent("event-one"),
+    ).0
+  let draft = {
+    ..selected,
+    display_name: "Alice",
+    contact: "event-one contact",
+    followup_message: "event-one question",
+    followup_consent: true,
+  }
+  let list = neighborhood_transition(draft, Back).0
+  let same = neighborhood_transition(list, SelectEvent("event-one")).0
+  assert_eq(same.display_name, draft.display_name)
+  assert_eq(same.contact, draft.contact)
+  assert_eq(same.followup_message, draft.followup_message)
+  assert_true(same.followup_consent)
+  let other = neighborhood_transition(same, SelectEvent("event-two")).0
+  assert_eq(other.display_name, "")
+  assert_eq(other.contact, "")
+  assert_eq(other.followup_message, "")
+  assert_false(other.followup_consent)
+  let invalid = { ..same, mine_error: "请填写报名姓名。", }
+  assert_eq(
+    neighborhood_transition(invalid, SelectEvent("event-two")).0.mine_error,
+    "",
+  )
+  let unconfirmed = {
+    ..invalid,
+    needs_refresh: true,
+    mine_error: "先刷新状态。",
+  }
+  assert_eq(
+    neighborhood_transition(unconfirmed, Back).0.mine_error,
+    "先刷新状态。",
+  )
+}
+
+///|
+test "neighborhood retries failed account reads without mistaking them for sign-out" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let opened = neighborhood_transition(initial_neighborhood_state(), Open).0
+  assert_true(neighborhood_transition(opened, Refresh).1 is None)
+  let public = neighborhood_transition(
+      opened,
+      Loaded(
+        opened.generation,
+        "public",
+        neighborhood_test_reply(neighborhood_test_snapshot()),
+      ),
+    ).0
+  let failed = neighborhood_transition(
+      public,
+      Loaded(
+        opened.generation,
+        "mine",
+        neighborhood_test_error(503, "unavailable"),
+      ),
+    ).0
+  assert_true(failed.mine_read_failed)
+  let retry = disclosure_test_html(
+    render_neighborhood_account_gate(dispatch, failed),
+  )
+  assert_true(retry.contains("重试"))
+  assert_false(retry.contains("登录"))
+  let refreshing = neighborhood_transition(failed, Refresh).0
+  let anonymous = neighborhood_transition(
+      refreshing,
+      Loaded(
+        refreshing.generation,
+        "mine",
+        neighborhood_test_error(401, "unauthenticated"),
+      ),
+    ).0
+  assert_false(anonymous.mine_read_failed)
+  let login = disclosure_test_html(
+    render_neighborhood_account_gate(dispatch, anonymous),
+  )
+  assert_true(login.contains("刷新登录"))
+  assert_false(login.contains("重试"))
+}
+
+///|
+test "neighborhood reopening revalidates an earlier account read" {
+  let opened = neighborhood_transition(initial_neighborhood_state(), Open).0
+  assert_true(neighborhood_transition(opened, Open).1 is None)
+  let closed = neighborhood_transition(opened, Close).0
+  let (reopened, request) = neighborhood_transition(closed, Open)
+  assert_true(request is Some(Load(2)))
+  let previous = neighborhood_transition(
+      reopened,
+      Loaded(
+        opened.generation,
+        "mine",
+        neighborhood_test_reply(neighborhood_test_snapshot(actor="old-user")),
+      ),
+    ).0
+  assert_true(previous.mine_loading)
+  assert_true(previous.mine is None)
+}
+
+///|
 test "neighborhood invalid snapshots stay unavailable instead of reporting successful empty feeds" {
   let opened = neighborhood_transition(initial_neighborhood_state(), Open).0
   let broken = neighborhood_transition(
@@ -417,6 +545,94 @@ test "neighborhood public event badges distinguish scheduled live closed ended a
 }
 
 ///|
+test "neighborhood public feed leads with the nearest active events and archives past events" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let state = {
+    ..initial_neighborhood_state(),
+    snapshot: Some({
+      "events": [
+        {
+          "id": "old",
+          "title": "Old event",
+          "state": "ended",
+          "starts_ms": 10,
+          "ends_ms": 20,
+        },
+        {
+          "id": "later",
+          "title": "Later event",
+          "state": "published",
+          "starts_ms": 4000,
+          "ends_ms": 5000,
+        },
+        {
+          "id": "soon",
+          "title": "Soon event",
+          "state": "published",
+          "starts_ms": 2000,
+          "ends_ms": 3000,
+        },
+        {
+          "id": "expired",
+          "title": "Expired event",
+          "state": "published",
+          "starts_ms": 40,
+          "ends_ms": 60,
+        },
+      ],
+    }),
+  }
+  let html = disclosure_test_html(
+    render_neighborhood_feed(dispatch, state, now_ms=1000),
+  )
+  let (current, past) = html.split_once("<details").unwrap()
+  let (before_later, _) = current.split_once("Later event").unwrap()
+  assert_true(before_later.contains("Soon event"))
+  assert_false(current.contains("Old event"))
+  assert_false(current.contains("Expired event"))
+  assert_true(past.contains("往期活动"))
+  let (before_old, _) = past.split_once("Old event").unwrap()
+  assert_true(before_old.contains("Expired event"))
+}
+
+///|
+test "neighborhood event login appears only when participation or follow-up is available" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let model = init_model()
+  let closed : Json = {
+    "state": "published",
+    "starts_ms": 1000,
+    "ends_ms": 2000,
+  }
+  let expired = disclosure_test_html(
+    render_neighborhood_participation(dispatch, model, closed, now_ms=2000),
+  )
+  assert_false(expired.contains("登录"))
+  let cancelled = disclosure_test_html(
+    render_neighborhood_participation(
+      dispatch,
+      model,
+      { "state": "cancelled" },
+      now_ms=1000,
+    ),
+  )
+  assert_false(cancelled.contains("登录"))
+  let ended = disclosure_test_html(
+    render_neighborhood_participation(
+      dispatch,
+      model,
+      { "state": "ended" },
+      now_ms=2000,
+    ),
+  )
+  assert_true(ended.contains("登录"))
+  let upcoming = disclosure_test_html(
+    render_neighborhood_participation(dispatch, model, closed, now_ms=1000),
+  )
+  assert_true(upcoming.contains("登录"))
+}
+
+///|
 test "neighborhood story text is escaped and private projections never enter public cards" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let state = {
@@ -429,7 +645,9 @@ test "neighborhood story text is escaped and private projections never enter pub
           "title": "<script>bad</script>",
           "body": "<img onerror=bad>",
           "author_name": "Neighbor",
+          "published_ms": 1000,
         },
+        { "id": "fresh", "title": "Recent story", "published_ms": 2000 },
       ],
       "events": [],
     }),
@@ -442,6 +660,9 @@ test "neighborhood story text is escaped and private projections never enter pub
   assert_false(html.contains("<script>bad"))
   assert_false(html.contains("alice"))
   assert_false(html.contains("actor_id"))
+  assert_true(
+    html.split_once("&lt;script&gt;").unwrap().0.contains("Recent story"),
+  )
 }
 
 ///|

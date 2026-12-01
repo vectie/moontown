@@ -9,6 +9,7 @@ struct NeighborhoodState {
   generation : Int32
   loading : Bool
   mine_loading : Bool
+  mine_read_failed : Bool
   busy : Bool
   needs_refresh : Bool
   error : String
@@ -16,6 +17,7 @@ struct NeighborhoodState {
   notice : String
   section : String
   selected_id : String
+  draft_event_id : String
   display_name : String
   contact : String
   followup_message : String
@@ -57,6 +59,7 @@ fn initial_neighborhood_state() -> NeighborhoodState {
     generation: 0,
     loading: false,
     mine_loading: false,
+    mine_read_failed: false,
     busy: false,
     needs_refresh: false,
     error: "",
@@ -64,6 +67,7 @@ fn initial_neighborhood_state() -> NeighborhoodState {
     notice: "",
     section: "events",
     selected_id: "",
+    draft_event_id: "",
     display_name: "",
     contact: "",
     followup_message: "",
@@ -133,6 +137,11 @@ fn neighborhood_clear_identity(state : NeighborhoodState) -> NeighborhoodState {
     ..state,
     mine: None,
     actor_id: "",
+    draft_event_id: if state.section == "events" {
+      state.selected_id
+    } else {
+      ""
+    },
     display_name: "",
     contact: "",
     followup_message: "",
@@ -197,11 +206,12 @@ fn neighborhood_loaded(
   let completed = if route == "public" {
     { ..state, loading: false, }
   } else {
-    { ..state, mine_loading: false, busy: false, }
+    { ..state, mine_loading: false, mine_read_failed: false, busy: false, }
   }
   if route != "public" && neighborhood_text(body, "error") == "identity_changed" {
     return {
       ..neighborhood_clear_identity(completed),
+      mine_read_failed: true,
       mine_error: "账户已切换，已清除旧账户草稿；请刷新后继续。",
     }
   }
@@ -224,11 +234,12 @@ fn neighborhood_loaded(
       neighborhood_error_label(status, neighborhood_text(body, "error"))
     }
     return if route == "public" {
-      { ..completed, error: message, }
+      // An authenticated result already supplied the public snapshot for this load.
+      { ..completed, error: if state.mine is Some(_) { "" } else { message }, }
     } else if route == "action" {
       { ..completed, mine_error: message, needs_refresh: status != 400, }
     } else {
-      { ..completed, mine: None, mine_error: message, }
+      { ..completed, mine: None, mine_read_failed: true, mine_error: message, }
     }
   }
   // Public and authenticated reads may arrive in either order. Never let the
@@ -255,7 +266,7 @@ fn neighborhood_loaded(
     return {
       ..neighborhood_clear_identity(completed),
       snapshot: Some(safe_snapshot),
-      mine_error: "请登录后刷新，查看自己的报名。",
+      mine_error: "",
     }
   }
   let actor = neighborhood_text(mine, "actor_id")
@@ -293,6 +304,19 @@ fn neighborhood_loaded(
 }
 
 ///|
+fn neighborhood_clear_feedback(state : NeighborhoodState) -> NeighborhoodState {
+  {
+    ..state,
+    notice: "",
+    mine_error: if state.mine_read_failed || state.needs_refresh {
+      state.mine_error
+    } else {
+      ""
+    },
+  }
+}
+
+///|
 fn neighborhood_transition(
   state : NeighborhoodState,
   message : NeighborhoodMsg,
@@ -309,7 +333,9 @@ fn neighborhood_transition(
       )
     }
     Open | Refresh => {
-      if state.busy {
+      if state.busy ||
+        (state.open && state.mine_loading) ||
+        (message is Refresh && (state.mine_loading || state.loading)) {
         return (
           if message is Open {
             { ..state, open: true, }
@@ -327,6 +353,7 @@ fn neighborhood_transition(
           generation,
           loading: true,
           mine_loading: true,
+          mine_read_failed: false,
           mine: None,
           error: "",
           mine_error: "",
@@ -339,25 +366,45 @@ fn neighborhood_transition(
     Close => (close_neighborhood(state), None)
     SelectSection(section) =>
       if ["events", "stories", "mine"].contains(section) {
-        ({ ..state, section, selected_id: "", notice: "", }, None)
+        (
+          neighborhood_clear_feedback({ ..state, section, selected_id: "", }),
+          None,
+        )
       } else {
         (state, None)
       }
     SelectStory(id) =>
-      ({ ..state, section: "stories", selected_id: id, notice: "", }, None)
-    SelectEvent(id) =>
       (
-        {
+        neighborhood_clear_feedback({
           ..state,
-          section: "events",
+          section: "stories",
           selected_id: id,
-          notice: "",
-          followup_message: "",
-          followup_consent: false,
-        },
+        }),
         None,
       )
-    Back => ({ ..state, selected_id: "", notice: "", }, None)
+    SelectEvent(id) => {
+      let draft = if state.draft_event_id == id {
+        state
+      } else {
+        {
+          ..state,
+          draft_event_id: id,
+          display_name: "",
+          contact: "",
+          followup_message: "",
+          followup_consent: false,
+        }
+      }
+      (
+        neighborhood_clear_feedback({
+          ..draft,
+          section: "events",
+          selected_id: id,
+        }),
+        None,
+      )
+    }
+    Back => (neighborhood_clear_feedback({ ..state, selected_id: "", }), None)
     Edit(field, value) => {
       let next = match field {
         "name" => { ..state, display_name: value, }

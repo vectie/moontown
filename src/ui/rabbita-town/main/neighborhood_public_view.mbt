@@ -19,12 +19,8 @@ fn neighborhood_event_status(event : Json, now_ms : Double) -> String {
   if neighborhood_text(event, "state") != "published" {
     return neighborhood_status_label(neighborhood_text(event, "state"))
   }
-  match
-    (
-      neighborhood_field(event, "starts_ms"),
-      neighborhood_field(event, "ends_ms"),
-    ) {
-    (Some(Number(starts, ..)), Some(Number(ends, ..))) =>
+  match neighborhood_event_interval(event) {
+    Some((starts, ends)) =>
       if now_ms >= ends {
         "报名截止"
       } else if now_ms >= starts {
@@ -33,6 +29,19 @@ fn neighborhood_event_status(event : Json, now_ms : Double) -> String {
         "报名中"
       }
     _ => "时间待确认"
+  }
+}
+
+///|
+fn neighborhood_event_interval(event : Json) -> (Double, Double)? {
+  match
+    (
+      neighborhood_field(event, "starts_ms"),
+      neighborhood_field(event, "ends_ms"),
+    ) {
+    (Some(Number(starts, ..)), Some(Number(ends, ..))) if starts > 0.0 &&
+      ends > starts => Some((starts, ends))
+    _ => None
   }
 }
 
@@ -98,19 +107,16 @@ fn render_neighborhood_account_gate(
   dispatch : Dispatch[Msg],
   state : NeighborhoodState,
 ) -> @rabbita.Html {
-  if !state.actor_id.is_empty() && !state.mine_error.is_empty() {
-    return div(class="nh-card nh-stack", [
-      p("读取失败，草稿已保留。"),
-      button(
-        type_="button",
-        class="nh-button",
-        disabled=state.mine_loading,
-        on_click=dispatch(NeighborhoodEvent(Refresh)),
-        "刷新",
-      ),
-    ])
+  if state.mine_read_failed {
+    return button(
+      type_="button",
+      class="nh-button",
+      disabled=state.loading || state.mine_loading,
+      on_click=dispatch(NeighborhoodEvent(Refresh)),
+      town_ui_label("refresh", "重试"),
+    )
   }
-  render_neighborhood_login(dispatch, state.loading)
+  render_neighborhood_login(dispatch, state.loading || state.mine_loading)
 }
 
 ///|
@@ -143,7 +149,7 @@ fn render_neighborhood_panel(
           button(
             type_="button",
             class="town-ui-icon-button",
-            disabled=state.loading || state.busy,
+            disabled=state.loading || state.mine_loading || state.busy,
             title="刷新",
             attrs=@html.Attrs::build().aria_label("刷新街区"),
             on_click=dispatch(NeighborhoodEvent(Refresh)),
@@ -192,7 +198,11 @@ fn render_neighborhood_panel(
       ),
       div(class="nh-body nh-stack", [
         neighborhood_status(state.error, error=true),
-        neighborhood_status(state.mine_error, error=true),
+        if state.section == "mine" || state.needs_refresh {
+          neighborhood_status(state.mine_error, error=true)
+        } else {
+          @html.nothing
+        },
         if state.needs_refresh {
           button(
             type_="button",
@@ -228,6 +238,7 @@ fn render_neighborhood_panel(
 fn render_neighborhood_feed(
   dispatch : Dispatch[Msg],
   state : NeighborhoodState,
+  now_ms~ : Double = browser_now_ms(),
 ) -> @rabbita.Html {
   guard state.snapshot is Some(snapshot) else {
     return neighborhood_empty("街区暂未连接", "请刷新重试。")
@@ -251,73 +262,122 @@ fn render_neighborhood_feed(
       "",
     )
   }
+  if stories {
+    let ordered = items.copy()
+    ordered.sort_by((a, b) => {
+      neighborhood_timestamp(b, "published_ms").compare(
+        neighborhood_timestamp(a, "published_ms"),
+      )
+    })
+    return div(
+      class="nh-stack",
+      ordered.map(item => {
+        render_neighborhood_feed_card(dispatch, item, true, now_ms)
+      }),
+    )
+  }
+  let current = []
+  let past = []
+  for item in items {
+    if neighborhood_registration_open(item, now_ms) {
+      current.push(item)
+    } else {
+      past.push(item)
+    }
+  }
+  current.sort_by((a, b) => {
+    neighborhood_timestamp(a, "starts_ms").compare(
+      neighborhood_timestamp(b, "starts_ms"),
+    )
+  })
+  past.sort_by((a, b) => {
+    neighborhood_timestamp(b, "ends_ms").compare(
+      neighborhood_timestamp(a, "ends_ms"),
+    )
+  })
+  let current_cards = current.map(item => {
+    render_neighborhood_feed_card(dispatch, item, false, now_ms)
+  })
+  let past_cards = past.map(item => {
+    render_neighborhood_feed_card(dispatch, item, false, now_ms)
+  })
   div(
     class="nh-stack",
     [
-      ..items.map(item => {
-        let id = neighborhood_text(item, "id")
-        article(class="nh-card nh-stack", [
-          if stories {
-            @html.nothing
-          } else {
-            div(class="nh-card-meta", [
-              span(
-                class="nh-badge",
-                neighborhood_event_status(item, browser_now_ms()),
-              ),
-              span(
-                title="北京时间（UTC+8）",
-                neighborhood_event_time(item) + "（北京）",
-              ),
-            ])
-          },
-          h3(neighborhood_text(item, "title")),
-          if stories && !neighborhood_text(item, "author_name").is_empty() {
-            p(class="nh-muted", neighborhood_text(item, "author_name"))
-          } else {
-            @html.nothing
-          },
-          p(
-            class="nh-excerpt",
-            neighborhood_text(
-              item,
-              if stories {
-                "body"
-              } else {
-                "description"
-              },
-            ),
-          ),
-          if stories {
-            @html.nothing
-          } else {
-            p(
-              class="nh-muted",
-              town_ui_label("pin", neighborhood_text(item, "location")),
-            )
-          },
-          button(
-            type_="button",
-            class="town-ui-icon-button nh-card-open",
-            title="查看",
-            attrs=@html.Attrs::build().aria_label(
-              "查看" + neighborhood_text(item, "title"),
-            ),
-            on_click=dispatch(
-              NeighborhoodEvent(
-                if stories {
-                  SelectStory(id)
-                } else {
-                  SelectEvent(id)
-                },
-              ),
-            ),
-            town_ui_icon("forward"),
-          ),
+      ..current_cards,
+      if past_cards.is_empty() {
+        @html.nothing
+      } else if current_cards.is_empty() {
+        div(class="nh-stack", [h3("往期活动"), ..past_cards])
+      } else {
+        @html.details(class="nh-disclosure town-advanced", [
+          @html.summary("往期活动"),
+          div(class="nh-stack", past_cards),
         ])
-      }),
+      },
     ],
   )
+}
+
+///|
+fn neighborhood_timestamp(item : Json, field : String) -> Double {
+  match neighborhood_field(item, field) {
+    Some(Number(value, ..)) => value
+    _ => 0.0
+  }
+}
+
+///|
+fn render_neighborhood_feed_card(
+  dispatch : Dispatch[Msg],
+  item : Json,
+  story : Bool,
+  now_ms : Double,
+) -> @rabbita.Html {
+  let id = neighborhood_text(item, "id")
+  let title = neighborhood_text(item, "title")
+  let author = neighborhood_text(item, "author_name")
+  article(class="nh-card nh-stack", [
+    if story {
+      @html.nothing
+    } else {
+      div(class="nh-card-meta", [
+        span(class="nh-badge", neighborhood_event_status(item, now_ms)),
+        span(
+          title="北京时间（UTC+8）",
+          neighborhood_event_time(item) + "（北京）",
+        ),
+      ])
+    },
+    h3(title),
+    if story && !author.is_empty() {
+      p(class="nh-muted", author)
+    } else {
+      @html.nothing
+    },
+    p(
+      class="nh-excerpt",
+      neighborhood_text(item, if story { "body" } else { "description" }),
+    ),
+    if story {
+      @html.nothing
+    } else {
+      p(
+        class="nh-muted",
+        town_ui_label("pin", neighborhood_text(item, "location")),
+      )
+    },
+    button(
+      type_="button",
+      class="town-ui-icon-button nh-card-open",
+      title="查看",
+      attrs=@html.Attrs::build().aria_label("查看" + title),
+      on_click=dispatch(
+        NeighborhoodEvent(if story { SelectStory(id) } else { SelectEvent(id) }),
+      ),
+      town_ui_icon("forward"),
+    ),
+  ])
 }
 
 ///|
@@ -370,10 +430,10 @@ fn neighborhood_followup(state : NeighborhoodState, event_id : String) -> Json? 
 }
 
 ///|
-fn neighborhood_registration_open(event : Json) -> Bool {
+fn neighborhood_registration_open(event : Json, now_ms : Double) -> Bool {
   neighborhood_text(event, "state") == "published" &&
-  (match neighborhood_field(event, "ends_ms") {
-    Some(Number(ends, ..)) => browser_now_ms() < ends
+  (match neighborhood_event_interval(event) {
+    Some((_, ends)) => now_ms < ends
     _ => false
   })
 }
@@ -468,16 +528,29 @@ fn render_neighborhood_participation(
   dispatch : Dispatch[Msg],
   model : Model,
   event : Json,
+  now_ms~ : Double = browser_now_ms(),
 ) -> @rabbita.Html {
   let state = model.neighborhood
   let event_id = neighborhood_text(event, "id")
+  let registration_open = neighborhood_registration_open(event, now_ms)
+  let event_ended = neighborhood_text(event, "state") == "ended"
+  if state.mine is None && !registration_open && !event_ended {
+    return @html.nothing
+  }
   if state.mine_loading {
     return neighborhood_status("正在读取我的报名…")
   }
   if state.mine is None {
-    return render_neighborhood_account_gate(dispatch, state)
+    return div(class="nh-stack", [
+      neighborhood_status(state.mine_error, error=true),
+      render_neighborhood_account_gate(dispatch, state),
+    ])
   }
   let registration = neighborhood_registration(state, event_id)
+  let followup = neighborhood_followup(state, event_id)
+  if !registration_open && registration is None && followup is None {
+    return @html.nothing
+  }
   let active_registration = registration
     .map(item => {
       ["confirmed", "waitlisted", "checked_in", "event_cancelled"].contains(
@@ -486,6 +559,11 @@ fn render_neighborhood_participation(
     })
     .unwrap_or(false)
   div(class="nh-card nh-stack", [
+    if state.needs_refresh {
+      @html.nothing
+    } else {
+      neighborhood_status(state.mine_error, error=true)
+    },
     if registration is Some(item) {
       p(
         class="nh-status",
@@ -494,7 +572,7 @@ fn render_neighborhood_participation(
     } else {
       @html.nothing
     },
-    if neighborhood_registration_open(event) && !active_registration {
+    if registration_open && !active_registration {
       div(class="nh-stack", [
         render_neighborhood_field(
           dispatch,
@@ -536,7 +614,7 @@ fn render_neighborhood_participation(
         ),
       ])
     } else if registration is Some(item) &&
-      neighborhood_registration_open(event) &&
+      registration_open &&
       ["confirmed", "waitlisted"].contains(neighborhood_text(item, "state")) {
       @html.details(class="nh-disclosure", [
         @html.summary("更改报名"),
@@ -560,18 +638,13 @@ fn render_neighborhood_participation(
           ),
         ]),
       ])
-    } else if neighborhood_text(event, "state") == "cancelled" {
-      p(class="nh-muted", "活动已取消，无需继续报名。")
-    } else if neighborhood_text(event, "state") != "ended" &&
-      !neighborhood_registration_open(event) {
-      p(class="nh-muted", "报名已截止。")
     } else {
       @html.nothing
     },
-    match neighborhood_followup(state, event_id) {
+    match followup {
       Some(followup) => render_neighborhood_followup_receipt(followup)
       None =>
-        if neighborhood_text(event, "state") == "ended" &&
+        if event_ended &&
           registration
           .map(item => {
             ["confirmed", "checked_in"].contains(
