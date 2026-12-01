@@ -72,7 +72,10 @@ fn imported_surface_assert_fenced(before : Model, after : Model) -> Unit raise {
 
 ///|
 test "imported outputs actual ordinary primary openers invalidate pending reads and saves" {
-  let before = imported_surface_pending_model()
+  let before = {
+    ..imported_surface_pending_model(),
+    quest_done: town_quest_chain().map(quest => quest.id),
+  }
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   for
     event in [
@@ -116,12 +119,13 @@ test "imported outputs actual ordinary primary openers invalidate pending reads 
 }
 
 ///|
-test "imported outputs reopening clears competing profile map lab and avatar only for this feature" {
+test "imported outputs closes the editor and clears competing profile and avatar" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let old = {
     ..init_model(),
     selection: Agent("keep-avatar-draft"),
     map_lab_open: true,
+    energy_tool: RoadTool,
     energy_intro_open: true,
     avatar_draft_name: "Keep my draft",
     avatar_wizard_step: 2,
@@ -135,14 +139,17 @@ test "imported outputs reopening clears competing profile map lab and avatar onl
   assert_true(opened.imported_outputs.open)
   assert_true(opened.selection is Overview)
   assert_false(opened.map_lab_open)
+  assert_true(opened.energy_tool is InspectTool)
   assert_false(opened.energy_intro_open)
   assert_eq(opened.avatar_draft_name, "Keep my draft")
   assert_eq(opened.avatar_wizard_step, 2)
   assert_true(opened.energy_status_open)
-  // Do not broaden the shared legacy helper as part of this feature fix.
+  // The shared transition closes Map Lab and disarms its tool. Imported
+  // outputs additionally resets profile selection and dismisses the avatar.
   let legacy = close_town_transient_surfaces(old)
   assert_true(legacy.selection is Agent("keep-avatar-draft"))
-  assert_true(legacy.map_lab_open)
+  assert_false(legacy.map_lab_open)
+  assert_true(legacy.energy_tool is InspectTool)
   assert_true(legacy.energy_intro_open)
 }
 

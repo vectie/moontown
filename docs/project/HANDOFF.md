@@ -11,6 +11,10 @@
   ongoing input method composition and already handled events take priority.
 - Run the browser source checks on the finished checkout. The map follow
   assertion now covers the Map Lab guard and allows MoonBit formatter wrapping.
+- Use a post-onboarding account to test the Map Lab launcher when imported
+  outputs has a pending download. Switching surfaces closes the editor and
+  disarms its construction tool. Imported outputs also clears the competing
+  profile and avatar UI and rejects late download callbacks.
 - For the current locally assembled preview, use port 17881. Port 17880
   served an earlier fab overlay during this review.
 
