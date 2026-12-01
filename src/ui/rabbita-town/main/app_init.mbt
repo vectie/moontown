@@ -296,6 +296,12 @@ fn init_model() -> Model {
     ],
     map_lab_selected_id: "",
     map_lab_draft: None,
+    map_lab_evaluating: false,
+    map_lab_review: false,
+    map_lab_multi: false,
+    map_lab_selected_buildings: [],
+    map_lab_moving: false,
+    map_lab_blocked: None,
     map_lab_feedback: "",
     map_lab_query: "",
   }

@@ -1968,6 +1968,9 @@ fn town_life_cumulative_save(
 /// Join the latest durable V3 authority before allocating a new causal dot.
 /// This prevents a stale tab from stamping reset/delete below an unseen epoch.
 fn town_life_refresh_model_from_storage(model : Model) -> Model {
+  if model.map_lab_evaluating {
+    return model
+  }
   match town_life_aggregate_v3_saves(browser_town_life_v3_save_texts()) {
     None => model
     Some(disk) =>

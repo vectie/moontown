@@ -112,7 +112,39 @@
 
 .map-lab-edit-title { font-weight: 650; }
 .map-lab-edit-error { color: #fecdd3; }
-.map-lab-edit-actions { display: flex; align-items: center; gap: 8px; }
+.map-lab-edit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.map-lab-edit-action {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid rgb(148 163 184 / 36%);
+  border-radius: 8px;
+  color: #dbeafe;
+  font-size: 13px;
+}
+.map-lab-edit-action[aria-pressed="true"] {
+  border-color: #67e8f9;
+  background: rgb(34 211 238 / 17%);
+}
+.map-lab-edit-action:disabled { opacity: .48; cursor: default; }
+.map-lab-edit-action:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.map-lab-edit-discard { justify-self: start; }
+.map-lab-edit-history {
+  max-height: 112px;
+  overflow: auto;
+  margin: 0;
+  padding-inline-start: 22px;
+  font-size: 13px;
+}
+.map-lab-edit-locate {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 4px;
+  color: inherit;
+}
+.map-lab-edit-locate:hover { color: #a7f3d0; }
+.map-lab-edit-locate:focus-visible { outline: 2px solid #67e8f9; }
 
 .map-lab-edit-apply {
   display: inline-flex;

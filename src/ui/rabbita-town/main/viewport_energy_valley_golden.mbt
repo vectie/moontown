@@ -456,7 +456,7 @@ fn render_energy_valley_tool_dock(
     }
     return @html.nothing
   }
-  if !model.map_lab_open {
+  if !model.map_lab_open || model.map_lab_review {
     return @html.nothing
   }
   div(class="town-tool-dock pointer-events-auto", [

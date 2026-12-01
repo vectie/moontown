@@ -11,6 +11,8 @@ import {
 async fn main {
   let check =
     #|const assert = require('node:assert/strict');
+    #|const fs = require('node:fs/promises');
+    #|const path = require('node:path');
     #|const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     #|const base = process.env.MOONTOWN_URL || 'http://127.0.0.1:17881/';
     #|(async () => {
@@ -81,14 +83,77 @@ async fn main {
     #|      });
     #|      assert.ok(point, 'The editor must leave the canvas available');
     #|      await page.mouse.click(point.x, point.y);
-    #|      const draft = panel.getByRole('region', { name: '编辑预览' });
+    #|      const draft = panel.getByRole('region', { name: '编辑草稿' });
     #|      await draft.waitFor();
     #|      assert.match(await draft.getByRole('alert').textContent(), /不在能源谷范围/);
-    #|      assert.equal(await draft.getByRole('button', { name: '应用到本机' }).isDisabled(), true);
+    #|      assert.equal(await draft.getByRole('button', { name: '预览 0 项' }).isDisabled(), true);
     #|      assert.equal(await storage(), saved);
-    #|      await draft.getByRole('button', { name: '取消预览' }).press('Escape');
-    #|      await draft.waitFor({ state: 'detached' });
-    #|      assert.ok(await panel.isVisible());
+    #|      {
+    #|        await draft.getByRole('button', { name: '多选' }).click();
+    #|        assert.ok(await draft.getByRole('button', { name: '移动', exact: true }).isDisabled());
+    #|        await draft.getByRole('button', { name: '多选' }).click();
+    #|        await page.getByRole('button', { name: /^铺路/ }).click();
+    #|        const candidates = await page.evaluate(() => {
+    #|          const nodes = window.__townPublicBaseline.world.road_network.nodes;
+    #|          const occupied = new Set(nodes.map(({grid}) => grid.column + ',' + grid.row));
+    #|          const points = new Map();
+    #|          for (const { grid: { column, row } } of nodes) {
+    #|            for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    #|              const x = column + dx, y = row + dy, key = x + ',' + y;
+    #|              if (!occupied.has(key)) points.set(key, [x, y]);
+    #|            }
+    #|          }
+    #|          return [...points.values()].sort(([x, y], [a, b]) =>
+    #|            Math.hypot(x - 204, y - 100) - Math.hypot(a - 204, b - 100)).slice(0, 120);
+    #|        });
+    #|        const placed = [];
+    #|        for (const cell of candidates) {
+    #|          await page.evaluate(({ cell: [x, y], point }) => {
+    #|            const canvas = document.getElementById('energy-valley-canvas');
+    #|            const rect = canvas.getBoundingClientRect();
+    #|            const camera = window.__moontownGoldenValleyCamera;
+    #|            const projection = canvas.townProjection;
+    #|            const localX = point.x - rect.left, screenY = point.y - rect.top;
+    #|            const localY = projection?.localY(localX, screenY) ?? screenY;
+    #|            camera.x = 32 * (x - y) - (localX - rect.width / 2) / camera.z;
+    #|            camera.y = 16 * (x + y + 1) - (localY - (projection?.h ?? rect.height) / 2) / camera.z;
+    #|            window.__moontownGoldenValleyRender('map-editor-test');
+    #|          }, { cell, point });
+    #|          await page.mouse.click(point.x, point.y);
+    #|          const next = draft.getByRole('button', { name: '预览 ' + (placed.length + 1) + ' 项' });
+    #|          if (await next.isVisible()) placed.push(cell);
+    #|          if (placed.length === 2) break;
+    #|        }
+    #|        assert.equal(placed.length, 2, 'Two real map clicks must enter the same draft');
+    #|        assert.equal(await storage(), saved);
+    #|        await page.keyboard.press('Control+z');
+    #|        await draft.getByRole('button', { name: '预览 1 项' }).waitFor();
+    #|        await draft.getByRole('button', { name: '重做', exact: true }).click();
+    #|        await draft.getByRole('button', { name: '预览 2 项' }).click();
+    #|        const reviewPanel = page.getByRole('dialog', { name: '批量预览', exact: true });
+    #|        const review = reviewPanel.getByRole('region', { name: '批量预览' });
+    #|        await review.waitFor();
+    #|        assert.equal(await review.getByRole('listitem').count(), 2);
+    #|        assert.equal(await reviewPanel.getByRole('textbox').count(), 0);
+    #|        const beforeLocate = await camera();
+    #|        await review.getByRole('button', { name: '铺路', exact: true }).first().click();
+    #|        assert.notDeepEqual((await camera()).slice(0, 2), beforeLocate.slice(0, 2));
+    #|        assert.equal(await storage(), saved);
+    #|        const screenshotDir = process.env.MAP_EDITOR_SCREENSHOT_DIR;
+    #|        if (screenshotDir && viewport.width >= 700) {
+    #|          await fs.mkdir(screenshotDir, { recursive: true });
+    #|          await page.evaluate(() => { window.__moontownGoldenValleyCamera.z = 0.65; });
+    #|          await review.getByRole('button', { name: '铺路', exact: true }).first().click();
+    #|          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    #|          await page.screenshot({ path: path.join(screenshotDir, 'map-editor-review.png') });
+    #|        }
+    #|        await review.getByRole('button', { name: '继续编辑', exact: true }).click();
+    #|        await draft.getByRole('button', { name: '预览 2 项' }).click();
+    #|        await review.getByRole('button', { name: '保存到本机', exact: true }).click();
+    #|        await draft.getByText('已保存 2 项本机编辑', { exact: true }).waitFor();
+    #|        assert.notEqual(await storage(), saved);
+    #|        console.log('Batch reviewed and saved:', placed);
+    #|      }
     #|      await panel.getByRole('button', { name: '关闭地图编辑', exact: true }).click();
     #|      await panel.waitFor({ state: 'detached' });
     #|      await page.locator('#street-overview').waitFor();

@@ -147,7 +147,9 @@ priv struct MapLabCanvasViewState {
   open : Bool
   layers : Array[MapLabLayer]
   selected_id : String
-  draft : MapLabDraft?
+  changes : Array[MapLabChange]
+  selection : Array[@energy_valley_contract.Polygon]
+  blocked : @energy_valley_contract.Polygon?
 }
 
 ///|
@@ -1079,14 +1081,9 @@ fn draw_map_lab_canvas(
             }
         }
       }
-      if view.draft is Some(draft) {
-        let (stroke, fill) = if draft.error.is_empty() {
-          ("#86efac", "rgba(74,222,128,.24)")
-        } else {
-          ("#fda4af", "rgba(251,113,133,.22)")
-        }
-        map_lab_canvas_line_dash(context, true)
-        if draft.requested_footprint is Some(requested) {
+      map_lab_canvas_line_dash(context, true)
+      for change in view.changes {
+        for requested in change.before {
           map_lab_draw_polygon(
             context,
             requested,
@@ -1097,16 +1094,40 @@ fn draw_map_lab_canvas(
             None,
           )
         }
+        for footprint in change.footprints {
+          map_lab_draw_polygon(
+            context,
+            footprint,
+            width,
+            height,
+            "#86efac",
+            2.5,
+            Some("rgba(74,222,128,.19)"),
+          )
+        }
+      }
+      if view.blocked is Some(footprint) {
         map_lab_draw_polygon(
           context,
-          draft.footprint,
+          footprint,
           width,
           height,
-          stroke,
+          "#fda4af",
           2.5,
-          Some(fill),
+          Some("rgba(251,113,133,.22)"),
         )
-        map_lab_canvas_line_dash(context, false)
+      }
+      map_lab_canvas_line_dash(context, false)
+      for footprint in view.selection {
+        map_lab_draw_polygon(
+          context,
+          footprint,
+          width,
+          height,
+          "#67e8f9",
+          2.5,
+          Some("rgba(34,211,238,.15)"),
+        )
       }
       map_lab_canvas_restore(context)
     }

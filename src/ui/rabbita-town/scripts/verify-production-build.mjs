@@ -100,6 +100,7 @@ const TRANSFORMED_STUDIO_FILES = new Set([
   'landmark-studio/models.js',
   'landmark-studio/navigation.json',
   'landmark-studio/vendor/three.core.js',
+  'landmark-studio/vendor/three.module.js',
 ])
 
 async function filesUnder(root, relativeDirectory = '') {

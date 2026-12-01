@@ -64,8 +64,7 @@ priv struct MapLabViewState {
   layers : Array[MapLabLayer]
   selected_id : String
   query : String
-  draft : MapLabDraft?
-  feedback : String
+  editor : MapLabEditorView
 }
 
 ///|
@@ -1706,11 +1705,11 @@ fn render_map_lab_validation(
 }
 
 ///|
-fn render_map_lab_panel(
+fn render_map_lab_inspection(
   dispatch : Dispatch[Msg],
   view : MapLabViewState,
   snapshot : @energy_valley_contract.TownSnapshot,
-) -> @rabbita.Html {
+) -> Array[@rabbita.Html] {
   let selected = map_lab_selected_entity(snapshot, view.selected_id)
   let anchor = match map_lab_entity_anchor(snapshot.world, view.selected_id) {
     Some(point) => Some(point)
@@ -1733,6 +1732,65 @@ fn render_map_lab_panel(
   for layer in map_lab_all_layers() {
     toggles.push(render_map_lab_layer_toggle(dispatch, view, layer))
   }
+  [
+    render_map_lab_selected(selected, anchor),
+    render_map_lab_entity_browser(
+      dispatch,
+      { ..view, selected_id: selected_key, },
+      page,
+    ),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary("图层"),
+      div(
+        class="map-lab-layers",
+        attrs=@html.Attrs::build().aria_label("地图实验室图层"),
+        toggles,
+      ),
+    ]),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary(
+        if issue_count == 0 {
+          "校验"
+        } else {
+          "校验 · \{issue_count}"
+        },
+      ),
+      render_map_lab_validation(snapshot, issues),
+    ]),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary("统计"),
+      render_map_lab_counts(map_lab_counts(snapshot, issues~)),
+    ]),
+  ]
+}
+
+///|
+fn render_map_lab_panel(
+  dispatch : Dispatch[Msg],
+  view : MapLabViewState,
+  snapshot : @energy_valley_contract.TownSnapshot,
+) -> @rabbita.Html {
+  let sections = [
+    header(class="map-lab-head", [
+      h2(
+        id="map-lab-title",
+        if view.editor.review {
+          "批量预览"
+        } else {
+          "地图编辑"
+        },
+      ),
+      button(
+        id="map-lab-close",
+        class="map-lab-icon-button",
+        title="关闭地图编辑（Esc）",
+        on_click=dispatch(CloseMapLab),
+        attrs=@html.Attrs::build().aria_label("关闭地图编辑"),
+        town_ui_icon("close"),
+      ),
+    ]),
+    render_map_lab_draft(dispatch, view.editor),
+  ]
   aside(
     id="map-lab-panel",
     class="map-lab-panel pointer-events-auto",
@@ -1740,48 +1798,11 @@ fn render_map_lab_panel(
       .role("dialog")
       .aria_modal("false")
       .aria_labelledby("map-lab-title"),
-    [
-      header(class="map-lab-head", [
-        h2(id="map-lab-title", "地图编辑"),
-        button(
-          id="map-lab-close",
-          class="map-lab-icon-button",
-          title="关闭地图编辑（Esc）",
-          on_click=dispatch(CloseMapLab),
-          attrs=@html.Attrs::build().aria_label("关闭地图编辑"),
-          town_ui_icon("close"),
-        ),
-      ]),
-      render_map_lab_draft(dispatch, view.draft, view.feedback),
-      render_map_lab_selected(selected, anchor),
-      render_map_lab_entity_browser(
-        dispatch,
-        { ..view, selected_id: selected_key, },
-        page,
-      ),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary("图层"),
-        div(
-          class="map-lab-layers",
-          attrs=@html.Attrs::build().aria_label("地图实验室图层"),
-          toggles,
-        ),
-      ]),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary(
-          if issue_count == 0 {
-            "校验"
-          } else {
-            "校验 · \{issue_count}"
-          },
-        ),
-        render_map_lab_validation(snapshot, issues),
-      ]),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary("统计"),
-        render_map_lab_counts(map_lab_counts(snapshot, issues~)),
-      ]),
-    ],
+    if view.editor.review {
+      sections
+    } else {
+      sections + render_map_lab_inspection(dispatch, view, snapshot)
+    },
   )
 }
 
@@ -1829,7 +1850,9 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|   globalThis.addEventListener("keydown", event => {
   #|     if (event.defaultPrevented || event.isComposing) return;
   #|     if (event.key === "Escape") {
-  #|       const close = globalThis.document?.getElementById("map-lab-draft-discard") ??
+  #|       const move = globalThis.document?.getElementById("map-lab-move");
+  #|       const close = globalThis.document?.getElementById("map-lab-resume") ??
+  #|         (move?.getAttribute("aria-pressed") === "true" ? move : null) ??
   #|         globalThis.document?.getElementById("map-lab-close");
   #|       if (close) {
   #|         event.preventDefault();
@@ -1840,6 +1863,17 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|     const target = event.target;
   #|     if (target?.matches?.("input, textarea, select") ||
   #|         target?.isContentEditable) return;
+  #|     const key = event.key?.toLowerCase?.();
+  #|     if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === "z" || key === "y")) {
+  #|       const button = globalThis.document?.getElementById(
+  #|         key === "y" || event.shiftKey ? "map-lab-redo" : "map-lab-undo",
+  #|       );
+  #|       if (button && !button.disabled) {
+  #|         event.preventDefault();
+  #|         button.click();
+  #|       }
+  #|       return;
+  #|     }
   #|     if (event.shiftKey && event.key?.toLowerCase?.() === "m") {
   #|       const button = globalThis.document?.querySelector(
   #|         'button[aria-controls="map-lab-panel"]',

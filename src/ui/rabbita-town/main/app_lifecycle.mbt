@@ -341,17 +341,20 @@ fn update_non_form_message_before_imported_surface_fence(
     SetEnergyTool(tool) =>
       // Picking a build/demolish tool means the next click should build, not
       // walk — drop walk mode so the two never fight over the same tap.
-      model_only_update({
-        ..model,
-        energy_tool: tool,
-        walk_mode: false,
-        map_lab_draft: if tool == model.energy_tool {
-          model.map_lab_draft
-        } else {
-          None
-        },
-        map_lab_feedback: "",
-      })
+      if model.map_lab_review {
+        model_only_update(model)
+      } else {
+        model_only_update({
+          ..model,
+          energy_tool: tool,
+          walk_mode: false,
+          map_lab_multi: false,
+          map_lab_moving: false,
+          map_lab_selected_buildings: [],
+          map_lab_blocked: None,
+          map_lab_feedback: "",
+        })
+      }
     ToggleEnergyBoard => {
       let opening = !model.energy_board_open
       let next = if opening {
@@ -520,9 +523,20 @@ fn update_non_form_message_before_imported_surface_fence(
     EnergyCanvasClick(screen_x, screen_y) =>
       if model.map_lab_open {
         if model.energy_tool == InspectTool {
-          model_only_update(
-            map_lab_canvas_click_model(model, screen_x, screen_y),
-          )
+          if model.map_lab_multi && !model.map_lab_review {
+            let (x, y) = golden_valley_screen_to_tile(screen_x, screen_y)
+            model_only_update(
+              if model.map_lab_moving {
+                map_lab_stage_move(model, x, y)
+              } else {
+                map_lab_toggle_site(model, x, y)
+              },
+            )
+          } else {
+            model_only_update(
+              map_lab_canvas_click_model(model, screen_x, screen_y),
+            )
+          }
         } else {
           let (x, y) = golden_valley_screen_to_tile(screen_x, screen_y)
           model_only_update(map_lab_stage_edit(model, x, y))
@@ -795,7 +809,71 @@ fn update_non_form_message_before_imported_surface_fence(
     CloseMapLab => model_only_update(map_lab_set_open(model, false))
     ApplyMapLabDraft => model_only_update(map_lab_apply_edit(model))
     DiscardMapLabDraft =>
-      model_only_update({ ..model, map_lab_draft: None, map_lab_feedback: "", })
+      model_only_update({
+        ..model,
+        map_lab_draft: None,
+        map_lab_review: false,
+        map_lab_moving: false,
+        map_lab_multi: false,
+        map_lab_selected_buildings: [],
+        map_lab_selected_id: "",
+        map_lab_blocked: None,
+        map_lab_feedback: "",
+      })
+    UndoMapLabEdit => model_only_update(map_lab_adjust_history(model, -1))
+    RedoMapLabEdit => model_only_update(map_lab_adjust_history(model, 1))
+    ReviewMapLabEdits =>
+      if model.map_lab_open &&
+        model.map_lab_draft is Some(batch) &&
+        batch.cursor > 0 {
+        model_only_update({
+          ..model,
+          energy_tool: InspectTool,
+          map_lab_review: true,
+          map_lab_multi: false,
+          map_lab_moving: false,
+          map_lab_selected_buildings: [],
+          map_lab_blocked: None,
+          map_lab_feedback: "",
+        })
+      } else {
+        model_only_update(model)
+      }
+    ResumeMapLabEdits =>
+      model_only_update({
+        ..model,
+        map_lab_review: false,
+        map_lab_feedback: "",
+      })
+    ToggleMapLabMulti =>
+      if model.map_lab_open && !model.map_lab_review {
+        model_only_update({
+          ..model,
+          energy_tool: InspectTool,
+          map_lab_multi: !model.map_lab_multi,
+          map_lab_selected_buildings: [],
+          map_lab_selected_id: "",
+          map_lab_moving: false,
+          map_lab_blocked: None,
+          map_lab_feedback: "",
+        })
+      } else {
+        model_only_update(model)
+      }
+    StartMapLabMove =>
+      if model.map_lab_open &&
+        model.map_lab_multi &&
+        !model.map_lab_review &&
+        !model.map_lab_selected_buildings.is_empty() {
+        model_only_update({
+          ..model,
+          map_lab_moving: !model.map_lab_moving,
+          map_lab_blocked: None,
+          map_lab_feedback: "",
+        })
+      } else {
+        model_only_update(model)
+      }
     ToggleMapLabLayer(layer) =>
       model_only_update({
         ..model,

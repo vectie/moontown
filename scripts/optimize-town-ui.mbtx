@@ -40,28 +40,30 @@ async fn main {
   // The offline projection signature uses the canonical compiler output below.
   // Minify only the shipped ES module; retain all geometry and public exports.
   for name in ["models.js", "fab.js", "fab-model.js"] {
-    let module = root + "/landmark-studio/" + name
+    let module_path = root + "/landmark-studio/" + name
     @shell.Cmd(esbuild, [
-      module,
+      module_path,
       "--minify",
       "--format=esm",
       "--target=es2022",
-      "--outfile=" + module,
+      "--outfile=" + module_path,
       "--allow-overwrite",
     ]).run()
   }
   // Keep all Three.js exports, class names and geometry; compact the shipped
   // source whitespace while retaining the pinned upstream files and MIT notice.
-  let three_core = root + "/landmark-studio/vendor/three.core.js"
-  @shell.Cmd(esbuild, [
-    three_core,
-    "--minify-whitespace",
-    "--legal-comments=inline",
-    "--format=esm",
-    "--target=es2022",
-    "--outfile=" + three_core,
-    "--allow-overwrite",
-  ]).run()
+  for name in ["three.core.js", "three.module.js"] {
+    let vendor = root + "/landmark-studio/vendor/" + name
+    @shell.Cmd(esbuild, [
+      vendor,
+      "--minify-whitespace",
+      "--legal-comments=inline",
+      "--format=esm",
+      "--target=es2022",
+      "--outfile=" + vendor,
+      "--allow-overwrite",
+    ]).run()
+  }
   // Bundle CSS without changing rule order. Existing asset URLs are absolute.
   @shell.Cmd(esbuild, [
     ui + "/styles.css",

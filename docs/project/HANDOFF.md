@@ -1,5 +1,25 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · Map Lab batch editing
+
+- Keep draft geometry, knowledge changes and causal dots together in each
+  revision. Switch tools and close or reopen the editor without discarding the
+  draft. Draft history lasts for the current page session.
+- Group movement uses one grid offset and validates the whole set against
+  the canonical projection. Keep each selected building's entity and
+  incarnation IDs, orientation, and entrance offset. Restrict the operation
+  to browser-authored buildings. A rejected group never leaves a partial move.
+- Review shows the net footprint changes and lets the user locate each step.
+  Apply compares the current map and knowledge basis with the initial draft
+  basis, then writes one cumulative V3 shard. Keep the draft if this check
+  fails or storage rejects the write.
+- The production verifier still applies the existing size cap. Whitespace
+  minification also covers the shipped Three.js entry module. Verification
+  retains manifest hashes and leaves the pinned vendor source intact.
+- Run `scripts/check-map-editor.mbtx` against the production bundle for
+  the actual click, keyboard, review and local storage sequence. Set
+  `MAP_EDITOR_SCREENSHOT_DIR` to keep the review screenshot.
+
 ## 2026-12-02 · Map Lab placement preview
 
 - Construction clicks in Map Lab stage one validated browser-local edit.

@@ -463,7 +463,13 @@ priv struct Model {
   map_lab_layers : Array[MapLabLayer]
   map_lab_selected_id : String
   map_lab_query : String
-  map_lab_draft : MapLabDraft?
+  map_lab_draft : MapLabBatch?
+  map_lab_evaluating : Bool
+  map_lab_review : Bool
+  map_lab_multi : Bool
+  map_lab_selected_buildings : Array[String]
+  map_lab_moving : Bool
+  map_lab_blocked : @energy_valley_contract.Polygon?
   map_lab_feedback : String
 }
 
@@ -613,5 +619,11 @@ priv enum Msg {
   SetMapLabQuery(String)
   ApplyMapLabDraft
   DiscardMapLabDraft
+  UndoMapLabEdit
+  RedoMapLabEdit
+  ReviewMapLabEdits
+  ResumeMapLabEdits
+  ToggleMapLabMulti
+  StartMapLabMove
   TownLifeStorageChanged
 }

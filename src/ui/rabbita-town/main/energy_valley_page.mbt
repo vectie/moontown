@@ -13,7 +13,7 @@ fn render_energy_valley_page(
   // Page orchestration compiles one immutable semantic frame. Both canvases,
   // the inspector, and pointer routing share this exact accepted snapshot.
   let snapshot = ecosystem_contract_town_snapshot(
-    model,
+    map_lab_visible_model(model),
     active_energy_valley_seed(),
   )
   match model.town_spatial_layer {
@@ -77,7 +77,7 @@ fn render_energy_valley_page_with_snapshot(
       model.energy_valley_runtime,
     ),
     intersection_preview,
-    authoring_overlay: model.map_lab_open ||
+    authoring_overlay: (model.map_lab_open && !model.map_lab_review) ||
     town_design_registration_review_requested(),
     follow_enabled: model.player_follow &&
     !intersection_preview &&
@@ -87,9 +87,21 @@ fn render_energy_valley_page_with_snapshot(
   }
   let map_lab_canvas_view : MapLabCanvasViewState = {
     open: model.map_lab_open,
-    layers: model.map_lab_layers.copy(),
-    selected_id: model.map_lab_selected_id,
-    draft: model.map_lab_draft,
+    layers: if model.map_lab_review {
+      []
+    } else {
+      model.map_lab_layers.copy()
+    },
+    selected_id: if model.map_lab_review {
+      ""
+    } else {
+      model.map_lab_selected_id
+    },
+    changes: map_lab_visible_changes(model),
+    selection: map_lab_selected_sites(model).map(
+      golden_valley_contract_building_footprint,
+    ),
+    blocked: model.map_lab_blocked,
   }
   if model.street_living_room && !model.map_lab_open {
     return render_street_living_room(dispatch, model, snapshot, {
@@ -146,8 +158,7 @@ fn render_energy_valley_page_with_snapshot(
     layers: model.map_lab_layers.copy(),
     selected_id: model.map_lab_selected_id,
     query: model.map_lab_query,
-    draft: model.map_lab_draft,
-    feedback: model.map_lab_feedback,
+    editor: map_lab_editor_view(model),
   }
   // The create-avatar wizard is onboarding stage zero. Treat it like the
   // later guided tasks so first-time visitors do not see the operator HUD,
