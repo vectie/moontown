@@ -137,7 +137,7 @@ test "Map Lab stays behind one accessible advanced control" {
       ),
     ),
   )
-  assert_true(closed_html.contains("打开地图实验室，快捷键 Shift+M"))
+  assert_true(closed_html.contains("打开地图编辑，快捷键 Shift+M"))
   assert_true(closed_html.contains("aria-controls=\"map-lab-panel\""))
   assert_true(closed_html.contains("aria-expanded=\"false\""))
   assert_false(closed_html.contains("id=\"map-lab-panel\""))
@@ -154,13 +154,69 @@ test "Map Lab stays behind one accessible advanced control" {
   )
   assert_true(open_html.contains("id=\"map-lab-panel\""))
   assert_true(open_html.contains("aria-modal=\"false\""))
-  assert_true(open_html.contains("ADVANCED · READ ONLY"))
-  assert_true(open_html.contains("查找 StableId"))
+  assert_true(open_html.contains("地图编辑"))
+  assert_true(open_html.contains("查找名称或 ID"))
   assert_true(open_html.contains("源证据"))
-  assert_true(open_html.contains("精确地块"))
-  assert_true(open_html.contains("道路 / 导航"))
-  assert_true(open_html.contains("校验 / 拒绝"))
-  assert_true(open_html.contains("Shift+M 开关 · Esc 关闭"))
+  assert_true(open_html.contains("<summary>图层</summary>"))
+  assert_true(open_html.contains("校验标记"))
+  assert_false(open_html.contains("ADVANCED · READ ONLY"))
+}
+
+///|
+test "Map Lab selects accepted road geometry without turning a canvas tap into a walk" {
+  let dispatch = map_lab_test_dispatch()
+  let initial = {
+    ..init_model(),
+    street_living_room: true,
+    energy_tool: RoadTool,
+  }
+  assert_false(update(dispatch, ToggleMapLab, initial).1.map_lab_open)
+  let model = {
+    ..initial,
+    quest_done: town_quest_chain().map(quest => quest.id),
+  }
+  let opened = update(dispatch, ToggleMapLab, model).1
+  assert_true(opened.map_lab_open)
+  assert_true(opened.energy_tool is InspectTool)
+  let snapshot = map_lab_test_snapshot(opened)
+  let road = snapshot.world.road_network.segments[0]
+  let point = road.centerline[road.centerline.length() / 2]
+  let layers = [MapLabRoadsNavigation]
+  let expected = map_lab_pick_entity(snapshot.world, layers, point, 0.5)
+  assert_true(expected is Some(id) && id.has_prefix("road-segment/"))
+  assert_false(
+    map_lab_pick_entity(snapshot.world, [], point, 0.5) is Some(id) &&
+    id.has_prefix("road-segment/"),
+  )
+  canvas_frame_test_install_harness(true)
+  golden_valley_accept_canvas_frame_with_runtime_eligibility(snapshot, false)
+  let sx = golden_screen_x(
+    point.x,
+    point.y,
+    golden_valley_canvas_width("energy-valley-canvas"),
+  ).to_int()
+  let sy = golden_screen_y(
+    point.x,
+    point.y,
+    golden_valley_canvas_height("energy-valley-canvas"),
+  ).to_int()
+  let selected = update(dispatch, EnergyCanvasClick(sx, sy), {
+      ..opened,
+      map_lab_layers: layers,
+    }).1
+  golden_valley_clear_canvas_frame()
+  canvas_frame_test_remove_harness()
+  assert_true(selected.map_lab_selected_id.has_prefix("road-segment/"))
+  assert_true(opened.street_motion is None && selected.street_motion is None)
+  assert_eq(
+    selected.town_life_world_states.length(),
+    opened.town_life_world_states.length(),
+  )
+  let closing = update(dispatch, SetEnergyTool(DemolishTool), selected).1
+  let closed = update(dispatch, CloseMapLab, closing).1
+  assert_false(closed.map_lab_open)
+  assert_true(closed.street_living_room)
+  assert_true(closed.energy_tool is InspectTool)
 }
 
 ///|

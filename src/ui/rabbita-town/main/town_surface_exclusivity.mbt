@@ -4,7 +4,7 @@
 /// stacking underneath an older modal or inspector.
 fn close_town_transient_surfaces(model : Model) -> Model {
   {
-    ..model,
+    ..map_lab_set_open(model, false),
     neighborhood: { ..model.neighborhood, open: false, },
     imported_outputs: close_imported_outputs(model.imported_outputs),
     energy_board_open: false,

@@ -93,14 +93,14 @@ fn map_lab_layer_label(layer : MapLabLayer) -> String {
   match layer {
     MapLabSourceEvidence => "源证据"
     MapLabTerrain => "地形"
-    MapLabLandBlocks => "精确地块"
-    MapLabParcelsPrograms => "地籍 / 程序"
-    MapLabRoadsNavigation => "道路 / 导航"
-    MapLabPortalsSpurs => "入口 / 支路"
-    MapLabPublicRealm => "公共空间 / 装置"
-    MapLabActivity => "在场 / 交换"
-    MapLabProvenance => "来源谱系"
-    MapLabValidation => "校验 / 拒绝"
+    MapLabLandBlocks => "街坊"
+    MapLabParcelsPrograms => "地块"
+    MapLabRoadsNavigation => "道路"
+    MapLabPortalsSpurs => "入口与支路"
+    MapLabPublicRealm => "公共空间"
+    MapLabActivity => "活动"
+    MapLabProvenance => "来源"
+    MapLabValidation => "校验标记"
   }
 }
 
@@ -443,7 +443,7 @@ fn map_lab_blueprint_entity(
   {
     id: world.blueprint_id.to_string(),
     category: "blueprint",
-    label: "CompiledTownWorld",
+    label: "能源谷",
     provenance: "schema \{world.schema_version}",
     facts: [
       ("digest", world.blueprint_digest),
@@ -1398,6 +1398,9 @@ fn map_lab_validation_issues(
 ///|
 fn map_lab_counts(
   snapshot : @energy_valley_contract.TownSnapshot,
+  issues~ : Array[@energy_valley_contract.ContractIssue] = map_lab_validation_issues(
+    snapshot,
+  ),
 ) -> MapLabCounts {
   let world = snapshot.world
   let mut portals = 0
@@ -1406,7 +1409,6 @@ fn map_lab_counts(
     portals += place.entrances.length()
     slots += place.interaction_slots.length()
   }
-  let issues = map_lab_validation_issues(snapshot)
   let mut warnings = 0
   let mut errors = 0
   for issue in issues {
@@ -1542,7 +1544,10 @@ fn render_map_lab_counts(counts : MapLabCounts) -> @rabbita.Html {
 }
 
 ///|
-fn render_map_lab_selected(entity : MapLabEntity) -> @rabbita.Html {
+fn render_map_lab_selected(
+  entity : MapLabEntity,
+  anchor : @energy_valley_contract.WorldPoint?,
+) -> @rabbita.Html {
   let facts : Array[@rabbita.Html] = []
   for fact in entity.facts {
     let (key, value) = fact
@@ -1555,12 +1560,32 @@ fn render_map_lab_selected(entity : MapLabEntity) -> @rabbita.Html {
   }
   section(class="map-lab-selection", [
     div(class="map-lab-selection-head", [
-      span(class="map-lab-entity-kind", entity.category),
-      span(class="map-lab-provenance", entity.provenance),
+      h3(entity.label),
+      match anchor {
+        Some(point) =>
+          button(
+            class="map-lab-icon-button",
+            title="在地图上定位",
+            attrs=@html.Attrs::build()
+              .aria_label("在地图上定位")
+              .on_click(_ => {
+                map_lab_focus_camera(point.x, point.y)
+                @rabbita.none
+              }),
+            town_ui_icon("pin"),
+          )
+        None => @html.nothing
+      },
     ]),
-    span(class="map-lab-stable-id", entity.id),
-    h3(entity.label),
-    div(class="map-lab-facts", facts),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary("实体详情"),
+      div(class="map-lab-selection-head", [
+        span(class="map-lab-entity-kind", entity.category),
+        span(class="map-lab-provenance", entity.provenance),
+      ]),
+      span(class="map-lab-stable-id", entity.id),
+      div(class="map-lab-facts", facts),
+    ]),
   ])
 }
 
@@ -1582,7 +1607,7 @@ fn render_map_lab_entity_browser(
           }),
         on_click=dispatch(SelectMapLabEntity(entity.selection_key)),
         attrs=@html.Attrs::build()
-          .aria_label("检查 \{entity.category} \{entity.id}")
+          .aria_label("检查 \{entity.label} · \{entity.id}")
           .aria_pressed(
             if entity.selection_key == view.selected_id {
               "true"
@@ -1592,8 +1617,12 @@ fn render_map_lab_entity_browser(
           ),
         [
           span(class="map-lab-entity-row-kind", entity.category),
-          span(class="map-lab-entity-id", entity.id),
           span(class="map-lab-entity-row-label", entity.label),
+          if entity.label == entity.id {
+            @html.nothing
+          } else {
+            span(class="map-lab-entity-id", entity.id)
+          },
         ],
       ),
     )
@@ -1605,19 +1634,18 @@ fn render_map_lab_entity_browser(
   }
   div(class="map-lab-browser", [
     div(class="map-lab-search", [
-      span("查找 StableId"),
       input(
         id="map-lab-search",
         class="map-lab-search-input",
         value=view.query,
-        placeholder="place/… road-segment/…",
+        placeholder="查找名称或 ID",
         on_input=value => dispatch(SetMapLabQuery(value)),
-        attrs=@html.Attrs::build().aria_label("查找地图实体 StableId"),
+        attrs=@html.Attrs::build().aria_label("查找地图实体"),
       ),
     ]),
     div(
       class="map-lab-entity-list",
-      attrs=@html.Attrs::build().role("list"),
+      attrs=@html.Attrs::build().role("group").aria_label("地图实体"),
       list_content,
     ),
   ])
@@ -1626,8 +1654,8 @@ fn render_map_lab_entity_browser(
 ///|
 fn render_map_lab_validation(
   snapshot : @energy_valley_contract.TownSnapshot,
+  issues : Array[@energy_valley_contract.ContractIssue],
 ) -> @rabbita.Html {
-  let issues = map_lab_validation_issues(snapshot)
   let rejections = snapshot.world.rejected_placements
   if issues.is_empty() && rejections.is_empty() {
     div(class="map-lab-validation is-valid", [
@@ -1682,7 +1710,18 @@ fn render_map_lab_panel(
   snapshot : @energy_valley_contract.TownSnapshot,
 ) -> @rabbita.Html {
   let selected = map_lab_selected_entity(snapshot, view.selected_id)
+  let anchor = match map_lab_entity_anchor(snapshot.world, view.selected_id) {
+    Some(point) => Some(point)
+    None =>
+      map_lab_rejection_anchor(
+        snapshot.world.rejected_placements,
+        view.selected_id,
+      )
+  }
   let page = map_lab_visible_entities(snapshot, view.query)
+  let issues = map_lab_validation_issues(snapshot)
+  let issue_count = issues.length() +
+    snapshot.world.rejected_placements.length()
   let selected_key = if view.selected_id.is_empty() {
     snapshot.world.blueprint_id.to_string()
   } else {
@@ -1701,37 +1740,43 @@ fn render_map_lab_panel(
       .aria_labelledby("map-lab-title"),
     [
       header(class="map-lab-head", [
-        div([
-          p(class="map-lab-eyebrow", "ADVANCED · READ ONLY"),
-          h2(id="map-lab-title", "Map Lab"),
-        ]),
+        h2(id="map-lab-title", "地图编辑"),
         button(
-          class="map-lab-close",
+          id="map-lab-close",
+          class="map-lab-icon-button",
+          title="关闭地图编辑（Esc）",
           on_click=dispatch(CloseMapLab),
-          attrs=@html.Attrs::build().aria_label("关闭地图实验室"),
-          "关闭",
+          attrs=@html.Attrs::build().aria_label("关闭地图编辑"),
+          town_ui_icon("close"),
         ),
       ]),
-      p(
-        class="map-lab-intro",
-        "同一份 CompiledTownWorld / TownSnapshot 的证据、编译与运行透视。这里的操作只改变诊断图层。",
-      ),
-      render_map_lab_counts(map_lab_counts(snapshot)),
-      div(
-        class="map-lab-layers",
-        attrs=@html.Attrs::build().aria_label("地图实验室图层"),
-        toggles,
-      ),
-      render_map_lab_validation(snapshot),
-      render_map_lab_selected(selected),
+      render_map_lab_selected(selected, anchor),
       render_map_lab_entity_browser(
         dispatch,
         { ..view, selected_id: selected_key, },
         page,
       ),
-      div(class="map-lab-foot", [
-        span("Shift+M 开关 · Esc 关闭"),
-        span(class="map-lab-foot-digest", snapshot.world.blueprint_digest),
+      @html.details(class="map-lab-disclosure", [
+        @html.summary("图层"),
+        div(
+          class="map-lab-layers",
+          attrs=@html.Attrs::build().aria_label("地图实验室图层"),
+          toggles,
+        ),
+      ]),
+      @html.details(class="map-lab-disclosure", [
+        @html.summary(
+          if issue_count == 0 {
+            "校验"
+          } else {
+            "校验 · \{issue_count}"
+          },
+        ),
+        render_map_lab_validation(snapshot, issues),
+      ]),
+      @html.details(class="map-lab-disclosure", [
+        @html.summary("统计"),
+        render_map_lab_counts(map_lab_counts(snapshot, issues~)),
       ]),
     ],
   )
@@ -1748,19 +1793,19 @@ fn render_map_lab(
     button(
       class="map-lab-launcher pointer-events-auto" +
         (if view.open { " is-open" } else { "" }),
-      title="高级地图诊断 · Shift+M",
+      title="地图编辑 · Shift+M",
       on_click=dispatch(ToggleMapLab),
       attrs=@html.Attrs::build()
         .aria_label(
           if view.open {
-            "关闭地图实验室"
+            "关闭地图编辑"
           } else {
-            "打开地图实验室，快捷键 Shift+M"
+            "打开地图编辑，快捷键 Shift+M"
           },
         )
         .aria_controls("map-lab-panel")
         .aria_expanded(if view.open { "true" } else { "false" }),
-      [span(class="map-lab-launcher-mark", "ML"), span("地图诊断")],
+      town_ui_label("sliders", "地图编辑"),
     ),
     if view.open {
       render_map_lab_panel(dispatch, view, snapshot)
@@ -1791,9 +1836,7 @@ extern "js" fn install_map_lab_shortcuts() -> Unit =
   #|         button.click();
   #|       }
   #|     } else if (event.key === "Escape") {
-  #|       globalThis.document?.querySelector(
-  #|         'button[aria-label="关闭地图实验室"]',
-  #|       )?.click();
+  #|       globalThis.document?.getElementById('map-lab-close')?.click();
   #|     }
   #|   });
   #| }

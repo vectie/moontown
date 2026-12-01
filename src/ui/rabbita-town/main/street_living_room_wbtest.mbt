@@ -186,4 +186,10 @@ test "map utilities have accessible icon names and closed advanced diagnostics" 
   assert_true(overview.contains("class=\"frontier-diagnostics\""))
   assert_false(overview.contains(" open"))
   assert_false(overview.contains("Advanced"))
+  assert_false(overview.contains("打开地图编辑"))
+  let authoring = disclosure_test_html(
+    render_street_tools(dispatch, true, true, can_edit=true),
+  )
+  assert_true(authoring.contains("打开地图编辑"))
+  assert_true(authoring.contains("aria-controls=\"map-lab-panel\""))
 }

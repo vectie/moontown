@@ -242,6 +242,8 @@ fn update_non_form_message_before_imported_surface_fence(
         update(dispatch, OpenSecretComputeRoom, model)
       } else if raw == "open-center" {
         update(dispatch, OpenReferenceInterior, model)
+      } else if raw == "restore-history" {
+        model_only_update(restore_town_spatial_history(model))
       } else {
         model_only_update(spatial_scene_select(model, raw))
       }
@@ -506,7 +508,9 @@ fn update_non_form_message_before_imported_surface_fence(
       )
     }
     EnergyCanvasClick(screen_x, screen_y) =>
-      if model.street_living_room {
+      if model.map_lab_open && model.energy_tool == InspectTool {
+        model_only_update(map_lab_canvas_click_model(model, screen_x, screen_y))
+      } else if model.street_living_room && !model.map_lab_open {
         model_only_update(street_walk_screen(model, screen_x, screen_y))
       } else {
         energy_canvas_click_routed(model, screen_x, screen_y)
@@ -762,8 +766,16 @@ fn update_non_form_message_before_imported_surface_fence(
     DailyCheckin => daily_checkin_update(model)
     CloseLifeToast => model_only_update({ ..model, life_toast: "", })
     ToggleMapLab =>
-      model_only_update({ ..model, map_lab_open: !model.map_lab_open, })
-    CloseMapLab => model_only_update({ ..model, map_lab_open: false, })
+      model_only_update(
+        if model.map_lab_open {
+          map_lab_set_open(model, false)
+        } else if current_quest(model) is Some(_) {
+          model
+        } else {
+          map_lab_set_open(close_town_transient_surfaces(model), true)
+        },
+      )
+    CloseMapLab => model_only_update(map_lab_set_open(model, false))
     ToggleMapLabLayer(layer) =>
       model_only_update({
         ..model,

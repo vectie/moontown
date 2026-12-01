@@ -59,7 +59,7 @@ test "active quest uses MoonTown town-duty copy" {
 }
 
 ///|
-test "five-slot primary dock discloses every specialist tool" {
+test "map editing exposes its tools after an explicit entry" {
   let dispatch : Dispatch[Msg] = Emit(fn(_message) { @rabbita.none })
   let model = {
     ..init_model(),
@@ -70,7 +70,14 @@ test "five-slot primary dock discloses every specialist tool" {
     ],
   }
   let dock_html = render_test_dom(
-    component_of_html(render_energy_valley_tool_dock(dispatch, model)),
+    component_of_html(
+      render_energy_valley_tool_dock(dispatch, { ..model, map_lab_open: true, }),
+    ),
+  )
+  assert_false(
+    render_test_dom(
+      component_of_html(render_energy_valley_tool_dock(dispatch, model)),
+    ).contains("town-tool-dock"),
   )
   assert_eq(dock_html.split("town-dock-primary").count(), 6)
   assert_true(dock_html.contains("<details"))
@@ -94,7 +101,7 @@ test "five-slot primary dock discloses every specialist tool" {
   for
     label in [
       "联络", "居民", "今日", "地铁", "运行状态", "知识广场", "运营",
-      "地图诊断",
+      "地图编辑",
     ] {
     assert_true(rail_html.contains(label))
   }
@@ -143,7 +150,12 @@ test "HUD disclosures form one native exclusive group" {
       component_of_html(render_energy_valley_topbar(dispatch, model)),
     ) +
     render_test_dom(
-      component_of_html(render_energy_valley_tool_dock(dispatch, model)),
+      component_of_html(
+        render_energy_valley_tool_dock(dispatch, {
+          ..model,
+          map_lab_open: true,
+        }),
+      ),
     ) +
     render_test_dom(component_of_html(render_player_chip(dispatch, model))) +
     render_test_dom(

@@ -1,4 +1,4 @@
-import {forCanvas, pushMap, restoreCamera} from './town-camera.js';
+import {forCanvas, pushMap, restoreCamera} from './town-camera.js?v=20';
 import * as surroundings from './town-region.js';
 import {loadTownTiles, decodeTile} from './town-tiles.js';
 import * as traffic from './town-traffic.js';
@@ -126,7 +126,7 @@ function openStudy(kind, district='', landmark=selected, unit='', fromHistory=fa
     history.replaceState({...history.state,townViewerFrom:true},'');
   }
   globalThis.__moontownStudioOpen=true;
-  const url = fab?'fab.html?v=16':tour?'wlxk.html':kind==='district'?'districts.html'+(unit?'?unit='+encodeURIComponent(unit):'')+'#'+encodeURIComponent(district||'huiyuan'):`index.html#${landmark.id}`;
+  const url = fab?'fab.html?v=17':tour?'wlxk.html':kind==='district'?'districts.html'+(unit?'?unit='+encodeURIComponent(unit):'')+'#'+encodeURIComponent(district||'huiyuan'):`index.html#${landmark.id}`;
   const dialog=document.createElement('dialog');viewer=dialog;dialog.className='town-studio-dialog';dialog.dataset.study=studyId;
   const header=document.createElement('header');
   const title=document.createElement('strong');title.textContent=fab?'晶圆厂':tour?'能源谷漫游':kind==='district'?'住宅与园区':landmark.title+' · 3D';
@@ -188,6 +188,7 @@ function installBuildingPicking() {
   addEventListener('click',e=>{
     const tap=start;start=null;
     if(!tap||e.target.id!=='energy-valley-canvas'||!e.isTrusted||e.target.dataset.townGesture==='drag')return;
+    if(document.getElementById('map-lab-panel'))return;
     if(e.target.dataset.townTool && e.target.dataset.townTool!=='inspect')return;
     const camera=globalThis.__moontownGoldenValleyCamera;
     if(camera && globalThis.__townLandmarkPainter.pick(e.clientX,e.clientY,e.target,camera)){

@@ -90,13 +90,12 @@ const surfaceKey = (target) =>
   ['request', 'layer', 'area', 'building']
     .map((k) => target.searchParams.get(k) || '')
     .join('|')
-let activeSurface = surfaceKey(url),
+let activeRoute = url,
   writingSurface = false
 globalThis.__townDisplay.writeRoute = function (target) {
   if (restoring || target.href === location.href) return
-  const next = surfaceKey(target)
   if (
-    next !== activeSurface &&
+    surfaceKey(target) !== surfaceKey(activeRoute) &&
     !writingSurface &&
     document.querySelector('#app')?.firstChild
   ) {
@@ -109,7 +108,7 @@ globalThis.__townDisplay.writeRoute = function (target) {
       writingSurface = false
     })
   } else history.replaceState(history.state, '', target)
-  activeSurface = next
+  activeRoute = target
 }
 export function restoreCamera() {
   const saved = snapshots.get(entry) || history.state?.townCamera,
@@ -160,6 +159,13 @@ document.addEventListener(
   true,
 )
 let restoreGeneration = 0, requestedOverview = false
+function isTownSpatialRoute(route) {
+  const params = route.searchParams
+  return (
+    params.get('community') !== '1' &&
+    !['request', 'area', 'panel', 'edit', 'registration-review'].some(key => params.has(key))
+  )
+}
 addEventListener('popstate', () => {
   const generation = ++restoreGeneration
   const button = document.getElementById('street-overview')
@@ -169,23 +175,36 @@ addEventListener('popstate', () => {
   if (leaving && !restoring) snapshots.set(entry, leaving)
   const state = history.state
   entry = state?.townEntry || newId()
-  if (surfaceKey(target) !== activeSurface || !button) {
+  const changedSurface = surfaceKey(target) !== surfaceKey(activeRoute)
+  const deliver = globalThis.__moonTownSpaceDeliver
+  // Only the spatial surfaces share the live Rabbita model on traversal.
+  const restoreSpatial =
+    typeof deliver === 'function' &&
+    isTownSpatialRoute(activeRoute) && isTownSpatialRoute(target) &&
+    (activeRoute.searchParams.has('layer') || target.searchParams.has('layer'))
+  if (!restoreSpatial && (changedSurface || !button)) {
     location.reload()
     return
   }
+  activeRoute = target
   const overview = target.searchParams.get('view') === 'overview'
   // Rabbita commits the button state on a later frame. A second traversal
   // can arrive after the first toggle was dispatched but before that paint.
-  const previous = restoring ? requestedOverview : button.getAttribute('aria-pressed') === 'true'
+  const previous = restoring
+    ? requestedOverview
+    : button?.getAttribute('aria-pressed') === 'true'
   requestedOverview = overview
   restoring = true
-  if (previous !== overview) button.click()
+  if (restoreSpatial) deliver('restore-history')
+  else if (previous !== overview) button.click()
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       if (generation !== restoreGeneration) return
       history.replaceState(state, '', target)
-      dispatchEvent(new Event('town-map-route'))
-      restoreCamera()
+      if (document.getElementById('energy-valley-canvas')) {
+        dispatchEvent(new Event('town-map-route'))
+        restoreCamera()
+      }
       restoring = false
     }),
   )

@@ -1,5 +1,25 @@
 # MoonTown handoff notes
 
+## 2026-12-02 · MoonTown release inputs and interaction review
+
+- Build the studio from `src/ui/landmark-studio/web` and the compiled MoonBit
+  models. The former ignored copy could ship obsolete viewers. The verified
+  navigation graph is checked in alongside the studio and packed at release
+  time. Release checks compare studio assets to their sources and verify baked
+  projection axes against the compiled landmarks. Regenerate street geometry
+  through the offline authoring workflow when geographic evidence changes.
+- The canonical Wenyu page formerly suppressed Map Lab while its launcher
+  remained active. Select features from the last rendered semantic frame.
+  Keep tool arming scoped to the editor for returning users and clear it when
+  switching surfaces. The first-run construction flow keeps its own controls.
+- Restore outdoor, indoor and compute history through the mounted app. Apply
+  the saved camera after the outdoor canvas mounts. The architecture and data
+  center viewers use separate history only when opened directly. Embedded
+  viewers replace the frame entry so Back exits the town's viewer in one step.
+- Sort the public feed by activity state and event time. Account transport
+  errors have their own retry path. Store participation drafts with both the
+  event and fetched account identity.
+
 ## 2026-12-02 · Operator submission receipts and review drafts
 
 Research creation settles from the request receipt. A failed or stalled snapshot refresh can delay the queue display after the write has already committed. Keep refresh outside the submit promise, and keep the draft locked until a receipt with a request ID arrives or submission becomes unconfirmed.
@@ -42,7 +62,7 @@ Inspection moves the selected tool into a separate scene in the same Three.js re
 
 ## 2026-11-30 · Semiconductor fab preview
 
-The fab is a fictional cleanroom with three simulated batches and six tool stations. The standalone `landmark-studio/fab.html` and the town's `?study=fab` dialog use the same scene. Keep the assets in `src/ui/landmark-studio/web/` so the normal landmark packaging step includes them without adding a Three.js request to outdoor startup. The town dialog keeps its outer return control until the iframe confirms its own toolbar is usable. Validate messages against both the frame window and origin, and remove the listener when the dialog closes.
+The fab is a fictional cleanroom with three simulated batches and twelve tool stations. `fab-route.js` drives the itinerary and repeats coat, expose and develop to form the implant mask before implantation and stripping. Launch stops use station IDs. The standalone `landmark-studio/fab.html` and the town's `?study=fab` dialog use the same scene. The studio assets load on demand from the town. The dialog keeps its outer return control until the iframe confirms its toolbar is usable. Validate messages against both the frame window and origin. Remove the listener when the dialog closes.
 
 Use `scripts/check-fab-tour.mbtx` for standalone and embedded browser checks. `FAB_URL` selects the standalone build and `FAB_TOWN_URL` selects the town build. The local preview overlays the rebuilt Rabbita bundle and fab assets on the November 29 verified release assets. The older local `main` checkout still pins Rabbita 0.14, which fails with the current MoonBit compiler. The migrated workspace builds with Rabbita 0.17.2.
 
@@ -53,6 +73,7 @@ Deployed `github/main` `08ab19e5` to `moontown-platform` by replacing only the `
 Legacy authoring `.mbtx` helpers still need RC1 frontmatter/package-version adaptations; this release applied them only in its isolated source tree. Recompiling landmark models invalidates projection signatures: rebake landmark and regional projections and both camera atlases rather than changing signature files to bypass checks. Retain the main navigation graph (`9599231f…`) and current tracked boundary as a pair.
 
 The registry TLS certificate expired on November 28. Transfers used its Kubernetes-attested public key and verified OCI digests; the release was imported into the assigned node's cache with an explicit digest reference. Trust settings were not weakened or changed, and no registry restart occurred. Uncached pulls remain blocked until certificate renewal. The local/remote deployment receipts retain the full details.
+
 ## 2026-11-27 · BNO055 source preserved on .191
 
 - Found `/home/elf/bno055` on .23:3 C++ readers,3 ARM64 binaries and2 Python

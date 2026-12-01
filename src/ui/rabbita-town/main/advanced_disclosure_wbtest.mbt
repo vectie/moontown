@@ -131,9 +131,9 @@ test "town actions keep work visible and maintenance in advanced" {
   assert_eq(sections.length(), 2)
   assert_true(sections[0].contains("发起工作"))
   assert_true(sections[0].contains("联络"))
-  assert_false(sections[0].contains("地图诊断"))
+  assert_false(sections[0].contains("地图编辑"))
   assert_false(sections[0].contains("重置小镇"))
-  assert_true(sections[1].contains("地图诊断"))
+  assert_true(sections[1].contains("地图编辑"))
   assert_true(sections[1].contains("重置小镇"))
   assert_true(sections[1].contains("town-pack-tools-open"))
 }

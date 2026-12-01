@@ -33,6 +33,23 @@ fn set_town_spatial_layer_model(
 }
 
 ///|
+fn restore_town_spatial_history(model : Model) -> Model {
+  let layer = initial_town_spatial_layer()
+  {
+    ..close_town_transient_surfaces(model),
+    town_spatial_layer: layer,
+    street_living_room: initial_street_living_room(),
+    street_overview: ["overview", "region"].contains(
+      current_browser_query_param("view"),
+    ),
+    spatial_compute_return_reference: layer is Underground(_) &&
+    current_browser_query_param("building") == "future-center-g3",
+    spatial_selected_work_id: current_browser_query_param("work"),
+    spatial_request_id: current_browser_query_param("work-request"),
+  }
+}
+
+///|
 fn toggle_pause_model(model : Model) -> Model {
   { ..model, paused: !model.paused, }
 }

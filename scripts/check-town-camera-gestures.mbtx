@@ -1,8 +1,9 @@
-///|
+----
 import {
   "moonbitlang/async@0.22.4",
   "moonbitlang/async@0.22.4/shell",
 }
+----
 
 ///|
 // Against a running preview. Set PLAYWRIGHT_MODULE to an installed module path
@@ -74,6 +75,26 @@ async fn main {
     #|  assert.deepEqual(await cam(),unitCamera);await p.goForward();
     #|  await p.waitForFunction(()=>document.getElementById('street-overview')?.getAttribute('aria-pressed')==='true');
     #|  assert.deepEqual(errors,[]);
+    #|  await open(new URL('?district=center',base).href);
+    #|  const indoor=p.locator('[data-action="indoor"]');await indoor.waitFor();
+    #|  const outdoorZoom=(await cam())[2];
+    #|  await p.mouse.move(300,330);await p.mouse.wheel(0,120);
+    #|  await p.waitForFunction(z=>{const c=window.__moontownGoldenValleyCamera;return c.z<z&&!c.streetTransition},outdoorZoom);
+    #|  const outdoorCamera=await cam();await p.evaluate(()=>window.spatialHistoryDocument=true);
+    #|  await indoor.click();await p.locator('.building-interior-layer').waitFor();
+    #|  await p.getByRole('button',{name:'乘安全电梯前往地下算力室'}).click();
+    #|  await p.locator('.secret-compute-room').waitFor();
+    #|  await p.goBack();await p.locator('.building-interior-layer').waitFor();
+    #|  assert.ok(await p.evaluate(()=>window.spatialHistoryDocument),'Returning to the interior must stay in the same document');
+    #|  await p.goBack();await indoor.waitFor();
+    #|  await p.waitForFunction(v=>{const c=window.__moontownGoldenValleyCamera;return c.x===v[0]&&c.y===v[1]&&c.z===v[2]},outdoorCamera);
+    #|  assert.deepEqual(await cam(),outdoorCamera);
+    #|  await p.goForward();await p.locator('.building-interior-layer').waitFor();
+    #|  await p.goForward();await p.locator('.secret-compute-room').waitFor();
+    #|  await p.getByRole('button',{name:'↑ 返回未来中心'}).click();
+    #|  await p.locator('.building-interior-layer').waitFor();
+    #|  assert.ok(await p.evaluate(()=>window.spatialHistoryDocument));
+    #|  assert.deepEqual(errors,[]);
     #|  await open(base);
     #|  const marker=p.locator('#street-cafe');
     #|  await p.waitForFunction(()=>window.__townLandmarkPainter?.districtReady());
@@ -86,7 +107,7 @@ async fn main {
     #|  await p.waitForFunction(z=>window.__moontownGoldenValleyCamera.z<z,start[2]);await marker.click();
     #|  await p.waitForFunction(()=>document.documentElement.dataset.streetVisit==='cafe'||document.documentElement.dataset.streetMemories?.split(',').includes('cafe'));
     #|  assert.deepEqual(errors,[]);
-    #|  console.log('Camera pan/pinch/wheel, legacy entry, native districts, exact back/forward, building fit and 3D return passed.');
+    #|  console.log('Camera pan/pinch/wheel, legacy entry, native districts, exact back/forward, three-layer history, building fit and 3D return passed.');
     #| }finally{await b.close()}
     #|})().catch(e=>{console.error(e);process.exitCode=1});
   @shell.Cmd("node", ["-e", check]).run()

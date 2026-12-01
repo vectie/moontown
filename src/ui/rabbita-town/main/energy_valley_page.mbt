@@ -79,7 +79,9 @@ fn render_energy_valley_page_with_snapshot(
     intersection_preview,
     authoring_overlay: model.map_lab_open ||
     town_design_registration_review_requested(),
-    follow_enabled: model.player_follow && !intersection_preview,
+    follow_enabled: model.player_follow &&
+    !intersection_preview &&
+    !model.map_lab_open,
     player_idle_position: player_idle_position(model),
     player_motion: model.player_motion,
   }
@@ -190,11 +192,10 @@ fn render_energy_valley_page_with_snapshot(
     } else {
       @html.nothing
     },
-    if intersection_preview {
-      @html.nothing
-    } else {
-      render_map_lab_canvas(snapshot, map_lab_canvas_view)
-    },
+    render_map_lab_canvas(snapshot, {
+      ..map_lab_canvas_view,
+      open: model.map_lab_open && !onboarding,
+    }),
     div(
       class="town-topbar pointer-events-none absolute inset-x-0 top-3 flex justify-center px-3",
       render_energy_valley_topbar(dispatch, model),
@@ -205,6 +206,7 @@ fn render_energy_valley_page_with_snapshot(
       @html.nothing
     },
     match model.selection {
+      _ if model.map_lab_open => @html.nothing
       Agent(_) => @html.nothing
       _ if onboarding => @html.nothing
       _ =>
@@ -216,7 +218,11 @@ fn render_energy_valley_page_with_snapshot(
     div(
       class="town-inspector-wrap pointer-events-none absolute right-4 top-24",
       attrs=@html.Attrs::build().aria_live("polite"),
-      render_energy_valley_inspector(dispatch, model, snapshot),
+      if model.map_lab_open {
+        @html.nothing
+      } else {
+        render_energy_valley_inspector(dispatch, model, snapshot)
+      },
     ),
     div(
       class="town-tool-wrap pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2",
@@ -333,7 +339,7 @@ fn render_energy_valley_page_with_snapshot(
     render_ops_center(dispatch, model),
     render_neighborhood_panel(dispatch, model),
     render_energy_valley_toast_stack(dispatch, model),
-    if onboarding || intersection_preview {
+    if onboarding {
       @html.nothing
     } else {
       render_map_lab(dispatch, map_lab_view, snapshot)
@@ -616,13 +622,19 @@ fn render_town_action_rail(
         } else {
           "town-action town-action-secondary"
         },
-        title="高级地图诊断 · Shift+M",
+        title="地图编辑 · Shift+M",
         on_click=dispatch(ToggleMapLab),
         attrs=@html.Attrs::build()
-          .aria_label("打开地图诊断")
+          .aria_label(
+            if model.map_lab_open {
+              "关闭地图编辑"
+            } else {
+              "打开地图编辑"
+            },
+          )
           .aria_controls("map-lab-panel")
           .aria_expanded(if model.map_lab_open { "true" } else { "false" }),
-        town_ui_label("pin", "地图诊断"),
+        town_ui_label("sliders", "地图编辑"),
       ),
     )
   }

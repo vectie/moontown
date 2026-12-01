@@ -190,6 +190,15 @@ fn golden_valley_screen_to_tile(
   screen_x : Int32,
   screen_y : Int32,
 ) -> (Int32, Int32) {
+  let (world_x, world_y) = golden_valley_screen_to_world(screen_x, screen_y)
+  (world_x.floor().to_int(), world_y.floor().to_int())
+}
+
+///|
+fn golden_valley_screen_to_world(
+  screen_x : Int32,
+  screen_y : Int32,
+) -> (Double, Double) {
   let width = golden_valley_canvas_width("energy-valley-canvas")
   let height = golden_valley_canvas_height("energy-valley-canvas")
   let zoom = golden_valley_camera_zoom()
@@ -199,7 +208,7 @@ fn golden_valley_screen_to_tile(
     golden_valley_camera_y()
   let world_x = (projected_x / 32.0 + projected_y / 16.0) / 2.0
   let world_y = (projected_y / 16.0 - projected_x / 32.0) / 2.0
-  (world_x.floor().to_int(), world_y.floor().to_int())
+  (world_x, world_y)
 }
 
 ///|

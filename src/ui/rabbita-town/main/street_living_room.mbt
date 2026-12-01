@@ -305,7 +305,12 @@ fn render_street_living_room(
         ),
       ],
     ),
-    render_street_tools(dispatch, model.street_overview, frontier_requested()),
+    render_street_tools(
+      dispatch,
+      model.street_overview,
+      frontier_requested(),
+      can_edit=current_quest(model) is None,
+    ),
     @html.footer(class="street-footer", [
       a(href="https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
     ]),
@@ -335,7 +340,11 @@ fn render_street_tools(
   dispatch : Dispatch[Msg],
   overview : Bool,
   experiment : Bool,
+  can_edit~ : Bool = false,
 ) -> @rabbita.Html {
+  if overview && can_edit {
+    install_map_lab_shortcuts()
+  }
   div(
     class="street-walk-hud",
     attrs=@html.Attrs::build().role("group").aria_label("地图操作"),
@@ -415,6 +424,20 @@ fn render_street_tools(
                 },
               ),
               "路网复核",
+            )
+          } else {
+            @html.nothing
+          },
+          if overview && can_edit {
+            button(
+              class="street-button",
+              title="地图编辑 · Shift+M",
+              on_click=dispatch(ToggleMapLab),
+              attrs=@html.Attrs::build()
+                .aria_label("打开地图编辑")
+                .aria_controls("map-lab-panel")
+                .aria_expanded("false"),
+              town_ui_label("sliders", "地图编辑"),
             )
           } else {
             @html.nothing

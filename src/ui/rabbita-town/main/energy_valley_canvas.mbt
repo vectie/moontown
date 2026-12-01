@@ -805,7 +805,10 @@ extern "js" fn prepare_golden_valley_canvas(id : String) -> Unit =
   #|   if (!canvas) return;
   #|   const width = canvas.clientWidth || globalThis.innerWidth || 1280;
   #|   const height = canvas.clientHeight || globalThis.innerHeight || 720;
-  #|   const projection = id==='energy-valley-canvas' && globalThis.__townDisplay?.forCanvas(canvas);
+  #|   const mapCanvas = id === 'map-lab-canvas'
+  #|     ? globalThis.document?.getElementById('energy-valley-canvas')
+  #|     : id === 'energy-valley-canvas' ? canvas : null;
+  #|   const projection = mapCanvas && globalThis.__townDisplay?.forCanvas(mapCanvas);
   #|   const compact = globalThis.__townDisplay?.compact && projection;
   #|   const dpr = compact ? Math.min(1,globalThis.devicePixelRatio || 1,Math.sqrt(921600/(width*height))) : Math.min(2, globalThis.devicePixelRatio || 1);
   #|   if (canvas.width !== Math.round(width * dpr) ||

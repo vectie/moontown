@@ -11,6 +11,39 @@ extern "js" fn map_lab_canvas_restore(
   #| context => context.restore()
 
 ///|
+extern "js" fn clear_map_lab_canvas(
+  context : @dom.CanvasRenderingContext2D,
+) -> Unit =
+  #| context => {
+  #|   const canvas = document.getElementById('map-lab-canvas');
+  #|   if (!canvas) return;
+  #|   context.save();
+  #|   context.setTransform(1, 0, 0, 1, 0, 0);
+  #|   context.clearRect(0, 0, canvas.width, canvas.height);
+  #|   context.restore();
+  #| }
+
+///|
+extern "js" fn map_lab_focus_camera(world_x : Double, world_y : Double) -> Unit =
+  #| (worldX, worldY) => {
+  #|   const canvas = globalThis.document?.getElementById('energy-valley-canvas');
+  #|   const panel = globalThis.document?.getElementById('map-lab-panel');
+  #|   const camera = globalThis.__moontownGoldenValleyCamera;
+  #|   if (!camera || !canvas || !panel) return;
+  #|   const rect = canvas.getBoundingClientRect();
+  #|   const bounds = panel.getBoundingClientRect();
+  #|   const alongside = bounds.right < rect.left + 0.7 * rect.width;
+  #|   const x = alongside ? (bounds.right + rect.right) / 2 - rect.left : rect.width / 2;
+  #|   const y = alongside ? rect.height / 2 : (bounds.bottom + rect.bottom - 76) / 2 - rect.top;
+  #|   const projection = canvas.townProjection;
+  #|   const localY = projection?.localY(x, y) ?? y;
+  #|   const height = projection?.h ?? rect.height;
+  #|   camera.x = (worldX - worldY) * 32 - (x - rect.width / 2) / camera.z;
+  #|   camera.y = (worldX + worldY) * 16 - (localY - height / 2) / camera.z;
+  #|   globalThis.__moontownGoldenValleyRender?.('map-lab-focus');
+  #| }
+
+///|
 extern "js" fn map_lab_canvas_line_dash(
   context : @dom.CanvasRenderingContext2D,
   dashed : Bool,
@@ -990,12 +1023,12 @@ fn draw_map_lab_canvas(
   }
   let canvas_id = "map-lab-canvas"
   prepare_golden_valley_canvas(canvas_id)
-  let width = golden_valley_canvas_width(canvas_id)
-  let height = golden_valley_canvas_height(canvas_id)
+  let width = golden_valley_canvas_width("energy-valley-canvas")
+  let height = golden_valley_canvas_height("energy-valley-canvas")
   match @canvas.get_context2d(canvas_id) {
     None => ()
     Some(context) => {
-      context.clear_rect(0.0, 0.0, width.to_double(), height.to_double())
+      clear_map_lab_canvas(context)
       let world = snapshot.world
       let rejections = world.rejected_placements
       map_lab_canvas_save(context)

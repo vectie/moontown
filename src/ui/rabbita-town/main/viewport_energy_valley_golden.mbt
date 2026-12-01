@@ -423,9 +423,7 @@ fn render_energy_valley_tool_dock(
 ) -> @rabbita.Html {
   let progress = quest_progress_count(model)
   let onboarding = current_quest(model) is Some(_)
-  // Onboarding gets only its required tool. Graduated residents get four
-  // everyday actions and one disclosure slot; all specialist tools remain
-  // keyboard-accessible without turning the map edge into a long palette.
+  // Keep construction controls in the editor after the guided tasks.
   if onboarding {
     if progress == 2 {
       return div(class="town-tool-dock pointer-events-auto", [
@@ -456,6 +454,9 @@ fn render_energy_valley_tool_dock(
         ),
       ])
     }
+    return @html.nothing
+  }
+  if !model.map_lab_open {
     return @html.nothing
   }
   div(class="town-tool-dock pointer-events-auto", [

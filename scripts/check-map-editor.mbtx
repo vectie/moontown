@@ -1,0 +1,73 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+// Serve the assembled Rabbita dist before running this check. PLAYWRIGHT_MODULE
+// can point to the locally installed Playwright module.
+async fn main {
+  let check =
+    #|const assert = require('node:assert/strict');
+    #|const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    #|const base = process.env.MOONTOWN_URL || 'http://127.0.0.1:17881/';
+    #|(async () => {
+    #|  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-unsafe-swiftshader'] });
+    #|  try {
+    #|    const route = new URL('?view=overview&community=0', base).href;
+    #|    const guest = await browser.newPage();
+    #|    await guest.goto(route, { waitUntil: 'domcontentloaded' });
+    #|    await guest.locator('#street-overview').waitFor();
+    #|    assert.equal(await guest.locator('button[aria-controls=map-lab-panel]').count(), 0);
+    #|    await guest.close();
+    #|    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    #|      const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    #|      const errors = [];
+    #|      page.on('pageerror', error => errors.push(error.message));
+    #|      await page.addInitScript(() => {
+    #|        if (localStorage.getItem('moontown-town-life-v3-migrated')) return;
+    #|        localStorage.setItem('moontown-town-life-v1', JSON.stringify({
+    #|          spark: 1000,
+    #|          quest_done: ['create-avatar', 'first-walk', 'visit-building', 'first-chat', 'build-knowledge', 'publish-knowledge', 'collect-building'],
+    #|          phone_log: [], posts: [], analytics: [], last_report_tick: 0, checkin_day: -1,
+    #|        }));
+    #|      });
+    #|      await page.goto(route, { waitUntil: 'domcontentloaded' });
+    #|      await page.getByLabel('地图设置', { exact: true }).click();
+    #|      await page.getByRole('button', { name: '打开地图编辑', exact: true }).click({ timeout: 8000 });
+    #|      const panel = page.getByRole('dialog', { name: '地图编辑', exact: true });
+    #|      await panel.waitFor();
+    #|      const overlay = page.locator('#map-lab-canvas');
+    #|      await overlay.waitFor();
+    #|      assert.equal(await overlay.evaluate(c => getComputedStyle(c).pointerEvents), 'none');
+    #|      assert.ok((await panel.boundingBox()).height < viewport.height * (viewport.width < 700 ? 0.48 : 0.85));
+    #|      const search = panel.getByRole('textbox', { name: '查找地图实体' });
+    #|      await search.fill('road-segment/');
+    #|      await panel.locator('.map-lab-entity-row').first().click();
+    #|      const locate = panel.getByRole('button', { name: '在地图上定位', exact: true });
+    #|      const camera = () => page.evaluate(() => {
+    #|        const { x, y, z } = window.__moontownGoldenValleyCamera;
+    #|        return [x, y, z];
+    #|      });
+    #|      const before = await camera();
+    #|      await locate.click();
+    #|      const after = await camera();
+    #|      assert.notDeepEqual(after.slice(0, 2), before.slice(0, 2));
+    #|      assert.equal(after[2], before[2]);
+    #|      await page.getByRole('button', { name: /^铺路/ }).click();
+    #|      await page.waitForFunction(() => document.getElementById('energy-valley-canvas')?.dataset.townTool === 'paint');
+    #|      await panel.getByRole('button', { name: '关闭地图编辑', exact: true }).click();
+    #|      await panel.waitFor({ state: 'detached' });
+    #|      await page.locator('#street-overview').waitFor();
+    #|      assert.equal(await page.locator('#map-lab-canvas').count(), 0);
+    #|      assert.equal(new URL(page.url()).searchParams.get('view'), 'overview');
+    #|      assert.deepEqual(errors, []);
+    #|      console.log(`${viewport.width}×${viewport.height}: editor open, browse road, locate at current zoom, arm tool and close passed.`);
+    #|      await page.close();
+    #|    }
+    #|  } finally { await browser.close(); }
+    #|})().catch(error => { console.error(error); process.exitCode = 1; });
+  @shell.Cmd("node", ["-e", check]).run()
+}
