@@ -169,7 +169,12 @@ pub fn Client::edit(self : Client, field : String, value : String) -> Client {
       }
       return { ..self, work_fields: fields, }
     }
-    let fields = self.work_fields.copy()
+    let fields = if field == "work_decision_id" &&
+      self.work_fields.get(field) != Some(value) {
+      clear_work_review_fields(self.work_fields)
+    } else {
+      self.work_fields.copy()
+    }
     fields[field] = value
     return { ..self, work_fields: fields, }
   }
@@ -287,6 +292,41 @@ pub fn Client::edit_participant(
 }
 
 ///|
+fn clear_work_review_fields(
+  fields : Map[String, String],
+) -> Map[String, String] {
+  let kept = fields.copy()
+  kept.remove("work_decision_id")
+  kept.remove("work_decision")
+  kept.remove("work_rationale")
+  kept
+}
+
+///|
+pub fn Client::selected_review_decision(self : Client) -> WorkDecision? {
+  guard self.work is Some(work) &&
+    !work.operator_id.is_empty() &&
+    !work.result_digest.is_empty() &&
+    self.work_fields.get("work_decision_id") is Some(selected) else {
+    return None
+  }
+  work.decisions
+  .iter()
+  .find_first(decision => {
+    decision.decision_id == selected && decision.reviewer_id == work.operator_id
+  })
+}
+
+///|
+pub fn Client::review_decision_ready(self : Client) -> Bool {
+  let rationale = self.work_fields.get("work_rationale").unwrap_or("")
+  self.selected_review_decision() is Some(_) &&
+  self.work_fields.get("work_decision") is Some("approve" | "reject" | "defer") &&
+  !rationale.trim().is_empty() &&
+  rationale.length() <= 4000
+}
+
+///|
 pub fn Client::begin(self : Client, action : String, id : String) -> Client {
   if self.busy() {
     return self
@@ -320,6 +360,12 @@ pub fn Client::begin(self : Client, action : String, id : String) -> Client {
     return {
       ..self,
       notice: "Save this draft before preparing or downloading",
+    }
+  }
+  if action == "oneoff-decide" && !self.review_decision_ready() {
+    return {
+      ..self,
+      notice: "请选中你负责的决定，填写结论和理由。",
     }
   }
   {
@@ -415,16 +461,34 @@ pub fn Client::settle(
         notice: "Work response belongs to another captured revision",
       }
     }
+    let same_result = self.work is Some(previous) &&
+      previous.draft_id == work.draft_id &&
+      previous.revision == work.revision &&
+      previous.result_digest == work.result_digest
+    let same_review = self.work is Some(previous) &&
+      same_result &&
+      previous.review_version == work.review_version &&
+      previous.operator_id == work.operator_id
+    let work_fields = if same_result {
+      self.work_fields
+    } else {
+      clear_collective_fields(clear_salon_fields(self.work_fields))
+    }
     return {
       ..clean,
       work: Some(work),
-      work_fields: if self.work.map(previous => previous.result_digest) ==
-        Some(work.result_digest) {
-        self.work_fields
+      work_fields: if same_review && action != "oneoff-decide" {
+        work_fields
       } else {
-        clear_collective_fields(clear_salon_fields(self.work_fields))
+        clear_work_review_fields(work_fields)
       },
-      notice: work.detail,
+      notice: if action == "oneoff-decide" {
+        "决定已提交。"
+      } else if !same_review && self.selected_review_decision() is Some(_) {
+        "审核记录已更新，请重新选择决定。"
+      } else {
+        work.detail
+      },
     }
   }
   if action == "list" {

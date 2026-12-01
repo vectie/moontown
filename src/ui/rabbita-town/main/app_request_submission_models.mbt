@@ -16,7 +16,9 @@ fn operator_request_ready(model : Model) -> Bool {
 
 ///|
 fn book_template_request_ready(model : Model) -> Bool {
-  has_text(model.book_request_title) && has_text(model.book_request_websites)
+  !model.book_request_submitting &&
+  has_text(model.book_request_title) &&
+  has_text(model.book_request_websites)
 }
 
 ///|
@@ -54,17 +56,13 @@ fn operator_request_missing_required_fields_model(model : Model) -> Model {
 
 ///|
 fn book_template_request_submitting_model(model : Model) -> Model {
-  {
-    ..model,
-    book_request_submitting: true,
-    book_request_status: "Queueing this PDF Evidence Watch book...",
-  }
+  { ..model, book_request_submitting: true, book_request_status: "", }
 }
 
 ///|
 fn book_template_request_missing_required_fields_model(model : Model) -> Model {
   {
     ..model,
-    book_request_status: "Add a title and at least one website before queueing the book.",
+    book_request_status: "请填写名称和至少一个资料网站。",
   }
 }

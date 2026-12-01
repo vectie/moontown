@@ -11,6 +11,25 @@ test "book template request submit labels reflect pending state" {
 }
 
 ///|
+test "book composer freezes all fields while its submission is pending" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let model = init_model()
+  let pending = disclosure_test_html(
+    render_book_template_composer(
+      dispatch,
+      book_template_request_submitting_model(model),
+    ),
+  )
+  let fields = pending
+    .split(">")
+    .filter(tag => tag.contains("<input") || tag.contains("<textarea"))
+    .collect()
+  assert_eq(fields.length(), 6)
+  assert_true(fields.all(tag => tag.contains("disabled")))
+  assert_true(pending.contains("提交中…"))
+}
+
+///|
 test "book template target label uses professional default copy" {
   assert_eq(book_template_request_target_label(), "Queues a new book")
 }

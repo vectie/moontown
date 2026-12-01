@@ -137,8 +137,10 @@ pub fn Client::new() -> Self
 pub fn Client::reset(Self) -> Self
 pub fn Client::retained_inquiry_input(Self) -> Result[RetainedInquiry, String]
 pub fn Client::retained_inquiry_preview(Self) -> Result[Draft, String]
+pub fn Client::review_decision_ready(Self) -> Bool
 pub fn Client::select_outcome(Self, OutcomeKey) -> Self
 pub fn Client::select_source_book(Self, String) -> Self
+pub fn Client::selected_review_decision(Self) -> WorkDecision?
 pub fn Client::settle(Self, Int32, String, String) -> Self
 pub fn Client::toggle_book(Self, String) -> Self
 pub fn Client::toggle_source(Self, String) -> Self

@@ -45,6 +45,87 @@ fn collaboration_book_assessment_needs_attention(
 }
 
 ///|
+fn render_collaboration_review_controls(
+  dispatch : Dispatch[Msg],
+  state : @collaboration.Client,
+  disabled : Bool,
+) -> @rabbita.Html {
+  div(class="request-desk-stack", [
+    div(
+      class="request-action-dock request-mode-dock",
+      attrs=@html.Attrs::build().role("group").aria_label("审核结论"),
+      [("approve", "批准"), ("reject", "拒绝"), ("defer", "暂缓")].map(item => {
+        let selected = state.work_fields.get("work_decision") == Some(item.0)
+        button(
+          class=if selected {
+            "request-action-button is-active"
+          } else {
+            "request-action-button"
+          },
+          attrs=@html.Attrs::build()
+            .disabled(disabled)
+            .aria_pressed(if selected { "true" } else { "false" }),
+          on_click=dispatch(CollaborationEdit("work_decision", item.0)),
+          item.1,
+        )
+      }),
+    ),
+    work_field(dispatch, state, "rationale", "决定理由", multiline=true),
+    button(
+      class="request-submit",
+      attrs=@html.Attrs::build().disabled(
+        disabled || !state.review_decision_ready(),
+      ),
+      on_click=dispatch(CollaborationAction("oneoff-decide")),
+      "提交我的决定",
+    ),
+  ])
+}
+
+///|
+fn render_collaboration_review_decision(
+  dispatch : Dispatch[Msg],
+  state : @collaboration.Client,
+  work : @collaboration.OneoffWork,
+  decision : @collaboration.WorkDecision,
+  selected_id : String?,
+  disabled : Bool,
+) -> @rabbita.Html {
+  let own = !work.operator_id.is_empty() &&
+    work.operator_id == decision.reviewer_id
+  let recorded = decision.decision != "pending"
+  div(class="request-desk-stack", [
+    p(decision.reviewer_name + " · " + decision.prompt),
+    p(
+      collaboration_status_label(decision.decision) +
+      (if decision.rationale.is_empty() {
+        ""
+      } else {
+        " · " + decision.rationale
+      }),
+    ),
+    if own && selected_id == Some(decision.decision_id) {
+      render_collaboration_review_controls(dispatch, state, disabled)
+    } else if own {
+      button(
+        class="control-button",
+        attrs=@html.Attrs::build().disabled(disabled),
+        on_click=dispatch(
+          CollaborationEdit("work_decision_id", decision.decision_id),
+        ),
+        if recorded {
+          "修改决定"
+        } else {
+          "处理决定"
+        },
+      )
+    } else {
+      @html.nothing
+    },
+  ])
+}
+
+///|
 fn render_collaboration_work(
   dispatch : Dispatch[Msg],
   state : @collaboration.Client,
@@ -53,6 +134,9 @@ fn render_collaboration_work(
   let work = state.work.unwrap_or(
     @collaboration.empty_work(state.draft.draft_id, state.revision),
   )
+  let selected_id = state
+    .selected_review_decision()
+    .map(decision => decision.decision_id)
   div(class="request-desk-stack", [
     h3("任务进度"),
     p(collaboration_status_label(work.status)),
@@ -125,55 +209,10 @@ fn render_collaboration_work(
         },
         div(
           work.decisions.map(decision => {
-            div(class="request-desk-stack", [
-              p(decision.reviewer_name + " · " + decision.prompt),
-              p(
-                collaboration_status_label(decision.decision) +
-                " · " +
-                decision.rationale,
-              ),
-              button(
-                attrs=@html.Attrs::build().disabled(
-                  disabled || work.operator_id != decision.reviewer_id,
-                ),
-                on_click=dispatch(
-                  CollaborationEdit("work_decision_id", decision.decision_id),
-                ),
-                "处理这项决定",
-              ),
-            ])
-          }),
-        ),
-        p("选择上方属于你的决定，再提交结论和理由。"),
-        div(
-          class="request-actions",
-          ["approve", "reject", "defer"].map(choice => {
-            button(
-              attrs=@html.Attrs::build().disabled(
-                disabled || work.operator_id.is_empty(),
-              ),
-              on_click=dispatch(CollaborationEdit("work_decision", choice)),
-              match choice {
-                "approve" => "批准记录"
-                "reject" => "拒绝"
-                _ => "暂缓"
-              },
+            render_collaboration_review_decision(
+              dispatch, state, work, decision, selected_id, disabled,
             )
           }),
-        ),
-        p(
-          "所选结论：" +
-          collaboration_status_label(
-            state.work_fields.get("work_decision").unwrap_or(""),
-          ),
-        ),
-        work_field(dispatch, state, "rationale", "决定理由", multiline=true),
-        button(
-          attrs=@html.Attrs::build().disabled(
-            disabled || work.operator_id.is_empty(),
-          ),
-          on_click=dispatch(CollaborationAction("oneoff-decide")),
-          "提交我的决定",
         ),
       ])
     },

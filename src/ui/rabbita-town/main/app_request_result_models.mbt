@@ -56,17 +56,11 @@ fn operator_request_failure_model(model : Model, error : String) -> Model {
 }
 
 ///|
-fn book_template_request_success_model(
-  model : Model,
-  request_id : String,
-  status : String,
-) -> Model {
+fn book_template_request_success_model(model : Model) -> Model {
   {
     ..model,
     book_request_submitting: false,
-    book_request_status: book_template_request_success_status(
-      request_id, status,
-    ),
+    book_request_status: "研究请求已排队。",
     live_autonomy: parse_bootstrap_live_autonomy(),
     live_autonomy_version: live_autonomy_version(),
     book_template_requests: parse_bootstrap_book_template_requests(),

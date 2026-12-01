@@ -3,6 +3,7 @@ fn render_book_template_composer(
   dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
+  let disabled = model.book_request_submitting
   article(class="request-composer book-template-composer", [
     render_book_template_request_field_grid(dispatch, model),
     render_request_textarea_field(
@@ -11,6 +12,7 @@ fn render_book_template_composer(
       model.book_request_websites,
       value => dispatch(SetBookRequestWebsites(value)),
       compact=true,
+      disabled~,
     ),
     render_request_textarea_field(
       "Purpose",
@@ -18,6 +20,7 @@ fn render_book_template_composer(
       model.book_request_purpose,
       value => dispatch(SetBookRequestPurpose(value)),
       compact=true,
+      disabled~,
     ),
     render_advanced_details(
       "检查频率与分析规则",
@@ -31,6 +34,7 @@ fn render_book_template_composer(
           "60",
           model.book_request_cadence,
           value => dispatch(SetBookRequestCadence(value)),
+          disabled~,
         ),
         render_request_textarea_field(
           "Special analysis rules",
@@ -38,6 +42,7 @@ fn render_book_template_composer(
           model.book_request_analysis_method,
           value => dispatch(SetBookRequestAnalysisMethod(value)),
           compact=true,
+          disabled~,
         ),
       ],
     ),
@@ -45,7 +50,7 @@ fn render_book_template_composer(
     div(class="request-submit-row", [
       button(
         class="control-button request-submit",
-        disabled=model.book_request_submitting,
+        disabled~,
         on_click=dispatch(SubmitBookTemplateRequest),
         town_ui_label(
           "plus",
@@ -77,12 +82,14 @@ fn render_book_template_request_field_grid(
       model.book_request_title,
       value => dispatch(SetBookRequestTitle(value)),
       wide=true,
+      disabled=model.book_request_submitting,
     ),
     render_request_input_field(
       "Book id",
       "research-opc-pdf-watch",
       model.book_request_book_id,
       value => dispatch(SetBookRequestBookId(value)),
+      disabled=model.book_request_submitting,
     ),
   ])
 }

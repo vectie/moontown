@@ -51,6 +51,9 @@ fn update_book_template_request_form(
   model : Model,
   field : BookTemplateRequestFormField,
 ) -> Model {
+  if model.book_request_submitting {
+    return model
+  }
   match field {
     BookTemplateRequestTitle(value) => { ..model, book_request_title: value, }
     BookTemplateRequestBookId(value) =>

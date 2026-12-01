@@ -65,9 +65,13 @@ priv enum RequestStatusTone {
 
 ///|
 fn request_status_tone_kind(status : String) -> RequestStatusTone {
-  if status.contains("failed") || status.contains("Failed") {
+  if status.has_prefix("提交未确认") ||
+    status.contains("failed") ||
+    status.contains("Failed") {
     RequestAlert
-  } else if status.contains("Accepted") || status.contains("Ready") {
+  } else if status.has_prefix("研究请求已排队") ||
+    status.contains("Accepted") ||
+    status.contains("Ready") {
     RequestCalm
   } else {
     RequestNeutral

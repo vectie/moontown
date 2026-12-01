@@ -19,12 +19,14 @@ fn submit_operator_request_update(
 fn submit_book_template_request_update(
   dispatch : Dispatch[Msg],
   model : Model,
+  submit~ : (Dispatch[Msg], Model) -> Cmd = submit_book_template_request_cmd,
 ) -> (Cmd, Model) {
+  if model.book_request_submitting {
+    return model_only_update(model)
+  }
   if book_template_request_ready(model) {
-    (
-      submit_book_template_request_cmd(dispatch, model),
-      book_template_request_submitting_model(model),
-    )
+    let pending = book_template_request_submitting_model(model)
+    (submit(dispatch, pending), pending)
   } else {
     model_only_update(
       book_template_request_missing_required_fields_model(model),
@@ -79,15 +81,14 @@ fn book_template_request_result_update(
   raw : String,
   model : Model,
 ) -> (Cmd, Model) {
+  if !model.book_request_submitting {
+    return model_only_update(model)
+  }
   let result = parse_request_submit_result(raw)
-  if result.ok {
-    let request_id = result.request_id.unwrap_or("book-template-request")
-    let status = result.status.unwrap_or("pending")
-    model_only_update(
-      book_template_request_success_model(model, request_id, status),
-    )
+  if result.ok && result.request_id is Some(request_id) && has_text(request_id) {
+    model_only_update(book_template_request_success_model(model))
   } else {
-    let error = result.error.unwrap_or("unknown error")
+    let error = result.error.unwrap_or("服务未返回请求编号。")
     model_only_update(book_template_request_failure_model(model, error))
   }
 }
@@ -110,16 +111,6 @@ fn operator_request_failure_status(error : String) -> String {
 }
 
 ///|
-fn book_template_request_success_status(
-  request_id : String,
-  status : String,
-) -> String {
-  ignore(request_id)
-  ignore(status)
-  "Book request queued. MoonTown will install it through the book workflow."
-}
-
-///|
 fn book_template_request_failure_status(error : String) -> String {
-  "Could not queue the book request: \{error}"
+  "提交未确认，请先核对研究状态。\{error}"
 }

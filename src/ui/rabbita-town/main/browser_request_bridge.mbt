@@ -65,7 +65,7 @@ extern "js" fn submit_book_template_request_json(
   #|     });
   #|     const text = await response.text();
   #|     if (globalThis.__moontownRefreshRuntimeSnapshots) {
-  #|       await globalThis.__moontownRefreshRuntimeSnapshots();
+  #|       Promise.resolve().then(() => globalThis.__moontownRefreshRuntimeSnapshots()).catch(() => {});
   #|     }
   #|     if (!response.ok) {
   #|       try {

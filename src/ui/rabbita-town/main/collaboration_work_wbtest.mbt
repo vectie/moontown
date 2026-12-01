@@ -55,16 +55,37 @@ test "oneoff rendered form exposes explicit run retained contributions independe
   for
     expected in [
       "Exact retained contribution", "&lt;unsafe&gt;", "Alex Reviewer", "Sam Reviewer",
-      "提交我的决定", "提交到知识册", "刷新知识册状态", "查看上一来源版本",
+      "修改决定", "提交到知识册", "刷新知识册状态", "查看上一来源版本",
       "这是上次读取的状态", "collaboration-work_information_severity",
     ] {
     assert_true(html.contains(expected), msg=expected)
   }
   assert_false(html.contains("开始执行"))
   assert_false(html.contains("恢复原任务"))
-  let payload = collaboration_work_payload(
-    state.edit("work_book_id", "water").edit("work_rationale", "Exact review"),
+  assert_false(html.contains("提交我的决定"))
+  let other = state.edit("work_decision_id", "resolve-objection")
+  assert_false(
+    disclosure_test_html(render_collaboration_work(dispatch, other)).contains(
+      "提交我的决定",
+    ),
   )
+  let selected = state.edit("work_decision_id", "review-result")
+  let incomplete = disclosure_test_html(
+    render_collaboration_work(dispatch, selected),
+  )
+  assert_true(
+    incomplete.contains("disabled") && incomplete.contains("提交我的决定"),
+  )
+  let ready = selected
+    .edit("work_decision", "approve")
+    .edit("work_rationale", "Exact review")
+  let approval = disclosure_test_html(
+    render_collaboration_work(dispatch, ready),
+  )
+  assert_true(approval.contains("aria-pressed=\"true\""))
+  assert_true(approval.contains("提交我的决定"))
+  assert_false(approval.contains("所选结论"))
+  let payload = collaboration_work_payload(ready.edit("work_book_id", "water"))
   assert_true(
     payload
     is {

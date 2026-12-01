@@ -8,6 +8,13 @@ test "request status tone kind classifies failed accepted ready and neutral text
     request_status_tone_kind("Accepted standing watch") is RequestCalm,
   )
   assert_true(request_status_tone_kind("Ready to submit") is RequestCalm)
+  assert_true(
+    request_status_tone_kind("研究请求已排队。") is RequestCalm,
+  )
+  assert_true(
+    request_status_tone_kind("提交未确认，请先核对研究状态。")
+    is RequestAlert,
+  )
   assert_true(request_status_tone_kind("Waiting for input") is RequestNeutral)
 }
 
