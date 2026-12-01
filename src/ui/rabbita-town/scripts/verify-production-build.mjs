@@ -21,6 +21,16 @@ const distRoot = path.join(frontendRoot, 'dist')
 const MAX_DIST_BYTES = 74 * 1024 * 1024
 const REQUIRED_BROWSER_FILES = [
   'landmark-studio/wlxk.html',
+  'landmark-studio/fab.html',
+  'landmark-studio/fab.js',
+  'landmark-studio/fab-model.js',
+  'landmark-studio/fab-nxe-assemblies.js',
+  'landmark-studio/fab-assembly-hardware.js',
+  'landmark-studio/fab-process-assemblies.js',
+  'landmark-studio/fab-route.js',
+  'landmark-studio/fab-facilities.js',
+  'landmark-studio/fab-moonmold.js',
+  'landmark-studio/fab.css',
   'index.html',
   'viewport.html',
   'operations.html',

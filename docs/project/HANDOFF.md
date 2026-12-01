@@ -1,5 +1,53 @@
 # MoonTown handoff notes
 
+## 2026-12-01 · Fab-wide mechanical assemblies
+
+Every station now uses the same cutaway assembly picker and instanced hardware primitives. The model records animation anchors during construction and generates part instances when the machine is first inspected, so the walking view starts without the detailed geometry. Static assembly exports use the selected station's reference pose and share factory coordinates. The [station-by-station hardware list](fab-reference-catalog.md#inspectable-assemblies-across-the-line) links the public design basis.
+
+## 2026-12-01 · NXE mechanical assemblies
+
+The [NXE assembly references](fab-reference-catalog.md#mechanical-assemblies) record public evidence for ten hardware groups. Group geometry is instanced and shown in cutaway mode. The robot wrist, wafer tables and reticle details use their existing animated parents. The MoonMold exporter splits the ten additions into individual files to stay within the existing GLB size limit.
+
+## 2026-12-01 · Fab animation coverage
+
+Opening a cutaway plays every chapter in order. Choosing a chapter loops that mechanism, and the play icon restarts the full sequence. Reduced-motion users enter a still view and can opt into playback. Test animation by sampling visible mesh transforms across all 36 chapters. Advancing a time counter alone can hide unanimated mechanisms. Keep the handoff endpoints consistent for the wafer, its fixture and the receiving tool.
+
+## 2026-12-01 · Fab equipment pictures
+
+The [picture catalog](fab-reference-catalog.md) records manufacturer exterior and component references per station. Verify picture captions against the product pages before using them to change a tool. Photos from different semiconductor lines inform this illustrative room, so the model avoids representing the footprint or the interior as a vendor installation drawing. The project generates its geometry and ships no vendor photos.
+
+In a narrow embedded viewer, OrbitControls caps the camera distance before the wide factory section fits. The facility view adjusts projection zoom using the canvas aspect ratio so all four decks stay in frame without changing orbit limits.
+
+The individual cutaways use model-space chapter targets to frame small moving components. Use the [machine-by-machine rebuild](fab-reference-catalog.md#machine-by-machine-rebuild) to distinguish vendor-specific evidence from generic process diagrams. In particular the VECTOR chamber is a common multi-station module, and the DISCO dual-cut table travels underneath the two blades. Keep animated meshes out of the static instancing batch.
+
+## 2026-12-01 · Fab layout and MoonMold
+
+The walkthrough uses twelve tool stations and a one-way overhead rail with a clearance check between carriers. The training itinerary returns to coat/develop and metrology at different points, and a separate tray conveyor carries packages from assembly to final test. The fan deck, cleanroom, subfab and utility deck use the public Intel fab layout as a reference.
+
+Run `scripts/export-fab-moonmold.mbtx` against the fab preview. It builds positional GLBs and calls the sibling MoonMold reference importer to create editable layouts. MoonMold embeds original bytes for each placement and caps its compact layout at 2 MB. Use the small 16-placement envelope overview for the full site and separate, co-registered detail files for individual zones. Glass, effects, labels and animations stay in the browser scene.
+
+## 2026-12-01 · Fab EUV reference
+
+LI-03 uses the public NXE:3400C documentation and ASML's NXE open-machine and light-path images. The violet rays explain the order of reflections. Mesh dimensions, mirror prescriptions, dwell times and film effects are illustrative. Keep High NA EXE specifications separate from the NXE reference. [NXE:3400C](https://www.asml.com/en/products/euv-lithography-systems/twinscan-nxe3400c) · [ASML light-path video](https://www.youtube.com/watch?v=aR-4AH6n_w8) · [TWINSCAN](https://www.asml.com/en/company/stories/2021/twinscan-20-years-innovation).
+
+## 2026-12-01 · Fab tool cutaways
+
+Inspection moves the selected tool into a separate scene in the same Three.js renderer, then restores its mount and the saved camera on close. Only batch static box meshes. Moving parts must stay in their own groups because batching detaches the original mesh and its later transforms no longer render.
+
+## 2026-11-30 · Semiconductor fab preview
+
+The fab is a fictional cleanroom with three simulated batches and six tool stations. The standalone `landmark-studio/fab.html` and the town's `?study=fab` dialog use the same scene. Keep the assets in `src/ui/landmark-studio/web/` so the normal landmark packaging step includes them without adding a Three.js request to outdoor startup. The town dialog keeps its outer return control until the iframe confirms its own toolbar is usable. Validate messages against both the frame window and origin, and remove the listener when the dialog closes.
+
+Use `scripts/check-fab-tour.mbtx` for standalone and embedded browser checks. `FAB_URL` selects the standalone build and `FAB_TOWN_URL` selects the town build. The local preview overlays the rebuilt Rabbita bundle and fab assets on the November 29 verified release assets. The older local `main` checkout still pins Rabbita 0.14, which fails with the current MoonBit compiler. The migrated workspace builds with Rabbita 0.17.2.
+
+## 2026-11-29 · Main deployment and north-exit acceptance
+
+Deployed `github/main` `08ab19e5` to `moontown-platform` by replacing only the `public-assets` image with `moon/hosted-apps@sha256:73b0b3eabe52e25d646e4a824e17f927b5b0f2fed24062713a82ad04f289fcb8`. Gateway runtime, permissions, storage and other services were preserved. Actual browser walking crossed the north exit outward and back; 926 browser tests and full static-production verification passed. Evidence and exact acceptance coordinates: `output/town-main-deploy-20261129/DEPLOYMENT.md`.
+
+Legacy authoring `.mbtx` helpers still need RC1 frontmatter/package-version adaptations; this release applied them only in its isolated source tree. Recompiling landmark models invalidates projection signatures: rebake landmark and regional projections and both camera atlases rather than changing signature files to bypass checks. Retain the main navigation graph (`9599231f…`) and current tracked boundary as a pair.
+
+The registry TLS certificate expired on November 28. Transfers used its Kubernetes-attested public key and verified OCI digests; the release was imported into the assigned node's cache with an explicit digest reference. Trust settings were not weakened or changed, and no registry restart occurred. Uncached pulls remain blocked until certificate renewal. The local/remote deployment receipts retain the full details.
+
 ## 2026-11-23 · NAT 对照实验恢复内网访问
 
 用户随后授权在 `.191` 启动临时测试服务，并亲自操作公网 18091 映射。两台同端口对照发现：新增／切换临时 NAT 后原 8443 恢复，删除临时 NAT 后两台同时重新超时（服务仍运行、LAN 直连正常、外网正常）。14:38 用户重新保存正式 `8443 → .173:443` 映射后，两台原 8443/443/32123 恢复；没有改 Nginx、服务器网络、权限隔离或 DNS/hosts。两台临时服务已停止、18091 映射已删除；14:44 间隔复测两台四个业务路径均 200，外网 8443 也为 200，临时目录已清理、端口无监听。外网 443 未纳入最终验收。详细时间线和证据边界见 [NAT 对照记录](nat-probe-comparison-2026-11-23.md)。这支持映射应用／回流运行状态问题，但没有网关内部日志可证明具体缓存机制或归责。

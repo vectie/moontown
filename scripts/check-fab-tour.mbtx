@@ -1,0 +1,275 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn main {
+  let script =
+    #|const assert = require('node:assert/strict');
+    #|const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    #|const {mkdir} = require('node:fs/promises');
+    #|const out = process.env.FAB_SCREENSHOTS;
+    #|const standalone = process.env.FAB_URL || 'http://127.0.0.1:17880/landmark-studio/fab.html';
+    #|const town = process.env.FAB_TOWN_URL;
+    #|async function screenshot(page, name) {
+    #|  if (!out) return;
+    #|  await mkdir(out, {recursive:true});
+    #|  await page.screenshot({path:out+'/'+name+'.png'});
+    #|}
+    #|async function exercise(page, view) {
+    #|  const stage=view.locator('#fab-stage[data-ready=true]');
+    #|  await stage.waitFor();
+    #|  await view.locator('#fab-stage[data-camera]').waitFor();
+    #|  const initial=await stage.getAttribute('data-camera');
+    #|  const carrier=await stage.getAttribute('data-pods');
+    #|  const agents=await stage.getAttribute('data-agent-positions');
+    #|  const canvas=view.locator('#fab-canvas');
+    #|  await canvas.focus();
+    #|  await page.keyboard.down('w');
+    #|  await page.waitForTimeout(650);
+    #|  await page.keyboard.up('w');
+    #|  assert.notEqual(await stage.getAttribute('data-camera'),initial,'W must walk');
+    #|  assert.ok(Number(initial.split(',')[2])-Number((await stage.getAttribute('data-camera')).split(',')[2])>.4);
+    #|  assert.notEqual(await stage.getAttribute('data-pods'),carrier,'carrier should move');
+    #|  assert.notEqual(await stage.getAttribute('data-agent-positions'),agents,'agent should walk');
+    #|  await screenshot(page,'cleanroom');
+    #|  await view.locator('#fab-stage[data-working-wafers="2"]').waitFor();
+    #|  await view.getByRole('button',{name:/光刻/}).click();
+    #|  assert.match(await view.locator('#fab-tool-name').innerText(),/光刻/);
+    #|  // Let the first station camera reach the canvas before selecting another.
+    #|  await stage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    #|  await screenshot(page,'lithography');
+    #|  const tools=[
+    #|    ['晶圆入库','ST-01','提升'],['薄膜沉积','DP-02','沉积'],
+    #|    ['光刻','LI-03','反射光路'],['刻蚀','ET-04','等离子刻蚀'],
+    #|    ['量测','IN-05','采样'],['电性测试','TE-06','探针接触'],
+    #|    ['单片清洗','WC-07','喷淋'],['涂胶显影','CT-08','烘烤'],
+    #|    ['离子注入','IM-09','质量筛选'],['CMP 抛光','CP-10','抛光'],
+    #|    ['划片贴装','PK-11','沿划片道切割'],['封装终测','FT-12','插座测试'],
+    #|  ];
+    #|  for(const [name,id,step] of tools){
+    #|    const prior=await stage.getAttribute('data-camera');
+    #|    await view.locator('#fab-stations').getByRole('button',{name:new RegExp(name)}).click();
+    #|    await view.locator('#fab-stage:not([data-camera="'+prior+'"])').waitFor();
+    #|    const from=await stage.getAttribute('data-camera');
+    #|    await view.getByRole('button',{name:'打开设备'}).click();
+    #|    await view.locator('#fab-stage[data-machine="'+id+'"][data-cover-lift="1.000"]').waitFor();
+    #|    await view.getByText('设备与原理',{exact:true}).click();
+    #|    for(const source of ['#fab-tool-reference','#fab-process-reference']){
+    #|      assert.match(await view.locator(source).getAttribute('href'),/^https:\/\//);
+    #|      assert.ok(await view.locator(source).isVisible());
+    #|    }
+    #|    await view.getByText('设备与原理',{exact:true}).click();
+    #|    const firstChapterCamera=await stage.getAttribute('data-camera');
+    #|    await view.getByRole('button',{name:step,exact:true}).click();
+    #|    assert.equal(await stage.getAttribute('data-process-step'),'1');
+    #|    await view.locator('#fab-stage:not([data-camera="'+firstChapterCamera+'"])').waitFor();
+    #|    assert.ok(await view.locator('#fab-step-detail').textContent());
+    #|    await view.locator('#fab-stage[data-process-motion^="0.6"], #fab-stage[data-process-motion^="0.7"]').first().waitFor();
+    #|    await screenshot(page,'cutaway-'+id);
+    #|    await view.getByText('机械总成',{exact:true}).click();
+    #|    const selector=view.locator('#fab-assembly');
+    #|    const partIds=await selector.locator('option').evaluateAll(options=>options.slice(1).map(option=>option.value));
+    #|    assert.equal(partIds.length,id==='LI-03'?10:4);
+    #|    assert.equal(new Set(partIds).size,partIds.length);
+    #|    const allParts=await view.locator('#fab-assembly-detail').textContent();
+    #|    assert.ok(Number.parseInt(allParts,10)>=(id==='LI-03'?1000:90),id+' missing hardware');
+    #|    console.log(id,'assembly detail:',allParts);
+    #|    for(const part of partIds){
+    #|      await selector.selectOption(part);
+    #|      assert.equal(await selector.inputValue(),part);
+    #|      assert.match(await view.locator('#fab-assembly-detail').textContent(),/\d+ 个建模部件/);
+    #|      if(['source','controls','stages','spindles','scrub'].includes(part))await screenshot(page,id+'-'+part);
+    #|    }
+    #|    await selector.selectOption('');
+    #|    assert.equal(await stage.getAttribute('data-process-step'),'1');
+    #|    await screenshot(page,'machine-'+id);
+    #|    await view.getByText('机械总成',{exact:true}).click();
+    #|    if(id!=='LI-03'){
+    #|      await view.locator('#fab-steps').getByRole('button').nth(2).click();
+    #|      assert.equal(await stage.getAttribute('data-process-step'),'2');
+    #|      assert.ok(await view.locator('#fab-step-detail').textContent());
+    #|    }
+    #|    if(id==='LI-03'){
+    #|      await view.getByRole('button',{name:'锡滴光源',exact:true}).click();
+    #|      await view.locator('#fab-stage[data-process-step="0"][data-process-motion^="0.7"]').waitFor();
+    #|      await screenshot(page,'euv-source');
+    #|      await view.getByRole('button',{name:'双台扫描',exact:true}).click();
+    #|      await view.locator('#fab-stage[data-process-step="2"][data-process-motion^="0.6"]').waitFor();
+    #|      await screenshot(page,'euv-twinscan');
+    #|      await canvas.focus();
+    #|      await page.keyboard.press('Escape');
+    #|    }
+    #|    else await view.getByRole('button',{name:'返回洁净室'}).click();
+    #|    await view.locator('#fab-stage[data-mode=walk][data-camera="'+from+'"]').waitFor().catch(async error=>{
+    #|      throw new Error(id+' return expected '+from+'; got '+await stage.getAttribute('data-mode')+' '+await stage.getAttribute('data-camera'),{cause:error});
+    #|    });
+    #|    assert.equal(await stage.getAttribute('data-camera'),from);
+    #|  }
+    #|  const beforeSwitch=await stage.getAttribute('data-camera');
+    #|  await view.getByRole('button',{name:'打开设备'}).click();
+    #|  await view.locator('#fab-stage[data-machine="FT-12"]').waitFor();
+    #|  await view.getByRole('button',{name:'播放完整工艺'}).click();
+    #|  const cycleStep=index=>view.locator('#fab-stage[data-machine="FT-12"][data-process-step="'+index+'"]');
+    #|  await cycleStep(1).waitFor();
+    #|  await view.getByRole('button',{name:'暂停模拟'}).click();
+    #|  const pausedMotion=await stage.getAttribute('data-process-motion');
+    #|  await page.waitForTimeout(260);
+    #|  assert.equal(await stage.getAttribute('data-process-motion'),pausedMotion);
+    #|  assert.equal(await stage.getAttribute('data-process-step'),'1');
+    #|  await view.getByRole('button',{name:'播放模拟'}).click();
+    #|  await cycleStep(2).waitFor();
+    #|  await cycleStep(0).waitFor();
+    #|  await view.locator('#fab-stations').getByRole('button',{name:/光刻/}).click();
+    #|  await view.locator('#fab-stage[data-machine="LI-03"]').waitFor();
+    #|  await view.getByRole('button',{name:'返回洁净室'}).click();
+    #|  await view.locator('#fab-stage[data-mode=walk][data-camera="'+beforeSwitch+'"]').waitFor();
+    #|  await view.getByRole('button',{name:'暂停模拟'}).click();
+    #|  const stopped=await stage.getAttribute('data-pods');
+    #|  await page.waitForTimeout(280);
+    #|  assert.equal(await stage.getAttribute('data-pods'),stopped);
+    #|  await view.getByRole('button',{name:'播放模拟'}).click();
+    #|  await view.getByRole('button',{name:'总览'}).click();
+    #|  await screenshot(page,'overview');
+    #|  await view.getByRole('button',{name:'设施',exact:true}).click();
+    #|  await view.locator('#fab-stage[data-facility=stack]').waitFor();
+    #|  await view.getByRole('button',{name:'洁净空气',exact:true}).click();
+    #|  await view.locator('#fab-stage[data-system=air]').waitFor();
+    #|  await screenshot(page,'factory-air');
+    #|  await view.locator('#fab-deck').selectOption('sub');
+    #|  await view.locator('#fab-stage[data-facility=sub][data-system=""]').waitFor();
+    #|  await screenshot(page,'subfab');
+    #|  await view.getByRole('button',{name:'超纯水',exact:true}).click();
+    #|  await view.locator('#fab-stage[data-facility=stack][data-system=water]').waitFor();
+    #|  await view.getByRole('button',{name:'步行',exact:true}).click();
+    #|  await view.getByRole('button',{name:'跟随'}).click();
+    #|  assert.equal(await view.getByRole('button',{name:'跟随'}).getAttribute('aria-pressed'),'true');
+    #|  await screenshot(page,'follow');
+    #|  console.log('Fab draw budget',await stage.getAttribute('data-draw-calls'),await stage.getAttribute('data-triangles'),await stage.getAttribute('data-buffer'));
+    #|}
+    #|(async()=>{
+    #|  const browser=await chromium.launch({channel:'chrome'});
+    #|  try {
+    #|    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    #|    const errors=[];
+    #|    page.on('pageerror',e=>errors.push(e.stack||e.message));
+    #|    if(town){
+    #|      const loaded=[];
+    #|      page.on('request',r=>{if(/\/fab(?:-model)?\.(html|js|css)$/.test(new URL(r.url()).pathname))loaded.push(r.url());});
+    #|      await page.goto(town);
+    #|      const entrance=page.getByRole('button',{name:'晶圆厂',exact:true}).filter({visible:true});
+    #|      await entrance.first().waitFor();
+    #|      assert.deepEqual(loaded,[],'Town loaded fab before entry');
+    #|      const before=page.url();
+    #|      const mapCamera=()=>page.evaluate(()=>{
+    #|        const c=globalThis.__moontownGoldenValleyCamera;
+    #|        return c?[c.x,c.y,c.z]:null;
+    #|      });
+    #|      await page.waitForFunction(()=>globalThis.__moontownGoldenValleyCamera?.livingRoom);
+    #|      const beforeCamera=await mapCamera();
+    #|      await entrance.first().click();
+    #|      const dialog=page.locator('dialog[data-study=fab]');
+    #|      await dialog.waitFor();
+    #|      const view=dialog.frameLocator('iframe');
+    #|      await exercise(page,view);
+    #|      await view.getByRole('button',{name:'返回小镇'}).click();
+    #|      await dialog.waitFor({state:'detached'});
+    #|      assert.equal(page.url(),before);
+    #|      assert.deepEqual(await mapCamera(),beforeCamera);
+    #|      await page.goForward();
+    #|      await view.locator('#fab-stage[data-ready=true]').waitFor();
+    #|      await view.locator('#fab-canvas').focus();
+    #|      await page.keyboard.press('Escape');
+    #|      await dialog.waitFor({state:'detached'});
+    #|      assert.equal(page.url(),before);
+    #|      const direct=new URL(town);
+    #|      direct.searchParams.set('study','fab');
+    #|      await page.goto(direct.href);
+    #|      await view.locator('#fab-stage[data-ready=true]').waitFor();
+    #|      await view.getByRole('button',{name:'返回小镇'}).click();
+    #|      await dialog.waitFor({state:'detached'});
+    #|      assert.equal(page.url(),before);
+    #|      console.log('Town entry, return, forward and Escape passed');
+    #|    }else{
+    #|      await page.goto(standalone);
+    #|      const animations=await page.evaluate(async()=>{
+    #|        const {buildFab,poseTool,stations}=await import('./fab-model.js');
+    #|        return buildFab().machines.flatMap(machine=>stations[machine.index].steps.map(([title],step)=>{
+    #|          const poses=new Set();
+    #|          for(const t of [.07,.21,.39,.58,.73,.91]){
+    #|            poseTool(machine,step,t,true,true);
+    #|            machine.root.updateMatrixWorld(true);
+    #|            const visible=[];
+    #|            machine.root.traverseVisible(object=>{
+    #|              if(!object.isMesh)return;
+    #|              if(!object.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid pose '+title);
+    #|              visible.push([object.id,...object.matrixWorld.elements.map(x=>x.toFixed(4))]);
+    #|            });
+    #|            poses.add(JSON.stringify(visible));
+    #|          }
+    #|          return [stations[machine.index].id,title,poses.size];
+    #|        }));
+    #|      });
+    #|      assert.equal(animations.length,36);
+    #|      for(const [id,title,poses] of animations)assert.ok(poses>=3,id+' '+title+' must have distinct motion');
+    #|      console.log('Checked geometry motion and finite transforms in all',animations.length,'chapters');
+    #|      const logistics=await page.evaluate(async()=>{
+    #|        const {stations}=await import('./fab-model.js');
+    #|        const {makeRoute,startLots,tickRoutes,routeView}=await import('./fab-route.js');
+    #|        const route=makeRoute(stations),lots=startLots(route);
+    #|        let minimum=Infinity,sawTrays=false;
+    #|        for(let tick=0;tick<18000;tick++){
+    #|          tickRoutes(route,lots,.05);
+    #|          for(let i=0;i<lots.length;i++)for(let j=i+1;j<lots.length;j++){
+    #|            const gap=Math.abs(lots[i].distance-lots[j].distance);
+    #|            minimum=Math.min(minimum,gap,96.8-gap);
+    #|          }
+    #|          sawTrays ||= lots.some(lot=>routeView(route,lot).packages);
+    #|        }
+    #|        return {minimum,sawTrays,completed:lots.map(lot=>lot.completed),
+    #|          trackVisits:route.filter(visit=>visit.id==='CT-08').map(visit=>visit.operation)};
+    #|      });
+    #|      assert.ok(logistics.minimum>=1.899,'carrier clearance '+JSON.stringify(logistics));
+    #|      assert.ok(logistics.completed.every(value=>value>=3),JSON.stringify(logistics));
+    #|      assert.equal(logistics.sawTrays,true);
+    #|      assert.deepEqual(logistics.trackVisits,['coat','develop']);
+    #|      console.log('Factory route',logistics);
+    #|      await exercise(page,page);
+    #|      const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});
+    #|      await mobile.addInitScript(()=>Object.defineProperty(navigator,'deviceMemory',{get:()=>4}));
+    #|      await mobile.goto(standalone);
+    #|      const stage=mobile.locator('#fab-stage[data-ready=true]');
+    #|      await stage.waitFor();
+    #|      await mobile.locator('#fab-stage[data-buffer]').waitFor();
+    #|      assert.equal(await stage.getAttribute('data-playing'),'false');
+    #|      const [w,h]=(await stage.getAttribute('data-buffer')).split('x').map(Number);
+    #|      assert.ok(w*h<=400000);
+    #|      assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth),390);
+    #|      await screenshot(mobile,'mobile');
+    #|      const touch=await mobile.context().newCDPSession(mobile);
+    #|      const forward=await mobile.getByRole('button',{name:'向前'}).boundingBox();
+    #|      const from=await stage.getAttribute('data-camera');
+    #|      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:forward.x+22,y:forward.y+22}]});
+    #|      await mobile.waitForTimeout(600);
+    #|      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    #|      assert.notEqual(await stage.getAttribute('data-camera'),from,'Touch controls must walk');
+    #|      await mobile.locator('#fab-stations').getByRole('button',{name:/光刻/}).tap();
+    #|      await mobile.getByRole('button',{name:'打开设备'}).tap();
+    #|      await mobile.locator('#fab-stage[data-machine="LI-03"][data-cover-lift="1.000"]').waitFor();
+    #|      await mobile.getByRole('button',{name:'反射光路'}).tap();
+    #|      await mobile.locator('#fab-stage[data-process-step="1"][data-process-motion="1.000"]').waitFor();
+    #|      assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth),390);
+    #|      await screenshot(mobile,'mobile-cutaway');
+    #|      await mobile.getByRole('button',{name:'播放完整工艺'}).tap();
+    #|      await mobile.locator('#fab-stage[data-playing=true][data-process-step="0"]').waitFor();
+    #|      await mobile.locator('#fab-stage[data-process-step="0"][data-process-motion^="0.5"]').waitFor();
+    #|      console.log('Standalone walking, stations, simulation, following and mobile budget passed');
+    #|    }
+    #|    assert.deepEqual(errors,[]);
+    #|  } finally {await browser.close();}
+    #|})().catch(error=>{console.error(error);process.exitCode=1;});
+  @shell.Cmd("node", ["-e", script]).run()
+}

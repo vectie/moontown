@@ -242,7 +242,15 @@ fn render_street_living_room(
           },
         ),
       ),
-      div(class="street-header-actions", [render_public_platform_account()]),
+      div(class="street-header-actions", [
+        button(
+          id="street-fab",
+          class="street-button",
+          attrs=@html.Attrs::build().aria_haspopup("dialog"),
+          town_ui_label("building", "晶圆厂"),
+        ),
+        render_public_platform_account(),
+      ]),
     ]),
     @html.nav(
       class="street-destinations",

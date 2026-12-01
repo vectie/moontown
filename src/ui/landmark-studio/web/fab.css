@@ -1,0 +1,59 @@
+* { box-sizing: border-box; }
+body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; font-family: system-ui, sans-serif; }
+.viewer-fab .viewer-header { flex: none; padding-inline: 14px; }
+.fab-brand, .fab-tools, .fab-lot-actions { display: flex; align-items: center; gap: 8px; }
+.fab-brand h1 { margin: 0; font-size: 17px; white-space: nowrap; }
+.viewer-fab .fab-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 244px; overflow: hidden; }
+#fab-stage { position: relative; min-width: 0; min-height: 0; background: #cadfdf; overflow: hidden; }
+#fab-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#fab-canvas:active { cursor: grabbing; }
+#fab-reticle { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); color: white; font-size: 18px; text-shadow: 0 1px 4px #173d48; pointer-events: none; }
+#fab-loading, #fab-hint { position: absolute; left: 12px; padding: 8px 10px; border-radius: 8px; background: var(--viewer-paper); }
+#fab-loading { top: 12px; margin: 0; }
+#fab-hint { bottom: 12px; font-size: 12px; pointer-events: none; }
+#fab-motion { position: absolute; display: grid; bottom: 44px; left: 12px; grid-template-columns: repeat(3, 44px); gap: 4px; }
+#fab-motion button { touch-action: none; padding: 4px; font-size: 19px; }
+#fab-motion button:first-child { grid-column: 2; }
+#fab-motion button:nth-child(2) { grid-column: 1; }
+.fab-panel { min-height: 0; overflow: auto; padding: 16px; border-left: 1px solid var(--viewer-line); display: grid; align-content: start; gap: 16px; }
+.fab-lot { display: grid; gap: 8px; }
+.fab-lot label { font-weight: 600; }
+.fab-lot select { min-height: 44px; min-width: 0; flex: 1; border: 1px solid var(--viewer-line); border-radius: 8px; padding: 0 8px; background: var(--viewer-card); color: inherit; font: inherit; }
+#fab-lot-status { color: var(--viewer-muted); font-size: 13px; }
+#fab-progress { width: 100%; height: 7px; accent-color: var(--viewer-accent); }
+#fab-stations { display: grid; gap: 5px; }
+#fab-stations button { justify-content: space-between; }
+#fab-stations small { font-variant-numeric: tabular-nums; }
+#fab-facilities { display: grid; gap: 8px; }
+#fab-deck { min-height: 44px; border: 1px solid var(--viewer-line); border-radius: 8px; padding: 0 8px; background: var(--viewer-card); color: inherit; font: inherit; }
+#fab-systems { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 4px; }
+.fab-panel h2 { margin: 0 0 4px; font-size: 17px; }
+.fab-tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.fab-tool-heading h2 { margin: 0; }
+.fab-panel p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+#fab-open-tool { width: 100%; }
+#fab-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#fab-steps button { flex: 1 1 auto; padding-inline: 8px; }
+.viewer-fab #fab-selection { margin: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--viewer-line); }
+#fab-step-detail { margin: 0; }
+#fab-references a { display: block; color: var(--viewer-accent); font-size: 12px; }
+#fab-assembly { width: 100%; min-height: 44px; border: 1px solid var(--viewer-line); border-radius: 8px; padding: 0 8px; background: var(--viewer-card); color: inherit; font: inherit; }
+#fab-assembly-detail { margin-top: 6px; }
+.fab-metrics { margin: 0; display: flex; justify-content: space-between; gap: 8px; }
+.fab-metrics dd { margin: 0; font: 600 21px system-ui; }
+@media (max-width: 700px) {
+  .viewer-fab .viewer-header { height: auto; min-height: 58px; padding: 6px 8px; gap: 6px; }
+  .fab-brand, .fab-tools { gap: 4px; }
+  .fab-tools button { padding: 5px 7px; }
+  .fab-tools button:not(.viewer-icon-button) [data-icon], .fab-brand .viewer-badge { display: none; }
+  .viewer-fab .fab-main { grid-template-columns: 1fr; grid-template-rows: minmax(180px, 1fr) minmax(115px, 28dvh); }
+  .fab-panel { border-left: 0; border-top: 1px solid var(--viewer-line); padding: 10px 12px; gap: 10px; }
+  #fab-stations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #fab-stations button { padding: 5px 7px; justify-content: center; gap: 4px; }
+}
+@media (max-width: 340px) {
+  .fab-tools .viewer-icon-button { min-width: 38px; width: 38px; }
+  .fab-brand h1 { font-size: 14px; }
+}
+@media (pointer: coarse) { #fab-hint { display: none; } }
+@media (pointer: fine) { #fab-motion { display: none; } }

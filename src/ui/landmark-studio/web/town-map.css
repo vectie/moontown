@@ -35,6 +35,8 @@
 .town-studio-dialog header{min-height:52px;height:auto;box-sizing:border-box;gap:12px}
 .town-studio-dialog button{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--town-ui-accent,#3f614a)}
 .town-studio-dialog iframe{height:calc(100% - 52px)}
+.town-studio-dialog[data-fab-ready] > header { display: none; }
+.town-studio-dialog[data-fab-ready] > iframe { height: 100%; }
 @media(max-width:700px){.town-landmark-inspector{top:140px;right:12px;width:88px}.town-landmark-inspector:has(>details[open]){width:min(300px,calc(100vw - 24px))}.town-studio-dialog header strong{font-size:12px;line-height:1.5}.town-studio-dialog button{flex-shrink:0}}
 .town-landmark-inspector:not(:has(>details[open])){width:68px;background:#1d2922;color:#fff8e8;border-color:#52604e}
 .town-landmark-inspector>details:not([open])>summary{flex-direction:column;justify-content:center;gap:3px;padding:6px 10px;font-size:11px;min-height:54px}

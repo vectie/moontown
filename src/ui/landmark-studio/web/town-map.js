@@ -115,8 +115,8 @@ function openStudy(kind, district='', landmark=selected, unit='', fromHistory=fa
     }
     return;
   }
-  const tour=kind==='wlxk';
-  const studyId=tour?'wlxk':kind==='district'?'district/'+(district||'huiyuan'):'landmark/'+landmark.id;
+  const tour=kind==='wlxk',fab=kind==='fab';
+  const studyId=fab?'fab':tour?'wlxk':kind==='district'?'district/'+(district||'huiyuan'):'landmark/'+landmark.id;
   if(viewer?.dataset.study===studyId)return;
   if(viewer)viewer.close();
   if(!fromHistory){
@@ -126,10 +126,11 @@ function openStudy(kind, district='', landmark=selected, unit='', fromHistory=fa
     history.replaceState({...history.state,townViewerFrom:true},'');
   }
   globalThis.__moontownStudioOpen=true;
-  const url = tour?'wlxk.html':kind==='district'?'districts.html'+(unit?'?unit='+encodeURIComponent(unit):'')+'#'+encodeURIComponent(district||'huiyuan'):kind==='indoor' ? 'interior.html' : kind==='compute' ? 'datacenter.html' : `index.html#${landmark.id}`;
+  const url = fab?'fab.html?v=16':tour?'wlxk.html':kind==='district'?'districts.html'+(unit?'?unit='+encodeURIComponent(unit):'')+'#'+encodeURIComponent(district||'huiyuan'):`index.html#${landmark.id}`;
   const dialog=document.createElement('dialog');viewer=dialog;dialog.className='town-studio-dialog';dialog.dataset.study=studyId;
   const header=document.createElement('header');
-  const title=document.createElement('strong');title.textContent=tour?'能源谷漫游':kind==='district'?'住宅与园区':kind==='indoor'?'未来中心 · 室内':kind==='compute'?'数据中心 · 3D':landmark.title+' · 3D';
+  const title=document.createElement('strong');title.textContent=fab?'晶圆厂':tour?'能源谷漫游':kind==='district'?'住宅与园区':landmark.title+' · 3D';
+  dialog.setAttribute('aria-label',title.textContent);
   const close=document.createElement('button');close.innerHTML=icon('back')+'<span>小镇</span>';close.title='返回小镇';close.setAttribute('aria-label','返回小镇');const leave=()=>{
     if(history.state?.townViewerFrom && document.getElementById('street-overview'))history.back();
     else{const u=new URL(location.href);u.searchParams.delete('study');u.searchParams.delete('unit');history.replaceState(history.state,'',u);dialog.close()}
@@ -137,7 +138,28 @@ function openStudy(kind, district='', landmark=selected, unit='', fromHistory=fa
 
   header.append(title,close);
   const frame=document.createElement('iframe');frame.title=title.textContent;frame.src=new URL(url,import.meta.url).href;
-  viewer.append(header,frame);document.body.append(viewer);dialog.addEventListener('close',()=>{dialog.remove();if(viewer!==dialog)return;viewer=null;globalThis.__moontownStudioOpen=false;inspector?.querySelector(tour && districtSelection==='xingke'?'[data-action="wlxk"]':'[data-action="study"]')?.focus();render();},{once:true});dialog.showModal();close.focus();
+  const onMessage=event=>{
+    if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+    if(event.data==='moontown:close-fab')leave();
+    if(event.data==='moontown:fab-controls-ready'){
+      const wasFocused=document.activeElement===close;
+      dialog.dataset.fabReady='';
+      if(wasFocused)frame.contentDocument?.getElementById('fab-canvas')?.focus({preventScroll:true});
+    }
+  };
+  if(fab)addEventListener('message',onMessage);
+  viewer.append(header,frame);
+  document.body.append(viewer);
+  dialog.addEventListener('close',()=>{
+    if(fab)removeEventListener('message',onMessage);
+    dialog.remove();
+    if(viewer!==dialog)return;
+    viewer=null;globalThis.__moontownStudioOpen=false;
+    const returnTarget=fab?(document.getElementById('street-fab')||inspector?.querySelector('[data-action="fab"]'))
+      :inspector?.querySelector(tour&&districtSelection==='xingke'?'[data-action="wlxk"]':'[data-action="study"]');
+    returnTarget?.focus();render();
+  },{once:true});
+  dialog.showModal();close.focus();
 }
 
 function walk(a,b) {
@@ -192,6 +214,7 @@ function setupUI() {
     }
   }
   const directory=document.createElement('button');directory.textContent='住宅与园区';directory.onclick=()=>openStudy('district');nav.after(directory);
+  const fab=document.createElement('button');fab.dataset.action='fab';fab.textContent='晶圆厂';directory.after(fab);
   const [from,to]=inspector.querySelectorAll('.landmark-journey select');to.value='vision';
   const campus=api.places.find(p=>p.id==='center');
   siteToggle=document.createElement('button');
@@ -213,7 +236,7 @@ function setupUI() {
   inspector.querySelector('.landmark-journey').append(pauseButton,stopButton);
   for(const b of inspector.querySelectorAll('[data-action]'))b.onclick=()=>{
     const a=b.dataset.action;
-    if(a==='wlxk')openStudy('wlxk');
+    if(a==='wlxk'||a==='fab')openStudy(a);
     else if(a==='study'&&districtSelection)openStudy('district',districtSelection);
     else if(['study','indoor','compute'].includes(a))openStudy(a);
     if(a==='walk')walk(from.value,to.value);
@@ -403,13 +426,15 @@ async function visitDistrict(key){
   focusInTown(key);
 }
 function applyMapRoute(){
-  const n=++routeGeneration;if(!directoryReady)return;
+  const n=++routeGeneration;
   const q=new URLSearchParams(location.search);
   const study=q.get('study');
   if(!study)viewer?.close();
-  else if(study==='wlxk')openStudy('wlxk','',selected,'',true);
-  else if(study.startsWith('district/'))openStudy('district',study.slice(9),selected,q.get('unit')||'',true);
-  else if(study.startsWith('landmark/')){const p=api.places.find(p=>p.id===study.slice(9));if(p)openStudy('study','',p,'',true)}
+  else if(study==='fab')openStudy('fab','',null,'',true);
+  if(!directoryReady)return;
+  if(study==='wlxk')openStudy('wlxk','',selected,'',true);
+  else if(study?.startsWith('district/'))openStudy('district',study.slice(9),selected,q.get('unit')||'',true);
+  else if(study?.startsWith('landmark/')){const p=api.places.find(p=>p.id===study.slice(9));if(p)openStudy('study','',p,'',true)}
   if(directoryPicker)directoryPicker.hidden=true;
   if(!q.has('district')&&inspector)inspector.querySelector('details').open=false;
   if(q.has('district')||q.has('projects')){
@@ -421,6 +446,10 @@ function applyMapRoute(){
 }
 function projectError(){const status=document.getElementById('street-walk-status');if(status)status.textContent='项目暂未载入，请重试'}
 addEventListener('town-map-route',applyMapRoute);
+document.addEventListener('click',event=>{
+  if(event.target.closest?.('#street-fab'))openStudy('fab');
+});
+if(new URLSearchParams(location.search).get('study')==='fab')applyMapRoute();
 document.addEventListener('click',event=>{
   if(!event.target.closest?.('#street-project-distribution')||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   event.preventDefault();

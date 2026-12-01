@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoonTown · 晶圆厂</title>
+  <link rel="stylesheet" href="./viewer-ui.css">
+  <link rel="stylesheet" href="./fab.css?v=9">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body class="viewer viewer-fab">
+  <header class="viewer-header">
+    <div class="fab-brand">
+      <a id="fab-gallery" class="viewer-link viewer-icon-button" href="./index.html" aria-label="返回模型库" title="返回模型库"><span data-icon="back"></span></a>
+      <button id="fab-return" class="viewer-icon-button" aria-label="返回小镇" title="返回小镇" hidden><span data-icon="back"></span></button>
+      <h1>晶圆厂</h1><span class="viewer-badge">模拟</span>
+    </div>
+    <div class="fab-tools" role="group" aria-label="视角">
+      <button id="fab-walk" aria-pressed="true"><span data-icon="indoor"></span>步行</button>
+      <button id="fab-overview" aria-pressed="false"><span data-icon="cube"></span>总览</button>
+      <button id="fab-facility" aria-pressed="false"><span data-icon="power"></span>设施</button>
+      <button id="fab-close-tool" hidden><span data-icon="back"></span>返回洁净室</button>
+      <button id="fab-reset" class="viewer-icon-button" title="复位视角" aria-label="复位视角"><span data-icon="reset"></span></button>
+      <button id="fab-pause" class="viewer-icon-button" title="暂停模拟" aria-label="暂停模拟"><span data-icon="pause"></span></button>
+    </div>
+  </header>
+  <main class="fab-main">
+    <section id="fab-stage" aria-label="晶圆厂三维场景">
+      <canvas id="fab-canvas" tabindex="0" aria-label="洁净室，拖动环视，WASD 移动，方向键转向，回车查看设备"></canvas>
+      <div id="fab-reticle" aria-hidden="true">＋</div>
+      <p id="fab-loading" role="status">正在载入晶圆厂…</p>
+      <div id="fab-motion" aria-label="步行方向">
+        <button data-move="KeyW" aria-label="向前">↑</button>
+        <button data-move="KeyA" aria-label="向左">←</button>
+        <button data-move="KeyS" aria-label="向后">↓</button>
+        <button data-move="KeyD" aria-label="向右">→</button>
+      </div>
+      <output id="fab-hint">WASD 移动 · 拖动环视</output>
+    </section>
+    <aside class="fab-panel" aria-label="晶圆与设备">
+      <section class="fab-lot" id="fab-lot-panel">
+        <label for="fab-lot">晶圆批次</label>
+        <div class="fab-lot-actions">
+          <select id="fab-lot"></select>
+          <button id="fab-follow" aria-pressed="false"><span data-icon="fit"></span>跟随</button>
+        </div>
+        <output id="fab-lot-status"></output>
+        <progress id="fab-progress" max="1" value="0" aria-label="批次进度"></progress>
+      </section>
+      <section id="fab-selection" class="viewer-selection" hidden>
+        <div class="fab-tool-heading">
+          <h2 id="fab-tool-name"></h2>
+          <button id="fab-play-cycle" class="viewer-icon-button" type="button" aria-label="播放完整工艺" title="播放完整工艺" hidden><span data-icon="play"></span></button>
+        </div>
+        <p id="fab-tool-status" aria-live="polite"></p>
+        <button id="fab-open-tool" class="viewer-primary" aria-controls="fab-process"><span data-icon="cube"></span>打开设备</button>
+        <div id="fab-process" hidden>
+          <div id="fab-steps" role="group" aria-label="工艺步骤"></div>
+          <p id="fab-step-detail" aria-live="polite"></p>
+          <details id="fab-assemblies" class="viewer-advanced" hidden>
+            <summary>机械总成</summary>
+            <div class="viewer-advanced-body">
+              <select id="fab-assembly" aria-label="机械总成"></select>
+              <p id="fab-assembly-detail"></p>
+            </div>
+          </details>
+          <details id="fab-references" class="viewer-advanced">
+            <summary>设备与原理</summary>
+            <div class="viewer-advanced-body">
+              <a id="fab-tool-reference" target="_blank" rel="noreferrer"></a>
+              <a id="fab-process-reference" target="_blank" rel="noreferrer"></a>
+            </div>
+          </details>
+        </div>
+      </section>
+      <nav id="fab-stations" aria-label="设备工位"></nav>
+      <section id="fab-facilities" hidden>
+        <label for="fab-deck">楼层</label>
+        <select id="fab-deck"></select>
+        <div id="fab-systems" role="group" aria-label="设施流向"></div>
+        <p id="fab-system-detail" aria-live="polite"></p>
+      </section>
+      <details class="viewer-advanced">
+        <summary>高级</summary>
+        <div class="viewer-advanced-body">
+          <dl class="fab-metrics"><div><dt>完成批次</dt><dd id="fab-completed">0</dd></div><div><dt>在制批次</dt><dd id="fab-active">3</dd></div></dl>
+          <p>批次按教学路线循环，涵盖不同工艺层。流向与动作是示意。</p>
+          <p>方向键环视，Home 复位，Enter 查看面前设备。总览可拖动旋转和滚轮缩放。</p>
+          <a href="https://virtualmuseum.intel.com/fabtour/building-layout-contruction.html" target="_blank" rel="noreferrer">楼层参考 · Intel</a>
+        </div>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="./fab.js?v=16"></script>
+</body>
+</html>
