@@ -19,7 +19,7 @@ if(exhibition){
  hide();
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let manualPaused=!exhibition&&reduced.matches,focused=false,playbackChosen=false,keyboardNavigation=false;
-if(document.body.dataset.opensMs){const startsAt=Number(document.body.dataset.opensMs),entry=document.querySelector('.join-direct'),caption=document.querySelector('.entry figcaption');const syncEntry=()=>{const waiting=Date.now()<startsAt;entry.textContent=waiting?'查看赛题 · 11月30日开赛':'创作参赛';caption.textContent=waiting?'扫码查看赛题':'一键参赛有奖'};syncEntry();setInterval(syncEntry,60000);document.addEventListener('visibilitychange',syncEntry)}
+if(document.body.dataset.opensMs){const startsAt=Number(document.body.dataset.opensMs),entry=document.querySelector('.join-direct'),caption=document.querySelector('.entry figcaption'),openingDay=new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric',timeZone:'Asia/Shanghai'}).format(startsAt);const syncEntry=()=>{const waiting=Date.now()<startsAt;entry.textContent=waiting?`查看赛题 · ${openingDay}开赛`:'创作参赛';caption.textContent=waiting?'扫码查看赛题':'一键参赛有奖'};syncEntry();setInterval(syncEntry,60000);document.addEventListener('visibilitychange',syncEntry)}
 const positions={figure:'0% 50%',tote:'50% 50%',coffee:'100% 50%'},items=[];
 function sync(){const reason=manualPaused?'manual':dialog.open?'detail':focused?'keyboard':document.hidden?'hidden':'';display.dataset.pauseReason=reason;display.dataset.paused=String(!!reason);motion.querySelector('.motion-play').hidden=!manualPaused;motion.querySelector('.motion-pause').hidden=manualPaused;const label=manualPaused?'继续滚动':'暂停滚动';motion.setAttribute('aria-label',label);motion.title=label}
 document.addEventListener('keydown',event=>{if(event.key==='Tab')keyboardNavigation=true},true);

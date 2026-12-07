@@ -1,5 +1,29 @@
 # MoonTown handoff notes
 
+## 2026-12-07 · Fifth coffee round: 就让这大雪落下
+
+- Fifth event `banxing-coffee-20261207` is open. Dec10 20:00 submissions close,
+  22:00 voting opens; Dec11 18:00 voting closes,20:00 results (Asia/Shanghai).
+  Reuse the existing participant/upload/moderation/voting pipeline and budgets.
+- Owner rejected another blue/amber generic café as too close to round4.
+  Selected art uses the actual Future Center reference: pale vertical frames,
+  courtyard axis and distant paired towers, frost-white/grey with one red cup.
+  Title is native HTML text;1672×941 master was not upscaled or called native4K.
+  Preserve original logos/colors, QR bytes, idle cursor and18-work ticker.
+- Fourth state/config/images backed up and byte-verified; fourth has no entries.
+  Archive `/coffee-week04/` preserves that event. Shared links and draft-copy
+  migration include fourth; never import those drafts into fifth or erase them.
+- New reference images must enter runtime_asset_manifest as well as the release
+  overlay. Its studio resolver uses `landmark-studio/web`, not assets/studio;
+  a clean worktree may need existing generated models.js for package checks.
+  Remove task-created links afterwards. Browser QA must wait for route recovery
+  after a QA rollout; editing the composer is unavailable in voting phase.
+- Full isolated2-generation/upload/review/6-vote/settlement check passed, with
+  no formal test entries/votes. Formal phone and display checks/HTTPS hashes
+  passed. Native runtime and qualified full UI base preserved. .23 SSH was not
+  reachable; existing app can update via its website polling when online.
+  Exact assets, prompt, pins, schedule and evidence: `COFFEE_WEEK05_2026-12-07.md`.
+
 ## 2026-12-02 · Equipment mechanical cutaways
 
 - All 12 equipment bays open interactive cutaways. The ST-01 workshop and
