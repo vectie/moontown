@@ -62,7 +62,7 @@ test('display playback across Chromium and WebKit', {timeout:180000}, async t =>
         };
         try {
           await t.test('4K screen moves with pointer parked over the ticker', async () => {
-            await open();assert.equal(await page.locator('.carousel-cycle:not([data-clone]) .slide').count(),18);
+            await open();assert.equal(await page.locator('.carousel-cycle:not([data-clone]) .slide').count(),24);
             await page.locator('.carousel-viewport').hover();await moved();
           });
           await t.test('explicit pause, play and mouse-opened artwork resume correctly', async () => {

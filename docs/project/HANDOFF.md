@@ -1,5 +1,29 @@
 # MoonTown handoff notes
 
+## 2026-12-07 · Fourth awards and fifth generation quality
+
+- Owner approved six AI-only fourth-round display selections after raw storage
+  confirmed zero fourth entries/jobs/votes. Lead the existing strip with1/2/3
+  slots; retain internal AI provenance, never invent backend participant rows.
+  Full prompts: `COFFEE_WEEK04_DISPLAY_PROVENANCE.json`; report and acceptance:
+  `COFFEE_WEEK04_AWARDS_AND_GENERATION_QA_2026-12-07.md`.
+-24 works now use `display-awards-round04-results-v1.js`. Bump the top-level
+  display JS URL too: native refresh does not fingerprint nested imports.
+- Actual cluster generation passes blank/custom/guest phone flows in about
+  10–11s, with reload/offline drafts retained;1024px default still tends toward
+  photography. Do not confuse built-in ImageGen display art with cluster output.
+- Diagnostic clones must drop Service allocation fields. Guest polling uses
+  `/guest`, not authenticated `/mine`. Existing test cookies can expire; renew
+  the same scoped identity and assert its operator flag. Extra QA event IDs are
+  outside the exact claim-QR allowlist; do not mistake that for a formal bug.
+- Wait for visible lazy images to decode before screenshots. Screenshotting
+  immediately after wall/review navigation can capture blank loading tiles.
+- Late recheck exposed real infrastructure503s: node `ubuntu` DiskPressure
+  evicted the IDP, its DB and identity edges. Pod phase/Ready snapshots were
+  initially stale; inspect actual endpoints and fresh login. Space later
+  recovered during inspection; this task's guarded cache helper did not delete
+  anything. Keep this distinct from the earlier successful flow acceptance.
+
 ## 2026-12-07 · Fifth coffee round: 就让这大雪落下
 
 - Fifth event `banxing-coffee-20261207` is open. Dec10 20:00 submissions close,

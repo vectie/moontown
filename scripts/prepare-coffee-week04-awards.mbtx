@@ -1,0 +1,77 @@
+----
+import {
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn main {
+  let root = "output/coffee-quality-20261207"
+  guard @json.parse(@fs.read_file(root + "/generated.json").text())
+    is Array(rows) &&
+    rows.length() == 6 else {
+    fail("Six generated originals required")
+  }
+  let provenance : Array[Json] = []
+  for row in rows {
+    guard row
+      is {
+        "name": String(name),
+        "path": String(path),
+        "style": String(style),
+        "prompt": String(prompt),
+        ..
+      } &&
+      ["thaw", "bloom", "river", "knit", "glass", "tide"].contains(name) else {
+      fail("Invalid original")
+    }
+    let target = "src/ui/coffee-display/assets/week04-" + name
+    @fs.write_file(
+      target + ".png",
+      @fs.read_file(path).binary(),
+      create_mode=CreateNew,
+    )
+    let result = @shell.Cmd("cwebp", [
+      "-quiet",
+      "-resize",
+      "384",
+      "0",
+      "-q",
+      "82",
+      "-m",
+      "6",
+      target + ".png",
+      "-o",
+      target + "-thumb.webp",
+    ]).output()
+    result.check()
+    provenance.push({
+      "asset": "assets/week04-" + name + ".png",
+      "style": style,
+      "prompt": prompt,
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false,
+    })
+  }
+  @fs.write_file(
+    "docs/project/COFFEE_WEEK04_DISPLAY_PROVENANCE.json",
+    (
+      {
+        "confirmed_on": "2026-12-07",
+        "theme": "把冬天泡开",
+        "reason": "Owner authorized six AI display selections after confirmation of zero fourth-round submissions and votes.",
+        "works": provenance,
+      } : Json).stringify(indent=2),
+    create_mode=CreateNew,
+  )
+  let preview =
+    #|const {chromium}=require('/Users/kq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'),fs=require('node:fs/promises'),path=require('node:path');
+    #|(async()=>{const {awardGroups}=await import('file://'+path.resolve('src/ui/coffee-display/display-awards.js'));const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:740},deviceScaleFactor:1});const cards=await Promise.all(awardGroups.filter(g=>g.issue===4).flatMap(g=>g.works.map(async w=>{const image=(await fs.readFile('src/ui/coffee-display/'+w.thumb)).toString('base64');return `<article><img src="data:image/webp;base64,${image}"><p>${g.rank} · ${w.title} <small>${w.author}</small></p></article>`})));await page.setContent(`<style>body{margin:0;padding:24px;background:#f6f2e9;color:#242424;font:18px sans-serif}main{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}img{width:100%;aspect-ratio:1672/941;object-fit:cover}article{background:#fff;padding:10px}p{margin:12px 0}small{float:right;color:#666}</style><h2>第四期 · 把冬天泡开</h2><main>${cards.join('')}</main>`);await page.screenshot({path:'output/coffee-quality-20261207/fourth-awards-preview.png',fullPage:true});await browser.close()})().catch(e=>{console.error(e);process.exitCode=1});
+  let check = @shell.Cmd("node", ["-e", preview]).output()
+  check.check()
+  println("Saved six originals, six bounded thumbnails, provenance and preview")
+}

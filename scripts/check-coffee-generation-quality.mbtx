@@ -1,0 +1,43 @@
+----
+import {
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn main {
+  let code =
+    #|const {chromium}=require('/Users/kq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+    #|const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
+    #|const origin='https://suanli.kechuangfuwu.com:8443',route='/coffee-week05-quality-qa/',api=origin+route+'api/creative/';
+    #|const out=path.resolve('output/coffee-quality-20261207'),privateRoot='/Users/kq/.codex/coffee-week05-20261207';
+    #|const custom='成熟的丝网版画，平面色块、粗粝纸张和清晰刻线，绝不是摄影或三维渲染。就让这大雪落下，俯视一张深蓝色咖啡桌，一杯琥珀咖啡，白雪绕着杯子形成自由的旋涡，蒸汽是细细铜金色弧线，蓝、白、铜金三色套印，简洁有力，大面积留白，不要文字和商标。';
+    #|async function cookies(context,key){const rows=(await fs.readFile(path.join(privateRoot,key+'-cookies.txt'),'utf8')).split('\n').filter(l=>l.startsWith('#HttpOnly_')||l&&!l.startsWith('#')).map(l=>{const p=l.replace(/^#HttpOnly_/,'').split('\t');return {domain:p[0],path:p[2],secure:p[3]==='TRUE',name:p[5],value:p[6],httpOnly:l.startsWith('#HttpOnly_')}});await context.addCookies(rows)}
+    #|async function main(){await fs.mkdir(out,{recursive:true});const browser=await chromium.launch({headless:true}),results=[];
+    #|try{for(const [key,width,prompt] of [['01',390,''],['02',320,custom],['guest',390,'']].filter(row=>!process.env.QUALITY_GUEST_ONLY||row[0]==='guest')){
+    #|const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1});if(key!=='guest')await cookies(context,key);
+    #|const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    #|await page.goto(origin+route+'coffee-contest.html',{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#generate')&&!document.querySelector('#generate').disabled);
+    #|assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    #|await page.locator('#prompt').fill(prompt);const started=Date.now(),response=page.waitForResponse(r=>r.url()===api+'actions'&&r.request().method()==='POST');
+    #|await page.locator('#generate').click();const posted=await response;assert.equal(posted.status(),200);const body=await posted.json(),job=body.generations.at(-1);assert.ok(job.id);assert.ok(job.prompt.trim());if(prompt)assert.equal(job.prompt,prompt);else assert.match(job.prompt,/未来中心/);
+    #|await page.screenshot({path:path.join(out,key+'-queued.png'),fullPage:true});
+    #|await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#prompt').inputValue(),job.prompt);
+    #|let mine,completed;while(Date.now()-started<240000){const r=await context.request.get(api+(key==='guest'?'guest':'mine'));assert.equal(r.status(),200);mine=await r.json();completed=mine.generations.find(j=>j.id===job.id);if(completed?.state==='completed')break;if(completed?.state==='failed'||completed?.state==='needs_reconcile')throw new Error(key+' generation '+completed.state);await page.waitForTimeout(1500)}
+    #|assert.equal(completed?.state,'completed');const elapsedMs=Date.now()-started;
+    #|await page.waitForFunction(id=>document.querySelector('#result-image')?.dataset.job===id&&document.querySelector('#result-image')?.naturalWidth>0,job.id,{timeout:30000});
+    #|const image=await context.request.get(api+'images/'+job.id);assert.equal(image.status(),200);await fs.writeFile(path.join(out,key+'-generated.png'),await image.body());
+    #|const preview=await context.request.get(api+'images/'+job.id+'/preview'),thumb=await context.request.get(api+'images/'+job.id+'/thumb');assert.equal(preview.status(),200);assert.equal(thumb.status(),200);const thumbBytes=(await thumb.body()).length;assert.ok(thumbBytes<100*1024);
+    #|await page.locator('#result').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,key+'-result-phone.png')});
+    #|await context.setOffline(true);await page.locator('#prompt').fill('断网保留草稿 · '+key);await page.waitForTimeout(300);await context.setOffline(false);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#prompt').inputValue(),'断网保留草稿 · '+key);
+    #|if(key==='guest'){await page.locator('#choose').click();await page.waitForSelector('dialog[open]');assert.match(await page.locator('dialog[open]').innerText(),/登录|注册/);await page.screenshot({path:path.join(out,'guest-login-gate.png')})}
+    #|assert.deepEqual(errors,[]);results.push({key,width,generationId:job.id,prompt:job.prompt,elapsedMs,thumbBytes,blankUsesDefault:!prompt,jobSurvivedReload:true,draftSurvivedOffline:true,loginRequiredToSubmit:key==='guest',errors});await fs.writeFile(path.join(out,'generation-receipt'+(process.env.QUALITY_GUEST_ONLY?'-guest':'')+'.json'),JSON.stringify(results,null,2));await context.close();console.log(key+': generation completed in '+Math.round(elapsedMs/1000)+'s; reload and offline draft passed');
+    #|}await fs.writeFile(path.join(out,'generation-receipt.json'),JSON.stringify(results,null,2));}finally{await browser.close()}}
+    #|main().catch(e=>{console.error(e);process.exitCode=1});
+  let result = @shell.Cmd("node", ["-e", code]).output()
+  println(result.stdout())
+  if !result.stderr().is_empty() {
+    println(result.stderr())
+  }
+  result.check()
+}

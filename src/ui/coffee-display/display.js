@@ -1,4 +1,4 @@
-import {awardGroups,prizeItems,workCaption,tickerDuration} from './display-awards.js?v=3';
+import {awardGroups,prizeItems,workCaption,tickerDuration} from './display-awards.js?v=4';
 const display=document.querySelector('.display'),track=document.querySelector('#track'),motion=document.querySelector('#motion');
 const dialog=document.querySelector('#detail'),detailImage=document.querySelector('#detail-image'),detailPrize=document.querySelector('#detail-prize');
 // The installed app is an unattended exhibition, with its own Pause control.
