@@ -127,3 +127,51 @@ OIDC CA and the observed internal-edge leaf were within their validity periods.
 Do not change authentication deadlines, grant privileges or bypass TLS to hide
 this operational failure. Fresh-login acceptance must be repeated after the
 identity workloads recover, rather than relying on the earlier valid sessions.
+
+The node's imageFs shared the root filesystem and still had less than its15%
+free-space threshold even after root availability rose to63GiB. A bounded
+maintenance Job then mounted only ten verified historical MoonBit `_build`
+directories. Module metadata remained outside its writable mounts; the prior
+preflight checked active executable paths and workload hostPath references.
+It ran as UID0 with privileged:false, allowPrivilegeEscalation:false, no
+service-account token, a read-only root filesystem and all Linux capabilities
+dropped. Its command made no network calls. It removed reproducible build
+outputs; two owner-protected directories were skipped with permission errors.
+Availability subsequently reached96GiB; checked caches in r54/r57 became4KiB
+directories while their source modules remained present.
+
+Retain the failed maintenance iterations: an ordinary Job was immediately
+evicted under DiskPressure; a critical retry could not pull its image while
+the registry was unavailable. The final bounded Job used the node-observed,
+already-cached BusyBox digest with imagePullPolicy Never and temporary node
+critical priority. Its overall status was Error because two directories were
+protected, despite reclaiming space from the remaining caches. No broad host
+mount, authentication-policy change or database/model cleanup was used.
+Manifests and observations are under the remote diagnostic evidence directory.
+
+DiskPressure subsequently became False and the private registry rolled out
+successfully. Only failed/not-started identity pods were recycled to reset
+image-pull backoff; the pinned images, TLS checks and authentication policy were
+preserved. Account acceptance is repeated with fresh sessions after startup.
+
+Two original dependency images were no longer pullable after cache loss.
+The existing LunaNexa `recover-registry-cache.mbtx` workflow was reused with
+fresh evidence/output paths to import the original Keycloak index ff4257d…
+from the retained Nov9 OCI archive. The retained PostgreSQL image layout was
+republished as the same4fae780… digest; its publisher verifies original16.15
+layers and executable config, allowing only the existing recovery metadata
+label. Both identity DB and main DB keep their existing PVCs and image pins.
+Original archives/layouts remain; task-created duplicate image exports were
+removed after keeping their index/hash receipts. Maintenance pods/jobs were
+removed after retaining their observations.
+
+Final fresh-login protocol checks returned200 throughout: password login
+1,038ms, browser session34ms, profile100ms, formal authenticated read72ms.
+The session probe supplies normal same-origin Sec-Fetch-Site and empty
+Sec-Fetch-Dest headers; omitting them correctly returns401 and must not be
+misdiagnosed as an outage. Another actual guest image completed in9.674s after
+recovery, with reload/offline retention and the login gate rechecked. The final
+two-user/organizer submission/return/resubmit/approve flow and live24-work
+4K/phone checks passed again. Formal event remained revision0, zero test
+entries/generations and budget200. The quality QA route/provider access and
+deployment were stopped afterward; raw fourth-state hash still matched.

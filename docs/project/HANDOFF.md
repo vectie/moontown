@@ -19,10 +19,17 @@
 - Wait for visible lazy images to decode before screenshots. Screenshotting
   immediately after wall/review navigation can capture blank loading tiles.
 - Late recheck exposed real infrastructure503s: node `ubuntu` DiskPressure
-  evicted the IDP, its DB and identity edges. Pod phase/Ready snapshots were
-  initially stale; inspect actual endpoints and fresh login. Space later
-  recovered during inspection; this task's guarded cache helper did not delete
-  anything. Keep this distinct from the earlier successful flow acceptance.
+  evicted the IDP, DB and identity edges. Inspect endpoints and fresh login,
+  not just stale Ready snapshots. After bounded historical `_build` cleanup,
+  DiskPressure cleared and the registry recovered. Restore missing exact image
+  pins from retained archives: PostgreSQL4fae780… was republished with identical
+  executable layers/config, Keycloak ff4257d… reimported using the existing
+  LunaNexa recovery workflow. Preserve those original archives.
+- Post-recovery fresh login/session/profile/formal reads all returned200;
+  another real guest image and two-user/organizer flow passed. Extra QA was
+  stopped, formal still revision0/budget200. Direct `/auth/session` probes need
+  normal Sec-Fetch-Site/Dest headers or correctly return401. Disable smooth
+  scrolling in screenshot helpers so captures show the intended section.
 
 ## 2026-12-07 · Fifth coffee round: 就让这大雪落下
 

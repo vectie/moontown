@@ -32,7 +32,7 @@ async fn main {
     #|await context.setOffline(true);await page.locator('#prompt').fill('断网保留草稿 · '+key);await page.waitForTimeout(300);await context.setOffline(false);await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#prompt').inputValue(),'断网保留草稿 · '+key);
     #|if(key==='guest'){await page.locator('#choose').click();await page.waitForSelector('dialog[open]');assert.match(await page.locator('dialog[open]').innerText(),/登录|注册/);await page.screenshot({path:path.join(out,'guest-login-gate.png')})}
     #|assert.deepEqual(errors,[]);results.push({key,width,generationId:job.id,prompt:job.prompt,elapsedMs,thumbBytes,blankUsesDefault:!prompt,jobSurvivedReload:true,draftSurvivedOffline:true,loginRequiredToSubmit:key==='guest',errors});await fs.writeFile(path.join(out,'generation-receipt'+(process.env.QUALITY_GUEST_ONLY?'-guest':'')+'.json'),JSON.stringify(results,null,2));await context.close();console.log(key+': generation completed in '+Math.round(elapsedMs/1000)+'s; reload and offline draft passed');
-    #|}await fs.writeFile(path.join(out,'generation-receipt.json'),JSON.stringify(results,null,2));}finally{await browser.close()}}
+    #|}await fs.writeFile(path.join(out,'generation-receipt'+(process.env.QUALITY_GUEST_ONLY?'-guest':'')+'.json'),JSON.stringify(results,null,2));}finally{await browser.close()}}
     #|main().catch(e=>{console.error(e);process.exitCode=1});
   let result = @shell.Cmd("node", ["-e", code]).output()
   println(result.stdout())
