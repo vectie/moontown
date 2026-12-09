@@ -353,8 +353,8 @@ function init() {
     const guide=creationGuide(ev);
     document.querySelector('.prompt-chips').hidden=false;
     $('previous-round').hidden=ev.id==='banxing-coffee-20261106';
-    $('previous-round').href=guide.key==='winter'?'/coffee-week03/coffee-contest.html':guide.key==='warm'?'/coffee-week02/coffee-contest.html':'/coffee-week01/coffee-contest.html';
-    $('previous-round').textContent=guide.key==='winter'?'第三期作品':guide.key==='warm'?'第二期作品':'第一期作品';
+    $('previous-round').href=guide.key==='snowfall'?'/coffee-week04/coffee-contest.html':guide.key==='winter'?'/coffee-week03/coffee-contest.html':guide.key==='warm'?'/coffee-week02/coffee-contest.html':'/coffee-week01/coffee-contest.html';
+    $('previous-round').textContent=guide.key==='snowfall'?'第四期作品':guide.key==='winter'?'第三期作品':guide.key==='warm'?'第二期作品':'第一期作品';
     $('claim-group').textContent=claimGroup(ev)?.kind==='community'?'开奖与领奖通知':'开奖与领奖群';
     if(presentationKey!==guide.key){
       presentationKey=guide.key;

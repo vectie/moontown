@@ -2,6 +2,10 @@
 // goes into the card or URL. The QR encoder is loaded only when requested.
 import { creationGuide } from './coffee-themes.js';
 export function suggestedTitle(prompt='', variant=0,event) {
+  if(creationGuide(event).key==='snowfall'){
+    const names=/未来|中心|园区/.test(prompt)?['雪落未来中心','留在未来的温度','风雪中相逢']:/窗|灯|街|夜/.test(prompt)?['雪夜留灯','风雪中的一盏暖','等雪，也等你']:/手|陪伴|相聚/.test(prompt)?['把风雪留在窗外','这一杯，有人陪','雪落时的温度']:['就让这大雪落下','雪落成诗','一杯安静的冬天'];
+    return names[((variant%names.length)+names.length)%names.length];
+  }
   if(creationGuide(event).key==='winter'){
     const names=/城|路|街|雪/.test(prompt)?['把冬天泡开','雪城回暖','热气经过的地方']:/窗|花|霜/.test(prompt)?['窗上的春天','杯沿解冻','冰花开了']:['心事回暖','一杯解冻的时光','慢慢暖起来'];
     return names[((variant%names.length)+names.length)%names.length];
@@ -19,7 +23,7 @@ export function suggestedTitle(prompt='', variant=0,event) {
   return names[((variant%names.length)+names.length)%names.length];
 }
 export function archivedShareHref(href){
-  const link=new URL(href),route={'banxing-coffee-20261106':'/coffee-week01/coffee-contest.html','banxing-coffee-20261116':'/coffee-week02/coffee-contest.html','banxing-coffee-20261123':'/coffee-week03/coffee-contest.html'}[link.searchParams.get('campaign')];
+  const link=new URL(href),route={'banxing-coffee-20261106':'/coffee-week01/coffee-contest.html','banxing-coffee-20261116':'/coffee-week02/coffee-contest.html','banxing-coffee-20261123':'/coffee-week03/coffee-contest.html','banxing-coffee-20261130':'/coffee-week04/coffee-contest.html'}[link.searchParams.get('campaign')];
   if(!route || !link.searchParams.has('entry') || link.searchParams.has('activity') || !/^\/(?:town|moontown)\/coffee-contest\.html$/.test(link.pathname))return null;
   link.pathname=route;return link.href;
 }

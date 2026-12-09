@@ -9,6 +9,14 @@ import {draftStore,scopedDraftStore,draftKey} from './coffee-drafts.js';
 const second={id:'banxing-coffee-20261116',topic:'变身'};
 const third={id:'banxing-coffee-20261123',topic:'暖暖'};
 const fourth={id:'banxing-coffee-20261130',topic:'把冬天泡开'};
+const fifth={id:'banxing-coffee-20261207',topic:'就让这大雪落下'};
+test('fifth round has snowfall prompts, suggested names and an evergreen claim QR',()=>{
+  const guide=creationGuide(fifth);assert.equal(guide.key,'snowfall');assert.match(guide.reference,/snowfall-reference/);
+  assert.deepEqual(guide.prompts.map(x=>x[0]),['雪落未来中心','把风雪留在窗外','雪落成诗']);
+  assert.match(generationPrompt('',fifth),/就让这大雪落下/);assert.equal(generationPrompt('  我自己的雪  ',fifth),'我自己的雪');
+  assert.equal(creationGuide({id:'banxing-coffee-week05-qa-20261207'}).key,'snowfall');assert.equal(suggestedTitle('雪夜的灯窗',0,fifth),'雪夜留灯');
+  assert.equal(claimGroup(fifth).kind,'community');assert.equal(claimGroup(fifth).expired,false);
+});
 test('fourth round uses winter prompts and evergreen claim QR without replacing custom work',()=>{
   const guide=creationGuide(fourth);
   assert.equal(guide.key,'winter');assert.match(guide.reference,/winter-reference/);
@@ -38,7 +46,8 @@ test('old shared entries return to their archived event without redirecting curr
   const old=new URL(archivedShareHref(base+'&campaign='+second.id+'#gallery'));
   assert.equal(old.pathname,'/coffee-week02/coffee-contest.html');assert.equal(old.searchParams.get('entry'),'a'.repeat(64));assert.equal(old.hash,'#gallery');
   assert.equal(new URL(archivedShareHref(base+'&campaign='+third.id)).pathname,'/coffee-week03/coffee-contest.html');
-  assert.equal(archivedShareHref(base+'&campaign='+fourth.id),null);
+  assert.equal(new URL(archivedShareHref(base+'&campaign='+fourth.id)).pathname,'/coffee-week04/coffee-contest.html');
+  assert.equal(archivedShareHref(base+'&campaign='+fifth.id),null);
   assert.equal(archivedShareHref(base+'&campaign='+second.id+'&activity=custom'),null);
   assert.equal(archivedShareHref('https://example.test/coffee-week02/coffee-contest.html?entry=x&campaign='+second.id),null);
 });
@@ -81,6 +90,10 @@ test('a stable page can change rounds without losing old drafts or inheriting th
     assert.equal(await warm.read('A'),null);
     warm.write('A',{prompt:'第三期暖暖的提示词'});
     assert.equal(await scopedDraftStore(scope,fourth.id).read('A'),null);
+    scopedDraftStore(scope,fourth.id).write('A',{prompt:'第四期尚未投稿的草稿'});
+    assert.equal(await scopedDraftStore(scope,fifth.id).read('A'),null);
+    assert.equal((await scopedDraftStore('https://example.test/coffee-week04/api/creative/',fourth.id).read('A')).prompt,'第四期尚未投稿的草稿');
+    assert.equal((await scopedDraftStore(scope,fourth.id).read('A')).prompt,'第四期尚未投稿的草稿');
     assert.equal((await scopedDraftStore('https://example.test/coffee-week03/api/creative/',third.id).read('A')).prompt,'第三期暖暖的提示词');
     assert.equal((await scopedDraftStore(scope,third.id).read('A')).prompt,'第三期暖暖的提示词');
     assert.equal((await scopedDraftStore(scope,second.id).read('A')).prompt,'第二期的提示词');

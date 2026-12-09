@@ -1,0 +1,253 @@
+----
+import {
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x@0.5.5/crypto",
+}
+----
+
+///|
+let staging = "output/coffee-quality-20261207/awards-release"
+
+///|
+let remote = "/home/HwHiAiUser/coffee-quality-20261207/awards-release"
+
+///|
+let live = "/home/HwHiAiUser/moontown-display-20261108/site/disp"
+
+///|
+let previous = "b9722eb2673d05bab58300499233f1149b3d9eec445f8937ca93211156e29829"
+
+///|
+let data_js = "display-awards-round04-results-v1.js"
+
+///|
+let main_js = "display-round04-results-v1.js"
+
+///|
+fn hash(bytes : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(bytes))
+}
+
+///|
+async fn command(name : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(name, args).output()
+  if !result.stderr().is_empty() {
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout()
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, mode] else { fail("stage|ship|publish|verify") }
+  let paths : Array[String] = []
+  for name in ["thaw", "bloom", "river", "knit", "glass", "tide"] {
+    paths.append([
+      "assets/week04-" + name + ".png",
+      "assets/week04-" + name + "-thumb.webp",
+    ])
+  }
+  paths.append([data_js, main_js, "index.html"])
+  let ssh = [
+    "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-J", "HwHiAiUser@106.39.18.146:32123",
+  ]
+  match mode {
+    "stage" => {
+      @fs.mkdir(staging + "/assets", recursive=true, permission=0o700)
+      let rows : Array[Json] = []
+      for path in paths {
+        let source = if path == data_js {
+          "display-awards.js"
+        } else if path == main_js {
+          "display.js"
+        } else {
+          path
+        }
+        let input = @fs.read_file("src/ui/coffee-display/" + source)
+        let bytes = if path == main_js {
+          @utf8.encode(
+            input
+            .text()
+            .replace(old="./display-awards.js?v=4", new="./" + data_js),
+          )
+        } else if path == "index.html" {
+          @utf8.encode(
+            input
+            .text()
+            .replace(
+              old="display.css?v=week05-20261207",
+              new="display-week05-v1.css",
+            )
+            .replace(old="display.js?v=week04-results-20261207", new=main_js),
+          )
+        } else {
+          input.binary()
+        }
+        @fs.write_file(staging + "/" + path, bytes, permission=0o644)
+        rows.push({
+          "path": path,
+          "sha256": hash(bytes),
+          "bytes": bytes.length(),
+        })
+      }
+      @fs.write_file(
+        staging + "/manifest.json",
+        ({ "previous_html": previous, "files": rows } : Json).stringify(),
+      )
+      ignore(
+        command("env", [
+          "COPYFILE_DISABLE=1",
+          "tar",
+          "--no-xattrs",
+          "-czf",
+          staging + ".tgz",
+          "-C",
+          staging,
+          ".",
+        ]),
+      )
+      println(
+        "Staged six fourth-round display originals and thumbnails; 24 works total",
+      )
+    }
+    "ship" => {
+      ignore(
+        command("ssh", ssh + ["lunanexa-management", "mkdir -p " + remote]),
+      )
+      ignore(
+        command(
+          "scp",
+          ssh +
+          [
+            staging + ".tgz",
+            "scripts/publish-coffee-week04-awards.mbtx",
+            "lunanexa-management:/home/HwHiAiUser/coffee-quality-20261207/",
+          ],
+        ),
+      )
+      ignore(
+        command(
+          "ssh",
+          ssh +
+          [
+            "lunanexa-management",
+            "tar -xzf /home/HwHiAiUser/coffee-quality-20261207/awards-release.tgz -C " +
+            remote,
+          ],
+        ),
+      )
+      println("Uploaded fourth-round display release")
+    }
+    "publish" => {
+      guard hash(@fs.read_file(live + "/index.html").binary()) == previous else {
+        fail("Live display changed; inspect before replacing")
+      }
+      guard @json.parse(@fs.read_file(remote + "/manifest.json").text())
+        is { "previous_html": String(old), "files": Array(rows), .. } &&
+        old == previous &&
+        rows.length() == paths.length() else {
+        fail("Manifest mismatch")
+      }
+      for row in rows {
+        guard row is { "path": String(path), "sha256": String(expected), .. } &&
+          paths.contains(path) &&
+          hash(@fs.read_file(remote + "/" + path).binary()) == expected &&
+          (path == "index.html" || !@fs.exists(live + "/" + path)) else {
+          fail("Immutable input mismatch")
+        }
+      }
+      let preserved = [
+        "assets/snowfall-cover-v2.webp", "assets/snowfall-cover-mobile-v2.webp",
+        "assets/participate-week03.svg", "assets/community-qr.png", "assets/group-mark-raster-v5.png",
+        "assets/company-wordmark.png", "assets/banxing-logo-20261112.png", "assets/vector-sticker-wordmark.svg",
+        "assets/week03-winner.png",
+      ]
+      let fingerprints : Array[(String, String)] = []
+      for path in preserved {
+        fingerprints.push(
+          (path, hash(@fs.read_file(live + "/" + path).binary())),
+        )
+      }
+      @fs.write_file(
+        remote + "/before.html",
+        @fs.read_file(live + "/index.html").binary(),
+        create_mode=CreateNew,
+        permission=0o600,
+        sync=Full,
+      )
+      // Publish immutable dependencies first, HTML last. Native app polling sees
+      // the new top-level module URL and reloads its nested award dependency.
+      for path in paths {
+        @fs.write_file(
+          live + "/" + path + ".round04-next",
+          @fs.read_file(remote + "/" + path).binary(),
+          create_mode=CreateNew,
+          permission=0o644,
+          sync=Full,
+        )
+        @fs.rename(
+          live + "/" + path + ".round04-next",
+          live + "/" + path,
+          replace=true,
+        )
+      }
+      for (path, expected) in fingerprints {
+        guard hash(@fs.read_file(live + "/" + path).binary()) == expected else {
+          fail("Preserved asset changed")
+        }
+      }
+      @fs.write_file(
+        remote + "/receipt.json",
+        (
+          {
+            "published": true,
+            "new_html": hash(@fs.read_file(live + "/index.html").binary()),
+            "fourth_display_selections": 6,
+            "display_works": 24,
+            "contest_state_written": false,
+            "preserved": fingerprints.map(pair => {
+              ({ "path": pair.0, "sha256": pair.1 } : Json)
+            }),
+          } : Json).stringify(indent=2),
+        create_mode=CreateNew,
+        permission=0o600,
+      )
+      println(
+        "Published fourth-round display selections; cover, QR, logos and original winner preserved",
+      )
+    }
+    "verify" => {
+      guard @json.parse(@fs.read_file(staging + "/manifest.json").text())
+        is { "files": Array(rows), .. } else {
+        fail("Manifest missing")
+      }
+      for row in rows {
+        guard row is { "path": String(path), "sha256": String(expected), .. } else {
+          fail("Manifest row")
+        }
+        ignore(
+          command("curl", [
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--max-time",
+            "30",
+            "--output",
+            staging + "/served.bin",
+            "https://suanli.kechuangfuwu.com:8443/disp/" + path,
+          ]),
+        )
+        guard hash(@fs.read_file(staging + "/served.bin").binary()) == expected else {
+          fail("Public hash differs: " + path)
+        }
+      }
+      println("All 15 public release files match their staged hashes")
+    }
+    _ => fail("Unknown mode")
+  }
+}

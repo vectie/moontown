@@ -19,7 +19,13 @@ const winterPrompts=[
  ['杯沿解冻','把冬天泡开主题，一杯热咖啡放在结霜的窗前，杯沿的暖光让窗上的冰花逐渐变成真实的花枝，窗外是蓝色雪夜。成熟的平面艺术插画，留白与纸张油墨肌理，冷暖对照，简洁有力，不要文字、水印和商标'],
  ['心事回暖','把冬天泡开主题，一双成年人的手捧住咖啡，胸前冰封的抽象形状被热气缓缓融成金色河流，表达心情回暖与重新出发。成熟的纸张拼贴与版画风格，克制构图、冷蓝与暖金，不要文字、水印和商标'],
 ];
+const snowfallPrompts=[
+ ['雪落未来中心','就让这大雪落下主题，未来中心园区的浅色竖向建筑框架与深灰玻璃在雪中若隐若现，两侧办公楼围合出通向远处双塔的庭院轴线，雪覆前景矮墙上放着一只小小朱红色咖啡杯，蒸汽与雪花相遇。成熟的现代建筑石版画与平面艺术，霜白、雾灰、石墨色和一点朱红，疏朗留白，安定而有力量，不要卡通、文字、水印和商标'],
+ ['把风雪留在窗外','就让这大雪落下主题，窗外是铺天盖地的白雪，室内一双成年人的手捧着热咖啡，杯沿暖光与玻璃上的雪花相映。成熟的平面艺术插画，用简洁色块与细腻笔触表达寒冷中的安定和陪伴，不要卡通、文字、水印和商标'],
+ ['雪落成诗','就让这大雪落下主题，俯视一张深蓝色的咖啡桌，飘落的雪花在一杯咖啡周围形成流动的留白，咖啡蒸汽与雪的轨迹轻轻交织。现代版画与诗意平面设计，冷蓝与少量铜金，克制、疏朗、有艺术感，不要文字、水印和商标'],
+];
 export function creationGuide(event={}) {
+ if(/就让这大雪落下/.test(event.topic || '') || /^banxing-coffee-(?:20261207|week05-qa)/.test(event.id || ''))return {key:'snowfall',label:'描述你的风雪灵感',placeholder:'不填也可以：雪落未来中心，一杯咖啡留住冬日的温度。',prompts:snowfallPrompts,reference:'coffee/snowfall-reference.webp',referenceAlt:'第五期就让这大雪落下，未来中心雪景艺术示意，非参赛作品',shareTitle:'分享我的风雪作品',inspirationCopy:'可以从未来中心的雪景、风雪中的相聚、咖啡与雪花开始。自由发挥，不必照着示例画；本期提交静态图片。'};
  if(/把冬天泡开/.test(event.topic || '') || /^banxing-coffee-(?:20261130|week04-qa)/.test(event.id || ''))return {key:'winter',label:'描述你的冬日灵感',placeholder:'不填也可以：一杯咖啡的热气，化成一条让雪城回暖的路。',prompts:winterPrompts,reference:'coffee/winter-reference.webp',referenceAlt:'第四期把冬天泡开灵感示例，非参赛作品',shareTitle:'分享我的冬日作品',inspirationCopy:'可以从雪城解冻、杯沿冰花、心情回暖开始。人、动物、城市和回忆都可以成为主角；本期提交静态图片。'};
  if(isWarmEvent(event))return {key:'warm',label:'描述你的暖暖灵感',placeholder:'不填也可以：暹罗猫与咖啡里的猫脸，在晨光里暖暖相伴。',prompts:warmPrompts,reference:'coffee/warm-reference.webp',referenceAlt:'第三期暖暖灵感示例，非参赛作品',shareTitle:'分享我的暖暖作品',inspirationCopy:'可以从暹罗猫与咖啡、晨光和陪伴开始。自由发挥，不必照着示例画；本期提交静态图片。'};
  const transformation=/(?:变身|蜕变)/.test(event.topic || '') || /^banxing-coffee-(?:20261116|week02-qa)/.test(event.id || '');

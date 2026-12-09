@@ -93,3 +93,20 @@ body[data-cover=winter]{--paper:#ebe6dc;--ink:#243a4a;--line:#354d612b;backgroun
  [data-theme=siamese] .copy{top:80px}
  [data-theme=siamese] .copy h1{font-size:36px}
 }
+/* Fifth issue: native text over one full-bleed print, with the existing ticker. */
+body[data-cover=snowfall]{--paper:#eef0f0;--ink:#20374b;--line:#354d612b;background:#cfd8dd;color:var(--ink)}
+[data-cover=snowfall] .copy{left:5%;top:25%;width:34%;color:var(--ink);text-shadow:none}
+[data-cover=snowfall] .series{position:static;font-size:.78cqw;letter-spacing:.07em;color:#516270;margin:0 0 1.4cqw;white-space:nowrap}
+[data-cover=snowfall] .copy h1{writing-mode:horizontal-tb;text-orientation:mixed;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:5.6cqw;font-weight:500;line-height:1.5;letter-spacing:.04em;margin:0;color:var(--ink);text-shadow:none}
+[data-cover=snowfall] .partners{background:linear-gradient(115deg,#e7dcc6e8,#eee5d4c7);padding:.3cqw .5cqw;border-radius:.16cqw;height:4.2cqw}
+[data-cover=snowfall] .bottom-banner{background:#edf0f3fa}
+[data-cover=snowfall] figcaption{background:#edf0f3ed}
+[data-cover=snowfall] .join-direct{background:#22415c}
+@media(max-width:700px),(max-width:1100px) and (max-aspect-ratio:4/3){
+ [data-cover=snowfall] .hero-image{aspect-ratio:1672/941;background:#eef0f0}
+ [data-cover=snowfall] .hero-image img{object-fit:contain}
+ [data-cover=snowfall] .copy{left:5%;top:5cqw;width:37%}
+ [data-cover=snowfall] .series{font-size:clamp(10px,1.8cqw,14px);letter-spacing:0;margin-bottom:2cqw}
+ [data-cover=snowfall] .copy h1{font-size:5.9cqw;line-height:1.6;letter-spacing:.02em}
+ [data-cover=snowfall] .partners{background:transparent;padding:14px 20px 16px;border-radius:0;height:auto}
+}

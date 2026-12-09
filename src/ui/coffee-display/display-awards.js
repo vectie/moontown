@@ -4,6 +4,9 @@ export const prizeItems={figure:{sprite:'figure',title:'史迪奇公仔',full:'a
 const real=(title,author,asset,extra={})=>({kind:'work',title,author,thumb:`assets/${asset}-thumb.webp`,full:`assets/${asset}.png`,ai:false,selection:'organizer',...extra});
 const ai=(title,author,asset)=>({kind:'work',title,author,thumb:`assets/${asset}-thumb.webp`,full:`assets/${asset}.png`,ai:true,selection:'organizer-display'});
 export const awardGroups=[
+ {issue:4,theme:'把冬天泡开',rank:'一等奖',prize:'warmFigure',works:[ai('冬天沿着热气醒来','云间','week04-thaw')]},
+ {issue:4,theme:'把冬天泡开',rank:'二等奖',prize:'tote',works:[ai('窗上春信','南枝','week04-bloom'),ai('融冰航线','岸芷','week04-river')]},
+ {issue:4,theme:'把冬天泡开',rank:'三等奖',prize:'coffee',works:[ai('掌心有暖','晚禾','week04-knit'),ai('琥珀里的冬日','小岛','week04-glass'),ai('海风回暖','汀白','week04-tide')]},
  {issue:3,theme:'暖暖',rank:'一等奖',prize:'warmFigure',works:[real('惬意','勺子','week03-winner',{entryId:'bf30aa696e7e0e6f8a03c29486744b1ff0ad69686d623655b2a2212f5ba9c7ce',confirmedOn:'2026-11-27'})]},
  {issue:3,theme:'暖暖',rank:'二等奖',prize:'tote',works:[ai('窗边的温度','松子拿铁','week03-window'),ai('晒一会儿太阳','晴川','week03-sun')]},
  {issue:3,theme:'暖暖',rank:'三等奖',prize:'coffee',works:[ai('一针一线的暖','绒绒','week03-stitch'),ai('夜归的一盏灯','晚风邮局','week03-night'),ai('捧住一小片晴天','山茶','week03-water')]},

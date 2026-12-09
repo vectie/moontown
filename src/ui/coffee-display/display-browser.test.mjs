@@ -9,7 +9,7 @@ import {resolve, extname, sep} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium, webkit} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve(fileURLToPath(new URL('./', import.meta.url)));
-const output = fileURLToPath(new URL('../../../output/coffee-display-4k-20261127/', import.meta.url));
+const output = fileURLToPath(new URL('../../../output/coffee-week05-20261207/display-qa/', import.meta.url));
 const mime = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 
 test('display playback across Chromium and WebKit', {timeout:180000}, async t => {
@@ -62,7 +62,7 @@ test('display playback across Chromium and WebKit', {timeout:180000}, async t =>
         };
         try {
           await t.test('4K screen moves with pointer parked over the ticker', async () => {
-            await open();assert.equal(await page.locator('.carousel-cycle:not([data-clone]) .slide').count(),18);
+            await open();assert.equal(await page.locator('.carousel-cycle:not([data-clone]) .slide').count(),24);
             await page.locator('.carousel-viewport').hover();await moved();
           });
           await t.test('explicit pause, play and mouse-opened artwork resume correctly', async () => {
@@ -101,12 +101,13 @@ test('display playback across Chromium and WebKit', {timeout:180000}, async t =>
             await page.keyboard.press('Tab');assert.equal(await cursor(),'none');
             await page.mouse.move(620,2000);
           });
-          await t.test('4K image is decoded and mobile retains its small full-composition source', async () => {
-            assert.deepEqual((await state()).hero,[3840,2160]);
+          await t.test('4K layout keeps the native title sharp and mobile uses its smaller source', async () => {
+            assert.deepEqual((await state()).hero,[1672,941]);
+            assert.equal(await page.locator('.copy h1').textContent(),'就让这大雪落下');
             await page.mouse.move(0,0);
             await page.screenshot({path:resolve(output,`${name}-4k.png`),fullPage:true});
             await page.setViewportSize({width:390,height:844});await open();
-            assert.match((await state()).source,/winter-cover-mobile-v1.webp/);
+            assert.match((await state()).source,/snowfall-cover-mobile-v2.webp/);
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
             await page.locator('.carousel-viewport').scrollIntoViewIfNeeded();await moved();
             await page.screenshot({path:resolve(output,`${name}-phone.png`),fullPage:true});
