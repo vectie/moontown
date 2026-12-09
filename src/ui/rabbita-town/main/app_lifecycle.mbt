@@ -315,6 +315,8 @@ fn update_non_form_message_before_imported_surface_fence(
       })
     EnterEnergyBuilding(building_id) =>
       enter_building_interior_update(model, building_id)
+    SetMarketHallOpen(open) =>
+      model_only_update({ ..model, market_hall_open: open, })
     ExitEnergyBuilding => {
       let returned = match model.town_spatial_layer {
         Indoor(building) =>

@@ -329,6 +329,7 @@ priv struct Model {
   street_memories : Array[String]
   secret_compute_room_selected_id : String
   indoor_selected_slot_id : String
+  market_hall_open : Bool
   spatial_scene_selections : Map[String, SpatialSceneSelection]
   spatial_compute_return_reference : Bool
   spatial_selected_work_id : String
@@ -511,6 +512,7 @@ priv enum Msg {
   StartIndoorWork
   ReviewSpatialWork
   EnterEnergyBuilding(String)
+  SetMarketHallOpen(Bool)
   ExitEnergyBuilding
   SetEnergyWeather(EnergyWeather)
   ToggleEnergyWeatherAuto

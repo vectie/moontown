@@ -50,6 +50,9 @@ const BROWSER_FILES = [
   'hackathon.html',
   'hackathon.js',
   'competition-ui.js',
+  'communication-hall.html',
+  'communication-hall.js',
+  'communication-hall-replay.js',
   'hackathon.css',
   'bootstrap.js',
   'public-world.js',
@@ -133,7 +136,7 @@ async function writeAssetManifest() {
     `${JSON.stringify({
       schema: 'moontown.static-product.v1',
       files,
-    }, null, 2)}\n`,
+    })}\n`,
     'utf8',
   )
 }

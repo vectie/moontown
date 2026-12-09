@@ -178,6 +178,30 @@ fn render_energy_valley_building_interior(
   snapshot : @energy_valley_contract.TownSnapshot,
   building : GoldenValleyBuilding,
 ) -> @rabbita.Html {
+  let market = golden_valley_building_module_key(building) == "valley-market"
+  if market && model.market_hall_open {
+    return @html.main_(class="communication-hall-interior", [
+      header(class="communication-hall-interior-header", [
+        button(
+          class="building-interior-exit",
+          on_click=dispatch(ExitEnergyBuilding),
+          town_ui_label("back", "小镇"),
+        ),
+        span(building.name),
+        button(
+          class="building-interior-exit communication-hall-work",
+          on_click=dispatch(SetMarketHallOpen(false)),
+          town_ui_label("work", "建筑工作台"),
+        ),
+      ]),
+      @html.iframe(
+        class="communication-hall-frame",
+        src="./communication-hall.html?building=valley-market&embedded=true",
+        title="山谷市集通信大厅",
+        allowfullscreen=true,
+      ),
+    ])
+  }
   let place = town_snapshot_place_for_building_view(model, snapshot, building)
   @html.main_(class="building-interior-layer", [
     header(class="building-interior-header", [
@@ -219,6 +243,15 @@ fn render_energy_valley_building_interior(
           show_start=model.indoor_selected_slot_id.is_empty(),
         ),
         render_policy_hall_question_action(dispatch, building),
+        if market {
+          button(
+            class="building-interior-exit",
+            on_click=dispatch(SetMarketHallOpen(true)),
+            town_ui_label("chat", "返回通信大厅"),
+          )
+        } else {
+          @html.nothing
+        },
         render_indoor_work(dispatch, model, building),
         render_indoor_compute_lift(dispatch),
         render_advanced_details(

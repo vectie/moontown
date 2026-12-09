@@ -551,6 +551,9 @@ async fn handle_request(
   if public_access_gate(request, body, conn) {
     return
   }
+  if handle_communication_hall(request, path, conn) {
+    return
+  }
   if hackathon_public_path(path) && path != "/api/contest-express/hackathons" {
     public_hackathon_request(request, body, conn)
     return

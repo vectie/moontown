@@ -138,6 +138,7 @@ fn init_model() -> Model {
     street_memories: [],
     secret_compute_room_selected_id: "moongate",
     indoor_selected_slot_id: "",
+    market_hall_open: true,
     spatial_scene_selections: Map([]),
     spatial_compute_return_reference: current_browser_query_param("layer") ==
     "compute" &&

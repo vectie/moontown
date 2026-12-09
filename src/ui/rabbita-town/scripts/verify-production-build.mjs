@@ -66,6 +66,9 @@ const REQUIRED_BROWSER_FILES = [
   'coffee-vote-preview.js',
   'hackathon.js',
   'competition-ui.js',
+  'communication-hall.html',
+  'communication-hall.js',
+  'communication-hall-replay.js',
   'hackathon.css',
   'account_demo_fixtures.js',
   'account_management.js',
@@ -347,6 +350,10 @@ const tourFiles = manifest.files.filter(f => /^landmark-studio\/wlxk\.html(?:\.g
 assert.equal(tourFiles.length, 3, 'the standalone tour requires HTML, gzip and ETag')
 const tourBytes = tourFiles.reduce((sum, file) => sum + file.bytes, 0)
 assert.ok(tourBytes < 576 * 1024, 'on-demand tour exceeds its 576 KiB release allowance')
+const hallFiles = manifest.files.filter(f => /^(?:styles\/)?communication-hall(?:-replay)?\.(?:html|js|css)(?:\.gz|\.etag)?$/.test(f.path))
+assert.equal(hallFiles.length, 12, 'the hall requires four assets with gzip and ETags')
+const hallBytes = hallFiles.reduce((sum, file) => sum + file.bytes, 0)
+assert.ok(hallBytes < 48 * 1024, 'on-demand communication hall exceeds its 48 KiB release allowance')
 // The equipment viewer fetches these models when a cutaway opens. Keep both
 // their own release allowance and the existing town startup budget.
 const cutawayFiles = new Set(EQUIPMENT_CUTAWAY_MODULES.flatMap(module => [
@@ -363,7 +370,7 @@ const cutawayBytes = manifest.files.reduce(
 )
 assert.ok(cutawayBytes <= MAX_EQUIPMENT_CUTAWAY_BYTES,
   `on-demand equipment cutaways use ${cutawayBytes} bytes; budget is ${MAX_EQUIPMENT_CUTAWAY_BYTES} bytes`)
-const streetBytes = totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes - cutawayBytes
+const streetBytes = totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes - cutawayBytes - hallBytes
 assert.ok(
   streetBytes < MAX_DIST_BYTES,
   `street and existing studios are ${(streetBytes / 1024 / 1024).toFixed(1)} MiB; budget is ${MAX_DIST_BYTES / 1024 / 1024} MiB`,

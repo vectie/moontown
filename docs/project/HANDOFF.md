@@ -1,5 +1,37 @@
 # MoonTown handoff notes
 
+## 2026-12-09 · Hall dialogue playback
+
+- Whole-hall replay groups recorded messages from different tables into the
+  same frame when their participants do not overlap. Keep the order within
+  each table and keep one resident node per participant across table changes.
+  Single-table and participant views step through one dialogue at a time.
+- The hall renders the room, actors and dialogues in one scene. Measure the
+  bubble once per message or resize and project its tail from the same camera
+  coordinates as the speaker's head while the camera moves.
+- Existing negotiation Book entries open the scene directly. Links with a
+  section anchor still open the detailed Book reader. Webview shells can deny
+  browser fullscreen, so the stage fills the available viewport by default.
+
+## 2026-12-08 · Communication hall
+
+- Valley Market opens the native communication hall. The header returns to the
+  original building workbench or the town map. The hall is loaded on entry and
+  uses the packaged resident walk strips. The standalone resident PNGs are
+  packaged for only three residents.
+- Room state lives in `communication-halls/<building>/<session>.json` under
+  the active MoonTown product state. The writer verifies and atomically extends
+  the journal under a per-session lock. The shell reads bounded cursor pages.
+  A paused viewer keeps its place when live messages arrive.
+- MoonClaw run IDs can repeat across isolated Books. The investor adapter
+  carries the Book and phase separately and resolves receipts in a session-
+  specific MoonBook. Its financial data stays in the investor workspace.
+- The generated asset manifest uses compact JSON. The hall has a separate
+  on-demand allowance alongside the existing studio and tour allowances.
+- The embedded hall fills the account product surface below the global header.
+  Use an absolute app URL in the Valley Market wiki door link so MoonBook does
+  not treat the route as a relative wiki file.
+
 ## 2026-12-02 · Equipment mechanical cutaways
 
 - All 12 equipment bays open interactive cutaways. The ST-01 workshop and

@@ -16,6 +16,7 @@ import {
   "vectie/moontown/account_system",
   "vectie/moontown/neighborhood",
   "vectie/moontown/code_schedules",
+  "vectie/moontown/communication_hall",
   "vectie/moontown/native_work",
   "vectie/moontown/imported_outputs",
   "vectie/moontown/collaboration_authoring",

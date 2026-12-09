@@ -364,6 +364,7 @@ fn enter_building_interior_update(
           energy_selected_building: None,
           selection: Overview,
           indoor_selected_slot_id: "",
+          market_hall_open: true,
         },
         TownSpatialLayer::Indoor(building),
       )

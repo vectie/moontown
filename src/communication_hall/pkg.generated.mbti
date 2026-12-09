@@ -1,0 +1,94 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/communication_hall"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn append(String, String, Int32, Array[HallEvent], root? : String) -> Int32
+
+pub fn event_page(HallSession, Int32) -> @json.Json
+
+pub let hall_schema : String
+
+pub fn inbox_page(HallSession, String, Int32) -> @json.Json?
+
+pub async fn list(String, root? : String) -> Array[@json.Json]
+
+pub async fn load(String, String, root? : String) -> HallSession?
+
+pub fn manifest(HallSession) -> @json.Json
+
+pub async fn publish(HallSession, root? : String) -> Int32
+
+pub fn root_path() -> String
+
+pub fn summary(HallSession) -> @json.Json
+
+pub fn valid_id(String) -> Bool
+
+pub fn validate(HallSession) -> Unit raise
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallActor {
+  id : String
+  name : String
+  role : String
+  book_id : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallEvent {
+  seq : Int32
+  table_id : String
+  sender : String
+  recipients : Array[String]
+  kind : String
+  label : String
+  summary : String
+  facts : Array[HallFact]
+  reply_to : Int32
+  run_id : String
+  evidence : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallFact {
+  label : String
+  value : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallLink {
+  label : String
+  href : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallSession {
+  schema : String
+  building_id : String
+  id : String
+  title : String
+  state : String
+  actors : Array[HallActor]
+  tables : Array[HallTable]
+  outputs : Array[HallLink]
+  events : Array[HallEvent]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HallTable {
+  id : String
+  title : String
+  member_ids : Array[String]
+}
+
+// Type aliases
+
+// Traits

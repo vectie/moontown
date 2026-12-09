@@ -10,6 +10,8 @@ import {
 // Errors
 
 // Types and methods
+type CommunicationHallRead
+
 #derive(@json.FromJson)
 type MoonFlowResearchExecutionRequest
 
