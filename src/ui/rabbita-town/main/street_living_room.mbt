@@ -253,7 +253,11 @@ fn render_street_living_room(
       ]),
     ]),
     @html.nav(
-      class="street-destinations",
+      class=if model.neighborhood.open {
+        "street-destinations street-panel-open"
+      } else {
+        "street-destinations"
+      },
       attrs=@html.Attrs::build().aria_label("街区去处"),
       [
         button(
@@ -458,53 +462,3 @@ fn render_street_tools(
     ],
   )
 }
-
-///|
-fn street_project_entries(width : Int32, height : Int32) -> Unit {
-  let points = ["interior", "events", "stories", "seat", "cafe"].filter_map(
-    street_courtyard_point,
-  )
-  guard points.length() == 5 else { return }
-  street_place_entries(
-    Json(
-      points.map(p => {
-        [golden_screen_x(p.0, p.1, width), golden_screen_y(p.0, p.1, height)]
-      }),
-    ).stringify(),
-    width,
-    height,
-  )
-}
-
-///|
-/// DOM positioning only; content/actions remain MoonBit. When the destination
-/// is offscreen, use a compact dock instead of a misleading floating pin.
-extern "js" fn street_place_entries(
-  points : String,
-  width : Int32,
-  height : Int32,
-) -> Unit =
-  #| (points,w,h) => {
-  #|   const nav = document.querySelector('.street-destinations');
-  #|   if (nav) nav.style.transform = '';
-  #|   const display=document.getElementById('energy-valley-canvas')?.townProjection;
-  #|   const ps=JSON.parse(points).map(([x,y])=>[x,display?display.screenY(x,y):y]);h=display?.height??h;
-  #|   const ids=['street-interior','street-events','street-stories','street-seat','street-cafe'];
-  #|   const dock=globalThis.__moontownGoldenValleyCamera?.streetOverview;
-  #|   const pos=document.getElementById('street-walk-status')?.dataset.position?.split(',').map(Number);
-  #|   const camera=globalThis.__moontownGoldenValleyCamera;
-  #|   const visitor=pos?[w/2+((pos[0]-pos[1])*32-camera.x)*camera.z,h/2+((pos[0]+pos[1])*16-camera.y)*camera.z]:null;
-  #|   if(visitor&&display) visitor[1]=display.screenY(visitor[0],visitor[1]+(display.h-h)/2);
-  #|   for(let i=0;i<ids.length;i++) {
-  #|     const el=document.getElementById(ids[i]); if(!el) continue;
-  #|     const x=dock?w/2+(i-1)*92:ps[i][0]+(i===3?52:0), y=dock?h-110:ps[i][1]+(i===3?16:-52);
-  #|     const transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
-  #|     if(el.style.transform!==transform) el.style.transform=transform;
-  #|     const visible=dock?i<3:x>24&&x<w-24&&y>70&&y<h-76;
-  #|     el.style.visibility=visible?'visible':'hidden';
-  #|     const near=visitor&&Math.hypot(visitor[0]-ps[i][0],visitor[1]-ps[i][1])<150;
-  #|     // Keep the icon at its world point; don't let an expanded label clip on phones.
-  #|     el.dataset.near=dock||(near&&x>60&&x<w-60)?'true':'false';
-  #|     el.dataset.anchored=dock?'false':'true';
-  #|   }
-  #| }

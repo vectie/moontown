@@ -1,19 +1,21 @@
-///|
-/// Isolated, synthetic HTTP acceptance. Never points at a deployed server.
-/// Builds the real adapters, starts loopback children with no inherited env,
-/// and leaves its temporary evidence directory for inspection after exit.
+----
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/http",
-  "moonbitlang/async/io",
-  "moonbitlang/async/process",
-  "moonbitlang/async/shell",
-  "moonbitlang/async/socket",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/async@0.22.11/io",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/async@0.22.11/socket",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }
+----
+
+// Isolated, synthetic HTTP acceptance. Never points at a deployed server.
+// Builds the real adapters, starts loopback children with no inherited env,
+// and leaves its temporary evidence directory for inspection after exit.
 
 ///|
 struct Audit {

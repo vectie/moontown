@@ -51,6 +51,7 @@ const BROWSER_FILES = [
   'hackathon.js',
   'competition-ui.js',
   'communication-hall.html',
+  'styles/communication-hall.css', // the standalone reader, outside styles.css
   'communication-hall.js',
   'communication-hall-replay.js',
   'hackathon.css',
@@ -87,16 +88,6 @@ async function copyRequiredFile(sourcePath, relativePath) {
   const targetPath = path.join(stagingRoot, relativePath)
   await mkdir(path.dirname(targetPath), { recursive: true })
   await copyFile(sourcePath, targetPath)
-}
-
-async function stylePaths() {
-  const entries = await readdir(path.join(frontendRoot, 'styles'), {
-    withFileTypes: true,
-  })
-  return entries
-    .filter(entry => entry.isFile() && entry.name.endsWith('.css'))
-    .map(entry => `styles/${entry.name}`)
-    .sort()
 }
 
 async function filesUnder(root, relativeDirectory = '') {
@@ -146,9 +137,6 @@ async function assemble() {
   await mkdir(stagingRoot, { recursive: true })
 
   for (const relativePath of BROWSER_FILES) {
-    await copyRequiredFile(path.join(frontendRoot, relativePath), relativePath)
-  }
-  for (const relativePath of await stylePaths()) {
     await copyRequiredFile(path.join(frontendRoot, relativePath), relativePath)
   }
   await copyRequiredFile(compiledMainPath, 'main.js')

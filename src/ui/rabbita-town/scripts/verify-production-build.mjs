@@ -145,12 +145,6 @@ async function filesUnder(root, relativeDirectory = '') {
 const distFiles = await filesUnder(distRoot)
 const distPathSet = new Set(distFiles)
 const runtimePaths = await runtimeAssetPaths(assetRoot)
-const sourceStylePaths = (await readdir(path.join(frontendRoot, 'styles'), {
-  withFileTypes: true,
-}))
-  .filter(entry => entry.isFile() && entry.name.endsWith('.css'))
-  .map(entry => `styles/${entry.name}`)
-  .sort()
 let totalBytes = 0
 
 for (const relativePath of distFiles) {
@@ -163,9 +157,16 @@ assert.ok(
   distPathSet.has(KNOWLEDGE_DOMAIN_CATALOG_TARGET),
   `missing knowledge catalog: ${KNOWLEDGE_DOMAIN_CATALOG_TARGET}`,
 )
-for (const relativePath of sourceStylePaths) {
-  assert.ok(distPathSet.has(relativePath), `missing stylesheet: ${relativePath}`)
+// The build bundles all town CSS. Ship only standalone page styles alongside it.
+const pageStyles = new Set()
+for (const file of REQUIRED_BROWSER_FILES.filter(name => name.endsWith('.html') && !name.includes('/'))) {
+  const page = await readFile(path.join(distRoot, file), 'utf8')
+  for (const [,href] of page.matchAll(/href=["'](?:\.\/)?(styles\/[^"'?]+\.css)/g)) {
+    pageStyles.add(href)
+  }
 }
+assert.deepEqual(new Set(distFiles.filter(p => p.startsWith('styles/') && p.endsWith('.css'))), pageStyles,
+  'standalone stylesheets must match their page references without shipping duplicate bundle sources')
 for (const relativePath of runtimePaths) {
   assert.ok(distPathSet.has(relativePath), `missing product asset: ${relativePath}`)
   if (relativePath.startsWith('landmark-studio/') &&

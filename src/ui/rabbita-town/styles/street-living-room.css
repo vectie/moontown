@@ -13,19 +13,61 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 .street-living-room canvas:focus-visible { outline:3px solid var(--town-ui-focus); outline-offset:-4px; }
 .street-button:hover,.street-return:hover,.street-world-entry:hover { background:var(--town-ui-wash); }
 .street-button:active,.street-world-entry:active { background:var(--town-ui-line); }
-.street-destinations { position:absolute; inset:0; pointer-events:none; }
-.street-world-entry { position:absolute; left:0; top:0; pointer-events:auto; white-space:nowrap; visibility:hidden; }
-.street-world-entry::after { content:""; position:absolute; top:100%; left:calc(50% - 1px); width:2px; height:12px; background:var(--town-ui-accent); pointer-events:none; }
-.street-world-entry[data-anchored="false"]::after { display:none; }
-.street-world-entry[data-anchored="true"] { border-radius:50%; min-width:44px; padding:10px; background:#fff9ebeb; box-shadow:0 3px 10px rgb(47 78 50 / 12%); }
-.street-world-entry[data-anchored="true"] .town-ui-label > span:last-child { display:none; }
-.street-world-entry[data-anchored="true"][data-near="true"] { border-radius:22px; }
-.street-world-entry[data-anchored="true"][data-near="true"] .town-ui-label > span:last-child { display:inline; }
-.street-world-entry[data-anchored="true"]::after { height:8px; opacity:.5; }
-.street-prop-entry { width:44px; padding:10px; }
-.street-door-button[data-anchored="true"] { color:var(--town-ui-ink); }
-.street-door-button { background:var(--town-ui-accent); color:var(--town-ui-paper); border-color:var(--town-ui-accent); }
-.street-door-button:hover { color:var(--town-ui-ink); }
+.street-destinations {
+  position:absolute;
+  z-index:2;
+  inset:auto auto max(32px,env(safe-area-inset-bottom)) 50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:4px;
+  padding:4px;
+  max-width:calc(100% - 16px);
+  background:var(--town-ui-paper);
+  border-radius:28px;
+  box-shadow:var(--town-ui-shadow);
+  pointer-events:none;
+}
+.street-destinations.street-panel-open { display:none; }
+.street-destinations .street-world-entry {
+  flex:none;
+  min-width:44px;
+  height:44px;
+  border-radius:22px;
+  border:0;
+  box-shadow:none;
+  pointer-events:auto;
+  white-space:nowrap;
+  padding:0 12px;
+}
+.street-destinations .street-prop-entry { width:44px; padding:0; }
+.street-destinations[data-layout="pins"] {
+  inset:0;
+  max-width:none;
+  transform:none;
+  display:block;
+  background:none;
+  box-shadow:none;
+  padding:0;
+}
+.street-destinations[data-layout="pins"] .street-world-entry {
+  position:absolute; left:0; top:0;
+  padding:0;
+  box-shadow:var(--town-ui-shadow);
+}
+.street-destinations[data-layout="pins"] .street-world-entry[data-near="true"] { padding:0 10px; }
+.street-destinations[data-layout="pins"] [data-near="false"] .town-ui-label > span:last-child { display:none; }
+.street-destinations[data-layout="pins"] .street-world-entry::after {
+  content:""; position:absolute; top:100%; left:calc(50% - 1px);
+  width:2px; height:8px; background:var(--town-ui-accent); pointer-events:none;
+}
+@media(max-width:860px) {
+  .street-destinations:not([data-layout="pins"]) { bottom:calc(84px + env(safe-area-inset-bottom)); }
+}
+@media(max-width:380px) {
+  .street-destinations:not([data-layout="pins"]) .street-world-entry { padding:0; }
+  .street-destinations:not([data-layout="pins"]) #street-events { padding:0 10px; }
+  .street-destinations:not([data-layout="pins"]) :is(#street-stories,#street-interior) .town-ui-label > span:last-child { display:none; }
+}
 .street-walk-hud { position:absolute; z-index:3; left:24px; bottom:max(32px,env(safe-area-inset-bottom)); display:flex; align-items:center; gap:8px; }
 .street-tool { width:44px; padding:10px; border-radius:50%; }
 .street-project-distribution { text-decoration:none; }

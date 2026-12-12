@@ -158,7 +158,7 @@ fn render_neighborhood_panel(
           button(
             type_="button",
             class="town-ui-icon-button",
-            autofocus=true,
+            id="neighborhood-close",
             title="回到小镇",
             attrs=@html.Attrs::build().aria_label("关闭街区，回到小镇"),
             on_click=dispatch(NeighborhoodEvent(Close)),

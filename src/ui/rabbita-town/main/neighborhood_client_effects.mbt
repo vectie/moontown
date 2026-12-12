@@ -111,6 +111,13 @@ fn neighborhood_api_path(pathname : String, route : String) -> String {
 }
 
 ///|
+extern "js" fn neighborhood_focus(target : String) -> Unit =
+  #| target => {
+  #|   if (typeof document === 'undefined') return;
+  #|   document.getElementById(target)?.focus({preventScroll:true});
+  #| }
+
+///|
 fn update_neighborhood(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -146,14 +153,31 @@ fn update_neighborhood(
   let next = { ..base, neighborhood: state, neighborhood_manage: managed, }
   let route_cmd = match event {
     Open =>
-      @cmd.custom_cmd(_ => {
-        replace_browser_query_param("layer", "")
-        replace_browser_query_param("request", "")
-        replace_browser_query_param("area", "")
-        replace_browser_query_param("panel", "")
-        replace_browser_query_param("community", "1")
-      })
-    Close => @cmd.custom_cmd(_ => replace_browser_query_param("community", "0"))
+      @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param("layer", "")
+          replace_browser_query_param("request", "")
+          replace_browser_query_param("area", "")
+          replace_browser_query_param("panel", "")
+          replace_browser_query_param("community", "1")
+          neighborhood_focus("neighborhood-close")
+        },
+        kind=@cmd.after_render,
+      )
+    Close =>
+      @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param("community", "0")
+          neighborhood_focus(
+            if model.neighborhood.section == "stories" {
+              "street-stories"
+            } else {
+              "street-events"
+            },
+          )
+        },
+        kind=@cmd.after_render,
+      )
     _ => @rabbita.none
   }
   (@rabbita.batch([route_cmd, neighborhood_cmd(dispatch, request)]), next)

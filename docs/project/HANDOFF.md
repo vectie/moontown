@@ -1,5 +1,14 @@
 # MoonTown handoff notes
 
+## 2026-12-12 · Street navigation
+
+- A Rabbita command can run before the next DOM patch. Set focus with
+  `@cmd.after_render` on opening and closing the street panel. An autofocus
+  attribute alone left Escape inactive when walking to an event.
+- The town bundle already contains the street styles. Keep independently
+  linked page CSS only. Check the HTML references against the ship list
+  before increasing the street size budget.
+
 ## 2026-12-12 · Street entry and event continuity
 
 - [Product review and reproduction steps](town-product-review-2026-12-12.md).
