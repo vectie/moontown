@@ -27,7 +27,7 @@ placement and appearance   book/policy membership         evidence-linked work
   projection-safe book output.
 - MoonTown reads those contracts and projects them onto the town. It does not
   generate domain conclusions inside the canvas.
-- The desktop runtime publishes the SHA-256 of the exact resolved catalog body;
+- The desktop runtime publishes the SHA-256 of the exact resolved catalog body,
   Rabbita independently hashes the catalog response and rejects a mismatch.
 
 This separation prevents a visual layout edit from changing research policy,
@@ -70,11 +70,11 @@ replace them.
 
 Every declared book states:
 
-- its stable id, purpose question, role, and owning building;
-- its reusable template and policy version;
-- source and evidence policy;
-- schedule tier and cadence;
-- quality threshold, review chain, and revision ceiling;
+- its stable id, purpose question, role, and owning building,
+- its reusable template and policy version,
+- source and evidence policy,
+- schedule tier and cadence,
+- quality threshold, review chain, and revision ceiling,
 - its current catalog state.
 
 The lifecycle is deliberately truthful:
@@ -91,14 +91,14 @@ declared
 Provisioning a book creates a durable request and, after processing, a MoonBook
 workspace. It never marks the book accepted. MoonClaw may research, synthesize,
 and perform independent review. The MoonBook bookkeeper or a named human owns
-acceptance. A revision updates the same canonical book; it must not create a
+acceptance. A revision updates the same canonical book, it must not create a
 sequence of disposable `v2`, `v3`, or `final-final` books.
 
 The default portfolio uses three scheduling tiers so a large library does not
 mean hundreds of continuously running agents:
 
-- **Tier A**: a small set of active watches for current high-priority domains;
-- **Tier B**: rotating scheduled research;
+- **Tier A**: a small set of active watches for current high-priority domains,
+- **Tier B**: rotating scheduled research,
 - **Tier C**: operator-triggered or cross-book-demand research.
 
 ## Visible Work Loop
@@ -129,7 +129,7 @@ The canonical map may render these evidence-linked activity kinds:
 
 `returning` is currently an ambient-preview state only. A live return animation
 requires a timestamped completion or acceptance receipt with a bounded display
-window; a durable `completed` task by itself is not evidence that an agent is
+window, a durable `completed` task by itself is not evidence that an agent is
 still walking home. Until that receipt exists, completed and idle workers stay
 inside their buildings.
 
@@ -142,17 +142,17 @@ residents may demonstrate the same visual vocabulary only under an explicit
 ## Existing Components Reused
 
 - `src/policy` for typed book policy, archetypes, health, and the execute/tend
-  loop;
+  loop,
 - `src/book_templates` and `src/book_templates_runtime` for durable, auditable
-  workspace requests;
+  workspace requests,
 - `src/research_policy`, `src/research_quality`, and `src/book_quality` for
-  evidence, semantic review, and same-book repair;
-- `src/adapters/moonbook` for the authoritative MoonBook catalog;
-- `src/moonclaw_runtime` and the MoonClaw adapter for bounded execution;
+  evidence, semantic review, and same-book repair,
+- `src/adapters/moonbook` for the authoritative MoonBook catalog,
+- `src/moonclaw_runtime` and the MoonClaw adapter for bounded execution,
 - `src/civic` and `src/civic_runtime` for salon, watch, triage, council,
-  matching, cohort, story, and incident protocols;
+  matching, cohort, story, and incident protocols,
 - `src/visual_projection` and the Energy Valley runtime projection for
-  evidence-linked agent/building state;
+  evidence-linked agent/building state,
 - Rabbita pathfinding, agent sprites, building beacons, inspectors, and
   workstations for the canonical canvas.
 
@@ -194,7 +194,7 @@ not need to leave the canonical canvas for a legacy interior page.
 ## Truth And Scale Rules
 
 - A catalog entry is a declared book, not proof of content or quality.
-- A workspace projection proves that a MoonBook workspace exists; it does not
+- A workspace projection proves that a MoonBook workspace exists, it does not
   prove that every claim is accepted.
 - A live work count requires fresh correlated runtime evidence.
 - The UI must distinguish declared, queued, researching, review-pending,
@@ -207,10 +207,10 @@ not need to leave the canonical canvas for a legacy interior page.
 
 Adding another domain should normally require only:
 
-1. a catalog domain and its book declarations;
-2. an existing or newly reviewed policy/template reference;
-3. an existing communication pattern or a separately reviewed generic pattern;
-4. an exact building binding;
+1. a catalog domain and its book declarations,
+2. an existing or newly reviewed policy/template reference,
+3. an existing communication pattern or a separately reviewed generic pattern,
+4. an exact building binding,
 5. qualification evidence.
 
 It should not require new canvas branches, another agent runtime, domain logic

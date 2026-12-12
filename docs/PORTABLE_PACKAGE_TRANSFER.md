@@ -18,7 +18,7 @@ live service has been deployed or that any real package has been shared.
    listing route and retain its immutable `moontown.portable-listing-binding.v1`.
 4. Explicitly upload that local file and expected binding. Only its owner can
    access stored bytes at this point. The returned byte receipt proves received
-   raw SHA-256 and length; it does not claim semantic Book validation or rights.
+   raw SHA-256 and length, it does not claim semantic Book validation or rights.
 5. Preview sharing with one known, active same-tenant principal and an expiry.
    The disclosure covers the **entire** package: learning, identity and included
    output bytes. Then explicitly submit a new exact-package grant ID. A preview
@@ -60,13 +60,13 @@ receipt records `delivery_transport=authenticated_town_download`.
   receipt. Only the owner can repair a missing/corrupt object by reuploading that
   exact version. Failed repair does not erase an existing receipt or grants
 - Revoke one package grant to deny future downloads under that grant. Metadata
-  grants remain independent; revoke each kind whose access should end
+  grants remain independent, revoke each kind whose access should end
 - Withdraw a stored package to tombstone its byte availability and revoke all
   its package grants before cleanup. A pending cleanup is reported honestly and
   still consumes storage budget. Intentional withdrawal cannot be undone by
-  reupload or listing restore; use a new listing/package/grant for a new decision
+  reupload or listing restore, use a new listing/package/grant for a new decision
 - Archiving the listing denies new uploads, grants and downloads. Ordinary restore
-  preserves original unexpired grants; use revoke/withdraw for permanent cutoff
+  preserves original unexpired grants, use revoke/withdraw for permanent cutoff
 - Revocation applies at admission and the response-start recheck. An already
   started download may finish, and bytes already received cannot be recalled
 
@@ -80,17 +80,17 @@ per-member selection limits are unchanged.
 
 Normal JSON writes stay capped at 128 KiB. Only exact `PUT
 /miniapp/marketplace/portable-packages/content` accepts the larger raw body.
-The private index and client metadata responses are bounded separately at 8 MiB;
+The private index and client metadata responses are bounded separately at 8 MiB,
 this lets listing and owner grant history grow beyond a single control request.
 `deploy/Caddyfile.example` documents that narrow exception and disables encoding
 for the exact binary response path. It must be deliberately applied and tested
-in the deployment environment; source assertions do not prove live TLS/proxy
+in the deployment environment, source assertions do not prove live TLS/proxy
 behavior.
 
 The store is under the configured product state directory at
 `marketplace/portable-packages`, outside static/UI/output roots. Include its
 index **and** objects in backups. Private directories/files are created with
-0700/0600 permissions; generated object IDs are internal, never bearer URLs or
+0700/0600 permissions, generated object IDs are internal, never bearer URLs or
 caller-selected paths. There is no public/static route, range variant,
 compression, redirect, cross-tenant deduplication, automatic age purge of valid
 packages, or second hosting/provider stack.
@@ -102,12 +102,12 @@ synthetic `miniapp dev-login` fixtures. It accepts an explicit `--session-stdin`
 input ending at EOF. Reusable applications inject their own current-session
 supplier. No token flag, secret environment lookup, credential generation, or
 credential saving is part of this client. Supply only the established Town
-origin; production sessions should use its existing HTTPS endpoint. The client
+origin, production sessions should use its existing HTTPS endpoint. The client
 never follows redirects or forwards a session to another origin.
 
 Commands are `upload`, `list`, `preview-share`, `share`, `revoke`, `download`, and
-`withdraw`; invoking the executable without arguments prints usage. Inspect the
-preview before explicitly running `share`. Metadata/status is printed to stdout;
+`withdraw`, invoking the executable without arguments prints usage. Inspect the
+preview before explicitly running `share`. Metadata/status is printed to stdout,
 package bytes and sessions are never printed.
 Expiry is decimal Unix milliseconds in the CLI and a decimal string in JSON,
 matching the existing UInt64 serialization.

@@ -30,7 +30,7 @@ source. It does not invoke Claw, save a baseline, or start a service.
 Identical local-material submissions have the same durable goal and request
 identity. Retrying after a lost response repairs missing request receipts without
 resetting an existing watch's due tick. An explicit `goal_id` may name a distinct
-watch; conflicting existing plans or goals are retained and reported as errors.
+watch, conflicting existing plans or goals are retained and reported as errors.
 Legacy cadence mode keeps the configured operator source policy.
 
 Advanced saved-goal configuration is still supported. Its plan schema remains:
@@ -52,7 +52,7 @@ For advanced configuration, bind the saved goal's `source_policy` to
 
 Paths in the plan are relative to the Book workspace. Select small source files
 whose complete contents are relevant to the decision. This policy compares exact
-UTF-8 bytes; it does not infer whether a rewritten article or timestamp change is
+UTF-8 bytes, it does not infer whether a rewritten article or timestamp change is
 semantically material. Source list order alone does not count as a change.
 Both setup and runtime reject duplicate paths, traversal, missing files,
 non-lossless UTF-8 and symlinks resolving outside the owning Book.
@@ -60,14 +60,14 @@ non-lossless UTF-8 and symlinks resolving outside the owning Book.
 ## Read back and resume
 
 - The watch composer retains the accepted source selection and plan. A saved
-  request is initially pending its first baseline; only an actual cycle record
+  request is initially pending its first baseline, only an actual cycle record
   can show that the baseline has been saved. Due ticks and quiet/change/blocked
   outcomes come from the existing goal and watcher ledger
 - The existing task/result summary shows the retained input path and SHA-256,
   each source path/hash, acceptance and next owner action. The input JSON retains
   the saved goal, full plan, and exact before/after source text
 - The input is included in the normal Book result artifact list. A successful
-  worker result still awaits the normal Book review; no accepted truth is changed
+  worker result still awaits the normal Book review, no accepted truth is changed
   by the local comparison
 - The existing watcher ledger records quiet checks and review decisions. A
   repeated unchanged check creates no new task or review item. Existing review
@@ -76,7 +76,7 @@ non-lossless UTF-8 and symlinks resolving outside the owning Book.
   pending dispatch keeps the original task and known run. If dispatch may have
   happened but its receipt is missing, the cycle waits for reconciliation rather
   than starting a new task. The existing Mayor scheduler and retry boundary keep
-  that dispatch-unconfirmed state after the stale window; a late original
+  that dispatch-unconfirmed state after the stale window, a late original
   detached receipt resumes the same run
 - Missing sources, invalid plans, damaged journals or unavailable inputs are
   visible blocked/health outcomes. They are never reported as no change. Existing

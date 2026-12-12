@@ -5,8 +5,8 @@ This document corrects the civic-building abstraction.
 A Wenyu building is not primarily a research book, a static UI card, or a
 single agent. A building is a civic protocol place: it receives people,
 agents, requests, facts, proposals, constraints, review decisions, and
-runtime signals; it aggregates them; it lets agents exchange information under
-module-specific rules; it reduces the noisy inputs into a useful civic output;
+runtime signals, it aggregates them, it lets agents exchange information under
+module-specific rules, it reduces the noisy inputs into a useful civic output,
 and it distributes that output to the right books, agents, UI surfaces, and
 review queues.
 
@@ -88,7 +88,7 @@ Implemented:
 - `civic/protocols.mbt` defines one `BuildingProtocolDefinition` per enabled
   Wenyu civic building.
 - `civic_protocol_registry_runtime.mbt` bootstraps
-  `.moonsuite/products/moontown/civic/protocols.json`;
+  `.moonsuite/products/moontown/civic/protocols.json`,
   `civic_protocol_status_runtime.mbt` projects
   `.moonsuite/products/moontown/civic/protocol-status.json`.
 - `civic_protocol_store.mbt` owns protocol ledger paths, writes, counts, and
@@ -136,7 +136,7 @@ Implemented:
   or more inbox packets, reductions, outbox records, and review items.
 
 This is not the complete civic runtime yet. Social Square has the first full
-live ledger proof slices; the other buildings now have protocol definitions,
+live ledger proof slices, the other buildings now have protocol definitions,
 MoonBook/MoonClaw contracts, and installable scenario packets, but most still
 need repeated real reducer runs, accepted/rejected MoonBook persistence, and UI
 history.
@@ -153,7 +153,7 @@ envelope. See
 ## Salon Template Test
 
 The current high-quality building test uses Social Square as a generic domain
-exchange place. The scenario is intentionally multi-book rather than
+exchange place. The scenario is intentionally multi-book instead of
 single-agent, but the domain comes from JSON:
 
 ```bash
@@ -246,8 +246,8 @@ ideas are reduced, and relevant outputs return to the home workspaces.
 
 The recurring runner now defaults to `MoonClawReducer`. A due round writes the
 building reducer workspace, generated `SKILL.md`, participant JSON, reducer
-contract, and `moonclaw.jobs.json`; imports a MoonClaw proposal; waits for a
-valid `raw/bootstrap/civic-communication-results.json`; then materializes those ideas
+contract, and `moonclaw.jobs.json`, imports a MoonClaw proposal, waits for a
+valid `raw/bootstrap/civic-communication-results.json`, then materializes those ideas
 into ledgers, participant workspaces, review queues, and projections. If MoonClaw
 does not produce a valid non-empty `CivicCommunicationIdea` contract, the round is
 recorded as blocked and retried later instead of silently falling back to
@@ -256,7 +256,7 @@ template examples.
 Refactor rule: deterministic idea data is a fixture, not the civic
 intelligence layer. `FixtureReducer` may consume template ideas only in tests
 or explicit smoke demos. Stale projection refreshes use `PersistedReducer` and
-replay the last persisted MoonClaw reducer output; they do not start another
+replay the last persisted MoonClaw reducer output, they do not start another
 worker and do not consume template examples.
 
 ## Correct Model
@@ -587,7 +587,7 @@ This should replace generic “research evidence” accounting for civic modules
 
 ### Phase 7: UI Projection
 
-The viewport should show protocol life, not just workspace health.
+The viewport should show protocol life, not only workspace health.
 
 Building exterior:
 

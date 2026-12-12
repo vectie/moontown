@@ -11,19 +11,19 @@ MOONTOWN-UC05/B05 (exact durable-record inspection and intervention with visible
 freshness), and the product contract's town-state ownership. It does not qualify
 the native operator UI, canonical town/Book adapter or production authentication.
 The [Wenyu requirements](WENYU_VALLEY_PRD.md) retain Book ownership and publication
-boundaries; changing display metadata cannot accept knowledge or dispatch work.
+boundaries, changing display metadata cannot accept knowledge or dispatch work.
 
 ## Start and discover
 
 Use Node 18+ and its standard library. Restart with the same state path to reopen
-work; don't use `--reset-state` for retained work.
+work, don't use `--reset-state` for retained work.
 
 ```sh
 node scripts/miniapp-local-backend.mjs --state /absolute/path/town-state.json --port 18191
 ```
 
 The service binds to loopback and uses development identities. Its intentional
-caller-selected user fallback remains; this is not a production security model.
+caller-selected user fallback remains, this is not a production security model.
 Don't expose it to untrusted users. In another terminal, start `node`, then:
 
 ```js
@@ -64,26 +64,26 @@ console.dir(reopened.buildings.find(item => item.id === action.buildingId));
 The current snapshot returns fresh `profileEdits` actions with the new version.
 For a published building, `/miniapp/buildings/search?query=research` finds its new
 title or tags. A private building remains private and is found in the owner's
-snapshot. For an archived building use `/miniapp/buildings/archived`; each result
+snapshot. For an archived building use `/miniapp/buildings/archived`, each result
 has a `profileEdit` action and the same before/after workflow. Its new title/tags
 are searchable in that archive list. Editing never restores or publishes it.
 
 Stop and restart with the same state path, log in again, and inspect the same ID
 to reopen the persisted profile. Sessions are memory-only. To undo a correction,
-review a new edit at the current version using the previous values you retained;
+review a new edit at the current version using the previous values you retained,
 there is no automatic undo or historical-profile browser.
 
 ## Fields and changes
 
-Only title, summary and tags may be set in `changes`. Provide one or more fields;
+Only title, summary and tags may be set in `changes`. Provide one or more fields,
 omitted fields retain their exact current value. The preview and apply envelope
 requires a nonblank `buildingId`, positive safe-integer `expectedVersion`, and
 `changes`. Apply also requires the preview's lowercase SHA-256 `previewDigest`.
-Fixture identity/session transport fields are allowed; other envelope keys refuse.
+Fixture identity/session transport fields are allowed, other envelope keys refuse.
 
 - Title: nonblank text up to 160 UTF-16 code units
-- Summary: text up to 4,096 code units; empty string clears it
-- Tags: at most 32 exact, distinct nonblank strings, each up to 64 code units;
+- Summary: text up to 4,096 code units, empty string clears it
+- Tags: at most 32 exact, distinct nonblank strings, each up to 64 code units,
   an empty array clears the list
 - Nulls, NUL characters, unknown fields and repeated exact tags refuse. Values
   are preserved as entered, without trimming or HTML interpretation. Consumers
@@ -92,7 +92,7 @@ Fixture identity/session transport fields are allowed; other envelope keys refus
 Identity, owner, visibility, book, kind, capabilities and other records cannot be
 edited here. Published edits are immediately visible through the fixture's
 existing public-building views, so review their content accordingly. Thread
-titles are retained historical labels; renaming a building does not rewrite them.
+titles are retained historical labels, renaming a building does not rewrite them.
 The existing owner/`org-a` edit rule also applies to archived records. A system
 building or another user's personal building returns 404 without its contents.
 Both built-in users retain the existing fixture organization edit scope.
@@ -102,7 +102,7 @@ Both built-in users retain the existing fixture organization edit scope.
 `POST /miniapp/buildings/profile/preview` returns `building-profile-preview` with
 exact before/after values, changed fields and a digest bound to the resolved
 actor, building ID/version, profile and protected metadata. The digest is unsigned
-consistency evidence; it neither authenticates a user nor proves human review.
+consistency evidence, it neither authenticates a user nor proves human review.
 A caller may compute it, but cannot gain edit authority by possessing it.
 
 `POST /miniapp/buildings/profile/apply` repeats the same validation and checks that
@@ -115,7 +115,7 @@ Review packets show the new profile and audit event with retained conversation.
 
 A no-op returns `changed: false`, leaves version and audit unchanged, and skips
 persistence. Repeating a successful changed apply with its old version returns
-409 rather than appending another event. Invalid payloads return 400; changed
+409 instead of appending another event. Invalid payloads return 400, changed
 version or digest returns 409. An oversized source projection returns 413. Preview
 and apply responses are `Cache-Control: no-store`. Refresh the discovery record,
 make a new preview and inspect it before retrying a conflicting change.
@@ -138,11 +138,11 @@ node --test scripts/miniapp-building-profile.test.mjs scripts/miniapp-archive-re
 Ten new focused tests exercise discovered actions, before/after review, preserved
 records, published rediscovery, archive-only editing, missing/stale preview,
 session/organization scope, no-op behavior, actual listener persistence and
-state-file reopen. The listener is driven by in-process request/response doubles;
+state-file reopen. The listener is driven by in-process request/response doubles,
 no socket or graphical browser is opened. Set `MOONTOWN_PROFILE_EVIDENCE` to a
 directory to retain state and response evidence beneath it.
 
 No MoonBit source/interface changed or Moon command ran. Native app, frontend
 rendering, network transport, live runtime/provider, production security and
 full-product operation remain unqualified. R50 remains the last fully verified
-cumulative checkpoint; R51–55 remain separate.
+cumulative checkpoint, R51–55 remain separate.

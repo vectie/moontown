@@ -32,7 +32,7 @@ Final HTML hash:
 
 Final precise-object-edit prompt (built-in tool, verbatim):
 
-> Precise tail-length interpolation. Image 1 is the edit target, the latest version with a slightly-too-long brown tail beside the upper-right of the saucer. Image 2 is the previous version with a slightly-too-short tail. Make the visible length of the SINGLE rear tail EXACTLY BETWEEN those two versions, keeping the root/hip position unchanged. Shorten Image 1's free tail-tip section modestly so the final tail endpoint is approximately midway between the endpoints in the two references: around x=1430,y=375 on this 1672x941 composition. Smoothly taper to that intermediate endpoint, with the same relaxed downward curve alongside the saucer's UPPER RIGHT, above the cup handle. This is a very small local trim to the tip only. Keep Image 1's head, face, blue eyes, ears, body contour and fluffy painterly fur, front arm/paw, latte face, cup/saucer, colors, paper and lighting exactly unchanged. The clean lower-left tabletop stays empty; do not restore any pale crescent or false-tail remnant. One real tail only from rear hip, no new tail, no long foreground loop. Same wide framing. No text. Goal: intermediate tail length, visibly longer than Image 2 and visibly shorter than Image 1, no other visual change.
+> Precise tail-length interpolation. Image 1 is the edit target, the latest version with a slightly-too-long brown tail beside the upper-right of the saucer. Image 2 is the previous version with a slightly-too-short tail. Make the visible length of the SINGLE rear tail EXACTLY BETWEEN those two versions, keeping the root/hip position unchanged. Shorten Image 1's free tail-tip section modestly so the final tail endpoint is approximately midway between the endpoints in the two references: around x=1430,y=375 on this 1672x941 composition. Smoothly taper to that intermediate endpoint, with the same relaxed downward curve alongside the saucer's UPPER RIGHT, above the cup handle. This is a very small local trim to the tip only. Keep Image 1's head, face, blue eyes, ears, body contour and fluffy painterly fur, front arm/paw, latte face, cup/saucer, colors, paper and lighting exactly unchanged. The clean lower-left tabletop stays empty, do not restore any pale crescent or false-tail remnant. One real tail only from rear hip, no new tail, no long foreground loop. Same wide framing. No text. Goal: intermediate tail length, visibly longer than Image 2 and visibly shorter than Image 1, no other visual change.
 
 ## Previous v2 (superseded)
 
@@ -42,7 +42,7 @@ The user rejected v1's lost fluffy brushwork and excessively long tail. Do not
 use the multi-pass v1 image as a new edit target. The current v2 edits the original
 `siamese-cover-original.png` directly with built-in ImageGen (precise-object-edit),
 preserving its layered cream/chocolate dry-brush fur, feathered edges and face.
-The foreground ribbon is removed; only a modest tucked tail section is visible
+The foreground ribbon is removed, only a modest tucked tail section is visible
 beside the rear haunch, above the saucer. It no longer encircles the cup or scene.
 
 Selected built-in output: `exec-a54eb5a6-0f76-4b72-8972-2ab68779a1ca.png`.
@@ -62,14 +62,14 @@ V2 HTML SHA-256:
 
 Final v2 prompt (verbatim):
 
-> Use case: precise-object-edit. EDIT THIS ORIGINAL illustration, not a new redraw. The user likes the original soft fluffy fur, lively separated dry-brush strokes and feathered fur edges. Preserve the original cat face, blue eyes, head shape, expressive ears, cream chest, coat texture, single front paw on saucer, latte face, cup/saucer, overhead composition, warm paper, sunlight and window shadows. Absolutely preserve its fluffy painterly touch: soft wispy tufts and broad layered brush strokes, NOT smooth plastic, NOT engraved squiggles, NOT embossed uniform texture, NOT outlines around every hair. Only correct the tail and tiny necessary rear-hip connection. REMOVE the entire existing huge dark-brown ribbon looping along the bottom from left to right. Restore warm tabletop in its former space, with the natural cream chest/front-leg contour at lower left. Draw ONE modest normal-sized Siamese tail, only a SHORT VISIBLE SECTION, tucked close to the actual rounded REAR HAUNCH at the upper right of the curled cream body. The visible tail should be roughly 200–250 pixels long in this 1672x941 frame, about one quarter the cream torso's outer arc; soft fluffy chocolate-brown fur, natural taper, a small relaxed curve close beside the hip. Most of the tail may be tucked naturally behind its haunch. Root clearly at the rear pelvis, away from the head/neck. DO NOT wrap the tail around the cup, do not loop across the foreground, do not encircle cat or scene, do not make it longer than the cat. Keep the cat the main visual subject, cozy and soft. Wide 16:9 original framing and composition, no text, no logos, no QR. The result must look like the SAME original fluffy painting with one small tail correction, not a newly stylized version.
+> Use case: precise-object-edit. EDIT THIS ORIGINAL illustration, not a new redraw. The user likes the original soft fluffy fur, lively separated dry-brush strokes and feathered fur edges. Preserve the original cat face, blue eyes, head shape, expressive ears, cream chest, coat texture, single front paw on saucer, latte face, cup/saucer, overhead composition, warm paper, sunlight and window shadows. Absolutely preserve its fluffy painterly touch: soft wispy tufts and broad layered brush strokes, NOT smooth plastic, NOT engraved squiggles, NOT embossed uniform texture, NOT outlines around every hair. Only correct the tail and tiny necessary rear-hip connection. REMOVE the entire existing huge dark-brown ribbon looping along the bottom from left to right. Restore warm tabletop in its former space, with the natural cream chest/front-leg contour at lower left. Draw ONE modest normal-sized Siamese tail, only a SHORT VISIBLE SECTION, tucked close to the actual rounded REAR HAUNCH at the upper right of the curled cream body. The visible tail should be roughly 200–250 pixels long in this 1672x941 frame, about one quarter the cream torso's outer arc, soft fluffy chocolate-brown fur, natural taper, a small relaxed curve close beside the hip. Most of the tail may be tucked naturally behind its haunch. Root clearly at the rear pelvis, away from the head/neck. DO NOT wrap the tail around the cup, do not loop across the foreground, do not encircle cat or scene, do not make it longer than the cat. Keep the cat the main visual subject, cozy and soft. Wide 16:9 original framing and composition, no text, no logos, no QR. The result must look like the SAME original fluffy painting with one small tail correction, not a newly stylized version.
 
 ## Previous v1 (superseded visual)
 
 The user renamed the third theme to 暖暖 and identified the tail as appearing to
 grow from the head. This supersedes 杯中暹罗 as the current display name. The page
 title, description, visible h1 and accessible section name are updated together.
-This remains the third-issue preview; no event dates or competition state change.
+This remains the third-issue preview, no event dates or competition state change.
 
 Built-in ImageGen was used in precise-object-edit mode. Starting from the
 existing master, the correction separates the cream chest/front leg from the
@@ -97,14 +97,14 @@ Image edit lineage (built-in outputs retained):
 
 1. `exec-900efbe4-0995-441b-b719-c72cc031d186.png`: first anatomy clarification.
 2. `exec-3efae37a-d84c-474e-b530-abdaf6a715d2.png`: explicit upper-right hip root,
-   tail along outside of cup, free tip lower left; remove lower-left neck join.
+   tail along outside of cup, free tip lower left, remove lower-left neck join.
 3. `exec-cbecdfb9-bd0e-4544-a90e-2bedcd8f55f6.png`: selected final, lifted tail tip.
 
 Final prompt (verbatim):
 
 > Precise final production adjustment of this exact wide illustration. The single-tail anatomy is now correct: preserve its visible root at the upper-right rear hip, its route down the outside right of the saucer, and the clean cream chest/front-leg at lower left. Keep the Siamese head, blue eyes, cup with latte face, body, paw, warm flat painterly style, paper texture, window shadows, exact wide framing unchanged. Only lift the tail's LOWER foreground curve and tapered free tip approximately 80 pixels upward in this 1672x941 composition, so the whole tail INCLUDING ITS TIP stays ABOVE y=835 (top 88% of the image). The lower 10% of the image should be calm cream tabletop and soft shadows, because an existing website footer overlays it. Do NOT add or depict that footer, text or any graphics. Make the tail curve pass comfortably below the cup and beside the front paw, no collision or second tail, and let its slim free tip end around lower-center left with clear tabletop space separating it from the neck and front leg. Exactly one tail from the rear rump, no tail from head. Preserve all other composition, colors, light, subject proportions and painterly detail.
 
-The numeric safe-area coordinate is prompt intent, not a pixel-perfect guarantee;
+The numeric safe-area coordinate is prompt intent, not a pixel-perfect guarantee,
 the selected result is accepted by inspecting the actual composed page. Native
 art dimensions are1672×941, independent of the4K browser layout.
 

@@ -69,8 +69,8 @@ Mini-app:
 - `POST /miniapp/research/evidence-books`
 
 The current mini-app adapter covers live town observation and the two real
-research request flows. Bunnia's broader social-product routes—ownership,
-publishing, discovery, chat, moderation, and multi-user administration—remain
+research request flows. Bunnia's broader social-product routes - ownership,
+publishing, discovery, chat, moderation, and multi-user administration - remain
 separate policy packages and local fixtures until each is connected to a
 MoonTown application use case and durable product ledger. They must not be
 advertised as live work merely because the fixture animates successfully.
@@ -101,6 +101,6 @@ moon run src/cmd/miniapp_server
 
 The process refuses a non-loopback bind without
 `MOONTOWN_MINIAPP_SESSION_TOKEN`. TLS should terminate at a reverse proxy or
-platform gateway; the adapter contract describes HTTPS as the production
+platform gateway, the adapter contract describes HTTPS as the production
 transport. Account plans and platform roles fail closed and are independent:
 an enterprise subscription does not grant platform administration.

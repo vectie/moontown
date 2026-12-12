@@ -23,14 +23,14 @@ modules are bundled with the MIT license and do not require a runtime CDN.
 - New town interaction and scene JS tests: 41 passed.
 - Production browser build: 302 files, 71.1 MiB, artifact verifier passed.
 - Browser smoke: map, indoor selection and return, data-center portal, route
-  start/pause/stop and visible progress worked; no browser error logs.
+  start/pause/stop and visible progress worked, no browser error logs.
 - The complete Rabbita JS test run is still under investigation because it
   did not complete in a reasonable time. This candidate must not be promoted
   to a fully verified stable release on the strength of the focused tests.
 
 The macOS artifact uses ad-hoc signing. It is not Developer ID notarized or
 stapled. Real MoonClaw/MoonGate/LunaNexa integrations and the managed public
-service require separate environment and end-to-end acceptance; this release
+service require separate environment and end-to-end acceptance, this release
 does not claim those integrations were exercised.
 
 ## macOS artifact

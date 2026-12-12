@@ -34,19 +34,19 @@ The focused MoonBit suites cover hitbox CSS, shared geometry, responsive scaling
 
 Browser validation covers desktop and 390px phone layouts, furniture selection, contextual request open/close without submission, Policy Hall guide, lift navigation, underground selection, deep-link return context, and Talent/District navigation. Runtime verification is deliberately limited to the environment's observed state: MoonGate unreachable, no observed local machines, remote providers not observed. No jobs or policy questions were submitted for testing.
 
-Results: 38 desktop-server tests passed. Focused UI suites passed: spatial interaction regressions (8), spatial layer journey (5), policy question flow (4), compute room (6), drawer accessibility (2), and account experience (9): 34 UI tests total. The final production build verified 275 files at 68.2 MiB; generated public interfaces did not change. Browser checks confirmed indoor modal focus/Escape restoration, semantic furniture selection, provider selection, a fresh underground deep link returning to Policy Hall, and standalone routed areas without an active map behind them.
+Results: 38 desktop-server tests passed. Focused UI suites passed: spatial interaction regressions (8), spatial layer journey (5), policy question flow (4), compute room (6), drawer accessibility (2), and account experience (9): 34 UI tests total. The final production build verified 275 files at 68.2 MiB, generated public interfaces did not change. Browser checks confirmed indoor modal focus/Escape restoration, semantic furniture selection, provider selection, a fresh underground deep link returning to Policy Hall, and standalone routed areas without an active map behind them.
 
 At 390px, the five Policy Hall furniture targets measured at least 44×44px, had zero pairwise overlaps, and produced no document-level horizontal overflow. Temporary test tabs were closed and the viewport override reset.
 
-The broad UI suite was attempted and interrupted after a prolonged run; do not report it as passing. Real device testing and real distributed execution under an available gateway remain outstanding.
+The broad UI suite was attempted and interrupted after a prolonged run, do not report it as passing. Real device testing and real distributed execution under an available gateway remain outstanding.
 
 ## Art asset provenance and camera contract
 
-- Built-in image generation; new workspace asset: `src/ui/assets/tilemap/rooms/moontown-spatial-v3/indoor-room.jpg`.
-- Source PNG remains in the generator's output directory; the project copy is JPEG quality 85 to preserve the existing bundle budget. No earlier asset version was deleted.
-- References: v2 indoor room for materials; v2 furniture atlas for camera/style. Underground keeps its existing v1 art with measured registration.
-- Production prompt: one empty MoonTown indoor game background, 4:3 landscape; finely outlined hand-painted finish; honey oak beams, cream plaster, blue glazing, planted sills; warm upper-left daylight. Two back walls and two removed front walls; orthographic 2:1 floor axes, vertical verticals, no convergence. Floor corners requested at north (0.50,0.30), east (0.95,0.60), south (0.50,0.90), west (0.05,0.60); back-wall tops at center y=.06 and ends y=.36. One teal door on the right rear wall, windows on the left. Empty floor, no furniture/people/text/UI/racks/consoles/watermarks. Pale ivory outside. Reference room camera explicitly excluded; furniture reference supplies the intended angle.
-- Acceptance is based on rendered composition and measured registration, not prompt wording. Camera metadata lives in `spatial_scene_camera.mbt`; new room versions must be measured there before replacing the asset. Never add a prop-scale clamp to compensate for camera errors.
+- Built-in image generation, new workspace asset: `src/ui/assets/tilemap/rooms/moontown-spatial-v3/indoor-room.jpg`.
+- Source PNG remains in the generator's output directory, the project copy is JPEG quality 85 to preserve the existing bundle budget. No earlier asset version was deleted.
+- References: v2 indoor room for materials, v2 furniture atlas for camera/style. Underground keeps its existing v1 art with measured registration.
+- Production prompt: one empty MoonTown indoor game background, 4:3 landscape, finely outlined hand-painted finish, honey oak beams, cream plaster, blue glazing, planted sills, warm upper-left daylight. Two back walls and two removed front walls, orthographic 2:1 floor axes, vertical verticals, no convergence. Floor corners requested at north (0.50,0.30), east (0.95,0.60), south (0.50,0.90), west (0.05,0.60), back-wall tops at center y=.06 and ends y=.36. One teal door on the right rear wall, windows on the left. Empty floor, no furniture/people/text/UI/racks/consoles/watermarks. Pale ivory outside. Reference room camera explicitly excluded, furniture reference supplies the intended angle.
+- Acceptance is based on rendered composition and measured registration, not prompt wording. Camera metadata lives in `spatial_scene_camera.mbt`, new room versions must be measured there before replacing the asset. Never add a prop-scale clamp to compensate for camera errors.
 
 ## Follow-up integration prerequisite
 

@@ -84,8 +84,8 @@ Implemented today:
 - planbook operating model for durable `plan.md` driven code/product changes,
   separate from research books and course books
 - autonomous civic rounds with commissioned, emergent, dissenting, minority,
-  and synthesized contributions; coalition/ranking evidence; explicit review,
-  distribution, and home-return receipts; and digital-only promotion gates
+  and synthesized contributions, coalition/ranking evidence, explicit review,
+  distribution, and home-return receipts, and digital-only promotion gates
 
 Autonomous idea emergence is evaluated with:
 
@@ -96,8 +96,8 @@ moon run src/cmd/main -- emergence evaluate <round.json> <result.json>
 The round qualifies only when at least one useful unseeded idea appears,
 minority/dissent records remain visible, every participant receives the result
 and returns home, and review evidence accepts a candidate within MoonTown's
-knowledge claim ceiling. The Mayor may schedule cognitive or workspace work;
-it cannot grant external or physical authority or accept another product's
+knowledge claim ceiling. The Mayor may schedule cognitive or workspace work,
+but it cannot grant external or physical authority or accept another product's
 truth.
 
 Wenyu Valley product readiness is tracked in:
@@ -136,15 +136,15 @@ deployment, backups, auth, and multi-day recovery evidence.
 ## Current Capabilities
 
 - imported CSV/TSV output exploration with quoted/multiline cells, row search,
-  25-row paging and all-matching-row CSV export; exact source downloads remain
+  25-row paging and all-matching-row CSV export, while exact source downloads remain
   available. See [Imported data tables](docs/IMPORTED_DATA_TABLES.md).
 
-- source packages live under `src/`; root stays limited to metadata, docs,
+- source packages live under `src/`, while root stays limited to metadata, docs,
   scripts, templates, and runtime state
-- `src/` root is a facade only; implementation files must live in named
+- `src/` root is a facade only. Implementation files must live in named
   packages, and `./scripts/audit-source-layout.sh` enforces this boundary
 - generated dependency/build directories under `src/` are treated as temporary
-  artifacts, not architecture; clean ignored frontend artifacts before source
+  artifacts, not architecture. Clean ignored frontend artifacts before source
   review if `src/ui/rabbita-town/{node_modules,_build,.mooncakes,dist}` exists
 - `src/core` town, book, worker, task, and event modeling
 - `src/dispatch` routing and isolation decisions
@@ -188,7 +188,7 @@ It is data-driven and currently installs:
 - the Wenyu civic pattern manifest for all 11 civic buildings
 
 The daemon reads those standing goals and pattern schedules during normal
-ticks. Domain-specific research state still belongs in each MoonBook; MoonTown
+ticks. Domain-specific research state still belongs in each MoonBook, while MoonTown
 only owns scheduling, dispatch, runtime accounting, and operator visibility.
 The book-quality audit also merges live books from the saved town snapshot, so
 standing-watch books are audited even before they are manually curated into the
@@ -206,7 +206,7 @@ The bootstrap creates canonical `wenyu-*` support books for Town Shell,
 Resident Twin Homes, Policy Hall, Contest Express, Social Square, Talent
 Avenue, Vitality Tower, AI Science Garden, Physical Bridge, Valley Market, and
 Story Radar. These are not the civic features themselves. The feature boundary
-is the building protocol; the MoonBook workspace is the durable support surface
+is the building protocol, and the MoonBook workspace is the durable support surface
 for accepted records, ledgers, review queues, and projection fragments. The
 registry marks both `module_mode` and `persistence_mode`, so a building can be
 an agent workspace, exchange place, projection surface, gateway, or hybrid, and
@@ -214,7 +214,7 @@ can be workspace-backed, ledger-backed, projection-backed,
 handoff-ledger-backed, or mixed-memory-backed.
 
 The building-as-protocol layer has started. Each civic building now has a
-protocol definition and seeded `BUILDING_PROTOCOL_CONTRACT.md`; Social Square
+protocol definition and seeded `BUILDING_PROTOCOL_CONTRACT.md`, and Social Square
 has the first durable protocol proof slice with inbox, contribution, reduction,
 outbox, review, home-return, and effectiveness metric ledgers. The goal is for
 every civic building to accept input packets, aggregate agent/book/resident
@@ -248,7 +248,7 @@ the scenario into
 `.moonsuite/products/moontown/civic/pattern-scenarios/<session-id>.json`, and
 upserts the recurring schedule in
 `.moonsuite/products/moontown/civic/pattern-schedules.json`.
-`pattern-install <path>` installs one recurring scenario without running it;
+`pattern-install <path>` installs one recurring scenario without running it, and
 `pattern-manifest <path>` installs a set of scenarios with staggered due times.
 The default Wenyu manifest covers all 11 civic buildings in
 `assets/templates/civic-patterns/`. MoonTown should not grow one MoonBit branch per
@@ -257,7 +257,7 @@ domain or civic service. See
 
 The pattern scheduler is also wired into the 24/7 daemon path. `civic protocols
 schedules status` shows
-`.moonsuite/products/moontown/civic/pattern-schedules.json`; `civic
+`.moonsuite/products/moontown/civic/pattern-schedules.json`, while `civic
 protocols schedules tick` runs only wall-clock-due sessions, claims a due
 schedule before launching MoonClaw, and appends round records under
 `.moonsuite/products/moontown/civic/pattern-runs/`. Add or remove pattern
@@ -294,7 +294,7 @@ Book templates are listed in
 [assets/templates/books/templates.json](/Users/kq/Workspace/moontown/assets/templates/books/templates.json)
 and can be inspected with `moon run src/cmd/main -- books templates`. MoonDesk
 should use that registry as its creation palette. Runtime book creation requests
-can be written to `.moonsuite/products/moontown/book-template-requests.json`;
+can be written to `.moonsuite/products/moontown/book-template-requests.json`, and
 the daemon’s `book-template-request` job processes pending requests. `status`
 reports pending and failed request counts so autonomous book creation is visible
 in the same runtime spine as standing watchers.
@@ -303,7 +303,7 @@ counts, so a MoonDesk-created book request is visible before and after the
 daemon turns it into a MoonBook workspace.
 The Rabbita operator console also exposes this path during development through
 `POST /api/book-template-requests`, currently for the `pdf-evidence-watch`
-template. That endpoint writes the same config and request documents; it does
+template. That endpoint writes the same config and request documents and does
 not bypass the daemon or create a browser-only workflow.
 Processed requests are also appended to
 `.moonsuite/products/moontown/book-template-request-events.jsonl`, which is the
@@ -317,7 +317,7 @@ durable install and failure audit trail for autonomous book creation.
   and notify only when accepted knowledge changes. The reusable template lives
   at [assets/templates/books/pdf-evidence-watch/](/Users/kq/Workspace/moontown/assets/templates/books/pdf-evidence-watch).
   Instantiate it with
-  `moon run src/cmd/main -- books pdf-watch bootstrap <book-id>`; the command
+  `moon run src/cmd/main -- books pdf-watch bootstrap <book-id>`. The command
   registers the MoonBook catalog entry and standing goal that MoonDesk should
   later expose through a creation wizard. For a complete MoonDesk-style handoff,
   use `moon run src/cmd/main -- books pdf-watch install <config.json>` with
@@ -331,8 +331,8 @@ durable install and failure audit trail for autonomous book creation.
   preserves stable definitions, current operating state, and accepted docs.
 
 The planbook is inspired by a plan-first workflow: capture an idea, bug,
-screenshot, operator note, or voice transcript; turn it into a structured
-`plan.md`; then let MoonClaw execute against that plan and mark acceptance
+screenshot, operator note, or voice transcript, turn it into a structured
+`plan.md`, and then let MoonClaw execute against that plan and mark acceptance
 criteria. The plan file is the restart point when context is lost.
 
 See:
@@ -361,8 +361,8 @@ The PlanBook workspace also owns `raw/backlog/implementation-backlog.json`,
 `wiki/planning/backlog-progress.md`, `wiki/planning/stop-policy.md`, and
 `wiki/history/change-log.md`, so future implementation goals, stop criteria,
 cadence, and live changes are managed as MoonBook documents instead of code
-constants. While backlog items are open, the town can take them one at a time;
-when the backlog is clear, the code-building check decays to 30 minutes.
+constants. While backlog items are open, the town can take them one at a time.
+When the backlog is clear, the code-building check decays to 30 minutes.
 
 `planbook repair` turns the first open self-build gap into a bounded repair
 packet under the PlanBook workspace. It writes repair context, a repair
@@ -372,7 +372,7 @@ packet under the PlanBook workspace. It writes repair context, a repair
 active repair, it dispatches one bounded repair packet through MoonClaw with
 `execution_mode: acp` and `execution_target: codex-main`, so Codex ACP can patch
 the MoonTown source root and return software-engineering evidence. Daemon
-dispatch is detached by default; the live loop records the run id and keeps
+dispatch is detached by default, so the live loop records the run id and keeps
 ticking instead of waiting for a long source-repair process inline. Accepted
 source repairs must do more than claim success: they must include a
 `planbook.repair.patch_receipt.v1` receipt proving source-root ACP execution,
@@ -380,7 +380,7 @@ changed files, validation, `git diff --check`, `git status --short`, commit
 status/message, and push policy. Without that receipt, PlanBook treats ACP as
 wired but not yet proven. Backlog-driven repairs must also write completion
 evidence under `raw/backlog/completed/<id>.md`. Use `planbook repair --dispatch`
-as an explicit operator/debug trigger; daemon ticks are the normal self-patching
+as an explicit operator/debug trigger. Daemon ticks are the normal self-patching
 route and do not duplicate active repairs. If a worker discovers the requested
 work is already done, it should update the plan/progress evidence instead of
 generating code churn.
@@ -490,7 +490,7 @@ standing-watch updates, stale projections, review queue changes, or explicit
 operator requests.
 
 Standing goals are data-driven. Add long-horizon watchers by editing
-`.moonsuite/products/moontown/standing-goals.json`; the daemon reads the
+`.moonsuite/products/moontown/standing-goals.json`. The daemon reads the
 registry on each tick, so new topics do not require MoonBit code changes.
 
 Example:
@@ -537,7 +537,7 @@ Mayor records the run id, persists a running snapshot, and later reconciles the
 MoonBook standing-watch marker, instead of holding the daemon inside a long
 MoonClaw import/run. When the supervised environment sets
 `MOONTOWN_MOONCLAW_INLINE=1`, the detached child still asks MoonClaw to confirm
-and run the proposal inline inside that child process; the Mayor loop stays
+and run the proposal inline inside that child process, keeping the Mayor loop
 nonblocking while avoiding orphaned confirmed runs.
 If a detached import times out, the stale execution summary includes the
 captured `.import.json.err` excerpt so ownership is visible instead of being
@@ -581,7 +581,7 @@ book_changed: yes | no
 ```
 
 MoonTown only consumes this marker for scheduling and UI status. It does not
-decide whether topic research is novel; that remains a MoonBook keeper decision.
+decide whether topic research is novel, which remains a MoonBook keeper decision.
 No-change and failed checks are operational activity, not evidence progress:
 accepted facts, changed pages, and `book_changed` must stay zero/no unless
 durable book knowledge changed or a review item was queued.
@@ -852,7 +852,7 @@ Current art folders:
 - `src/ui/assets/props/`
 - `src/ui/assets/effects/`
 
-These assets belong to the canonical compiled-world renderer; the operations
+These assets belong to the canonical compiled-world renderer, while the operations
 summary does not own map geometry or a baked background.
 
 ## Rabbita Frontend
@@ -900,7 +900,7 @@ Import explicit claim CSV/TSV and local source quotes into a readable Markdown o
 
 ## Explore and compare standing-goal schedules
 
-Use `src/cmd/goal_outlook` to inspect a bounded tick horizon and compare an edited `goal_table` candidate against its baseline. JSON shows chronological clustering; CSV preserves a row for every goal, including paused goals. This is an explicit cadence-only projection, never a daemon execution or wall-clock forecast. [Workflow and example](docs/GOAL_OUTLOOK.md).
+Use `src/cmd/goal_outlook` to inspect a bounded tick horizon and compare an edited `goal_table` candidate against its baseline. JSON shows chronological clustering, while CSV preserves a row for every goal, including paused goals. This is an explicit cadence-only projection, never a daemon execution or wall-clock forecast. [Workflow and example](docs/GOAL_OUTLOOK.md).
 
 ### Reviewed mini-app building profiles
 
@@ -926,7 +926,7 @@ intake. [Workflow, generation binding and limits](docs/SHARED_MATERIAL_GROUPS.md
 To combine observations from distinct packs, choose **Compose cross-pack question**.
 Label supporting, challenging and contextual observations with their dates or
 conditions, state a scoped question and rejection test, and continue into the
-reviewed intake. Download/import preserves an unsent draft; missing or changed
+reviewed intake. Download/import preserves an unsent draft, and missing or changed
 snapshots remain explicit gaps until reviewed.
 [Cross-pack question workflow and boundaries](docs/CROSS_PACK_QUESTIONS.md).
 
@@ -935,7 +935,7 @@ last visit?** in Pack layers. Download a baseline of selected layers, import it
 on a later visit, and inspect exact before/after observations across that saved
 scope. Select new or changed observations and **Continue N change(s) to intake**
 to keep their history in an editable review-pending candidate. Missing packs are
-named gaps; no-longer-projected observations are not treated as deleted knowledge.
+named gaps, and no-longer-projected observations are not treated as deleted knowledge.
 [Observation baseline workflow and boundaries](docs/OBSERVATION_BASELINES.md).
 
 To discover a connection before selecting sources or a question, use **Discover
@@ -943,6 +943,6 @@ words connecting different packs** in Pack layers. Ranked exact-word suggestions
 span distinct packs even when evidence paths differ. Edit an ANY/ALL keyword lens,
 read attributed current excerpts and named coverage gaps, and continue reviewed
 matches into editable candidate intake. Lenses can be downloaded, imported and
-edited; discovery exports retain every match. Shared words are navigation hints,
+edited, and discovery exports retain every match. Shared words are navigation hints,
 not semantic agreement or accepted knowledge.
 [Vocabulary discovery workflow and limitations](docs/VOCABULARY_DISCOVERY.md).

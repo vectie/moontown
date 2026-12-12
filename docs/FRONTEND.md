@@ -45,12 +45,12 @@ The canonical frontend consumes one renderer-neutral town snapshot:
 
 The old fixed-coordinate scene/background projection has been removed. The
 Operations console keeps only its non-spatial title, alerts, and status
-sections; it does not build a second map.
+sections, it does not build a second map.
 
 ## Current Rabbita Dashboard
 
 The Rabbita frontend is a compact professional operating dashboard. Its default
-browser state reads local runtime projections; simulation data is never used as
+browser state reads local runtime projections, simulation data is never used as
 an implicit fallback.
 
 The Wenyu Valley target and implementation roadmap are specified in
@@ -81,7 +81,7 @@ Implemented:
 Open `/?demo=1` only when synthetic traffic is deliberately needed for visual
 development. Normal browser startup uses snapshot mode and shows connecting or
 offline state until local projections are available. Missing data remains
-empty; it is not replaced with placeholder workers or work.
+empty, it is not replaced with placeholder workers or work.
 
 The browser bridge reads:
 
@@ -119,7 +119,7 @@ Those states are surfaced through the dashboard cards, scene summary, and live
 activity feed.
 
 They are also surfaced in the Rabbita runtime bar and stage rail so the browser
-view reads as an operator surface rather than a static postcard.
+view reads as an operator surface instead of a static postcard.
 
 ## Operator Command Center
 
@@ -170,18 +170,18 @@ The request composer writes through the MoonBit desktop-service endpoint
 `POST /api/operator-requests`. A successful submit appends an operator request
 record and creates or replaces the matching standing goal in
 `.moonsuite/products/moontown/standing-goals.json`. The daemon is still the
-executor; the UI only adds durable work to the Mayor queue.
+executor, the UI only adds durable work to the Mayor queue.
 
 The default source policy for browser-submitted standing goals comes from
 [assets/templates/operator-request-policy.json](/Users/kq/Workspace/moontown/assets/templates/operator-request-policy.json).
-The desktop service reads that document before writing records; the browser
+The desktop service reads that document before writing records, the browser
 glue should not hard-code `web-first`. This keeps the browser as a request
 surface and leaves policy vocabulary in document/policy-owned contracts.
 
 The book-template composer writes through the MoonBit desktop-service endpoint
 `POST /api/book-template-requests`. The first supported template is
 `pdf-evidence-watch`: the operator provides a title, book id, websites,
-cadence, purpose, and optional method override; the endpoint writes a config
+cadence, purpose, and optional method override, the endpoint writes a config
 file under `.moonsuite/products/moontown/book-template-configs/` and queues a
 durable request in `.moonsuite/products/moontown/book-template-requests.json`.
 The daemon or `books template requests process` installs the actual MoonBook
@@ -200,7 +200,7 @@ Current operator-console expectations:
 - reserve "progress" wording for accepted facts, queued review, changed wiki
   pages, or `book_changed: yes`
 - link to the canonical Energy Valley canvas instead of rendering an inline map
-- expose request submission through the Mayor queue rather than executing work
+- expose request submission through the Mayor queue instead of executing work
   directly in the browser
 - expose pending and failed book-template requests so MoonDesk-created books
   are visible before the daemon installs them as MoonBook workspaces
@@ -217,8 +217,8 @@ truth, dashboard access, and typed handoff panels on one full-screen canvas.
 
 Registered buildings also expose their knowledge-domain library in the same
 canvas inspector. The library joins the static, governed domain catalog to
-real MoonBook projection fragments by exact `book_id`; it must label unmatched
-catalog books as declared or planned rather than completed. Policy, cadence,
+real MoonBook projection fragments by exact `book_id`, it must label unmatched
+catalog books as declared or planned instead of completed. Policy, cadence,
 review chain, and book state belong in this progressively disclosed inspector,
 not as permanent map labels.
 
@@ -231,19 +231,19 @@ the browser's reduced-motion preference.
 
 The default `/`, `/index.html`, and compatibility `/viewport.html` paths all
 select this canvas. Interproduct handoffs append their typed query parameters
-to `index.html?seed=20260727`; they must not switch to another UI.
+to `index.html?seed=20260727`, they must not switch to another UI.
 
 The earlier three-mode raster viewport has been retired. Historical
 `viewport.html` and `surface=legacy-viewport` requests resolve to the canonical
 canvas, and no view/editor/output mode switch or baked-raster renderer remains
-in the product. Specialist runtime work stays on `operations.html`; map,
+in the product. Specialist runtime work stays on `operations.html`, map,
 building, authoring, and interior interactions stay on `index.html`.
 
 Decorator/runtime boundary:
 
 - Wenyu building placement and style live in
   `src/ui/assets/tilemap/modules/wenyu-town-modules.json`.
-- The compiler joins the module registry to `CompiledTownWorld`; the canonical
+- The compiler joins the module registry to `CompiledTownWorld`, the canonical
   canvas and interiors consume renderer-neutral `TownSnapshot` projections.
 - The persisted runtime projection also reads the same registry through a
   generic visual decorator placement contract, so active agents route toward
@@ -275,7 +275,7 @@ Authoring/operations boundary:
   generated outputs, and package reusable artifacts.
 - MoonDesk outputs should be portable back into MoonTown as MoonBook folders,
   `moonbook-ui-state.json` projections, skill/profile manifests, asset packs,
-  or module-pack JSON. MoonTown consumes those artifacts; it should not
+  or module-pack JSON. MoonTown consumes those artifacts, it should not
   duplicate MoonDesk as an IDE.
 
 Implemented handoff surfaces:
@@ -311,7 +311,7 @@ The short version:
 - each building binds to a MoonBook through `book_id`
 - clicking a building opens a module-specific interior
 - the MoonBit desktop service scans `books/*/book/moonbook-ui-state.json` and
-  publishes `module-projections.json`; smoke and fresh-root runs may override
+  publishes `module-projections.json`, smoke and fresh-root runs may override
   the defaults with `MOONTOWN_SUITE_ROOT`, `MOONTOWN_BOOKS_ROOT`, and
   `MOONTOWN_PRODUCT_STATE_ROOT`
 - projection visibility is metadata-driven: generated fragments can set
@@ -345,11 +345,11 @@ Current frontend maturity:
   second, and config fallback last
 - `visual-projection.json` now carries first-class `modules[]` runtime status
   keyed by normalized module id
-- active workers route to matched module entrances; idle, completed, and absent
+- active workers route to matched module entrances, idle, completed, and absent
   workers do not create fake busy badges
 - ambient knowledge-flow residents may animate the full return journey, but a
   live worker returns only after the runtime supplies a recent timestamped
-  completion or acceptance receipt; old completed tasks never create motion
+  completion or acceptance receipt, old completed tasks never create motion
 - interiors show runtime source, counters, validation state, and active worker
   roster slots
 - interiors show MoonBook summary, status chips, metrics, readiness, review
@@ -390,7 +390,7 @@ From the repo root:
 ./scripts/build-rabbita-ui.sh
 ```
 
-Production builds use a checked runtime asset manifest rather than copying the
+Production builds use a checked runtime asset manifest instead of copying the
 entire `src/ui/assets` authoring tree. The build keeps the rendered Wenyu map,
 configured module art, runtime actor strips, district previews, tiles, objects,
 and runtime JSON contracts. Source renders, prompts, style sheets, generated
@@ -405,7 +405,7 @@ Build output lands in:
 - `src/ui/rabbita-town/dist/`
 
 Serve the generated directory through the MoonBit desktop service described by
-`lepusa.json`; that service provides the live projections and safe write
+`lepusa.json`, that service provides the live projections and safe write
 endpoints as well as static files.
 
 ## UI Change Rule

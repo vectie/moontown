@@ -3,7 +3,7 @@
 Status: **not calibrated for whole-map use**. This audit does not change the
 live scene, terrain, OSM graph, or previous local-warp candidate. No new fit is
 promoted. Design remains fixed for this comparison, consistent with the last
-explicit authority decision; this does not decide a future OSM-first redesign.
+explicit authority decision, this does not decide a future OSM-first redesign.
 
 Diagnostic SVGs referenced below are generated local review artifacts, not
 repository or release assets: several embed the private planning image. Supply
@@ -22,7 +22,7 @@ screen = zoom * [[32, -32], [16, 16]] * world
 Under an orthographic-camera convention this is equivalent to 30° elevation,
 45° plan rotation, zero screen roll, and a pre-foreshortening scale of
 32√2 pixels per world unit at zoom 1. The visible edge slope is atan(1/2),
-about 26.565°; that is **not** the camera elevation. There is no focal length
+about 26.565°, that is **not** the camera elevation. There is no focal length
 or perspective lens in this renderer. A new regression test captures the
 actual road Canvas transform and compares it with `golden_screen_x/y` at
 three zooms and three ground positions, including the map extremes.
@@ -46,7 +46,7 @@ in world coordinates. Those intersections must be resolved before projection.
 using the same UTM series as the existing authoring tool. It reproduces the
 existing original RMS to within 0.00001 tiles, then fits OSM → fixed design
 directly. It does **not** compose with the previous nearest-corridor mesh warp.
-All 775 source edges participate; none are simplified or deleted.
+All 775 source edges participate, none are simplified or deleted.
 
 | Fit | Four-anchor RMS, tiles | Candidate holdout RMS, tiles | Water-conflicting edges | Edges partly outside design bounds |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,14 +62,14 @@ diagnostics, not proof that a current/planned crossing is invalid. Bounds use
 the raster's integer-centred tile cells, including half-cell outer edges.
 
 The affine candidate moves a map corner by 28.862 tiles. Its out-of-bounds
-sample fraction rises from 0.382% to 6.047%; lower visible water conflicts
+sample fraction rises from 0.382% to 6.047%, lower visible water conflicts
 cannot be treated as success while more roads leave the map.
 
 The perspective candidate fits four controls with eight degrees of freedom,
 but its denominator crosses zero inside the map. It has a projective pole:
 parts of the map go through infinity. Reject it before rendering or scoring
 geometry. The JSON retains raw sampled diagnostics for reproducibility but
-sets `geometryMetricsValid: false`; its SVG panel deliberately omits roads.
+sets `geometryMetricsValid: false`, its SVG panel deliberately omits roads.
 
 Neither candidate is a safe replacement for the live registration.
 
@@ -86,7 +86,7 @@ landmarks distributed over at least three map quadrants and 30% of its area,
 plus two separately reviewed holdouts (the repository's existing acceptance
 policy). In particular, add west-side and perimeter correspondences, not
 more crossings from the same short central chain. Match physical identities,
-not merely the nearest-looking roads. Keep design-only planned roads separate
+not only the nearest-looking roads. Keep design-only planned roads separate
 from current OSM features that have no real correspondence.
 
 Then compare similarity, affine, and perspective by held-out residuals,
@@ -124,7 +124,7 @@ and [OpenStreetMap's wider district view](https://www.openstreetmap.org/#map=13/
 
 The live canvas visibly retains displaced crossings and rose conflict marks
 even though ground surfaces share one projection. The original planning plate
-is an oblique illustration; the generated semantic image is a separate
+is an oblique illustration, the generated semantic image is a separate
 reinterpretation, not an orthorectified survey with retained camera metadata.
 Present-day OSM also need not contain the same planned roads. The comparison
 therefore mixes projection, generated-image deformation, and potentially
@@ -140,7 +140,7 @@ bends or junctions must not be promoted solely to improve numerical fit.
 The local preview server had stopped and was restarted against the existing
 dist directory. The audit SVG is available temporarily at
 `http://127.0.0.1:17842/town-calibration-audit.svg` (copied diagnostic output,
-not part of the release build). The SVG was visually inspected; it is still
+not part of the release build). The SVG was visually inspected, it is still
 generated evidence, not a screenshot of an improved town. No runtime map
 registration or terrain source was changed in this follow-up.
 
@@ -182,7 +182,7 @@ Manual-pick uncertainty is approximately 12 original pixels and 6 generated
 pixels per point. The exact affine fit predicts D at (559.782, 373.181),
 **66.865 pixels / approximately 10.238 terrain tiles** from its observed
 generated-image location. The fitted points have effectively zero error by
-construction; that is not independent verification. The annotated SVG was
+construction, that is not independent verification. The annotated SVG was
 inspected in the local browser to check the marker placement and discrepancy.
 
 This first-pass check does not support treating the generated image as a
@@ -190,7 +190,7 @@ single affine remapping of the original. It does **not** yet distinguish
 perspective from non-projective generation deformation or correspondence
 error. Next, test a four-point perspective model with an additional excluded
 check before assigning the residual to image generation. Preserve the design
-and full OSM network during this work; this result is not a runtime fix.
+and full OSM network during this work, this result is not a runtime fix.
 
 Two real western locations were separately verified using OSM feature queries:
 [Litang Road / Wenyu River](https://www.openstreetmap.org/query?lat=40.15060&lon=116.40487#map=15/40.15141/116.41753)
@@ -217,9 +217,9 @@ collinear/duplicate controls. It makes no network calls or runtime changes.
 ## Four-point perspective follow-up
 
 The next trial preserves A–D exactly and freezes three additional visual picks
-in `wenyu-perspective-picks.json` before solving. **A/B/C/E fit; D/F/G are
-excluded checks.** E is the river crossing beside the large northern field;
-F is the narrow upper crossing east of A; G is the diagonal river crossing
+in `wenyu-perspective-picks.json` before solving. **A/B/C/E fit, D/F/G are
+excluded checks.** E is the river crossing beside the large northern field,
+F is the narrow upper crossing east of A, G is the diagonal river crossing
 south of the oval riverside park. These identities are visual correspondences
 between the two illustrations, not newly established OSM controls.
 
@@ -253,7 +253,7 @@ solve or an in-image pole. The largest resulting prediction movements are
 22.098 pixels at D, 12.756 at F, and 15.723 at G. These are sensitivity probes,
 **not** confidence intervals or bounds on simultaneous picking errors. Check
 point uncertainty is not included in those movement values. D/F residuals
-remain comparable to plausible picking uncertainty; the remaining G mismatch
+remain comparable to plausible picking uncertainty, the remaining G mismatch
 warrants inspecting its road centre and the local planned corridor before
 attributing it to generation deformation.
 
@@ -261,7 +261,7 @@ Conclusion: perspective explains part of the original-to-generated mismatch,
 but this trial does not certify a globally calibrated map or prove that the
 remaining residual is AI distortion. Do not apply this image-pixel transform
 directly to OSM grid coordinates: that is a different coordinate domain.
-The design remains authoritative; no terrain, OSM edges, bridge spans, or live
+The design remains authoritative, no terrain, OSM edges, bridge spans, or live
 registration settings were changed. This also avoids simplifying the road
 network to hide disagreement.
 
@@ -290,7 +290,7 @@ previously queried OSM position is approximately (116.40487, 40.15060).
 The pair is useful for a provisional trial, not survey certification.
 
 The magnified original/generated view of G shows the same crossing south of
-the oval park. G remains unchanged and excluded from the geographic fit;
+the oval park. G remains unchanged and excluded from the geographic fit,
 it was not moved toward the predicted position. Current OSM feature queries
 also confirmed the named crossing sequence:
 
@@ -302,9 +302,9 @@ also confirmed the named crossing sequence:
 Geographic coordinates for the central crossings retain the existing official
 table's WGS84 assumption. The new configuration is
 `wenyu-osm-chain-controls.json`: fit A, Qinbei Q, Science City East X and
-Jingcheng C; exclude G. Q/X centres are manual visual picks in the original
+Jingcheng C, exclude G. Q/X centres are manual visual picks in the original
 and semantic images. The `confirmed` review labels identify the road-name
-review, not a high-accuracy original-pixel survey; the configuration as a whole
+review, not a high-accuracy original-pixel survey, the configuration as a whole
 is explicitly provisional and runtime-ineligible. Western junction B is still
 not used. Three central fit controls remain clustered, despite adding A.
 
@@ -322,13 +322,13 @@ the image-pixel matrix directly to OSM grid numbers or stack the runtime mesh.
 | Original affine → design perspective | 7.430 | 10.737 | 112 | 400 | 48.195% |
 | Original perspective → design perspective | 7.240 | 16.021 | 105 | 441 | 55.043% |
 
-The baseline fit RMS above uses the **new four-control set**, including A;
+The baseline fit RMS above uses the **new four-control set**, including A,
 it is not comparable to the old four-central-bridge RMS without that caveat.
 For the first leg alone, affine fit/check errors are 22.803/85.788 original
-pixels; perspective fit/check errors are approximately 0/77.267 pixels.
+pixels, perspective fit/check errors are approximately 0/77.267 pixels.
 Neither first-leg nor combined matrix has a pole inside the stored source
 grid, but neither passes the geometric checks. **Both candidates are rejected.**
-All 775 source edges and 3,980 source path vertices remain in the calculation;
+All 775 source edges and 3,980 source path vertices remain in the calculation,
 the SVG clips only for display and explicitly reports what leaves the image.
 
 The most useful new evidence is the upstream coverage discrepancy. Under the
@@ -356,15 +356,15 @@ WENYU_COMPOSED_TRIAL=1 moon run --target native scripts/audit-town-calibration.m
 Outputs: `docs/project/wenyu-osm-composed-trial.json` and
 `docs/project/wenyu-osm-composed-trial.svg`. The additional
 `wenyu-crossing-detail.svg` comes from rerunning
-`scripts/verify-wenyu-perspective.mbtx`. Both SVGs were visually inspected;
+`scripts/verify-wenyu-perspective.mbtx`. Both SVGs were visually inspected,
 the composed SVG visibly exposes the rejected candidates' compressed road
-placement and out-of-bounds loss, rather than presenting them as improved UI.
+placement and out-of-bounds loss, instead of presenting them as improved UI.
 
 ## Centre first, then a small affine adjustment
 
 Following the user's pivot hint, the audit now explicitly uses
 `targetCentre + linear * (point - sourceCentre)`. The source and destination
-centres are calculated separately from the same weighted landmark pairs;
+centres are calculated separately from the same weighted landmark pairs,
 they are not the image bounds centre, camera pan, or global coordinate origin.
 `fit_centred` solves only the four linear coefficients after subtracting the
 two centres. `centred_matrix` then restores the destination centre and encodes
@@ -394,16 +394,16 @@ interpretation of “slight changes”, not a geographic accuracy tolerance.
 
 The remaining two candidate holdouts are still unconfirmed, so their errors
 are diagnostic only. Neither centre-only nor bounded-affine output is promoted
-to runtime; a lower water count alone does not offset increased boundary loss.
+to runtime, a lower water count alone does not offset increased boundary loss.
 All 775 roads are retained. If the intended centre is a different visual
-landmark, it must be identified as a source/target pair rather than silently
+landmark, it must be identified as a source/target pair instead of silently
 substituted for the existing bridge-control centre.
 
 Run `WENYU_CENTERED_TRIAL=1 moon run --target native scripts/audit-town-calibration.mbtx`
 to reproduce `wenyu-centered-trial.json` and `wenyu-centered-trial.svg`.
 Regression assertions verify centre-to-centre mapping, recovery of a synthetic
 pivoted affine, equivalence to the unrestricted fit, and the two-tile movement
-cap. This is an offline trial; no runtime camera or source geometry changed.
+cap. This is an offline trial, no runtime camera or source geometry changed.
 
 ## Two independent image → OSM affine transforms
 
@@ -414,7 +414,7 @@ the old tile-grid centre.
 
 `scripts/fit-wenyu-common-osm.mbtx` implements two centred weighted
 least-squares affines in EPSG:32650 (UTM zone 50N, metres). Both use the
-unchanged A/Q/X/C correspondences in `wenyu-osm-chain-controls.json`; G remains
+unchanged A/Q/X/C correspondences in `wenyu-osm-chain-controls.json`, G remains
 excluded from both fits. Source pixels are native-resolution, x right/y down.
 The target is easting/northing, not longitude/latitude degrees or screen space.
 
@@ -431,7 +431,7 @@ L_generated = [ 13.456584100  -5.566811839 ]
               [-12.643147899   9.152334981 ]
 ```
 
-The full homogeneous matrices (rounded here; full precision in JSON) are:
+The full homogeneous matrices (rounded here, full precision in JSON) are:
 
 ```text
 T_original = [ -1.485125983  10.297558322   449493.668068839 ]
@@ -450,7 +450,7 @@ T_original_to_generated = inverse(T_generated) × T_original
 
 For placing geographic OSM roads on the unchanged design, the relevant
 direction is simply `inverse(T_generated)`. The relative transform above is
-for comparing original artwork with generated artwork; it is not another
+for comparing original artwork with generated artwork, it is not another
 transform to stack on top of OSM → design.
 
 | Independent fit | Fit RMS, metres | Excluded G error, metres | Linear determinant |
@@ -467,7 +467,7 @@ chain is nearly collinear in generated pixels. This makes the unconstrained
 affine solution sensitive to pick errors, especially away from that chain.
 The excluded G correspondence disagrees by **63.327 generated pixels** under
 the composed mapping. These results do not identify how much error belongs
-to the manual picks versus the artwork; they do establish that this particular
+to the manual picks versus the artwork, they do establish that this particular
 fit is not a trustworthy whole-map calibration.
 
 Three non-collinear pairs determine an affine mathematically. Three or more
@@ -480,12 +480,12 @@ missing two-dimensional leverage.
 ### OSM evidence and comparison display
 
 The live OSM API was reached successfully at
-<https://api.openstreetmap.org/api/0.6/way/991390168/full.json>; its response
+<https://api.openstreetmap.org/api/0.6/way/991390168/full.json>, its response
 identifies `未来科学城东路桥` and returns its geographic bridge outline. This
 verifies feature identity, **not the exact point used as the bridge centre**.
 The numerical trial deliberately retains the previous provisional coordinate
 and pixel picks for comparability. Some geographic coordinates originate in
-the earlier authority table and are assumed WGS84; they are not freshly
+the earlier authority table and are assumed WGS84, they are not freshly
 surveyed OSM intersection coordinates. The earlier `reviewStatus: confirmed`
 must not be read as survey-grade confirmation.
 
@@ -494,7 +494,7 @@ not a newly downloaded district extract. Its storage similarity is inverted
 back to geographic metres using the recorded grid → UTM matrix. That old
 matrix is used **only to decode the stored road geometry for display**, never
 as a target in either new image fit. All **775 edges / 3980 path vertices**
-are retained and asserted. The existing limited extraction extent is visible;
+are retained and asserted. The existing limited extraction extent is visible,
 missing upstream roads have not been invented or substituted with design roads.
 
 Both SVG panels use exactly the same north-up metric camera, centroid, scale
@@ -502,7 +502,7 @@ and display crop (12000 × 8302.703 metres). Each image is transformed directly
 by its own SVG affine matrix. White circles are geographic targets, pink
 crosses are transformed image picks, and pink connectors show residuals.
 Orientation warnings are explicit. The UI review skill guided this controlled
-side-by-side comparison; the result was visually inspected in the browser.
+side-by-side comparison, the result was visually inspected in the browser.
 
 Original and generated image SHA-256 values were rechecked and remain
 `8363abfdeda33d759a185c8a54c3ef8f971711a4dbf149028ee9447e38f90e62`
@@ -515,12 +515,12 @@ WENYU_REFERENCE_IMAGE=/path/to/private/wenyuvalley.jpg moon run --target native 
 ```
 
 Outputs: `wenyu-common-osm-affines.json` and `wenyu-common-osm-affines.svg`
-under `docs/project/`; the SVG is also published into the existing local
+under `docs/project/`, the SVG is also published into the existing local
 server's `dist` folder. Embedded regression assertions cover weighted affine
 recovery, matched centroids, inverse round trips, composition order, collinear
 control rejection, singular inverse rejection, a UTM central-meridian check,
 and full retained road counts. The camera regression test also passes (1/1).
-`moon info`, `moon fmt`, and `git diff --check` complete the verification;
+`moon info`, `moon fmt`, and `git diff --check` complete the verification,
 no public interface change, live terrain edit, runtime promotion, commit or
 push is part of this calculation.
 
@@ -540,7 +540,7 @@ another whole-map fit. New controls are recorded separately in
 
 These are the four outer corners of the shared **Litang–Jingcheng site
 footprint**, not the literal rectangular bitmap corners. The original is
-perspective artwork and includes a wide surrounding landscape; its geographic
+perspective artwork and includes a wide surrounding landscape, its geographic
 northwest corner therefore appears near the top-middle of the canvas. Foggy
 background corners were not assigned invented geographic coordinates.
 
@@ -555,12 +555,12 @@ The old NW original pick `(1080,144)` was on the eastern bank/edge rather
 than centred on the crossing. Magnified native-pixel review moved it to
 `(1060,147)`. The southwest outer road junction is paired with **定泗路**,
 not the previously considered 北清路 coordinate at latitude 40.10292.
-NE was traced along the crossroad above the east-bank campus; SE is the
+NE was traced along the crossroad above the east-bank campus, SE is the
 large interchange below the motorway's river crossing. The labelled original
 plate identifies the western boundary as 立汤路 and the eastern as 京承高速:
 <https://www.kechuangfuwu.com/ueditor/fileupload/file/20210304/1614839499074030180.jpg>.
 Perimeter-road topology and intermediate crossing order were compared in both
-images; picks were made before fitting, not moved toward predictions.
+images, picks were made before fitting, not moved toward predictions.
 
 ### Fresh geographic coordinates, reproducible from OSM ways
 
@@ -586,11 +586,11 @@ retains the exact contributing way IDs and intersection coordinates:
   `1250750580`, `1250776519`, `1257119855`, `1257123252`, against Dingsi.
   Parallel service/bus alignments are excluded from this centre definition.
 
-This gives a precise, inspectable **definition within OSM vector geometry**;
+This gives a precise, inspectable **definition within OSM vector geometry**,
 it does not make the raster picks survey-accurate. Grade-separated line
 crossings are valid plan-view reference positions, not claims that routing
 nodes connect. The 2021 illustration and AI terrain simplify interchange
-geometry, especially at SE; its larger manual-pick radius is deliberate.
+geometry, especially at SE, its larger manual-pick radius is deliberate.
 OSM changes since the design date remain a possible source of disagreement.
 
 ### Spread, visual review and scope
@@ -618,7 +618,7 @@ The script reads the preserved snapshot by default. `WENYU_OSM_REFERENCE`
 can select an explicitly downloaded alternative for a future review. This
 turn replaces the **landmark selection**, not the live camera, terrain,
 road layout, or registration. The preceding affine output remains unchanged
-and unaccepted; it has not silently been relabelled as a four-corner fit.
+and unaccepted, it has not silently been relabelled as a four-corner fit.
 
 ### SW review: correspondence withdrawn
 
@@ -638,9 +638,9 @@ only three provisional fit controls remain and SW keeps the rejected status.
 No replacement coordinate is silently assigned and no affine is recalculated.
 
 The preserved OSM snapshot also contains **立汤路 × 北清路**, around
-latitude 40.103 rather than the Dingsi latitude 40.115. Its candidate
+latitude 40.103 instead of the Dingsi latitude 40.115. Its candidate
 intersections are now included in `wenyu-corner-osm-intersections.json`.
-This proves those are separate geographic junctions; it does **not by itself**
+This proves those are separate geographic junctions, it does **not by itself**
 prove the lower raster pick is Beiqing Road. The road-name change considered
 during review therefore remains a hypothesis, not a correction promoted to
 the control manifest.
@@ -657,7 +657,7 @@ At that review stage, the remaining ambiguity was whether the correction targete
 image pin, generated-image pin, or the geographic OSM assignment. A marked
 correct junction on either image will resolve that distinction without another
 unsupported road-name substitution. The UI review skill guided the explicit
-rejected-state display; the source images and live town are unchanged.
+rejected-state display, the source images and live town are unchanged.
 
 ### SW correction: hold OSM fixed, move both raster picks
 
@@ -689,29 +689,29 @@ four provisional diagnostic-fit controls, and keeps `runtimeEligible: false`.
 The NW, NE and SE picks and all four OSM coordinates are unchanged. The
 unwarped comparison board shows green SW markers and displacement arrows,
 with red crosses at the rejected positions. The UI review skill guided this
-before/after display; the MoonBit skill keeps its generator reproducible.
+before/after display, the MoonBit skill keeps its generator reproducible.
 
 Corrected hull coverage is **15.264%** of the original and **21.302%** of the
 generated canvas. The previous arbitrary 20% acceptance floor is removed:
 landmark identity must not be sacrificed to inflate coverage. Convexity,
 in-image bounds and nonzero area remain checked. New regression assertions
-lock the unchanged SW geographic coordinate and both corrected pixel picks;
+lock the unchanged SW geographic coordinate and both corrected pixel picks,
 the selected crossing counts remain 2/2/4/4. The previous coverage figures
 above describe the rejected set only.
 
 The generator and rendered review board were checked after this change.
 The targeted camera regression also passes (1/1), using
 `moon test --target js main/town_camera_registration_wbtest.mbt` from the UI
-module. `moon info`, `moon fmt` and `git diff --check` complete successfully;
+module. `moon info`, `moon fmt` and `git diff --check` complete successfully,
 there are no tracked `.mbti` interface changes.
-No new affine result is claimed here; no camera, road graph, source artwork,
+No new affine result is claimed here, no camera, road graph, source artwork,
 or live town registration was changed.
 
 ### Four landmarks carried into the actual terrain grid
 
 `scripts/mark-wenyu-terrain-controls.mbtx` reads the corrected corner manifest
 and the provenance in `wenyu_reference_labels.json`. The generated reference
-is 1672×941 pixels; the town terrain is 256×144 cells. Consequently the
+is 1672×941 pixels, the town terrain is 256×144 cells. Consequently the
 continuous ground coordinates are `x = pixelX*256/1672` and
 `y = pixelY*144/941`, without another affine fit or snapping to OSM roads.
 
@@ -722,12 +722,12 @@ continuous ground coordinates are `x = pixelX*256/1672` and
 | SE | (218.9474, 110.4867) | [219, 110] | campus |
 | Corrected SW | (83.9043, 67.1796) | [84, 67] | campus |
 
-Containing cells invert the segmentation's **floored source-pixel bounds**;
+Containing cells invert the segmentation's **floored source-pixel bounds**,
 they are not always `floor(continuousCoordinate)`. For example pixel x=1430
 belongs to cell 219 because its source interval starts at floor(219*1672/256).
 The script checks this boundary case, source endpoints, pixel/grid round trips
 and isometric inverse round trips. Stored terrain classes are reported
-literally; they do not independently establish road/bridge identity.
+literally, they do not independently establish road/bridge identity.
 
 The browser-verified `wenyu-terrain-four-corners.svg` compares the generated
 reference, the existing terrain label preview, and a terrain-only projection
@@ -759,7 +759,7 @@ Terrain coordinates are not reused as road coordinates.
 | Corrected SW | (65.3110, 45.9834) | 28.1955 | Within 0.022 tiles of a retained segment |
 
 The NW and SE controls must **not** be described as four existing routing
-junctions in the stored graph. NW was cropped out; the SE geographic centre
+junctions in the stored graph. NW was cropped out, the SE geographic centre
 falls in a stored-geometry gap. The nearest segment is reported solely as a
 coverage diagnostic, never substituted for the named landmark. The cause of
 the SE gap has not been diagnosed in this step. NE/SW proximity is consistent
@@ -769,7 +769,7 @@ with the decoded coordinate frame, but proximity alone is not semantic proof.
 adds a separately dashed named-way/rivers context from the preserved September
 OSM snapshot, and compares road anchors (pink circles) with terrain targets
 (green crosses) on identical axes and scale. The grey context is not merged
-into the graph. An expanded viewport reveals NW rather than clipping its pin.
+into the graph. An expanded viewport reveals NW instead of clipping its pin.
 These offsets are pre-warp discrepancies, not measurements of the current
 live camera or the locally warped runtime overlay.
 
@@ -799,7 +799,7 @@ is 3.8165, substantially better spread than the previous bridge-chain fit.
 `wenyu-full-osm-reference.json` contains the Overpass response with OSM base
 timestamp **2026-09-06T00:37:05Z**. The query covers latitude 40.07–40.19 and
 longitude 116.34–116.53 and returns full geometry of matching highway and river
-ways. “Uncropped” here means no old tile-frame crop is applied; this is still a
+ways. “Uncropped” here means no old tile-frame crop is applied, this is still a
 finite geographic extract, not a completeness claim for all OSM.
 
 The candidate preserves **6,420 highway ways, 44,343 road vertices, 338
@@ -808,7 +808,7 @@ original WGS84 vertices and tags remain available alongside projected paths.
 Road way counts are not directly comparable with the old graph's 775 split
 edges. All named main-carriageway IDs used at the four corners are asserted
 present, including the previously absent NW and SE context. This restores
-source coverage; it does not certify exact alignment or routing connectivity.
+source coverage, it does not certify exact alignment or routing connectivity.
 The source is attributed to OpenStreetMap contributors under ODbL 1.0.
 
 #### Affine and validation
@@ -824,7 +824,7 @@ The four provisional corner correspondences have equal fitting weights.
 Legacy Q/X/C/G bridge picks are excluded from the solve and reported separately.
 They are held out from this fit, **not newly surveyed or independently verified
 ground truth**. Their errors combine possible correspondence error and model
-error; they must not be moved toward predictions simply to reduce residuals.
+error, they must not be moved toward predictions simply to reduce residuals.
 
 | Check | Error in terrain tiles |
 | --- | ---: |
@@ -837,7 +837,7 @@ error; they must not be moved toward predictions simply to reduce residuals.
 | C — Jingcheng, held out | 0.46 |
 | G — Science City Road, held out | 7.52 |
 
-Fitted RMS is **3.01 tiles**; held-out RMS is **7.85 tiles**. The numerical review
+Fitted RMS is **3.01 tiles**, held-out RMS is **7.85 tiles**. The numerical review
 gates are maximum fitted error ≤4 tiles and maximum held-out error ≤3 tiles.
 These are provisional engineering thresholds, not survey accuracy guarantees.
 The held-out gate fails. Manual correspondence acceptance also remains false.
@@ -850,7 +850,7 @@ and is deliberately not installed as the town's live road source.
 candidate over the identical fixed reference image. It overlays current OSM
 river geometry using the same affine, so river-shape discrepancies can be
 inspected without assuming every mismatch is a road-rendering problem. The
-browser screenshot was inspected; labels, residuals, source attribution and
+browser screenshot was inspected, labels, residuals, source attribution and
 non-promotion status are visible. The UI review skill guided this explicit
 separation of source coverage, observed landmarks and predicted positions.
 
@@ -887,13 +887,13 @@ design-image candidates, not survey observations.
 
 `scripts/fit-wenyu-dense-perspective.mbtx` derives named centerline crossings
 from the preserved OSM geometry and records the contributing way IDs in
-`wenyu-dense-source-landmarks.json`. Paired carriageway crossings are averaged;
+`wenyu-dense-source-landmarks.json`. Paired carriageway crossings are averaged,
 their spread is recorded and bounded. A geometric crossing does **not** create
 a routing connection. Proposed pairs with no matching geometry are not invented.
 
 The source atlas and magnified pure-image coordinate view were inspected before
 fitting. In particular, Qinbei's previous image pick `(1202,415)` was off the
-diagonal bridge deck identified in this review; the new provisional pick is
+diagonal bridge deck identified in this review, the new provisional pick is
 `(1177,451)`. Fresh road–river centers replace legacy approximate map-click
 geography for all five river crossings. The old files are preserved, and old
 residuals are not directly compared with these revised correspondences.
@@ -916,7 +916,7 @@ substitute for more independently established geographic correspondences.
 
 The held-out bridge errors are **1.07 tiles** at Future Science City Road (R7)
 and **1.09 tiles** at Jingcheng (R9). The provisional Litang–Beiqing street point
-(S1) remains **5.35 tiles** off; it was marked low confidence before fitting and
+(S1) remains **5.35 tiles** off, it was marked low confidence before fitting and
 is retained visibly in the score. Its image correspondence or the design's
 street arrangement needs further verification. In particular, the new model
 improves held-out RMS but has a worse maximum held-out error than the 10-point
@@ -928,18 +928,18 @@ The correction is a single planar homography, not a freeform local warp.
 It permits position-dependent scale while retaining straight-line projective
 geometry. Its area-equivalent local linear scale relative to the prior affine
 is approximately **0.80× at NW and 1.23× at SE**. That is consistent with the
-user's observation that a constant-scale affine was missing a near/far effect;
+user's observation that a constant-scale affine was missing a near/far effect,
 it does not prove that a physical camera alone caused every mismatch.
 
 Camera yaw/pitch/roll and focal length are not uniquely recovered here. A
-homography describes the planar mapping; physical pose recovery additionally
+homography describes the planar mapping, physical pose recovery additionally
 depends on camera calibration and assumptions. See the primary
 [OpenCV homography explanation](https://docs.opencv.org/4.5.1/d9/dab/tutorial_homography.html).
 An AI-generated design can also change individual street and river shapes.
 
 The normalized correction matrix is stored in `wenyu-dense-perspective.json`.
-Normalize both grid frames with `((x-128)/100, (y-72)/100)`; apply the stored
-3×3 matrix with `h33=1`; divide by the projective denominator; denormalize.
+Normalize both grid frames with `((x-128)/100, (y-72)/100)`, apply the stored
+3×3 matrix with `h33=1`, divide by the projective denominator, denormalize.
 Its input frame is the previous affine's output only for numerical convenience.
 All full geographic ways are still present, so this does not reintroduce the
 old storage crop. The complete mapping is the normalized projective correction
@@ -949,7 +949,7 @@ All **6,420 ways and 44,343 road vertices** survive projection with their source
 IDs, ordered nodes, tags and original WGS84 geometry. The denominator is positive
 at every source vertex (range 0.0784–1.5268), so it cannot cross zero along a
 straight source segment. The homography determinant is positive. Extrapolation
-far outside the landmark footprint can still have strong scale changes; pole
+far outside the landmark footprint can still have strong scale changes, pole
 safety alone does not imply geographic accuracy. Viewport clipping is applied
 after projection. No runtime road source, terrain, topology or camera changes.
 
@@ -957,8 +957,8 @@ after projection. No runtime road source, terrain, topology or camera changes.
 
 `wenyu-dense-perspective.svg` was inspected in the browser. The UI review skill
 guided distinct fitting/held-out markers, residual lines, identical background
-and viewport sizes, and a visible comparison table rather than hiding weak
-points in a visually attractive overlay. R7/R9 alignment improves visibly;
+and viewport sizes, and a visible comparison table instead of hiding weak
+points in a visually attractive overlay. R7/R9 alignment improves visibly,
 S1 remains explicitly unresolved. The 3-tile maximum held-out gate still fails,
 and `runtimeEligible` and manual acceptance remain false.
 
@@ -971,15 +971,15 @@ WENYU_DENSE_FIT=1 moon run --target native scripts/fit-wenyu-dense-perspective.m
 The generator tests synthetic affine/projective recovery, a new-point prediction,
 singular rejection, a denominator pole, a segment crossing, orientation and
 source counts. It also stores a leave-one-out sensitivity audit. `moon check`
-passes with existing workspace warnings; the targeted camera registration test
-passes (1/1); `moon info` and `moon fmt` pass with no generated interface changes.
+passes with existing workspace warnings, the targeted camera registration test
+passes (1/1), `moon info` and `moon fmt` pass with no generated interface changes.
 
 ### Bottom-left and bottom-right coverage — eight additional candidates
 
 Added **three bottom-left and five bottom-right** correspondences, bringing the
 review to **21 points: 15 fitting controls and 6 held-out checks**. The prior
 13-point JSON/SVG and its image picks remain intact. New source intersections
-are in `wenyu-lower-source-landmarks.json`; image observations, uncertainty,
+are in `wenyu-lower-source-landmarks.json`, image observations, uncertainty,
 roles and revisions are in `wenyu-lower-image-picks.json`.
 
 | ID | Named OSM intersection | Terrain-image pixel | Role |
@@ -996,8 +996,8 @@ roles and revisions are in `wenyu-lower-image-picks.json`.
 These are topological design-image candidates, not surveyed coordinates.
 The added right-side points were checked in a pure-image crop magnified roughly
 3× with 10-pixel coordinate ticks. This caught several initial overview picks
-inside building blocks rather than street centers. The refined pixels above
-come from visible road junctions, not fitted predictions; `previousPixel` and
+inside building blocks instead of street centers. The refined pixels above
+come from visible road junctions, not fitted predictions, `previousPixel` and
 the reason for each correction are preserved. BR8 remains excluded from the
 objective throughout. The UI review skill prompted this extra pixel-level
 inspection instead of relying on the whole-town overlay.
@@ -1020,8 +1020,8 @@ On the expanded set, the previous preview has fitting RMS 3.21 tiles and
 held-out RMS 7.02 tiles. The new conservative projective refinement produces
 2.99 and 6.91 tiles respectively. These are **not** directly comparable with
 the earlier 13-point scores: the point set and several new image observations
-are different. The unresolved BL1 check alone is 14.95 tiles off; the added
-BR8 held-out junction is 4.61 tiles off. This step expands evidence coverage;
+are different. The unresolved BL1 check alone is 14.95 tiles off, the added
+BR8 held-out junction is 4.61 tiles off. This step expands evidence coverage,
 it does not complete lower-area alignment.
 
 The unconstrained 15-control solution introduced a denominator sign change in
@@ -1038,7 +1038,7 @@ camera model cannot work.
 
 All 6,420 highway ways and 44,343 road vertices retain their original geographic
 geometry and tags. Terrain and the live town remain unchanged. Both the fitted
-maximum-error and held-out maximum-error gates still fail; runtime eligibility
+maximum-error and held-out maximum-error gates still fail, runtime eligibility
 and manual acceptance remain false. Source coverage, uncertain correspondence,
 fit quality and projection safety remain separate findings.
 
@@ -1060,7 +1060,7 @@ The user's suggestion to stretch the bottom/left side is tested separately in
 `scripts/trial-wenyu-directional-stretch.mbtx`. This is a manual sensitivity
 experiment over the current 21-point preview, not another landmark fit. The
 terrain, all image observations and the earlier reports remain unchanged.
-“Bottom-left” means the displayed map direction; no physical camera pose or
+“Bottom-left” means the displayed map direction, no physical camera pose or
 near/far distance is inferred.
 
 With the opposite top-right corner `(256,0)` held fixed, the additional
@@ -1075,7 +1075,7 @@ y' = y/w
 At the bottom-left corner, distance from the pivot increases by `1/(1-2k)`.
 This is a position-dependent projective adjustment, **not** a uniform 2% or 4%
 scale and not a change to the terrain. The compared strengths are fixed at
-0, 0.01 and 0.02 rather than optimized using validation observations.
+0, 0.01 and 0.02 instead of optimized using validation observations.
 
 | Trial | Bottom-left radial gain | Fitting RMS, tiles | Validation RMS, tiles |
 | --- | ---: | ---: | ---: |
@@ -1094,7 +1094,7 @@ promoted.
 The three-column `wenyu-directional-stretch.svg` shows identical full-town
 viewports plus enlarged bottom-left details. The UI review skill guided the
 matched scales and fixed landmarks so that the visual effect can be compared
-directly. The rendered browser view was inspected; the middle trial moves the
+directly. The rendered browser view was inspected, the middle trial moves the
 western corridor in the suggested direction without the stronger trial's larger
 displacement elsewhere.
 
@@ -1110,7 +1110,7 @@ the referenced input candidate.
 Reproduce with `moon run --target native scripts/trial-wenyu-directional-stretch.mbtx`.
 Assertions cover a fixed pivot, expected directional gain, in/out-of-viewport
 segments, a horizon-crossing segment, source counts and finite viewport bounds
-for every rendered segment. This is an authoring preview only; the live town
+for every rendered segment. This is an authoring preview only, the live town
 is unchanged.
 
 ### Optimized directional parameters (2026-09-06)
@@ -1130,7 +1130,7 @@ The simpler family sets `kLeft = kBottom`. Each coefficient is searched in
 search, with at most 100 sweeps per scale. The objective is unweighted squared
 Euclidean error on the 15 fitting landmarks only. Neither optimum hits the
 search boundary. "Best" here means best found within this family, bounds and
-frozen manual observations; it does not identify physical pitch/roll/yaw or
+frozen manual observations, it does not identify physical pitch/roll/yaw or
 establish a globally optimal registration.
 
 | Candidate | kLeft | kBottom | Fitting RMS, tiles | Withheld RMS, tiles |
@@ -1149,17 +1149,17 @@ There is **no overall winner**. For example, the equal-strength fit improves S4
 from 4.00 to 2.39 tiles, but worsens BL4 from 1.08 to 2.17 and the uncertain BL1
 from 12.44 to 13.46. The split model saves only another 0.025 fitting tiles while
 worsening aggregate withheld error. Keep the gentle preview as the comparison
-reference; do not automatically replace it with a fit-only winner. The six
+reference, do not automatically replace it with a fit-only winner. The six
 withheld points never enter the objective, but have been repeatedly inspected
 through this investigation, so they are not fresh independent validation.
 BL1/BL2 remain uncertain image-to-geography correspondences, not survey control.
 
 The full-town plus bottom-left and bottom-right comparisons are in
-`wenyu-optimized-stretch.svg`; every point's error and change from the gentle
+`wenyu-optimized-stretch.svg`, every point's error and change from the gentle
 trial are in `wenyu-optimized-stretch.json`. The UI review skill guided identical
 viewports, visible parameter labels, both lower-corner crops and explicit
 trade-off labeling. The rendered browser artifact was inspected. Visible
-residual street mismatch remains; finer parameter search alone cannot establish
+residual street mismatch remains, finer parameter search alone cannot establish
 whether those mismatches are projection error, uncertain correspondence, or
 differences between the designed place and current OSM.
 
@@ -1167,7 +1167,7 @@ All three finalists traverse 6,420 ways and 44,343 source vertices. Minimum
 additional-transform denominators are respectively 0.977932, 0.987717 and
 0.971255, with zero vertices behind the additional horizon. Clipping remains
 display-only. These checks do not certify the earlier 0.05 full-composition
-acceptance gate; `runtimeEligible` stays false and the live map is unchanged.
+acceptance gate, `runtimeEligible` stays false and the live map is unchanged.
 
 Reproduce with:
 
@@ -1180,7 +1180,7 @@ New assertions recover known synthetic equal/split parameters, prove an extreme
 withheld observation cannot alter the selected parameters, verify control IDs
 and the 15/6 split, and check every finalist's full-source horizon and viewport
 clipping. Both modes ran successfully. `moon info`, `moon fmt` and the targeted
-camera registration test passed (1/1); generated `.mbti` files are unchanged.
+camera registration test passed (1/1), generated `.mbti` files are unchanged.
 
 ### Gentle roads projected onto the running terrain
 
@@ -1194,26 +1194,26 @@ exports a transparent, design-grid SVG and `wenyu-gentle-ground-trial.json`.
 The generator uses the same clipped gentle paths as the reviewed comparison,
 checks 6,420 ways / 44,343 vertices, and preserves original source geometry in
 the referenced candidate. No second fit, centering adjustment, or legacy local
-warp is applied. The browser transports the SVG as an image; MoonBit remains
+warp is applied. The browser transports the SVG as an image, MoonBit remains
 the authoring/calibration implementation.
 
 The trial paints the existing canonical terrain, then applies the shared ground
 camera to the road overlay: `(32x-32y, 16x+16y)`, followed by ordinary pan/zoom.
 Terrain data, shoreline coordinates and semantic world state are unchanged.
-Old road pixels are hidden with the existing neutral-ground recovery; old-fit
+Old road pixels are hidden with the existing neutral-ground recovery, old-fit
 buildings and decorative walkers are omitted so they cannot obscure this test.
 The view starts at whole-map scale and keeps subsequent camera movement free.
 A visible trial notice and return link separate it from ordinary operation.
-The accepted semantic canvas frame is cleared; this overlay is not navigation
+The accepted semantic canvas frame is cleared, this overlay is not navigation
 authority. Existing calibration residuals and uncertain correspondences remain.
 
-UI review kept the actual ground painter and camera rather than introducing a
+UI review kept the actual ground painter and camera instead of introducing a
 different background. The desktop browser was inspected at the initial detail
 scale and the final whole-map framing. The golden road network renders on the
-isometric terrain; this does not imply every street now matches perfectly.
+isometric terrain, this does not imply every street now matches perfectly.
 The generator assertions pass, JS checking and release compilation succeed,
 and both camera-registration tests pass (2/2), including the new overlay at
-three pan/zoom settings. `moon info` and `moon fmt` ran; no generated `.mbti`
+three pan/zoom settings. `moon info` and `moon fmt` ran, no generated `.mbti`
 changes. Broader gameplay/mobile tests were not run for this read-only trial.
 
 ### Whole riverside corridors, not per-point bank warps
@@ -1249,7 +1249,7 @@ All 338 tagged bridge ways, plus tagged tunnels/fords, stay exactly unchanged.
 Rigidly shifting a road while fixing adjoining roads necessarily separates some
 old shared junction positions. The preview represents those connections with
 89 explicit, short display-only approach connectors at actual shared OSM node
-IDs; it does not bend the shifted corridor or move a bridge deck to hide this.
+IDs, it does not bend the shifted corridor or move a bridge deck to hide this.
 Connector provenance and endpoints are recorded in `wenyu-rigid-corridors.json`.
 These are not new accepted routing edges, and geographic source IDs/geometry
 remain immutable in the referenced input. All 6,420 source ways / 44,343 source
@@ -1259,8 +1259,8 @@ The generation assertions verify preservation of every segment length and
 direction under translation, and exact equality of exempt bridge paths.
 `wenyu-rigid-corridors.svg` compares the original and rigid placements, with an
 enlarged river bend. The UI review retains identical views and original road
-curves rather than optimizing pixel clearance at their expense. The active
-runtime asset is `tilemap/wenyu-rigid-road-overlay.svg`; the previous bank
+curves instead of optimizing pixel clearance at their expense. The active
+runtime asset is `tilemap/wenyu-rigid-road-overlay.svg`, the previous bank
 asset is not used. Terrain, camera projection and normal scene routing are
 unchanged. Residual overlap and approach design still require review.
 
@@ -1275,7 +1275,7 @@ conservative road occupancy from the exact displayed polylines (including the
 89 approach connectors), and complete in-bounds street paths for animation.
 All original 6,420 ways and 44,343 road vertices remain in the road overlay.
 The green spine uses the translated Changping greenway itself, clipped against
-the fixed authored water mask; it does not move water or bridge geometry.
+the fixed authored water mask, it does not move water or bridge geometry.
 
 In the `road-trial=gentle&shore=1` preview, obsolete snapshot ground overlays are
 replaced with reference-derived natural ground. New pads share their buildings'
@@ -1283,7 +1283,7 @@ anchors. Curated and procedural architecture reuse the existing spring assets,
 scale rules and deterministic relocation, but validate their full footprint and
 apron against the new road occupancy and fixed water/wetland/woodland exclusions.
 Summed-area tables make these placement checks constant-time. Access paths are
-display-only and refuse water/forest crossings; nearest-path queries are cached.
+display-only and refuse water/forest crossings, nearest-path queries are cached.
 
 Twelve existing character sprites animate on the same corrected road curves,
 at constant distance speed with continuous endpoint reversal. Reduced-motion
@@ -1295,13 +1295,13 @@ gentle-only comparison and normal town remain separate.
 Desktop browser verification showed 36 image-backed buildings, zero invalid
 lots and zero overlapping lot pairs. Two new regression tests cover occupancy
 rectangle boundaries and curved-path motion/endpoint reversal. The MoonBit skill
-kept scene generation and movement in MoonBit; UI/UX guidance preserved the
-existing artwork and required rendered checks rather than code-only validation.
+kept scene generation and movement in MoonBit, UI/UX guidance preserved the
+existing artwork and required rendered checks instead of code-only validation.
 
 Verification: 14 focused tests passed (2 new scene tests, 10 existing placement
-tests, 2 camera registration tests); JS check/release build passed with existing
+tests, 2 camera registration tests), JS check/release build passed with existing
 warnings. `moon info` and `moon fmt` completed with no public-interface diff.
-Browser checks covered overview, zoom and animated character movement; phone
+Browser checks covered overview, zoom and animated character movement, phone
 layout and operational agent navigation are not claimed as validated here.
 
 ### Undo riverside shifts; promote the retained scene to the production entry
@@ -1317,14 +1317,14 @@ Earlier shifted reports/assets are retained as historical evidence.
 Active assets are now `wenyu-unshifted-road-overlay.svg` and
 `wenyu-unshifted-scene.json`. Road occupancy, access endpoints, greenway planting
 and animation paths are rebuilt from the unshifted coordinates. The normal
-`index.html` outdoor view selects this presentation without any trial query;
+`index.html` outdoor view selects this presentation without any trial query,
 the normal HUD, indoor/underground routes, user-created roads/buildings/scenery
 and the previous semantic accepted-frame contract are retained. Runtime actor
 interaction eligibility stays false for decorative road walkers. This is a
 production **presentation** change, not a new operational routing graph.
 
 The legacy `shore=1` review link remains compatible but no longer enables any
-translation. Production omits the comparison banner/footer; explicit review
+translation. Production omits the comparison banner/footer, explicit review
 URLs still expose comparison UI. SVG packaging shares stroke styles, omits
 only fully off-map geometry and rounds render/animation coordinates to four
 decimal places (at most 0.00005 tile per axis). Source evidence and the exact
@@ -1336,5 +1336,5 @@ The full production builder assembled and verified 277 files at 69.0 MiB
 `index.html` reported the overlay ready, riverside shifts false, 36 image-backed
 buildings, 0 invalid lots and 0 overlapping pairs. The previous dist, including
 authoring review pages, was backed up before deterministic release assembly at
-`/private/tmp/moontown-pre-production.GLRRKm/dist`; original review documents
+`/private/tmp/moontown-pre-production.GLRRKm/dist`, original review documents
 also remain under `docs/project/`. No remote deployment or Git push was made.

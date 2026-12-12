@@ -12,7 +12,7 @@ This is an actual route in `scripts/miniapp-local-backend.mjs`. It is available
 through the existing town snapshot's `reviewPackets` actions and through each
 archived entry's `reviewPacket` action. It is not a new Bunnia client control or a
 native MoonTown adapter feature. The canonical collaboration outcome library's
-retained-dossier export remains separate; these packets contain development
+retained-dossier export remains separate, these packets contain development
 mini-app records, not its captured source files or reviewed Book outcomes.
 
 ## Select, inspect, download and reopen
@@ -83,7 +83,7 @@ preview nor a download restores the building, appends an audit event, writes the
 state file, dispatches/retries a run, updates a Book or grants access. Stop and
 restart with the same state path to recover the service records. Log in again
 because development sessions are memory-only. Unchanged projected records yield
-byte-identical packets after restart; local files remain readable independently.
+byte-identical packets after restart, local files remain readable independently.
 
 ## Route contract and freshness
 
@@ -95,7 +95,7 @@ Downloads use the same route with `format=json` or `format=markdown` and the
 preview's `expectedDigest`. Successful responses are actual attachment bytes,
 with a fixed digest-based filename, content type and length, `X-Source-Digest`,
 `X-Content-SHA256`, `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
-JSON exports contain `schema`, `sourceDigest` and `source`; Markdown is a readable
+JSON exports contain `schema`, `sourceDigest` and `source`, Markdown is a readable
 projection with recorded statuses and source text rendered as indented code.
 No source strings become generated HTML, headings or Markdown links.
 
@@ -104,13 +104,13 @@ fixed field order. It binds the documented projection, not the original state
 file's bytes, file path, save timestamp, authentication records or unknown
 extension fields. The content digest instead binds every downloaded byte. These
 are unsigned local integrity checks, not authenticity, a named review decision
-or independent proof of execution. Keep the JSON for machine verification;
+or independent proof of execution. Keep the JSON for machine verification,
 Markdown normalizes CR/CRLF in message display to LF and is not a lossless state
 archive. JSON preserves the retained strings and scalar types.
 
 Related record changes invalidate the selection, including a new message or
 changed run when the building version itself has not changed. A stale download
-returns HTTP 409 `packet-source-changed`; reload the preview and inspect it again.
+returns HTTP 409 `packet-source-changed`, reload the preview and inspect it again.
 This is a current-state export, not a historical revision store. Unrelated work
 and login changes do not alter the selected source digest. The synchronous
 projection, digest check and rendering use one in-process snapshot.
@@ -134,9 +134,9 @@ keep the service's existing 401 behavior. Errors are JSON, never partial files.
   agents, threads or runs. Other events from the same actor are excluded.
 
 Arrays retain their saved order. Recorded message counts are not recalculated
-or represented as outcomes; preview counts describe actual exported records.
+or represented as outcomes, preview counts describe actual exported records.
 Empty collections are explicit. All known fixture fields in those records are
-preserved; unknown extension fields, users, sessions and unrelated records are
+preserved, unknown extension fields, users, sessions and unrelated records are
 excluded. This is not an import format, backup or whole-town export.
 
 Only the building owner or the fixture's existing `org-a` editors can obtain a
@@ -154,10 +154,10 @@ reported as a successful business outcome by this workflow.
 ## Bounds and verification
 
 The already-loaded state is scanned locally. Each relevant collection is limited
-to 20,000 records; a packet contains at most 5,000 selected records including the
+to 20,000 records, a packet contains at most 5,000 selected records including the
 building, at most 2 MiB of compact UTF-8 projected JSON and at most 4 MiB final
 output. Any exceeded bound returns 413 with no partial export. A large packet may
-preview successfully but exceed the pretty-printed output bound when downloaded;
+preview successfully but exceed the pretty-printed output bound when downloaded,
 that response still fails atomically. No truncation or pagination hides records.
 
 ```sh
@@ -188,5 +188,5 @@ supervision, canonical civic coordination or accepted MoonBook history. See
 
 To locate a remembered phrase before opening a packet, use the existing service's
 [conversation search](MINIAPP_CONVERSATION_SEARCH.md). It searches current visible
-building conversations and returns exact message/thread references; archived
+building conversations and returns exact message/thread references, archived
 buildings remain excluded from search until explicitly restored.

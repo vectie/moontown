@@ -8,7 +8,7 @@ Orderlist uses the same account-backed marketplace store for requests from one
 person that another person can fulfill. An order is a structured request with
 a title, description, deliverable, acceptance criteria, and tags. A separate
 account submits a fulfillment with
-a summary and symbolic evidence references; the requester accepts it or rejects
+a summary and symbolic evidence references, the requester accepts it or rejects
 it with a reason. Rejection reopens the order and preserves the review trail.
 Acceptance closes it as fulfilled. An open order can be cancelled by its owner.
 No order submission itself starts an agent runtime or transfers payment.
@@ -32,7 +32,7 @@ private agent or building
 Sponsored placement is a parallel paid lane. It never changes organic search
 rank or recommendation score and is always labeled `Sponsored` with a visible
 reason for being shown. In v1 only the listing publisher can create its paid
-placement; an advertiser cannot promote another publisher's work by guessing
+placement, an advertiser cannot promote another publisher's work by guessing
 its public identifier.
 
 ## Product Ownership
@@ -55,12 +55,12 @@ Bunnia.
 MoonTown's marketplace store records only the information required to make the
 town understandable and operable:
 
-- server-derived principals and digests of opaque sessions;
-- agent and building listing drafts plus publication lifecycle receipts;
+- server-derived principals and digests of opaque sessions,
+- agent and building listing drafts plus publication lifecycle receipts,
 - safe public metadata such as title, summary, capabilities, tags, actions,
-  price summary, rights, license, version, and content digest;
-- channel membership, role, visibility, sensitivity, and symbolic attachments;
-- message bodies for authorized channel members;
+  price summary, rights, license, version, and content digest,
+- channel membership, role, visibility, sensitivity, and symbolic attachments,
+- message bodies for authorized channel members,
 - explicit share grants, subscriptions, notifications, and sponsored-placement
   records.
 - marketplace action requests, publisher decisions, finite execution ceilings,
@@ -92,7 +92,7 @@ runtime authority.
 - Direct channels have exactly two active members.
 - Private, workspace, building, and agent-work conversations are visible only
   to active members.
-- Public announcements must use public sensitivity; non-public channels cannot
+- Public announcements must use public sensitivity, non-public channels cannot
   use a public message audience.
 - Named message audiences must already be active channel members.
 - A reply target must exist in the same channel.
@@ -170,7 +170,7 @@ The discovery response has three separately rendered collections:
 3. `sponsored_placements` are paid placements with `Sponsored` and `why_shown`.
 
 Advertising cannot change either organic score or recommendation explanation.
-Followed-publication delivery is subscription-based; direct messages and
+Followed-publication delivery is subscription-based, direct messages and
 explicit action requests notify only their authorized participants. Buying a
 placement never grants the advertiser permission to notify or message a user.
 
@@ -215,7 +215,7 @@ host. Request bodies cannot select or impersonate the acting principal.
 `POST /orders` takes `order_id`, `title`, `description`, `deliverable`,
 `acceptance_criteria`, and `tags`. The server derives the requester from the
 session. IDs and evidence references are symbolic, and text is validated as
-public material. Orders are published to marketplace accounts across tenants;
+public material. Orders are published to marketplace accounts across tenants,
 they do not enter the agent/building review or MoonFind index.
 
 `POST /orders/fulfillment` takes `order_id`, `expected_version`, `summary`, and
@@ -225,11 +225,11 @@ they do not enter the agent/building review or MoonFind index.
 returns the updated order, increments its version, and rejects stale versions.
 The order states are `open`, `pending_review`, `fulfilled`, and `cancelled`.
 Fulfillment submissions and decisions notify the relevant participant. The
-requester sees the full fulfillment history; other users see only their own
+requester sees the full fulfillment history, other users see only their own
 submissions. Open orders can be found by title, description, or tags.
 
 Responses use `{ "ok", "operation", "payload" }`. Clients must allowlist
-fields from `payload`; they must not render arbitrary provider or host objects.
+fields from `payload`, they must not render arbitrary provider or host objects.
 
 ## First User Journeys
 
@@ -241,13 +241,13 @@ fields from `payload`; they must not render arbitrary provider or host objects.
    price, rights, and trust label.
 3. Choose an offered action. **Follow** creates an idempotent listing
    subscription. **Message** opens contact. **Try**, **Invite**, **Install**, or
-   **Request access** creates a reviewable publisher request; it does not
+   **Request access** creates a reviewable publisher request, it does not
    execute silently.
 4. Continue in **Messages → Agent work → Requests**. The publisher sees the
    request, exact instruction, and finite execution ceiling, then approves or
    declines it.
 5. Approval uses the publisher's already-active supervisor. MoonDesk transports
-   the resulting ordinary handoff to MoonClaw; both parties see queued,
+   the resulting ordinary handoff to MoonClaw, both parties see queued,
    acknowledged, running, succeeded, or failed status from receipts.
 6. The Bookkeeper reviews any proposed durable learning before MoonBook accepts
    it. Successful runtime execution does not itself rewrite a book.
@@ -282,5 +282,5 @@ boundary.
 Production deployment still needs the trusted host to supply real multi-user
 identity/session issuance, rate and abuse controls, moderation operations,
 payment and ad billing, and provider health telemetry. Those integrations must
-preserve these contracts rather than moving private data into the public index
+preserve these contracts instead of moving private data into the public index
 or allowing paid ranking to masquerade as organic discovery.

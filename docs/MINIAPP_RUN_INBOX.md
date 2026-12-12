@@ -19,7 +19,7 @@ Use Node 18+ with no package installation:
 node scripts/miniapp-local-backend.mjs --state /absolute/path/town-state.json --port 18191
 ```
 
-The existing service binds to loopback. Keep the same state path to reopen work;
+The existing service binds to loopback. Keep the same state path to reopen work,
 do not use `--reset-state` on work you want to keep. Its caller-selected development
 identities and organization scope are unchanged and are not production security.
 Do not expose this service to untrusted users.
@@ -72,17 +72,17 @@ that a real provider ran or an owning Book accepted its contents.
 
 - `status`: `attention` (default, exactly `waiting_review` or `failed`),
   `waiting_review`, `failed`, `pending`, `running`, `done`, `cancelled`, or `all`.
-  Unknown future stored status labels remain visible under `all`; they are not
+  Unknown future stored status labels remain visible under `all`, they are not
   silently classified as actionable.
 - `owner`: `all` (default, within currently visible buildings) or `mine`
   (run `userId` exactly matches the resolved fixture user).
 - `buildingId`: optional exact ID of a currently visible, unarchived building.
   Unknown, private-to-another-user and archived selections return 404.
-- `asOfMs`: optional nonnegative safe-integer Unix milliseconds; defaults to the
+- `asOfMs`: optional nonnegative safe-integer Unix milliseconds, defaults to the
   service clock when that request is read. The response retains it in `filters`.
   This is an age reference applied to current retained records, not a historical
   snapshot or proof that the worker was observed at that instant.
-- `minAgeMs`: optional nonnegative safe integer; inclusive minimum elapsed time
+- `minAgeMs`: optional nonnegative safe integer, inclusive minimum elapsed time
   since the recorded `updatedAtMs`. Supplying zero still excludes unknown and
   after-as-of timestamps because they have no comparable age.
 - `limit`: 1–100, default 50. `offset`: nonnegative safe integer, default 0.
@@ -92,7 +92,7 @@ Age never substitutes `createdAtMs` for a missing update. Missing, null, string,
 negative, fractional or unsafe update timestamps produce `timestampState:
 "unknown"` and `ageMs: null`. A valid timestamp later than `asOfMs` produces
 `"after-as-of"` and null age. These records remain at the end when no numeric
-minimum age is requested. Known ages sort largest first, ties by exact run ID;
+minimum age is requested. Known ages sort largest first, ties by exact run ID,
 unknown/future rows also sort by exact ID. Source array order is not priority.
 Age is not time spent in the current status, a stale-worker diagnosis, an SLA,
 or a claim that nothing happened since that update.
@@ -108,8 +108,8 @@ per building. Both span every page. Only `results` is paginated.
 selected run/building/thread projections. Follow the exact `nextPath` and resend
 your existing session header separately. Paths contain neither session tokens
 nor caller identity parameters. A changed run, relevant building/thread metadata,
-visibility or selection returns 409 rather than mixing pages. Restart from the
-inbox path to get a fresh view; the old page remains historical evidence.
+visibility or selection returns 409 instead of mixing pages. Restart from the
+inbox path to get a fresh view, the old page remains historical evidence.
 
 Every result includes `runDigest` and a bound `inspectPath`. The inspection route
 requires both the exact run ID and that digest. It rechecks current visibility
@@ -124,7 +124,7 @@ Messages are thread context, not a per-run transcript: the fixture does not have
 a message-to-run key. Context is captured at inspection time, so a later message
 can change the inspection digest without changing the inbox run digest. A missing
 thread is retained as a named `thread-not-retained` gap with no messages. Crossed
-run/thread building links fail explicitly. Text is inert data; clients must render
+run/thread building links fail explicitly. Text is inert data, clients must render
 it as plain text, never HTML. Digests are local integrity labels, not signatures.
 
 Archiving a building removes its runs from this view. Restoring it returns the
@@ -136,11 +136,11 @@ entry. Sessions remain in-memory and must be renewed after restart.
 
 ## Bounds and verified scope
 
-Each needed state array is capped at 20,000 records; the selected source and
+Each needed state array is capped at 20,000 records, the selected source and
 serialized output are capped at 4 MiB each. Duplicate/missing record IDs, crossed
 conversation links and exceeded bounds fail explicitly. Snapshot inspection
 exposes inbox failures in `runInbox.preview.ok/reason` instead of presenting an
-empty healthy backlog; its other existing snapshot fields remain available.
+empty healthy backlog, its other existing snapshot fields remain available.
 
 Run the focused and adjacent dependency-free tests from the repository root:
 
@@ -151,6 +151,6 @@ node --test scripts/miniapp-run-inbox.test.mjs scripts/miniapp-session-retention
 The inbox suite exercises actual route dispatch and HTTP request-listener
 serialization without binding a socket, plus saved-state reopen and byte-preserving
 reads. `MOONTOWN_INBOX_EVIDENCE` may point to an existing directory for retained
-state, inbox and inspection JSON evidence; otherwise it uses the OS temporary
+state, inbox and inspection JSON evidence, otherwise it uses the OS temporary
 directory. No network, browser, native MoonBit execution, production identity,
 provider, full-product qualification, or owning-Book acceptance is implied.

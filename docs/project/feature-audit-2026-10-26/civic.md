@@ -1,19 +1,19 @@
 # Civic、赛事与 Marketplace 功能审计
 
-审计日期：2026-10-26。范围：当前 `main` 工作区的业务建筑、赛事、通用沟通协议、委托/涌现评估器、Marketplace。包含尚未提交的工作区代码，不代表生产构建与此版本完全一致。
+审计日期：2026-10-26。范围：当前 `main` 工作区的业务建筑、赛事、通用沟通协议、委托/涌现评估器、Marketplace。包含尚未提交的工作区代码，并未表明生产构建与此版本完全一致。
 
-本链路只读检查实现、入口和已有验收材料；未发起业务请求、未修改产品、未运行新测试。根审计员另在 8443 公共小镇只读进入政策馆和提问面板，未发送问题、未调用模型。
+本链路只读检查实现、入口和已有验收材料，未发起业务请求、未修改产品、未运行新测试。根审计员另在 8443 公共小镇只读进入政策馆和提问面板，未发送问题、未调用模型。
 
 ## 口径与计数
 
 四类主状态：
 
-- **可用**：限定范围内有完整实现和本地/历史验证证据；不等于本轮生产验收通过。
+- **可用**：限定范围内有完整达成和本地/历史验证证据，不同于本轮生产验收通过。
 - **条件可用**：已有实现，但依赖模型、受信宿主身份、执行器、外部服务或待完成的联调。
 - **演示**：界面/样例或可视化可看，但不能当作真实业务执行结果。
-- **未完成**：已有合同/模板/部分结构，不足以提供所描述的业务闭环。
+- **未完成**：已有合同/模板/部分结构，不足以给出所描述的业务闭环。
 
-本表 C01–C27 共 **27 项**：**可用 8、条件可用 12、演示 5、未完成 2**。下方 11 个注册模块只是分组，不能再加到 27 项上。Town Shell/Vitality 的空间、运行观测功能由其他链路计数；研究、账户、消息、课程等横向能力还需在总表去重。
+本表 C01–C27 共 **27 项**：**可用 8、条件可用 12、演示 5、未完成 2**。下方 11 个注册模块只是分组，不能再加到 27 项上。Town Shell/Vitality 的空间、运行观测功能由其他链路计数，研究、账户、消息、课程等横向能力还需在总表去重。
 
 ## 关键结论
 
@@ -25,7 +25,7 @@
 
 ## 11 个注册模块覆盖（分组，不计数）
 
-[完整注册表](../../../src/civic/services_registry.mbt#L2)；[Town Areas 入口](../../../src/ui/rabbita-town/main/dashboard_sections.mbt#L2)。Districts 实际只渲染 [9 张模块卡](../../../src/ui/rabbita-town/main/civic_module_cards.mbt#L48)，没有 Valley Market / Story Radar。
+[完整注册表](../../../src/civic/services_registry.mbt#L2)，[Town Areas 入口](../../../src/ui/rabbita-town/main/dashboard_sections.mbt#L2)。Districts 实际只渲染 [9 张模块卡](../../../src/ui/rabbita-town/main/civic_module_cards.mbt#L48)，没有 Valley Market / Story Radar。
 
 | 注册模块 | 实际入口 | 当前可证明范围 | 未证实/未完成边界与来源 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@
 
 ## C01–C27 功能—入口—完成度
 
-Marketplace 的 Bunnia 手机入口来自产品文档，本次没有验证 Bunnia UI。`可用` 行中的评估器、赛事工具均有明确范围，不代表整个关联业务已完成。
+Marketplace 的 Bunnia 手机入口来自产品文档，本次没有验证 Bunnia UI。`可用` 行中的评估器、赛事工具均有明确范围，并未表明整个关联业务已完成。
 
 | ID | 功能 | 具体入口 | 主状态 | 实现/证据 | 缺口及整理建议 |
 | --- | --- | --- | --- | --- | --- |
@@ -77,9 +77,9 @@ Marketplace 的 Bunnia 手机入口来自产品文档，本次没有验证 Bunni
 
 ### 证据边界补充
 
-- [Contest Express 历史验收](../CONTEST_EXPRESS_IMPLEMENTATION_VERIFICATION.md#L17)：2026-10-13 使用本地合成 Mayor/Alice/Bob/reviewer；[真实部署边界](../CONTEST_EXPRESS_IMPLEMENTATION_VERIFICATION.md#L52)明确未验证生产 LunaNexa、Ascend 实测、外部 MoonBook 渲染，不含二进制托管或奖金支付。旧 `WENYU_TOWN_STATUS.md` 的整体进度不能覆盖这些较新的具体实现。
-- [Marketplace release 边界](../../MARKETPLACE_DISCOVERY.md#L273)：仍依赖可信宿主 session、限流/abuse、审核运营、支付/广告账单、provider health。当前代码已[同步账户上下文到短时 Marketplace session](../../../src/cmd/miniapp_server/main.mbt#L670)，因此不能写“完全没账户接入”；也不能据此宣称生产跨用户隔离验收完成。
-- 今日 8443 只读 UI：政策馆室内可进入，点击询问打开谷光手机；明确说明“目前专题主要青年创业，其他领域待权威来源，不能断言覆盖”。界面显示“小爪 Moonclaw Guide·本地 Agent 可提问”，还有四个角色预设欢迎文。本次没有发送问题，**入口可见不等于模型可达、预设欢迎文不等于真实 Agent 已运行**。
+- [Contest Express 历史验收](../CONTEST_EXPRESS_IMPLEMENTATION_VERIFICATION.md#L17)：2026-10-13 使用本地合成 Mayor/Alice/Bob/reviewer，[真实部署边界](../CONTEST_EXPRESS_IMPLEMENTATION_VERIFICATION.md#L52)明确未验证生产 LunaNexa、Ascend 实测、外部 MoonBook 渲染，不含二进制托管或奖金支付。旧 `WENYU_TOWN_STATUS.md` 的整体进度不能覆盖这些较新的具体实现。
+- [Marketplace release 边界](../../MARKETPLACE_DISCOVERY.md#L273)：仍依赖可信宿主 session、限流/abuse、审核运营、支付/广告账单、provider health。当前代码已[同步账户上下文到短时 Marketplace session](../../../src/cmd/miniapp_server/main.mbt#L670)，因此不能写“完全没账户接入”，也不能据此宣称生产跨用户隔离验收完成。
+- 今日 8443 只读 UI：政策馆室内可进入，点击询问打开谷光手机，明确说明“目前专题主要青年创业，其他领域待权威来源，不能断言覆盖”。界面显示“小爪 Moonclaw Guide·本地 Agent 可提问”，还有四个角色预设欢迎文。本次没有发送问题，**入口可见不同于模型可达、预设欢迎文不同于真实 Agent 已运行**。
 - Social Square 的[proof-slice 测试](../../../src/civic_runtime/civic_protocol_proof_slice_wbtest.mbt#L2)验证 inbox/contribution/reduction/outbox/review，结果处于 review。通用[reconcile 合同](../../../src/civic/service_reconcile_policy.mbt#L101)明确这不宣称 review-gated 输出已成为 accepted facts。
 
 ## P0：真实性问题——移除伪测量或明确局部 Demo
@@ -93,23 +93,23 @@ Marketplace 的 Bunnia 手机入口来自产品文档，本次没有验证 Bunni
 | Quests 固定 `Bridge live`、`Matching`；赛事 coaching 轮换 mock judge/deck gap | [coaching](../../../src/ui/rabbita-town/main/civic_quests.mbt#L20)；[社交](../../../src/ui/rabbita-town/main/civic_quests.mbt#L34)；[线下桥](../../../src/ui/rabbita-town/main/civic_quests.mbt#L56) | 将演示和真实业务状态分开，不能由任务 running/complete 推断现实服务成功。 |
 | Residents 始终渲染三名样例，不依据真实居民资料 | [渲染](../../../src/ui/rabbita-town/main/civic_resident_agents.mbt#L85)；[数据](../../../src/ui/rabbita-town/main/civic_resident_data.mbt#L2)；[operational ready 总闸门](../../../src/ui/rabbita-town/main/dashboard_sections.mbt#L74) | 真实/样例数据边界明确；空工作区给引导，不编造真人活动。 |
 
-顶层已有公共 Agent 演示提示，可降低风险，但不能保证所有深层卡和未来真实工作区中的百分比、`Verified`、`live` 都不误导。以上是源代码路径证据，未声称本轮线上每个面板均可达。**不能仅把这些信息藏入 Advanced 而继续保留假真实性。**
+顶层已有公共 Agent 演示提示，可降低风险，但不能保证所有深层卡和未来真实工作区中的百分比、`Verified`、`live` 都不误导。以上是源代码路径证据，未声称本轮线上每个面板均可达。**不能仅将这些信息藏入 Advanced 而继续保留假真实性。**
 
 ## P1：重复入口与合并建议
 
 1. **赛事三处收敛到同一赛事状态。** 地图 Contest Express、Quests 的 mock-readiness 卡、完整 `hackathon.html` 应共享赛事 ID 和状态。前两者只做摘要/深链，不能独立展示与真实赛事无关的冠军和完成度。[已有 workbench link](../../../src/ui/rabbita-town/main/civic_quests.mbt#L82)
-2. **Social Square + Talent Avenue + Marketplace Discover → 发现与协作。** 人/项目/Agent/建筑按类型筛选；建筑保留空间入口，不另造不一致的匹配来源。
+2. **Social Square + Talent Avenue + Marketplace Discover → 发现与协作。** 人/项目/Agent/建筑按类型筛选，建筑保留空间入口，不另造不一致的匹配来源。
 3. **Town Shell + Vitality + Districts → 单一权威运行摘要。** 场景、建筑和运营看板只是不同视图，不应拥有三套状态来源。
-4. **Story Radar + Town Chronicle + Contest Stories → 动态入口。** 按来源分类，内部运行记录和可公开成果分清；审核/脱敏边界仍保留。
+4. **Story Radar + Town Chronicle + Contest Stories → 动态入口。** 按来源分类，内部运行记录和可公开成果分清，审核/脱敏边界仍保留。
 5. **Marketplace 请求 + Orderlist + 协作审核 + 任务通知 → 我的待办/收件箱。** 统一呈现，不强行合并权限、执行状态和验收合同。
-6. **Registry、卡片与别名统一。** 11 注册/9 卡片，`broadcast-tower` vs `story-radar`，`resident-twins` vs `wenyu-resident-twins` 等兼容别名只留内部；用户标签由单一 registry 提供。[Social 双 ID](../../../src/ui/rabbita-town/main/civic_social_square_lookup.mbt#L2)；[AI 双 ID](../../../src/ui/rabbita-town/main/civic_ai_garden_lookup.mbt#L2)
+6. **Registry、卡片与别名统一。** 11 注册/9 卡片，`broadcast-tower` vs `story-radar`，`resident-twins` vs `wenyu-resident-twins` 等兼容别名只留内部，用户标签由单一 registry 提供。[Social 双 ID](../../../src/ui/rabbita-town/main/civic_social_square_lookup.mbt#L2)，[AI 双 ID](../../../src/ui/rabbita-town/main/civic_ai_garden_lookup.mbt#L2)
 
 ## P2：Advanced 与主界面边界
 
 适合 Advanced：
 
 - 八种 communication pattern 英文 ID、reducer 模式、ledger 路径、round ID、协议 readiness。
-- worker/queue/health 底层指标、诊断细节；主界面保留简明异常和下一步。
+- worker/queue/health 底层指标、诊断细节，主界面保留简明异常和下一步。
 - SHA256、benchmark revision、runner key、重试/恢复细节、私有 MoonBook 同步状态。
 - commission/emergence 输入输出文件、评估细节。
 - sponsored placement 配置、发布版本/hash、索引导出。
@@ -118,4 +118,4 @@ Marketplace 的 Bunnia 手机入口来自产品文档，本次没有验证 Bunni
 
 ## 审计方法说明
 
-使用 MoonBit agent guide 核查实现边界，使用 UI/UX skill 检查信息层级。针对 progressive disclosure/Advanced 的两次技能检索没有适用命中；本文收敛建议依据仓库实际入口和数据来源，不将通用建议伪装成验证结果。本文件仅为审计清单，没有实施以上产品改动。
+使用 MoonBit agent guide 核查达成边界，使用 UI/UX skill 检查信息层级。针对 progressive disclosure/Advanced 的两次技能检索没有适用命中，本文收敛建议依据仓库实际入口和数据来源，不将通用建议伪装成验证结果。本文件仅为审计清单，没有实施以上产品改动。

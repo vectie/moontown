@@ -6,14 +6,14 @@ administrators can open **Admin → Settings** to review and change the registry
 
 The page groups settings by responsibility:
 
-- **Runtime** — heartbeat, town task concurrency and execution freshness.
-- **Automation** — standing-goal dispatch, research bootstrap and daemon
+- **Runtime**, heartbeat, town task concurrency and execution freshness.
+- **Automation**, standing-goal dispatch, research bootstrap and daemon
   timing.
-- **Agents** — supervisor worker capacity and MoonClaw import timeout.
-- **Accounts** — session capacity, expiry and audit retention.
-- **Interface** — snapshot cadence, stale-state detection and bounded UI
+- **Agents**, supervisor worker capacity and MoonClaw import timeout.
+- **Accounts**, session capacity, expiry and audit retention.
+- **Interface**, snapshot cadence, stale-state detection and bounded UI
   projections.
-- **Service** — HTTP connection capacity.
+- **Service**, HTTP connection capacity.
 
 Each setting publishes a label, explanation, unit, safe minimum and maximum,
 and an apply mode. Apply modes distinguish changes that take effect immediately,
@@ -43,7 +43,7 @@ catalog and consumer together, with tests proving its default and effect.
 
 Numbers that define a data format, cryptographic size, schema version, map
 geometry or algorithmic invariant remain code constants. Making those editable
-would let an administrator create incompatible data or violate correctness;
+would let an administrator create incompatible data or violate correctness,
 they should be changed through a versioned code migration instead of the
 settings page.
 

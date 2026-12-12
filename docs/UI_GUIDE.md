@@ -31,7 +31,7 @@ municipal or external service feed.
 - **Residents** is the simulated town population.
 - **Vitality** is a 0–100 composite of town activity and civic-building health.
 - **Budget** is the local amount available for roads, trees, and buildings.
-- **Agents** are the mayor, keeper, and worker roles currently on duty; they
+- **Agents** are the mayor, keeper, and worker roles currently on duty, they
   are simulated town actors, not external AI-provider connections.
 
 ## Building and recovery
@@ -69,5 +69,5 @@ recovery. It is always reopenable from the main UI.
 
 Custom buildings, changed terrain, budget, day, and time are stored locally in
 the WebView's browser storage. MoonTown does not ask for credentials or connect
-to third-party providers. Reset removes only that local town save; built-in
+to third-party providers. Reset removes only that local town save, built-in
 civic content returns on reload.

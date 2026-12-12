@@ -11,7 +11,7 @@ The option requires native execution. It is incompatible with explicit ACP.
 Programmatic callers can use `wenyu_allow_no_change=true` on `run_goal` or
 `render_goal_run`, or `allow_no_change=true` on `freeze_wenyu_launch`.
 Existing callers and the original four-value argument parser retain their
-contracts; the CLI uses the additive `parse_options` parser.
+contracts, the CLI uses the additive `parse_options` parser.
 
 This permission is frozen into that new request. A saved launch, reserved
 command, retry or restart keeps its exact original policy, model and command

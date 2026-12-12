@@ -2,14 +2,14 @@
 
 审计日期：2026-10-26。范围：材料导入后的浏览与分析、材料笔记与监测、Pack 观察到候选、知识目录、模板、PDF 研究、课程和质量检查。
 
-本轮先完成只读源码与文档审计，再按要求保存本清单；没有执行业务写入命令、修改产品代码、重新运行测试或自行操作线上账户。引用的测试结果是仓库已有验证记录，不等于本轮验收。
+本轮先完成只读源码与文档审计，再按要求保存本清单，没有执行业务写入命令、修改产品代码、重新运行测试或自行操作线上账户。引用的测试结果是仓库已有验证记录，不同于本轮验收。
 
 ## 统计口径与交叉引用
 
-- 本页包含 **23 个盘点项**，不代表 23 个独立、已上线产品功能。筛选、分页和多个导出格式不分别计数。
+- 本页包含 **23 个盘点项**，并未表明 23 个独立、已上线产品功能。筛选、分页和多个导出格式不分别计数。
 - **K11 与研究链路 R01 的关注能力是同一功能**，本页补充本地材料模式，汇总时不双计。
 - **K19 包含研究链路 R02 的同一资料研究创建入口**，汇总时不双计。
-- K19“创建/安装”与 K20“执行 PDF 证据流程”保留为不同验收阶段：建册成功不等于 PDF 提取、研究和验收成功。汇总总数应称“盘点项”，不能直接称全部独立可用功能数。
+- K19“创建/安装”与 K20“执行 PDF 证据流程”保留为不同验收阶段：建册成功不同于 PDF 提取、研究和验收成功。汇总总数应称“盘点项”，不能直接称全部独立可用功能数。
 - 状态分为：**可用（本地）11 项、条件可用 11 项、演示/脚手架 1 项、未完成 0 项**。另外列出 **8 个明确缺口**，不额外冒充已有能力。
 - “可用（本地）”表示已有实际实现、入口及局部验证记录，不表示本轮重新验收。“条件可用”需要已导入 Book、配置好的宿主/Pack/守护进程/执行后端。
 - 本链路不能仅凭源码标为“8443 全流程已验收”。主审计在公共 `/moontown/` 实际复现 **Pack Bridge unavailable (404)**，所以 K12–K17 在公共入口当前不可用。
@@ -47,19 +47,19 @@
 这些是现有能力边界，不另外计入“已有功能”。
 
 1. **通用上传→浏览→选段→研究一体化 GUI**：成果抽屉只浏览已导入 MoonBook，材料选段仍 CLI/JSON。[来源](../../MATERIAL_NOTEBOOK.md#L9)
-2. **表格—区域两文件关联 GUI**：K06 只有 CLI/API。[来源](../../TABLE_ZONE_JOIN.md#L9)
+2. **表格 - 区域两文件关联 GUI**：K06 只有 CLI/API。[来源](../../TABLE_ZONE_JOIN.md#L9)
 3. **完整日历服务**：无订阅、写回、RSVP、提醒、通用时区/覆盖规则、个人 free-busy。[来源](../../IMPORTED_CALENDAR_AGENDA.md#L37)
 4. **自动语义关联、独立佐证和自动知识接受**：Pack 分组、词汇和变化只是导航与人工候选，不能提升成这些能力。[来源](../../VOCABULARY_DISCOVERY.md#L65)
 5. **通用课程学习平台**：课程内容生成存在，学生学习闭环未见。[生成范围](../../../src/course_book_runtime/bootstrap.mbt#L18)
 6. **所有类型 Book 的统一创建向导**：installer 有限，研究 UI 当前是 PDF-specific。[实现](../../../src/book_templates_runtime/installers.mbt#L7)
 7. **PDF 提取/OCR 全流程稳定生产服务的验收**：代码定义目标和依赖，prompt 不是执行证据。[执行要求](../../../src/pdf_evidence_watch/standing_goal.mbt#L51)
-8. **Pack 工具公共生产入口**：主审计实际复现 404，本地实现不能抵销线上不可用。
+8. **Pack 工具公共生产入口**：主审计实际复现 404，本地达成不能抵销线上不可用。
 
 ## 重复入口与合并建议
 
 ### 五种找资料方法不应表现为五个产品
 
-手选资料、共用材料、跨 Pack 问题、历史变化、词汇发现都进入同一个 `openCandidate` / `candidateDialog`，但面板把这些 section 一起挂出。[共用转交实现](../../../src/ui/rabbita-town/pack_bridge_panel.js#L383)、[并排挂载](../../../src/ui/rabbita-town/pack_bridge_panel.js#L416)。
+手选资料、共用材料、跨 Pack 问题、历史变化、词汇发现都进入同一个 `openCandidate` / `candidateDialog`，但面板将这些 section 一起挂出。[共用转交实现](../../../src/ui/rabbita-town/pack_bridge_panel.js#L383)、[并排挂载](../../../src/ui/rabbita-town/pack_bridge_panel.js#L416)。
 
 建议统一为“提出问题”：选择资料（浏览/相关词/相同来源/最近变化）→写问题→提交审阅。保留方法，仅在需要的步骤出现，不删除分析能力。
 
@@ -79,13 +79,13 @@ CSV、GeoJSON、Markdown、精确原始文件各有用途，但可用统一“�
 
 ### 四种资料来源共用浏览框架
 
-建筑研究成果、镇务成果、材料 notebook、Pack projection 可共享“资料”浏览框架，区分已有成果/本地资料/领域观察。不要强行合成一个数据库；来源真实性、权限与选择状态仍由各自合同负责。[建筑成果](../../../src/ui/rabbita-town/main/knowledge_domain_inspector.mbt#L218)、[成果抽屉](../../../src/ui/rabbita-town/main/imported_outputs_view.mbt#L11)。
+建筑研究成果、镇务成果、材料 notebook、Pack projection 可共享“资料”浏览框架，区分已有成果/本地资料/领域观察。不要强行合成一个数据库，来源真实性、权限与选择状态仍由各自合同负责。[建筑成果](../../../src/ui/rabbita-town/main/knowledge_domain_inspector.mbt#L218)、[成果抽屉](../../../src/ui/rabbita-town/main/imported_outputs_view.mbt#L11)。
 
 ## Advanced 与默认展示边界
 
-**适合放 Advanced：** template/Book ID、schema/version、manifest/digest、source path、request identity、domain JSON；词汇 lens 的 ANY/ALL/ignored words；baseline 文件操作；导出列投影；Polygon 技术限制；原始文本；cadence、quality threshold、review chain。
+**适合放 Advanced：** template/Book ID、schema/version、manifest/digest、source path、request identity、domain JSON，词汇 lens 的 ANY/ALL/ignored words，baseline 文件操作，导出列投影，Polygon 技术限制，原始文本，cadence、quality threshold、review chain。
 
-**应留在当前主流程：** 已选资料、来源变更/不可用；草稿/待审阅/已接受状态；保存/提交/修订/下载下一步；未知提交结果的“检查结果/重试同一次”；阻止动作的缺权限/缺配置问题；公共演示与个人真实执行的区别。不能把用户必须处理的错误藏进 Advanced。
+**应留在当前主流程：** 已选资料、来源变更/不可用，草稿/待审阅/已接受状态，保存/提交/修订/下载下一步，未知提交结果的“检查结果/重试同一次”，阻止动作的缺权限/缺配置问题，公共演示与个人真实执行的区别。不能将用户必须处理的错误藏进 Advanced。
 
 **开发者/管理员专属，不宜混入普通 Advanced：** bootstrap/doctor、手工 ledger、native packet、包注册与 installer 配置、source schema/protocol debug、orphan/repair 内部状态。`books doctor` 实际会写状态，不能因名称像诊断就当普通只读按钮。[实现](../../../src/book_quality_runtime/book_quality_audit_io.mbt#L2)。
 
@@ -93,7 +93,7 @@ CSV、GeoJSON、Markdown、精确原始文件各有用途，但可用统一“�
 
 - 文档仍指示“Pack layers”，当前菜单是“扩展工具（高级）”，面板标题是“Domain layers”。[旧指引](../../VOCABULARY_DISCOVERY.md#L11)、[现 UI](../../../src/ui/rabbita-town/pack_bridge_panel.js#L350)。
 - 研究工具内部仍有大量英文长句，与已中文短标签的小镇菜单不统一。
-- Pack 面板仍硬编码根路径 `/api/pack-bridge`、`/api/pack-bridge/candidates`；成果抽屉已使用 `moontown_product_api_path(...)`。这使子路径部署不能凭本地测试判为可用。[Pack URL](../../../src/ui/rabbita-town/pack_bridge_panel.js#L10)、[成果 URL](../../../src/ui/rabbita-town/main/imported_outputs_effects.mbt#L53)。
-- 主审计实际在公共 8443 打开扩展工具后得到 404，五组长表单、禁用按钮、无效 lens 红错却仍渲染。优先改为简短“该工作区尚未连接领域资料”及进入个人工作区动作；不要展示整屏不可用表单。
+- Pack 面板仍硬编码根路径 `/api/pack-bridge`、`/api/pack-bridge/candidates`，成果抽屉已使用 `moontown_product_api_path(...)`。这使子路径部署不能凭本地测试判为可用。[Pack URL](../../../src/ui/rabbita-town/pack_bridge_panel.js#L10)、[成果 URL](../../../src/ui/rabbita-town/main/imported_outputs_effects.mbt#L53)。
+- 主审计实际在公共 8443 打开扩展工具后得到 404，五组长表单、禁用按钮、无效 lens 红错却仍渲染。优先改为简短“该工作区尚未连接领域资料”及进入个人工作区动作，不要展示整屏不可用表单。
 
 本页只给审计与重组建议，没有实施上述改动。

@@ -8,13 +8,13 @@ explorer receives text. Ordinary `.json` with `application/json` remains raw JSO
 The explorer shows a local coordinate schematic and cards for GeoJSON Point,
 LineString and Polygon features. Search names/categories, filter places, routes or zones, and
 select individual features or all matching features. Cards paginate at 25.
-Selections survive search/filter/page changes; their count includes hidden
+Selections survive search/filter/page changes, their count includes hidden
 selections. Selecting all matching replaces the selection. Clear removes it.
 
 Download selected features as GeoJSON to hand off to a GIS application, or CSV
 to inspect every coordinate/route vertex in a spreadsheet. GeoJSON retains each
 selected source feature, including IDs, arbitrary properties and optional third
-coordinates. It creates a new FeatureCollection in source order; collection-level
+coordinates. It creates a new FeatureCollection in source order, collection-level
 foreign members and stale bounding boxes are not copied. CSV is one row per
 vertex in source order, with formula-leading fields apostrophe-prefixed. No
 route optimization or new connecting route is generated. Original exact-file
@@ -22,7 +22,7 @@ download and raw source remain available.
 
 For district boundaries, courtyard holes and finding places within a zone, see
 [Imported zone queries](IMPORTED_GEOJSON_ZONES.md). Polygon exports add ring and
-ring_vertex CSV columns; existing Point/LineString-only CSV keeps its six columns.
+ring_vertex CSV columns, existing Point/LineString-only CSV keeps its six columns.
 
 ## Offline command
 
@@ -49,15 +49,15 @@ showing two reception places and the supplied walking route.
 ## Scope and limits
 
 - UTF-8 GeoJSON FeatureCollection, WGS84 longitude/latitude positions in standard
-  bounds, 2 or 3 numeric coordinates; Point, LineString and bounded Polygon.
+  bounds, 2 or 3 numeric coordinates, Point, LineString and bounded Polygon.
   See the zone guide for simple-ring and planar-query limits.
 - Maximum 1 MiB, 2,000 features and 20,000 positions. Unsupported geometry,
   invalid positions or a legacy CRS declaration rejects the whole explorer
-  view with a reason; the raw source and exact original download remain.
+  view with a reason, the raw source and exact original download remain.
 - Missing names fall back to `title`, then a source feature number. Search uses
   names and string categories only. Arbitrary properties stay inert.
 - Schematic draws at most 100 complete matching features / 2,000 positions.
-  Long lines are omitted rather than partially drawn; coverage is labeled.
+  Long lines are omitted instead of partially drawn, coverage is labeled.
   All matching cards/exports remain available. Axes scale independently,
   north is up, and dateline wrapping is not modeled. This is not a basemap,
   distance measurement, navigation, road routing, or on-site accessibility check.

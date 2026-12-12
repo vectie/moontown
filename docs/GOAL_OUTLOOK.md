@@ -11,7 +11,7 @@ installs a candidate nor runs a goal.
 
 Start from a stable copy of the existing `standing-goals.json`. The usual saved
 registry is `.moonsuite/products/moontown/standing-goals.json` under the suite
-root; these tools never discover it implicitly. Choose a start tick from the
+root, these tools never discover it implicitly. Choose a start tick from the
 state you want to inspect and a later exclusive end. Ticks are scheduler ticks,
 not Unix timestamps, minutes or dates. There is no assumed wall-clock conversion.
 
@@ -27,18 +27,18 @@ goal_outlook compare saved-goals.json candidate-goals.json 240 600 csv > compari
 
 Redirect only to a NEW file. The shell truncates existing destinations before the
 program runs, so never redirect onto an input or live registry. Success emits the
-entire output; errors emit stderr, exit 1 and leave stdout empty. Redirection may
+entire output, errors emit stderr, exit 1 and leave stdout empty. Redirection may
 still create an empty file on failure. Neither command changes an input, creates
 a Book, installs state, starts a daemon or contacts a worker/provider. Installing
 any reviewed candidate remains a separate operator action. Do not overwrite live
-schedule state with an old snapshot; due/run fields may have advanced since export.
+schedule state with an old snapshot, due/run fields may have advanced since export.
 
 ## What the projection means
 
 The window is `[start,end)`: start is included, end is excluded. For each goal:
 
 - Disabled goals are `paused` and contribute no occurrences
-- Enabled goals with a saved due tick before start are `overdue`; each occurs
+- Enabled goals with a saved due tick before start are `overdue`, each occurs
   once at start. Historical missed ticks are not backfilled
 - A due tick equal to start is `due_now`
 - A later due tick inside the window is `scheduled`
@@ -47,7 +47,7 @@ The window is `[start,end)`: start is included, end is excluded. For each goal:
 After the first occurrence, the projection assumes immediate successful dispatch
 and adds the configured cadence. It matches `StandingGoal.is_due` and
 `mark_dispatched` for this scenario. Like the core method, cadences below one are
-interpreted as one tick; output retains both the original and effective values.
+interpreted as one tick, output retains both the original and effective values.
 Negative saved due ticks are permitted legacy values and become overdue at any
 nonnegative start. Arithmetic is checked before addition, so a large cadence or
 near-maximum tick never wraps. A tick at the signed 32-bit maximum cannot be
@@ -57,7 +57,7 @@ This is a schedule exploration scenario, not a prediction of actual runs. It doe
 not load active-task state, model capacity, perform material-change checks, or
 simulate review debt, failed/deferred outcomes and retry/review timing. Real
 watcher decisions and dispatch delays can change subsequent due ticks. A shared
-tick shows clustering; it is not a capacity violation, duplicate dispatch,
+tick shows clustering, it is not a capacity violation, duplicate dispatch,
 notification count, execution cost or human attention estimate. No productivity
 claim is inferred from fewer projected occurrences.
 
@@ -68,7 +68,7 @@ Preview JSON (`moontown.goal-outlook.v1`) contains:
 - Every goal in source order, with all ten current typed fields, original
   1-based `source_position`, state, effective cadence and occurrence ticks/count
 - Chronological `slots`, each with its tick and source goal positions. Positions
-  refer to that same report's goals; all goals sharing a tick retain source order
+  refer to that same report's goals, all goals sharing a tick retain source order
 - Total occurrences, occupied ticks, shared ticks (at least two goals), and peak
   goals at one tick. Empty and wholly paused schedules have zero totals
 - Original input SHA-256, byte count, explicit window and projection policy
@@ -87,7 +87,7 @@ A changed ID is a removal plus an addition, never an inferred rename.
   policy or last-run edits remain visible even if they do not change this outlook
 - `outlook_changed` means membership, state or projected ticks changed. A removed
   paused goal still changes membership despite contributing zero occurrences
-- `occurrence_delta` is candidate count minus baseline count; negative means
+- `occurrence_delta` is candidate count minus baseline count, negative means
   fewer projected occurrences. Missing sides count as zero only for this delta
 - Present `before`/`after` sides retain complete goal details and their own source
   positions. An absent side is omitted in JSON. Reordering alone does not count
@@ -99,7 +99,7 @@ Comparison CSV is a per-ID summary with status, change flags, counts/delta,
 projected ticks, window and both digests. Missing sides use literal `null`, distinct
 from a present zero-count goal's `0` and `[]`. Use JSON for complete settings and
 aggregate figures. CSV uses CRLF and quotes every cell. Columns ending `_json`
-contain JSON, including surrounding quotes for strings; do not strip those quotes
+contain JSON, including surrounding quotes for strings, do not strip those quotes
 when importing into a spreadsheet. Formula-looking IDs/titles are thereby text.
 Numeric negative deltas are emitted as ordinary signed decimal numbers. An empty
 CSV has only its header, so use JSON when source identity for an empty result matters.
@@ -108,12 +108,12 @@ CSV has only its header, so use JSON when source identity for an empty result ma
 
 `assets/samples/goal-outlook/` retains actual tool outputs and the inputs used by
 the executable verifier. `before.json` extends the existing canonical goal-table
-fixture with a second enabled goal; no files describe a real user's active town.
+fixture with a second enabled goal, no files describe a real user's active town.
 
 For ticks 240–599, the baseline has ten projected occurrences and two shared
 ticks. The CSV edit changes only the customer's cadence from 60 to 120 and its
 next due tick from 240 to 270. Reimporting through the real `goal_table` CLI produces
-`candidate.json`; the outlook becomes seven occurrences and one shared tick.
+`candidate.json`, the outlook becomes seven occurrences and one shared tick.
 Its other fields and all other goals remain equal. `comparison.json` and
 `comparison.csv` show the exact effect, including the three-occurrence reduction.
 No optimization, runtime feasibility or best schedule is claimed.
@@ -125,7 +125,7 @@ and `goal_outlook.compare(before,after,start,end,format="json"|"csv")`, returnin
 `Result[String,String]`. `goal_table.decode_snapshot` exposes the same validated
 snapshot reader used by table export, avoiding a second interpretation of IDs,
 optional fields and exact integers. Optional absent fields are omitted in the
-canonical JSON; explicit null is not the core decoder's representation.
+canonical JSON, explicit null is not the core decoder's representation.
 
 Each input is a regular, lossless UTF-8 file of at most 1 MiB and at most 2,000
 goals. IDs must be nonblank and unique. Unknown fields, fractional/out-of-range
@@ -134,7 +134,7 @@ The start/end must be nonnegative signed 32-bit integers, with a positive window
 of at most 1,000,000 ticks. Each snapshot may produce at most 10,000 occurrences.
 Each successful output is at most 4 MiB. Limit failures never truncate or silently
 skip goals. Comparison validates both complete inputs. Filenames need no special
-extension; explicitly named symlinks to regular files are supported. Directories,
+extension, explicitly named symlinks to regular files are supported. Directories,
 FIFOs and missing files fail.
 
 The CLI reads only the named files and hashes their captured bytes. Formatting,
@@ -143,7 +143,7 @@ The digests are unsigned local integrity identifiers, not proof of freshness,
 authenticated Book ownership or accepted knowledge. Use stable snapshots: the two
 files are read separately without a live-filesystem transaction, and hostile
 concurrent path/file replacement is outside this local workflow's guarantee.
-JSON copies full goal prompts and source policies; inspect before sharing.
+JSON copies full goal prompts and source policies, inspect before sharing.
 
 ## Focused verification
 
@@ -176,7 +176,7 @@ goal_outlook compare saved-goals.json staggered-candidate.json 240 600 json > st
 
 The first selected ID gets tick 250, the second tick 270, and so on. Only each
 selected goal's `next_due_tick` changes. Candidate row order stays the original
-snapshot order; the selection controls assignment order, never row order. The
+snapshot order, the selection controls assignment order, never row order. The
 full candidate retains all other fields and unselected goals, including paused
 ones. Selected paused goals are rejected so this workflow cannot silently resume
 or reschedule them. Match IDs exactly, including case, whitespace and Unicode.
@@ -195,7 +195,7 @@ Use stable offline inputs and redirect only to NEW paths. Keep the original
 snapshot as the edit baseline. If live state advanced while you were editing,
 use the existing `goal_merge` workflow with that baseline, this candidate and a
 fresh current snapshot. A changed due tick can conflict with new run history or
-another schedule edit; never use the candidate to overwrite live state blindly.
+another schedule edit, never use the candidate to overwrite live state blindly.
 Installation and any live authority checks remain separate operator actions.
 
 START is a nonnegative signed 32-bit integer and SPACING a positive signed 32-bit
@@ -205,11 +205,11 @@ must also fit in the same range. A single selection accepts any positive spacing
 without performing an unnecessary final addition.
 
 Both files must meet the existing regular-file/1 MiB/UTF-8 rules. The selection
-must contain 1–2,000 distinct nonblank string IDs; the full saved snapshot is
+must contain 1–2,000 distinct nonblank string IDs, the full saved snapshot is
 validated, including all unselected goals. The canonical full candidate must
 also fit in 1 MiB, including its trailing newline, so it can be read by the
 existing table, merge and outlook tools. Any failure produces no candidate on
-stdout. Canonical JSON can reformat the input; preservation is by typed values,
+stdout. Canonical JSON can reformat the input, preservation is by typed values,
 not byte identity. Existing source files remain unchanged.
 
 The portable API is `goal_outlook.stagger(snapshot_bytes, selection_bytes,

@@ -53,7 +53,7 @@ gateway session, with loading, success, and failure states clearly labelled.
 ## Operating Architecture Fit
 
 - Durable source of truth: existing TownLife phone event log for visible chat
-  history; Moonclaw owns its own agent session continuity.
+  history, Moonclaw owns its own agent session continuity.
 - Active protocol/place: Moontown desktop `POST /api/agent/chat` proxy to the
   loopback Moonclaw gateway.
 - Mayor responsibility: none.
@@ -138,14 +138,14 @@ moon fmt
 
 - Code/tests: guide proxy and phone integration receive focused tests.
 - UI/projection: one mascot entry opens one existing phone with a new live guide contact.
-- Explicit no-change record: fictional residents remain locally scripted; runtime
+- Explicit no-change record: fictional residents remain locally scripted, runtime
   contacts remain read-only projections.
 
 ## Rollback / Recovery
 
 Remove the guide route/contact/state and restore the original phone FAB markup
 and styles. Existing persisted phone events remain valid because guide messages
-use the existing optional contact string rather than a new persistence schema.
+use the existing optional contact string instead of a new persistence schema.
 
 ## Execution Log
 
@@ -161,7 +161,7 @@ use the existing optional contact string rather than a new persistence schema.
 - 2026-08-08: `moon check`, 1,143 root tests, 32 focused native tests, four
   focused JS guide tests, `moon info`, `moon fmt`, and the 162-file / 49.9 MiB
   production Rabbita build passed. A live gateway was not present, so runtime
-  smoke validation covered the explicit HTTP 503 unavailable state; accepted
+  smoke validation covered the explicit HTTP 503 unavailable state, accepted
   and completed Moonclaw gateway payloads are covered by native parser tests.
 
 ## Review Notes

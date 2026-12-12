@@ -64,7 +64,7 @@ pattern, use case, and agent flow. The compiler uses that data to create the
 building `Place`, expose protocol details in the canonical interior, and show
 the same spatial evidence in Map Lab.
 
-This makes the building layer an editable town plan rather than a hardcoded
+This makes the building layer an editable town plan instead of a hardcoded
 sprite list:
 
 - Move a building by changing `grid_x`, `grid_y`, `entrance_x`, and

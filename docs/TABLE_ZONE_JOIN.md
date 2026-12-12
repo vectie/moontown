@@ -7,7 +7,7 @@ It writes a complete portable assignment report, including places outside every
 zone and places belonging to more than one zone.
 
 This is a local command and reusable API. The Imported outputs drawer still
-explores one file at a time; no new UI control is claimed. Download the two exact
+explores one file at a time, no new UI control is claimed. Download the two exact
 included files from the existing drawer, or use equivalent local supplied files.
 The command records their exact byte digests but does not independently establish
 Book/package authenticity, freshness, survey accuracy or accepted knowledge.
@@ -25,7 +25,7 @@ The four mappings are distinct 1-based table column positions. Nothing is guesse
 from a header, and duplicate/blank headers are allowed. The table's filename
 selects CSV or TSV. The second file must contain a supported GeoJSON
 FeatureCollection with at least one Polygon. Its filename is not interpreted.
-Point and LineString features in that collection are ignored for membership;
+Point and LineString features in that collection are ignored for membership,
 GeoJSON output records their count. Unsupported geometry such as MultiPolygon
 fails the whole intake, using the existing parser.
 
@@ -40,10 +40,10 @@ Both examples yield eight places: four matched, four unmatched, two of the
 matched places overlapping both zones, and six total memberships. CSV has ten
 data rows because overlapping places appear twice. The zone source includes one
 ignored reference Point. Duplicate zone IDs deliberately demonstrate why exact
-source feature positions, rather than IDs alone, identify zones.
+source feature positions, instead of IDs alone, identify zones.
 
 Inputs are read once and never written. Output goes to stdout after the complete
-result succeeds; errors go to stderr with exit 1 and no partial stdout. Shell
+result succeeds, errors go to stderr with exit 1 and no partial stdout. Shell
 redirection itself may create an empty file on failure. Never redirect output to
 an input path: the shell truncates the file before the command can read it.
 The command reads local files fully before enforcing the input size limit.
@@ -62,7 +62,7 @@ exact SHA-256 digest and byte count for each source, the four column mappings,
 counts and the membership policy. Digests refer to original UTF-8 bytes, including
 BOMs and line endings. Source positions are local to those exact files, not
 persistent IDs across source revisions. Polygon geometries and collection-level
-source metadata are not copied into the derived file; keep the two source files
+source metadata are not copied into the derived file, keep the two source files
 when the report must be independently reproduced. The GeoJSON can be opened by
 the existing explorer if it fits that explorer's 1 MiB input limit.
 
@@ -81,7 +81,7 @@ columns are:
 
 Every original table column follows, preserving its label and source order even
 if it duplicates a generated name. `zone_id_json` is a JSON literal: a string ID
-has quotes, a numeric ID does not, and an absent ID is `null`; unmatched rows
+has quotes, a numeric ID does not, and an absent ID is `null`, unmatched rows
 have a blank field. Row ordering is table source order, then zone source order.
 CSV is a flat membership view. Use GeoJSON for mapping/summary metadata and for
 source identities when the table contains only headers (CSV then has no rows).
@@ -99,7 +99,7 @@ subscription, Book write or review transition.
 The existing zone semantics apply: straight segments in WGS84 longitude/latitude,
 exterior edges/vertices included, holes and hole edges/vertices excluded. Altitude
 is irrelevant to membership. Either winding is accepted. There is no geodesic
-projection or fuzzy-edge tolerance; floating-point precision applies near edges.
+projection or fuzzy-edge tolerance, floating-point precision applies near edges.
 Inputs must contain valid simple polygons and disjoint interior holes. Structural
 validation checks range, closure, nonzero area and dateline jumps, but does not
 prove topology, repair self-crossings or validate hole containment. Split
@@ -111,9 +111,9 @@ cells, 2,000 place rows, 2,000 zone-source features and 20,000 zone-source posit
 The existing table-to-places intermediate must also fit its 1 MiB derived GeoJSON
 limit. The join adds a 20-million bound on places multiplied by polygon positions,
 10,000 associations including one per unmatched place, and 4 MiB final UTF-8
-output. All failures are atomic; no truncation or partial assignments are returned.
-A header-only table is valid and reports zero places; no-Polygon sources fail
-rather than pretending the source defined zero zones.
+output. All failures are atomic, no truncation or partial assignments are returned.
+A header-only table is valid and reports zero places, no-Polygon sources fail
+instead of pretending the source defined zero zones.
 
 ## API and checks
 

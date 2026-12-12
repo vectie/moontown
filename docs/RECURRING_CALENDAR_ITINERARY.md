@@ -41,7 +41,7 @@ The default agenda still displays source events, including floating/named-zone
 entries and unsupported recurrence metadata. Select only the supported source
 entries you intend to use before expanding. For example, select the UTC studio
 review while leaving a floating coffee appointment unselected. The derived plan
-is always labeled a selected-source subset; it is never presented as your full
+is always labeled a selected-source subset, it is never presented as your full
 calendar.
 
 If a selected entry is unsupported, the entire expansion fails visibly. No
@@ -66,22 +66,22 @@ block expansion. There is no override merging or cancellation processing.
   starts and those before the chosen window. Exclusions do not replenish COUNT.
 - `UNTIL` is inclusive and must match DTSTART's UTC/date value type. COUNT and
   UNTIL cannot be combined. Without either, only the finite requested window is
-  expanded. INTERVAL is 1–3660; COUNT is 1–10,000,000.
+  expanded. INTERVAL is 1–3660, COUNT is 1–10,000,000.
 - Repeated EXDATE properties and comma-separated dates are combined, with exact
   date/UTC matching. Their value type must match DTSTART.
 - DTEND must match DTSTART's value type and be later. Its duration is shifted
-  across date/month/year/leap boundaries. All-day end dates remain exclusive;
+  across date/month/year/leap boundaries. All-day end dates remain exclusive,
   an all-day event without DTEND ends the next day. A UTC event without DTEND
   remains “Not specified.” End dates beyond 9999 are rejected.
 - CONFIRMED/TENTATIVE status is preserved in occurrence provenance when supplied.
   Original summaries, locations, notes and URLs remain inert source text.
 - Inclusion uses the occurrence's start date, not overlap with the window.
-  Times are UTC; all-day entries are ordered before timed entries on a date.
+  Times are UTC, all-day entries are ordered before timed entries on a date.
 
 Unsupported: other frequencies or rule parts (including BYDAY, BYSETPOS, WKST),
 RDATE, EXRULE, RECURRENCE-ID, DURATION, duplicate relevant properties, revision
 merging, cancellation messages, leap seconds and named-zone/DST interpretation.
-Unrecognized descriptive properties, attendees and alarms are not interpreted;
+Unrecognized descriptive properties, attendees and alarms are not interpreted,
 this feature makes no availability/conflict/free-busy or reminder claims.
 
 ## Bounds and export safety
@@ -105,13 +105,13 @@ claimed.
 review, a tentative daily UTC desk review with repeated exclusions, and an
 all-day proposal deadline. Select all sources, then expand 2026-10-09 through
 2026-10-21. The seven expected occurrences are retained as `team-itinerary.md`
-and `team-itinerary.csv`. The daily reviews on October 10 and 12 are excluded;
+and `team-itinerary.csv`. The daily reviews on October 10 and 12 are excluded,
 the last daily review ends at 00:30 UTC on October 15.
 
 `mixed-window.ics` adds a floating coffee event. In the source agenda's sorted
 order, select positions 1, 2 and 4 to obtain the same seven supported occurrences.
 Selecting all four fails clearly. `unsupported-weekdays.ics` demonstrates a
-BYDAY rule that must fail rather than emit an incomplete plan.
+BYDAY rule that must fail instead of emit an incomplete plan.
 
 The native `src/cmd/calendar_itinerary` companion runs the same contract:
 
@@ -125,7 +125,7 @@ calendar_itinerary team-window.ics 2026-10-09 2026-10-21 md 2 "review"
 Source positions are 1-based in start-date/time order, matching the source
 agenda. The final query filters the expanded occurrences by the existing
 case-insensitive title/notes/UID/location search. An empty query keeps all.
-Results go to stdout; errors go to stderr with nonzero exit and empty stdout.
+Results go to stdout, errors go to stderr with nonzero exit and empty stdout.
 The native command reads the local file before enforcing the parser size bound.
 
 This extends the source-bounded operator view described in the authored

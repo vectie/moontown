@@ -2,10 +2,10 @@
 
 The town is generated from a stable seed while retaining the composition of
 the large Wenyu masterplan. Terrain comes from
-`src/ui/assets/tilemap/wenyu_reference_labels.json`; connected streets come
+`src/ui/assets/tilemap/wenyu_reference_labels.json`, connected streets come
 from `src/ui/assets/tilemap/wenyu_reference_roads.json`. Both use the same
 256 × 144 alignment derived from the original Wenyu image. The canonical seed
-renders that plan directly; other seeds preserve its topology while
+renders that plan directly, other seeds preserve its topology while
 procedurally varying selected terrain, road placement, hydrology, urban
 fabric, and civic-module placement.
 
@@ -19,7 +19,7 @@ Every seed preserves these relationships:
    settlements retain their relative hierarchy.
 3. Campus, dense urban, low-rise urban, farmland, and forest keep the same
    broad districts and density gradient as the reference.
-4. Major roads retain the long cross-valley connections; local roads remain
+4. Major roads retain the long cross-valley connections, local roads remain
    finer-grained inside settlements.
 5. The 16 authored functional modules are placed by district intent, shifted
    by the seed, checked for collisions, and required to touch the road network.
@@ -27,7 +27,7 @@ Every seed preserves these relationships:
    gameplay parcels. The 256×144 source grid remains the alignment authority,
    while a 3×3 semantic-to-planning lattice prevents individual source pixels
    from becoming tiny buildings. The new system still owns rendering,
-   procedural floor profiles, interactions, civic placement, and runtime work;
+   procedural floor profiles, interactions, civic placement, and runtime work,
    Wenyu supplies district, density, and archetype evidence.
 
 These are topology and hierarchy constraints, not literal coordinates.
@@ -56,7 +56,7 @@ The authoring evidence is applied in this order:
    building footprint cells, rejects road seams, constrains candidates to
    urban/campus terrain, and classifies the result into low-rise, row, block,
    tower, courtyard, campus, civic, and industrial forms. Its typed cells and
-   component anchors are aggregated into gameplay-parcel votes; they are never
+   component anchors are aggregated into gameplay-parcel votes, they are never
    rendered directly.
 5. `src/ui/assets/tilemap/wenyu_reference_tilemap_iso.png` is the original
    large isometric bake and the visual parity reference.
@@ -108,13 +108,13 @@ Generation runs in these stages:
    four-neighbor graph while retaining 75 authored land blocks. Degree-two
    corridor bends are constrained so at least four straight cells remain for
    every turning cell. Treat raw urban and campus labels as planning evidence
-   rather than final paving, so fragmented source pixels do not create a
+   instead of final paving, so fragmented source pixels do not create a
    checkerboard in the playable map.
 4. Aggregate each 3×3 semantic planning cell by its dominant buildable class.
    Group urban cells into 6×6 buckets and campus cells into 9×9 buckets. Within
    each bucket, score candidate footprints by source land-use match, Wenyu
    building evidence, road adjacency, and collision safety. The dominant Wenyu
-   building code selects the new-system archetype; procedural generation fills
+   building code selects the new-system archetype, procedural generation fills
    parcels that have no source archetype. Only accepted parcels receive a
    coherent urban or campus ground treatment.
 5. Place all 16 civic modules near their authored district anchors.
@@ -130,7 +130,7 @@ Generation runs in these stages:
 
 The module material remains identity and protocol evidence. The runtime
 generator encodes district anchors for those services, then searches around
-each anchor; the anchors are not final placement commands.
+each anchor, the anchors are not final placement commands.
 
 ## Seed and persistence behavior
 
@@ -139,23 +139,23 @@ each anchor; the anchors are not final placement commands.
 - Add `?seed=<integer>` to the town URL to select a valley. The choice is
   remembered in local storage for later navigation.
 - The six-character base-36 seed label appears under the town name.
-- The same seed always produces the same terrain and module placement; another
+- The same seed always produces the same terrain and module placement, another
   seed changes both while preserving the Energy Valley constraints.
 
 ## Regression gates
 
 `main/exact_energy_valley_world_wbtest.mbt` checks multiple seeds for:
 
-- deterministic replay and cross-seed variation;
-- substantial water and road coverage plus working bridge crossings;
-- all authored civic modules retained;
-- in-bounds, collision-free, buildable footprints;
-- road access for every civic building;
+- deterministic replay and cross-seed variation,
+- substantial water and road coverage plus working bridge crossings,
+- all authored civic modules retained,
+- in-bounds, collision-free, buildable footprints,
+- road access for every civic building,
 - procedural ambient structures restricted to matching Wenyu
-  urban/campus ground;
+  urban/campus ground,
 - one structure anchor per accepted parcel with a multi-cell footprint aligned
-  to the shared 3×3 planning lattice;
-- every civic footprint reserved as a campus parcel with no ambient overlap;
+  to the shared 3×3 planning lattice,
+- every civic footprint reserved as a campus parcel with no ambient overlap,
 - deterministic and seed-sensitive module placement.
 
 `main/energy_valley_origin_migration_wbtest.mbt` separately locks the default
@@ -164,7 +164,7 @@ refund, and real-work request surface.
 
 Visual review should compare several seeds with the top-down semantic and
 isometric references. A valid variant may move details, but it should still
-read immediately as river-led Energy Valley rather than a generic grid town.
+read immediately as river-led Energy Valley instead of a generic grid town.
 
 ## Updating the grammar from a new masterplan
 

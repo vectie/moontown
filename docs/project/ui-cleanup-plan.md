@@ -202,7 +202,7 @@ Default state should remove:
 The launchpad already shows the professional attention state, so the separate
 Attention Workbench should not restate the same signal in a second large panel.
 Default users still need the next opening and latest signal, but those should
-behave like an operating dock rather than another dashboard section.
+behave like an operating dock instead of another dashboard section.
 
 Default state should keep:
 
@@ -487,7 +487,7 @@ Default state should remove:
 - pixelated page rendering from the default shell
 - green striped wallpaper behind the operating dashboard
 - heavy brown borders, square cards, and stepped shadows on default surfaces
-- monospace button/chip typography where it reads as game chrome rather than
+- monospace button/chip typography where it reads as game chrome instead of
   operational UI
 
 ### Phase 25: Advanced Viewport Product Chrome
@@ -629,7 +629,7 @@ Acceptance requires:
 View Mode module interiors should answer what a building does now and whether
 it needs attention. Placement coordinates, runtime source labels, protocol
 plumbing, asset paths, configuration checks, and full MoonBook projections are
-diagnostic material rather than default operating content.
+diagnostic material instead of default operating content.
 
 The default interior should keep:
 
@@ -656,7 +656,7 @@ Acceptance requires:
 - Advanced users can still inspect exact runtime state deliberately.
 - The first screen reads as a MoonTown operating surface, not a runtime
   debugger.
-- Backend contracts remain stable; most changes are display-label and hierarchy
+- Backend contracts remain stable, most changes are display-label and hierarchy
   changes.
 - Missing or sparse runtime data never appears as sample operational activity.
 - Request success is verified from click feedback through persisted ledgers.
@@ -700,8 +700,8 @@ Acceptance requires:
 - Phases 26-31 are implemented in the current major-upgrade pass: browser
   startup is live-first, demo mode is explicit, unavailable town areas show an
   honest state, and snapshot mode no longer injects synthetic work or metrics.
-- Attention states now carry direct actions; tabs and composers expose selected
-  state with ARIA and URL query parameters; request fields have semantic labels
+- Attention states now carry direct actions, tabs and composers expose selected
+  state with ARIA and URL query parameters, request fields have semantic labels
   and live status feedback.
 - The book-template ledger is part of bootstrap and periodic refresh state, so
   queued work appears immediately in the launchpad and remains backed by the
@@ -716,7 +716,7 @@ Acceptance requires:
   stepping, strategy tuning, and inspector drill controls from the professional
   dashboard.
 - Recent activity signals translate execution task records into professional
-  labels and details, such as `Town shell code patch is running`, rather than
+  labels and details, such as `Town shell code patch is running`, instead of
   exposing raw task, packet, run, or proposal ids.
 - Default dashboard tests now guard against raw runtime ids and developer copy
   leaking back into the professional first screen.
@@ -726,7 +726,7 @@ Acceptance requires:
 - Request creation now starts from two compact commands, `Save` and `Queue`,
   and shows the detailed watch or book form only after the operator chooses
   that path.
-- Advanced runtime counters no longer render inside the professional dashboard;
+- Advanced runtime counters no longer render inside the professional dashboard,
   the dashboard keeps a single `Open Advanced Viewport` portal for deliberate
   runtime inspection.
 - The default sidebar no longer carries the old map legend. Focus guidance now
@@ -766,7 +766,7 @@ Acceptance requires:
   operating console instead of an intro page, while keeping scene identity and
   alert state visible.
 - The lower ecosystem workspace no longer renders an always-open overview-card
-  grid by default. It is now a compact `Town Areas` launcher; detailed district,
+  grid by default. It is now a compact `Town Areas` launcher, detailed district,
   resident, quest, and social-capital panels render only after the operator
   explicitly opens that area.
 - The Request Desk no longer renders a separate idle explanation panel by
@@ -775,12 +775,12 @@ Acceptance requires:
   the operator chooses that path.
 - The Attention Workbench no longer embeds the full scrollable Activity Ledger
   in the professional dashboard. It now shows the current decision signal, next
-  opening, and one compact recent signal; the stale ledger renderer and related
+  opening, and one compact recent signal, the stale ledger renderer and related
   CSS were removed from the default UI code path.
 - The Town Areas launcher no longer uses a pseudo `Areas` tab or a closed-state
   explanation panel. The default dashboard now shows four real area choices and
   keeps every civic detail panel unrendered until the operator selects that
-  area; selecting the active area closes it again.
+  area, selecting the active area closes it again.
 - The Town Launchpad no longer uses four tall explanatory status cards. Its
   default state is a compact signal rail for health, watches, attention, and
   book queue, keeping the Wenyu map action visible while leaving more first
@@ -867,7 +867,7 @@ Acceptance requires:
 
 - Default town arrival frames the registered Future Center campus at close
   range, with two compact public-content cards. `总览` opens the existing full
-  map; `街区客厅` returns. `?view=town` remains the overview deep link and
+  map, `街区客厅` returns. `?view=town` remains the overview deep link and
   `?view=living-room` explicitly selects the arrival, including for admins.
 - Reuses the existing canvas, landmark projections, paper/green controls, and
   actual public neighborhood API. No new terrain, road fit, fabricated feed,
@@ -876,14 +876,14 @@ Acceptance requires:
   to the original detail/signup/follow-up sheet and its authenticated reads.
   Drafts and private submissions are never arrival-card sources. Loading,
   failure/retry, and empty states are distinct.
-- `进入室内` opens the full existing Future Center 3D; its lift still reaches
+- `进入室内` opens the full existing Future Center 3D, its lift still reaches
   the existing compute model. Calibration review links bypass the new arrival.
 - Presentation prototype only: local preview/test fixture content is not live
   activity publication. This change does not deploy the 8443 production site.
 - Verification: all 185 UI test files (24 batches), 177 browser-adapter/CSS tests,
-  and 19 landmark-model tests passed; production artifact verified (775 files,
+  and 19 landmark-model tests passed, production artifact verified (775 files,
   70.6 MiB). Native cross-service tests that require external fixture URLs keep
-  their existing skips; no new production account-isolation claim is made.
+  their existing skips, no new production account-isolation claim is made.
 - Browser checked at 1280×720, 375×812, and 812×375: overview/return, story and
   event details, existing follow-up, indoor→compute, keyboard Space/Enter,
   horizontal overflow and 44px home controls. Narrow landscape scrolls instead
@@ -896,25 +896,25 @@ Acceptance requires:
   roadside: click a road to walk, WASD/arrows or the optional direction pad to
   step, drag to look around, and `找到我` to resume camera following.
 - Uses the existing landmark navigation graph and sprite renderer. Clicks
-  project onto real graph edges; both endpoints are inserted before routing.
-  Interrupted walks retain the incoming edge even at geometric crossings;
+  project onto real graph edges, both endpoints are inserted before routing.
+  Interrupted walks retain the incoming edge even at geometric crossings,
   disconnected roads never fall back to a straight line. Bridge metadata,
   road calibration, terrain, buildings and complete 3D sources are unchanged.
 - The visitor is transient local presentation state, not a new account, saved
   resident, runtime worker, or simulated real user. No permission, account,
   compute-binding, tenant, or public/private content contracts change.
 - `总览` now zooms out in the same mounted canvas and `回到街区` restores the
-  prior camera; panning/zooming interrupts the transition. Indoor return retains
+  prior camera, panning/zooming interrupts the transition. Indoor return retains
   the visit position. Reduced motion uses instant camera/validated destination
   changes instead of ambient walking animation.
 - Story/activity/interior controls attach to campus-relative positions. When
   they are offscreen or overlap on small screens, the same controls become a
-  three-button dock. Original content, signup and follow-up sheets are reused;
+  three-button dock. Original content, signup and follow-up sheets are reused,
   opening a sheet suppresses walk keys. Native Space/Enter remains available.
 - Scope: a playable 2.5D outdoor arrival with the existing full 3D interior and
   compute portals, not a newly authored first-person 3D outdoor world. No live
   production deployment or new account-isolation certification is implied.
-- Verification: all 186 UI test files passed in 24 batches; after final input
+- Verification: all 186 UI test files passed in 24 batches, after final input
   guards, the targeted street/navigation/surface tests passed, including exact
   reduced-motion camera restoration. The existing
   177 JS/CSS checks and 19 3D model tests passed. Browser checks covered click

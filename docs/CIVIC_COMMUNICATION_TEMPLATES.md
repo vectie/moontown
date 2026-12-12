@@ -50,7 +50,7 @@ Cross-product callers should prefer the versioned handoff envelope over
 passing an unbound scenario directly. The envelope uses
 `moontown.civic.communication.handoff.v1` and binds producer, producer run,
 handoff id, and scenario. A completed run writes
-`moontown.civic.communication.receipt.v1`; this records the reducer kind,
+`moontown.civic.communication.receipt.v1`, this records the reducer kind,
 participant/output counts, durable artifact references, and a still-pending
 review state. A receipt is execution evidence, never synthesis approval.
 
@@ -133,7 +133,7 @@ or `civic protocols schedules tick` reaches a due session.
 
 Required high-level fields:
 
-- `id`: stable salon id; for recurring jobs this must match the schedule id.
+- `id`: stable salon id, for recurring jobs this must match the schedule id.
 - `communication_pattern_id`: one of the pattern ids from
   `civic communication patterns`, for example `triage-desk`,
   `match-market`, or `story-forge`.
@@ -153,20 +153,20 @@ Required high-level fields:
 - `participants`: internal participant workspaces and their current
   perspectives.
 - `ideas`: fixture examples only. Production rounds must use MoonClaw output
-  from `raw/bootstrap/civic-communication-results.json`; stale projection refreshes use
+  from `raw/bootstrap/civic-communication-results.json`, stale projection refreshes use
   the last persisted reducer output.
 
 The key extensibility rule is that future domains and civic services should
 change these fields, not add `if domain == ...` branches to MoonTown.
 
 Participant workspaces are internal salon workspaces by default. The durable
-surface book is the building book, such as `wenyu-social-square`; participant
+surface book is the building book, such as `wenyu-social-square`, participant
 workspaces may keep return-home pages for audit and follow-up, but they are not
 promoted into the public MoonBook catalog unless a future product decision makes
 that participant workspace a first-class standing book.
 
 Generated projections make that boundary explicit. Building books emit
-`projection_scope: public`; participant workspaces emit
+`projection_scope: public`, participant workspaces emit
 `projection_scope: internal` plus tags such as `participant-workspace`. The
 Rabbita bridge filters by those metadata fields and by
 `.moonsuite/products/moontown/book-projection-policy.json`, not by
@@ -197,7 +197,7 @@ reasoning and reducer quality.
    duplicate researchers.
 4. Write `skill_rules` that tell the agents how to behave in the building.
 5. Add `ideas` only if you need deterministic fixture/smoke data. Do not rely
-   on them for production reduction; the generated skill should guide
+   on them for production reduction, the generated skill should guide
    MoonClaw to produce round-specific ideas.
 6. For recurring use, add or edit
    `.moonsuite/products/moontown/civic/pattern-schedules.json` so the schedule
@@ -209,7 +209,7 @@ reasoning and reducer quality.
 
 - `MoonClawReducer` is the default production path. It writes a reducer
   workspace, generated `SKILL.md`, participant JSON, reducer contract, and
-  `moonclaw.jobs.json`; imports a MoonClaw proposal; then requires a valid,
+  `moonclaw.jobs.json`, imports a MoonClaw proposal, then requires a valid,
   non-empty `CivicCommunicationIdea` JSON output before materialization.
 - `PersistedReducer` is used only for stale projection refresh. It replays the
   latest persisted `raw/bootstrap/civic-communication-results.json` and never falls back

@@ -45,7 +45,7 @@ moon run src/cmd/miniapp_server
 ```
 
 Both adapters use the same MoonTown runtime state. The mini-app server defaults
-to `127.0.0.1:18191`; a non-loopback bind requires
+to `127.0.0.1:18191`, a non-loopback bind requires
 `MOONTOWN_MINIAPP_SESSION_TOKEN`. Its bootstrap account defaults to a visitor
 with no platform roles. Set `MOONTOWN_ACCOUNT_PLAN` to `paid` or `enterprise`
 and set `MOONTOWN_ACCOUNT_PLATFORM_ROLES` explicitly only when local testing
@@ -238,7 +238,7 @@ liveness:
 - `moon run src/cmd/main -- daemon restart "validated source patch"`
   should be requested after autonomous code repair changes MoonTown source and
   validation passes. The request writes
-  `.moonsuite/products/moontown/daemon.restart`; the worker consumes it between
+  `.moonsuite/products/moontown/daemon.restart`, the worker consumes it between
   ticks and the supervisor/launchd starts a fresh worker.
   If new packets still show pre-patch prompts or old routing after source files
   changed, inspect this reload seam before blaming MoonBook skills.
@@ -263,7 +263,7 @@ liveness:
   bounded repair, or record a clear blocker.
 - `moon run src/cmd/main -- books quality`
   should include live books from `.moonsuite/products/moontown/town.json`, not
-  only catalog books. Weak live books are legitimate growth gaps; they should
+  only catalog books. Weak live books are legitimate growth gaps, they should
   remain visible until standing watches, bookkeepers, or AI semantic review
   improve them.
 - `moon run src/cmd/main -- books ai-review status`

@@ -13,13 +13,13 @@ validating the returned binding receipt.
   activity lifecycle, submissions, moderation and voting.
 - MoonBook keeps the reusable curation methods, source provenance and each
   activity's immutable approved workbook. Native `agent import` initializes
-  `book.toml`, `wiki.toml` and its installation receipt; the bridge never
+  `book.toml`, `wiki.toml` and its installation receipt, the bridge never
   fabricates those files.
 - MoonClaw provides the existing `coffee_curator` job profile contract. The
   bridge configures a profile without starting it. Any later runner must check
   the activity grant, supply this Book's actual cwd/workspace, verify the profile
   digest and enforce its execution policy before calling a model.
-- The existing qualified image adapter owns the fixed text-to-image workflow;
+- The existing qualified image adapter owns the fixed text-to-image workflow,
   launch probes its health endpoint only. It does not select a provider from
   organizer input or reserve another independent compute allocation.
 
@@ -56,14 +56,14 @@ actual installed executable):
 
 `book_cli_cwd` must contain the real Book CLI's `seed/` directory. Older native
 Book builds resolve seed files relative to cwd when their executable isn't under
-`/_build/`; copying only the executable causes an incomplete import. Ship the
+`/_build/`, copying only the executable causes an incomplete import. Ship the
 trusted seed tree with the CLI, read-only. The qualified Linux executable depends
 on libc/libdl/pthread and has SHA-256
 `5925e3ed2a909a0c273089d97cea57dec10251e217fb67351455029905565181`.
 
 `scripts/activity-curator-preset.mbtx` generates a pinned preset from local CLI,
 bundle and trusted `program_template` metadata, with explicit installed paths.
-Preset/config files and activity storage are private operator-owned paths;
+Preset/config files and activity storage are private operator-owned paths,
 browser payloads cannot choose any of them. Set private file permissions on
 generated deployment configuration.
 
@@ -80,7 +80,7 @@ The **1.2.0 runtime preset** was produced by native import of that archive into
 an isolated real Book, the bounded
 `scripts/activity-curator-runtime-source.mbtx` derivation, and native `agent pack`
 with no portable output selection. It has 64 verified members and is about
-484 KiB. It retains the actual curation skill and planbook methods; its USER,
+484 KiB. It retains the actual curation skill and planbook methods, its USER,
 RESOLVER and README point to the new activity-owned workbook. Its provenance
 explicitly records that the shared media are absent from this per-activity
 runtime, references the intact 1.1.0 archive digest, and directs visual assets to
@@ -88,7 +88,7 @@ the existing MoonTown coffee pages. The old standalone activation script becomes
 an inert platform-management notice. No source Book was modified.
 
 Qualified artifacts on management machine 175 are under the private directory
-`/home/HwHiAiUser/activity-curator-bridge-20261107/`; the final package is
+`/home/HwHiAiUser/activity-curator-bridge-20261107/`, the final package is
 `coffee-curator-runtime-1.2.0.moonbook-agent`. Runtime source and qualification
 Books here are private build evidence, not production activities.
 
@@ -130,11 +130,11 @@ launch digest, profile digest, fixed workflow version and
 
 The configured profile has a single `job.analysis` step. Actual MoonClaw
 `job/compiler.mbt` maps `enable_tools:false`, `web_search:false`, `timeout_ms`
-120000 and `max_total_tokens` 3000 into its analysis configuration/policy; the
+120000 and `max_total_tokens` 3000 into its analysis configuration/policy, the
 no-tools runner disallows model tool calls. Prompt text and descriptive metadata
 are not a substitute for this runtime enforcement. The explicit
 `execution_policy: "requires-runtime-gate"` documents the additional authorization
-gate; it does not itself enforce one. This bridge offers no execution endpoint.
+gate, it does not itself enforce one. This bridge offers no execution endpoint.
 
 Measured on 175 with `/usr/bin/time -v`: the original 68 MiB archive import took
 9.55 seconds with **869,216 KiB** child peak RSS, which exceeds a 512 MiB gateway
@@ -150,7 +150,7 @@ Focused native tests cover canonical binding, traversal, source/workflow drift,
 profile controls, idempotent immutable writes and baseline tampering. The
 optional real integration test is enabled by
 `MOONTOWN_CURATION_QUALIFY_PRESET`, `MOONTOWN_CURATION_QUALIFY_TEMPLATE` and
-`MOONTOWN_CURATION_QUALIFY_ROOT`; it prepares twice, compares receipts and rejects
+`MOONTOWN_CURATION_QUALIFY_ROOT`, it prepares twice, compares receipts and rejects
 a changed approved dossier. Its configured provider must be the real qualified
 adapter or be explicitly identified as a test fixture. No inference is sent.
 
@@ -159,5 +159,5 @@ qualified adapter through an authorized SSH/kubectl port-forward. It imported
 the final 1.2.0 package, prepared the same activity twice with identical receipts,
 and rejected a changed approved dossier. The standalone native test process
 (excluding compilation) took 2.49 seconds with 35,979,264 bytes peak RSS on the
-Mac; this is separate from the Linux child-only measurement above. The five
+Mac, this is separate from the Linux child-only measurement above. The five
 focused tests passed, and native `moon info` and scoped formatting completed.

@@ -21,7 +21,7 @@ goal_table export /absolute/saved-standing-goals.json tsv > goals.tsv
 goal_table import goals.csv > candidate-standing-goals.json
 ```
 
-Only the named input file is read. Results go to stdout after complete validation;
+Only the named input file is read. Results go to stdout after complete validation,
 errors go to stderr, exit 1, and leave stdout empty. Redirection may create an
 empty destination on failure. Always redirect to a new file: the shell truncates
 an existing destination before this command starts. Never redirect onto the
@@ -42,32 +42,32 @@ Keep these exact headers in this order:
 id_json,title_json,prompt_json,target_book_id_json,cadence_ticks,next_due_tick,last_run_tick,enabled,source_policy_json,quality_threshold
 ```
 
-Every field is quoted in the exported CSV/TSV; the CSV layer doubles embedded
+Every field is quoted in the exported CSV/TSV, the CSV layer doubles embedded
 quotes. A spreadsheet/editor should parse that layer normally. In the displayed
 cell values, the five `_json` columns contain JSON values:
 
 - `id_json`: a JSON string such as `"watch-customer"`. IDs stay exact, including
-  case and surrounding spaces; they must be distinct and not whitespace-only.
+  case and surrounding spaces, they must be distinct and not whitespace-only.
 - `title_json`, `prompt_json`, `source_policy_json`: JSON strings. For example,
   edit the cell `"Review customer evidence"`, retaining both double quotes.
   Write an embedded quote as `\"`, a newline as `\n`, a tab as `\t`, and a
   literal backslash as `\\`. Unicode, empty strings and control characters
   retain their values. No field is trimmed or interpreted as a command.
-- `target_book_id_json`: a JSON string or literal `null`. `null` means no target;
+- `target_book_id_json`: a JSON string or literal `null`. `null` means no target,
   `""` is an explicit empty string and `"null"` is the literal Book ID `null`.
   They remain distinct. Book existence/readiness is not checked.
 - `cadence_ticks`, `next_due_tick`, `quality_threshold`: signed 32-bit decimal
   integers, without spaces, plus signs, fractions or exponent notation.
 - `last_run_tick`: the same integer format, or literal `null` for no run. Zero
   is a recorded zero tick, not an absent run.
-- `enabled`: exactly `true` or `false`; it is never inferred from other cells.
+- `enabled`: exactly `true` or `false`, it is never inferred from other cells.
 
 JSON string cells intentionally retain their surrounding quotes inside a
 spreadsheet. This prevents formula-looking text such as `=SUM(...)` from becoming
 a formula and avoids ambiguous apostrophe stripping on reimport. For example,
 the displayed title cell is `"=Customer launch"`, not `=Customer launch`.
 Import every column as text and preserve those quotes. A spreadsheet that removes
-quotes, rewrites numbers or normalizes text can change your file; this tool
+quotes, rewrites numbers or normalizes text can change your file, this tool
 validates the file it receives, not an editor's behavior. Generic exported tables
 without this header/cell format are not accepted.
 
@@ -75,25 +75,25 @@ without this header/cell format are not accepted.
 
 Import produces the entire table as a snapshot, in row order. It is not an
 upsert or merge with a hidden registry. Editing a title, prompt or cadence changes
-only that field; it does not reset due/run ticks, enable a paused goal, or rewrite
-its ID. Add a fully specified row for a new goal; remove a row to omit it from the
-candidate; reorder rows to reorder the candidate. Header-only input produces `[]`.
+only that field, it does not reset due/run ticks, enable a paused goal, or rewrite
+its ID. Add a fully specified row for a new goal, remove a row to omit it from the
+candidate, reorder rows to reorder the candidate. Header-only input produces `[]`.
 Changing an ID creates a different identity in the output. Preserve IDs when you
 intend to edit the same goal, especially goals referenced by plans and journals.
 
 All current typed values are preserved, including legacy negative integer values.
 No scheduler normalization or semantic repair is applied. For ordinary new goals,
 choose a positive cadence, appropriate nonnegative ticks and a meaningful quality
-threshold; check the owning scheduler's configuration before installing anything.
-Ticks are scheduler ticks, not dates or minutes. A source policy is copied as text;
+threshold, check the owning scheduler's configuration before installing anything.
+Ticks are scheduler ticks, not dates or minutes. A source policy is copied as text,
 this conversion does not verify its plan, runtime permissions or named Book.
 
 JSON output uses the existing StandingGoal serializer. Whitespace and object-key
 formatting may normalize, while typed goal values and array order remain equal.
 The canonical storage format omits absent optional fields and rejects explicit
 JSON null for them. Table `null` therefore becomes an omitted JSON field, while
-`""` stays an explicit empty string and zero stays a number. Unknown fields fail rather than
-being discarded. Fractional/out-of-range JSON numbers fail rather than being
+`""` stays an explicit empty string and zero stays a number. Unknown fields fail instead of
+being discarded. Fractional/out-of-range JSON numbers fail instead of being
 rounded by the core integer decoder. Required field/type errors fail as a whole.
 
 ## Included example
@@ -109,7 +109,7 @@ existing storage writer in the native integration test. It includes:
 `edited-goals.csv` changes only the first goal's title, cadence to 120 and enabled
 to false. `candidate-standing-goals.json` is the actual reimported result. Its
 original ID, next due 240, last run 180, prompt, source policy and threshold remain
-unchanged; both other goals are unchanged.
+unchanged, both other goals are unchanged.
 
 ```sh
 goal_table export assets/samples/goal-table/standing-goals.json csv
@@ -121,10 +121,10 @@ provider readiness is implied.
 
 ## Bounds and verification
 
-Each input and successful output is at most 1 MiB; at most 2,000 goals are accepted.
+Each input and successful output is at most 1 MiB, at most 2,000 goals are accepted.
 If escaping would make an output exceed the limit, conversion fails without
 truncation, so every successful export fits the import size bound. The shared
-CSV/TSV parser accepts UTF-8 BOM, CR/LF/CRLF records and quoted fields; it requires
+CSV/TSV parser accepts UTF-8 BOM, CR/LF/CRLF records and quoted fields, it requires
 rectangular rows. Invalid UTF-8, malformed quoting, duplicate/blank IDs, unknown
 snapshot fields, type errors and unsupported delimiters fail explicitly.
 

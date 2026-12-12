@@ -130,7 +130,7 @@ Implemented and validated:
   and interaction-slot records rendered by the canonical canvas.
 - Building labels stay hidden until hover/focus.
 - Clicking a registered module opens the domain MoonBook library and policy in
-  the canonical canvas; it no longer sends the operator to the legacy viewport.
+  the canonical canvas, it no longer sends the operator to the legacy viewport.
 - Map Lab reports compiled places, parcels/programs, provenance, diagnostics,
   and rejected placements.
 - Module placement validation reports missing bindings, missing assets, invalid
@@ -152,7 +152,7 @@ Implemented and validated:
   book publishes a fragment.
 - Missing MoonBook fragments are called out as real integration gaps instead
   of being hidden behind decorative fallback copy.
-- Active module workers route to the configured `entrance_x`/`entrance_y`;
+- Active module workers route to the configured `entrance_x`/`entrance_y`,
   idle, completed, and absent workers are not shown as fake busy avatars.
 - Live tasks expose activity, origin, and destination fields derived from
   runtime evidence. Cross-book collaboration routes to Social Square.
@@ -196,7 +196,7 @@ Implemented and validated:
   service decision, review load, missing files, and accepted-change proof.
 - `moon run src/cmd/main -- civic doctor` writes
   `.moonsuite/products/moontown/civic/status.json` and
-  `.moonsuite/products/moontown/civic/status.md`; the viewport bridge exposes
+  `.moonsuite/products/moontown/civic/status.md`, the viewport bridge exposes
   that file as `civic-status.json`.
 - `moon run src/cmd/main -- civic protocols bootstrap` writes
   `.moonsuite/products/moontown/civic/protocols.json`, per-building
@@ -231,7 +231,7 @@ Implemented and validated:
   `wiki/queries/salon-returned-ideas.md`, so the Social Square building output
   returns to the relevant home workspaces instead of staying as a central
   summary only.
-- Social Square currently has protocol status `review`; pattern templates can
+- Social Square currently has protocol status `review`, pattern templates can
   add inbox packets, contributions, reductions, outbox records, home-return
   records, and review gates without adding new MoonBit domain branches.
 - The default civic pattern templates cover Town Shell, Resident Twins, Policy
@@ -255,12 +255,12 @@ Implemented and validated:
   isolated civic service lanes instead of relying on stale hardcoded module
   lists.
 - Civic MoonBooks now dispatch the `civic-service-workflow` task first and are
-  excluded from Wenyu research/bootstrap quality gates; Wenyu product-build
+  excluded from Wenyu research/bootstrap quality gates, Wenyu product-build
   research remains for non-civic implementation lanes.
 - Module interiors now include a Civic Doctor panel that distinguishes seeded
   workspaces from real service-result proof, review-needed status, blocked
   modules, and missing workspace/config paths.
-- Module interiors now include protocol status when available; Social Square
+- Module interiors now include protocol status when available, Social Square
   shows the consent-gated reduction summary and protocol counters.
 
 ## Current Runtime Snapshot
@@ -302,8 +302,8 @@ Observed state:
 - all 11 Wenyu civic service workspaces are operable, with `0` blocked and `0`
   missing/incomplete modules
 - civic service result proof is now reconciled from protocol ledgers by the
-  daemon's `civic-service` job; review-gated outputs should appear as
-  `needs_review` service results rather than accepted facts
+  daemon's `civic-service` job, review-gated outputs should appear as
+  `needs_review` service results instead of accepted facts
 - 12 recurring communication-pattern schedules are enabled at 30-minute
   intervals: the embodied robotics Social Square salon plus 11 Wenyu civic
   building patterns
@@ -334,9 +334,9 @@ The following items are visible but not fully real yet:
 - Module interiors can consume MoonBook projection fragments, and Wenyu civic
   workspaces can now be bootstrapped locally. Those books are seeded service
   workspaces, not yet mature books with long accepted service histories.
-- Agent movement is only as complete as the current visual projection; Wenyu
+- Agent movement is only as complete as the current visual projection, Wenyu
   civic protocol support workspaces still need module-specific task/run fragments.
-- The module registry is manually edited JSON; Map Lab validates and inspects
+- The module registry is manually edited JSON, Map Lab validates and inspects
   compiled output but does not yet write config changes back or automatically
   merge MoonDesk module packs.
 - The 24/7 loop is a local supervised seam, not a fully packaged service.
@@ -378,7 +378,7 @@ Implemented:
 - interiors now expose module-specific output links, review gaps, metrics, and
   recent MoonBook journey entries when the bound book has generated state
 - the canonical canvas was validated with typed module places, compiler
-  diagnostics, zoom controls, and direct module interior links; historical
+  diagnostics, zoom controls, and direct module interior links, historical
   viewport URLs resolve to this same product
 
 Remaining:
@@ -527,7 +527,7 @@ Required work:
 
 Acceptance:
 
-- A designer can add a new building, place it, point it at a book, and validate
+- Designers can add a new building, place it, point it at a book, and validate
   it without editing MoonBit code.
 
 ## Recommended Next Order
@@ -548,7 +548,7 @@ Acceptance:
 6. Extend Map Lab with governed module-config, placement, and asset validation
    plus reviewed write-back.
 7. Move reusable civic workspace templates into MoonBook so MoonTown only
-   requests service creation rather than generating all initial files itself.
+   requests service creation instead of generating all initial files itself.
 8. Add MoonDesk-style output browsing for produced wiki pages, reports, assets,
    and task artifacts.
 9. Package the daemon as a durable local service with backup/recovery checks.

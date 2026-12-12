@@ -3,7 +3,7 @@
 Energy Valley has two deliberately separate layers:
 
 - the procedural map, weather, construction, residents, vitality, and budget are
-  a local visual simulation;
+  a local visual simulation,
 - tasks, runs, workers, artifacts, and work destinations come only from the
   MoonTown runtime projection.
 
@@ -32,10 +32,10 @@ generate demo tasks.
 
 The browser polls the endpoint, validates untrusted JSON, and distinguishes:
 
-- `loading`: no response has arrived;
-- `live`: the runtime supplied a valid live projection;
-- `stale`: the last real projection is retained, but no new work is inferred;
-- `unavailable`: the runtime is absent or has no valid durable state;
+- `loading`: no response has arrived,
+- `live`: the runtime supplied a valid live projection,
+- `stale`: the last real projection is retained, but no new work is inferred,
+- `unavailable`: the runtime is absent or has no valid durable state,
 - `error`: transport or validation failed.
 
 ## Work-to-building resolution
@@ -44,11 +44,11 @@ Work is placed only when its `buildingModuleKey` exactly matches a completed
 procedural-map building. Authored Wenyu modules resolve through the module
 registry. Runtime aliases include:
 
-- `vitality-dashboard` to `vitality-tower`;
-- `broadcast-tower` to `story-radar`;
-- authored research books to `energy-lab`;
-- coding work to `ai-garden`;
-- finance work to `valley-market`;
+- `vitality-dashboard` to `vitality-tower`,
+- `broadcast-tower` to `story-radar`,
+- authored research books to `energy-lab`,
+- coding work to `ai-garden`,
+- finance work to `valley-market`,
 - Wenyu book IDs to their corresponding Energy Valley civic module.
 
 The Wenyu physical-bridge service is projected at the civic hub because the
@@ -62,11 +62,11 @@ status, source, and requested building IDs remain attached to the visual
 agent.
 
 - assigned, running, waiting-review, and blocked work routes to its exact
-  building;
-- queued, completed, and failed work remains parked;
-- idle and offline workers never acquire a generated purpose;
-- runtime agents removed from the next snapshot are removed from the map;
-- non-resident ambient agents pause while live runtime projection is active;
+  building,
+- queued, completed, and failed work remains parked,
+- idle and offline workers never acquire a generated purpose,
+- runtime agents removed from the next snapshot are removed from the map,
+- non-resident ambient agents pause while live runtime projection is active,
 - ambient residents may continue moving, but the UI labels them as scenery.
 
 The runtime projection does not create arrival events or increase building
@@ -83,7 +83,7 @@ The browser exposes the runtime contract through three connected surfaces:
   newest/status-ranked legacy Agent fallback.
 - **Resident profile** shows the resolved workplace and keeps the task receipt
   collapsed until requested. Local artifact paths and command output are never
-  copied into narrative UI; only allowlisted result pages are clickable.
+  copied into narrative UI, only allowlisted result pages are clickable.
 - **Town Today** narrates the durable task ledger and labels browser-local town
   activity separately. A stale snapshot is history, never current work.
 
@@ -100,9 +100,9 @@ The Lepusa package bundles a narrow native MoonBit desktop service. Lepusa
 starts it on localhost, waits for `/health`, and stops it with the application.
 The service exposes only:
 
-- the production UI;
-- the validated runtime projection;
-- bounded same-origin operator-request submission;
+- the production UI,
+- the validated runtime projection,
+- bounded same-origin operator-request submission,
 - an allowlisted, realpath-contained set of current-book result pages.
 
 Runtime state remains under `~/moonsuite` (or an explicit

@@ -26,7 +26,7 @@ an activated pack. That operation must explicitly accept the
 `town-pack-candidate` input schema and cannot have external-effect or
 physical-effect authority. A candidate preserves its town origin, author,
 rationale, evidence, and bounded claim ceiling. Successful conformance resolves
-a route; it does not create a pack record or authorize the operation.
+a route, it does not create a pack record or authorize the operation.
 
 An adopting pack therefore adds the shared `town-pack-candidate` schema to its
 manifest, declares one pack-owned intake tool using that input schema, and
@@ -35,11 +35,11 @@ town subjects. Existing domain tools keep their native input schemas.
 
 This preserves MoonTown's bottom-up method:
 
-1. an idea or signal emerges in the town;
-2. the town records a candidate with provenance;
+1. an idea or signal emerges in the town,
+2. the town records a candidate with provenance,
 3. an activated pack validates and reviews the candidate using its own domain
-   rules;
-4. any accepted workflow executes through MoonFlow and MoonGate;
+   rules,
+4. any accepted workflow executes through MoonFlow and MoonGate,
 5. the pack projects progress, evidence, and outcomes back into the town.
 
 ## Ownership
@@ -54,7 +54,7 @@ This preserves MoonTown's bottom-up method:
 ## Common lifecycle
 
 The host records two deliberately small state machines. Pack adoption moves
-through `draft → validated → installed → active → projecting`; rejected or
+through `draft → validated → installed → active → projecting`, rejected or
 failed projections move an active pack to `degraded`, and a verified recovery
 returns it to `projecting`. Candidate promotion moves through
 `submitted → routed → review-pending → accepted | rejected | withdrawn |
@@ -76,7 +76,7 @@ The desktop runtime exposes three localhost, same-origin endpoints:
   the declared reviewed intake operation.
 
 The Pack Layers panel consumes this snapshot as a fused visualization. Layers
-can be selected independently, but operation selection remains explanatory;
+can be selected independently, but operation selection remains explanatory,
 execution authority stays in the owning pack's reviewed workflow.
 
 ## Adoption surface
@@ -100,5 +100,5 @@ Runtime integration tests install a real fixture through MoonLib, discover its
 capabilities, ingest a projection, route a reviewed bottom-up candidate, reload
 the durable state, and migrate an older v1 state. The four production packs
 also carry pack-owned typed adapter tests. Their payloads and schemas remain
-different; only activation, discovery, routing, reconciliation, and lifecycle
+different, only activation, discovery, routing, reconciliation, and lifecycle
 receipts are shared.

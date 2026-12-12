@@ -25,9 +25,9 @@ This candidate is ad-hoc signed and not notarized.
 
 A UI-originated research request completed four persisted stages:
 
-1. source screening;
-2. source expansion;
-3. report synthesis;
+1. source screening,
+2. source expansion,
+3. report synthesis,
 4. quality repair.
 
 The run inspected eight included sources, expanded the report to 12,284 words,

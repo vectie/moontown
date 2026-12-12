@@ -1,14 +1,14 @@
 # Energy Valley semantic ecosystem architecture
 
-Status: migration path complete; canonical Rabbita product consumes the
+Status: migration path complete, canonical Rabbita product consumes the
 validated semantic world, 2026-08-07
 
 ## Decision
 
 Energy Valley is one semantic world, not an accurate Wenyu map with an
 unrelated game layer painted over it. The Wenyu source decides **where things
-are**; deterministic parcel programs decide **what may happen inside that
-geography**; runtime and ambient ledgers decide **what is happening now**; the
+are**, deterministic parcel programs decide **what may happen inside that
+geography**, runtime and ambient ledgers decide **what is happening now**, the
 renderer decides only **how those facts look**.
 
 ```mermaid
@@ -37,7 +37,7 @@ flowchart LR
 
 `CompiledTownWorld`, `WorldDelta` and `TownSnapshot` live in the
 renderer-neutral, pure MoonBit `src/energy_valley_contract` package. The
-canonical Rabbita canvas consumes one validated `TownSnapshot`; it no longer
+canonical Rabbita canvas consumes one validated `TownSnapshot`, it no longer
 reads the baked raster viewport branch. It must not invent a second terrain,
 building, entrance, road route, installation, actor, exchange or evidence
 label merely because an animation would be convenient.
@@ -57,13 +57,13 @@ label merely because an animation would be convenient.
 
 The provenance label travels with every visible activity claim. Only a fresh,
 usable runtime projection may claim that an Agent is doing real work.
-Connecting, stale, failed and disconnected states keep their truthful status;
+Connecting, stale, failed and disconnected states keep their truthful status,
 ambient residents remain `PREVIEW` even when their movement uses the same
 roads and buildings as runtime Agents.
 
 ## Stable identity
 
-All contract identities are scoped `StableId` values rather than screen
+All contract identities are scoped `StableId` values instead of screen
 coordinates. The stability boundary is one blueprint/save lineage: selecting
 another blueprint seed intentionally creates another compiled world.
 
@@ -72,13 +72,13 @@ another blueprint seed intentionally creates another compiled world.
   source identity and compiler facts.
 - Player-created buildings receive a collision-free persisted
   `authored-building-v3-<writer>-<dot>` identity from the TownLife event that
-  created them. Moving, renaming or resizing one does not change that identity;
+  created them. Moving, renaming or resizing one does not change that identity,
   the old numeric sequence remains display/migration metadata only. The
   one-time v2 importer repairs legacy identities before writing V3 authority.
 - A custom place uses the authored building identity. Coordinates and style are
   operation payload, never an alternative identity or render-time lookup key.
 - The blueprint digest is content-sensitive: sorted road geometry, place
-  footprints and parcel-program selections participate, rather than only
+  footprints and parcel-program selections participate, instead of only
   collection counts. The static world cache invalidates on seed and a digest of
   the actual typed operation payload, revision and blueprint lineage. Runtime
   version is intentionally excluded because observations are projected only
@@ -93,8 +93,8 @@ building creation.
 
 Spatial authority now lives inside the same TownLife v3 checkpoint/shard join as
 the social journey. Each exact blueprint ID and digest owns a causal epoch plus
-immutable typed events. Buildings use browser-writer/dot-derived IDs; road edits
-are individual cells rather than replaceable whole components; parks and
+immutable typed events. Buildings use browser-writer/dot-derived IDs, road edits
+are individual cells instead of replaceable whole components, parks and
 buildings use fresh incarnation IDs after deletion. Delete wins for its exact
 incarnation, while a higher reset epoch permanently fences every stale event.
 
@@ -110,7 +110,7 @@ Projection first unions and resolves events, then validates against the cached
 immutable base contract using deterministic road reachability, terrain, parcel,
 frontage and collision indexes. It does not compile the full 256×144 town on
 the synchronous persistence/click path. The renderer performs the single cached
-`TownSnapshot` compilation; a rare invalid join uses a deterministic
+`TownSnapshot` compilation, a rare invalid join uses a deterministic
 valid-prefix fallback, retaining unrelated edits while reporting the rejected
 transition.
 The old `moontown-energy-valley-*` values are read-only migration inputs: one
@@ -122,13 +122,13 @@ and only then protected by a permanent global source-consumed fence.
 Avatar state, onboarding, phone history, knowledge posts, analytics, attention
 receipts and local operations reports use a separate town-life ledger. The
 legacy v1 value and the former mutable v2 checkpoint/shards are migration input
-only. They are joined once into an immutable v3 checkpoint; a permanent v3
+only. They are joined once into an immutable v3 checkpoint, a permanent v3
 fence then prevents already-open old frontends from re-entering authority.
 
 Every v3 write creates a new immutable key identified by stable browser-writer
 ID and monotonic sequence. The payload is a cumulative join of the current TEA
 model and the exact disk manifest read immediately before it. The new shard is
-written and byte-for-byte read back synchronously; only successful durability
+written and byte-for-byte read back synchronously, only successful durability
 may schedule later Web Lock compaction of byte-identical captured shards.
 Concurrent, changed, corrupt and unobserved keys remain. Released or abandoned
 coordination leases are reclaimed after their shards are subsumed. Without a
@@ -137,8 +137,8 @@ stays on the page with an explicit save-failure message.
 
 Storage events, BroadcastChannel and a content-hash poll debounce into an
 explicit TEA message. Its update joins disk with the current model and never
-echo-writes. Quest identities form a set; spark awards are uniquely identified;
-bounded histories use per-writer event dots and prune watermarks; player values
+echo-writes. Quest identities form a set, spark awards are uniquely identified,
+bounded histories use per-writer event dots and prune watermarks, player values
 use causal last-writer stamps. Knowledge posts use stable sites, incarnation
 IDs, reset epochs and tombstones. This is why a background tab can contribute
 new activity without rolling a completed 7/7 journey back to an older 1/7
@@ -146,20 +146,20 @@ snapshot or resurrecting a deleted social post.
 
 ## Parcel and program compiler
 
-The Wenyu adapter reads the typed world model produced from the reference JSON;
+The Wenyu adapter reads the typed world model produced from the reference JSON,
 it does not trace the rendered image. The authoritative road mask partitions
 the 256 × 144 reference into exactly **75 road-enclosed top-level blocks** in
 stable row-major anchor order. Their IDs remain stable across layout seeds.
 
 1. Every top-level block retains its stable road-enclosure identity and
    land-use evidence. Together those legal identities account for all
-   **21,078 enclosed reference cells**; they must not be misreported as 75 dry
+   **21,078 enclosed reference cells**, they must not be misreported as 75 dry
    connected islands.
 2. Accepted graph roads plus typed water and wetland split those identities
    into **83 disjoint dry land regions covering exactly 19,960 cells**. Each
    region is represented by deterministic rectangular `BuildableRegion`
    fragments. User-park occupancy is then subtracted before parcel grammar
-   runs; no excluded cell can leak into a parcel.
+   runs, no excluded cell can leak into a parcel.
 3. A one-cell road-occupied hole remains as an explicit nonparcelable block.
    Keeping its identity is preferable to silently changing the canonical block
    count or fabricating buildable land.
@@ -172,13 +172,13 @@ stable row-major anchor order. Their IDs remain stable across layout seeds.
 
 Terrain is compiled independently into deterministic maximal rectangles. The
 result covers all **36,864 raster cells exactly once** with typed `TerrainKind`
-and provenance; roads are then overlaid from the same authoritative
+and provenance, roads are then overlaid from the same authoritative
 `RoadNetwork` used by portals, placement and navigation.
 
 A rendered place binds to a parcel only when its **complete footprint** is
 inside that parcel. A center-point match is deliberately rejected because it
 could place a building across a road or neighboring program. Existing Wenyu
-places that do not fit one compiled parcel remain valid unprogrammed places;
+places that do not fit one compiled parcel remain valid unprogrammed places,
 the adapter does not fabricate a parcel relationship to make the UI look more
 procedural.
 
@@ -192,7 +192,7 @@ procedural detail.
 
 One typed `RoadNetwork` holds road nodes, segment classes, mobility modes and
 directions. Both ambient and runtime navigation use its pedestrian
-`shortest_path`; there is no unchecked Manhattan or visual-tile fallback.
+`shortest_path`, there is no unchecked Manhattan or visual-tile fallback.
 
 Each place that claims the `Accessible` trait has a primary
 `EntrancePortal`:
@@ -202,7 +202,7 @@ Each place that claims the `Accessible` trait has a primary
   its threshold to a specific reachable road node. The spur becomes real
   `Footpath` nodes and segments in the same graph.
 - Gateway connectivity is computed once for the complete typed graph during
-  compilation; every doorway then checks membership in that reachable set.
+  compilation, every doorway then checks membership in that reachable set.
   This avoids both repeated graph walks and a weaker visual-distance guess.
 - If a user delta cuts off every valid route, the authored building remains an
   inspectable place but loses its `Accessible` claim and interior interaction
@@ -238,7 +238,7 @@ Metro Line 17 alignments, stations and exits, waterfront boardwalks, trees,
 lights, benches and planters are `Installation` values inside
 `CompiledTownWorld`. Each carries a stable identity, typed point/path/area
 geometry, provenance, optional owner/attention target and an interaction flag.
-Canvas and Map Lab consume those records; neither maintains a private list of
+Canvas and Map Lab consume those records, neither maintains a private list of
 decorations. This makes a bench a discoverable place for attention and social
 behavior, and makes transit/boardwalk geometry inspectable evidence rather
 than paint baked into a background.
@@ -250,7 +250,7 @@ fetches and a bounded timeout. Polling is content-sensitive: JavaScript updates
 the corresponding version global only when the fetched (or transformed) text
 actually differs from the value already installed. An unchanged response does
 not invalidate the MoonBit projection or restart movement. A transition to a
-fallback/error payload bumps once; repeated identical failures remain stable.
+fallback/error payload bumps once, repeated identical failures remain stable.
 
 Static world caching and production validity are separate concerns. On each
 new semantic cache key, the adoption layer compiles a candidate and runs
@@ -303,7 +303,7 @@ rules:
 6. Keep lifecycle and motion stable across renders and unrelated polling
    changes. A runtime clock stores both `started_at_tick` and `started_at_ms`
    per journey key: Agent, work item, origin and destination. The matching
-   clock preserves both domains across refreshes; a changed journey receives
+   clock preserves both domains across refreshes, a changed journey receives
    the current town tick and browser wall-clock. Semantic `since_tick` reads
    the former and route animation reads elapsed time from the latter, instead
    of reusing task timestamps or restarting every Agent together.
@@ -317,7 +317,7 @@ invent them from task animation.
 Runtime snapshots are append-only transport evidence and can repeat an
 unchanged Agent/task record. Before validation, the adapter normalizes signals,
 focuses, presences and exchanges by their stable semantic identity. Repetition
-therefore cannot create two occupants or invalidate an otherwise sound frame;
+therefore cannot create two occupants or invalidate an otherwise sound frame,
 conflicting identities still reach validation and fail closed.
 
 Every production candidate ledger passes `validate_snapshot_ledger`. It
@@ -336,13 +336,13 @@ bindings and cannot claim current work, presence or activity:
 
 - Active exchange curves and packets are derived only from
   `TownSnapshot.active_exchanges()`. Their endpoints resolve to semantic place
-  slots or portals; missing endpoints are omitted, never reconstructed from
+  slots or portals, missing endpoints are omitted, never reconstructed from
   legacy arrays.
 - Program-driven building vignettes read the place's compiled `program_id`.
 - The status digest reports active semantic signals, presences and exchanges.
 - Building occupancy, arrival badges, activity labels and inspector "此刻在这里"
   content are projected exclusively from `TownSnapshot.presences_at(place)`.
-  Only `Inside` counts as occupancy; `Approaching` and `AtEntrance` are shown
+  Only `Inside` counts as occupancy, `Approaching` and `AtEntrance` are shown
   as arrivals, and `Departing` remains a separate state. There is no assigned
   building or resident-schedule fallback for an occupancy claim.
 - The inspector exposes provenance, runtime freshness, access evidence,
@@ -352,7 +352,7 @@ bindings and cannot claim current work, presence or activity:
   advertise "可通行" or indoor work actions.
 - The page compiles one accepted snapshot per render and passes that exact
   value to the Energy Valley Canvas, Map Lab Canvas and Map Lab panel. Both
-  canvases accept only `TownSnapshot` plus renderer-only view state; neither
+  canvases accept only `TownSnapshot` plus renderer-only view state, neither
   receives `Model`, calls a compiler, reads `ExactEnergyValleyWorld`, or queries
   saved coordinate arrays.
 - Runtime Agent rendering and pointer hit testing consume the same
@@ -360,13 +360,13 @@ bindings and cannot claim current work, presence or activity:
   visibility, route position or the 24-agent drawing cap.
 
 The UI makes the evidence boundary visible: `REAL · 运行时证据` means a usable
-live runtime projection; `PREVIEW · 环境日程` means deterministic ambient life.
+live runtime projection, `PREVIEW · 环境日程` means deterministic ambient life.
 A stale runtime snapshot is shown as historical evidence and never relabelled
 as current execution.
 
 ## Procedural spring art layer
 
-Canvas always renders the full interactive `TownSnapshot`; there is no scene
+Canvas always renders the full interactive `TownSnapshot`, there is no scene
 plate, parallel hotspot map or second composition. Sixteen canonical module IDs
 may optionally use spring civic landmark cutouts. Anonymous compiled fabric can
 use one of ten deterministic spring variants for each of the eight contract
@@ -376,7 +376,7 @@ complete cel-shaded procedural renderer.
 
 Cutouts inherit the real building's semantic footprint, depth order, selection
 and accepted-frame hit authority. Ambient choice hashes stable place identity,
-style and interior seed; it never samples time, camera or collection order. A
+style and interior seed, it never samples time, camera or collection order. A
 promotion map assigns variants 8 and 9 to two stable hash residues while
 preserving the prior modulo-8 choice for the other eight residues, so extending
 the terminal 80-sprite pack does not visually reroll most existing buildings.
@@ -384,7 +384,7 @@ The 96 possible landmark-and-ambient paths share a 48-entry least-recently-used
 image cache owned and released by the Canvas lifecycle. Only cutouts whose
 normalized sprite bounds intersect the viewport enter that cache. Records used
 by the active Canvas frame and records still loading are not eviction
-candidates; when every slot is protected, the extra building uses procedural
+candidates, when every slot is protected, the extra building uses procedural
 massing without mutating the cache. Ready/error callbacks coalesce into one
 animation-frame repaint, which a normal Canvas paint may absorb. These rules
 prevent full-world traversal from cycling every slot through `loading` while
@@ -413,16 +413,16 @@ The map remains the primary surface instead of becoming an operations wall.
 1. The Wenyu compiler emits exactly 75 stable road-enclosed legal block IDs,
    accounts for all 21,078 enclosure cells, and derives 83 disjoint accepted
    dry regions covering exactly 19,960 cells.
-2. Terrain covers all 36,864 map cells exactly once; graph-road, water and
+2. Terrain covers all 36,864 map cells exactly once, graph-road, water and
    wetland exclusion and dry-region conservation are independently testable.
 3. Geography and procedural variation meet through buildable fragments,
-   parcels and program IDs; the procedure cannot redraw the Wenyu boundary.
+   parcels and program IDs, the procedure cannot redraw the Wenyu boundary.
 4. Every place, portal, road node, slot, installation, actor and attention
    target has a scoped semantic identity.
 5. Player edits persist as blueprint-bound typed `WorldDelta` operations.
 6. A place receives a parcel program only under full-footprint containment.
 7. One typed road graph powers rendering, placement, entrances and navigation.
-8. Accessible places have exactly one gateway-reachable primary entrance;
+8. Accessible places have exactly one gateway-reachable primary entrance,
    sealed places cannot silently cross obstacles.
 9. Civic, ambient and player buildings compile through the same `Place` plus
    `BuildingProfile`/site contract.
@@ -430,17 +430,17 @@ The map remains the primary surface instead of becoming an operations wall.
     and capacity-aware slots while retaining distinct truth provenance.
 11. A street sprite and an inside presence cannot represent the same actor at
     the same time.
-12. The page compiles one snapshot and both canvases consume that same value;
+12. The page compiles one snapshot and both canvases consume that same value,
     pointer hit testing uses the exact accepted frame and actor projection.
 13. Active exchange rendering reads the snapshot ledger, not decorative
     relationship guesses.
-14. Place occupancy and inspector presence read the same snapshot; only
+14. Place occupancy and inspector presence read the same snapshot, only
     `Inside` counts as occupancy.
 15. Metro, boardwalk, trees, lights, benches and planters are semantic
     installations, not renderer-owned decoration arrays.
-16. Static candidates are validated before publication; failure yields a valid
+16. Static candidates are validated before publication, failure yields a valid
     empty world for the current seed and bounds, never stale geometry.
-17. Dynamic ledgers validate independently; failure preserves the accepted
+17. Dynamic ledgers validate independently, failure preserves the accepted
     world but clears untrusted dynamic claims.
 18. Static caches contain geography/program facts and stable runtime bindings,
     never live runtime observations.
@@ -457,7 +457,7 @@ toggle reference evidence, compiled terrain, blocks, parcels, roads,
 navigation, portals, places, semantic installations, provenance, validation
 issues and rejected placements. Stable-ID search links the textual evidence to
 its map anchor. The panel and its canvas receive the canonical page's exact
-`TownSnapshot` plus renderer-only `MapLabViewState`; neither surface receives
+`TownSnapshot` plus renderer-only `MapLabViewState`, neither surface receives
 the application `Model` or performs world derivation. The entity browser
 streams at most 40 lightweight search rows from the snapshot and materializes
 full facts only for the selected StableId, so the 15,000-plus semantic public
@@ -471,6 +471,6 @@ and baked background emitter. `index.html` and `viewport.html` both resolve to
 the canonical semantic product, while Operations remains an explicit,
 non-spatial separate surface.
 
-Future upstream improvements—such as runtime-authored exchange receipts or
-native semantic origin IDs—can remove adaptation work, but they do not change
+Future upstream improvements - such as runtime-authored exchange receipts or
+native semantic origin IDs - can remove adaptation work, but they do not change
 the map authority or leave any item in this migration path incomplete.

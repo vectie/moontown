@@ -4,14 +4,14 @@
 
 本次以用户任务合并重复命令，得到 **22 项能力：可用 9、条件可用 6、演示/fixture 6、未完成 1**。这些是本链路的统计，不应直接和其他链路重复相加。
 
-- **可用**：有实际局部实现和明确使用方式，主要为本地/CLI；不等于当前生产环境可用。
-- **条件可用**：需已配置的运行时、账户授权或外部服务；不能从接线推导端到端成功。
+- **可用**：有实际局部达成和明确使用方式，主要为本地/CLI，不同于当前生产环境可用。
+- **条件可用**：需已配置的运行时、账户授权或外部服务，不能从接线推导端到端成功。
 - **演示/fixture**：开发服务内的操作可以真实保存局部记录，但不属于正式账户/原生业务闭环。
 - **未完成**：存在组件、配置或历史局部证据，完整用户目标尚无验收。
 
-本轮只读代码和文档；未运行测试、启动 daemon、派发修复、登录账户或部署。没有把测试文件存在当成本轮通过。表中的历史运行证据保留其日期和限定范围。唯一新增内容是这份审计文档。
+本轮只读代码和文档，未运行测试、启动 daemon、派发修复、登录账户或部署。没有将测试文件存在当成本轮通过。表中的历史运行证据保留其日期和限定范围。唯一新增内容是这份审计文档。
 
-入口约定：`CLI …` 指 `moon run src/cmd/main -- …`；`goal_*`、`portable_transfer` 指对应 `src/cmd/…` 原生可执行文件。网页入口为产品挂载点下的相对路径；表中 API 是源码定义的产品内路径，并非声称每条路径都已在公开 8443 服务开放。
+入口约定：`CLI …` 指 `moon run src/cmd/main -- …`。`goal_*`、`portable_transfer` 指对应 `src/cmd/…` 原生可执行文件。网页入口为产品挂载点下的相对路径，表中 API 是源码定义的产品内路径，并非声称每条路径都已在公开 8443 服务开放。
 
 ## 功能—入口—完成度
 
@@ -43,9 +43,9 @@
 ## 应合并的 5 组
 
 1. **PlanBook / autonomy / repair / editor pipeline / Native Work → 建设计划工作台。** 是同一任务的计划、差距、执行和证据层。保留后端所有者边界，不让用户在五个术语间来回导航。
-2. **goal_table / outlook / stagger / merge → 自动任务编辑流程。** 输入、影响预览、冲突处理共用一个入口；Code schedule 可共享列表，但保留“长期研究目标 / Code 会话”不同权限和执行语义。
-3. **daemon / runtime / live-autonomy / Native Work / run inbox → 运行与待处理中心。** 共用状态入口，点击再看执行器/receipt；不能把 Node fixture inbox 数据先混入真实 native 待处理。
-4. **create / share / publish / archive / restore / profile → 一套建筑生命周期。** 当前 Node fixture、地图 local state、正式 marketplace 的 authority 不同，先统一实体/权限再迁移，不能只把按钮搬到一起。
+2. **goal_table / outlook / stagger / merge → 自动任务编辑流程。** 输入、影响预览、冲突处理共用一个入口，Code schedule 可共享列表，但保留“长期研究目标 / Code 会话”不同权限和执行语义。
+3. **daemon / runtime / live-autonomy / Native Work / run inbox → 运行与待处理中心。** 共用状态入口，点击再看执行器/receipt，不能将 Node fixture inbox 数据先混入真实 native 待处理。
+4. **create / share / publish / archive / restore / profile → 一套建筑生命周期。** 当前 Node fixture、地图 local state、正式 marketplace 的 authority 不同，先统一实体/权限再迁移，不能只将按钮搬到一起。
 5. **审阅包 / 原始 JSON / receipt / bridge 记录 → 任务详情的导出与技术详情。** 与“用户成果下载”清楚区分，不都称“结果/报告”。
 
 ## Advanced 与权限边界
@@ -58,15 +58,15 @@
 | 开发者/运维 | outbox claim/reconcile、强制 sync/supersede、代码执行目标、repair dispatch、发布部署、PID/heartbeat/tick、内部容量策略 |
 | 必须保持可见的决策 | 完整包包含什么、谁能获取包、执行或分享的必要确认、明确的权限错误和冲突处理 |
 
-不能把“去 hardening”理解为删除后端授权、tenant 隔离、版本校验或精确包授权。应把自动检查留在系统内部，通常只呈现可行动的结论；用户需要做决定时，再显示足够的信息。Advanced 不是权限控制，也不能隐藏会改变共享/执行范围的关键披露。
+不能将“去 hardening”理解为删除后端授权、tenant 隔离、版本校验或精确包授权。应将自动检查留在系统内部，通常只呈现可行动的结论，用户需要做决定时，再显示足够的信息。Advanced 不是权限控制，也不能隐藏会改变共享/执行范围的关键披露。
 
 ## 文档与实现的状态冲突
 
-- [PLANBOOK 的旧 ACP 叙述](../../PLANBOOK.md#L1011) 仍称 source repair 走 ACP；[当前默认值](../../../src/planbook_runtime/planbook_repair.mbt#L25) 已是 `execution="native"`，显式 `--execution=acp` 才使用兼容路径。清单应视为同一功能的执行选项，不计两项。
-- [2026-08-01 交付文档](../../DEPLOYMENT_HANDOFF.md#L263) 的 HTTPS 尚未部署结论不能覆盖 [2026-10-23 8443 公共上线](../unified-account-compute.md#L156)；反过来，公共 shell 上线也不能补齐 WeChat 双用户 UI、生产真实隔离、后台运行等独立验收。
-- [旧 Town Status 的完成比例](../../WENYU_TOWN_STATUS.md#L99) 和单次 healthy snapshot 不应作为当前完成度。此清单只按实际入口、实现范围、证据与剩余条件分类。
+- [PLANBOOK 的旧 ACP 叙述](../../PLANBOOK.md#L1011) 仍称 source repair 走 ACP，[当前默认值](../../../src/planbook_runtime/planbook_repair.mbt#L25) 已是 `execution="native"`，显式 `--execution=acp` 才使用兼容路径。清单应视为同一功能的执行选项，不计两项。
+- [2026-08-01 交付文档](../../DEPLOYMENT_HANDOFF.md#L263) 的 HTTPS 尚未部署结论不能覆盖 [2026-10-23 8443 公共上线](../unified-account-compute.md#L156)，反过来，公共 shell 上线也不能补齐 WeChat 双用户 UI、生产真实隔离、后台运行等独立验收。
+- [旧 Town Status 的完成比例](../../WENYU_TOWN_STATUS.md#L99) 和单次 healthy snapshot 不应作为当前完成度。此清单只按实际入口、达成范围、证据与剩余条件分类。
 - [2026-08-01 的真实 provider staging](../../DEPLOYMENT_HANDOFF.md#L231) 不证明当前每个用户有模型权限。[账号级 MoonGate adapter 未完成](../unified-account-compute.md#L305)，不能依据主机级 provider 名称显示用户拥有 Codex/DeepSeek/GLM/Kimi 权限。
-- [Miniapp CLI 的 fixture 初始化](../../../src/cmd/main/miniapp_commands.mbt#L314) 容易被误认正式产品；它与真实 native supervisor/marketplace 不能互相替代。`done`、`accepted` 等 fixture 标签不证明 provider 执行或 MoonBook 接受知识。
+- [Miniapp CLI 的 fixture 初始化](../../../src/cmd/main/miniapp_commands.mbt#L314) 容易被误认正式产品，它与真实 native supervisor/marketplace 不能互相替代。`done`、`accepted` 等 fixture 标签不证明 provider 执行或 MoonBook 接受知识。
 - **精确包传输并非仅待线上验收**：[统一身份规则](../unified-account-compute.md#L361)、[native handler](../../../src/cmd/miniapp_server/portable_transfer_http.mbt#L12) 和 [gateway binding](../../../src/account_gateway/src/main/binding.mbt#L107) 都明确阻止沿用独立账户令牌。适配完成前不能开放为线上用户功能。
 
 ## 跨链路去重约定
@@ -75,10 +75,10 @@
 - O14 是交接观测，不重复计主管 Agent onboarding、delegate/steer、Book 审核或各模型产品。
 - O15 是 Miniapp fixture lifecycle，不重复计地图编辑器的建筑摆放或真实 marketplace listing。
 - O21 只计包字节传输，不重复计 listing 元数据、Book 打包/导入、运行/试用。
-- 本文只覆盖系统设置 O13；本地账户/企业管理/订阅状态及统一账户迁移由账户链路单列。
+- 本文只覆盖系统设置 O13，本地账户/企业管理/订阅状态及统一账户迁移由账户链路单列。
 
 ## 审计方法与限制
 
-使用 MoonBit agent guide 核对命令、源包、API 和实现边界；使用 UI/UX skill 的基础渐进披露、可行动错误和导航一致性原则形成合并建议。专项 disclosure 检索第一次结果跑偏，缩窄后仍未命中，因此没有把这些建议声称为专项数据库结论。建议是代码关系与用户任务的审计判断，不是本轮浏览器可用性测试结果。
+使用 MoonBit agent guide 核对命令、源包、API 和达成边界，使用 UI/UX skill 的基础渐进披露、可行动错误和导航一致性原则形成合并建议。专项 disclosure 检索第一次结果跑偏，缩窄后仍未命中，因此没有将这些建议声称为专项数据库结论。建议是代码关系与用户任务的审计判断，不是本轮浏览器可用性测试结果。
 
-本轮没有资格宣称任何历史测试重新通过，也没有将条件能力改成生产可用。源码当前存在的接口和文档示例提供可追踪证据，不替代环境级验收。
+本轮没有资格宣称任何历史测试重新通过，也没有将条件能力改成生产可用。源码当前存在的接口和文档示例给出可追踪证据，不替代环境级验收。

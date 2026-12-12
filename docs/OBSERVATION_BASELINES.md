@@ -12,7 +12,7 @@ question composer, CSV claim comparison and a configured Book-file watch.
 1. Open **Pack layers** and select the domain layers you want to compare. In
    **What changed since your last visit?**, name the baseline and choose **Save
    selected layers as baseline**. A download is requested and the baseline stays
-   in memory. Keep the JSON file for the next visit; the browser download itself
+   in memory. Keep the JSON file for the next visit, the browser download itself
    is not confirmed by the application.
 2. On a later visit, choose that file under **Import an earlier baseline**. Read
    its label, claimed date and pack scope. **Use imported baseline** explicitly
@@ -58,7 +58,7 @@ baseline only after successful serialization/download invocation.
   historical excerpt is retained in the baseline and exported comparison.
 - A refresh clears selected changes so they can be inspected again. Filtering,
   search and pagination preserve selections. The candidate's source preflight
-  protects selected current observations; it is not an atomic native compare-and-
+  protects selected current observations, it is not an atomic native compare-and-
   swap and does not certify the rest of the historical comparison.
 
 ## Bounds and authority
@@ -68,7 +68,7 @@ complete pretty-printed UTF-8 JSON. Current snapshots have at most 128 entries i
 each bridge collection and 1,000 subjects. The normalized comparable current pack
 scope is at most 1 MiB. Oversized scopes fail without a partial comparison.
 Individual fields reuse source-capture limits. Complete native candidate bodies,
-including historical change context, remain bounded to 128 KiB; choose fewer
+including historical change context, remain bounded to 128 KiB, choose fewer
 observations if the historical excerpts make the candidate too large.
 
 Imported excerpts are untrusted local data. Their exactness to live publishing
@@ -78,7 +78,7 @@ publishing pack and are not fetched automatically. No semantic importance,
 consensus, contradiction, autonomous emergence or accepted knowledge is inferred.
 
 This is an operator-driven comparison, not a recurring service or notification
-watch. One baseline is retained per mounted panel; download/import supplies page-
+watch. One baseline is retained per mounted panel, download/import supplies page-
 restart recovery. Native intake preserves submitted context but does not enforce
 its semantic truth. Full production assembly, paired MoonChat/Rabbita workspace,
 real-browser interactions, configured civic synthesis and owning-Book acceptance

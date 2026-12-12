@@ -50,7 +50,7 @@ MoonTown accepts `moontown/civic-communication-handoff@1.0.0` through
 `moontown/civic.communication.synthesize@0.1.0` and returns
 `moontown/civic-synthesis-result@1.0.0`. `research-salon` is scenario
 configuration, not an operation ID. A successful adapter execution remains a
-pending review candidate; MoonTown cannot accept its own synthesis.
+pending review candidate, and MoonTown cannot accept its own synthesis.
 
 The product manifest, host adapter declaration and short-lived health evidence
 follow MoonFlow capability truth. Reconciliation reads durable evidence and
@@ -69,17 +69,17 @@ Town state, incident history and scenario evidence are durable. Actions that
 mutate workspaces, communicate externally or affect a robot retain their
 original authority class. Supervisor approval does not elevate an effect.
 
-[Shared-material groups](SHARED_MATERIAL_GROUPS.md) connects projected local
+[Shared-material groups](SHARED_MATERIAL_GROUPS.md) connect projected local
 observations to an operator-reviewed domain candidate. Exact pack-relative
-reference reuse suggests a group to inspect; it is not independent corroboration
-or accepted knowledge. Group membership, exclusions and the operator hypothesis
+reference reuse suggests a group to inspect, not independent corroboration
+or accepted knowledge. Group membership, exclusions, and the operator hypothesis
 remain bound to the submitted candidate, while owning packs retain review and
-execution authority. Unsent review drafts survive cancel and refresh in memory;
-only native candidate intake supplies durable submission state.
+execution authority. Unsent review drafts survive cancel and refresh in memory,
+while only native candidate intake supplies durable submission state.
 
 [Cross-pack questions](CROSS_PACK_QUESTIONS.md) combine explicitly selected
-observations from distinct packs with scope, conditions and an observable rejection
-test. Download/import resumes unsent operator notes; current projection gaps remain
+observations from distinct packs with scope, conditions, and an observable rejection
+test. Download and import resume unsent operator notes, and current projection gaps remain
 visible and block candidate preparation. The native candidate mailbox preserves the
 exact cross-pack source context for owning-pack review. This does not infer agreement,
 contradiction, genuine autonomous emergence, or acceptance by a participating Book.
@@ -101,8 +101,8 @@ gaps. The operator can select a tentative connection and continue into the exist
 review-pending candidate composer. Shared words are navigation hints, not inferred
 agreement, contradiction or autonomous emergence. Importing a lens does not import
 knowledge, restore an uncertain POST, dispatch a goal or authorize downstream work.
-The native fixture retains the exact UI candidate through mailbox/reload/replay;
-configured civic synthesis and owning-Book acceptance remain unqualified.
+The native fixture retains the exact UI candidate through mailbox, reload, and replay.
+Configured civic synthesis and owning-Book acceptance remain unqualified.
 
 ## Verification
 
@@ -139,11 +139,11 @@ The same local development service offers [building review packets](MINIAPP_REVI
 The local fixture's [conversation search](MINIAPP_CONVERSATION_SEARCH.md) locates
 literal retained message text within currently visible buildings, with exact
 message/thread/run references and digest-bound pages. This is read-only record
-inspection; recorded run statuses do not establish live execution or acceptance.
+inspection. Recorded run statuses do not establish live execution or acceptance.
 
 The local fixture also supports [reviewed building profile edits](MINIAPP_BUILDING_PROFILE.md).
 Owners preview and apply a version-bound title, summary or tag correction, then
 reopen the same building and retained history. This uses the existing fixture
-identity and persistence model; it grants no publication, runtime or Book authority.
+identity and persistence model and grants no publication, runtime, or Book authority.
 
-The existing local snapshot also embeds a [retained-run review inbox](MINIAPP_RUN_INBOX.md), with source-bound cross-building paging and linked conversation/audit inspection. Recorded update age and status remain explicitly fixture evidence; reading this backlog neither executes work nor accepts knowledge.
+The existing local snapshot also embeds a [retained-run review inbox](MINIAPP_RUN_INBOX.md), with source-bound cross-building paging and linked conversation/audit inspection. Recorded update age and status remain explicitly fixture evidence. Reading this backlog neither executes work nor accepts knowledge.
