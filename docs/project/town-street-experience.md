@@ -1,6 +1,6 @@
 # MoonTown · 从街上看见，到回来接着做
 
-本轮基线为 `4ea8afcf`，沿用[跨期留展和回访](town-place-memory.md)。访客先在未来中心做成一件小事，回访能接着做，店员可独立维护。保留原地图坐标、角度、路网、完整模型和账户隔离。概念稿是构图参考，场景中的人和活动不代表真实出席。
+本轮基线为 `4ea8afcf`，沿用[跨期留展和回访](town-place-memory.md)。访客先在未来中心做成一件小事，回访能接着做，店员可独立维护。保留原地图坐标、角度、路网、完整模型和账户隔离。概念稿是构图参考，场景中的人和活动仅作示意，而非真实出席。
 
 ## 交付顺序与验收
 
@@ -62,7 +62,7 @@ flowchart LR
 1. 在 `src/ui/rabbita-town` 执行 `moon info --target js main`、`moon fmt main`，确认接口差异。构建用 `moon build --target js --release main`。用项目原有资源装配 `node scripts/assemble-production-build.mjs` 和 `node scripts/verify-production-build.mjs`。
 2. 运行 `moon test --target js --release main/street_*wbtest.mbt main/spatial_*wbtest.mbt main/neighborhood_*wbtest.mbt main/town_snapshot_canvas_frame_wbtest.mbt main/town_life_wbtest.mbt` 和 `node --test *.test.js`。大屏单独用 `node --test ../coffee-display/*.test.mjs`。
 3. 设置 `PLAYWRIGHT_MODULE` 指向本地 Playwright，运行 `node scripts/everyday-street-journey.mjs dist /tmp/town-walk`。身份、活动、留展和撤回均用隔离样本，加载真实成品和模型。可用 `TOWN_UI_TEST_TIMEOUT` 调整测试机等待时限，不改变产品计时。检查桌面、手机、三层、设备、店员、二维码与返回焦点。
-4. 通过本地静态服务器提供成品，设置 `MOONTOWN_URL` 和 `BROWSER_CHANNEL`。在仓库根执行 `moon run scripts/check-town-camera-gestures.mbtx` 及 `moon run scripts/check-map-editor.mbtx`。首次显示后的视口变化、主动缩放后的精确回退、两次进入编辑器是不同用例。
+4. 用本地静态服务器托管成品，设置 `MOONTOWN_URL` 和 `BROWSER_CHANNEL`。在仓库根执行 `moon run scripts/check-town-camera-gestures.mbtx` 及 `moon run scripts/check-map-editor.mbtx`。首次显示后的视口变化、主动缩放后的精确回退、两次进入编辑器是不同用例。
 
 ### 记录于 2026 年 12 月 13 日
 
@@ -90,7 +90,7 @@ flowchart LR
 
 ### 性能复测办法
 
-在 `src/ui/rabbita-town` 中构建并组装两版成品，分别把下列命令的目录参数指向两版。使用同一个测试脚本、隔离的公开账户与活动数据、相同的 Playwright Chromium 和本地文件。无需线上访客或真实登录。
+在 `src/ui/rabbita-town` 中构建并组装两版成品，将下列命令的目录参数分别指向两版。使用同一个测试脚本、隔离的公开账户与活动数据、相同的 Playwright Chromium 和本地文件。无需线上访客或真实登录。
 
 ```sh
 TOWN_PROFILE=1 node scripts/everyday-street-journey.mjs dist
