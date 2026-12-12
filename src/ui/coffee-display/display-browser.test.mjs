@@ -15,6 +15,14 @@ const mime = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/j
 test('display playback across Chromium and WebKit', {timeout:180000}, async t => {
   const server = createServer(async (request, response) => {
     try {
+      if (request.url === '/town/coffee-entry.js') {
+        response.writeHead(200, {'Content-Type':mime['.js']});
+        return response.end(await readFile(resolve(root,'../rabbita-town/coffee-entry.js')));
+      }
+      if (request.url === '/town/api/creative/public') {
+        response.writeHead(200, {'Content-Type':'application/json'});
+        return response.end(JSON.stringify({server_ms:500,event:{id:'fixture',name:'创意活动',topic:'就让这大雪落下',opens_ms:100,deadline_ms:200,voting_opens_ms:300,voting_closes_ms:400},gallery:[]}));
+      }
       const path = resolve(root, '.' + new URL(request.url, 'http://localhost').pathname.replace(/^\/disp\//, '/'));
       if (!path.startsWith(root + sep) && path !== root) throw new Error('path');
       const name = path === root || request.url.split('?')[0] === '/disp/' ? resolve(root, 'index.html') : path;
@@ -104,6 +112,10 @@ test('display playback across Chromium and WebKit', {timeout:180000}, async t =>
           await t.test('4K layout keeps the native title sharp and mobile uses its smaller source', async () => {
             assert.deepEqual((await state()).hero,[1672,941]);
             assert.equal(await page.locator('.copy h1').textContent(),'就让这大雪落下');
+            if(!process.env.COFFEE_DISPLAY_URL){
+              assert.equal(await page.locator('.join-direct').textContent(),'看选展');
+              assert.equal(await page.locator('.carousel-cycle:not([data-clone]) .group-prize').count(),4);
+            }
             await page.mouse.move(0,0);
             await page.screenshot({path:resolve(output,`${name}-4k.png`),fullPage:true});
             await page.setViewportSize({width:390,height:844});await open();

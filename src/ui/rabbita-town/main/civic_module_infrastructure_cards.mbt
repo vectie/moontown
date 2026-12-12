@@ -16,6 +16,19 @@ fn render_vitality_dashboard_module_card(model : Model) -> @rabbita.Html {
 
 ///|
 fn render_contest_express_module_card(model : Model) -> @rabbita.Html {
+  if public_platform_enabled() {
+    return render_civic_service_card(
+      model,
+      "contest-express",
+      "创意活动",
+      "查看本期创作与作品。",
+      "",
+      details=[
+        a(href="./coffee-contest.html", class="quest-next", "每周创作"),
+        a(href="./activity-program.html", class="quest-next", "主办活动"),
+      ],
+    )
+  }
   render_civic_service_card(
     model,
     "contest-express",

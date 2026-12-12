@@ -1,0 +1,16 @@
+# Apply as a strategic merge to the existing deployment, never as a replacement.
+spec:
+  template:
+    spec:
+      containers:
+        - name: platform
+          env:
+            - name: MOONTOWN_NEIGHBORHOOD_STATE_FILE
+              value: /var/lib/moontown-neighborhood/state.json
+          volumeMounts:
+            - name: neighborhood-state
+              mountPath: /var/lib/moontown-neighborhood
+      volumes:
+        - name: neighborhood-state
+          persistentVolumeClaim:
+            claimName: moontown-neighborhood-state

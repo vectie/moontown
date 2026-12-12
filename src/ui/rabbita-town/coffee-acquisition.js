@@ -5,7 +5,7 @@ export function acquisitionFrom(href, referrer='') {
   let referred = '';
   try { const ref = new URL(referrer); if(ref.origin!==url.origin)referred=clean(ref.hostname); } catch {}
   return {source:clean(url.searchParams.get('source')) || (referred ? 'external-referral' : 'activity-direct'),
-    campaign:clean(url.searchParams.get('campaign')) || clean(url.searchParams.get('activity')) || 'banxing-01',
+    campaign:clean(url.searchParams.get('campaign')) || clean(url.searchParams.get('activity')) || 'current',
     entry:referred || clean(url.pathname) || 'unknown'};
 }
 export function firstAcquisition() {

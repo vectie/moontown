@@ -444,6 +444,18 @@ fn transition(
 }
 
 ///|
+/// Printed links may follow the active round, but an in-flight edit belongs
+/// to the round that was shown. Keep older archived clients compatible.
+fn check_round(payload : Json, config : Config) -> Unit raise {
+  if payload is { "expected_event_id": expected, .. } &&
+    expected != Json::string(config.brief.id) {
+    raise Conflict(
+      "活动已换期，未提交本次操作。请刷新查看新一期。",
+    )
+  }
+}
+
+///|
 pub async fn execute(
   action : String,
   payload : Json,
@@ -456,6 +468,7 @@ pub async fn execute(
 ) -> Json {
   let started = @async.now()
   let config = load_config(config_path)
+  check_round(payload, config)
   let operator = event_manager(config, actor, operator)
   let file = lock(path)
   defer file.close()

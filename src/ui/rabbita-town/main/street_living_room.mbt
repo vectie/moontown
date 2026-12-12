@@ -318,6 +318,7 @@ fn render_street_living_room(
     @html.footer(class="street-footer", [
       a(href="https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
     ]),
+    render_street_cafe(),
     render_neighborhood_panel(dispatch, model),
     if model.energy_request_open {
       div(

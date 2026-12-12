@@ -1,5 +1,18 @@
 # MoonTown handoff notes
 
+## 2026-12-12 · Browser navigation and creative rounds
+
+- This town mounts Rabbita without a URL-request router. Its default link
+  listener cancels native clicks. Use the shared native anchor in
+  `main/package_imports.mbt` for document routes. Check the URL after a click,
+  then exercise the return link. A correct href alone missed this regression.
+- Resolve the current event and draft owner before reading local drafts.
+  Check the event again on writes. Do not assign a new creative round from a
+  printed campaign marker or transfer an old file when an event changes.
+- Public neighborhood 503 recovery is documented in
+  [the scoped deployment procedure](town-neighborhood-recovery.md). Do not
+  rerun an old bootstrap over the current multi-service pod.
+
 ## 2026-12-12 · Street navigation
 
 - A Rabbita command can run before the next DOM patch. Set focus with

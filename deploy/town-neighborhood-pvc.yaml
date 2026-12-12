@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: moontown-neighborhood-state
+  labels:
+    app: moontown-platform
+    moontown.storage-purpose: public-neighborhood
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

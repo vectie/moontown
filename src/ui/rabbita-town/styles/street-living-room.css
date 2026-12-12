@@ -13,6 +13,21 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 .street-living-room canvas:focus-visible { outline:3px solid var(--town-ui-focus); outline-offset:-4px; }
 .street-button:hover,.street-return:hover,.street-world-entry:hover { background:var(--town-ui-wash); }
 .street-button:active,.street-world-entry:active { background:var(--town-ui-line); }
+.street-shop {
+  width:min(334px, calc(100% - 24px));
+  margin:auto auto max(12vh, env(safe-area-inset-bottom));
+  padding:16px 18px 20px;
+  color:var(--town-ui-ink);
+  background:var(--town-ui-paper);
+  border:1px solid var(--town-ui-line);
+  border-radius:20px;
+  box-shadow:var(--town-ui-shadow);
+}
+.street-shop::backdrop {background:rgb(27 49 37 / 18%);}
+.street-shop .nh-header {padding:0;}
+.street-shop h2 {margin:0;font-size:18px;line-height:1.4;}
+.street-shop p {margin:6px 0 16px;font-size:15px;overflow-wrap:anywhere;}
+.street-shop .nh-button {flex:1;text-decoration:none;text-align:center;justify-content:center;}
 .street-destinations {
   position:absolute;
   z-index:2;

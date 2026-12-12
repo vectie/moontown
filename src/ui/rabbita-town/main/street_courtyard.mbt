@@ -149,6 +149,8 @@ fn street_visit_arrive(
       .map(item => neighborhood_text(item, "id"))
       .unwrap_or("")
     update(dispatch, OpenStreetContent(place, id), next)
+  } else if place == "cafe" {
+    (@cmd.custom_cmd(_ => street_cafe_open(), kind=@cmd.after_render), next)
   } else if place == "interior" {
     update(dispatch, OpenReferenceInterior, next)
   } else {

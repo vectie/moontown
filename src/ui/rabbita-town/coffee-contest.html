@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>未来社区创意活动 · 第05期：就让这大雪落下｜未来社区</title>
-  <meta name="description" content="第五期主题：就让这大雪落下。12月7日开赛，12月10日20:00截稿，12月11日18:00截止投票。自由生成或上传AI图片，登录参赛。">
+  <title>未来社区创意活动</title>
   <link rel="icon" href="coffee/community-star.webp" type="image/webp">
   <link rel="stylesheet" href="coffee-contest.css?v=week05-20261207">
   <script src="platform-scope.js">
@@ -15,7 +14,7 @@
   <script type="module" src="coffee-contest.js">
 </script>
 </head>
-<body data-event-id="banxing-coffee-20261207">
+<body>
   <header class="site-header">
     <a class="town-link" href="./" aria-label="返回未来社区">
 <img class="moon-mark" src="coffee/community-star.webp" width="32" height="32" alt=""> 未来社区<span class="divider">/</span>
@@ -36,6 +35,9 @@
 <span id="phase">正在核对赛程</span>
 <span id="deadline-note"></span>
 </div>
+<p id="notice" class="notice" role="status" aria-live="polite"></p>
+<button id="reconnect" class="secondary" type="button" hidden>重试</button>
+<a id="exhibition" class="secondary hero-action" href="/disp/#track" hidden>看选展</a>
 <p id="activity-message" class="notice" role="status" hidden></p>
 <a id="host-shortcut" class="secondary hero-action" href="#moderation" hidden>审核投稿</a>
 <a id="vote" class="secondary hero-action" href="#" target="_blank" rel="noopener noreferrer" hidden>为喜欢的作品投一票 ↗</a>
@@ -62,7 +64,6 @@
 </div>
           <button id="generate" class="primary" type="submit" formnovalidate disabled>正在载入活动…</button>
           <p id="credits" class="fine-print">投稿前仅自己可见。</p>
-          <p id="notice" class="notice" role="status" aria-live="polite"></p>
         </form>
         <div id="result-panel" class="result-panel is-empty">
           <div id="empty-preview" class="empty-preview">
@@ -87,7 +88,7 @@
       </div>
       <div class="upload-option">
         <span class="creation-or">或</span>
-        <button id="choose-upload" class="secondary" type="button">上传其他 AI 创作的作品</button>
+        <button id="choose-upload" disabled class="secondary" type="button">上传其他 AI 创作的作品</button>
         <button id="replace-upload" class="text-button" type="button" hidden>重新选图</button>
         <input id="upload-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
         <p class="fine-print">登录后上传 · PNG / JPG / 静态 WebP · 8 MB 内，最长边 2048 像素</p>

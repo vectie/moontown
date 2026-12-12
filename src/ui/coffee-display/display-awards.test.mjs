@@ -5,17 +5,18 @@ import {createHash} from 'node:crypto';
 import {awardGroups,prizeItems,workCaption,tickerDuration} from './display-awards.js';
 const here=new URL('./',import.meta.url);
 test('phone ticker keeps the established readable speed and minimum duration',()=>{const seconds=tickerDuration(2942,390);assert.ok(seconds>45&&seconds<70);assert.ok(tickerDuration(2942,320)<70);assert.ok(tickerDuration(500,390)>=45)});
-test('fourth issue leads the existing ticker with complete 1/2/3 slots and preserves previous winners',()=>{
- assert.deepEqual(awardGroups.map(g=>[g.issue,g.rank,g.works.length]),[[4,'一等奖',1],[4,'二等奖',2],[4,'三等奖',3],[3,'一等奖',1],[3,'二等奖',2],[3,'三等奖',3],[1,'一等奖',1],[1,'二等奖',2],[1,'三等奖',3],[2,'一等奖',1],[2,'二等奖',2],[2,'三等奖',3]]);
+test('only confirmed winners have ranks and prizes, including mixed issues',()=>{
+ assert.deepEqual(awardGroups.filter(g=>g.rank).map(g=>[g.issue,g.rank,g.works.length]),[[3,'一等奖',1],[1,'一等奖',1],[1,'三等奖',2],[2,'一等奖',1]]);
+ assert.equal(awardGroups.filter(g=>!g.rank).length,4);
  const fourth=awardGroups.filter(g=>g.issue===4);assert.ok(fourth.every(g=>g.theme==='把冬天泡开'&&g.works.every(w=>w.ai&&w.selection==='organizer-display'&&!w.entryId)));
  const winners=awardGroups.filter(g=>g.issue!==4&&g.rank==='一等奖').map(g=>g.works[0]);
  assert.deepEqual(winners.map(w=>w.author),['勺子','小王','魔法使']);assert.ok(winners.every(w=>!w.ai));
  assert.equal(winners[0].confirmedOn,'2026-11-27');assert.equal(winners[2].confirmedOn,'2026-11-22');
 });
-test('generated display winners retain internal provenance and organizer selection without creating participant records',()=>{
+test('organizer exhibits retain internal provenance and organizer selection without creating participant records',()=>{
  const ai=awardGroups.flatMap(g=>g.works.map(w=>[g,w])).filter(([,w])=>w.ai);assert.equal(ai.length,19);
  assert.equal(new Set(ai.map(([,w])=>w.author)).size,19);
- for(const [g,w] of ai){assert.ok(w.author);assert.notEqual(w.author,'主办方 AI 创作');assert.equal(w.selection,'organizer-display');assert.match(workCaption(g,w),/主办方确认获奖/);assert.equal(w.entryId,undefined)}
+ for(const [g,w] of ai){assert.ok(w.author);assert.notEqual(w.author,'主办方 AI 创作');assert.equal(w.selection,'organizer-display');assert.match(workCaption(g,w),/主办选展 · AI 创作/);assert.doesNotMatch(workCaption(g,w),/等奖|获奖/);assert.equal(g.rank,undefined);assert.equal(g.prize,undefined);assert.equal(w.entryId,undefined)}
 });
 test('second issue uses the supplied Judy prize while first issue keeps Stitch',async()=>{
  const first=awardGroups.find(g=>g.issue===1&&g.rank==='一等奖'),second=awardGroups.find(g=>g.issue===2&&g.rank==='一等奖');
@@ -42,8 +43,18 @@ test('thumbnails and cover derivatives have bounded eager-loading cost',async()=
  assert.ok((await stat(new URL('assets/snowfall-cover-v2.webp',here))).size<700*1024);
  assert.ok((await stat(new URL('assets/snowfall-cover-mobile-v2.webp',here))).size<250*1024);
 });
-test('fifth cover uses native title text and the stable participation QR',async()=>{
- const html=await readFile(new URL('index.html',here),'utf8');assert.match(html,/<h1>就让这<br>大雪落下<\/h1>/);assert.match(html,/<title>未来社区创意活动 第五期：就让这大雪落下<\/title>/);assert.match(html,/data-opens-ms="1796572800000"/);assert.match(html,/campaign=coffee-05/);assert.match(html,/进入第五期就让这大雪落下活动/);assert.match(html,/type="module"/);
+test('the current QR matches the visible link module for module and does not freeze an issue',async()=>{
+ const {matrix}=await import('../rabbita-town/coffee-qr.js');
+ const html=await readFile(new URL('index.html',here),'utf8');
+ const href=html.match(/class="qr-frame" href="([^"]+)"/)[1];
+ assert.equal(href,'https://suanli.kechuangfuwu.com:8443/town/coffee-contest.html?source=display-qr');
+ assert.ok(html.includes(href.replace('display-qr','display-direct')));
+ assert.doesNotMatch(html,/一键参赛有奖|创作参赛|历届获奖|coffee-05|week03.svg/);
+ const svg=await readFile(new URL('assets/participate-current.svg',here),'utf8');
+ const [size,...pixels]=matrix(href);
+ assert.ok(svg.includes('viewBox="0 0 '+(size+8)+' '+(size+8)+'"'));
+ const path=pixels.map((v,i)=>v?'M'+(i%size+4)+' '+(Math.floor(i/size)+4)+'h1v1h-1z':'').join('');
+ assert.equal(svg.match(/<path d="([^"]+)"/)[1],path);
 });
 test('participation QR keeps its quiet zone and third-cover acquisition campaign',async()=>{
  const svg=await readFile(new URL('assets/participate-week03.svg',here),'utf8');assert.match(svg,/campaign=coffee-03/);assert.match(svg,/source=display-qr/);assert.match(svg,/fill="white"/);assert.match(svg,/M4 4h1v1h-1z/);
@@ -53,5 +64,5 @@ test('current cover UTF-8, local assets and module dependencies resolve from a c
  const local=[...html.matchAll(/(?:src|srcset|href)="((?:assets\/|display\.)[^"?]+)(?:\?[^" ]*)?"/g)].map(m=>m[1]);
  assert.ok(local.includes('assets/snowfall-cover-v2.webp'));assert.ok(local.includes('assets/snowfall-cover-mobile-v2.webp'));
  for(const path of local)assert.ok((await stat(new URL(path,here))).size>0,path);
- const js=await readFile(new URL('display.js',here),'utf8');assert.match(js,/from '\.\/display-awards\.js\?v=4'/);assert.match(html,/display\.js\?v=week04-results-20261207/);
+ const js=await readFile(new URL('display.js',here),'utf8');assert.match(js,/from '\.\/display-awards\.js\?v=5'/);assert.match(html,/display\.js\?v=street-1/);
 });

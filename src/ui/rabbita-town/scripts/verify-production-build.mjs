@@ -54,6 +54,7 @@ const REQUIRED_BROWSER_FILES = [
   'hackathon.html',
   'coffee-contest.html',
   'coffee-contest.js',
+  'coffee-entry.js',
   'coffee-auth.js',
   'coffee-acquisition.js',
   'coffee-drafts.js',

@@ -33,6 +33,7 @@ const BROWSER_FILES = [
   'activity-program.css',
   'coffee-contest.html',
   'coffee-contest.js',
+  'coffee-entry.js',
   'coffee-auth.js',
   'coffee-acquisition.js',
   'coffee-drafts.js',

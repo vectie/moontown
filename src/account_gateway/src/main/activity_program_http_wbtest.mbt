@@ -91,7 +91,7 @@ async test "program HTTP scopes approval and dynamic activities without platform
   )
   let owner_id = "lunanexa:" +
     @account_system.account_token_digest(
-      (["program-http-fixture", "owner"] : Array[String]).to_json().stringify(),
+      (["program-http-fixture", "owner"] : Json).stringify(),
     )
   let platform : PublicPlatform = {
     identity: {

@@ -15,6 +15,7 @@ pub async fn import_image(
 ) -> Json {
   guard !actor.is_empty() && !actor.has_prefix("guest:") else { raise Denied }
   let config = load_config(config_path)
+  check_round(payload, config)
   let filename = text(payload, "filename", 160)
   let mime = text(payload, "content_type", 40)
   let name = filename.to_lower()

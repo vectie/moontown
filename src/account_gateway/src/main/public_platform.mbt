@@ -243,7 +243,7 @@ async fn PublicPlatform::handle(
       })
       conn.write_string(
         "globalThis.__MOONTOWN_PUBLIC_PLATFORM=true;globalThis.__MOONTOWN_ACCOUNT_SCOPE=" +
-        scope.to_json().stringify() +
+        Json::string(scope).stringify() +
         ";",
       )
       conn.end_response()

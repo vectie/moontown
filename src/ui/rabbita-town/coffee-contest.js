@@ -1,3 +1,4 @@
+import { coffeeEntry,creationPhase } from './coffee-entry.js';
 import { coffeeAuth } from './coffee-auth.js';
 import { scopedDraftStore } from './coffee-drafts.js';
 import { coffeeClaim, claimGroup } from './coffee-claim.js';
@@ -22,9 +23,6 @@ function votingRows(value) {
     ...row, title: gallery.get(row.entry_id)?.title || '作品已撤回',
     display_name: gallery.get(row.entry_id)?.display_name || ''
   })).sort((a,b) => a.rank - b.rank || a.entry_id.localeCompare(b.entry_id));
-}
-function creationPhase(event,now) {
-  return now<Number(event.opens_ms)?'waiting':now<Number(event.deadline_ms)?'open':'closed';
 }
 function generationCredits(value,signedIn) {
   if(signedIn && value.generations?.some(job=>['queued','running','needs_reconcile'].includes(job.state)))return '';
@@ -134,12 +132,12 @@ function init() {
   let draftOwner = 'visitor', afterAuth = '', uploadDraft = null, ownWallKey = '', wall = 'auto';
   let titleJob='',titleAuto=false;
   let presentationKey='';
-  let draftEventId=document.body.dataset.eventId || '';
+  let draftEventId='';
   let drafts = scopedDraftStore(endpoint.href,draftEventId,message => notice(message,true,'draft-notice'));
   function currentDraft() {
     return {prompt:$('prompt').value,selected,pendingIntent,following:followGeneration,title:$('entry-title').value,name:$('display-name').value,titleJob,titleAuto};
   }
-  function saveDraft() { drafts.write(draftOwner,currentDraft()); }
+  function saveDraft() { if (draftEventId) drafts.write(draftOwner,currentDraft()); }
   async function restoreDraft(owner, inherited) {
     const epoch=identityEpoch, promptBefore=$('prompt').value;
     const value = inherited || await drafts.read(owner);
@@ -164,7 +162,14 @@ function init() {
     });
     queueMicrotask(()=>{if(owner===draftOwner && epoch===identityEpoch && state)render(state);});
   }
-  const initialDraft=restoreDraft(draftOwner);
+  const params=new URL(location.href).searchParams;
+  if(params.get('wall')==='mine')wall='mine';
+  if(params.get('source')==='street-cafe'){
+    const back=document.querySelector('.town-link');
+    back.href='./?view=living-room&place=cafe&community=0';
+    back.setAttribute('aria-label','回到咖啡亭');
+    back.querySelector('span:last-child').textContent='咖啡亭';
+  }
   const dialog = $("submit-dialog");
   function fitDialog() {
     const viewport = window.visualViewport;
@@ -179,7 +184,18 @@ function init() {
   }});
   const sharing=coffeeShare({getState:()=>state,fitDialog,now:()=>Date.now()+clockOffset,
     imageUrl:id=>url(`images/${id}/preview`),loadImage:(path,signal)=>originalImage(path,fetch,()=>{},signal),labelPng});
-  let titleVariant=0,sharedTargetHandled=false;
+  let titleVariant=0,sharedTargetHandled=false,landingHandled=false;
+  function land() {
+    if(landingHandled || sharedTarget)return;
+    landingHandled=true;
+    const anchor=location.hash.slice(1);
+    if(!['gallery','awards','moderation','choose-upload','exhibition'].includes(anchor))return;
+    if(anchor==='gallery') showWall(params.get('wall')==='mine'?'mine':'public');
+    requestAnimationFrame(()=>{
+      const target=$(anchor);
+      if(target && !target.hidden) target.scrollIntoView({block:'start',behavior:'instant'});
+    });
+  }
   const sharedTarget=new URL(location.href).searchParams.get('entry');
   $('claim-group').onclick = () => claim.open(state?.event);
   $('my-works-link').onclick = () => showWall('mine');
@@ -202,7 +218,7 @@ function init() {
     return element;
   };
   const notice = (message, error = false, target = "notice") => {
-    if (target === 'notice') refreshError = '';
+    if (target === 'notice' && !error && !message) refreshError = '';
     const surface=$(target);
     if(!surface) return;
     surface.textContent = message;
@@ -241,6 +257,10 @@ function init() {
     $("my-entry").hidden = true;
     $("history").replaceChildren();
     historyKey = '';
+    uploadDraft=null;
+    $('replace-upload').hidden=true;
+    $('own-wall').replaceChildren();
+    $('review-queue').replaceChildren();
     reviewDrafts.clear();
     reviewReturns.clear();
     reviewKey = '';
@@ -325,31 +345,39 @@ function init() {
   }
   function render(value) {
     if (staleSnapshot(state,value,actor)) return;
-    if(value.event.id!==draftEventId){
-      const inherited=!state?currentDraft():null;
-      saveDraft();identityEpoch++;
+    const nextActor = value.viewer.account_id;
+    const nextOwner=nextActor || value.viewer.guest_id || 'visitor';
+    const switched = draftEventId !== value.event.id;
+    if(switched){
+      saveDraft();
+      identityEpoch++;
+      if(draftEventId){
+        clearPrivate();
+        afterAuth='';
+        notice('活动已换期，上一期的草稿已单独保留。');
+      }
       draftEventId=value.event.id;
+      draftOwner=nextOwner;
       drafts=scopedDraftStore(endpoint.href,draftEventId,message=>notice(message,true,'draft-notice'));
-      if(state)clearPrivate();
-      restoreDraft(draftOwner,inherited && (inherited.prompt || inherited.selected || inherited.title)?inherited:null);
+      restoreDraft(nextOwner);
       ownWallKey='';historyKey='';rankingKey='';
     }
-    const nextActor = value.viewer.account_id;
-    const galleryChanged = !state || JSON.stringify(value.gallery) !== JSON.stringify(state.gallery);
-    const changed = !state || value.revision !== state.revision || nextActor !== actor || value.viewer.operator !== state.viewer.operator || value.awards?.length !== state.awards?.length;
-    if (value.server_ms) clockOffset = Number(value.server_ms) - Date.now();
-    const nextOwner=nextActor || value.viewer.guest_id || 'visitor';
+    const galleryChanged = switched || !state || JSON.stringify(value.gallery) !== JSON.stringify(state.gallery);
+    const changed = switched || !state || value.revision !== state.revision || nextActor !== actor || value.viewer.operator !== state.viewer.operator || value.awards?.length !== state.awards?.length;
+    if (value !== state && value.server_ms) clockOffset = Number(value.server_ms) - Date.now();
     if(nextOwner!==draftOwner){
       const current=currentDraft();
       const meaningful=current.prompt.trim() || current.selected || current.title || current.pendingIntent;
       const inherited=!actor && meaningful && (nextActor || draftOwner==='visitor')?current:null;
       saveDraft();
+      identityEpoch++;
       if(actor && actor!==nextActor){clearPrivate();notice('已切换账户，原账户草稿仍保存在本机。');}
       draftOwner=nextOwner;restoreDraft(nextOwner,inherited);ownWallKey='';
     }
     actor = nextActor;
     state = value;
     const now = Date.now() + clockOffset, ev = state.event, phase=creationPhase(ev,now);
+    const invitation=coffeeEntry(value,now);
     const guide=creationGuide(ev);
     document.querySelector('.prompt-chips').hidden=false;
     $('previous-round').hidden=ev.id==='banxing-coffee-20261106';
@@ -371,7 +399,7 @@ function init() {
       $('theme-inspiration-copy').textContent=guide.inspirationCopy || (guide.key==='transformation'?'可以从折光变身、自我成蝶、风雨蜕变开始。自由发挥，不必照着示例画。':'可以从清晨的小城、打盹的云朵、杯里的森林开始。准确中文、logo 和价格使用主办原稿，不要求模型重新绘制。');
     }
     $("login").textContent = actor ? "账户 ↗" : "登录 ↗";
-    const activityAllowed = state.activity?.generation_allowed !== false;
+    const activityAllowed = !refreshError && state.activity?.generation_allowed !== false && invitation.phase!=='offline';
     $('activity-message').hidden = !state.activity?.message;
     $('activity-message').textContent = state.activity?.message || '';
     const canCreate=Boolean(actor || state.viewer.guest_id && ev.guest_generation);
@@ -400,7 +428,10 @@ function init() {
     $("deadline-note").textContent = `${new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(Number(ev.deadline_ms))} 截稿`;
     $("awards-time").textContent=date(ev.awards_ms,true);
     $('voting-window').textContent=`大众投票：${date(ev.voting_opens_ms,true)} 至 ${date(ev.voting_closes_ms,true)}（北京时间）`;
-    $("phase").textContent = phase==='waiting' ? "即将开始" : phase==='open' && !ev.provider_ready ? "创作即将开放" : phase==='open' ? "正在征集灵感" : now < Number(ev.voting_opens_ms) ? "投稿结束 · 正在审核" : now < Number(ev.voting_closes_ms) ? "一起为灵感投票" : "本期已结束";
+    $("phase").textContent = invitation.status;
+    $('deadline-note').hidden = closed;
+    $('exhibition').hidden = invitation.target!=='exhibit' || params.has('activity') || location.pathname.includes('coffee-week');
+    document.querySelector('a[href="#create-title"]').hidden=closed;
     const jobs = state.generations || [], completed = jobs.filter((j) => j.state === "completed");
     $("studio").hidden = closed && !jobs.length;
     const job = jobs.find((j) => ["queued", "running", "needs_reconcile"].includes(j.state)) || jobs.at(-1);
@@ -422,7 +453,7 @@ function init() {
     if (followGeneration && job && !["queued", "running"].includes(job.state)) {
       followGeneration = false;
       notice(job.state === "completed" ? "图片已生成，喜欢就用这张参赛。" : "");
-      if (job.state === "completed" && window.matchMedia("(max-width: 800px)").matches && !document.activeElement?.matches("input, textarea, select")) {
+      if (job.state === "completed" && params.get("wall")!=="mine" && window.matchMedia("(max-width: 800px)").matches && !document.activeElement?.matches("input, textarea, select")) {
         requestAnimationFrame(() => {
           $("result").focus({ preventScroll: true });
           $("result").scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -517,6 +548,7 @@ function init() {
     renderHostControls();
     renderOwnWall();
     sharing.update();
+    land();
     if(sharedTarget && !sharedTargetHandled){
       sharedTargetHandled=true;showWall('public');
       const target=[...$('gallery-grid').children].find(card=>card.dataset.entryId===sharedTarget);
@@ -537,6 +569,11 @@ function init() {
     if(mine)$('my-entry').hidden=true;
     const works=personalWorks(state), jobs=works.map(item=>item.job);
     $('own-wall-empty').hidden=!mine || jobs.length>0;
+    if (mine && !jobs.length && active()) {
+      $('own-wall').replaceChildren();ownWallKey='';
+      $('own-wall-empty').textContent=generationStatus(state.generations.find(job=>['queued','running','needs_reconcile'].includes(job.state)),Date.now()+clockOffset,state.activity);
+      return;
+    }
     $('own-wall-empty').textContent='生成或上传的作品会保存在这里，投稿后可以查看审核状态。';
     const key=JSON.stringify([jobs,state.entries,state.gallery,writing,open(),actor]);
     if(key===ownWallKey)return;ownWallKey=key;
@@ -567,7 +604,8 @@ function init() {
   }
   function renderVoting() {
     const voting = state.voting, builtin = voting?.mode === 'builtin';
-    $('leaderboard').hidden = !builtin || voting.phase === 'waiting';
+    const roster = Boolean(voting?.counts?.some(row => row.eligible && state.gallery.some(e=>e.id===row.entry_id)));
+    $('leaderboard').hidden = !builtin || !roster || voting.phase === 'waiting';
     $('cancel-vote').hidden = !builtin || !actor || !voting.my_entry_id || voting.phase !== 'open';
     $('cancel-vote').disabled = writing;
     const own = new Set((state.entries || []).map(entry => entry.id));
@@ -581,7 +619,7 @@ function init() {
       if (!actor && builtin && voting.phase === 'open') button.disabled = writing;
     });
     if (!builtin) return;
-    $('vote').hidden = voting.phase === 'waiting';
+    $('vote').hidden = !roster || voting.phase === 'waiting' || Boolean(refreshError);
     $('vote').href = voting.phase === 'closed' ? '#leaderboard' : '#gallery';
     $('vote').removeAttribute('target');
     $('vote').textContent = voting.phase === 'closed' ? '查看封榜结果' : '为喜欢的作品投票';
@@ -788,18 +826,24 @@ function init() {
         value = await request("guest");
       }
       if (epoch === identityEpoch) {
-        render(value);
         if (refreshError) notice('');
+        $('reconnect').hidden=true;
+        render(value);
       }
     } catch (error) {
       notice(error.message, true);
       refreshError = error.message;
-      if(!state)$('phase').textContent='活动暂未载入';
+      $('reconnect').hidden=false;
+      $('phase').textContent='活动暂未连接';
+      $('generate').disabled=$('choose-upload').disabled=true;
+      $('vote').hidden=true;
+      $('exhibition').hidden=params.has('activity');
     } finally {
       refreshing = false;
     }
   }
   async function perform(action, payload, target = "notice") {
+    if (refreshError) { await refresh(); return false; }
     if (target === "notice" && ["approve","reject","set-voting-url","award","publish-results","resolve-failed"].includes(action)) target="host-notice";
     if (writing) return false;
     if (!actor && !(action==='generate' && state?.viewer.guest_id && state.event.guest_generation)) {
@@ -818,7 +862,7 @@ function init() {
     $("submit-entry").disabled = true;
     if (dialog.open) $("submit-entry").textContent = "正在提交…";
     try {
-      const value = await request("actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload, expected_actor_id: actor }) });
+      const value = await request("actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload:{...payload,expected_event_id:draftEventId}, expected_actor_id: actor }) });
       writing = false;
       if (action === "set-voting-url") votingDirty = false;
       render(value);
@@ -904,7 +948,8 @@ function init() {
     if(state)render(state);
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('无法读取图片，请重新选择。'));reader.readAsDataURL(draft.file);});
-      const value=await request('uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_actor_id:actor,filename:draft.name,content_type:draft.type,intent:draft.intent,data_base64:data})});
+      if(owner!==draftOwner || epoch!==identityEpoch)return;
+      const value=await request('uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_actor_id:actor,expected_event_id:draftEventId,filename:draft.name,content_type:draft.type,intent:draft.intent,data_base64:data})});
       if(owner!==draftOwner || epoch!==identityEpoch)return;
       writing=false;uploadDraft=null;await drafts.writeFile(owner,null);render(value);
       const job=state.generations.find(j=>j.intent===draft.intent) || state.generations.at(-1);
@@ -977,7 +1022,7 @@ function init() {
     if (writing || !actor) return;
     writing = true; renderHostControls();
     try {
-      const value = await request('actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'settlement',payload:{},expected_actor_id:actor})});
+      const value = await request('actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'settlement',payload:{expected_event_id:draftEventId},expected_actor_id:actor})});
       if (!value.settlement) throw new Error('结算尚未完成，请刷新后重试。');
       saveBlob(new Blob([JSON.stringify(value.settlement,null,2)],{type:'application/json'}),`活动结算-${value.settlement.version}.json`);
       notice('已导出服务端结算快照。',false,'host-notice');
@@ -1057,7 +1102,8 @@ function init() {
   window.addEventListener('offline',()=>{saveDraft();notice('网络已断开，提示词和已保存的作品会保留。恢复连接后会核对任务进度。',true);});
   window.addEventListener('online',()=>{notice('网络已恢复，正在核对任务和作品…');refresh();});
   window.addEventListener("pagehide", () => {saveDraft();clearTimeout(timer);});
-  initialDraft.finally(poll);
+  $('reconnect').onclick=refresh;
+  poll();
 }
 export {
   creationPhase,
