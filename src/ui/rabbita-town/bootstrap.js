@@ -161,13 +161,7 @@ globalThis.addEventListener('unhandledrejection', event => {
 
 if (app) {
   app.innerHTML = `
-    <div class="boot-shell">
-      <div class="boot-panel">
-        <p class="boot-eyebrow">MoonTown</p>
-        <h1 class="boot-headline">Loading Rabbita Town</h1>
-        <p class="boot-copy">Preparing city hall, moonbook houses, worker yard, and anomaly corner.</p>
-      </div>
-    </div>
+    <div class="boot-shell" role="status">正在进入小镇…</div>
   `
 }
 

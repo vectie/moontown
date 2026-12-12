@@ -77,6 +77,12 @@ async function loadSnapshotValue(snapshot, readValue, options = {}) {
 }
 
 export async function refreshTextSnapshot(snapshot) {
+  // Public /town serves just the account-scoped compute snapshot. Other
+  // operational files only exist in a workspace or on the desktop.
+  if (globalThis.__MOONTOWN_PUBLIC_PLATFORM === true && snapshot.url !== './secret-compute-room.json') {
+    setSnapshotFallback(snapshot, { bumpVersion: true })
+    return
+  }
   await loadSnapshotValue(
     snapshot,
     async response => {

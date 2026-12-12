@@ -128,3 +128,33 @@ test('revoked hosted gateway clears the previous account before reloading', asyn
     clearSnapshot(snapshot)
   }
 })
+
+test('public town refreshes compute without polling workspace files', async () => {
+  const { RUNTIME_TEXT_SNAPSHOTS } = await import('./runtime_snapshot_manifest.js')
+  const requested = []
+  const savedFetch = globalThis.fetch
+  const savedScope = globalThis.__MOONTOWN_PUBLIC_PLATFORM
+  try {
+    globalThis.fetch = async url => {
+      requested.push(url.split('?')[0])
+      return new Response('{}')
+    }
+    globalThis.__MOONTOWN_PUBLIC_PLATFORM = true
+    const privateData = RUNTIME_TEXT_SNAPSHOTS.find(item => item.url === './town.json')
+    globalThis[privateData.jsonGlobal] = 'old workspace'
+    for (let i = 0; i < 2; i++) {
+      await Promise.all(RUNTIME_TEXT_SNAPSHOTS.map(refreshTextSnapshot))
+    }
+    assert.deepEqual(requested, ['./secret-compute-room.json', './secret-compute-room.json'])
+    assert.equal(globalThis[privateData.jsonGlobal], privateData.fallback)
+    assert.equal(globalThis[privateData.versionGlobal], 1)
+    globalThis.__MOONTOWN_PUBLIC_PLATFORM = false
+    await refreshTextSnapshot(privateData)
+    assert.equal(requested.at(-1), './town.json')
+  } finally {
+    globalThis.fetch = savedFetch
+    if (savedScope === undefined) delete globalThis.__MOONTOWN_PUBLIC_PLATFORM
+    else globalThis.__MOONTOWN_PUBLIC_PLATFORM = savedScope
+    RUNTIME_TEXT_SNAPSHOTS.forEach(clearSnapshot)
+  }
+})

@@ -83,7 +83,9 @@ fn street_visit_begin(
   }
   guard street_courtyard_point(place) is Some(goal) &&
     street_position(model) is Some(start) else {
-    return model_only_update(model)
+    // The dock is interactive before the first road graph arrives. Open
+    // content without recording a walk or a visit that did not take place.
+    return street_open_destination(dispatch, model, place)
   }
   let near = (start.0 - goal.0).abs() + (start.1 - goal.1).abs() < 0.08
   let next = if near { model } else { street_walk_to(model, goal) }
@@ -140,6 +142,15 @@ fn street_visit_arrive(
     street_seated: place == "seat",
     street_memories: memories,
   }
+  street_open_destination(dispatch, next, place)
+}
+
+///|
+fn street_open_destination(
+  dispatch : Dispatch[Msg],
+  next : Model,
+  place : String,
+) -> (Cmd, Model) {
   if place == "stories" || place == "events" {
     let id = street_featured_item(
         next.neighborhood,

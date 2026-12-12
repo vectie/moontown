@@ -103,3 +103,30 @@ test "daylight ground is world-stable and never recolors water or the calibratio
   assert_false(town_paint_daylight_ground(c, "grass", 10, 20, 2, 20, 25))
   canvas_frame_test_remove_harness()
 }
+
+///|
+test "early street actions do not depend on a road graph or imply a visit" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let old = town_landmark_graph.get("active")
+  town_landmark_graph.remove("active")
+  defer (match old {
+    Some(g) => town_landmark_graph["active"] = g
+    None => town_landmark_graph.remove("active")
+  })
+  let home = {
+    ..init_model(),
+    street_living_room: true,
+    town_spatial_layer: Outdoor,
+    street_motion: None,
+  }
+  for section in ["stories", "events"] {
+    let opened = street_visit_begin(dispatch, home, section).1
+    assert_true(opened.neighborhood.open)
+    assert_eq(opened.neighborhood.section, section)
+    assert_eq(opened.street_memories, home.street_memories)
+    assert_true(opened.street_motion is None)
+  }
+  let room = street_visit_begin(dispatch, home, "interior").1
+  assert_true(room.town_spatial_layer is ReferenceInterior)
+  assert_false(street_visit_begin(dispatch, home, "seat").1.street_seated)
+}
