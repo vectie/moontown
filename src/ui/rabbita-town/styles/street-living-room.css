@@ -8,11 +8,11 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 .street-header { position:absolute; z-index:2; inset:20px 24px auto; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; pointer-events:none; }
 .street-location { margin:0; padding:12px 16px; font-size:14px; font-weight:600; line-height:20px; background:var(--town-ui-paper); border:1px solid var(--town-ui-line); border-radius:24px; box-shadow:var(--town-ui-shadow); }
 .street-header-actions { display:flex; gap:8px; pointer-events:auto; }
-.street-button,.street-return,.street-world-entry { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border:1px solid var(--town-ui-line); border-radius:14px; color:var(--town-ui-ink); background:var(--town-ui-paper); box-shadow:0 4px 14px rgb(32 47 35 / 12%); font:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:background 140ms; }
+.street-header .town-topbar-chip,.street-button,.street-return,.street-world-entry { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border:1px solid var(--town-ui-line); border-radius:14px; color:var(--town-ui-ink); background:var(--town-ui-paper); box-shadow:0 4px 14px rgb(32 47 35 / 12%); font:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:background 140ms; }
 .street-living-room :is(button,summary,a):focus-visible,.street-return:focus-visible { outline:3px solid var(--town-ui-focus); outline-offset:3px; }
 .street-living-room canvas:focus-visible { outline:3px solid var(--town-ui-focus); outline-offset:-4px; }
-.street-button:hover,.street-return:hover,.street-world-entry:hover { background:var(--town-ui-wash); }
-.street-button:active,.street-world-entry:active { background:var(--town-ui-line); }
+.street-header .town-topbar-chip:hover,.street-button:hover,.street-return:hover,.street-world-entry:hover { background:var(--town-ui-wash); }
+.street-header .town-topbar-chip:active,.street-button:active,.street-world-entry:active { background:var(--town-ui-line); }
 .street-shop {
   width:min(334px, calc(100% - 24px));
   margin:auto auto max(12vh, env(safe-area-inset-bottom));
@@ -112,13 +112,13 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 @media(max-width:699px) {
   .street-header { inset:12px 12px auto; gap:8px; }
   .street-location { padding:12px; max-width:210px; font-size:12px; }
-  .street-header-actions { flex-wrap:wrap; justify-content:flex-end; max-width:120px; }
-  .street-button,.street-world-entry { padding:10px 12px; font-size:13px; }
+  .street-header-actions { flex-wrap:wrap; justify-content:flex-end; max-width:148px; }
+  .street-header .town-topbar-chip,.street-button,.street-world-entry { padding:10px 10px; font-size:13px; }
   .street-walk-hud { left:12px; bottom:max(32px,env(safe-area-inset-bottom)); gap:8px; }
   .street-footer { right:12px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .street-button,.street-return,.street-world-entry { transition:none; }
+  .street-header .town-topbar-chip,.street-button,.street-return,.street-world-entry { transition:none; }
 }
 @media(max-height:580px) and (min-width:600px) {
   .account-experience:has(.street-living-room) .account-global-nav { grid-template-columns:minmax(0,1fr) auto; min-height:56px; gap:8px; padding:4px 12px; }
