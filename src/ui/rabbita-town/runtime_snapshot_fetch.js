@@ -77,9 +77,11 @@ async function loadSnapshotValue(snapshot, readValue, options = {}) {
 }
 
 export async function refreshTextSnapshot(snapshot) {
-  // Public /town serves just the account-scoped compute snapshot. Other
-  // operational files only exist in a workspace or on the desktop.
-  if (globalThis.__MOONTOWN_PUBLIC_PLATFORM === true && snapshot.url !== './secret-compute-room.json') {
+  // The public geometry manifest is part of the packaged world's input digest.
+  // Do not replace it with the empty workspace fallback when loading /town.
+  const hosted = globalThis.__MOONTOWN_PUBLIC_PLATFORM === true
+  const geometry = hosted && snapshot.url === './tilemap/modules/wenyu-town-modules.json'
+  if (hosted && !geometry && snapshot.url !== './secret-compute-room.json') {
     setSnapshotFallback(snapshot, { bumpVersion: true })
     return
   }
@@ -89,7 +91,7 @@ export async function refreshTextSnapshot(snapshot) {
       const text = await response.text()
       return snapshot.transform ? snapshot.transform(text) : text
     },
-    { bumpVersion: true },
+    { bumpVersion: true, cacheable: geometry },
   )
 }
 

@@ -132,14 +132,19 @@ extern "js" fn town_water_ripples_draw_ffi(
 ) -> Unit =
   #| (c,w,h,time,reduced,roadOccupied)=>{
   #| const a=globalThis.__townSunnyWater,cam=globalThis.__moontownGoldenValleyCamera;if(!a||!cam?.livingRoom||cam.z<.55)return;
-  #| const z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
-  #| c.lineCap='round';c.lineWidth=.025;c.strokeStyle='rgba(235,255,247,.5)';
+  #| const z=cam.z;let drawing=false;
   #| for(const [x,y,tx,ty] of a.ripples){const sx=w/2+(32*(x-y)-cam.x)*z,sy=h/2+(16*(x+y)-cam.y)*z;if(sx< -80||sx>w+80||sy< -80||sy>h+80)continue;
   #| const x0=Math.max(0,Math.floor(x)-1),y0=Math.max(0,Math.floor(y)-1),x1=Math.min(256,x0+3),y1=Math.min(144,y0+3);
   #| if(roadOccupied(x0,y0,x1,y1))continue;
+  #| // The whole river's clip can cost more than drawing a street frame.
+  #| // Only install it for the first visible ripple off the road network.
+  #| if(!drawing){
+  #|   drawing=true;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
+  #|   c.lineCap='round';c.lineWidth=.025;c.strokeStyle='rgba(235,255,247,.5)';
+  #| }
   #| const phase=reduced?.35:(time*.1+x*.31+y*.17)%1,shift=(phase-.5)*.8,px=x+tx*shift,py=y+ty*shift;
   #| c.globalAlpha=reduced?.65:Math.sin(phase*Math.PI)*.7;c.beginPath();c.moveTo(px-tx*.33,py-ty*.33);c.quadraticCurveTo(px-ty*.09,py+tx*.09,px+tx*.33,py+ty*.33);c.stroke();}
-  #| c.restore();
+  #| if(drawing)c.restore();
   #| }
 
 ///|

@@ -158,3 +158,29 @@ test('public town refreshes compute without polling workspace files', async () =
     RUNTIME_TEXT_SNAPSHOTS.forEach(clearSnapshot)
   }
 })
+
+test('the public street uses the packaged geometry while private module handoff stays local', async t => {
+  const {WENYU_TOWN_MODULES_SNAPSHOT: geometry, RUNTIME_TEXT_SNAPSHOTS} = await import('./runtime_snapshot_manifest.js')
+  const handoff=RUNTIME_TEXT_SNAPSHOTS.find(row=>row.url.endsWith('/moondesk-handoff.json'))
+  const saved=globalThis.__MOONTOWN_PUBLIC_PLATFORM
+  const body='{"modules":[{"id":"town-shell"}]}'
+  const requests=[]
+  t.mock.method(globalThis,'fetch',async url=>{
+    requests.push(url)
+    return new Response(body)
+  })
+  try {
+    globalThis.__MOONTOWN_PUBLIC_PLATFORM=true
+    await refreshTextSnapshot(geometry)
+    await refreshTextSnapshot(handoff)
+    assert.deepEqual(requests,[geometry.url])
+    assert.equal(globalThis[geometry.jsonGlobal],body)
+    assert.equal(globalThis[handoff.jsonGlobal],handoff.fallback)
+    assert.ok(!RUNTIME_TEXT_SNAPSHOTS.includes(geometry))
+  } finally {
+    if(saved===undefined) delete globalThis.__MOONTOWN_PUBLIC_PLATFORM
+    else globalThis.__MOONTOWN_PUBLIC_PLATFORM=saved
+    clearSnapshot(geometry)
+    clearSnapshot(handoff)
+  }
+})

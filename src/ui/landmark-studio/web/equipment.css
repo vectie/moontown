@@ -52,6 +52,14 @@ body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidd
   .viewer-equipment main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 57%) minmax(0, 1fr); overflow: hidden }
   .equipment-panel { padding: 12px; border: 0; border-top: 1px solid var(--viewer-line) }
   #equipment-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  #equipment-assemblies { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px }
+  #equipment-mechanics .equipment-record-head { margin-bottom: 8px }
+  #equipment-mechanics .equipment-record-head h2 { margin: 0 }
+  #equipment-part-detail { margin-bottom: 0 }
+  .equipment-operation, .equipment-playback { margin-top: 6px }
+  .viewer-equipment main:has(#equipment-mechanics:not([hidden])) {
+    grid-template-rows: minmax(210px, min(57%, 100% - 320px)) minmax(0, 1fr);
+  }
   .equipment-brand h1 { font-size: 17px }
   .equipment-controls { gap: 4px }
   .viewer .equipment-controls button { padding-inline: 7px }

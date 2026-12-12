@@ -282,8 +282,10 @@ async function install() {
       tiles.set(p.id,{...tile,front,depth});
       if(!volumesByDepth.has(depth))volumesByDepth.set(depth,[]);
       volumesByDepth.get(depth).push(p);
-      // Yield between expensive studies; no continuous WebGL renderer on map.
-      await new Promise(resolve=>requestAnimationFrame(resolve));
+      // Packaged textures are already decoded by loadTownTiles. Only the
+      // live fallback baker still needs a yield between expensive studies.
+      if(document.documentElement.dataset.landmarkTileSource==='baking')
+        await new Promise(resolve=>requestAnimationFrame(resolve));
     }
     setupUI();
     installBuildingPicking();

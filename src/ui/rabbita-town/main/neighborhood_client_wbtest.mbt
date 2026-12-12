@@ -452,7 +452,9 @@ test "neighborhood retries failed account reads without mistaking them for sign-
   let login = disclosure_test_html(
     render_neighborhood_account_gate(dispatch, anonymous),
   )
-  assert_true(login.contains("刷新登录"))
+  // Login opens the portal. Only the panel header refreshes the session.
+  assert_true(login.contains("登录统一账户"))
+  assert_false(login.contains("刷新登录"))
   assert_false(login.contains("重试"))
 }
 
@@ -688,7 +690,8 @@ test "neighborhood mine login offers an effective refresh and no private managem
   let html = render_test_dom(
     component_of_html(render_neighborhood_panel(dispatch, model)),
   )
-  assert_true(html.contains("刷新登录"))
+  assert_true(html.contains("aria-label=\"刷新登录\""))
+  assert_false(html.contains("刷新街区"))
   assert_true(html.contains("https://suanli.kechuangfuwu.com:8443/user/"))
   assert_false(html.contains("故事草稿"))
   assert_false(html.contains("neighborhood-manage"))

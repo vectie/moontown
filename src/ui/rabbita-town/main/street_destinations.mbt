@@ -52,15 +52,20 @@ extern "js" fn street_place_entries(
   #|   const onStreet=!camera?.streetOverview && zoom>=1.35;
   #|   const size=Math.round(Math.min(zoom*24, w*.45, h*.39));
   #|   const ids=['street-cafe','street-events','street-interior','street-seat','street-stories'];
-  #|   const place=(el,x,y,show)=>{
+  #|   // While the camera is compositing a zoom, transform the two scaled
+  #|   // props with it. Reflow the final hit areas only at rest.
+  #|   const oldSize=Number(nav.dataset.size);
+  #|   const preview=oldSize>0 && globalThis.__moontownGoldenValleyCanvasLifecycle?.zoomPresented;
+  #|   const place=(el,x,y,show,scaled=false)=>{
   #|     if(!el)return;
   #|     if(el.hidden===show)el.hidden=!show;
   #|     if(!show)return;
-  #|     const t='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';
+  #|     const t='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)'+
+  #|       (scaled && preview?' scale('+(size/oldSize)+')':'');
   #|     if(el.style.transform!==t)el.style.transform=t;
   #|     if(!el.dataset.anchored)el.dataset.anchored='true';
   #|   };
-  #|   if(nav.dataset.size!==String(size)){
+  #|   if(!preview && oldSize!==size){
   #|     nav.style.setProperty('--booth',size+'px');
   #|     nav.dataset.size=String(size);
   #|   }
@@ -78,11 +83,11 @@ extern "js" fn street_place_entries(
   #|         if(fits(points,i,w,h)){show=true;break}
   #|       }
   #|     }
-  #|     place(el,points[i*2],points[i*2+1],show);
+  #|     place(el,points[i*2],points[i*2+1],show,i===0);
   #|     if(!show)points[i*2]=-1000;
   #|     if(i===0){
   #|       const frame=document.getElementById('street-window');
-  #|       if(frame)place(frame,x+(x>size*.85+16?-1:1)*size*.55,foot-size*.36,show);
+  #|       if(frame)place(frame,x+(x>size*.85+16?-1:1)*size*.55,foot-size*.36,show,true);
   #|     }
   #|   }
   #|   if(!nav.dataset.layout)nav.dataset.layout='world';

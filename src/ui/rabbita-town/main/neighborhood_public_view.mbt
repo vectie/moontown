@@ -75,37 +75,10 @@ fn neighborhood_empty(title : String, detail : String) -> @rabbita.Html {
 }
 
 ///|
-fn render_neighborhood_login(
-  dispatch : Dispatch[Msg],
-  loading : Bool,
-) -> @rabbita.Html {
-  div(class="nh-card nh-stack", [
-    div(class="nh-actions", [
-      a(
-        class="nh-button nh-button-primary",
-        href=shared_account_portal_url(current_browser_origin()),
-        target=Blank,
-        rel="noopener noreferrer",
-        attrs=@html.Attrs::build().aria_label(
-          "登录统一账户（新标签页）",
-        ),
-        "登录",
-      ),
-      button(
-        type_="button",
-        class="nh-button",
-        disabled=loading,
-        on_click=dispatch(NeighborhoodEvent(Refresh)),
-        town_ui_label("refresh", "刷新登录"),
-      ),
-    ]),
-  ])
-}
-
-///|
 fn render_neighborhood_account_gate(
   dispatch : Dispatch[Msg],
   state : NeighborhoodState,
+  register~ : Bool = false,
 ) -> @rabbita.Html {
   if state.mine_read_failed {
     return button(
@@ -116,7 +89,24 @@ fn render_neighborhood_account_gate(
       town_ui_label("refresh", "重试"),
     )
   }
-  render_neighborhood_login(dispatch, state.loading || state.mine_loading)
+  a(
+    class="nh-button nh-button-primary",
+    href=shared_account_portal_url(current_browser_origin()),
+    target=Blank,
+    rel="noopener noreferrer",
+    attrs=@html.Attrs::build().aria_label(
+      if register {
+        "登录报名（新标签页）"
+      } else {
+        "登录统一账户（新标签页）"
+      },
+    ),
+    if register {
+      "登录报名"
+    } else {
+      "登录"
+    },
+  )
 }
 
 ///|
@@ -127,6 +117,19 @@ fn render_neighborhood_panel(
   let state = model.neighborhood
   if !state.open {
     return @html.nothing
+  }
+  let detail = !state.selected_id.is_empty() && state.section != "mine"
+  let back = if state.return_to_mine {
+    "返回我的街区"
+  } else {
+    "返回列表"
+  }
+  let refresh = if state.mine is None &&
+    !state.mine_read_failed &&
+    (state.section == "mine" || (detail && state.section == "events")) {
+    "刷新登录"
+  } else {
+    "刷新街区"
   }
   section(
     id="neighborhood-panel",
@@ -144,10 +147,29 @@ fn render_neighborhood_panel(
       }),
     [
       header(class="nh-header", [
-        div([
+        div(class="nh-actions", [
+          if detail {
+            button(
+              type_="button",
+              class="town-ui-icon-button",
+              id="neighborhood-back",
+              title=back,
+              attrs=@html.Attrs::build().aria_label(back),
+              on_click=dispatch(NeighborhoodEvent(Back)),
+              town_ui_icon("back"),
+            )
+          } else {
+            @html.nothing
+          },
           h2(
             id="neighborhood-title",
-            if model.town_spatial_layer is ReferenceInterior {
+            if detail {
+              if state.section == "stories" {
+                "故事"
+              } else {
+                "活动"
+              }
+            } else if model.town_spatial_layer is ReferenceInterior {
               "楼层动态"
             } else {
               "身边的人与事"
@@ -159,8 +181,8 @@ fn render_neighborhood_panel(
             type_="button",
             class="town-ui-icon-button",
             disabled=state.loading || state.mine_loading || state.busy,
-            title="刷新",
-            attrs=@html.Attrs::build().aria_label("刷新街区"),
+            title=refresh,
+            attrs=@html.Attrs::build().aria_label(refresh),
             on_click=dispatch(NeighborhoodEvent(Refresh)),
             town_ui_icon("refresh"),
           ),
@@ -175,36 +197,40 @@ fn render_neighborhood_panel(
           ),
         ]),
       ]),
-      div(
-        class="nh-tabs",
-        attrs=@html.Attrs::build().role("group").aria_label("街区内容"),
-        [
-          for
-            item in [
-              ("events", "clock", "活动"),
-              ("stories", "book", "故事"),
-              ("mine", "people", "我的"),
-            ] => {
-            button(
-              type_="button",
-              class=if state.section == item.0 {
-                "nh-tab is-active"
-              } else {
-                "nh-tab"
-              },
-              attrs=@html.Attrs::build().aria_pressed(
-                if state.section == item.0 {
-                  "true"
+      if detail {
+        @html.nothing
+      } else {
+        div(
+          class="nh-tabs",
+          attrs=@html.Attrs::build().role("group").aria_label("街区内容"),
+          [
+            for
+              item in [
+                ("events", "clock", "活动"),
+                ("stories", "book", "故事"),
+                ("mine", "people", "我的"),
+              ] => {
+              button(
+                type_="button",
+                class=if state.section == item.0 {
+                  "nh-tab is-active"
                 } else {
-                  "false"
+                  "nh-tab"
                 },
-              ),
-              on_click=dispatch(NeighborhoodEvent(SelectSection(item.0))),
-              town_ui_label(item.1, item.2),
-            )
-          }
-        ],
-      ),
+                attrs=@html.Attrs::build().aria_pressed(
+                  if state.section == item.0 {
+                    "true"
+                  } else {
+                    "false"
+                  },
+                ),
+                on_click=dispatch(NeighborhoodEvent(SelectSection(item.0))),
+                town_ui_label(item.1, item.2),
+              )
+            }
+          ],
+        )
+      },
       div(class="nh-body nh-stack", [
         neighborhood_status(state.error, error=true),
         if state.section == "mine" || state.needs_refresh {
@@ -417,6 +443,14 @@ fn render_neighborhood_feed_card(
   let id = neighborhood_text(item, "id")
   let title = neighborhood_text(item, "title")
   let author = neighborhood_text(item, "author_name")
+  let excerpt = neighborhood_text(
+    item,
+    if story {
+      "body"
+    } else {
+      "description"
+    },
+  )
   article(class="nh-card nh-stack", [
     if story {
       @html.nothing
@@ -435,10 +469,11 @@ fn render_neighborhood_feed_card(
     } else {
       @html.nothing
     },
-    p(
-      class="nh-excerpt",
-      neighborhood_text(item, if story { "body" } else { "description" }),
-    ),
+    if excerpt.is_empty() {
+      @html.nothing
+    } else {
+      p(class="nh-excerpt", excerpt)
+    },
     if story {
       @html.nothing
     } else {
@@ -449,6 +484,7 @@ fn render_neighborhood_feed_card(
     },
     button(
       type_="button",
+      id=neighborhood_open_id(if story { "stories" } else { "events" }, id),
       class="town-ui-icon-button nh-card-open",
       title="查看",
       attrs=@html.Attrs::build().aria_label("查看" + title),
@@ -525,27 +561,17 @@ fn render_neighborhood_detail(
 ) -> @rabbita.Html {
   let state = model.neighborhood
   div(class="nh-stack", [
-    button(
-      type_="button",
-      class="town-ui-icon-button nh-back",
-      title=if state.return_to_mine {
-        "返回我的街区"
-      } else {
-        "返回列表"
-      },
-      attrs=@html.Attrs::build().aria_label(
-        if state.return_to_mine {
-          "返回我的街区"
-        } else {
-          "返回列表"
-        },
-      ),
-      on_click=dispatch(NeighborhoodEvent(Back)),
-      town_ui_icon("back"),
-    ),
     match neighborhood_selected(state) {
       None => neighborhood_empty("内容已撤回或不可用", "")
-      Some(item) =>
+      Some(item) => {
+        let text = neighborhood_text(
+          item,
+          if state.section == "stories" {
+            "body"
+          } else {
+            "description"
+          },
+        )
         article(class="nh-stack", [
           h3(class="nh-detail-title", neighborhood_text(item, "title")),
           if state.section == "stories" &&
@@ -575,17 +601,11 @@ fn render_neighborhood_detail(
               ),
             ])
           },
-          p(
-            class="nh-prose",
-            neighborhood_text(
-              item,
-              if state.section == "stories" {
-                "body"
-              } else {
-                "description"
-              },
-            ),
-          ),
+          if text.is_empty() {
+            @html.nothing
+          } else {
+            p(class="nh-prose", text)
+          },
           if neighborhood_has_demo(state, item) {
             button(
               type_="button",
@@ -629,6 +649,7 @@ fn render_neighborhood_detail(
             @html.nothing
           },
         ])
+      }
     },
   ])
 }
@@ -670,7 +691,11 @@ fn render_neighborhood_participation(
   if state.mine is None {
     return div(class="nh-stack", [
       neighborhood_status(state.mine_error, error=true),
-      render_neighborhood_account_gate(dispatch, state),
+      render_neighborhood_account_gate(
+        dispatch,
+        state,
+        register=registration_open,
+      ),
     ])
   }
   let registration = neighborhood_registration(state, event_id)
@@ -950,19 +975,29 @@ extern "js" fn neighborhood_inspect() -> Unit =
   #|   back.className='nh-button';
   #|   back.textContent='返回';
   #|   back.onclick=()=>dialog.close();
+  #|   const status=document.createElement('div');
+  #|   status.setAttribute('role','status');
+  #|   status.textContent='正在打开天车剖视…';
+  #|   frame.onload=()=>status.remove();
   #|   const receive=e=>{
   #|     if(e.source!==frame.contentWindow || e.origin!==location.origin)return;
   #|     if(e.data==='moontown:close-cutaway')dialog.close();
-  #|     if(e.data==='moontown:cutaway-ready')back.hidden=true;
+  #|     if(e.data==='moontown:cutaway-ready'){
+  #|       status.remove();
+  #|       back.hidden=true;
+  #|     }
   #|   };
   #|   window.addEventListener('message',receive);
   #|   dialog.onclose=()=>{
   #|     window.removeEventListener('message',receive);
   #|     dialog.remove();
+  #|     globalThis.__moontownStudioOpen=!!document.querySelector('.town-studio-dialog[open]');
+  #|     globalThis.__moontownGoldenValleyRender?.('resume');
   #|     if(opener.isConnected)opener.focus({preventScroll:true});
   #|   };
   #|   frame.src=new URL('./landmark-studio/equipment.html?inspect=ST-01',document.baseURI).href;
-  #|   dialog.append(back,frame);
+  #|   dialog.append(back,status,frame);
   #|   document.body.append(dialog);
   #|   dialog.showModal();
+  #|   globalThis.__moontownStudioOpen=true;
   #| }

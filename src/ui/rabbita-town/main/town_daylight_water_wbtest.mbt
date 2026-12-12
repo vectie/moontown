@@ -80,7 +80,7 @@ extern "js" fn sunny_water_motion_context() -> @dom.CanvasRenderingContext2D =
   #| ()=>{
   #| globalThis.__moontownGoldenValleyCamera={livingRoom:true,x:0,y:0,z:1};
   #| globalThis.__townSunnyWater={mask:new Path2D(),ripples:[[4.5,4.5,0,1]]};
-  #| return {points:[],save(){},restore(){},transform(){},clip(){},beginPath(){},moveTo(...p){this.points.push(p);},quadraticCurveTo(...p){this.points.push(p);},stroke(){},drawImage(){throw new Error('Animation must not repaint cached ground');}};
+  #| return {points:[],save(){},restore(){},transform(){},clip(){this.points.push('clip')},beginPath(){},moveTo(...p){this.points.push(p);},quadraticCurveTo(...p){this.points.push(p);},stroke(){},drawImage(){throw new Error('Animation must not repaint cached ground');}};
   #| }
 
 ///|
@@ -96,6 +96,9 @@ test "water animates independently of ground cache and avoids roads" {
   let roads = Array::make(257 * 145, 0)
   town_water_ripples_draw(c, 800, 600, 0.0, false, roads)
   let first = sunny_water_motion_take(c)
+  // The only ripple is outside this viewport. Do not even set a canvas clip.
+  town_water_ripples_draw(c, 100, 100, 0.0, false, roads)
+  let invisible = sunny_water_motion_take(c)
   town_water_ripples_draw(c, 800, 600, 2.0, false, roads)
   let later = sunny_water_motion_take(c)
   town_water_ripples_draw(c, 800, 600, 0.0, true, roads)
@@ -113,7 +116,8 @@ test "water animates independently of ground cache and avoids roads" {
   town_water_ripples_draw(c, 800, 600, 0.0, false, [])
   let unavailable = sunny_water_motion_take(c)
   sunny_water_test_remove()
-  assert_true(first != "[]" && first != later)
+  assert_eq(invisible, "[]")
+  assert_true(first.contains("clip") && first != later)
   assert_eq(still, still_later)
   assert_eq(blocked, "[]")
   assert_eq(unavailable, "[]")

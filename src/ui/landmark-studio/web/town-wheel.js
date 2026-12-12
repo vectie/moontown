@@ -1,4 +1,4 @@
-// Wheel presentation for large, memory-limited screens. Geometry and picking
+// Wheel presentation for high-resolution and low-memory screens. Geometry and picking
 // retain the live camera; every image comes from that same public world camera.
 const art = new URL('./town-projections/',import.meta.url)
 const overview = [-14592,-9088,32768,24576], fine = [-6400,-4992,4096]
@@ -34,7 +34,10 @@ function covered(c,w,h) {
   return c.z>0 && Math.abs(c.x-1792)+w/(2*c.z)<=16384 && Math.abs(c.y-3200)+h/(2*c.z)<=12288
 }
 function canUse(owner,world,w,h) {
-  return globalThis.__townDisplay?.compact && w*h>=2000000 && globalThis.__townPublicBaseline?.world===world &&
+  const large = globalThis.__townDisplay?.compact
+    ? w*h>=2000000
+    : owner.canvas.width*owner.canvas.height>=4000000
+  return large && globalThis.__townPublicBaseline?.world===world &&
     globalThis.__townLandmarkPainter?.districtReady?.() && document.documentElement.dataset.landmarkModels==='ready' &&
     !globalThis.__townLandmarkPainter?.wheelArtBlocked?.() &&
     (!frontierView() || document.documentElement.dataset.frontierVersion==='exterior-city-v3') &&
@@ -65,14 +68,19 @@ function preparePlate(owner,c,w,h){
      fits({...c,z:c.z/2},w,h,old.box))return
   const el=owner.wheelPlate?.el||sheet(),pw=1536,ph=Math.ceil(pw*h/w),box=[c.x-w/(2*view.z),c.y-h/(2*view.z),w/view.z,h/view.z]
   if(el.width!==pw||el.height!==ph){el.width=pw;el.height=ph}
-  const ctx=el.getContext('2d');stamp(ctx,base.img,overview,box,pw,ph)
+  const ctx=el.getContext('2d',{alpha:false});stamp(ctx,base.img,overview,box,pw,ph)
   for(const [im,...r] of imgs)stamp(ctx,im,r,box,pw,ph)
   owner.wheelPlate={el,box,key,zoom:c.z,images:new Set(imgs.map(([img])=>img))}
 }
 function mount(owner,c,w,h){
   const pane=document.createElement('div'),canvas=owner.canvas
   pane.ariaHidden='true';pane.style.cssText='pointer-events:none;position:absolute;overflow:hidden;contain:strict;inset:0;'
-  const img=sheet();img.width=canvas.width;img.height=canvas.height;img.getContext('2d').drawImage(canvas,0,0)
+  // Limit the lifetime of the near-field preview to the gesture. Copying a
+  // second full 4K framebuffer stalls the first wheel step on desktop GPUs.
+  const scale=Math.min(1,Math.sqrt(2073600/(canvas.width*canvas.height)))
+  const img=sheet()
+  img.width=Math.round(canvas.width*scale);img.height=Math.round(canvas.height*scale)
+  img.getContext('2d',{alpha:false}).drawImage(canvas,0,0,img.width,img.height)
   pane.append(owner.wheelPlate.el,img);canvas.after(pane)
   return {pane,img,near:[c.x-w/(2*c.z),c.y-h/(2*c.z),w/c.z,h/c.z]}
 }
@@ -139,7 +147,11 @@ const wheel={
   },
   begin(owner,c,to) {
     const w=owner.wheelWidth,h=owner.wheelHeight
-    if(!owner.wheelWorld||!base?.ready||!owner.wheelPlate||!covered(c,w,h)||!covered(to,w,h)||!fits(to,w,h,owner.wheelPlate.box)){this.cancel(owner);return}
+    if(!owner.wheelWorld || !base?.ready || !covered(c,w,h) || !covered(to,w,h)){this.cancel(owner);return}
+    // Decode may have finished between the last live paint and the first
+    // wheel event, especially when background animation is reduced.
+    if(!owner.wheelPlate)preparePlate(owner,c,w,h)
+    if(!fits(to,w,h,owner.wheelPlate.box)){this.cancel(owner);return}
     if(!frontierArt)globalThis.__townLandmarkPainter?.warmGround?.(to.x,to.y,to.z,w,h)
     const now=performance.now()
     let s=owner.wheelMotion

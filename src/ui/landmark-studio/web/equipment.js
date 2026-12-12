@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { initViewerUI, viewerIcon } from './viewer-ui.js';
-import { buildCampus } from './equipment-campus.js';
+import { buildCampus, inspectionRoom } from './equipment-campus.js';
 
 const get = id => document.getElementById('equipment-' + id);
 const stage = get('stage');
@@ -33,12 +33,11 @@ try {
     invalidate();
   });
 
-  const campusScene = environment(0xdceae1);
-  const campus = buildCampus(campusScene);
+  const visitRoom = window.parent !== window && inspectionRoom(new URLSearchParams(location.search).get('inspect'));
+  const campusScene = visitRoom ? null : environment(0xdceae1);
+  const campus = visitRoom ? { rooms:[] } : buildCampus(campusScene);
   let workshopScene;
   let workshop;
-  const visitId = window.parent !== window && new URLSearchParams(location.search).get('inspect');
-  const visitRoom = campus.rooms.find(entry => entry.id === visitId);
   let room = visitRoom || campus.rooms[0];
   let world = 'campus';
   let view = 'overview';
@@ -413,7 +412,6 @@ try {
       get('mechanics').hidden = false;
       get('close-cutaway').hidden = false;
       const returnLabel = visitRoom ? '返回设备' : originWorld === 'workshop' ? '返回车间' : '返回园区';
-      if (visitRoom) window.parent.postMessage('moontown:cutaway-ready', location.origin);
       get('close-cutaway').setAttribute('aria-label', returnLabel);
       get('close-cutaway').title = returnLabel;
       get('cutaway-id').textContent = entry.model.serial ?? id;
@@ -494,6 +492,7 @@ try {
     playInspection(!inspection.playing);
   });
   window.addEventListener('popstate', () => {
+    if (visitRoom) return;
     if (location.hash === appliedHash) return;
     if (inspection) closeInspection();
     if (location.hash === '#st-01') showWorkshop(false);
@@ -578,15 +577,21 @@ try {
     move((side * cos - forward * sin) * distance, (-side * sin - forward * cos) * distance);
   }
 
+  let lastWidth, lastHeight, lastRatio;
   function resize() {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (width < 2 || height < 2) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(1600000 / (width * height))));
+    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(1600000 / (width * height)));
+    if (width === lastWidth && height === lastHeight && ratio === lastRatio) return;
+    lastWidth = width;
+    lastHeight = height;
+    if (ratio !== lastRatio) renderer.setPixelRatio(ratio);
+    lastRatio = ratio;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    if (!inspection && view === 'overview' && world === 'campus') setWide(false);
+    if (!visitRoom && !inspection && view === 'overview' && world === 'campus') setWide(false);
     invalidate();
   }
 
@@ -611,8 +616,10 @@ try {
     if (frameId === 0) frameId = requestAnimationFrame(draw);
   }
 
+  let visitReady = false;
   function draw(now) {
     frameId = 0;
+    if (visitRoom && !inspection) return;
     const moving = !inspection && view === 'walk' && keys.size > 0;
     const living = !inspection && world === 'campus' && !reducedMotion && Boolean(campus.animate);
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .055) : 0;
@@ -643,6 +650,10 @@ try {
     if (living) campus.animate(now / 1000);
     if (dirty || moving || playing || living || cameraGoal || inspection?.playing) {
       renderer.render(inspection?.scene ?? (world === 'campus' ? campusScene : workshopScene), camera);
+      if (visitRoom && !visitReady) {
+        visitReady = true;
+        window.parent.postMessage('moontown:cutaway-ready', location.origin);
+      }
       if (!inspection) placeMarkers();
       stage.dataset.mode = world;
       stage.dataset.view = inspection ? 'cutaway' : view;
@@ -662,10 +673,15 @@ try {
   const observer = new ResizeObserver(resize);
   observer.observe(stage);
   resize();
-  selectRoom(room, false);
-  showCampus(false);
-  if (visitRoom) openInspection(room.id, room.name + ' · 机械剖视', get('inspect'));
-  if (location.hash === '#st-01') showWorkshop(false);
+  if (visitRoom) {
+    for (const name of ['plan','walk','overview','markers']) get(name).hidden = true;
+    get('title').textContent = room.name + ' · 机械剖视';
+    openInspection(room.id, get('title').textContent, get('inspect'));
+  } else {
+    selectRoom(room, false);
+    showCampus(false);
+    if (location.hash === '#st-01') showWorkshop(false);
+  }
 } catch (error) {
   console.error(error);
   get('loading').textContent = '三维场景载入失败。请启用 WebGL 后刷新。';

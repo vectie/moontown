@@ -122,6 +122,7 @@ fn render_neighborhood_thread(
       if note is Some(story) {
         button(
           type_="button",
+          id=neighborhood_open_id("stories", neighborhood_text(story, "id")),
           class="nh-button nh-button-primary",
           on_click=dispatch(
             NeighborhoodEvent(SelectStory(neighborhood_text(story, "id"))),
@@ -134,6 +135,7 @@ fn render_neighborhood_thread(
       if event is Some(_) {
         button(
           type_="button",
+          id=neighborhood_open_id("events", id),
           class="nh-button",
           on_click=dispatch(NeighborhoodEvent(SelectEvent(id))),
           "查看活动",

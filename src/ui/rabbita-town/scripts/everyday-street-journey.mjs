@@ -109,13 +109,124 @@ await page.route('**/*',async route=>{
   errors.push(p)
   return json(route,{},404)
 })
-try{
+// The same fixtures and packed files as the journey. Keep test instrumentation
+// out of production and measure the first rendered model, not the HTML shell.
+async function profileStreet(){
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const cdp=await page.context().newCDPSession(page)
+  await cdp.send('Performance.enable')
+  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]))
+  await page.addInitScript(compact=>{
+    if(compact)Object.defineProperty(navigator,'deviceMemory',{value:4,configurable:true})
+    window.probe={street:0,campus:0,cutaway:0}
+    const p=window.probe
+    if(window===parent){
+      document.addEventListener('load',e=>{
+        if(!p.street && e.target.matches?.('.street-art-preview img'))
+          requestAnimationFrame(()=>{p.street=Math.round(performance.now())})
+      },true)
+      document.addEventListener('click',e=>{
+        if(e.target.closest('#nh-view-equipment'))p.click=performance.timeOrigin+performance.now()
+      },true)
+      return
+    }
+    const observer=new MutationObserver(records=>{
+      for(const {target} of records){
+        if(target.id!=='equipment-stage')continue
+        if(target.dataset.view==='overview')p.campus++
+        if(!p.cutaway && target.dataset.view==='cutaway'){
+          p.cutaway=Math.round(performance.now())
+          p.firstFrame=Math.round(performance.timeOrigin+performance.now()-parent.probe.click)
+          observer.disconnect()
+        }
+      }
+    })
+    observer.observe(document,{subtree:true,attributes:true,attributeFilter:['data-view']})
+  },process.env.TOWN_COMPACT==='1')
+  const activity=[{id:'g3',state:'published',title:'画友会',location:'未来中心 G 座三层',place_id:'future-center-g3',
+    starts_ms:now+100000,ends_ms:now+600000,capacity:10,equipment:'ST-01'}]
+  const sizes=(process.env.TOWN_WIDTHS||'390,1280,3840').split(',').map(Number)
+  for(const width of sizes){
+    const height=width===390?844:width===3840?2160:800
+    await page.setViewportSize({width,height})
+    events=[]
+    await visit(street)
+    await visible('.street-art-preview')
+    await page.waitForFunction(()=>window.probe.street && document.documentElement.dataset.landmarkModels==='ready' && window.__townLandmarkPainter.districtReady())
+    await page.waitForLoadState('networkidle')
+    const start=await metrics()
+    const result=await page.evaluate(async()=>{
+      const canvas=document.querySelector('#energy-valley-canvas')
+      const cam=window.__moontownGoldenValleyCamera, z=cam.z
+      const counts=()=>window.__moontownGoldenValleyRenderBenchmark||{}, gaps=[]
+      const paints=counts().invokedFullPaints||0, duration=counts().invokedFullPaintTotalMs||0
+      const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+      const life=window.__moontownGoldenValleyCanvasLifecycle
+      let composites=0,minZoom=z
+      const begin=await tick()
+      let last=begin
+      for(let i=0;i<36;i++){
+        canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:i<18?54:-54,clientX:innerWidth/2,clientY:innerHeight/2,cancelable:true,bubbles:true}))
+        const now=await tick()
+        minZoom=Math.min(minZoom,cam.z)
+        if(life.zoomPresented)composites++
+        gaps.push(now-last);last=now
+      }
+      if(!(minZoom<z/2 && Math.abs(cam.z-z)<.001))throw Error('Wheel round trip failed')
+      return {composites,baseline:!!window.__townPublicBaseline,street:window.probe.street,fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),
+        compact:!!window.__townDisplay?.compact,fps:+(36000/(last-begin)).toFixed(1),maxGap:Math.round(Math.max(...gaps)),
+        paintMs:+(counts().invokedFullPaintTotalMs-duration).toFixed(1),paints:counts().invokedFullPaints-paints,zoom:[z,cam.z].map(v=>+v.toFixed(3))}
+    })
+    const end=await metrics()
+    console.log('wheel',JSON.stringify({width,...result,taskMs:Math.round(1000*(end.TaskDuration-start.TaskDuration)),
+      layouts:end.LayoutCount-start.LayoutCount,heapMB:Math.round(end.JSHeapUsedSize/1048576)}))
+    // A fast gesture must give up its overlay and restore live actors.
+    await page.waitForFunction(()=>{
+      const owner=window.__moontownGoldenValleyCanvasLifecycle
+      return !owner.wheelMotion && !owner.zoomPresented && performance.now()>window.__moontownGoldenValleyCamera.zoomUntil
+    })
+    if(width===3840){
+      const traffic=()=>page.evaluate(()=>window.__townLandmarkPainter.trafficStats())
+      const a=await traffic()
+      await page.waitForTimeout(400)
+      const b=await traffic()
+      console.log('traffic after zoom',b.visible,'visible',a.seconds!==b.seconds,JSON.stringify(a.position)!==JSON.stringify(b.position))
+      if(a.visible && b.visible)assert.notDeepEqual(a.position,b.position)
+    }
+    if(width!==390)continue
+    events=activity
+    await visit('/town/?view=living-room&community=1&street-content=events/g3')
+    await visible('#nh-view-equipment')
+    await page.waitForLoadState('networkidle')
+    assert.equal(cutaways,0)
+    await page.evaluate(()=>document.getElementById('energy-valley-canvas').dispatchEvent(new PointerEvent('pointermove')))
+    const t0=await metrics()
+    await click('#nh-view-equipment')
+    const frame=page.frameLocator('.nh-equipment iframe')
+    await frame.locator('#equipment-stage[data-cutaway="ST-01"]').waitFor()
+    const t1=await metrics()
+    const sample=await frame.locator('#equipment-stage').evaluate(()=>({...window.probe,
+      rooms:document.querySelectorAll('#equipment-rooms button').length}))
+    const paints=()=>page.evaluate(()=>window.__moontownGoldenValleyRenderBenchmark?.invokedFullPaints||0)
+    const startPaints=await paints()
+    await page.waitForTimeout(1000)
+    const hiddenPaints=(await paints())-startPaints
+    await shot('cutaway')
+    await frame.locator('#equipment-close-cutaway').click()
+    await visible('#nh-view-equipment:focus')
+    console.log('cutaway',JSON.stringify({...sample,hiddenPaints,taskMs:Math.round(1000*(t1.TaskDuration-t0.TaskDuration)),
+      heapMB:Math.round(t1.JSHeapUsedSize/1048576)}))
+  }
+  assert.deepEqual(errors,[])
+}
+async function journey(){
   await visit(street)
   await visible('.street-art-preview')
   const thumb=page.locator('.street-art-preview')
   const name=await thumb.innerText()
   assert.ok(name)
   await shot('01-street')
+  assert.equal(await page.evaluate(()=>!!window.__townPublicBaseline),true,'published world must load under the public gateway scope')
   for(const selector of ['#street-location','#street-me','.street-art-preview']){
     const box=await page.locator(selector).boundingBox()
     assert.ok(box.width>=44 && box.height>=44)
@@ -185,6 +296,11 @@ try{
   await page.locator('.space-toolbar').getByRole('button',{name:'复位'}).click()
   await mobile()
   await shot('04-room-mobile')
+  const meeting=page.locator('#neighborhood-panel .nh-card').filter({hasText:'一层发起的画友会'})
+  await meeting.click({position:{x:50,y:60}})
+  await visible('#neighborhood-back:focus')
+  await page.keyboard.press('Enter')
+  await visible('#neighborhood-panel .nh-card-open:focus')
   assert.equal(await page.locator('.pack-bridge-launch:visible,.street-floor .space-objects:visible').count(),0)
   assert.equal(await page.locator('.street-floor').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
   await desktop()
@@ -194,6 +310,8 @@ try{
   await visit(street)
   await click('#street-events')
   const panel=page.locator('#neighborhood-panel')
+  await click('#neighborhood-back')
+  await visible('#nh-open-events-g3:focus')
   await panel.getByText('我的',{exact:true}).first().click()
   await panel.getByText(/从南门进/).waitFor()
   assert.ok(!(await panel.innerText()).includes('never-show'))
@@ -201,6 +319,7 @@ try{
   await panel.getByText('会后笔记',{exact:true}).click()
   await panel.getByText('会后的记录').waitFor()
   await page.getByRole('button',{name:'返回我的街区'}).click()
+  await visible('#nh-open-stories-note:focus')
   await panel.getByText(/从南门进/).waitFor()
   console.log('Room, private answer, public note and back passed')
   await visit('/town/activity-program.html')
@@ -316,6 +435,9 @@ try{
   await visible('#nh-view-equipment')
   assert.equal(cutaways,0)
   await shot('11-meeting')
+  assert.equal(await page.locator('#neighborhood-panel .nh-tabs').count(),0)
+  assert.equal(await page.locator('#neighborhood-panel [aria-label="刷新登录"]').count(),1)
+  await visible('#neighborhood-back')
   const openedAt=Date.now()
   await click('#nh-view-equipment')
   const frame=page.frameLocator('.nh-equipment iframe')
@@ -325,6 +447,14 @@ try{
   assert.equal(cutaways,1)
   const modelMs=Date.now()-openedAt
   await shot('12-machine')
+  assert.equal(await frame.locator('#equipment-rooms button').count(),0)
+  assert.equal(await frame.locator('#equipment-cycle').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),true)
+  await frame.locator('#equipment-assemblies button').last().click()
+  await frame.locator('#equipment-run').click()
+  await frame.locator('#equipment-cycle').click()
+  await frame.locator('#equipment-stage[data-operation="run"]').waitFor()
+  await page.waitForFunction(()=>Number(document.querySelector('.nh-equipment iframe')?.contentDocument?.querySelector('#equipment-phase')?.value)>0)
+  await frame.locator('#equipment-cycle').click()
   const closedAt=Date.now()
   await frame.locator('#equipment-close-cutaway').click()
   await page.locator('.nh-equipment').waitFor({state:'detached'})
@@ -375,6 +505,11 @@ try{
   console.log('Kept work, invitation, ST-01 cutaway, note, private history, switch and withdrawal passed')
   assert.deepEqual(errors,[])
   console.log('One printed QR, cancel and confirm renewal, display, cafe, old series and withdrawn venue passed')
+}
+
+try{
+  if(process.env.TOWN_PROFILE)await profileStreet()
+  else await journey()
 }catch(error){
   console.error(page.url(),errors.slice(0,6),error.message)
   if(output)await page.screenshot({path:resolve(output,'failure.png'),timeout:5000}).catch(()=>{})

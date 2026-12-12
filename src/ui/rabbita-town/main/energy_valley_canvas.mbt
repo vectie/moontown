@@ -189,6 +189,9 @@ extern "js" fn install_golden_valley_canvas_input(
   #|   const invoke = (reason = "external") => {
   #|     if (globalThis.__moontownGoldenValleyCanvasLifecycle === lifecycle &&
   #|         lifecycle.running) {
+  #|       // Texture or district completion may also request a paint while
+  #|       // a full-screen viewer owns the surface. Its close repaints once.
+  #|       if(globalThis.__moontownStudioOpen)return;
   #|       if(reason==="external" && lifecycle.wheelMotion)return;
   #|       const started = globalThis.performance?.now?.() ?? Date.now();
   #|       lifecycle.paintReason=reason;

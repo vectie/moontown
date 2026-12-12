@@ -119,6 +119,24 @@ extern "js" fn neighborhood_focus(target : String) -> Unit =
   #| }
 
 ///|
+fn neighborhood_open_id(section : String, id : String) -> String {
+  "nh-open-" + section + "-" + id
+}
+
+///|
+extern "js" fn neighborhood_sheet_focus(target : String) -> Unit =
+  #| target => {
+  #|   const panel=document.getElementById('neighborhood-panel');
+  #|   if(!panel)return;
+  #|   const button=document.getElementById(target);
+  #|   const body=panel.querySelector('.nh-body');
+  #|   if(target==='neighborhood-back' && body)body.scrollTop=0;
+  #|   const action=button?.getClientRects().length ? button : panel.querySelector('.nh-tab.is-active');
+  #|   action?.focus({preventScroll:true});
+  #|   if(body?.contains(action))action.scrollIntoView({block:'nearest'});
+  #| }
+
+///|
 fn update_neighborhood(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -200,6 +218,20 @@ fn update_neighborhood(
             "street-content",
             neighborhood_content_key(state),
           )
+          // Switching sections and detail pages replaces the action that had
+          // focus. Keep keyboard navigation and the sheet's scroll position local.
+          if event is SelectStory(_) || event is SelectEvent(_) || event is Back {
+            neighborhood_sheet_focus(
+              if event is Back {
+                neighborhood_open_id(
+                  model.neighborhood.section,
+                  model.neighborhood.selected_id,
+                )
+              } else {
+                "neighborhood-back"
+              },
+            )
+          }
         },
         kind=@cmd.after_render,
       )

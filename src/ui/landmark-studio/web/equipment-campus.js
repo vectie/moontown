@@ -357,6 +357,13 @@ function serviceCart(scene, z, color, phase) {
   return { cart, phase };
 }
 
+// An embedded inspection only needs the catalogue entry. Keep the anchor,
+// geometry and vehicle allocation on the walkable campus path.
+export function inspectionRoom(id) {
+  const match = workshops.find(([key]) => key === id);
+  return match && { id, name:match[1] };
+}
+
 export function buildCampus(scene) {
   const batch = solidBatch();
   buildLandscape(batch.add);
