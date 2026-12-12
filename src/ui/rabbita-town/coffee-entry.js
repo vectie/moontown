@@ -44,38 +44,105 @@ export function coffeeEntry(snapshot, now = Number(snapshot?.server_ms)) {
 
 // Re-read at the next deadline, also while an unattended screen stays open.
 // No private snapshot or visitor cookie needed. Dispose on leaving the street.
-export function watchCoffee(endpoint, onUpdate, page = document) {
-  let timer, request, stopped = false;
-  const clear = () => { clearTimeout(timer); request?.abort(); };
+function observePublic(page,read,paint) {
+  let timer, request, stopped=false;
+  const clear=()=>{ clearTimeout(timer); request?.abort(); };
   async function sync() {
     clear();
-    if (page.hidden || stopped) return;
-    const controller = request = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    if(page.hidden || stopped)return;
+    const controller=request=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
     let data;
-    try {
-      const address = typeof endpoint==='function' ? await endpoint(controller.signal) : endpoint;
-      const response = await fetch(address, {cache:'no-store', credentials:'omit',signal:controller.signal});
-      if (response.ok) data = await response.json();
-    } catch { /* Keep the local exhibition available while disconnected. */ }
+    try { data=await read(controller.signal); }
+    catch { /* A stale invitation or withdrawn picture must not survive a failed refresh. */ }
     finally { clearTimeout(timeout); }
-    if (controller !== request || stopped || page.hidden) return;
-    const entry = coffeeEntry(data);
-    const event = entry.id ? data.event : null;
-    const changes = event ? [event.opens_ms,event.deadline_ms,event.voting_opens_ms,event.voting_closes_ms]
-      .map(t => Number(t)-Number(data.server_ms)).filter(delay => delay>0) : [];
-    timer = setTimeout(sync, Math.max(1000, Math.min(60000, ...changes)));
-    const exhibit=event && entry.phase!=='paused' ? exhibitedWorks(data) : [];
-    onUpdate(entry,event,sync,exhibit);
+    if(controller!==request || stopped || page.hidden)return;
+    const delay=paint(data,sync);
+    if(!stopped)timer=setTimeout(sync,Math.max(1000,Math.min(60000,delay || 60000)));
   }
   page.addEventListener('visibilitychange',sync);
   page.defaultView?.addEventListener('online',sync);
   sync();
-  return () => {
-    stopped = true;
-    clear();
+  return ()=>{
+    stopped=true;clear();
     page.removeEventListener('visibilitychange',sync);
     page.defaultView?.removeEventListener('online',sync);
+  };
+}
+
+async function publicData(address,signal) {
+  const response=await fetch(address,{cache:'no-store',credentials:'omit',signal});
+  if(response.ok)return response.json();
+}
+
+export function watchCoffee(endpoint,onUpdate,page=document) {
+  return observePublic(page,async signal=>{
+    const address=typeof endpoint==='function'?await endpoint(signal):endpoint;
+    return publicData(address,signal);
+  },(data,retry)=>{
+    const entry=coffeeEntry(data);
+    const event=entry.id?data.event:null;
+    onUpdate(entry,event,retry,event && entry.phase!=='paused'?exhibitedWorks(data):[]);
+    if(!event)return;
+    const changes=[event.opens_ms,event.deadline_ms,event.voting_opens_ms,event.voting_closes_ms,event.awards_ms]
+      .map(t=>Number(t)-Number(data.server_ms)+(t===event.awards_ms?1:0)).filter(delay=>delay>0);
+    return Math.min(...changes);
+  });
+}
+
+// One public object has a stable original and, optionally, a changing next step.
+// Never carry an old period's id into the invitation for the current round.
+export function visitLinks(scope,root,exhibit) {
+  const work=exhibit?.work, id=exhibit?.activity_id, link=exhibit?.link;
+  if(scope?.key!=='venue' || !scope.value || work?.retain!==true || work.showcase!==true ||
+     ![work.id,work.generation_id,id].every(v=>/^[a-f0-9]{64}$/.test(v)))return null;
+  const original=new URL('coffee-contest.html',root);
+  original.search=new URLSearchParams({venue:scope.value,activity:id,entry:work.id,source:'street-cafe'});
+  let next=null;
+  if(['events','stories'].includes(link?.section) && /^[a-zA-Z0-9_-]{1,80}$/.test(link.id)){
+    const url=new URL('./',root);
+    url.search=new URLSearchParams({view:'living-room',place:'cafe',venue:scope.value,
+      community:'1','street-content':link.section+'/'+link.id});
+    next={href:url.href,label:link.section==='stories'?'看讲解':'去听讲解',title:link.title};
+  }
+  return {work,original:original.href,images:new URL('api/activities/'+id+'/',root),next};
+}
+
+export function watchVenue(scope,root,update,page=document) {
+  if(scope?.key!=='venue' || !scope.value)return ()=>{};
+  const url=new URL('api/program/window/'+scope.value,root);
+  return observePublic(page,signal=>publicData(url,signal),data=>{
+    update(visitLinks(scope,root,data?.exhibit));
+  });
+}
+
+export function showVisit(container,visit) {
+  if(!visit){showExhibit(container,null);return;}
+  showExhibit(container,visit.work,visit.images,visit.original);
+  const old=container.querySelector('.visit-next');
+  if(!visit.next){old?.remove();return;}
+  const link=old || document.createElement('a');
+  link.className='visit-next';
+  link.href=visit.next.href;
+  link.textContent=visit.next.label;
+  link.title=visit.next.title;
+  link.setAttribute('aria-label',visit.next.label+' · '+visit.next.title);
+  if(!old)container.append(link);
+}
+
+// A kept work and today's rotating gallery share one slot. The two clocks
+// never borrow each other's image root or replace the current invitation.
+export function shopArtwork(container,scope,root) {
+  let kept=null,current=null,images=null;
+  const paint=()=>kept?showVisit(container,kept):showExhibit(container,current,images);
+  const stop=watchVenue(scope,root,visit=>{kept=visit;paint();});
+  return {
+    update(event,work){
+      current=work;
+      images=new URL(scope && event?'api/activities/'+event.id+'/':'api/creative/',root);
+      paint();
+    },
+    close(){stop();showExhibit(container,null);}
   };
 }
 
@@ -87,14 +154,15 @@ export function connectShop(sheet) {
   const root=new URL('./',document.baseURI);
   const scope=shopScope(location.href);
   const endpoint=publicEndpoint(scope,root);
+  const artwork=shopArtwork(art,scope,root);
   const stop=watchCoffee(endpoint,(entry,event,retry,exhibit)=>{
-    if (!sheet.isConnected) { stop(); return; }
+    if (!sheet.isConnected) { stop();artwork.close();return; }
     const page=new URL('coffee-contest.html?source=street-cafe',root);
     if(scope)page.searchParams.set(scope.key,scope.value);
     if(scope && event)page.searchParams.set('activity',event.id);
     mine.hidden=Boolean(scope && !event);
     mine.href=page.href+'&wall=mine#gallery';
-    showExhibit(art,exhibit[0],new URL(scope && event?'api/activities/'+event.id+'/':'api/creative/',root));
+    artwork.update(event,exhibit[0]);
     topic.textContent=event ? event.topic+' · '+entry.status : entry.status;
     const archived=entry.target==='exhibit';
     link.hidden=false;
@@ -106,7 +174,7 @@ export function connectShop(sheet) {
       retry();
     };
   });
-  sheet.addEventListener('close',()=>{stop();showExhibit(art,null);link.onclick=null;link.removeAttribute('href');mine.hidden=true},{once:true});
+  sheet.addEventListener('close',()=>{stop();artwork.close();link.onclick=null;link.removeAttribute('href');mine.hidden=true},{once:true});
 }
 
 // Resolve only within the selected organizer's approved application. The
@@ -172,7 +240,7 @@ export async function shopCode(href) {
 export function exhibitedWorks(data) {
   return (data?.gallery||[]).filter(work=>work.showcase===true && /^[a-f0-9]{64}$/.test(work.generation_id));
 }
-export function showExhibit(container,work,root) {
+export function showExhibit(container,work,root,original) {
   if (!container) return;
   if (!work) {
     container.replaceChildren();
@@ -180,13 +248,21 @@ export function showExhibit(container,work,root) {
     return;
   }
   const url=new URL('images/'+work.generation_id+'/thumb',root).href;
-  if (container.querySelector('img')?.src===url) return;
+  if (container.querySelector('img')?.src===url &&
+      container.querySelector('.visit-original')?.href===original)return;
   const img=document.createElement('img');
   img.alt=work.title;
   img.onload=()=>{if(img.isConnected)container.hidden=false;};
   img.onerror=()=>{if(img.isConnected)showExhibit(container,null);};
   container.hidden=true;
-  container.replaceChildren(img);
+  if(original){
+    const link=document.createElement('a');
+    link.className='visit-original';
+    link.href=original;
+    link.title=work.title;
+    link.append(img);
+    container.replaceChildren(link);
+  }else container.replaceChildren(img);
   img.src=url;
 }
 
@@ -215,7 +291,7 @@ export function recapSuggestion(data) {
   if(!stats)return '';
   if(stats.pending>0)return '先审核剩余 '+stats.pending+' 件投稿，再判断展出结果。';
   if(stats.failed>0)return '有 '+stats.failed+' 次创作失败。下一期先试跑一次创作。';
-  if(stats.works>0 && stats.submitted===0)return '完成 '+stats.works+' 件，尚无人投稿。下一期只试着简化投稿入口。';
+  if(stats.works>0 && stats.submitted===0)return '完成 '+stats.works+' 件，尚无人投稿。先问问大家是想私藏，还是没找到投稿入口。';
   if(stats.approved>0 && stats.exhibits===0)return '已展出 '+stats.approved+' 件，尚无橱窗授权。下一期在投稿时说明橱窗用途。';
   return '';
 }
@@ -265,7 +341,30 @@ export function archiveChoice(works, pinned, now) {
   return saved || works[Math.floor((now+8*3600000)/86400000)%works.length];
 }
 
+// A shop address never borrows an unrelated piece from the general archive.
+function venuePreview(frame,scope) {
+  const launch=document.createElement('button'), image=document.createElement('img'), title=document.createElement('span');
+  launch.className='street-art-preview';
+  launch.type='button';
+  launch.hidden=true;
+  launch.onclick=()=>document.getElementById('street-cafe')?.click();
+  image.alt='';
+  image.onload=()=>{launch.hidden=false;};
+  image.onerror=()=>{launch.hidden=true;};
+  launch.append(image,title);
+  frame.replaceChildren(launch);
+  const stop=watchVenue(scope,new URL('./',document.baseURI),visit=>{
+    if(!frame.isConnected){stop();return;}
+    if(!visit){launch.hidden=true;image.removeAttribute('src');return;}
+    title.textContent=visit.work.title;
+    const thumb=new URL('images/'+visit.work.generation_id+'/thumb',visit.images);
+    if(image.src!==thumb.href){launch.hidden=true;image.src=thumb.href;}
+  });
+}
+
 export async function streetWindow(frame, catalog) {
+  const scope=globalThis.location && shopScope(location.href);
+  if(scope)return venuePreview(frame,scope);
   const {awardGroups,workCaption}=catalog || await import(new URL('coffee-archive.js',import.meta.url).href);
   if(!frame.isConnected) return;
   const works=awardGroups.flatMap(group=>group.works.map(work=>({group,work})));

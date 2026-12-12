@@ -51,6 +51,7 @@ fn neighborhood_manage_event_from(event : Json) -> NeighborhoodEventForm {
     id: neighborhood_text(event, "id"),
     title: neighborhood_text(event, "title"),
     description: neighborhood_text(event, "description"),
+    equipment: neighborhood_text(event, "equipment"),
     place_id: neighborhood_text(event, "place_id"),
     location: neighborhood_text(event, "location"),
     starts: neighborhood_manage_local_time(
@@ -243,6 +244,7 @@ fn update_neighborhood_manage(
             id: neighborhood_manage_new_id("event"),
             title: "",
             description: "",
+            equipment: "",
             place_id: if model.town_spatial_layer is ReferenceInterior {
               "future-center-g3"
             } else {
@@ -272,6 +274,7 @@ fn update_neighborhood_manage(
       let next = match key {
         "title" => { ..form, title: value, }
         "description" => { ..form, description: value, }
+        "equipment" => { ..form, equipment: value, }
         "place_id" => {
           let default_location = fn(key : String) {
             match key {
@@ -320,6 +323,7 @@ fn update_neighborhood_manage(
         "id": form.id,
         "title": form.title,
         "description": form.description,
+        "equipment": form.equipment,
         "place_id": form.place_id,
         "location": form.location,
         "starts_ms": Json(browser_timestamp_ms(form.starts)),

@@ -890,3 +890,13 @@ dialog .primary {
 }
 .prize-mini.prize-figure{background-image:url('coffee/prize-figure-real.webp');background-size:contain;background-position:center}
 .prize-mini.prize-tote{background-image:url('coffee/prize-tote-real.webp');background-size:contain;background-position:center}
+
+#shop-window:not([hidden]), #older-works:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px;
+}
+#shop-window .visit-original { display:flex; align-items:center; min-width:0; gap:14px; color:inherit; }
+#shop-window .visit-original::after { content:attr(title); overflow-wrap:anywhere; }
+#shop-window img { display:block; width:72px; aspect-ratio:1; object-fit:contain; }
+.visit-next { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); font-weight:600; text-underline-offset:4px; }
+#shop-window .visit-next { margin-inline-start:auto; }
+#older-works a { overflow-wrap:anywhere; }

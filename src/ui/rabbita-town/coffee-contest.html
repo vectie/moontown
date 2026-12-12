@@ -47,6 +47,8 @@
       </div>
     </section>
 
+    <aside id="shop-window" aria-label="店铺留展" hidden></aside>
+
     <section class="create-section" aria-labelledby="create-title">
       <div id="studio" class="studio">
         <form id="create-form" class="composer">
@@ -112,7 +114,7 @@
 <div id="gallery-grid" class="gallery-grid">
 </div>
 <p id="gallery-empty" class="gallery-empty">还没有过审作品。</p>
-<a id="older-works" class="text-button" hidden>往期作品</a>
+<nav id="older-works" aria-label="往期作品" hidden></nav>
 <div id="own-wall" class="gallery-grid" hidden></div>
 <p id="own-wall-empty" class="gallery-empty" hidden></p>
 <div id="own-wall-tools" hidden><button id="claim-group" class="text-button" type="button">开奖与领奖群</button></div>
@@ -179,7 +181,7 @@
 <div id="review-queue" class="review-queue">
 </div>
 <details id="recap" hidden>
-<summary>本期复盘</summary><div id="recap-lines"></div>
+<summary>本期复盘</summary><p id="round-lesson" hidden></p><div id="recap-lines"></div>
 <a id="renew-round" class="text-button" hidden>筹备下一期</a>
 <button id="save-recap" type="button" class="secondary">保存复盘草稿</button>
 </details>
@@ -247,6 +249,7 @@
 <span>我确认有权使用相关素材，同意本张作品在本期活动中公开展示和投票。</span>
 </label>
 <label class="consent" id="shop-consent"><input id="showcase" type="checkbox"><span>也在本期咖啡亭和现场大屏展出</span></label>
+<label class="consent" id="retain-consent" hidden><input id="retain" type="checkbox"><span>允许本企划跨期在店内和大屏展出，撤回即停止</span></label>
 <p class="fine-print">每人一张有效投稿。新投稿会替换旧版并重新审核。</p>
 <button id="submit-entry" class="primary" type="submit">提交审核</button>
 <p id="submit-notice" class="notice" role="status"></p>

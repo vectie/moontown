@@ -42,9 +42,11 @@ test('organizers see unavailable grant state before filling a launch workbook',(
   assert.equal(launchAvailability({...app,grant:{...app.grant,remaining_instances:0}},cstMillis('2026-11-08T09:00')).reason,'授权额度已用完');
 });
 test('publishing preview keeps the actual public wording and schedule without private application fields',()=>{
-  const activity={...launchPayload(launch,app),scope:'最新作品要求',prize_plan:'主办修改后的兑奖方式',contact:'private-contact',proposal:'private-plan',binding:{provider_path:'/private/provider'}};
+  const activity={...launchPayload({...launch,lesson:'  private-lesson  '},app),scope:'最新作品要求',prize_plan:'主办修改后的兑奖方式',contact:'private-contact',proposal:'private-plan',binding:{provider_path:'/private/provider'}};
+  assert.equal(activity.lesson,'private-lesson');
+  assert.equal('lesson' in launchPayload(launch,app),false);
   const rows=launchPreviewRows(activity),preview=JSON.stringify(rows);
   assert.ok(preview.includes('最新作品要求'));assert.ok(preview.includes('主办修改后的兑奖方式'));
   assert.deepEqual(rows.find(([label])=>label==='投票截止'),['投票截止','2026-11-13 17:00']);
-  assert.doesNotMatch(preview,/private-contact|private-plan|private\/provider/);
+  assert.doesNotMatch(preview,/private-lesson|private-contact|private-plan|private\/provider/);
 });

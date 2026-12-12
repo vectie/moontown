@@ -148,3 +148,9 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 @media(max-width:640px){.street-window{left:12px;bottom:154px}.street-art-preview{width:94px;gap:5px;padding:5px;font-size:12px}}
 @media(max-height:520px){.street-art-preview{width:68px;padding:4px}.street-art-preview span{display:none}.street-window{bottom:88px}}
 .street-destinations[data-layout="pins"] ~ .street-window:has(.street-gallery:not([open])) {top:94px;bottom:auto}
+
+#street-shop-art .visit-original { display:block; }
+#street-shop-art .visit-next {
+  display:flex; align-items:center; justify-content:center; min-height:44px;
+  margin-bottom:8px; color:inherit; font-weight:600; text-underline-offset:4px;
+}

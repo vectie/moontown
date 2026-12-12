@@ -30,7 +30,9 @@ function present(entry,event) {
   if(topic==='就让这大雪落下') title.replaceChildren('就让这',document.createElement('br'),'大雪落下');
  }
  document.title=event?.name||'未来社区创意活动';
- document.querySelector('.series').textContent=event?.name?.split(/[：:]/)[0] || '未来社区创意活动';
+ const series=document.querySelector('.series');
+ series.textContent=event?.name?.split(/[：:]/)[0] || '未来社区创意活动';
+ series.hidden=series.textContent===topic;
  display.dataset.phase=entry.phase;
  direct.textContent=entry.label;
  caption.textContent='扫码'+entry.label;
@@ -45,7 +47,7 @@ if(params.has('series') || params.has('venue')){
  scan.closest('figure').hidden=true;
 }
 async function connect(){
- const {watchCoffee,publicEndpoint,shopScope,shopCode,showExhibit}=await import('/town/coffee-entry.js');
+ const {watchCoffee,publicEndpoint,shopScope,shopCode,shopArtwork}=await import('/town/coffee-entry.js');
  const root=new URL('/town/',location.origin);
  const scope=shopScope(location.href);
  if(scope){
@@ -59,15 +61,14 @@ async function connect(){
   scan.replaceChildren(await shopCode(href.href));
  }
  const address=publicEndpoint(scope,root);
+ const artwork=shopArtwork(kiosk,scope,root);
  let index=0;
  watchCoffee(address,(entry,event,retry,works)=>{
   present(entry,event);
   const allow=Boolean(event) && !(scope && entry.target==='exhibit');
   direct.hidden=!allow;
   scan.closest('figure').hidden=!allow;
-  const base=scope && event?'api/activities/'+event.id+'/':'api/creative/';
-  const work=works.length ? works[index++ % works.length] : null;
-  showExhibit(kiosk,work,new URL(base,root));
+  artwork.update(event,works.length?works[index++ % works.length]:null);
  });
 }
 connect().catch(()=>{direct.hidden=true;scan.closest('figure').hidden=true});

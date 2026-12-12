@@ -1,4 +1,4 @@
-import { coffeeEntry,creationPhase,resolveRound,recapLines,shopScope,previousActivity,renewalSource } from './coffee-entry.js';
+import { coffeeEntry,creationPhase,resolveRound,recapLines,shopScope,previousActivity,watchVenue,showVisit,renewalSource } from './coffee-entry.js';
 import { coffeeAuth } from './coffee-auth.js';
 import { scopedDraftStore } from './coffee-drafts.js';
 import { coffeeClaim, claimGroup } from './coffee-claim.js';
@@ -28,6 +28,7 @@ function generationCredits(value,signedIn) {
   if(signedIn && value.generations?.some(job=>['queued','running','needs_reconcile'].includes(job.state)))return '';
   if(value.event_remaining===0)return '本期生成名额已用完 · 已生成图片仍可投稿';
   const personal=signedIn || value.viewer?.guest_id ? value.remaining:value.event.participant_quota;
+  if(!Number.isFinite(personal))return '';
   const remaining=Number.isFinite(value.event_remaining)?Math.min(personal,value.event_remaining):personal;
   return signedIn?`本期还可生成 ${remaining} 张 · 投稿前仅自己可见`:`本期最多可生成 ${remaining} 张 · 投稿前仅自己可见`;
 }
@@ -182,6 +183,11 @@ async function init() {
   }
   const params=new URL(location.href).searchParams;
   const origin=params.get('source') || 'activity-direct';
+  if(!params.has('entry'))watchVenue(scope,new URL('./',location.href),visit=>showVisit($('shop-window'),visit));
+  $('showcase').onchange=()=>{
+    $('retain-consent').hidden=!params.has('activity') || !$('showcase').checked;
+    $('retain').checked=false;
+  };
   $('shop-consent').hidden=location.pathname.includes('coffee-week');
   if(params.has('activity')){
     $('shop-consent').querySelector('span').textContent='也在本期现场大屏展出';
@@ -267,7 +273,15 @@ async function init() {
   };
   const active = () => state?.generations?.some((job) => ["queued", "running", "needs_reconcile"].includes(job.state));
   const open = () => state && Date.now() + clockOffset >= Number(state.event.opens_ms) && Date.now() + clockOffset < Number(state.event.deadline_ms);
+  let historyRequest;
+  function clearHistory(){
+    historyRequest?.abort();
+    historyRequest=null;
+    $('older-works').replaceChildren();
+    $('older-works').hidden=true;
+  }
   function clearPrivate() {
+    clearHistory();
     downloadController?.abort();
     downloadController = null;
     $('download').disabled = false;
@@ -294,7 +308,7 @@ async function init() {
     $("moderation").hidden = true;
     $('recap-lines').replaceChildren();delete $('recap-lines').dataset.version;
     $('recap').hidden=true;$('recap').open=false;renewalKey='';
-    for(const id of ['older-works','renew-round']){$(id).hidden=true;$(id).removeAttribute('href');}
+    clearRenewal();
     $("host-shortcut").hidden = true;
     $('vote-feedback').textContent = '';
     rankingKey = '';
@@ -605,6 +619,52 @@ async function init() {
   function showWall(value){wall=value;if(state){renderOwnWall();if(wall==='mine')showPersonalProgress(true);}}
   $('wall-public').onclick=()=>showWall('public');
   $('wall-mine').onclick=()=>showWall('mine');
+  function renderHistory(mine,hasWorks) {
+    const activity=state.activity?.id, person=actor;
+    if(!activity || activity!==params.get('activity')){clearHistory();return;}
+    // Guest cookies are per edition. Retain only a route in this tab, never
+    // an anonymous identity or image. Signed-in history comes from the server.
+    let prior='';
+    if(!person){
+      try { prior=previousActivity(sessionStorage,scope,'visitor',activity,hasWorks && Boolean(state.viewer.guest_id)); }catch{}
+    }
+    const panel=$('older-works');
+    if(!mine){clearHistory();return;}
+    if(historyRequest)return;
+    const draw=rounds=>{
+      panel.replaceChildren(...rounds.map(({id,title})=>{
+        const url=new URL('coffee-contest.html',location.href);
+        if(scope)url.searchParams.set(scope.key,scope.value);
+        url.searchParams.set('activity',id);
+        url.searchParams.set('wall','mine');
+        if(origin==='street-cafe')url.searchParams.set('source',origin);
+        url.hash='gallery';
+        const a=document.createElement('a');
+        a.href=url.href;a.textContent=title?'往期 · '+title:'上次创作';a.className='text-button';
+        return a;
+      }));
+      panel.hidden=rounds.length===0;
+    };
+    if(!person){
+      draw(prior?[{id:prior}]:[]);return;
+    }
+    const request=historyRequest=new AbortController();
+    fetch('./api/program/returns/'+encodeURIComponent(activity),{
+      cache:'no-store',credentials:'same-origin',signal:request.signal
+    }).then(response=>{
+      if(!response.ok)throw new Error('history');
+      return response.json();
+    }).then(value=>{
+      if(historyRequest!==request || person!==actor || value?.account_id!==person)return;
+      draw(value.activities.sort((a,b)=>Number(b.opens_ms)-Number(a.opens_ms)));
+    }).catch(()=>{
+      if(historyRequest!==request || person!==actor)return;
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='text-button';retry.textContent='重新加载往期作品';
+      retry.onclick=()=>{clearHistory();renderHistory(true,hasWorks);};
+      panel.replaceChildren(retry);panel.hidden=false;
+    });
+  }
   function renderOwnWall(){
     const mine=wall==='mine' || wall==='auto' && Boolean(state.generations?.length);
     $('wall-public').setAttribute('aria-pressed',String(!mine));$('wall-mine').setAttribute('aria-pressed',String(mine));
@@ -614,21 +674,7 @@ async function init() {
     $('vote-note').hidden=mine || !state.gallery.length && !state.voting_url;
     if(mine)$('my-entry').hidden=true;
     const works=personalWorks(state), jobs=works.map(item=>item.job);
-    const older=$('older-works');
-    older.hidden=true;
-    if(actor && scope && state.activity?.id===params.get('activity')) {
-      try {
-        const prior=previousActivity(localStorage,scope,actor,state.activity.id,jobs.length>0);
-        if(mine && prior) {
-          const link=new URL('coffee-contest.html',location.href);
-          link.searchParams.set(scope.key,scope.value);
-          link.searchParams.set('activity',prior);
-          link.searchParams.set('wall','mine');
-          if(params.get('source')==='street-cafe')link.searchParams.set('source','street-cafe');
-          link.hash='gallery';older.href=link.href;older.hidden=false;
-        }
-      }catch{ /* Storage may be unavailable; this wall still works. */ }
-    }
+    renderHistory(mine,jobs.length>0);
     $('own-wall-empty').hidden=!mine || jobs.length>0;
     if (mine && !jobs.length && active()) {
       $('own-wall').replaceChildren();ownWallKey='';
@@ -716,6 +762,10 @@ async function init() {
   }
   // Only an open, current operator recap needs to look up the remaining quota.
   let renewalKey='';
+  function clearRenewal(){
+    $('renew-round').hidden=true;$('renew-round').removeAttribute('href');
+    $('round-lesson').hidden=true;$('round-lesson').textContent='';
+  }
   async function syncRenewal(){
     const link=$('renew-round');
     const eligible=$('recap').open && !$('recap').hidden && actor && state?.activity?.management_allowed &&
@@ -724,7 +774,7 @@ async function init() {
     const key=eligible?[actor,state.activity.id,state.revision].join(':'):'';
     if(key===renewalKey)return;
     renewalKey=key;
-    link.hidden=true;link.removeAttribute('href');
+    clearRenewal();
     if(!eligible)return;
     try{
       const response=await fetch('./api/program/mine',{cache:'no-store',credentials:'same-origin'});
@@ -732,6 +782,10 @@ async function init() {
       const program=await response.json();
       if(renewalKey!==key || program.viewer?.account_id!==actor)return;
       const round=program.activities.find(a=>a.id===state.activity.id);
+      if(round?.lesson){
+        $('round-lesson').textContent='本期尝试 · '+round.lesson;
+        $('round-lesson').hidden=false;
+      }
       if(!renewalSource(program,round))return;
       link.href='./activity-program.html?renew='+encodeURIComponent(round.id);
       link.hidden=false;
@@ -1032,6 +1086,7 @@ async function init() {
     saveDraft();
     $("consent").checked = false;
     $('showcase').checked = false;
+    $('showcase').onchange();
     notice("", false, "submit-notice");
     $("submit-dialog").showModal();
     fitDialog();
@@ -1098,7 +1153,7 @@ async function init() {
   };
   $("submit-form").onsubmit = async (event) => {
     event.preventDefault();
-    if (await perform("submit", { generation_id: selected, title: $("entry-title").value, display_name: $("display-name").value, consent: $("consent").checked, showcase:!$('shop-consent').hidden && $('showcase').checked }, "submit-notice")) {
+    if (await perform("submit", { generation_id: selected, title: $("entry-title").value, display_name: $("display-name").value, consent: $("consent").checked, showcase:!$('shop-consent').hidden && $('showcase').checked, retain:!$('retain-consent').hidden && $('retain').checked }, "submit-notice")) {
       drafts.writeNickname(actor,$('display-name').value);saveDraft();
       $("submit-dialog").close();
       showWall('mine');

@@ -22,7 +22,11 @@ const program={server_ms:now,revision:1,viewer:{account_id:'host'},template:{},v
     topic:'给未来中心的一封信',scope:'一张街区插画',first_person_solution:'画下从窗边看到的街区。',prize_plan:'主办选展',
     opens_ms:now-1000,awards_ms:now+720000,may_manage:true,event_quota:8,participant_quota:2}))}
 const venue='e'.repeat(64)
-let events=[],failed=false,scene='empty',writes=0
+let events=[],failed=false,scene='empty',writes=0,kept=null,link=null
+const first='d'.repeat(64),later='f'.repeat(64)
+const work={id:'c'.repeat(64),generation_id:'b'.repeat(64),showcase:true,retain:true,title:'墨色未来',display_name:'画友'}
+let buyer='',priorQueries=0,cutaways=0
+const originalRoute='/town/api/activities/'+first+'/images/'+work.generation_id
 const errors=[]
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'})
@@ -30,7 +34,7 @@ page.setDefaultTimeout(40000)
 page.on('pageerror',e=>errors.push(e.stack || e.message))
 const shot=async name=>{
   if(!output)return
-  if(['01-street','03-mobile','05-return'].includes(name)){
+  if(['01-street','03-mobile','05-return','11-meeting','14-note'].includes(name)){
     await page.waitForFunction(()=>document.documentElement.dataset.landmarkModels==='ready')
     await page.waitForLoadState('networkidle')
   }
@@ -46,6 +50,14 @@ const json=(route,value,status=200)=>route.fulfill({status,json:value})
 await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),p=url.pathname
   if(url.origin!==origin)return route.abort()
+  if(p==='/town/landmark-studio/equipment.html')cutaways++
+  if(p.startsWith(originalRoute))return route.fulfill({path:resolve(display,'assets/award-second-ink-thumb.webp')})
+  if(p.startsWith('/town/api/program/window/'))return json(route,{exhibit:kept?{activity_id:first,work,link}:null})
+  if(p.startsWith('/town/api/program/returns/')){
+    priorQueries++
+    if(priorQueries===1)return json(route,{},503)
+    return json(route,{account_id:buyer,activities:buyer==='reader'?[{id:first,title:'之前的一期',opens_ms:now-400000}]:[]})
+  }
   if(p==='/town/platform-scope.js')return route.fulfill({contentType:'text/javascript',body:"globalThis.__MOONTOWN_PUBLIC_PLATFORM=true;globalThis.__MOONTOWN_ACCOUNT_SCOPE='public'"})
   if(p==='/town/secret-compute-room.json')return json(route,JSON.parse(RUNTIME_TEXT_SNAPSHOTS.find(s=>s.url==='./secret-compute-room.json').fallback))
   if(p==='/town/account/self.json')return json(route,{},401)
@@ -60,6 +72,15 @@ await page.route('**/*',async route=>{
   }
   if(p==='/town/api/program/actions'){
     const {action,payload,expected_actor_id}=request.postDataJSON()
+    if(action==='set-exhibit'){
+      assert.equal(expected_actor_id,'host')
+      assert.deepEqual(payload,{venue_id:venue,application_id:'b',expected_revision:2,activity_id:first,entry_id:work.id,event_id:'g3'})
+      kept={activity_id:first,entry_id:work.id,event_id:'g3'}
+      link={section:'events',id:'g3',title:'一层发起的画友会'}
+      program.venues[0].exhibit=kept
+      program.venues[0].revision++;program.revision++
+      return json(route,program)
+    }
     assert.equal(action,'bind-venue');assert.equal(expected_actor_id,'host')
     if(writes===0)assert.deepEqual(payload,{name:'一层咖啡亭',application_id:'a'})
     else assert.deepEqual(payload,{venue_id:venue,expected_revision:1,application_id:'b'})
@@ -68,15 +89,15 @@ await page.route('**/*',async route=>{
     return json(route,program)
   }
   if(p==='/town/api/program/mine')return json(route,program)
-  if(p==='/town/api/program/public')return json(route,{...program,viewer:{},applications:[],venues:program.venues.map(({revision,...v})=>v)})
-  if(p.startsWith('/town/api/activities/')){
+  if(p==='/town/api/program/public')return json(route,{...program,viewer:{},applications:[],activities:program.activities.map(({lesson,...a})=>a),venues:program.venues.map(({revision,exhibit,...v})=>v)})
+  if(p.startsWith('/town/api/activities/') && !p.includes('/images/')){
     const id=p.split('/')[4],act=program.activities.find(a=>a.id===id)
     const own=scene==='host' && p.endsWith('mine')
     return json(route,{server_ms:own?now+730000:now,revision:2,activity:{id,status:act.status,generation_allowed:true,management_allowed:own},
-      viewer:{account_id:own?'host':'',operator:own},
+      event_remaining:7,viewer:{account_id:own?'host':p.endsWith('mine')?buyer:'',operator:own},
       recap:own?{event_id:id,revision:2,works:8,submitted:0,approved:0,creators:4,exhibits:0,pending:0,failed:0,channels:[]}:null,
       event:{id,name:act.title,topic:act.title,opens_ms:now-1000,deadline_ms:now+20000,voting_opens_ms:now+30000,
-        voting_closes_ms:now+60000,awards_ms:now+720000,provider_ready:true},entries:[],generations:[],gallery:[],awards:[],review_queue:[],remaining:2})
+        voting_closes_ms:now+60000,awards_ms:now+720000,participant_quota:2,provider_ready:true},entries:[],generations:[],gallery:id===first?[work,{...work,id:'8'.repeat(64),retain:false,title:'仅限当期'}]:[],awards:[],review_queue:[],remaining:2})
   }
   if(p.startsWith('/town/api/creative/')){errors.push('unexpected fallback to default coffee');return json(route,{},404)}
   const root=p.startsWith('/town/')?town:p.startsWith('/disp/')?resolve(display):''
@@ -183,8 +204,10 @@ try{
   await visit('/town/coffee-contest.html?series=a')
   await page.waitForURL(/activity=round-a/)
   scene='host'
+  program.activities[1].lesson='只改海报的位置'
   await visit('/town/coffee-contest.html?activity=round-b#moderation')
   await click('#recap summary')
+  await page.getByText('本期尝试 · 只改海报的位置').waitFor()
   await click('#renew-round')
   await page.getByText(/上期 · 完成 8 件/).waitFor()
   assert.equal(await page.locator('#launch-name').inputValue(),'小满来信')
@@ -196,6 +219,104 @@ try{
   await visit('/town/coffee-contest.html?venue=missing')
   await page.getByText('暂无公开活动').waitFor()
   assert.equal(await page.locator('#create-form').isVisible(),false)
+  // Another round opens under the same grant. The invitation changes, the
+  // retained exhibit does not. A second visitor can open the public note.
+  program.activities=program.activities.filter(a=>a.application_id!=='b')
+  const template={...program.activities[0],application_id:'b'}
+  program.activities.push({...template,id:first,title:'之前的一期',opens_ms:now-720000,awards_ms:now-1000},
+    {...template,id:later,title:'下期征集',opens_ms:now+5000})
+  events.find(e=>e.id==='g3').equipment='ST-01'
+  await visit('/town/activity-program.html')
+  const picker=page.locator('#exhibit-'+first)
+  await picker.locator('summary').click()
+  await picker.getByLabel('关联分享').selectOption('g3')
+  assert.equal(await picker.getByRole('combobox',{name:'作品'}).locator('option').count(),1)
+  await picker.getByText('留在本店',{exact:true}).click()
+  await picker.locator('summary').filter({hasText:'本店留展'}).waitFor()
+  await visible('.exhibit-preview')
+  await shot('08-exhibit')
+  scene='guest'
+  await visit(kiosk)
+  await visible('#current-art .visit-original')
+  assert.equal(new URL(await page.locator('#current-art .visit-original').getAttribute('href')).searchParams.get('entry'),work.id)
+  for(const [width,height] of [[1280,800],[3840,2160],[390,844]]){
+    await page.setViewportSize({width,height})
+    await page.locator('#current-art .visit-next').click({trial:true,timeout:4000})
+    assert.ok(await page.locator('#current-art').evaluate(art=>
+      art.getBoundingClientRect().bottom<=document.querySelector('.bottom-banner').getBoundingClientRect().top))
+    assert.ok(await page.locator('.entry figcaption').evaluateAll(labels=>
+      labels.every(label=>parseFloat(getComputedStyle(label).fontSize)>=12 && label.scrollWidth<=label.clientWidth)))
+    if(width===1280)await shot('09-display')
+  }
+  await mobile()
+  await visit('/town/coffee-contest.html?venue='+venue)
+  await page.waitForURL(new RegExp('activity='+later))
+  await visible('#shop-window .visit-next')
+  const visibleMs=Math.round(await page.evaluate(()=>performance.now()))
+  await shot('10-visit')
+  await click('#shop-window .visit-original')
+  await visible('#gallery-grid [data-entry-id="'+work.id+'"]:focus')
+  assert.equal(new URL(page.url()).searchParams.get('activity'),first)
+  assert.equal(await page.locator('#shop-window img').count(),0)
+  await page.goBack({waitUntil:'domcontentloaded'})
+  await visible('#shop-window .visit-next')
+  assert.equal(new URL(page.url()).searchParams.get('activity'),later)
+  assert.equal(cutaways,0)
+  await click('#shop-window .visit-next')
+  await visible('#nh-view-equipment')
+  assert.equal(cutaways,0)
+  await shot('11-meeting')
+  const openedAt=Date.now()
+  await click('#nh-view-equipment')
+  const frame=page.frameLocator('.nh-equipment iframe')
+  await frame.locator('#equipment-close-cutaway').waitFor({timeout:60000})
+  await page.locator('.nh-equipment iframe').waitFor()
+  await page.locator('.nh-equipment > button[hidden]').waitFor({state:'attached'})
+  assert.equal(cutaways,1)
+  const modelMs=Date.now()-openedAt
+  await shot('12-machine')
+  const closedAt=Date.now()
+  await frame.locator('#equipment-close-cutaway').click()
+  await page.locator('.nh-equipment').waitFor({state:'detached'})
+  await visible('#nh-view-equipment:focus')
+  console.log('Local Chromium, ms (final page to invitation, click to controls, close to focus)',visibleMs,modelMs,Date.now()-closedAt)
+  scene='mine'
+  link={section:'stories',id:'note',title:'窗边的画'}
+  events.find(e=>e.id==='g3').state='ended'
+  await visit(street+'&venue='+venue)
+  await visible('.street-art-preview')
+  await page.waitForFunction(()=>document.documentElement.dataset.landmarkModels==='ready')
+  await click('.street-art-preview')
+  await page.locator('#street-shop-art .visit-next').filter({hasText:'看讲解'}).waitFor()
+  await page.waitForLoadState('networkidle')
+  await shot('13-cafe')
+  await click('#street-shop-art .visit-next')
+  await panel.getByText('会后的记录').waitFor()
+  await visible('#nh-view-equipment')
+  await shot('14-note')
+  await click('#nh-view-equipment')
+  await frame.locator('#equipment-close-cutaway').waitFor({timeout:60000})
+  await frame.locator('#equipment-close-cutaway').click()
+  await visible('#nh-view-equipment:focus')
+  assert.equal(cutaways,2)
+  assert.equal(priorQueries,0)
+  buyer='reader'
+  await visit('/town/coffee-contest.html?venue='+venue+'&wall=mine#gallery')
+  await click('#older-works button')
+  await visible('#older-works a')
+  assert.equal(new URL(await page.locator('#older-works a').getAttribute('href')).searchParams.get('activity'),first)
+  assert.equal(priorQueries,2)
+  kept=null;buyer='other'
+  await Promise.all([
+    page.waitForResponse(res=>res.url().includes('/returns/')),
+    visit('/town/coffee-contest.html?venue='+venue+'&wall=mine#gallery')
+  ])
+  assert.equal(await page.locator('#older-works a').count(),0)
+  assert.equal(await page.locator('#shop-window img').count(),0)
+  await visit(kiosk)
+  await visible('.qr-frame canvas')
+  assert.equal(await page.locator('#current-art img').count(),0)
+  console.log('Kept work, invitation, ST-01 cutaway, note, private history, switch and withdrawal passed')
   assert.deepEqual(errors,[])
   console.log('One printed QR, cancel and confirm renewal, display, cafe, old series and withdrawn venue passed')
 }catch(error){

@@ -216,10 +216,8 @@ fn render_street_living_room(
   view : TownCanvasViewState,
 ) -> @rabbita.Html {
   let now = browser_now_ms()
-  let archive = public_platform_enabled() &&
-    !model.street_overview &&
-    !model.neighborhood.open &&
-    !model.neighborhood.loading &&
+  let venue = !current_browser_query_param("venue").is_empty()
+  let quiet = !model.neighborhood.loading &&
     model.neighborhood.error.is_empty() &&
     model.neighborhood.snapshot is Some(summary) &&
     street_cafe_scope().is_empty() &&
@@ -229,6 +227,10 @@ fn render_street_living_room(
     !neighborhood_items(summary, "events").any(e => {
       neighborhood_registration_open(e, now)
     })
+  let archive = public_platform_enabled() &&
+    !model.street_overview &&
+    !model.neighborhood.open &&
+    (venue || quiet)
   street_courtyard_state(
     model.street_seated,
     model.street_visit,

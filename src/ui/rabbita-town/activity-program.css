@@ -53,3 +53,6 @@
 .venue-qr { display:inline-grid; gap:6px; color:inherit; text-align:center; font-size:14px; }
 .venue-qr canvas { width:min(200px,50vw); height:auto; image-rendering:pixelated; }
 .program-card summary { overflow-wrap:anywhere; }
+
+.venue-form .exhibit-preview { width:76px; aspect-ratio:1; object-fit:contain; }
+.venue-form select { display:block; width:100%; margin-top:6px; }

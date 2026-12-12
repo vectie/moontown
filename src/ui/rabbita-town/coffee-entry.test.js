@@ -135,3 +135,31 @@ test('a renewal needs a live organizer, an available slot and no later round in 
     assert.equal(renewalSource({...program,applications:[{...app,grant:{...grant,...patch}}]},round),null);
   }
 });
+
+import {visitLinks,recapSuggestion} from './coffee-entry.js';
+test('a retained original, the next invitation and a published note have independent destinations',()=>{
+  const scope={key:'venue',value:'shop-a'},root='https://town.test/town/';
+  const work={id:'1'.repeat(64),generation_id:'a'.repeat(64),showcase:true,retain:true};
+  const entry={activity_id:'2'.repeat(64),work,link:{section:'events',id:'g3',title:'一杯知识'}};
+  const visit=visitLinks(scope,root,entry);
+  const original=new URL(visit.original),next=new URL(visit.next.href);
+  assert.equal(original.searchParams.get('entry'),work.id);
+  assert.equal(original.searchParams.get('activity'),entry.activity_id);
+  assert.equal(next.searchParams.get('street-content'),'events/g3');
+  assert.equal(next.searchParams.get('venue'),scope.value);
+  assert.equal(next.searchParams.has('activity'),false);
+  assert.equal(next.pathname,'/town/');
+  assert.equal(visitLinks(scope,root,{...entry,link:{section:'stories',id:'note'}}).next.label,'看讲解');
+  assert.equal(visitLinks(scope,root,{...entry,link:null}).next,null);
+  assert.equal(visitLinks(scope,root,{...entry,link:{section:'events',id:'../admin'}}).next,null);
+  assert.equal(visitLinks(scope,root,{...entry,work:{...work,retain:false}}),null);
+  assert.equal(visitLinks(scope,root,{...entry,work:{...work,showcase:false}}),null);
+  assert.equal(visitLinks({key:'series',value:'shop-a'},root,entry),null);
+  assert.equal(visitLinks(scope,root,null),null);
+});
+test('an operator sees a question, not an inferred preference, when people keep their work private',()=>{
+  const data={revision:2,event,viewer:{operator:true},recap:{event_id:event.id,revision:2,works:4,submitted:0}};
+  assert.match(recapSuggestion(data),/想私藏/);
+  assert.equal(recapSuggestion({...data,revision:3}),'');
+  assert.equal(recapSuggestion({...data,viewer:{operator:false}}),'');
+});

@@ -221,6 +221,7 @@ test "event validation and checkin distinguish real time state and confirmed att
     id: "event",
     title: "活动",
     description: "说明",
+    equipment: "",
     place_id: "",
     location: "广场",
     starts: "2099-01-01T10:00:00",

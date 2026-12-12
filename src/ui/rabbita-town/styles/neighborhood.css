@@ -97,3 +97,8 @@
 @media (prefers-reduced-motion: reduce) {
   .neighborhood-panel *, .neighborhood-panel *::before, .neighborhood-panel *::after { transition: none !important; animation: none !important; }
 }
+
+.nh-equipment { width:100dvw; height:100dvh; max-width:none; max-height:none; padding:0; border:0; background:var(--town-ui-paper); }
+.nh-equipment iframe { width:100%; height:100%; display:block; border:0; }
+.nh-equipment > button { position:absolute; z-index:1; right:16px; bottom:16px; }
+.nh-equipment > button[hidden] { display:none; }

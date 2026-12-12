@@ -577,6 +577,17 @@ fn render_neighborhood_detail(
               },
             ),
           ),
+          if neighborhood_has_demo(state, item) {
+            button(
+              type_="button",
+              id="nh-view-equipment",
+              class="nh-button",
+              on_click=@cmd.custom_cmd(_ => neighborhood_inspect()),
+              town_ui_label("inspect", "看天车剖视 · ST-01"),
+            )
+          } else {
+            @html.nothing
+          },
           if state.section == "events" &&
             state.snapshot is Some(snapshot) &&
             neighborhood_public_note(snapshot, state.selected_id) is Some(note) {
@@ -892,3 +903,57 @@ fn neighborhood_public_note(snapshot : Json, event_id : String) -> Json? {
     neighborhood_text(s, "event_id") == event_id
   })
 }
+
+///|
+/// Notes derive their demonstration from the public event. Never parse a URL
+/// out of a user-authored title, description or question.
+fn neighborhood_has_demo(state : NeighborhoodState, item : Json) -> Bool {
+  let event = if state.section == "events" {
+    item
+  } else {
+    let parent = neighborhood_text(item, "event_id")
+    guard !parent.is_empty() &&
+      state.snapshot is Some(snapshot) &&
+      neighborhood_items(snapshot, "events")
+      .iter()
+      .find_first(row => neighborhood_text(row, "id") == parent)
+      is Some(original) else {
+      return false
+    }
+    original
+  }
+  neighborhood_text(event, "equipment") == "ST-01" &&
+  ["published", "ended"].contains(neighborhood_text(event, "state"))
+}
+
+///|
+/// A modal child keeps the town, draft and selected item mounted. Disposing
+/// the child on close releases the scene and the render loop.
+extern "js" fn neighborhood_inspect() -> Unit =
+  #| () => {
+  #|   const opener=document.getElementById('nh-view-equipment');
+  #|   if(!opener || document.querySelector('.nh-equipment'))return;
+  #|   const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+  #|   dialog.className='nh-equipment';
+  #|   frame.title='天车机械剖视 · ST-01';
+  #|   dialog.setAttribute('aria-label',frame.title);
+  #|   const back=document.createElement('button');
+  #|   back.className='nh-button';
+  #|   back.textContent='返回';
+  #|   back.onclick=()=>dialog.close();
+  #|   const receive=e=>{
+  #|     if(e.source!==frame.contentWindow || e.origin!==location.origin)return;
+  #|     if(e.data==='moontown:close-cutaway')dialog.close();
+  #|     if(e.data==='moontown:cutaway-ready')back.hidden=true;
+  #|   };
+  #|   window.addEventListener('message',receive);
+  #|   dialog.onclose=()=>{
+  #|     window.removeEventListener('message',receive);
+  #|     dialog.remove();
+  #|     if(opener.isConnected)opener.focus({preventScroll:true});
+  #|   };
+  #|   frame.src=new URL('./landmark-studio/equipment.html?inspect=ST-01',document.baseURI).href;
+  #|   dialog.append(back,frame);
+  #|   document.body.append(dialog);
+  #|   dialog.showModal();
+  #| }

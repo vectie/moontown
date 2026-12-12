@@ -108,6 +108,38 @@ fn render_neighborhood_manage_events(
                 },
                 disabled=busy,
               ),
+              button(
+                type_="button",
+                class=if form.equipment == "ST-01" {
+                  "nh-button nh-button-primary"
+                } else {
+                  "nh-button"
+                },
+                disabled=busy,
+                attrs=@html.Attrs::build().aria_pressed(
+                  (form.equipment == "ST-01").to_string(),
+                ),
+                on_click=dispatch(
+                  NeighborhoodManageEvent(
+                    EventField(
+                      "equipment",
+                      if form.equipment == "ST-01" {
+                        ""
+                      } else {
+                        "ST-01"
+                      },
+                    ),
+                  ),
+                ),
+                town_ui_label(
+                  "inspect",
+                  if form.equipment == "ST-01" {
+                    "已附天车剖视 · ST-01"
+                  } else {
+                    "附上天车剖视 · ST-01"
+                  },
+                ),
+              ),
               div(class="nh-grid", [
                 neighborhood_manage_field(
                   "nh-event-starts",

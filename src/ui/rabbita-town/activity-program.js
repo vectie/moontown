@@ -1,5 +1,5 @@
 import {coffeeAuth} from './coffee-auth.js';
-import {currentRound,shopCode,recapSuggestion,launchAvailability,renewalSource} from './coffee-entry.js';
+import {currentRound,shopCode,exhibitedWorks,recapSuggestion,launchAvailability,renewalSource} from './coffee-entry.js';
 export {launchAvailability};
 
 const appFields = {title:'app-title',topic:'app-topic',scope:'app-scope',audience:'app-audience',proposal:'app-proposal',prize_plan:'app-prizes',contact:'app-contact',cash_budget_cny:'app-cash',requested_instances:'app-instances',requested_total_quota:'app-total',requested_participant_quota:'app-person'};
@@ -40,6 +40,7 @@ export function launchPayload(values,app) {
   if (!grant || grant.status!=='active') throw new Error('活动授权不可用，请查看审核结果。');
   if (Number(grant.remaining_instances)<=0) throw new Error('已用完获批期数，请申请新的活动计划。');
   const result={application_id:app.id};
+  if(values.lesson?.trim())result.lesson=text(values.lesson,'launch-lesson',240);
   for (const [key,max] of Object.entries({title:120,topic:200,scope:2000,first_person_solution:2000,prize_plan:2000})) result[key]=text(values[key],`launch-${({title:'name',first_person_solution:'solution',prize_plan:'prizes'})[key] || key}`,max);
   const dateFields={opens_ms:'launch-opens',deadline_ms:'launch-deadline',voting_opens_ms:'launch-voting',voting_closes_ms:'launch-close',awards_ms:'launch-awards'};
   for (const [key,id] of Object.entries(dateFields)) result[key]=cstMillis(values[key],id);
@@ -196,6 +197,76 @@ function init() {
     };
     return form;
   }
+  // Fetch a single edition only when its owner opens the picker.
+  function exhibitPicker(venue,activity) {
+    const content=node('div'), kept=venue.exhibit?.activity_id===activity.id;
+    const panel=details(kept?'本店留展':'选一件留展',content);
+    panel.id='exhibit-'+activity.id;
+    const stamp={application_id:venue.application_id,venue_id:venue.id,expected_revision:venue.revision};
+    const save=async(action,fields={})=>{
+      const result=await write(action,{...stamp,...fields});
+      if(!result){$('program-notice').scrollIntoView({block:'nearest'});return;}
+      const updated=$(panel.id);
+      if(updated){updated.open=true;updated.querySelector('summary').focus();}
+    };
+    panel.ontoggle=async()=>{
+      if(!panel.open || content.childElementCount)return;
+      const status=node('p','正在查看作品…');
+      status.setAttribute('role','status');content.append(status);
+      if(kept)content.append(button('撤下留展',()=>save('clear-exhibit')));
+      const [gallery,street]=await Promise.allSettled([
+        request('../activities/'+activity.id+'/public',{credentials:'omit'}),
+        request('../neighborhood/public',{credentials:'omit'})
+      ]);
+      if(!panel.isConnected)return;
+      if(gallery.status==='rejected'){
+        status.textContent='作品暂时无法加载。';
+        content.append(button('重试',()=>{content.replaceChildren();panel.ontoggle();}));
+        return;
+      }
+      const works=exhibitedWorks(gallery.value).filter(w=>w.retain===true);
+      if(!works.length){status.textContent='本期暂无允许跨期展出的作品';return;}
+      status.remove();
+      const form=node('form',undefined,'venue-form');
+      const photo=node('img');
+      photo.className='exhibit-preview';photo.alt='';
+      const field=label=>{
+        const row=node('label',label),select=node('select');
+        row.append(select);form.append(row);return select;
+      };
+      form.append(photo);
+      const choice=field('作品');
+      for(const work of works)choice.add(new Option(work.title+' · '+work.display_name,work.id));
+      if(kept && works.some(w=>w.id===venue.exhibit.entry_id))choice.value=venue.exhibit.entry_id;
+      const agenda=street.value?.payload;
+      const events=(agenda?.events || []).filter(e=>e.state==='published' && Number(e.ends_ms)>Number(gallery.value.server_ms) ||
+        e.state==='ended' && agenda.stories?.some(s=>s.event_id===e.id && s.state==='published'));
+      const meeting=field('关联分享');
+      meeting.add(new Option('仅展示作品',''));
+      for(const event of events)meeting.add(new Option(event.title+' · '+event.location,event.id));
+      if(kept && events.some(e=>e.id===venue.exhibit.event_id))meeting.value=venue.exhibit.event_id;
+      if(!events.length)meeting.parentElement.hidden=true;
+      const preview=()=>{
+        const work=works.find(w=>w.id===choice.value);
+        photo.src='./api/activities/'+activity.id+'/images/'+work.generation_id+'/thumb';
+      };
+      choice.onchange=()=>{meeting.value='';preview();};preview();
+      const submit=node('button',kept?'更新留展':venue.exhibit?'替换本店留展':'留在本店','secondary');
+      submit.type='submit';form.append(submit);
+      form.onsubmit=e=>{
+        e.preventDefault();
+        if(!agenda && kept && venue.exhibit.event_id)return;
+        save('set-exhibit',{activity_id:activity.id,entry_id:choice.value,event_id:meeting.value});
+      };
+      if(!agenda){
+        content.append(node('p','分享暂未连接，请重新打开后重试。'));
+        if(kept && venue.exhibit.event_id)submit.remove();
+        content.append(button('重试',()=>{content.replaceChildren();panel.ontoggle();}));
+      }
+      content.append(form);
+    };
+    return panel;
+  }
   function channelsFor(app) {
     const venue=state.venues?.find(item=>item.application_id===app.id);
     const series='series='+encodeURIComponent(app.id);
@@ -241,7 +312,8 @@ function init() {
     $('activity-list').replaceChildren(...activities.map(activity=>{
       const card=node('article',undefined,'program-card');card.id=`activity-${activity.id}`;
       card.append(node('h3',activity.title),node('span',activityStates[activity.status] || activity.status,'state'));
-      if(activity.reason)card.append(node('p',activity.reason));
+      if(activity.lesson)card.append(details('本期尝试',node('p',activity.lesson)));
+      if(activity.reason && activity.status!=='published')card.append(node('p',activity.reason));
       const actions=node('div',undefined,'actions');
       card.append(actions);
       if(['published','paused'].includes(activity.status)){
@@ -263,6 +335,9 @@ function init() {
           if(requestedRound===activity.id)renew=()=>openLaunch(sourceApplication,activity);
           actions.append(button('筹备下一期',()=>openLaunch(sourceApplication,activity)));
         }
+        const venue=state.venues?.find(v=>v.application_id===activity.application_id && v.revision);
+        if(venue && (venue.exhibit?.activity_id===activity.id ||
+          activity.status==='published' && activity.may_manage))card.append(exhibitPicker(venue,activity));
         if(sourceApplication && currentRound(state,activity.application_id)?.id===activity.id){
           card.append(channelsFor(sourceApplication));
         }
@@ -408,6 +483,7 @@ function init() {
     const grant=app.grant,start=Math.ceil(Math.max(Number(state.server_ms || Date.now())+300000,Number(previous?.awards_ms || 0)+60000,Number(grant.starts_ms))/60000)*60000;
     const span=Math.min(8*86400000,Number(grant.ends_ms)-start);
     if(span<1800000){notify('授权剩余时间不足，请先申请延长有效期。',true);return;}
+    $('lesson-field').hidden=!previous;
     showLesson(previous);
     const moments={'launch-opens':start,'launch-deadline':start+span*.6,'launch-voting':start+span*.65,'launch-close':start+span*.9,'launch-awards':start+span*.95};
     for(const [id,millis]of Object.entries(moments))$(id).value=cstInput(millis);
@@ -417,7 +493,7 @@ function init() {
     $('grant-summary').textContent=`剩余 ${grant.remaining_instances} 期 · ${grant.remaining_generation_quota} 次生成 · ${grant.remaining_cash_budget_cny ?? grant.cash_budget_cny} 元`;
     notify('',false,'launch-notice');showLaunchStep(0);$('launch-editor').hidden=false;$('application-editor').hidden=true;setBusy();$('launch-editor').scrollIntoView({block:'start'});$('launch-name').focus({preventScroll:true});
   }
-  function launchValues(){return Object.fromEntries(Object.entries({title:'launch-name',topic:'launch-topic',scope:'launch-scope',first_person_solution:'launch-solution',prize_plan:'launch-prizes',opens_ms:'launch-opens',deadline_ms:'launch-deadline',voting_opens_ms:'launch-voting',voting_closes_ms:'launch-close',awards_ms:'launch-awards',event_quota:'launch-quota',participant_quota:'launch-person',cash_budget_cny:'launch-cash'}).map(([key,id])=>[key,$(id).value]));}
+  function launchValues(){return Object.fromEntries(Object.entries({lesson:'launch-lesson',title:'launch-name',topic:'launch-topic',scope:'launch-scope',first_person_solution:'launch-solution',prize_plan:'launch-prizes',opens_ms:'launch-opens',deadline_ms:'launch-deadline',voting_opens_ms:'launch-voting',voting_closes_ms:'launch-close',awards_ms:'launch-awards',event_quota:'launch-quota',participant_quota:'launch-person',cash_budget_cny:'launch-cash'}).map(([key,id])=>[key,$(id).value]));}
   function showLaunchStep(step){
     launchStep=step;document.querySelectorAll('[data-launch-step]').forEach(el=>el.hidden=Number(el.dataset.launchStep)!==step);
     $('launch-title').textContent=`${['活动落地书','赛程与额度','发布前预览'][step]} · ${step+1}/3`;
@@ -427,7 +503,7 @@ function init() {
     if(launchStep===0){showLaunchStep(1);return;}
     try{
       const payload=launchPayload(launchValues(),latestLaunchApp());
-      $('launch-preview').replaceChildren(node('h3',payload.title),node('p',payload.topic),facts(launchPreviewRows(payload)),node('p',latestLaunchApp().grant.allow_publish?'资源就绪后自动发布。':'生成活动后，由市长核对活动内容并发布。','fine-print'));
+      $('launch-preview').replaceChildren(node('h3',payload.title),node('p',payload.topic),facts([['本期尝试',payload.lesson],...launchPreviewRows(payload)]),node('p',latestLaunchApp().grant.allow_publish?'资源就绪后自动发布。':'生成活动后，由市长核对活动内容并发布。','fine-print'));
       showLaunchStep(2);
     }catch(error){showError(error,'launch-notice');}
   };
