@@ -58,7 +58,7 @@ The current repo shows:
 This makes `MoonBook` the main domain/harness dependency that `moontown` uses to
 turn town-level intent into book-local planning material.
 
-That dependency is now durable in two complementary source pages rather than only
+That dependency is now durable in two complementary source pages instead of only
 in repo docs:
 
 - `wiki/sources/moonbook-readme.md` captures the MoonBook-facing harness and
@@ -109,7 +109,7 @@ See `wiki/sources/moonbook-keeper-call-chain.md`.
 ## Bootstrap Lane Evidence
 
 Bootstrap-lane evidence for MoonBook in this worktree is substantive enough to
-merge here rather than creating a separate concept page.
+merge here instead of creating a separate concept page.
 
 Visible evidence:
 
