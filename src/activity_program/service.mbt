@@ -52,6 +52,7 @@ pub async fn execute(
   let state = read_registry(root)
   let now = clock_after(now, started)
   let (next, target) = match action {
+    "bind-venue" => bind_venue(state, payload, who, now)
     "save-application" => save_application(state, payload, who, now, template)
     "submit-application" => submit_application(state, payload, who, now)
     "review-application" =>

@@ -310,6 +310,30 @@ async test "program HTTP scopes approval and dynamic activities without platform
         "profile_digest": "sha256:" + "c".repeat(64),
       }),
     )
+    let venue : Json = {
+      "application_id": application,
+      "name": "未来中心一层",
+    }
+    for user in ["b", "owner"] {
+      assert_eq(
+        write(user, "api/program/actions", "bind-venue", venue).0.code,
+        403,
+      )
+    }
+    assert_eq(
+      write("a", "api/program/actions", "bind-venue", venue).0.code,
+      200,
+    )
+    guard @json.parse(get("", "api/program/public").1.text())
+      is { "venues": [Object(public_venue)], .. } else {
+      fail("Published venue missing from public listing")
+    }
+    assert_eq(
+      public_venue.get("application_id"),
+      Some(Json::string(application)),
+    )
+    assert_true(public_venue.get("revision") is None)
+    assert_true(public_venue.get("organizer_id") is None)
     let base = "api/activities/" + id + "/"
     let a = @json.parse(get("a", base + "mine").1.text())
     assert_true(
@@ -440,6 +464,14 @@ async test "program HTTP scopes approval and dynamic activities without platform
     assert_true(
       @json.parse(get("a", base + "mine").1.text())
       is { "viewer": { "operator": False, .. }, "review_queue": [], .. },
+    )
+    assert_true(
+      @json.parse(get("", "api/program/public").1.text())
+      is { "venues": [], .. },
+    )
+    assert_true(
+      @json.parse(get("a", "api/program/mine").1.text())
+      is { "venues": [{ "revision": Number(1, ..), .. }], .. },
     )
     assert_eq(get("a", base + "images/" + image).0.code, 404)
     assert_eq(get("b", base + "images/" + image).0.code, 200)

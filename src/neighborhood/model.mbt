@@ -33,6 +33,7 @@ priv struct Event {
   content_revision : Int32?
   title : String
   description : String
+  place_id : String?
   location : String
   starts_ms : UInt64
   ends_ms : UInt64

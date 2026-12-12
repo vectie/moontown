@@ -128,7 +128,19 @@ fn save_event(
   guard capacity >= 1 && capacity <= 10000 else {
     raise InvalidRequest("capacity must be between 1 and 10000")
   }
+  // Older editors send only directions. Absence preserves an existing place.
+  let place_id = match payload {
+    { "place_id": _, .. } =>
+      match text_field(payload, "place_id", 64, optional=true) {
+        "" => None
+        "future-center-g3" => Some("future-center-g3")
+        "cafe" => Some("cafe")
+        _ => raise InvalidRequest("unknown place")
+      }
+    _ => previous.bind(e => e.place_id)
+  }
   let event : Event = {
+    place_id,
     id,
     owner_id: actor,
     content_revision: Some(state.revision + 1),

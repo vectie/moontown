@@ -58,6 +58,9 @@ type Registry
 
 type Template
 
+#derive(@json.FromJson, @json.ToJson)
+type Venue
+
 // Type aliases
 
 // Traits

@@ -103,7 +103,18 @@ struct Audit {
 
 ///|
 #derive(ToJson, FromJson)
+struct Venue {
+  id : String
+  organizer_id : String
+  name : String
+  application_id : String
+  revision : Int32
+}
+
+///|
+#derive(ToJson, FromJson)
 struct Registry {
+  venues : Array[Venue]?
   schema : String
   revision : Int32
   applications : Array[Application]
@@ -153,6 +164,7 @@ pub(all) struct Binding {
 fn empty_registry() -> Registry {
   {
     schema: "moontown.activity-program.v1",
+    venues: None,
     revision: 0,
     applications: [],
     grants: [],

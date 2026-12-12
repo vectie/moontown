@@ -168,6 +168,7 @@ fn snapshot(
   {
     "revision": state.revision,
     "server_ms": now,
+    "venues": venue_projection(state, actor),
     "viewer": { "account_id": actor.unwrap_or(""), "owner": owner },
     "template": {
       "id": template.template_id,
