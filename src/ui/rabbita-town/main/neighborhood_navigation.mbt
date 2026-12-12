@@ -39,3 +39,32 @@ fn initial_neighborhood_requested() -> Bool {
     current_browser_query_param("panel"),
   )
 }
+
+///|
+fn neighborhood_content_key(state : NeighborhoodState) -> String {
+  if !["events", "stories"].contains(state.section) {
+    return ""
+  }
+  if state.selected_id.is_empty() {
+    return state.section
+  }
+  state.section + "/" + state.selected_id
+}
+
+///|
+fn neighborhood_content_route(key : String) -> (String, String) {
+  for section in ["stories", "events"] {
+    if key == section {
+      return (section, "")
+    }
+    if key.strip_prefix(section + "/") is Some(id) &&
+      id.length() <= 80 &&
+      id
+      .to_owned()
+      .iter()
+      .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_')) {
+      return (section, id.to_owned())
+    }
+  }
+  ("events", "")
+}

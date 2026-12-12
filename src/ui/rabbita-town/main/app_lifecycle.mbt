@@ -163,7 +163,16 @@ fn update_non_form_message_before_imported_surface_fence(
           SelectEvent(id)
         },
       )
-      (command, { ..opened, neighborhood: state, })
+      let route = @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param(
+            "street-content",
+            neighborhood_content_key(state),
+          )
+        },
+        kind=@cmd.after_render,
+      )
+      (@rabbita.batch([command, route]), { ..opened, neighborhood: state, })
     }
     NeighborhoodEvent(event) => update_neighborhood(dispatch, model, event)
     NeighborhoodManageEvent(event) =>

@@ -467,7 +467,7 @@ function follow(){
 }
 function draw(now){
   frame=0;
-  if(disposed||contextLost||document.hidden)return;
+  if(disposed||contextLost||document.hidden||$('visit').open)return;
   const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;
   lastFrame=now;
   if(mode==='walk')walk(dt);
@@ -516,6 +516,33 @@ function bind(){
   $('reset').onclick=()=>{following=false;setPressed($('follow'),false);reset();};
   $('pause').onclick=()=>pause(playing);
   $('open-tool').onclick=()=>openInspection();
+  // Mount only the requested cutaway. Keep the route, camera and lot in this frame.
+  const visit=$('visit');
+  $('cutaway').onclick=()=>{
+    const id=stage.dataset.machine;
+    if(!inspection||!id||visit.open)return;
+    const child=document.createElement('iframe');
+    child.title=id+' · 机械剖视';
+    child.src='./equipment.html?inspect='+encodeURIComponent(id);
+    const receive=event=>{
+      if(event.origin!==location.origin||event.source!==child.contentWindow)return;
+      if(event.data==='moontown:cutaway-ready')$('visit-close').hidden=true;
+      if(event.data==='moontown:close-cutaway')visit.close();
+    };
+    addEventListener('message',receive);
+    visit.addEventListener('close',()=>{
+      removeEventListener('message',receive);
+      child.remove();
+      $('visit-close').hidden=false;
+      lastFrame=0;
+      invalidate();
+      $('cutaway').focus({preventScroll:true});
+    },{once:true});
+    pressed.clear();touches.clear();
+    visit.append(child);
+    visit.showModal();
+  };
+  $('visit-close').onclick=()=>visit.close();
   $('close-tool').onclick=()=>closeInspection();
   const previous=$('route-prev'),next=$('route-next');
   previous.onclick=()=>advanceInspectionVisit(-1,previous,next);
@@ -542,6 +569,7 @@ function bind(){
     updateText();invalidate();
   };
   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&visit.open){event.preventDefault();visit.close();return;}
     if(event.key==='Escape'&&inspection){
       event.preventDefault();
       closeInspection();

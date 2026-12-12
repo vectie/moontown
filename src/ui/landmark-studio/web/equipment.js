@@ -37,7 +37,9 @@ try {
   const campus = buildCampus(campusScene);
   let workshopScene;
   let workshop;
-  let room = campus.rooms[0];
+  const visitId = window.parent !== window && new URLSearchParams(location.search).get('inspect');
+  const visitRoom = campus.rooms.find(entry => entry.id === visitId);
+  let room = visitRoom || campus.rooms[0];
   let world = 'campus';
   let view = 'overview';
   let time = 0;
@@ -410,7 +412,8 @@ try {
       get('title').textContent = title;
       get('mechanics').hidden = false;
       get('close-cutaway').hidden = false;
-      const returnLabel = originWorld === 'workshop' ? '返回车间' : '返回园区';
+      const returnLabel = visitRoom ? '返回设备' : originWorld === 'workshop' ? '返回车间' : '返回园区';
+      if (visitRoom) window.parent.postMessage('moontown:cutaway-ready', location.origin);
       get('close-cutaway').setAttribute('aria-label', returnLabel);
       get('close-cutaway').title = returnLabel;
       get('cutaway-id').textContent = entry.model.serial ?? id;
@@ -433,6 +436,10 @@ try {
 
   function closeInspection() {
     if (!inspection) return;
+    if (visitRoom) {
+      window.parent.postMessage('moontown:close-cutaway', location.origin);
+      return;
+    }
     const {saved, opener} = inspection;
     inspection = null;
     controls.enabled = view !== 'walk';
@@ -657,6 +664,7 @@ try {
   resize();
   selectRoom(room, false);
   showCampus(false);
+  if (visitRoom) openInspection(room.id, room.name + ' · 机械剖视', get('inspect'));
   if (location.hash === '#st-01') showWorkshop(false);
 } catch (error) {
   console.error(error);

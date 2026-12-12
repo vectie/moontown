@@ -66,6 +66,7 @@
         <div id="fab-process" hidden>
           <div id="fab-steps" role="group" aria-label="工艺步骤"></div>
           <p id="fab-step-detail" aria-live="polite"></p>
+          <button id="fab-cutaway" aria-haspopup="dialog">机械剖视</button>
           <details id="fab-assemblies" class="viewer-advanced" hidden>
             <summary>机械总成</summary>
             <div class="viewer-advanced-body">
@@ -101,5 +102,8 @@
     </aside>
   </main>
   <script type="module" src="./fab.js?v=19"></script>
+  <dialog id="fab-visit" aria-label="设备机械剖视">
+    <button id="fab-visit-close" type="button">返回设备</button>
+  </dialog>
 </body>
 </html>

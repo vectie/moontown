@@ -127,10 +127,9 @@ fn update_neighborhood(
   let base = if event is Open {
     {
       ..close_town_transient_surfaces(model),
-      town_spatial_layer: if model.town_spatial_layer is ReferenceInterior {
-        ReferenceInterior
-      } else {
-        Outdoor
+      town_spatial_layer: match model.town_spatial_layer {
+        Indoor(_) | ReferenceInterior => model.town_spatial_layer
+        _ => Outdoor
       },
       selection: Overview,
       map_lab_open: false,
@@ -160,7 +159,8 @@ fn update_neighborhood(
     Open =>
       @cmd.custom_cmd(
         _ => {
-          if !(model.town_spatial_layer is ReferenceInterior) {
+          if model.town_spatial_layer is Outdoor ||
+            model.town_spatial_layer is Underground(_) {
             replace_browser_query_param("layer", "")
           }
           replace_browser_query_param("request", "")
@@ -175,14 +175,27 @@ fn update_neighborhood(
       @cmd.custom_cmd(
         _ => {
           replace_browser_query_param("community", "0")
+          replace_browser_query_param("street-content", "")
           neighborhood_focus(
             if model.town_spatial_layer is ReferenceInterior {
               "g3-events"
+            } else if model.town_spatial_layer is Indoor(_) {
+              "indoor-community"
             } else if model.neighborhood.section == "stories" {
               "street-stories"
             } else {
               "street-events"
             },
+          )
+        },
+        kind=@cmd.after_render,
+      )
+    SelectSection(_) | SelectStory(_) | SelectEvent(_) | Back =>
+      @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param(
+            "street-content",
+            neighborhood_content_key(state),
           )
         },
         kind=@cmd.after_render,
