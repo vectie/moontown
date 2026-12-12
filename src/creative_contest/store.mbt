@@ -12,6 +12,7 @@ fn public_entry(entry : Entry, state : State) -> Json {
     "sha256": job.sha256,
     "submitted_ms": entry.submitted_ms,
     "showcase": entry.showcase == Some(true),
+    "retain": entry.may_retain(),
   }
 }
 
@@ -312,6 +313,7 @@ fn transition(
         state: "pending",
         submitted_ms: now,
         showcase: Some(payload is { "showcase": True, .. }),
+        retain: Some(payload is { "showcase": True, "retain": True, .. }),
         reviewed_ms: 0UL,
         reviewer: "",
         reason: "",

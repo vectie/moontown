@@ -60,6 +60,7 @@ struct Grant {
 ///|
 #derive(ToJson, FromJson)
 struct Activity {
+  lesson : String?
   id : String
   application_id : String
   organizer_id : String
@@ -102,8 +103,17 @@ struct Audit {
 }
 
 ///|
+#derive(ToJson, FromJson, Eq)
+struct Exhibit {
+  activity_id : String
+  entry_id : String
+  event_id : String
+}
+
+///|
 #derive(ToJson, FromJson)
 struct Venue {
+  exhibit : Exhibit?
   id : String
   organizer_id : String
   name : String

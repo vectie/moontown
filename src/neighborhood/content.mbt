@@ -139,7 +139,14 @@ fn save_event(
       }
     _ => previous.bind(e => e.place_id)
   }
+  let equipment = match payload {
+    { "equipment": "", .. } => None
+    { "equipment": "ST-01", .. } => Some("ST-01")
+    { "equipment": _, .. } => raise InvalidRequest("unknown demonstration")
+    _ => previous.bind(e => e.equipment)
+  }
   let event : Event = {
+    equipment,
     place_id,
     id,
     owner_id: actor,

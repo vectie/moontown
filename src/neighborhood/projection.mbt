@@ -32,6 +32,7 @@ fn public_event(state : State, event : Event) -> Json {
     "title": event.title,
     "description": event.description,
     "place_id": event.place_id.unwrap_or(""),
+    "equipment": event.equipment.unwrap_or(""),
     "location": event.location,
     "starts_ms": timestamp(event.starts_ms),
     "ends_ms": timestamp(event.ends_ms),

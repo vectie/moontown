@@ -34,6 +34,7 @@ priv struct Event {
   title : String
   description : String
   place_id : String?
+  equipment : String?
   location : String
   starts_ms : UInt64
   ends_ms : UInt64

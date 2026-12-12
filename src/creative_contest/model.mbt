@@ -50,6 +50,7 @@ struct Generation {
 #derive(ToJson, FromJson)
 struct Entry {
   showcase : Bool?
+  retain : Bool?
   id : String
   generation_id : String
   actor : String

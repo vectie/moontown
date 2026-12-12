@@ -13,6 +13,8 @@ pub fn default_neighborhood_path() -> String
 
 pub async fn execute(String, @json.Json, UInt64, String?, path? : String, can_host? : Bool) -> @json.Json
 
+pub async fn published_destination(String, String, UInt64) -> @json.Json?
+
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror NeighborhoodError {

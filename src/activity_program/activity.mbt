@@ -80,11 +80,17 @@ fn create_activity(
     "workflow_id": template.workflow_id,
     "workflow_version": template.workflow_version,
   }
+  // A private decision belongs to the organizer, not the published brief or worker.
+  let lesson = match text(payload, "lesson", 240, optional=true) {
+    "" => None
+    value => Some(value)
+  }
   let dossier_json = dossier.stringify()
   let blueprint_hash = hash(dossier_json)
   if state.activities.iter().find_first(activity => activity.id == id)
     is Some(existing) {
     guard existing.organizer_id == actor &&
+      existing.lesson == lesson &&
       existing.blueprint_hash == blueprint_hash else {
       raise Conflict(
         "此创建请求已存在，请查看原活动或使用新的创建请求。",
@@ -111,6 +117,7 @@ fn create_activity(
     )
   }
   let activity : Activity = {
+    lesson,
     id,
     application_id,
     organizer_id: actor,

@@ -149,3 +149,93 @@ test "read pre-venue registry" {
   })
   assert_true(old.venues is None)
 }
+
+///|
+async test "a retained selection belongs to the venue, grant and original published edition" {
+  let (root, template) = fixture_root()
+  defer @fs.rmdir(root, recursive=true)
+  let grant = venue_fixture(root, template, "alice", "spring")
+  let next = venue_fixture(root, template, "alice", "summer")
+  let created = execute(
+    "bind-venue",
+    { "application_id": grant, "name": "一层" },
+    1100UL,
+    Some("alice"),
+    false,
+    root,
+    template,
+  )
+  guard created is { "venues": [{ "id": String(shop), .. }], .. } else {
+    fail("venue")
+  }
+  let state = read_registry(root)
+  let row = state.activities[0]
+  let payload : Json = {
+    "venue_id": shop,
+    "application_id": grant,
+    "activity_id": row.id,
+    "entry_id": "d".repeat(64),
+    "expected_revision": 1,
+  }
+  let saved = execute(
+    "set-exhibit",
+    payload,
+    1150UL,
+    Some("alice"),
+    false,
+    root,
+    template,
+  )
+  assert_true(
+    saved
+    is { "venues": [{ "exhibit": { "entry_id": String(_), .. }, .. }], .. },
+  )
+  assert_true(selected_exhibit(root, shop, 1160UL) is Some(_))
+  assert_eq(selected_exhibit(root, shop, state.grants[0].ends_ms), None)
+  let pinned = read_registry(root)
+  assert_false(
+    venue_projection(pinned, None)[0].stringify().contains("entry_id"),
+  )
+  let revision : Json = {
+    "application_id": grant,
+    "venue_id": shop,
+    "expected_revision": 2,
+  }
+  for (actor, change) in [("bob", revision), ("alice", payload)] {
+    assert_true(
+      try {
+        ignore(set_exhibit(pinned, change, actor, 1200UL, true))
+        false
+      } catch {
+        Denied | Conflict(_) => true
+        _ => false
+      },
+    )
+  }
+  fields(payload)["expected_revision"] = 2
+  fields(payload)["activity_id"] = Json::string(state.activities[1].id)
+  assert_true(
+    try {
+      ignore(set_exhibit(pinned, payload, "alice", 1200UL, false))
+      false
+    } catch {
+      Denied => true
+      _ => false
+    },
+  )
+  let removed = set_exhibit(pinned, revision, "alice", 1200UL, true).0
+  assert_true(removed.venues.unwrap()[0].exhibit is None)
+  ignore(
+    execute(
+      "bind-venue",
+      { "application_id": next, "venue_id": shop, "expected_revision": 2 },
+      1300UL,
+      Some("alice"),
+      false,
+      root,
+      template,
+    ),
+  )
+  assert_eq(selected_exhibit(root, shop, 1301UL), None)
+  assert_true(read_registry(root).venues.unwrap()[0].exhibit is None)
+}

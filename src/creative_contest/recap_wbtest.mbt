@@ -24,6 +24,11 @@ test "recap counts distinct committed work, not retries, names, or public viewer
     actor="operator",
     operator=true,
   )
+  assert_false(approved.entries[0].may_retain())
+  let kept = { ..approved.entries[0], retain: Some(true), }
+  assert_true(kept.may_retain())
+  assert_false({ ..kept, state: "withdrawn", }.may_retain())
+  assert_false({ ..kept, showcase: None, }.may_retain())
   assert_true(
     snapshot(submitted, config, 500UL, None, false)
     is { "gallery": Array([]), "recap": Null, .. },
@@ -93,8 +98,10 @@ test "pre-showcase store still loads without inventing permissions" {
     fail("fixture")
   }
   entry.remove("showcase")
+  entry.remove("retain")
   job.remove("origin")
   let decoded : State = @json.from_json(encoded)
   assert_eq(decoded.entries[0].showcase, None)
+  assert_false(decoded.entries[0].may_retain())
   assert_eq(decoded.generations[0].origin, None)
 }

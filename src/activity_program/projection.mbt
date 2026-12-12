@@ -139,6 +139,9 @@ fn activity_projection(
     fields(result)["cash_budget_cny"] = Json::number(
       activity.cash_budget_cny.to_double(),
     )
+    if activity.lesson is Some(lesson) {
+      fields(result)["lesson"] = Json::string(lesson)
+    }
     fields(result)["prepare_attempts"] = Json::number(
       activity.prepare_attempts.to_double(),
     )
@@ -158,12 +161,7 @@ fn snapshot(
     actor == Some(app.actor) || (owner && app.status != "draft")
   })
   let activities = state.activities.filter(activity => {
-    actor == Some(activity.organizer_id) ||
-    owner ||
-    (
-      activity.published_ms > 0UL &&
-      ["published", "paused", "revoked"].contains(activity.status)
-    )
+    actor == Some(activity.organizer_id) || owner || activity.was_published()
   })
   {
     "revision": state.revision,

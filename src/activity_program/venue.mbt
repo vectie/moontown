@@ -32,7 +32,14 @@ fn bind_venue(
         raise Conflict("已有常驻码，请从原店铺切换企划。")
       None => ()
     }
-    { id, organizer_id: actor, name, application_id: target, revision: 1, }
+    {
+      id,
+      exhibit: None,
+      organizer_id: actor,
+      name,
+      application_id: target,
+      revision: 1,
+    }
   } else {
     guard venues.iter().find_first(v => v.id == supplied) is Some(old) &&
       old.organizer_id == actor else {
@@ -44,7 +51,12 @@ fn bind_venue(
     guard integer(payload, "expected_revision", 1, 2147483647) == old.revision else {
       raise Conflict("店铺指向已变，请刷新核对。")
     }
-    { ..old, application_id: target, revision: old.revision + 1, }
+    {
+      ..old,
+      exhibit: None,
+      application_id: target,
+      revision: old.revision + 1,
+    }
   }
   guard !venues.any(v => v.application_id == target) else {
     raise Conflict("该企划已关联店铺。")
@@ -79,6 +91,9 @@ fn venue_projection(state : Registry, actor : String?) -> Array[Json] {
     }
     if own {
       fields(result)["revision"] = ToJson::to_json(v.revision)
+      if v.exhibit is Some(work) {
+        fields(result)["exhibit"] = ToJson::to_json(work)
+      }
     }
     Some(result)
   })

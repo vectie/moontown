@@ -53,6 +53,8 @@ pub async fn execute(
   let now = clock_after(now, started)
   let (next, target) = match action {
     "bind-venue" => bind_venue(state, payload, who, now)
+    "set-exhibit" | "clear-exhibit" =>
+      set_exhibit(state, payload, who, now, action == "clear-exhibit")
     "save-application" => save_application(state, payload, who, now, template)
     "submit-application" => submit_application(state, payload, who, now)
     "review-application" =>

@@ -102,7 +102,7 @@ async test "program HTTP scopes approval and dynamic activities without platform
     controller: identity_origin,
     controller_ca: "",
     public_origin: origin,
-    neighborhood_path: None,
+    neighborhood_path: Some(root + "/neighborhood.json"),
     creative_path: None,
     creative_config: None,
     program_root: Some(registry),
@@ -295,20 +295,24 @@ async test "program HTTP scopes approval and dynamic activities without platform
     }
     assert_eq(replayed, id)
     // This explicit test callback is a fixture, not a claimed Book import.
+    let prepare = async fn(_ : String, _ : Json, _ : String) -> Json {
+      (
+        {
+          "ready": true,
+          "book_id": "fixture-book",
+          "source_book_id": "banxing-coffee-curator",
+          "book_version": "1.2.0",
+          "curator_profile": "coffee_curator",
+          "agent_state": "configured-not-started",
+          "workflow_id": "z-image-turbo",
+          "workflow_version": "1",
+          "source_bundle_digest": "sha256:" + "a".repeat(64),
+          "launch_digest": "sha256:" + "b".repeat(64),
+          "profile_digest": "sha256:" + "c".repeat(64),
+        } : Json)
+    }
     assert_true(
-      @activity_program.process_next(registry, template_path, now, (_, _, _) => {
-        "ready": true,
-        "book_id": "fixture-book",
-        "source_book_id": "banxing-coffee-curator",
-        "book_version": "1.2.0",
-        "curator_profile": "coffee_curator",
-        "agent_state": "configured-not-started",
-        "workflow_id": "z-image-turbo",
-        "workflow_version": "1",
-        "source_bundle_digest": "sha256:" + "a".repeat(64),
-        "launch_digest": "sha256:" + "b".repeat(64),
-        "profile_digest": "sha256:" + "c".repeat(64),
-      }),
+      @activity_program.process_next(registry, template_path, now, prepare),
     )
     let venue : Json = {
       "application_id": application,
@@ -386,6 +390,8 @@ async test "program HTTP scopes approval and dynamic activities without platform
         "title": "B draft",
         "display_name": "B",
         "consent": true,
+        "showcase": true,
+        "retain": true,
       }).0.code,
       200,
     )
@@ -454,6 +460,158 @@ async test "program HTTP scopes approval and dynamic activities without platform
     // Restore the fixture's approved grant for the independent revoke checks.
     @fs.write_file(registry_file, unexpired_registry)
     assert_false(get("", base + "public").1.text().contains("B draft"))
+    guard public_venue.get("id") is Some(String(venue_id)) &&
+      @json.parse(get("a", base + "mine").1.text())
+      is { "review_queue": [{ "entry": { "id": String(entry), .. }, .. }], .. } else {
+      fail("no pending work")
+    }
+    let exhibit : Json = {
+      "application_id": application,
+      "venue_id": venue_id,
+      "expected_revision": 1,
+      "activity_id": id,
+      "entry_id": entry,
+    }
+    let url = "api/program/window/" + venue_id
+    let pick = async fn(who : String, payload : Json) {
+      write(who, "api/program/actions", "set-exhibit", payload).0.code
+    }
+    assert_eq(pick("a", exhibit), 409)
+    assert_eq(
+      write("a", base + "actions", "approve", { "entry_id": entry }).0.code,
+      200,
+    )
+    assert_eq(pick("b", exhibit), 409)
+    assert_eq(pick("a", exhibit), 200)
+    assert_eq(pick("a", exhibit), 409)
+    assert_true(
+      @json.parse(get("", url).1.text())
+      is {
+        "exhibit": { "work": { "title": "B draft", .. }, "link": Null, .. },
+        ..
+      },
+    )
+    assert_false(get("", url).1.text().contains("B private draft"))
+    assert_false(get("", "api/program/public").1.text().contains(entry))
+    // A separate browser has no local storage. Only the submitting account
+    // can find this round, even if the organizer can review its gallery.
+    guard workbook is Object(new_round) else {
+      fail("expected fixture workbook")
+    }
+    new_round["intent"] = "second-round"
+    new_round["lesson"] = "private test decision"
+    let next = write("a", "api/program/actions", "create-activity", workbook)
+    guard @json.parse(next.1.text()) is { "activity_id": String(next_id), .. } else {
+      fail("second round")
+    }
+    assert_true(
+      @activity_program.process_next(registry, template_path, now, prepare),
+    )
+    assert_false(
+      get("", "api/program/public").1.text().contains("private test decision"),
+    )
+    assert_false(
+      get("b", "api/program/mine").1.text().contains("private test decision"),
+    )
+    let returns = "api/program/returns/" + next_id
+    assert_eq(get("", returns).0.code, 401)
+    assert_true(
+      @json.parse(get("a", returns).1.text()) is { "activities": [], .. },
+    )
+    assert_true(
+      @json.parse(get("b", returns).1.text())
+      is { "activities": [{ "id": String(prior), .. }], .. } &&
+      prior == id,
+    )
+    assert_true(
+      @json.parse(get("", url).1.text())
+      is { "exhibit": { "activity_id": String(pinned), .. }, .. } &&
+      pinned == id,
+    )
+    // A host publishes a demonstration and then a public note. Linking does
+    // not require, confer or copy the host's private registration access.
+    let host = async fn(action : String, payload : Json) {
+      let at = if action == "save-event" || action == "publish-event" {
+        now - 2000UL
+      } else {
+        now
+      }
+      @neighborhood.execute(
+        action,
+        payload,
+        at,
+        Some("host"),
+        path=root + "/neighborhood.json",
+        can_host=true,
+      )
+    }
+    ignore(
+      host("save-event", {
+        "id": "lift",
+        "place_id": "future-center-g3",
+        "equipment": "ST-01",
+        "title": "Lift",
+        "description": "Watch",
+        "location": "third floor",
+        "starts_ms": (now - 1000UL).to_double(),
+        "ends_ms": (now + 100000UL).to_double(),
+        "capacity": 2,
+      }),
+    )
+    guard exhibit is Object(selection) else { fail("selection") }
+    selection["event_id"] = "lift"
+    selection["expected_revision"] = 2
+    assert_eq(pick("a", exhibit), 409)
+    ignore(
+      host("publish-event", {
+        "event_id": "lift",
+        "expected_content_revision": 1,
+        "consent": true,
+      }),
+    )
+    assert_eq(pick("a", exhibit), 200)
+    assert_true(
+      @json.parse(get("", url).1.text())
+      is {
+        "exhibit": { "link": { "section": "events", "id": "lift", .. }, .. },
+        ..
+      },
+    )
+    ignore(host("end-event", { "event_id": "lift" }))
+    assert_true(
+      @json.parse(get("", url).1.text())
+      is { "exhibit": { "link": Null, .. }, .. },
+    )
+    ignore(
+      host("save-story", {
+        "id": "lift-note",
+        "event_id": "lift",
+        "title": "How",
+        "body": "Follow the belts",
+      }),
+    )
+    ignore(
+      host("publish-story", {
+        "story_id": "lift-note",
+        "expected_content_revision": 4,
+        "consent": true,
+      }),
+    )
+    assert_true(
+      @json.parse(get("", url).1.text())
+      is {
+        "exhibit": {
+          "link": { "section": "stories", "id": "lift-note", .. },
+          ..
+        },
+        ..
+      },
+    )
+    assert_eq(
+      write("b", base + "actions", "withdraw", { "entry_id": entry }).0.code,
+      200,
+    )
+    assert_true(@json.parse(get("", url).1.text()) is { "exhibit": Null, .. })
     assert_eq(
       write("owner", "api/program/actions", "revoke-grant", {
         "application_id": application,
@@ -471,7 +629,7 @@ async test "program HTTP scopes approval and dynamic activities without platform
     )
     assert_true(
       @json.parse(get("a", "api/program/mine").1.text())
-      is { "venues": [{ "revision": Number(1, ..), .. }], .. },
+      is { "venues": [{ "revision": Number(3, ..), .. }], .. },
     )
     assert_eq(get("a", base + "images/" + image).0.code, 404)
     assert_eq(get("b", base + "images/" + image).0.code, 200)
