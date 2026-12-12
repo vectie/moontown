@@ -133,10 +133,35 @@ fn render_neighborhood_manage_attention(
     .length()
   })
   let now = browser_now_ms()
-  let active = events.filter(event => {
-    neighborhood_text(event, "state") == "published" &&
-    now >= neighborhood_manage_number(event, "starts_ms") &&
-    now <= neighborhood_manage_number(event, "ends_ms")
+  let active = events.filter_map(event => {
+    let status = neighborhood_text(event, "state")
+    let questions = neighborhood_items(event, "registrations")
+      .filter(r => neighborhood_question_open(event, r))
+      .length()
+    let id = neighborhood_text(event, "id")
+    let edit = NeighborhoodManageMsg::EditEvent(id)
+    let action = if questions > 0 {
+      Some(("待答复 " + questions.to_string(), edit))
+    } else if status == "published" &&
+      now >= neighborhood_manage_number(event, "starts_ms") {
+      Some(
+        (
+          if now <= neighborhood_manage_number(event, "ends_ms") {
+            "管理签到"
+          } else {
+            "确认结束"
+          },
+          edit,
+        ),
+      )
+    } else if status == "ended" &&
+      neighborhood_event_note(mine, id) is Some(note) &&
+      neighborhood_text(note, "state") == "draft" {
+      Some(("继续写笔记", EditStory(neighborhood_text(note, "id"))))
+    } else {
+      None
+    }
+    action.map(a => (neighborhood_text(event, "title"), a.0, a.1))
   })
   if count == 0 && active.is_empty() {
     return @html.nothing
@@ -155,11 +180,12 @@ fn render_neighborhood_manage_attention(
       } else {
         @html.nothing
       },
-      ..active.map(event => {
+      ..active.map(pair => {
+        let (title, label, action) = pair
         neighborhood_manage_button(
           dispatch,
-          "管理签到 · " + neighborhood_text(event, "title"),
-          EditEvent(neighborhood_text(event, "id")),
+          label + " · " + title,
+          action,
           disabled=neighborhood_busy(model),
         )
       }),

@@ -274,6 +274,7 @@ test "neighborhood validation failure keeps editable fields and does not pretend
     neighborhood_manage: {
       ..initial_neighborhood_manage_state(),
       story: Some({
+        source_event: "",
         id: "story",
         title: "A",
         author_name: "",

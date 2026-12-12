@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn accepts_action(String) -> Bool
+
 pub fn default_neighborhood_path() -> String
 
 pub async fn execute(String, @json.Json, UInt64, String?, path? : String, can_host? : Bool) -> @json.Json

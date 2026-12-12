@@ -7,11 +7,7 @@ fn neighborhood_route(relative : String) -> Bool {
 
 ///|
 fn neighborhood_action_allowed(action : String) -> Bool {
-  [
-    "save-story", "publish-story", "withdraw-story", "save-event", "publish-event",
-    "cancel-event", "end-event", "register", "cancel-registration", "check-in", "request-follow-up",
-    "resolve-follow-up",
-  ].contains(action)
+  @neighborhood.accepts_action(action)
 }
 
 ///|

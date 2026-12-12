@@ -127,6 +127,11 @@ fn update_neighborhood(
   let base = if event is Open {
     {
       ..close_town_transient_surfaces(model),
+      town_spatial_layer: if model.town_spatial_layer is ReferenceInterior {
+        ReferenceInterior
+      } else {
+        Outdoor
+      },
       selection: Overview,
       map_lab_open: false,
       energy_intro_open: false,
@@ -155,7 +160,9 @@ fn update_neighborhood(
     Open =>
       @cmd.custom_cmd(
         _ => {
-          replace_browser_query_param("layer", "")
+          if !(model.town_spatial_layer is ReferenceInterior) {
+            replace_browser_query_param("layer", "")
+          }
           replace_browser_query_param("request", "")
           replace_browser_query_param("area", "")
           replace_browser_query_param("panel", "")
@@ -169,7 +176,9 @@ fn update_neighborhood(
         _ => {
           replace_browser_query_param("community", "0")
           neighborhood_focus(
-            if model.neighborhood.section == "stories" {
+            if model.town_spatial_layer is ReferenceInterior {
+              "g3-events"
+            } else if model.neighborhood.section == "stories" {
               "street-stories"
             } else {
               "street-events"

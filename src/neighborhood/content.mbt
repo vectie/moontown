@@ -13,8 +13,26 @@ fn save_story(
       raise Conflict("withdraw the story before editing")
     }
   }
+  let prior_event = match previous {
+    Some(old) => old.event_id
+    None => None
+  }
+  let source = text_field(payload, "event_id", 80, optional=true)
+  let event_id = if source.is_empty() { prior_event } else { Some(source) }
+  if event_id is Some(origin) {
+    let event = event_by_id(state, origin)
+    owner(actor, event.owner_id)
+    guard event.state == "ended" &&
+      (prior_event is None || prior_event == event_id) else {
+      raise Conflict("meeting notes require the original ended event")
+    }
+    guard !state.stories.any(s => s.id != id && s.event_id == event_id) else {
+      raise Conflict("this event already has notes")
+    }
+  }
   let story : Story = {
     id,
+    event_id,
     owner_id: actor,
     author_name: Some(text_field(payload, "author_name", 100, optional=true)),
     content_revision: Some(state.revision + 1),

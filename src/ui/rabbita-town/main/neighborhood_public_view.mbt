@@ -496,10 +496,41 @@ fn render_neighborhood_detail(
               },
             ),
           ),
-          if state.section == "stories" {
-            @html.nothing
+          if state.section == "events" &&
+            state.snapshot is Some(snapshot) &&
+            neighborhood_items(snapshot, "stories")
+            .iter()
+            .find_first(s => {
+              neighborhood_text(s, "event_id") == state.selected_id
+            })
+            is Some(note) {
+            button(
+              type_="button",
+              class="nh-button",
+              on_click=dispatch(
+                NeighborhoodEvent(SelectStory(neighborhood_text(note, "id"))),
+              ),
+              "会后笔记",
+            )
+          } else if state.section == "stories" &&
+            !neighborhood_text(item, "event_id").is_empty() {
+            button(
+              type_="button",
+              class="nh-button",
+              on_click=dispatch(
+                NeighborhoodEvent(
+                  SelectEvent(neighborhood_text(item, "event_id")),
+                ),
+              ),
+              "原活动",
+            )
           } else {
+            @html.nothing
+          },
+          if state.section == "events" {
             render_neighborhood_participation(dispatch, model, item)
+          } else {
+            @html.nothing
           },
         ])
     },
@@ -572,6 +603,20 @@ fn render_neighborhood_participation(
     } else {
       @html.nothing
     },
+    if registration is Some(record) &&
+      !neighborhood_text(record, "question").is_empty() &&
+      active_registration {
+      div(class="nh-stack", [
+        p("我的提问 · " + neighborhood_text(record, "question")),
+        if !neighborhood_text(record, "answer").is_empty() {
+          p("主办方 · " + neighborhood_text(record, "answer"))
+        } else {
+          @html.nothing
+        },
+      ])
+    } else {
+      @html.nothing
+    },
     if registration_open && !active_registration {
       div(class="nh-stack", [
         render_neighborhood_field(
@@ -590,7 +635,15 @@ fn render_neighborhood_participation(
           state.contact,
           500,
         ),
-        p(class="nh-muted", "报名信息仅主办方可见。"),
+        render_neighborhood_field(
+          dispatch,
+          state,
+          "question",
+          "想问主办方什么（选填）",
+          state.question,
+          500,
+        ),
+        p(class="nh-muted", "报名信息和问答仅你与主办方可见。"),
         button(
           type_="button",
           class="nh-button nh-button-primary",
@@ -602,6 +655,7 @@ fn render_neighborhood_participation(
                 "event_id": event_id,
                 "display_name": state.display_name,
                 "contact": state.contact,
+                "question": state.question,
               }),
             ),
           ),

@@ -441,3 +441,83 @@ test "followup names are joined only to host registration data with no actor id 
     "参与者",
   )
 }
+
+///|
+test "G3 retains the room when opening and closing events and pre-fills only the location" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let indoor = {
+    ..neighborhood_manage_fixture(),
+    town_spatial_layer: ReferenceInterior,
+  }
+  let opened = update(dispatch, OpenStreetContent("events", ""), indoor).1
+  assert_true(
+    opened.town_spatial_layer is ReferenceInterior && opened.neighborhood.open,
+  )
+  let closed = update_neighborhood(dispatch, opened, Close).1
+  assert_true(
+    closed.town_spatial_layer is ReferenceInterior && !closed.neighborhood.open,
+  )
+  let draft = update_neighborhood_manage(dispatch, indoor, NewEvent).1
+  assert_eq(
+    draft.neighborhood_manage.event.unwrap().location,
+    "未来中心 G 座三层",
+  )
+  let guest = update_neighborhood_manage(
+      dispatch,
+      indoor,
+      NewEventNote("event-a"),
+    ).1
+  assert_true(guest.neighborhood_manage.story is None)
+}
+
+///|
+test "event note starts empty and private and host can reply once" {
+  let dispatch : Dispatch[Msg] = _ => @rabbita.none
+  let model = neighborhood_manage_fixture()
+  let registration : Json = {
+    "id": "r",
+    "state": "checked_in",
+    "question": "private",
+    "answer": "",
+  }
+  let event : Json = {
+    "id": "e",
+    "title": "午间交流",
+    "state": "ended",
+    "registrations": [registration],
+  }
+  let mine : Json = { "actor_id": "host-a", "events": [event], "stories": [] }
+  let host = {
+    ..model,
+    neighborhood: { ..model.neighborhood, mine: Some(mine), },
+  }
+  let draft = update_neighborhood_manage(dispatch, host, NewEventNote("e")).1
+  let note = draft.neighborhood_manage.story.unwrap()
+  assert_eq(note.source_event, "e")
+  assert_eq(note.body, "")
+  assert_false(note.consent)
+  let typed = update_neighborhood_manage(
+      dispatch,
+      host,
+      FollowupField("r", "answer", "你好"),
+    ).1
+  assert_true(
+    update_neighborhood_manage(dispatch, typed, AnswerQuestion("r")).1.neighborhood.busy,
+  )
+  assert_false(
+    update_neighborhood_manage(dispatch, typed, AnswerQuestion("unrelated")).1.neighborhood.busy,
+  )
+  assert_false(
+    neighborhood_question_open(event, {
+      "question": "private",
+      "answer": "done",
+      "state": "checked_in",
+    }),
+  )
+  assert_false(
+    neighborhood_question_open(event, {
+      "question": "private",
+      "state": "cancelled",
+    }),
+  )
+}

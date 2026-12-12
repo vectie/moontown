@@ -9,6 +9,7 @@ enum NeighborhoodManageSection {
 ///|
 #derive(Debug, Eq)
 struct NeighborhoodStoryForm {
+  source_event : String
   id : String
   title : String
   author_name : String
@@ -49,6 +50,8 @@ struct NeighborhoodManageState {
 enum NeighborhoodManageMsg {
   Section(NeighborhoodManageSection)
   NewStory
+  NewEventNote(String)
+  AnswerQuestion(String)
   EditStory(String)
   StoryField(String, String)
   StoryConsent(Bool)
@@ -172,6 +175,7 @@ fn neighborhood_manage_story_saved(
 ) -> Bool {
   match neighborhood_manage_find(mine, "stories", form.id) {
     Some(story) =>
+      neighborhood_text(story, "event_id") == form.source_event &&
       neighborhood_text(story, "title") == form.title.trim().to_owned() &&
       neighborhood_text(story, "author_name") ==
       form.author_name.trim().to_owned() &&

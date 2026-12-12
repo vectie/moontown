@@ -12,6 +12,7 @@ pub(all) suberror NeighborhoodError {
 ///|
 #derive(ToJson, FromJson)
 priv struct Story {
+  event_id : String?
   id : String
   owner_id : String
   author_name : String?
@@ -45,6 +46,8 @@ priv struct Event {
 ///|
 #derive(ToJson, FromJson)
 priv struct Registration {
+  question : String?
+  answer : String?
   id : String
   event_id : String
   participant_id : String

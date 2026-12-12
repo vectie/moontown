@@ -722,6 +722,7 @@ async fn journey(api : Api, expired : Ref[Bool]) -> Unit {
   let b_signup = api.action("B joins capacity waitlist", "b", "register", {
     "event_id": "acceptance-event",
     "display_name": "PRIVATE_B_NAME",
+    "question": "PRIVATE_B_QUESTION",
     "contact": "PRIVATE_B_CONTACT",
   })
   let b_id = text(registration(b_signup, "acceptance-event"), "id")
@@ -784,6 +785,10 @@ async fn journey(api : Api, expired : Ref[Bool]) -> Unit {
     "FIFO waitlist promotion persisted",
     text(registration(promoted, "acceptance-event"), "state") == "confirmed",
   )
+  let answer : Json = { "registration_id": b_id, "answer": "PRIVATE_B_ANSWER" }
+  ignore(api.action("nonowner cannot answer", "other-organizer", "answer-question", answer, expected=403))
+  ignore(api.action("owner answers privately", "organizer", "answer-question", answer))
+  ignore(api.action("duplicate answer is rejected", "organizer", "answer-question", answer, expected=409))
   let outsider = api.request(
     "nonowner organizer has no roster", "other-organizer", "mine", 200,
   )
@@ -831,6 +836,10 @@ async fn journey(api : Api, expired : Ref[Bool]) -> Unit {
     ),
   )
   let checked = api.request("B refresh sees check-in", "b", "mine", 200)
+  audit.check(
+    "private reply survives refresh and check-in",
+    text(registration(checked, "acceptance-event"), "answer") == "PRIVATE_B_ANSWER",
+  )
   audit.check(
     "server records check-in time",
     text(registration(checked, "acceptance-event"), "state") == "checked_in" &&

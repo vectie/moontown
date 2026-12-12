@@ -194,6 +194,24 @@ fn render_neighborhood_manage_events(
                     @html.nothing
                   },
                 ]),
+                if status == "ended" {
+                  let note = neighborhood_event_note(mine, form.id)
+                  neighborhood_manage_button(
+                    dispatch,
+                    if note is Some(_) {
+                      "查看会后笔记"
+                    } else {
+                      "写会后笔记"
+                    },
+                    match note {
+                      Some(note) => EditStory(neighborhood_text(note, "id"))
+                      None => NewEventNote(form.id)
+                    },
+                    disabled=busy,
+                  )
+                } else {
+                  @html.nothing
+                },
                 render_neighborhood_manage_roster(dispatch, model, event),
               ])
           },
@@ -201,6 +219,23 @@ fn render_neighborhood_manage_events(
       }
     },
   ])
+}
+
+///|
+fn neighborhood_event_note(mine : Json, event_id : String) -> Json? {
+  neighborhood_items(mine, "stories")
+  .iter()
+  .find_first(s => {
+    !event_id.is_empty() && neighborhood_text(s, "event_id") == event_id
+  })
+}
+
+///|
+fn neighborhood_question_open(event : Json, record : Json) -> Bool {
+  ["published", "ended"].contains(neighborhood_text(event, "state")) &&
+  neighborhood_text(record, "state") != "cancelled" &&
+  !neighborhood_text(record, "question").is_empty() &&
+  neighborhood_text(record, "answer").is_empty()
 }
 
 ///|
@@ -235,6 +270,46 @@ fn render_neighborhood_manage_roster(
                 neighborhood_text(registration, "state"),
               ),
             ),
+            if !neighborhood_text(registration, "question").is_empty() &&
+              neighborhood_text(registration, "state") != "cancelled" {
+              let id = neighborhood_text(registration, "id")
+              let answer = model.neighborhood_manage.followup_fields
+                .get(id + ":answer")
+                .unwrap_or("")
+              div(class="nh-stack", [
+                p(neighborhood_text(registration, "question")),
+                if neighborhood_question_open(event, registration) {
+                  div(class="nh-stack", [
+                    neighborhood_manage_field(
+                      "nh-answer-" + id,
+                      "私下答复",
+                      answer,
+                      value => {
+                        dispatch(
+                          NeighborhoodManageEvent(
+                            FollowupField(id, "answer", value),
+                          ),
+                        )
+                      },
+                      disabled=busy,
+                      multiline=true,
+                    ),
+                    neighborhood_manage_button(
+                      dispatch,
+                      "发送答复",
+                      AnswerQuestion(id),
+                      disabled=busy || answer.is_blank(),
+                    ),
+                  ])
+                } else if !neighborhood_text(registration, "answer").is_empty() {
+                  p("已答复 · " + neighborhood_text(registration, "answer"))
+                } else {
+                  @html.nothing
+                },
+              ])
+            } else {
+              @html.nothing
+            },
             if neighborhood_text(registration, "contact").is_empty() {
               @html.nothing
             } else {

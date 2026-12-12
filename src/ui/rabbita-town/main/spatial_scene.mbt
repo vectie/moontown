@@ -272,6 +272,13 @@ fn render_reference_interior(
         "context": spatial_scene_context(model),
       }),
       div(class="building-interior-side", [
+        button(
+          id="g3-events",
+          type_="button",
+          class="nh-button nh-button-primary",
+          on_click=dispatch(OpenStreetContent("events", "")),
+          "一杯知识 · 街区活动",
+        ),
         render_spatial_design_inspector(model),
         section(class="building-interior-panel", [
           render_advanced_details(
@@ -287,5 +294,6 @@ fn render_reference_interior(
         render_indoor_compute_lift(dispatch),
       ]),
     ]),
+    render_neighborhood_panel(dispatch, model),
   ])
 }

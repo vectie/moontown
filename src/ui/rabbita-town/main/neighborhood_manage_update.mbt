@@ -36,6 +36,7 @@ fn neighborhood_manage_send(
 fn neighborhood_manage_story_from(story : Json) -> NeighborhoodStoryForm {
   {
     id: neighborhood_text(story, "id"),
+    source_event: neighborhood_text(story, "event_id"),
     title: neighborhood_text(story, "title"),
     author_name: neighborhood_text(story, "author_name"),
     body: neighborhood_text(story, "body"),
@@ -84,7 +85,7 @@ fn update_neighborhood_manage(
         section,
         confirmation: None,
       })
-    NewStory | EditStory(_) => {
+    NewStory | NewEventNote(_) | EditStory(_) => {
       if state.story is Some(form) &&
         neighborhood_manage_story_dirty(form, mine) {
         return neighborhood_manage_notice(
@@ -100,15 +101,37 @@ fn update_neighborhood_manage(
           }
           neighborhood_manage_story_from(story)
         }
-        _ =>
+        _ => {
+          let (source_event, title) = match message {
+            NewEventNote(id) => {
+              guard neighborhood_manage_find(mine, "events", id) is Some(event) &&
+                neighborhood_text(event, "state") == "ended" else {
+                return neighborhood_manage_notice(
+                  model, "活动结束后可写笔记。",
+                )
+              }
+              let title = neighborhood_text(event, "title")
+              (
+                id,
+                if title.length() <= 155 {
+                  title + " · 笔记"
+                } else {
+                  title
+                },
+              )
+            }
+            _ => ("", "")
+          }
           {
             id: neighborhood_manage_new_id("story"),
-            title: "",
+            source_event,
+            title,
             author_name: "",
             body: "",
             consent: false,
             consent_revision: 0,
           }
+        }
       }
       neighborhood_manage_replace(model, {
         ..clean,
@@ -167,6 +190,7 @@ fn update_neighborhood_manage(
         "id": form.id,
         "title": form.title,
         "author_name": form.author_name,
+        "event_id": form.source_event,
         "body": form.body,
       })
     }
@@ -218,7 +242,11 @@ fn update_neighborhood_manage(
             id: neighborhood_manage_new_id("event"),
             title: "",
             description: "",
-            location: "",
+            location: if model.town_spatial_layer is ReferenceInterior {
+              "未来中心 G 座三层"
+            } else {
+              ""
+            },
             starts: "",
             ends: "",
             capacity: "20",
@@ -373,12 +401,34 @@ fn update_neighborhood_manage(
     RosterPage(page) =>
       neighborhood_manage_replace(model, { ..clean, roster_page: page.max(0), })
     FollowupField(id, key, value) => {
-      if !["next_step", "outcome"].contains(key) {
+      if !["next_step", "outcome", "answer"].contains(key) {
         return (@rabbita.none, model)
       }
       let fields = state.followup_fields.copy()
       fields[id + ":" + key] = value
       neighborhood_manage_replace(model, { ..clean, followup_fields: fields, })
+    }
+    AnswerQuestion(id) => {
+      let answer = state.followup_fields
+        .get(id + ":answer")
+        .unwrap_or("")
+        .trim()
+        .to_owned()
+      guard !answer.is_empty() &&
+        answer.length() <= 1000 &&
+        neighborhood_items(mine, "events").any(e => {
+          neighborhood_items(e, "registrations").any(r => {
+            neighborhood_text(r, "id") == id && neighborhood_question_open(e, r)
+          })
+        }) else {
+        return neighborhood_manage_notice(
+          model, "请核对问题，答复限 1000 字。",
+        )
+      }
+      neighborhood_manage_send(dispatch, model, "answer-question", {
+        "registration_id": id,
+        "answer": answer,
+      })
     }
     ResolveFollowup(id) => {
       guard neighborhood_manage_followup(mine, id) is Some(_) else {

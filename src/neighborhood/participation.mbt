@@ -21,6 +21,8 @@ fn register(
     id: fresh_id(state, "registration"),
     event_id,
     participant_id: actor,
+    question: Some(text_field(payload, "question", 500, optional=true)),
+    answer: None,
     display_name: text_field(payload, "display_name", 100),
     contact: text_field(payload, "contact", 500, optional=true),
     state: if event_occupancy(state, event_id) < event.capacity {
@@ -103,6 +105,37 @@ fn change_registration(
       }
     }
   }
+  { ..state, registrations, }
+}
+
+///|
+fn answer_question(
+  state : State,
+  payload : Json,
+  actor : String,
+  now_ms : UInt64,
+) -> State raise NeighborhoodError {
+  let id = object_id(payload, "registration_id")
+  let registration = state.registrations
+    .iter()
+    .find_first(r => r.id == id)
+    .unwrap_or_else(() => raise NotFound)
+  let event = event_by_id(state, registration.event_id)
+  owner(actor, event.owner_id)
+  guard (event.state == "published" || event.state == "ended") &&
+    registration.state != "cancelled" &&
+    !registration.question.unwrap_or("").is_empty() &&
+    registration.answer is None else {
+    raise Conflict("no open question")
+  }
+  let answer = text_field(payload, "answer", 1000)
+  let registrations = state.registrations.map(r => {
+    if r.id == id {
+      { ..r, answer: Some(answer), updated_ms: now_ms, }
+    } else {
+      r
+    }
+  })
   { ..state, registrations, }
 }
 

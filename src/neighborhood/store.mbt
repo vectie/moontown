@@ -57,6 +57,15 @@ async fn save_state(path : String, state : State) -> Unit {
 }
 
 ///|
+pub fn accepts_action(action : String) -> Bool {
+  [
+    "save-story", "publish-story", "withdraw-story", "save-event", "publish-event",
+    "cancel-event", "end-event", "register", "cancel-registration", "check-in",
+    "request-follow-up", "resolve-follow-up", "answer-question",
+  ].contains(action)
+}
+
+///|
 fn apply(
   state : State,
   operation : String,
@@ -75,6 +84,7 @@ fn apply(
     "register" => register(state, payload, actor, now_ms)
     "cancel-registration" =>
       change_registration(state, payload, actor, now_ms, false)
+    "answer-question" => answer_question(state, payload, actor, now_ms)
     "check-in" => change_registration(state, payload, actor, now_ms, true)
     "request-follow-up" => request_followup(state, payload, actor, now_ms)
     "resolve-follow-up" => resolve_followup(state, payload, actor, now_ms)

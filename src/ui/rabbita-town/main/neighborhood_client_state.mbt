@@ -19,6 +19,7 @@ struct NeighborhoodState {
   selected_id : String
   draft_event_id : String
   display_name : String
+  question : String
   contact : String
   followup_message : String
   followup_consent : Bool
@@ -69,6 +70,7 @@ fn initial_neighborhood_state() -> NeighborhoodState {
     selected_id: "",
     draft_event_id: "",
     display_name: "",
+    question: "",
     contact: "",
     followup_message: "",
     followup_consent: false,
@@ -143,6 +145,7 @@ fn neighborhood_clear_identity(state : NeighborhoodState) -> NeighborhoodState {
       ""
     },
     display_name: "",
+    question: "",
     contact: "",
     followup_message: "",
     followup_consent: false,
@@ -390,6 +393,7 @@ fn neighborhood_transition(
           ..state,
           draft_event_id: id,
           display_name: "",
+          question: "",
           contact: "",
           followup_message: "",
           followup_consent: false,
@@ -408,6 +412,7 @@ fn neighborhood_transition(
     Edit(field, value) => {
       let next = match field {
         "name" => { ..state, display_name: value, }
+        "question" => { ..state, question: value, }
         "contact" => { ..state, contact: value, }
         "followup" => { ..state, followup_message: value, }
         _ => state

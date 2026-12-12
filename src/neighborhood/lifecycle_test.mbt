@@ -794,3 +794,100 @@ async test "event publication rejects stale consent even when two saves have the
     field(items(published, "events")[0], "content_revision") is Number(2, ..),
   )
 }
+
+///|
+async test "private questions stay with their owner and only an approved event note can be published" {
+  let root = @fs.tmpdir(prefix="neighborhood-notes-")
+  defer @fs.rmdir(root, recursive=true)
+  let path = root + "/state.json"
+  published_event(path)
+  let guest = Some("guest")
+  let host = Some("host")
+  let joined = call(
+    path,
+    "register",
+    {
+      "event_id": "walk",
+      "display_name": "visitor",
+      "question": "private-question",
+    },
+    guest,
+    now=50UL,
+  )
+  let id = field(items(field(joined, "mine"), "registrations")[0], "id")
+  let reply : Json = { "registration_id": id, "answer": "private-reply" }
+  reject(path, "answer-question", reply, Some("other"), "forbidden", host=true)
+  let replied = call(path, "answer-question", reply, host, now=60UL)
+  assert_true(replied.stringify().contains("private-question"))
+  reject(path, "answer-question", reply, host, "conflict")
+  let receipt = items(
+      field(call(path, "mine", {}, guest), "mine"),
+      "registrations",
+    )[0]
+  assert_true(field(receipt, "answer") is String("private-reply"))
+  for viewer in [None, Some("other")] {
+    let snapshot = call(
+      path,
+      if viewer is None {
+        "public"
+      } else {
+        "mine"
+      },
+      {},
+      viewer,
+      host=true,
+    )
+    assert_false(snapshot.stringify().contains("private-"))
+  }
+  let note : Json = {
+    "id": "notes",
+    "title": "Walk",
+    "body": "Shared notes",
+    "event_id": "walk",
+  }
+  reject(path, "save-story", note, host, "conflict")
+  ignore(call(path, "end-event", { "event_id": "walk" }, host, now=2000UL))
+  reject(path, "save-story", note, guest, "forbidden", host=true)
+  ignore(call(path, "save-story", note, host))
+  reject(
+    path,
+    "save-story",
+    { "id": "new", "title": "Other", "body": "Other", "event_id": "walk" },
+    host,
+    "conflict",
+  )
+  let updated = call(
+    path,
+    "save-story",
+    { "id": "notes", "title": "Walk", "body": "Final" },
+    host,
+  )
+  let draft = items(field(updated, "mine"), "stories")[0]
+  assert_true(field(draft, "event_id") is String("walk"))
+  assert_eq(items(updated, "stories").length(), 0)
+  let version = field(draft, "content_revision")
+  reject(
+    path,
+    "publish-story",
+    { "story_id": "notes", "expected_content_revision": version },
+    host,
+    "invalid",
+  )
+  ignore(
+    call(
+      path,
+      "publish-story",
+      {
+        "story_id": "notes",
+        "expected_content_revision": version,
+        "consent": true,
+      },
+      host,
+    ),
+  )
+  let shown = call(path, "public", {}, None)
+  assert_true(field(items(shown, "stories")[0], "event_id") is String("walk"))
+  assert_false(shown.stringify().contains("private-"))
+  ignore(call(path, "withdraw-story", { "story_id": "notes" }, host))
+  assert_eq(items(call(path, "public", {}, None), "stories").length(), 0)
+}
