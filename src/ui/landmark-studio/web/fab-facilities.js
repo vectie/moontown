@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as Rend from './vendor/moonrend-v1.js';
 
 export const decks=[
   {id:'stack',name:'整栋剖面',y:0},
@@ -13,13 +13,13 @@ export const systems=[
   {id:'water',name:'超纯水',color:0x61aafe,detail:'超纯水由公用层送至湿法设备。供水循环回到水站，工艺排水走单独的废水管。'},
   {id:'power',name:'供电',color:0xf5c870,detail:'配电柜通过母线向风机、真空泵和生产设备供电。亮点表示方向。'},
 ];
-const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.58});
+const mat=color=>new Rend.MeshStandardMaterial({color,roughness:.58});
 const frame=mat(0x5a7481),panel=mat(0xe6efed),plate=mat(0xa9bbbd),charcoal=mat(0x27404a);
 const teal=mat(0x4d9f96),blue=mat(0x437fb8),rust=mat(0xbf775c),amber=mat(0xc69d56);
-const tracerGeometry=new THREE.SphereGeometry(.16,9,7);
+const tracerGeometry=new Rend.SphereGeometry(.16,9,7);
 
 export function buildFacilities({box,drum,groupAt,link,sign,batchBoxes}){
-  const root=new THREE.Group();
+  const root=new Rend.Group();
   root.name='Fab Facilities';
   const levels=new Map();
   function level(id,y,label){
@@ -124,16 +124,16 @@ export function buildFacilities({box,drum,groupAt,link,sign,batchBoxes}){
   for(const sys of systems){
     const group=groupAt(overlay);
     group.name=sys.id;
-    const lineMaterial=new THREE.MeshBasicMaterial({color:sys.color,depthTest:false,depthWrite:false,toneMapped:false});
+    const lineMaterial=new Rend.MeshBasicMaterial({color:sys.color,depthTest:false,depthWrite:false,toneMapped:false});
     const flows=paths[sys.id].map((path,index)=>{
-      const points=path.map(p=>new THREE.Vector3(...p));
+      const points=path.map(p=>new Rend.Vector3(...p));
       // Final water line is a different physical circuit: process drain.
-      const material=sys.id==='water'&&index===2?new THREE.MeshBasicMaterial({color:0xc49480,depthTest:false,depthWrite:false}):lineMaterial;
+      const material=sys.id==='water'&&index===2?new Rend.MeshBasicMaterial({color:0xc49480,depthTest:false,depthWrite:false}):lineMaterial;
       for(let i=1;i<points.length;i++)link(group,material,points[i-1],points[i],.083).renderOrder=6;
-      const curve=new THREE.CurvePath();
-      for(let i=1;i<points.length;i++)curve.add(new THREE.LineCurve3(points[i-1],points[i]));
+      const curve=new Rend.CurvePath();
+      for(let i=1;i<points.length;i++)curve.add(new Rend.LineCurve3(points[i-1],points[i]));
       const dots=Array.from({length:5},()=>{
-        const dot=new THREE.Mesh(tracerGeometry,new THREE.MeshBasicMaterial({color:0xfffaf0,toneMapped:false,depthTest:false,depthWrite:false}));
+        const dot=new Rend.Mesh(tracerGeometry,new Rend.MeshBasicMaterial({color:0xfffaf0,toneMapped:false,depthTest:false,depthWrite:false}));
         dot.renderOrder=7;
         group.add(dot);
         return dot;

@@ -1,26 +1,26 @@
-import * as THREE from 'three';
+import * as Rend from './vendor/moonrend-v1.js';
 
 // Public hardware topology, with illustrative dimensions and routing.
 const materials=Object.fromEntries(Object.entries({
   frame:0x263944, body:0x81919a, steel:0xb9c3c9, zinc:0xd4d9db,
   black:0x253034, brass:0xb59461, water:0x5b9bbb, return:0x51737e,
   data:0x343a47, power:0xc8a359, display:0x9bbba9,
-}).map(([key,color])=>[key,new THREE.MeshStandardMaterial({
+}).map(([key,color])=>[key,new Rend.MeshStandardMaterial({
   color,metalness:['steel','zinc','brass'].includes(key)?.28:.08,roughness:.48,
 })]));
 const geometries={
-  box:new THREE.BoxGeometry(),
-  tube:new THREE.CylinderGeometry(1,1,1,10),
-  hex:new THREE.CylinderGeometry(1,1,1,6),
+  box:new Rend.BoxGeometry(),
+  tube:new Rend.CylinderGeometry(1,1,1,10),
+  hex:new Rend.CylinderGeometry(1,1,1,6),
 };
-const yAxis=new THREE.Vector3(0,1,0);
-const vector=values=>new THREE.Vector3(...values);
+const yAxis=new Rend.Vector3(0,1,0);
+const vector=values=>new Rend.Vector3(...values);
 
 function hardware(parent,name){
-  const group=new THREE.Group();
+  const group=new Rend.Group();
   group.name=name;parent.add(group);
   const batches=new Map();
-  const matrix=new THREE.Matrix4(), size=new THREE.Vector3(), orientation=new THREE.Quaternion();
+  const matrix=new Rend.Matrix4(), size=new Rend.Vector3(), orientation=new Rend.Quaternion();
   let count=0;
   function add(shape,material,at,scale,rotation=orientation.identity()){
     const key=shape+'/'+material;
@@ -79,7 +79,7 @@ function hardware(parent,name){
   }
   function finish(){
     for(const {shape,material,items} of batches.values()){
-      const mesh=new THREE.InstancedMesh(geometries[shape],materials[material],items.length);
+      const mesh=new Rend.InstancedMesh(geometries[shape],materials[material],items.length);
       items.forEach((matrix,index)=>mesh.setMatrixAt(index,matrix));
       mesh.computeBoundingSphere();
       group.add(mesh);

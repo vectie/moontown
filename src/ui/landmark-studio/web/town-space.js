@@ -1,7 +1,6 @@
 import {compactGraphics, resizeScene, shadowSize} from './scene-resolution.js';
-import * as THREE from 'three';
-import {OrbitControls} from './vendor/OrbitControls.js';
-import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+import * as Rend from './vendor/moonrend-v1.js';
+import {OrbitControls} from './vendor/moonrend-v1.js';
 import {modelRoads,streetLife,runStreet,fixtureLights} from './scene-life.js';
 import {buildStudy, createMaterials} from './scene-adapter.js';
 import {buildFlows} from './datacenter-flows.js';
@@ -114,21 +113,20 @@ class TownSpace {
   }
   async start() {
     await import('./models.js'); if (this.disposed) return;
-    this.renderer = new THREE.WebGLRenderer({canvas:this.canvas, antialias:!compactGraphics});
+    this.renderer = new Rend.WebGLRenderer({canvas:this.canvas, antialias:!compactGraphics});
 
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate=!compactGraphics;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.02;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#e2e8dd');
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = Rend.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate=!compactGraphics;
+    this.renderer.toneMapping = Rend.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.02;
+    this.renderer.outputColorSpace = Rend.SRGBColorSpace;
+    this.scene = new Rend.Scene(); this.scene.background = new Rend.Color('#e2e8dd');
     this.materials = createMaterials();
-    const pmrem = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
-    this.environment = pmrem.fromScene(room, .04); this.scene.environment = this.environment.texture;
-    this.scene.environmentIntensity = .38; pmrem.dispose(); room.dispose();
-    this.scene.add(new THREE.HemisphereLight('#e7f2fc', '#adac8e', 2));
-    this.sun = new THREE.DirectionalLight('#fff0d5', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(shadowSize(1024),shadowSize(1024));
+    this.scene.studioLighting = true;
+    this.scene.environmentIntensity = .38;
+    this.scene.add(new Rend.HemisphereLight('#e7f2fc', '#adac8e', 2));
+    this.sun = new Rend.DirectionalLight('#fff0d5', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(shadowSize(1024),shadowSize(1024));
     this.scene.add(this.sun, this.sun.target);
-    const fill = new THREE.DirectionalLight('#d9eaf4', 1.1); fill.position.set(1,1,-1); this.scene.add(fill);
-    this.camera = new THREE.OrthographicCamera(-20,20,20,-20,.001,10000);
+    const fill = new Rend.DirectionalLight('#d9eaf4', 1.1); fill.position.set(1,1,-1); this.scene.add(fill);
+    this.camera = new Rend.OrthographicCamera(-20,20,20,-20,.001,10000);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = false; this.controls.minZoom = .4; this.controls.maxZoom = 12;
     this.controls.minPolarAngle = .01; this.controls.maxPolarAngle = Math.PI - .01;
@@ -280,13 +278,13 @@ class TownSpace {
     for (const [id,label] of this.labels) label.classList.toggle('selected', id === this.entity?.id);
     if (this.entity && this.model) {
       const group = this.model.layers.get(this.entity.id);
-      let bounds = group ? new THREE.Box3().setFromObject(group) : null;
+      let bounds = group ? new Rend.Box3().setFromObject(group) : null;
       if (this.entity.bounds) {
         const [x0,z0,x1,z1] = this.entity.bounds;
-        bounds = new THREE.Box3(new THREE.Vector3((x0-840)*.06,.05,(z0-710)*.06), new THREE.Vector3((x1-840)*.06,.12,(z1-710)*.06));
+        bounds = new Rend.Box3(new Rend.Vector3((x0-840)*.06,.05,(z0-710)*.06), new Rend.Vector3((x1-840)*.06,.12,(z1-710)*.06));
       }
       if (bounds && !bounds.isEmpty()) {
-        this.highlight = new THREE.Box3Helper(bounds, 0x497358); this.highlight.material.depthTest = false;
+        this.highlight = new Rend.Box3Helper(bounds, 0x497358); this.highlight.material.depthTest = false;
         this.highlight.renderOrder = 30; this.scene.add(this.highlight);
       }
     }
@@ -309,8 +307,8 @@ class TownSpace {
   syncOrbit() {
     if (this.controls) {
       this.controls.enableRotate=this.state.orbit;
-      this.controls.mouseButtons.LEFT=this.state.orbit?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
-      this.controls.touches.ONE=this.state.orbit?THREE.TOUCH.ROTATE:THREE.TOUCH.PAN;
+      this.controls.mouseButtons.LEFT=this.state.orbit?Rend.MOUSE.ROTATE:Rend.MOUSE.PAN;
+      this.controls.touches.ONE=this.state.orbit?Rend.TOUCH.ROTATE:Rend.TOUCH.PAN;
     }
     this.orbit.setAttribute('aria-pressed', String(this.state.orbit));
     this.orbit.title = this.state.orbit ? '关闭自由环视' : '开启自由环视';
@@ -319,7 +317,7 @@ class TownSpace {
     if (!this.current) return;
     const span = this.current.study.span;
     this.controls.target.fromArray(this.kind === 'g3' ? [0,0,0] : this.current.study.focus);
-    const offset = top ? new THREE.Vector3(0,span*1.5,.001) : this.kind === 'g3' ? new THREE.Vector3(25,76,83) : new THREE.Vector3().fromArray(this.current.study.detail_offset);
+    const offset = top ? new Rend.Vector3(0,span*1.5,.001) : this.kind === 'g3' ? new Rend.Vector3(25,76,83) : new Rend.Vector3().fromArray(this.current.study.detail_offset);
     this.camera.position.copy(this.controls.target).add(offset); this.camera.zoom = 1;
     this.camera.near = span/10000; this.camera.far = span*50; this.camera.updateProjectionMatrix(); this.controls.update(); this.invalidate();
   }
@@ -366,14 +364,14 @@ class TownSpace {
     if (this.kind !== 'indoor' || !this.model) return;
     const key = JSON.stringify(this.payload.slots?.map(s => [s.id,s.actors]));
     if (key === this.actorKey) return; this.actorKey = key; this.clearActors();
-    this.actors = new THREE.Group(); this.scene.add(this.actors);
+    this.actors = new Rend.Group(); this.scene.add(this.actors);
     for (const slot of this.payload.slots || []) {
       const entity = this.current.entities.find(e => e.id === slot.id); if (!entity) continue;
       for (const [i,actor] of (slot.actors || []).slice(0,8).entries()) {
-        const texture = new THREE.TextureLoader().load(actor.sprite, () => { if (!this.disposed) this.invalidate(); });
-        texture.colorSpace = THREE.SRGBColorSpace; this.textures.push(texture);
-        const material = new THREE.SpriteMaterial({map:texture, transparent:true, depthTest:true}); this.actorMaterials.push(material);
-        const sprite = new THREE.Sprite(material); sprite.scale.set(1.3,1.65,1);
+        const texture = new Rend.TextureLoader().load(actor.sprite, () => { if (!this.disposed) this.invalidate(); });
+        texture.colorSpace = Rend.SRGBColorSpace; this.textures.push(texture);
+        const material = new Rend.SpriteMaterial({map:texture, transparent:true, depthTest:true}); this.actorMaterials.push(material);
+        const sprite = new Rend.Sprite(material); sprite.scale.set(1.3,1.65,1);
         sprite.position.set(entity.position[0]+(i%4-1.5)*.65,.85,entity.position[2]+1.2+Math.floor(i/4)*.55);
         sprite.userData.slot = slot.id; this.actors.add(sprite);
       }
@@ -388,10 +386,10 @@ class TownSpace {
     this.canvas.addEventListener('pointerdown', event => { start = [event.clientX,event.clientY]; }, {signal});
     this.canvas.addEventListener('pointerup', event => {
       if (!start || event.button !== 0 || Math.hypot(event.clientX-start[0],event.clientY-start[1]) > 5) return;
-      const bounds = this.canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
-      ray.setFromCamera(new THREE.Vector2((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1),this.camera);
+      const bounds = this.canvas.getBoundingClientRect(), ray = new Rend.Raycaster();
+      ray.setFromCamera(new Rend.Vector2((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1),this.camera);
       if (this.kind === 'g3') {
-        const point = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());
+        const point = ray.ray.intersectPlane(new Rend.Plane(new Rend.Vector3(0,1,0),0),new Rend.Vector3());
         if (!point) return;
         const entity = this.current.entities.find(e => {
           const [x0,z0,x1,z1] = e.bounds, x = point.x/.06+840, z = point.z/.06+710;
@@ -412,12 +410,12 @@ class TownSpace {
       if (event.key === 'Enter') { event.preventDefault(); this.enterSelected(); return; }
       const directions = {ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
       if (directions[event.key]) {
-        event.preventDefault(); const spherical = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
-        spherical.theta += directions[event.key][0]; spherical.phi = THREE.MathUtils.clamp(spherical.phi+directions[event.key][1],.02,Math.PI-.02);
-        this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
+        event.preventDefault(); const spherical = new Rend.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+        spherical.theta += directions[event.key][0]; spherical.phi = Rend.MathUtils.clamp(spherical.phi+directions[event.key][1],.02,Math.PI-.02);
+        this.camera.position.copy(this.controls.target).add(new Rend.Vector3().setFromSpherical(spherical));
       }
       if (['+','=','-'].includes(event.key)) {
-        event.preventDefault(); this.camera.zoom = THREE.MathUtils.clamp(this.camera.zoom*(event.key === '-' ? .87 : 1.15),.4,12); this.camera.updateProjectionMatrix();
+        event.preventDefault(); this.camera.zoom = Rend.MathUtils.clamp(this.camera.zoom*(event.key === '-' ? .87 : 1.15),.4,12); this.camera.updateProjectionMatrix();
       }
       this.controls.update(); this.invalidate();
     }, {signal});
@@ -433,7 +431,7 @@ class TownSpace {
     const w = this.viewport.clientWidth, h = this.viewport.clientHeight, boxes = [];
     const entities = [...this.current.entities].sort((a,b) => Number(b.id === this.entity?.id)-Number(a.id === this.entity?.id));
     for (const entity of entities) {
-      const label = this.labels.get(entity.id), point = new THREE.Vector3().fromArray(entity.position).project(this.camera);
+      const label = this.labels.get(entity.id), point = new Rend.Vector3().fromArray(entity.position).project(this.camera);
       const x = (point.x*.5+.5)*w, y = (-point.y*.5+.5)*h, box = {x,y};
       const overlaps = boxes.some(b => Math.abs(b.x-x)<125 && Math.abs(b.y-y)<40);
       label.hidden = !(this.showLabels || entity.id === this.entity?.id) || point.z > 1 || point.z < -1 || x<65 || x>w-65 || y<60 || y>h-30 || overlaps;
@@ -473,7 +471,7 @@ class TownSpace {
     if (this.disposed) return; this.saveCamera(); memories.set(this.key, this.state);
     if (memories.size > 16) memories.delete(memories.keys().next().value);
     this.disposed = true; cancelAnimationFrame(this.raf); this.events.abort(); this.resizeObserver?.disconnect();
-    this.clearModel(); this.controls?.dispose(); this.environment?.dispose();
+    this.clearModel(); this.controls?.dispose();
     this.sun?.shadow.map?.dispose(); Object.values(this.materials || {}).forEach(m => m.dispose());
     this.renderer?.dispose(); this.renderer?.forceContextLoss();
     this.host.querySelectorAll('dialog').forEach(dialog => dialog.close());

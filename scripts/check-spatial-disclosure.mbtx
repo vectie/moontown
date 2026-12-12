@@ -5,7 +5,7 @@ import {
 ----
 
 ///|
-// Source-contract regression for the thin Three.js/DOM boundary. Interaction
+// Source-contract regression for the thin MoonRend/DOM boundary. Interaction
 // state and semantic selection are covered by spatial_controls_wbtest.mbt;
 // rendering and browser downloads still require product browser verification.
 fn main raise {

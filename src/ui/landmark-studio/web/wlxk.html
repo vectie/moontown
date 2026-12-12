@@ -326,19 +326,11 @@
   <iframe id="pvFrame" title="未来星科产业园 3D 交互导览"></iframe>
 </div>
 
-<!-- Three.js 通过 CDN 引入(importmap) -->
-<script type="importmap">
-{ "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
-</script>
-
 <script type="module">
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+const THREE = await import(location.pathname === '/wlxk' || location.pathname === '/wlxk/'
+  ? '/town/landmark-studio/vendor/moonrend-v1.js'
+  : './vendor/moonrend-v1.js');
+const { EffectComposer, RenderPass, UnrealBloomPass } = THREE;
 
 /* ================================================================
  * 0. 地图数据 (由 OSM 真实数据生成 —— 路网与建筑轮廓取自 OpenStreetMap)

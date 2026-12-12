@@ -1,8 +1,8 @@
 # Wenyu Landmark Atelier
 
-Standalone, draggable Three.js studies of 未来中心, 未来视界, 未来科学城东路桥 and 未来科学城路桥. The preserved models are also available through the town's map portal.
+Standalone, draggable MoonRend studies of 未来中心, 未来视界, 未来科学城东路桥 and 未来科学城路桥. The preserved models are also available through the town's map portal.
 
-The source of truth for geometry, proportions and scene composition is MoonBit in `src/models/`. The browser adapter renders a small set of generic geometry commands using Three.js; it does not contain landmark-specific modeling rules. Three.js is the explicitly requested external renderer, not a replacement for the MoonBit application architecture.
+MoonBit in `src/models/` owns the geometry, proportions and scene composition. The browser adapter translates those commands to MoonRend geometry, materials and instanced batches.
 
 ## Build and open
 
@@ -62,6 +62,6 @@ See `docs/project/wenyu-signature-landmarks-reference.md` and `docs/project/weny
 
 World units are nominal meters, Y up, +X east and -Z north. The compass is marked `N* / LOCAL AXIS`: these studies are not georeferenced. The building designs are interpreted from public images; only specific reference dimensions are documented. Bridge approaches are cropped. Site landscaping, pedestrian positions and vehicles are illustrative.
 
-## Third-party code
+## Renderer
 
-`web/vendor/` contains unmodified Three.js **0.180.0** files from the npm package distributed by jsDelivr: `three.module.js`, `three.core.js`, `OrbitControls.js`, `RoomEnvironment.js`, `Reflector.js`, and `LICENSE.three` (MIT). These dependencies are local, version-pinned and used only by this standalone viewer. No remote JavaScript is required at runtime. Photo rights remain with their publishers; no source photos are redistributed or used as textures.
+`web/vendor/moonrend-v1.js` is the local MoonRend scene v1 release for WebGL 2. Replace it with the complete ES module from a verified build, then rebake both sets of map projections. The production checks include the renderer in both signatures. Run `scripts/test-moonrend.mjs` and `scripts/test-wlxk-local.mjs` from the Rabbita UI package with Node, Chrome and Playwright. Photo rights remain with their publishers. No source photos are redistributed or used as textures.

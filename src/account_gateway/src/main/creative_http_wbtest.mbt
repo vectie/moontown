@@ -112,9 +112,7 @@ async test "creative HTTP isolates two accounts and publishes only the approved 
     "manager_account_ids": [
       "lunanexa:" +
       @account_system.account_token_digest(
-        (["isolated-creative-fixture", "mayor"] : Array[String])
-        .to_json()
-        .stringify(),
+        (["isolated-creative-fixture", "mayor"] : Json).stringify(),
       ),
     ],
     "provider_origin": real_provider.unwrap_or("http://\{provider.addr}"),

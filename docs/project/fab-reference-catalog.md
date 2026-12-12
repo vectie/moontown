@@ -1,6 +1,6 @@
 # MoonTown fab picture references
 
-Public equipment references for the walkable Three.js fab and its MoonMold layouts. This is a fictional line with equipment from several manufacturers. Dimensions, equipment placement, enlarged wafer details, and motion timing are chosen for the walkthrough. The linked illustrations and photos belong to their publishers.
+Public equipment references for the walkable MoonRend fab and its MoonMold layouts. This is a fictional line with equipment from several manufacturers. Dimensions, equipment placement, enlarged wafer details, and motion timing are chosen for the walkthrough. The linked illustrations and photos belong to their publishers.
 
 ## Equipment
 

@@ -1,4 +1,4 @@
-// Lossless, full-resolution projections of the original models. Three.js is
+// Lossless, full-resolution projections of the original models. MoonRend is
 // loaded only by the fallback baker or the user-opened independent 3D viewer.
 const url = path => new URL(path,import.meta.url);
 const fetchJson = async path => {

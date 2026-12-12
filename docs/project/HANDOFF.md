@@ -1,5 +1,48 @@
 # MoonTown handoff notes
 
+## 2026-12-13 · Landmark studio preview paths
+
+Serve the source preview from `src/ui/landmark-studio/web` or the assembled
+site from `src/ui/rabbita-town/dist`. An ignored copy of the old studio can
+survive upgrades under `src/ui/assets/landmark-studio`. Opening it directly
+bypasses the runtime manifest and loads an obsolete renderer. Keep it out
+of previews and packages. From the Rabbita UI directory, run
+`node --test runtime_asset_manifest.test.js` and
+`node scripts/verify-production-build.mjs` to check both paths.
+
+## 2026-12-12 · MoonRend and map projections
+
+- MoonRend extrusions share vertices. Reverse triangle indices after
+  exchanging Y and Z in the studio. Preserve cap and wall material groups
+  when drawing districts or the facade can hide missing solid geometry.
+- A renderer change affects the ordinary and regional map projections.
+  Rebuild both from the same MoonBit model bytes. After assembly, render
+  both public and frontier camera atlases from the loopback preview and
+  rebuild the product. Stale atlases fail the production digest check.
+- The local ES module resolves relative to the studio. The historical
+  import map advice below is obsolete. Exercise the embedded hall as well
+  as the standalone pages with the two browser tests in the UI package.
+
+## 2026-12-12 · Energy Valley local rendering
+
+- The reviewed server-integrated WLXK page is byte-preserved in
+  `src/ui/landmark-studio/sources/wlxk.html` outside the product tree.
+  From `src/ui/rabbita-town`, `node scripts/derive-wlxk.mjs` verifies
+  its pinned digest and regenerates only the renderer prelude in
+  `../landmark-studio/web/wlxk.html`. Assembly and verification check
+  the complete derived page against the reviewed input.
+- Keep the same MoonRend bundle available for the embedded entry and
+  the gateway aliases. On `/wlxk` and `/wlxk/`, a relative module URL
+  resolves outside the studio. Those aliases use the same-origin
+  `/town/landmark-studio/vendor/moonrend-v1.js` path.
+- `node scripts/test-wlxk-local.mjs` uses Chrome and Playwright. Set
+  `PLAYWRIGHT_MODULE` if Playwright is installed outside the package.
+  All requests are intercepted. The test covers both aliases, the
+  embedded entry, arrival, walking, daytime controls and bloom after
+  resizing. Online accounts, persistence and deployment need their own
+  checks. The earlier HTML-only overlay cannot supply the renderer
+  to a server that lacks the matching vendor asset.
+
 ## 2026-12-02 · Map Lab placement preview
 
 - Construction clicks in Map Lab stage one validated browser-local edit.

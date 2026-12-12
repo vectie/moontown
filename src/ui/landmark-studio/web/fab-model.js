@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as Rend from './vendor/moonrend-v1.js';
 import {buildFacilities} from './fab-facilities.js';
 import {buildNxeAssemblies} from './fab-nxe-assemblies.js?v=3';
 import {buildProcessAssemblies} from './fab-process-assemblies.js?v=2';
@@ -74,43 +74,43 @@ export const processReferences={
 };
 
 export const floorLimit = {x:10.65, z:26.5};
-const boxGeometry = new THREE.BoxGeometry();
-const rigGeometry = new THREE.CapsuleGeometry(.12,.24,4,8);
-const waferGeometry = new THREE.CylinderGeometry(.33,.33,.026,40);
-const crownGeometry = new THREE.IcosahedronGeometry(1,1);
-const drumGeometry = new THREE.CylinderGeometry(1,1,1,24);
-const ringGeometry = new THREE.TorusGeometry(1,.065,8,28);
-const sphereGeometry = new THREE.SphereGeometry(1,16,12);
-const steel = new THREE.MeshStandardMaterial({color:0x506b78, metalness:.36, roughness:.42});
-const shell = new THREE.MeshStandardMaterial({color:0xe5edef, roughness:.48});
-const dark = new THREE.MeshStandardMaterial({color:0x213b4a, roughness:.55});
-const slateBlue = new THREE.MeshStandardMaterial({color:0x406d8b, roughness:.55});
-const carrierAmber = new THREE.MeshStandardMaterial({color:0xbf7945, roughness:.52});
-const lit = color => new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:.48, roughness:.42});
-const glass = new THREE.MeshStandardMaterial({color:0x8cd0d5, transparent:true, opacity:.15, depthWrite:false, roughness:.2});
-const waferSurface = new THREE.MeshStandardMaterial({color:0x9cd8ed, metalness:.18, roughness:.28, emissive:0x224866});
-const waferPattern = new THREE.MeshBasicMaterial({color:0x786fb4});
-const trayColors=[0x4a8c8f,0xcca45d,0x8273aa].map(color=>new THREE.MeshStandardMaterial({color}));
+const boxGeometry = new Rend.BoxGeometry();
+const rigGeometry = new Rend.CapsuleGeometry(.12,.24,4,8);
+const waferGeometry = new Rend.CylinderGeometry(.33,.33,.026,40);
+const crownGeometry = new Rend.IcosahedronGeometry(1,1);
+const drumGeometry = new Rend.CylinderGeometry(1,1,1,24);
+const ringGeometry = new Rend.TorusGeometry(1,.065,8,28);
+const sphereGeometry = new Rend.SphereGeometry(1,16,12);
+const steel = new Rend.MeshStandardMaterial({color:0x506b78, metalness:.36, roughness:.42});
+const shell = new Rend.MeshStandardMaterial({color:0xe5edef, roughness:.48});
+const dark = new Rend.MeshStandardMaterial({color:0x213b4a, roughness:.55});
+const slateBlue = new Rend.MeshStandardMaterial({color:0x406d8b, roughness:.55});
+const carrierAmber = new Rend.MeshStandardMaterial({color:0xbf7945, roughness:.52});
+const lit = color => new Rend.MeshStandardMaterial({color, emissive:color, emissiveIntensity:.48, roughness:.42});
+const glass = new Rend.MeshStandardMaterial({color:0x8cd0d5, transparent:true, opacity:.15, depthWrite:false, roughness:.2});
+const waferSurface = new Rend.MeshStandardMaterial({color:0x9cd8ed, metalness:.18, roughness:.28, emissive:0x224866});
+const waferPattern = new Rend.MeshBasicMaterial({color:0x786fb4});
+const trayColors=[0x4a8c8f,0xcca45d,0x8273aa].map(color=>new Rend.MeshStandardMaterial({color}));
 
 function box(parent, material, x,y,z, width,height,depth) {
-  const mesh = new THREE.Mesh(boxGeometry,material);
+  const mesh = new Rend.Mesh(boxGeometry,material);
   mesh.position.set(x,y,z);
   mesh.scale.set(width,height,depth);
   parent.add(mesh);
   return mesh;
 }
 function drum(parent,material,x,y,z,radius,height){
-  const mesh=new THREE.Mesh(drumGeometry,material);
+  const mesh=new Rend.Mesh(drumGeometry,material);
   mesh.position.set(x,y,z);mesh.scale.set(radius,height,radius);parent.add(mesh);
   return mesh;
 }
 function ring(parent,material,x,y,z,radius){
-  const mesh=new THREE.Mesh(ringGeometry,material);
+  const mesh=new Rend.Mesh(ringGeometry,material);
   mesh.position.set(x,y,z);mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(radius);parent.add(mesh);
   return mesh;
 }
 function groupAt(parent,x=0,y=0,z=0){
-  const group=new THREE.Group();
+  const group=new Rend.Group();
   group.position.set(x,y,z);parent.add(group);return group;
 }
 function foup(parent,material,x,y,z){
@@ -141,12 +141,12 @@ function paintLabel(text, sub, accent) {
   ctx.fillStyle = accent; ctx.fillRect(0,0,12,160);
   ctx.fillStyle = '#9ed1d9'; ctx.font = '24px monospace'; ctx.fillText(sub,37,48);
   ctx.fillStyle = '#f3f8f4'; ctx.font = '600 54px system-ui'; ctx.fillText(text,36,119);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshBasicMaterial({map:texture});
+  const texture = new Rend.CanvasTexture(canvas);
+  texture.colorSpace = Rend.SRGBColorSpace;
+  return new Rend.MeshBasicMaterial({map:texture});
 }
 function sign(parent, text, sub, color, x,y,z,width) {
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(width,width*160/512),paintLabel(text,sub,color));
+  const plate = new Rend.Mesh(new Rend.PlaneGeometry(width,width*160/512),paintLabel(text,sub,color));
   plate.position.set(x,y,z); parent.add(plate);
   return plate;
 }
@@ -159,17 +159,17 @@ function gridTexture() {
   for(let x=12;x<128;x+=15)for(let y=12;y<128;y+=15){
     ctx.fillStyle='#bdd1d6';ctx.fillRect(x,y,2,2);
   }
-  const texture=new THREE.CanvasTexture(canvas);
-  texture.colorSpace=THREE.SRGBColorSpace;
-  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(22,54);
+  const texture=new Rend.CanvasTexture(canvas);
+  texture.colorSpace=Rend.SRGBColorSpace;
+  texture.wrapS=texture.wrapT=Rend.RepeatWrapping;texture.repeat.set(22,54);
   return texture;
 }
 function buildWafer(parent) {
-  const wafer=new THREE.Group();
+  const wafer=new Rend.Group();
   parent.add(wafer);
-  wafer.add(new THREE.Mesh(waferGeometry,waferSurface));
-  const dies=new THREE.InstancedMesh(boxGeometry,waferPattern,37);
-  const matrix=new THREE.Matrix4();
+  wafer.add(new Rend.Mesh(waferGeometry,waferSurface));
+  const dies=new Rend.InstancedMesh(boxGeometry,waferPattern,37);
+  const matrix=new Rend.Matrix4();
   let i=0;
   for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){
     if(x*x+z*z>12)continue;
@@ -214,7 +214,7 @@ function stocker(fixed,cover,accent,signal,addDetails){
   addDetails({lift,fork,transfer});
   return (step,t,_sample,inspection)=>{
     const traverse=Math.min(1,t/.63),withdraw=Math.max(0,(t-.73)/.27);
-    const dock=THREE.MathUtils.smoothstep(t,0,.77);
+    const dock=Rend.MathUtils.smoothstep(t,0,.77);
     transfer.visible=inspection&&step===0;
     stored.position.y=step===0?.87*(1-dock):0;
     const beltEnd=1.46+stored.position.y;
@@ -252,7 +252,7 @@ function deposition(fixed,cover,accent,signal,addDetails){
     drum(heads,polished,x,-.052,z,.271,.026);
     drum(heads,steel,x,.10,z,.057,.17);
   }
-  const glow=drum(heads,new THREE.MeshBasicMaterial({
+  const glow=drum(heads,new Rend.MeshBasicMaterial({
     color:0x86beed,transparent:true,opacity:.20,depthWrite:false,
   }),-offset,-.26,offset,.274,.35);
   const film=drum(fixed,signal,cx,1.295,cz,.30,.009);
@@ -260,12 +260,12 @@ function deposition(fixed,cover,accent,signal,addDetails){
   return (step,t,sample,inspection)=>{
     const indexTime=t*3;
     const elapsed=indexTime-Math.floor(indexTime);
-    const index=Math.floor(indexTime)+THREE.MathUtils.smoothstep(elapsed,.70,.99);
+    const index=Math.floor(indexTime)+Rend.MathUtils.smoothstep(elapsed,.70,.99);
     rotor.rotation.y=(step===1?index:step===2?3:0)*(-Math.PI/2);
     const px=-offset*Math.cos(rotor.rotation.y)+offset*Math.sin(rotor.rotation.y);
     const pz=offset*Math.sin(rotor.rotation.y)+offset*Math.cos(rotor.rotation.y);
     const travel=step===0?t:step===1?1:1-t;
-    sample.position.set(THREE.MathUtils.lerp(-.83,cx+px,travel),1.279,THREE.MathUtils.lerp(-.72,cz+pz,travel));
+    sample.position.set(Rend.MathUtils.lerp(-.83,cx+px,travel),1.279,Rend.MathUtils.lerp(-.72,cz+pz,travel));
     sample.scale.setScalar(.90);
     gate.position.y=step===1?1.36:1.63;
     heads.position.y=inspection?1.78:1.72;
@@ -277,14 +277,14 @@ function deposition(fixed,cover,accent,signal,addDetails){
   };
 }
 
-const euvPurple=new THREE.MeshBasicMaterial({color:0x7849ff,toneMapped:false});
-const euvVolume=new THREE.MeshBasicMaterial({color:0x8d61ff,transparent:true,opacity:.24,depthWrite:false,toneMapped:false});
-const laserOrange=new THREE.MeshBasicMaterial({color:0xff8155,toneMapped:false});
-const polished=new THREE.MeshStandardMaterial({color:0xb7c7da,metalness:.25,roughness:.19});
-const chamberWall=new THREE.MeshStandardMaterial({color:0x8496a4,metalness:.20,roughness:.48});
-const vertical=new THREE.Vector3(0,1,0);
-const scanAxis=new THREE.Vector3(0,0,1);
-const euvExposure=new THREE.Vector3(-.73,1.308,-.68);
+const euvPurple=new Rend.MeshBasicMaterial({color:0x7849ff,toneMapped:false});
+const euvVolume=new Rend.MeshBasicMaterial({color:0x8d61ff,transparent:true,opacity:.24,depthWrite:false,toneMapped:false});
+const laserOrange=new Rend.MeshBasicMaterial({color:0xff8155,toneMapped:false});
+const polished=new Rend.MeshStandardMaterial({color:0xb7c7da,metalness:.25,roughness:.19});
+const chamberWall=new Rend.MeshStandardMaterial({color:0x8496a4,metalness:.20,roughness:.48});
+const vertical=new Rend.Vector3(0,1,0);
+const scanAxis=new Rend.Vector3(0,0,1);
+const euvExposure=new Rend.Vector3(-.73,1.308,-.68);
 
 function link(parent,material,a,b,radius){
   const vector=b.clone().sub(a);
@@ -326,8 +326,8 @@ function lithography(fixed,cover,accent,_signal,addDetails){
     box(fixed,shell,2.22,1.60+i*.31,-.073,.37,.095,.022);
   }
   for(const x of [1.98,2.08]){
-    link(fixed,polished,new THREE.Vector3(x,.86,-.15), new THREE.Vector3(x,2.43,-.15),.024);
-    link(fixed,polished,new THREE.Vector3(x,2.43,-.15), new THREE.Vector3(x,2.61,-.66),.024);
+    link(fixed,polished,new Rend.Vector3(x,.86,-.15), new Rend.Vector3(x,2.43,-.15),.024);
+    link(fixed,polished,new Rend.Vector3(x,2.43,-.15), new Rend.Vector3(x,2.61,-.66),.024);
   }
   for(const x of [-1.9,-.95,0,.95,1.9]){
     box(cover,shell,x,2.02,.218,.925,2.52,.14);
@@ -345,7 +345,7 @@ function lithography(fixed,cover,accent,_signal,addDetails){
     [.05,3.00,-.72], [-.33,1.94,-.80], [-.63,2.47,-.89],
     [-.90,1.82,-.96], [-1.23,2.40,-.97], [-1.13,1.38,-.80],
     [-.74,1.76,-.76],
-  ].map(p=>new THREE.Vector3(...p));
+  ].map(p=>new Rend.Vector3(...p));
   points.push(euvExposure);
   const maskIndex=6;
   let mask;
@@ -362,25 +362,25 @@ function lithography(fixed,cover,accent,_signal,addDetails){
       for(let p=-2;p<=2;p++)box(plate,dark,p*.056,.007,0,.027,.013,.25-Math.abs(p)*.028);
     }else{
       const back=point.clone().addScaledVector(normal,-.081);
-      link(fixed,steel,new THREE.Vector3(back.x,back.y,-1.24),back,.050);
+      link(fixed,steel,new Rend.Vector3(back.x,back.y,-1.24),back,.050);
       reflector(fixed,point,normal,i===1?.30:i<maskIndex?.21:.175);
     }
   }
   const lightMarker=drum(lightPath,euvPurple,0,0,0,.029,.047);
   const lightLength=points.slice(1).reduce((sum,p,i)=>sum+p.distanceTo(points[i]),0);
   const source=groupAt(fixed);
-  const lamp=new THREE.Mesh(sphereGeometry,euvPurple);
+  const lamp=new Rend.Mesh(sphereGeometry,euvPurple);
   lamp.position.copy(points[0]);lamp.scale.set(.071,.052,.059);source.add(lamp);
-  const drop=new THREE.Mesh(sphereGeometry,polished);
+  const drop=new Rend.Mesh(sphereGeometry,polished);
   drop.position.set(1.85,1.08,.13);source.add(drop);
   const nozzle=groupAt(fixed,1.85,1.08,.24);
   const nozzleBarrel=drum(nozzle,steel,0,0,0,.097,.23);
   nozzleBarrel.rotation.x=Math.PI/2;
-  const laserOrigin=new THREE.Vector3(2.29,1.22,-.36);
-  link(fixed,steel,new THREE.Vector3(2.49,1.29,-.37),laserOrigin,.090);
+  const laserOrigin=new Rend.Vector3(2.29,1.22,-.36);
+  link(fixed,steel,new Rend.Vector3(2.49,1.29,-.37),laserOrigin,.090);
   const sourceServices=groupAt(fixed);
   // Public topology: laser enters from outside the source vessel.
-  const delivery=[new THREE.Vector3(2.31,.55,-1.26),new THREE.Vector3(2.31,1.22,-1.26),laserOrigin];
+  const delivery=[new Rend.Vector3(2.31,.55,-1.26),new Rend.Vector3(2.31,1.22,-1.26),laserOrigin];
   for(let i=1;i<delivery.length;i++)link(sourceServices,steel,delivery[i-1],delivery[i],.069);
   drum(sourceServices,polished,2.31,1.23,-1.26,.106,.09);
   const collectorHousing=drum(sourceServices,chamberWall,1.93,.66,-.68,.34,.105);
@@ -400,7 +400,7 @@ function lithography(fixed,cover,accent,_signal,addDetails){
   const nextWafer=buildWafer(stageB);
   box(fixed,shell,-1.68,1.81,-1.05,.51,.25,.66);
   drum(fixed,steel,-1.67,1.64,-.65,.08,.30);
-  const alignment=link(fixed,laserOrange,new THREE.Vector3(-1.67,1.49,-.65),new THREE.Vector3(-1.67,1.322,-.65),.011);
+  const alignment=link(fixed,laserOrange,new Rend.Vector3(-1.67,1.49,-.65),new Rend.Vector3(-1.67,1.322,-.65),.011);
   const metrologyMarks=groupAt(stageB,0,.018,0);
   for(const x of [-.15,.15])for(const z of [-.17,.17]){
     box(metrologyMarks,laserOrange,x,0,z,.068,.007,.009);
@@ -436,7 +436,7 @@ function lithography(fixed,cover,accent,_signal,addDetails){
     lamp.visible=ignition;
     collected.visible=ignition;
     drop.visible=t<.62;
-    drop.position.z=THREE.MathUtils.lerp(.17,-.32,Math.min(1,t/.43));
+    drop.position.z=Rend.MathUtils.lerp(.17,-.32,Math.min(1,t/.43));
     drop.scale.set(t>=.43?.051:.034,t>=.43?.010:.034,t>=.43?.051:.034);
     lightPath.visible=opticalView||scanView;
     lightMarker.visible=opticalView;
@@ -459,8 +459,8 @@ function lithography(fixed,cover,accent,_signal,addDetails){
     alignment.visible=scanView;
     metrologyMarks.visible=scanView;
     slit.visible=opticalView||scanView;
-    upper.rotation.y=inspection?.64:THREE.MathUtils.lerp(.64,-.32,t);
-    wrist.rotation.y=inspection?-.82:THREE.MathUtils.lerp(-.82,.47,t);
+    upper.rotation.y=inspection?.64:Rend.MathUtils.lerp(.64,-.32,t);
+    wrist.rotation.y=inspection?-.82:Rend.MathUtils.lerp(-.82,.47,t);
   };
 }
 
@@ -492,14 +492,14 @@ function etch(fixed,cover,accent,signal,addDetails){
   }
   const chamber=groupAt(fixed,.67,0,-.71);
   for(const radius of [.18,.32,.47])ring(chamber,carrierAmber,0,2.089,0,radius);
-  const plasmaMat=new THREE.MeshBasicMaterial({color:0xa57fff,transparent:true,opacity:.21,depthWrite:false});
+  const plasmaMat=new Rend.MeshBasicMaterial({color:0xa57fff,transparent:true,opacity:.21,depthWrite:false});
   const plasma=drum(chamber,plasmaMat,0,1.60,0,.51,.16);
   const ions=[];
   for(const x of [-.23,0,.23])for(const z of [-.17,.17])ions.push(drum(chamber,signal,x,1.6,z,.012,.064));
   batchBoxes(section);
   addDetails({chamber});
   return (step,t,_sample,inspection)=>{
-    slitDoor.position.y=1.37+(step===0?.31*Math.sin(Math.PI*THREE.MathUtils.smoothstep(t,0,1)):0);
+    slitDoor.position.y=1.37+(step===0?.31*Math.sin(Math.PI*Rend.MathUtils.smoothstep(t,0,1)):0);
     chamber.visible=inspection;
     plasma.visible=inspection&&step===1;
     plasmaMat.opacity=.12+.11*Math.sin(t*Math.PI);
@@ -540,12 +540,12 @@ function metrology(fixed,cover,accent,signal,addDetails){
   }
   batchBoxes(target);
   const optics=groupAt(fixed,.67,0,-.67);
-  const incident=new THREE.Vector3(0,1.76,0);
-  const grating=new THREE.Vector3(0,1.32,0);
+  const incident=new Rend.Vector3(0,1.76,0);
+  const grating=new Rend.Vector3(0,1.32,0);
   const light=drum(optics,signal,0,0,0,.026,.031);
   link(optics,signal,incident,grating,.014);
   const receivers=[-1,1].map(direction=>{
-    const receiver=new THREE.Vector3(direction*.31,1.70,.15);
+    const receiver=new Rend.Vector3(direction*.31,1.70,.15);
     box(optics,steel,receiver.x,receiver.y,receiver.z,.13,.19,.17).rotation.z=direction*.44;
     link(optics,polished,grating,receiver,.012);
     return {receiver,pulse:drum(optics,signal,0,0,0,.021,.030)};
@@ -595,7 +595,7 @@ function prober(fixed,cover,accent,signal,addDetails){
   }
   batchBoxes(probes);
   const signalPath=groupAt(fixed);
-  const signalNodes=[[-1.18,1.63,-.41],[-1.18,1.95,-1.14],[.67,1.95,-1.14],[.67,1.70,-.67]].map(p=>new THREE.Vector3(...p));
+  const signalNodes=[[-1.18,1.63,-.41],[-1.18,1.95,-1.14],[.67,1.95,-1.14],[.67,1.70,-.67]].map(p=>new Rend.Vector3(...p));
   for(let i=1;i<signalNodes.length;i++)link(signalPath,signal,signalNodes[i-1],signalNodes[i],.016);
   const pulse=drum(signalPath,signal,0,0,0,.037,.067);
   box(cover,shell,0,1.65,-.76,3.30,.30,1.38);
@@ -629,9 +629,9 @@ function cleanTool(fixed,cover,accent,signal,addDetails){
   drum(cup,dark,0,.042,0,.345,.050);
   const details=groupAt(cup);
   drum(details,steel,0,-.185,0,.154,.30);
-  const drain=new THREE.Vector3(.45,-.035,0);
-  link(details,steel,drain,new THREE.Vector3(.46,-.29,0),.041);
-  link(details,steel,new THREE.Vector3(.46,-.29,0),new THREE.Vector3(.63,-.34,.16),.041);
+  const drain=new Rend.Vector3(.45,-.035,0);
+  link(details,steel,drain,new Rend.Vector3(.46,-.29,0),.041);
+  link(details,steel,new Rend.Vector3(.46,-.29,0),new Rend.Vector3(.63,-.34,.16),.041);
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3;
     box(details,polished,.353*Math.cos(a),.095,.353*Math.sin(a),.033,.039,.031);
@@ -726,17 +726,17 @@ function track(fixed,cover,accent,signal,addDetails){
     const [x,z]=pockets[process];
     const previous=process===0?[-1.16,-.36]:pockets[process-1];
     const transferEnd=process===2?.28:.32;
-    const travel=inspection?THREE.MathUtils.smoothstep(t,0,transferEnd):1;
-    sample.position.x=THREE.MathUtils.lerp(previous[0],x,travel);
-    sample.position.z=THREE.MathUtils.lerp(previous[1],z,travel);
+    const travel=inspection?Rend.MathUtils.smoothstep(t,0,transferEnd):1;
+    sample.position.x=Rend.MathUtils.lerp(previous[0],x,travel);
+    sample.position.z=Rend.MathUtils.lerp(previous[1],z,travel);
     sample.position.y+=.10*Math.sin(Math.PI*travel);
     sample.rotation.y=process===1?0:Math.max(0,t-transferEnd)*Math.PI*8;
     film.position.x=x;film.position.z=z;
     film.visible=process===0&&travel===1;
-    film.scale.x=film.scale.z=.09+.26*THREE.MathUtils.smoothstep(t,transferEnd,1);
+    film.scale.x=film.scale.z=.09+.26*Rend.MathUtils.smoothstep(t,transferEnd,1);
     applicator.position.x=x;
     applicator.visible=process!==1&&travel===1;
-    head.position.y=process===1?1.68-.27*THREE.MathUtils.smoothstep(t,.32,.51):1.68;
+    head.position.y=process===1?1.68-.27*Rend.MathUtils.smoothstep(t,.32,.51):1.68;
     transfer.visible=inspection;
     shuttle.position.x=sample.position.x;
     resist.visible=inspection&&process===2&&t>.40;
@@ -747,10 +747,10 @@ function track(fixed,cover,accent,signal,addDetails){
 function implant(fixed,cover,accent,signal,addDetails){
   const beam=groupAt(fixed);
   const path=[[-1.30,1.98,-.91],[-.80,1.98,-.91],[-.29,1.54,-.86],[.23,1.53,-.80],[.81,1.30,-.69]]
-    .map(p=>new THREE.Vector3(...p));
+    .map(p=>new Rend.Vector3(...p));
   for(let i=1;i<path.length;i++){
     link(fixed,steel,path[i-1],path[i],.065);
-    link(beam,signal,path[i-1].clone().add(new THREE.Vector3(0,.079,0)),path[i].clone().add(new THREE.Vector3(0,.079,0)),.017);
+    link(beam,signal,path[i-1].clone().add(new Rend.Vector3(0,.079,0)),path[i].clone().add(new Rend.Vector3(0,.079,0)),.017);
   }
   box(fixed,dark,-1.36,1.98,-.91,.48,.51,.52);
   box(fixed,accent,-.61,1.74,-1.08,.77,.62,.19);
@@ -762,8 +762,8 @@ function implant(fixed,cover,accent,signal,addDetails){
   box(fixed,steel,-1.35,1.62,-.88,.50,.10,.54);
   drum(fixed,steel,.81,1.17,-.69,.40,.18);
   const extraction=groupAt(fixed);
-  const sourcePoint=new THREE.Vector3(-1.34,2.09,-.88);
-  const extractionPoint=new THREE.Vector3(-.81,2.09,-.88);
+  const sourcePoint=new Rend.Vector3(-1.34,2.09,-.88);
+  const extractionPoint=new Rend.Vector3(-.81,2.09,-.88);
   for(const x of [-1.29,-1.14,-1.00]){
     const aperture=ring(extraction,polished,x,2.09,-.88,.073);
     aperture.rotation.set(0,Math.PI/2,0);
@@ -771,10 +771,10 @@ function implant(fixed,cover,accent,signal,addDetails){
   const sourcePulse=drum(extraction,signal,0,0,0,.041,.048);
   link(extraction,signal,sourcePoint,extractionPoint,.012);
   const separator=groupAt(fixed);
-  const rejectPoint=new THREE.Vector3(-.20,1.94,-.43);
+  const rejectPoint=new Rend.Vector3(-.20,1.94,-.43);
   box(separator,steel,rejectPoint.x,rejectPoint.y,rejectPoint.z,.13,.27,.28);
-  const rejected=new THREE.MeshBasicMaterial({color:0xc27968,transparent:true,opacity:.53,depthWrite:false});
-  const split=path[1].clone().add(new THREE.Vector3(0,.079,0));
+  const rejected=new Rend.MeshBasicMaterial({color:0xc27968,transparent:true,opacity:.53,depthWrite:false});
+  const split=path[1].clone().add(new Rend.Vector3(0,.079,0));
   link(separator,rejected,split,rejectPoint,.014);
   const stop=drum(separator,rejected,0,0,0,.027,.051);
   const slit=groupAt(fixed,.13,1.63,-.80);
@@ -848,18 +848,18 @@ function cmp(fixed,cover,accent,signal,addDetails){
     sweep.visible=step===1;
     conditioner.rotation.y=step===1?-.75+.65*t:-1.24;
     slurry.visible=step===1;
-    const lower=THREE.MathUtils.smoothstep(t,.54,1);
-    carrier.position.y=step===0?THREE.MathUtils.lerp(1.57,1.383,lower):step===1?1.383:
-      THREE.MathUtils.lerp(1.383,1.61,THREE.MathUtils.smoothstep(t,0,.26));
+    const lower=Rend.MathUtils.smoothstep(t,.54,1);
+    carrier.position.y=step===0?Rend.MathUtils.lerp(1.57,1.383,lower):step===1?1.383:
+      Rend.MathUtils.lerp(1.383,1.61,Rend.MathUtils.smoothstep(t,0,.26));
     rinse.visible=inspection&&step===2&&t>=.65;
     cleaner.visible=inspection;
-    cleaner.position.y=step===2?1.61-.29*THREE.MathUtils.smoothstep(t,.64,.79):1.61;
+    cleaner.position.y=step===2?1.61-.29*Rend.MathUtils.smoothstep(t,.64,.79):1.61;
     brushes.forEach((brush,i)=>{brush.rotation.z=step===2?(i===0?1:-1)*Math.max(0,t-.70)*36:0;});
-    const transfer=THREE.MathUtils.smoothstep(t,.26,.62);
-    const release=THREE.MathUtils.smoothstep(t,0,.26),seat=THREE.MathUtils.smoothstep(t,.62,.78);
-    sample.position.set(step===2?THREE.MathUtils.lerp(.65,-.80,transfer):.65,
-      step===0?THREE.MathUtils.lerp(1.447,1.254,lower):step===1?1.254:1.254+.23*release-.164*seat,-.66);
-    sample.rotation.x=step===1?Math.PI:step===0?Math.PI*THREE.MathUtils.smoothstep(t,0,.54):Math.PI*(1-release);
+    const transfer=Rend.MathUtils.smoothstep(t,.26,.62);
+    const release=Rend.MathUtils.smoothstep(t,0,.26),seat=Rend.MathUtils.smoothstep(t,.62,.78);
+    sample.position.set(step===2?Rend.MathUtils.lerp(.65,-.80,transfer):.65,
+      step===0?Rend.MathUtils.lerp(1.447,1.254,lower):step===1?1.254:1.254+.23*release-.164*seat,-.66);
+    sample.rotation.x=step===1?Math.PI:step===0?Math.PI*Rend.MathUtils.smoothstep(t,0,.54):Math.PI*(1-release);
     sample.rotation.y=step===1?-t*Math.PI*3:0;
   };
 }
@@ -918,17 +918,17 @@ function packageTool(fixed,cover,accent,signal,addDetails){
       kerf.scale.z=.52*(step===1?t:1);
       kerf.position.z=-.26+kerf.scale.z*.50;
     }
-    const travel=THREE.MathUtils.smoothstep(t,.18,.87);
+    const travel=Rend.MathUtils.smoothstep(t,.18,.87);
     head.position.x=step===2?-.70+1.68*travel:.98;
     head.position.y=step===2?1.55+.33*Math.sin(Math.PI*travel):1.86;
     eject.visible=inspection&&step===2;
     eject.position.y=1.228+.086*Math.max(0,1-Math.abs(t-.15)*6);
     die.visible=step===2&&t>=.15&&t<.93;
-    const mount=THREE.MathUtils.smoothstep(t,.06,.67);
-    dicingTable.position.z=step===0?-.39:step===1?-.39-.52*t:-.91+.26*THREE.MathUtils.smoothstep(t,0,.18);
+    const mount=Rend.MathUtils.smoothstep(t,.06,.67);
+    dicingTable.position.z=step===0?-.39:step===1?-.39-.52*t:-.91+.26*Rend.MathUtils.smoothstep(t,0,.18);
     frame.position.set(step===0?-.49*(1-mount):0,step===0?.19*(1-mount):0,0);
     clamps.forEach((clamp,i)=>{
-      clamp.position.x=(i===0?-1:1)*(.44+(step===0?.11*(1-THREE.MathUtils.smoothstep(t,.67,.96)):0));
+      clamp.position.x=(i===0?-1:1)*(.44+(step===0?.11*(1-Rend.MathUtils.smoothstep(t,.67,.96)):0));
     });
     sample.position.set(-.70+frame.position.x,1.295+frame.position.y,dicingTable.position.z);
   };
@@ -950,7 +950,7 @@ function finalTest(fixed,cover,accent,signal,addDetails){
   }
   batchBoxes(contacts);
   const route=groupAt(fixed);
-  const signalStart=new THREE.Vector3(0,1.617,-1.15),signalEnd=new THREE.Vector3(0,1.333,-.69);
+  const signalStart=new Rend.Vector3(0,1.617,-1.15),signalEnd=new Rend.Vector3(0,1.333,-.69);
   link(route,signal,signalStart,signalEnd,.011);
   const pulse=drum(route,signal,0,0,0,.029,.071);
   box(fixed,steel,0,2.08,-.78,3.07,.13,.44);
@@ -958,7 +958,7 @@ function finalTest(fixed,cover,accent,signal,addDetails){
   box(fixed,dark,0,1.61,-1.20,1.23,.28,.08);
   for(let i=0;i<7;i++)box(fixed,polished,(i-3)*.148,1.64,-1.151,.09,.106,.031);
   for(const x of [-.36,.36]){
-    link(fixed,slateBlue,new THREE.Vector3(x,1.61,-1.15),new THREE.Vector3(x*.66,1.30,-.94),.022);
+    link(fixed,slateBlue,new Rend.Vector3(x,1.61,-1.15),new Rend.Vector3(x*.66,1.30,-.94),.022);
   }
   const arm=groupAt(fixed,-1.1,1.78,-.69);
   box(arm,accent,0,.16,0,.29,.33,.35);
@@ -979,7 +979,7 @@ function finalTest(fixed,cover,accent,signal,addDetails){
   for(const x of [-1.53,1.53])box(cover,shell,x,1.64,-.65,.30,1.42,1.57);
   addDetails({trays,arm});
   return (step,t,_sample,inspection)=>{
-    const move=THREE.MathUtils.smoothstep;
+    const move=Rend.MathUtils.smoothstep;
     const transfer=move(t,.15,.70);
     const toPass=move(t,.03,.31),back=move(t,.36,.61),toReview=move(t,.65,.93);
     const raised=Math.sin(Math.PI*toPass)*.27+Math.sin(Math.PI*back)*.31+Math.sin(Math.PI*toReview)*.29;
@@ -1011,9 +1011,9 @@ function machine(parent,s,index,contact) {
   mount.rotation.y=s.x<0?Math.PI/2:-Math.PI/2;
   const root=groupAt(mount),fixed=groupAt(root),cover=groupAt(root);
   const isEuv=index===2;
-  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(isEuv?6.3:4.8,3.1),contact);
+  const shadow=new Rend.Mesh(new Rend.PlaneGeometry(isEuv?6.3:4.8,3.1),contact);
   shadow.rotation.x=-Math.PI/2;shadow.position.set(0,.009,-.95);root.add(shadow);
-  const accent=new THREE.MeshStandardMaterial({color:s.color,roughness:.5});
+  const accent=new Rend.MeshStandardMaterial({color:s.color,roughness:.5});
   const signal=lit(s.color);
   const lamp=lit(0x559d91);
   if(!isEuv){
@@ -1050,7 +1050,7 @@ export function poseTool(machine,step,t,active,inspection=false,operation=''){
   const {index,wafer,arm,action}=machine;
   const atProcess=step===0?t:step===1||inspection&&index!==1?1:1-t;
   wafer.visible=index!==0&&index!==11&&active;
-  wafer.position.set(THREE.MathUtils.lerp(-.73,waferCenters[index],atProcess),1.295,waferDepths[index]);
+  wafer.position.set(Rend.MathUtils.lerp(-.73,waferCenters[index],atProcess),1.295,waferDepths[index]);
   wafer.rotation.set(0,0,0);
   action(active?step:0,active?t:0,wafer,inspection,operation);
   if(inspection)machine.loadAssemblies();
@@ -1063,29 +1063,29 @@ export function poseTool(machine,step,t,active,inspection=false,operation=''){
   arm.position.z=wafer.position.z;
 }
 function agent(parent,color,x) {
-  const person=new THREE.Group(); parent.add(person);
-  const suit=new THREE.MeshStandardMaterial({color,roughness:.7});
-  const body=new THREE.Mesh(rigGeometry,suit);body.position.y=1.04;body.scale.set(1.55,1.24,1);person.add(body);
-  const head=new THREE.Mesh(rigGeometry,shell);head.position.y=1.52;head.scale.set(1.04,.69,1);person.add(head);
+  const person=new Rend.Group(); parent.add(person);
+  const suit=new Rend.MeshStandardMaterial({color,roughness:.7});
+  const body=new Rend.Mesh(rigGeometry,suit);body.position.y=1.04;body.scale.set(1.55,1.24,1);person.add(body);
+  const head=new Rend.Mesh(rigGeometry,shell);head.position.y=1.52;head.scale.set(1.04,.69,1);person.add(head);
   box(person,dark,0,1.54,.114,.166,.075,.031);
   const legs=[],arms=[];
   for(const side of [-1,1]){
-    const leg=new THREE.Group();leg.position.set(side*.10,.79,0);person.add(leg);
+    const leg=new Rend.Group();leg.position.set(side*.10,.79,0);person.add(leg);
     box(leg,suit,0,-.28,0,.15,.55,.17);
     box(leg,steel,0,-.59,.048,.17,.13,.25);
     legs.push(leg);
-    const arm=new THREE.Group();arm.position.set(side*.207,1.21,0);person.add(arm);
+    const arm=new Rend.Group();arm.position.set(side*.207,1.21,0);person.add(arm);
     box(arm,suit,0,-.17,0,.13,.37,.14);box(arm,shell,0,-.37,0,.10,.12,.11);
     arms.push(arm);
   }
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.40,18),new THREE.MeshBasicMaterial({color:0x294b53,transparent:true,opacity:.17,depthWrite:false}));
+  const shadow=new Rend.Mesh(new Rend.CircleGeometry(.40,18),new Rend.MeshBasicMaterial({color:0x294b53,transparent:true,opacity:.17,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.62,1);shadow.position.y=.008;
   parent.add(shadow);
   return {person,legs,arms,shadow,x};
 }
 function pod(parent,hue) {
-  const trolley=new THREE.Group();parent.add(trolley);
-  const car= new THREE.MeshStandardMaterial({color:hue, metalness:.16, roughness:.32});
+  const trolley=new Rend.Group();parent.add(trolley);
+  const car= new Rend.MeshStandardMaterial({color:hue, metalness:.16, roughness:.32});
   box(trolley,steel,0,.096,0,.42,.16,.52);
   box(trolley,shell,0,-.125,0,.73,.26,.76);
   box(trolley,dark,0,-.21,.01,.60,.09,.59);
@@ -1102,14 +1102,14 @@ function pod(parent,hue) {
   return {trolley,hoist,carrier};
 }
 function corridor(root) {
-  const floor = new THREE.MeshStandardMaterial({map:gridTexture(), roughness:.74});
-  const wall = new THREE.MeshStandardMaterial({color:0xdbe9e9,roughness:.7});
-  const beam = new THREE.MeshStandardMaterial({color:0x9db4ba,roughness:.62});
-  const white = new THREE.MeshBasicMaterial({color:0xe9ffff});
-  const stripe = new THREE.MeshBasicMaterial({color:0x5b9da4});
-  const garden = new THREE.MeshStandardMaterial({color:0x9dbba0,roughness:1});
-  const foliage = new THREE.MeshStandardMaterial({color:0x639988,roughness:1});
-  const trunk = new THREE.MeshStandardMaterial({color:0x8d7161});
+  const floor = new Rend.MeshStandardMaterial({map:gridTexture(), roughness:.74});
+  const wall = new Rend.MeshStandardMaterial({color:0xdbe9e9,roughness:.7});
+  const beam = new Rend.MeshStandardMaterial({color:0x9db4ba,roughness:.62});
+  const white = new Rend.MeshBasicMaterial({color:0xe9ffff});
+  const stripe = new Rend.MeshBasicMaterial({color:0x5b9da4});
+  const garden = new Rend.MeshStandardMaterial({color:0x9dbba0,roughness:1});
+  const foliage = new Rend.MeshStandardMaterial({color:0x639988,roughness:1});
+  const trunk = new Rend.MeshStandardMaterial({color:0x8d7161});
   const staticBits = groupAt(root);staticBits.name='Cleanroom Structure';
   const yard=groupAt(root);yard.name='Campus';
   box(staticBits,floor,0,-.14,0,22,.28,54);
@@ -1128,7 +1128,7 @@ function corridor(root) {
     for(let z=-24;z<=24;z+=8){
       box(yard,trunk,x*1.31,.67,z,.23,2.6,.23);
       for(let i=0;i<3;i++){
-        const crown=new THREE.Mesh(crownGeometry,foliage);
+        const crown=new Rend.Mesh(crownGeometry,foliage);
         crown.position.set(x*1.31+(i-1)*.72,2.36+(i%2)*.35,z+(i-1)*.31);
         crown.scale.set(1.02,.92,.82);yard.add(crown);
       }
@@ -1199,13 +1199,13 @@ function batchBoxes(group){
   }
   for(const [material,meshes] of batches){
     if(meshes.length<2)continue;
-    const batch=new THREE.InstancedMesh(boxGeometry,material,meshes.length);
+    const batch=new Rend.InstancedMesh(boxGeometry,material,meshes.length);
     meshes.forEach((mesh,i)=>{mesh.updateMatrix();batch.setMatrixAt(i,mesh.matrix);});
     group.remove(...meshes);group.add(batch);
   }
 }
 export function buildFab() {
-  const root=new THREE.Group();
+  const root=new Rend.Group();
   root.name='MoonTown Fab';
   const hall=groupAt(root);hall.name='Cleanroom';
   const {ceiling,yard,structure}=corridor(hall);
@@ -1216,7 +1216,7 @@ export function buildFab() {
   const edge=ctx.createRadialGradient(32,32,11,32,32,32);
   edge.addColorStop(0,'#234c5990');edge.addColorStop(1,'#234c5900');
   ctx.fillStyle=edge;ctx.fillRect(0,0,64,64);
-  const contact=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shading),transparent:true,depthWrite:false});
+  const contact=new Rend.MeshBasicMaterial({map:new Rend.CanvasTexture(shading),transparent:true,depthWrite:false});
   const machines=stations.map((s,index)=>machine(hall,s,index,contact));
   const agents=[agent(hall,0xbadbe7,-1.95),agent(hall,0xe1d9ba,1.95)];
   const pods=[0x138d96,0xe29f3c,0x7c76b7].map(hue=>pod(hall,hue));

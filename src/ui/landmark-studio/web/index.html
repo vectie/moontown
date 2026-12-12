@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>MoonTown · 建筑 3D</title>
-<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="viewer-ui.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="viewer-ui.css">
 </head><body class="viewer viewer-architecture">
 <header class="masthead viewer-header"><a id="studio-home" class="brand" href="#center" aria-label="建筑模型首页"><span data-icon="cube"></span><span>MoonTown · 建筑</span></a><span class="viewer-badge">设计模型</span></header>
 <main><aside class="inspector viewer-inspector">
@@ -14,7 +14,7 @@
     <div class="toggle-row"><label for="context">周边环境</label><input id="context" type="checkbox" checked></div><div class="toggle-row"><label for="traffic">模拟车流</label><input id="traffic" type="checkbox" checked></div><div class="toggle-row"><label for="clay">白模</label><input id="clay" type="checkbox"></div><div class="toggle-row"><label for="rotate">自动环视</label><input id="rotate" type="checkbox"></div>
     <h3>更多视角</h3><div class="viewer-links" role="group" aria-label="更多视角"><button data-view="front" aria-pressed="false">正面</button><button data-view="side" aria-pressed="false">侧面</button><button data-view="reverse" aria-pressed="false">背面</button><button id="projection" aria-pressed="false">正交</button></div>
     <h3>模型依据</h3><p id="subtitle"></p><p id="description"></p><p id="note"></p><p>建筑与环境为参考资料重建，不是测绘或竣工模型。小镇使用对应的二维投影，完整模型在这里保留。</p>
-    <h3>操作帮助</h3><p>拖拽旋转，滚轮缩放，右键拖拽平移。方向键旋转，＋／－缩放，Home 复位。</p><p>局部轴向不代表测绘正北。MoonBit 几何 · Three.js 渲染。</p>
+    <h3>操作帮助</h3><p>拖拽旋转，滚轮缩放，右键拖拽平移。方向键旋转，＋／－缩放，Home 复位。</p><p>局部轴向不代表测绘正北。MoonBit 几何 · MoonRend 渲染。</p>
   </div></details>
 </aside><section id="viewport" aria-label="交互式建筑模型">
   <canvas id="scene" tabindex="0" aria-label="拖拽旋转，滚轮缩放，右键平移；方向键旋转，加减号缩放，Home复位"></canvas>

@@ -1,7 +1,6 @@
 import {compactGraphics, resizeScene, shadowSize} from './scene-resolution.js';
-import * as THREE from 'three';
-import { OrbitControls } from './vendor/OrbitControls.js';
-import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import * as Rend from './vendor/moonrend-v1.js';
+import { OrbitControls } from './vendor/moonrend-v1.js';
 import { createMaterials, buildStudy } from './scene-adapter.js';
 import {mobileStudy,modelRoads,streetLife,runStreet} from './scene-life.js';
 let life,lifeClock;
@@ -12,7 +11,7 @@ initViewerUI();
 const $ = id=>document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let renderer, scene, camera, controls, current, data, model, sun, fill, hemi;
-let materials, clayMaterial, ground, environment, projection='perspective', lightMode='day';
+let materials, clayMaterial, ground, projection='perspective', lightMode='day';
 let raf=0, dirty=0, lastFrame=0, frameCount=0, lastAspect=0;
 
 function fail(error){$('loading').hidden=false;$('loading').replaceChildren();const title=document.createElement('span');title.textContent='模型未能加载，请刷新重试。';const detail=document.createElement('details'),summary=document.createElement('summary'),copy=document.createElement('p');summary.textContent='技术详情';copy.textContent=error?.message||String(error);detail.append(summary,copy);$('loading').append(title,detail);console.error(error);}
@@ -63,18 +62,18 @@ function selectViewControl(name){
 
 function view(name){
   const scale=current.span/310;
-  const target=new THREE.Vector3().fromArray(current.focus);
+  const target=new Rend.Vector3().fromArray(current.focus);
   target.y-=18;
   let offset;
   const aspect=$('viewport').clientWidth/$('viewport').clientHeight;
   const fit=aspect<1.3?1.3/aspect:1;
   switch(name){
-    case 'detail':target.fromArray(current.detail_focus);offset=new THREE.Vector3().fromArray(current.detail_offset);break;
-    case 'top':offset=new THREE.Vector3(0,420,.01);break;
-    case 'front':offset=new THREE.Vector3(0,25,440);break;
-    case 'side':offset=new THREE.Vector3(440,25,0);break;
-    case 'reverse':offset=new THREE.Vector3(-270,175,-290);break;
-    default:offset=current.id.includes('bridge')?new THREE.Vector3(160,150,340):new THREE.Vector3(265,215,295);
+    case 'detail':target.fromArray(current.detail_focus);offset=new Rend.Vector3().fromArray(current.detail_offset);break;
+    case 'top':offset=new Rend.Vector3(0,420,.01);break;
+    case 'front':offset=new Rend.Vector3(0,25,440);break;
+    case 'side':offset=new Rend.Vector3(440,25,0);break;
+    case 'reverse':offset=new Rend.Vector3(-270,175,-290);break;
+    default:offset=current.id.includes('bridge')?new Rend.Vector3(160,150,340):new Rend.Vector3(265,215,295);
   }
   offset.multiplyScalar(scale*Math.max(1,fit));
   controls.target.copy(target);camera.position.copy(target).add(offset);camera.zoom=1;camera.updateProjectionMatrix();controls.update();
@@ -90,7 +89,7 @@ function setLighting(mode){
     golden:{bg:'#e6d9c5',sun:'#ffd09b',power:2.7,sky:'#b6cdd8',ambient:.65,pos:[-170,95,90],exposure:.87},
     blue:{bg:'#263e50',sun:'#b5cee7',power:.8,sky:'#7c9abf',ambient:.8,pos:[-90,150,-100],exposure:1.0},
   };
-  const l=presets[mode];scene.background=new THREE.Color(l.bg);scene.fog.color.set(l.bg);ground.material.color.set(l.bg);
+  const l=presets[mode];scene.background=new Rend.Color(l.bg);scene.fog.color.set(l.bg);ground.material.color.set(l.bg);
   sun.color.set(l.sun);sun.intensity=l.power;sun.position.fromArray(l.pos);hemi.color.set(l.sky);hemi.intensity=l.ambient;
   fill.intensity=mode==='blue'?.2:.3;renderer.toneMappingExposure=l.exposure;scene.environmentIntensity=mode==='blue'?.3:.45;
   materials.lamp.emissiveIntensity=mode==='blue'?4:mode==='golden'?1:.1;
@@ -157,19 +156,19 @@ function showReferences(){
 async function start(){
   await import('./models.js');data=globalThis.wenyuLandmarkStudies;
   if(!Array.isArray(data)||data.length!==4)throw new Error('Model data is missing. Run the MoonBit studio build.');
-  renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:!compactGraphics,alpha:false,powerPreference:'high-performance'});
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
-  scene=new THREE.Scene();scene.fog=new THREE.Fog('#dce6e0',650,1500);
-  camera=new THREE.PerspectiveCamera(38,1,.25,2400);
-  materials=createMaterials();clayMaterial=new THREE.MeshStandardMaterial({color:'#d5d7cb',roughness:.9,side:THREE.DoubleSide});
-  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();environment=pmrem.fromScene(room,.04);scene.environment=environment.texture;room.dispose();pmrem.dispose();
-  hemi=new THREE.HemisphereLight('#d1e5f2','#87906e',2);scene.add(hemi);
-  sun=new THREE.DirectionalLight('#fff1d7',3);sun.castShadow=true;sun.shadow.mapSize.set(shadowSize(4096),shadowSize(4096));
+  renderer=new Rend.WebGLRenderer({canvas:$('scene'),antialias:!compactGraphics,alpha:false,powerPreference:'high-performance'});
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=Rend.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+  renderer.toneMapping=Rend.ACESFilmicToneMapping;renderer.outputColorSpace=Rend.SRGBColorSpace;
+  scene=new Rend.Scene();scene.fog=new Rend.Fog('#dce6e0',650,1500);
+  camera=new Rend.PerspectiveCamera(38,1,.25,2400);
+  materials=createMaterials();clayMaterial=new Rend.MeshStandardMaterial({color:'#d5d7cb',roughness:.9,side:Rend.DoubleSide});
+  scene.studioLighting=true;
+  hemi=new Rend.HemisphereLight('#d1e5f2','#87906e',2);scene.add(hemi);
+  sun=new Rend.DirectionalLight('#fff1d7',3);sun.castShadow=true;sun.shadow.mapSize.set(shadowSize(4096),shadowSize(4096));
   Object.assign(sun.shadow.camera,{left:-250,right:250,top:220,bottom:-220,near:1,far:650});sun.shadow.bias=-.00015;sun.shadow.normalBias=.35;sun.shadow.radius=3;scene.add(sun);
-  fill=new THREE.DirectionalLight('#c4dfec',.7);fill.position.set(80,100,-120);scene.add(fill);
-  ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:'#dce6e0',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-9;ground.receiveShadow=true;scene.add(ground);
-  bindControls(new THREE.Vector3());
+  fill=new Rend.DirectionalLight('#c4dfec',.7);fill.position.set(80,100,-120);scene.add(fill);
+  ground=new Rend.Mesh(new Rend.PlaneGeometry(4000,4000),new Rend.MeshStandardMaterial({color:'#dce6e0',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-9;ground.receiveShadow=true;scene.add(ground);
+  bindControls(new Rend.Vector3());
   document.querySelectorAll('button[data-study]').forEach(b=>b.addEventListener('click',()=>chooseStudy(b.dataset.study)));
   $('studio-home').addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -185,7 +184,7 @@ async function start(){
   $('projection').addEventListener('click',()=>{
     projection=projection==='perspective'?'orthographic':'perspective';
     const pos=camera.position.clone(),target=controls.target.clone();controls.dispose();
-    camera=projection==='perspective'?new THREE.PerspectiveCamera(38,1,.25,2400):new THREE.OrthographicCamera(-250,250,200,-200,.25,2400);
+    camera=projection==='perspective'?new Rend.PerspectiveCamera(38,1,.25,2400):new Rend.OrthographicCamera(-250,250,200,-200,.25,2400);
     camera.position.copy(pos);bindControls(target);resize();controls.update();
     $('projection').setAttribute('aria-pressed',String(projection==='orthographic'));$('viewport').dataset.projection=projection;invalidate();
   });
@@ -194,8 +193,8 @@ async function start(){
   $('scene').addEventListener('keydown',e=>{
     if(e.key==='Home'){e.preventDefault();view('hero');return;}
     const arrows={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
-    if(arrows[e.key]){e.preventDefault();selectViewControl('');const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=arrows[e.key][0];s.phi=THREE.MathUtils.clamp(s.phi+arrows[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));controls.update();invalidate();}
-    if(['+','=','-','_'].includes(e.key)){e.preventDefault();selectViewControl('');const factor=e.key==='+'||e.key==='='?.85:1.18;if(camera.isPerspectiveCamera)camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);else{camera.zoom=THREE.MathUtils.clamp(camera.zoom/factor,.2,12);camera.updateProjectionMatrix();}controls.update();invalidate();}
+    if(arrows[e.key]){e.preventDefault();selectViewControl('');const s=new Rend.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=arrows[e.key][0];s.phi=Rend.MathUtils.clamp(s.phi+arrows[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new Rend.Vector3().setFromSpherical(s));controls.update();invalidate();}
+    if(['+','=','-','_'].includes(e.key)){e.preventDefault();selectViewControl('');const factor=e.key==='+'||e.key==='='?.85:1.18;if(camera.isPerspectiveCamera)camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);else{camera.zoom=Rend.MathUtils.clamp(camera.zoom/factor,.2,12);camera.updateProjectionMatrix();}controls.update();invalidate();}
   });
   reducedMotion.addEventListener('change',()=>{controls.enableDamping=!reducedMotion.matches;if(reducedMotion.matches){controls.autoRotate=false;$('rotate').checked=false;}invalidate();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)invalidate();});

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as Rend from './vendor/moonrend-v1.js';
 import {buildStudy, createMaterials} from './scene-adapter.js';
 
 // Cold-cache fallback / authoring export only. Never imported for shipped tiles.
@@ -7,7 +7,7 @@ import {buildStudy, createMaterials} from './scene-adapter.js';
 const bridge = p => p.id.endsWith('bridge');
 function matrix(p) {
   const [ex,ey]=p.east, [sx,sy]=p.south, up=p.elevation;
-  return new THREE.Matrix4().set(32*(ex-ey),0,32*(sx-sy),0,
+  return new Rend.Matrix4().set(32*(ex-ey),0,32*(sx-sy),0,
     -16*(ex+ey),up,-16*(sx+sy),-up*(bridge(p)?10.2:2.3),
     16*(ex+ey),up,16*(sx+sy),0, 0,0,0,1);
 }
@@ -27,27 +27,27 @@ function bake(renderer,materials,study,p,frontOnly=false) {
   const model=buildStudy({...study,parts},materials);
   try {
     model.root.matrixAutoUpdate=false;model.root.matrix.copy(matrix(p));model.root.updateMatrixWorld(true);
-    const box=new THREE.Box3().setFromObject(model.root);
-    const sunVector=new THREE.Vector3(-350,600,900),ground=p.elevation*(bridge(p)?10.2:2.3);
+    const box=new Rend.Box3().setFromObject(model.root);
+    const sunVector=new Rend.Vector3(-350,600,900),ground=p.elevation*(bridge(p)?10.2:2.3);
     // Include the ground-projected bounds: shadows must not be cut at the old
     // sprite rectangle. This changes image padding, never model placement.
     const bounds=box.clone();
     if(!frontOnly)for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
       const amount=Math.max(0,(y+z-ground)/(sunVector.y+sunVector.z));
-      bounds.expandByPoint(new THREE.Vector3(x,y,z).addScaledVector(sunVector,-amount));
+      bounds.expandByPoint(new Rend.Vector3(x,y,z).addScaledVector(sunVector,-amount));
     }
     const pad=8,left=bounds.min.x-pad,right=bounds.max.x+pad,bottom=bounds.min.y-pad,top=bounds.max.y+pad;
     const width=right-left,height=top-bottom;
-    const scene=new THREE.Scene();scene.add(model.root);
-    scene.add(new THREE.AmbientLight(0xe7f4ee,.85));
-    const sun=new THREE.DirectionalLight(0xfff0d5,2.1);sun.position.copy(sunVector);scene.add(sun);
+    const scene=new Rend.Scene();scene.add(model.root);
+    scene.add(new Rend.AmbientLight(0xe7f4ee,.85));
+    const sun=new Rend.DirectionalLight(0xfff0d5,2.1);sun.position.copy(sunVector);scene.add(sun);
     let receiver;
     if(!frontOnly){
       sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-500;sun.shadow.camera.right=500;sun.shadow.camera.top=500;sun.shadow.camera.bottom=-500;sun.shadow.camera.far=2400;sun.shadow.normalBias=.3;sun.shadow.bias=-.0001;
-      receiver=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({color:'#355d51',opacity:.28,depthWrite:false}));
+      receiver=new Rend.Mesh(new Rend.PlaneGeometry(3000,3000),new Rend.ShadowMaterial({color:'#355d51',opacity:.28,depthWrite:false}));
       receiver.rotation.x=-Math.PI/4;receiver.position.y=ground-.08;receiver.receiveShadow=true;scene.add(receiver);
     }
-    const camera=new THREE.OrthographicCamera(left,right,top,bottom,1,20000);camera.position.z=10000;
+    const camera=new Rend.OrthographicCamera(left,right,top,bottom,1,20000);camera.position.z=10000;
     const ratio=Math.min(4,2048/Math.max(width,height));
     renderer.setSize(Math.ceil(width*ratio),Math.ceil(height*ratio),false);renderer.render(scene,camera);
     const image=document.createElement('canvas');image.width=renderer.domElement.width;image.height=renderer.domElement.height;
@@ -59,7 +59,7 @@ function bake(renderer,materials,study,p,frontOnly=false) {
 }
 export async function bakeTiles(places) {
   await import('./models.js');
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  const renderer=new Rend.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
   const materials=createMaterials(),records=[];
   // Diffuse blue-green glass keeps the facade readable without a black/white
   // window checkerboard. No model parts, roof details or bridge ribs are removed.
@@ -71,8 +71,8 @@ export async function bakeTiles(places) {
     if(key.startsWith('glass')){m.emissive.copy(m.color);m.emissiveIntensity=.03;}
   }
   try {
-    renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0,0);renderer.outputColorSpace=Rend.SRGBColorSpace;renderer.toneMapping=Rend.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=Rend.PCFSoftShadowMap;
     for(const p of places){
       const study=p.component
         ? {id:p.id,parts:globalThis.moonTownCenterBlock(p.component)}

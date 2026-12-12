@@ -1,13 +1,14 @@
-///|
+----
 import {
   "moonbitlang/async@0.22.4",
   "moonbitlang/async@0.22.4/shell",
   "moonbitlang/core/env",
 }
+----
 
 ///|
 // Run against the assembled preview. Playwright drives the browser's existing
-// Three.js renderer, including the pinned MoonBit models and town materials.
+// MoonRend renderer, including the pinned MoonBit models and town materials.
 async fn main {
   guard @env.args().get(1) is Some(preview) &&
     @env.args().get(2) is Some(playwright) else {
@@ -21,7 +22,7 @@ async fn main {
     #|const [origin,library]=process.argv.slice(1);
     #|const {chromium}=await import(pathToFileURL(library));
     #|const root='src/ui/landmark-studio/web/';
-    #|const inputs=['models.js','town-bake.js','scene-adapter.js','region-geometry.js'];
+    #|const inputs=['models.js','town-bake.js','scene-adapter.js','region-geometry.js','vendor/moonrend-v1.js'];
     #|const hash=createHash('sha256');
     #|for(const name of inputs)hash.update(fs.readFileSync(root+name));
     #|const anchors=JSON.parse(fs.readFileSync(root+'region-anchors.json'));

@@ -50,16 +50,15 @@ async fn main {
       "--allow-overwrite",
     ]).run()
   }
-  // Keep all Three.js exports, class names and geometry; compact the shipped
-  // source whitespace while retaining the pinned upstream files and MIT notice.
-  let three_core = root + "/landmark-studio/vendor/three.core.js"
+  // Compact the versioned MoonRend module without changing its public exports.
+  let renderer = root + "/landmark-studio/vendor/moonrend-v1.js"
   @shell.Cmd(esbuild, [
-    three_core,
+    renderer,
     "--minify-whitespace",
     "--legal-comments=inline",
     "--format=esm",
     "--target=es2022",
-    "--outfile=" + three_core,
+    "--outfile=" + renderer,
     "--allow-overwrite",
   ]).run()
   // Bundle CSS without changing rule order. Existing asset URLs are absolute.
@@ -84,8 +83,7 @@ async fn main {
   for
     path in [
       "src/ui/landmark-studio/web/models.js", "src/ui/landmark-studio/web/scene-adapter.js",
-      "src/ui/landmark-studio/web/town-bake.js", "src/ui/landmark-studio/web/vendor/three.core.js",
-      "src/ui/landmark-studio/web/vendor/three.module.js",
+      "src/ui/landmark-studio/web/town-bake.js", "src/ui/landmark-studio/web/vendor/moonrend-v1.js",
     ] {
     hash.update(@fs.read_file_to_bytes(path))
   }

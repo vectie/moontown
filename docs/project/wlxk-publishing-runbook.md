@@ -1,5 +1,15 @@
 # 未来星科漫游发布与 AI 交接手册
 
+## 当前发布入口（2026-12-13）
+
+下文记录 11 月的交付过程，仅供追溯。当前版本使用本地 MoonRend，原有 CDN、原样发布供稿和仅替换 HTML 的流程已经停用。
+
+1. 将审核过的供稿保存在 `src/ui/landmark-studio/sources/wlxk.html`。以下命令均在 `src/ui/rabbita-town` 执行。更新供稿时，复核渲染入口和摘要，再更新 `scripts/derive-wlxk.mjs` 中的校验值。
+2. 运行 `node scripts/derive-wlxk.mjs` 生成 `../landmark-studio/web/wlxk.html`，再运行 `../../../scripts/build-rabbita-ui.sh` 组装站点。发布包必须同时包含生成页和 `landmark-studio/vendor/moonrend-v1.js`。更换渲染模块时，按[交接记录](HANDOFF.md)重新烘焙两套地图投影。
+3. 运行 `node scripts/verify-production-build.mjs` 和 `node scripts/test-wlxk-local.mjs`。核对 `/wlxk`、`/wlxk/` 和嵌入页的正文与生成页一致，并验证同源模块可用。登录、保存和服务端联通需另行验证。
+
+## 历史手册
+
 核验日期为 2026 年 11 月 20 日，时区为 Asia/Shanghai。
 
 **版本提醒：本文原有核验是 11 月 20 日下午另一账户上传之前的快照。之后的新供稿和服务修复、内网故障证据见 [WLXK 服务与内网修复记录](wlxk-server-repair-2026-11-20.md)，以该记录及实时 Deployment 为准。新页面依赖 API/WebSocket 时，不可仅凭 HTML 哈希和 WebGL 截图宣称全部功能上线。**

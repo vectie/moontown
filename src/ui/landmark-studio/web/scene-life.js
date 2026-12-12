@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from './vendor/moonrend-v1.js';
 import {lane,sample,traffic} from './street-motion.js';
 
 // Studio overlays own their geometry and never mutate the authored model or its bake.

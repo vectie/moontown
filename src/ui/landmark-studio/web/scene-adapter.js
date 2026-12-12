@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import { Reflector } from './vendor/Reflector.js';
+import * as Rend from './vendor/moonrend-v1.js';
+import { Reflector } from './vendor/moonrend-v1.js';
 
 // Generic rendering boundary. All landmark geometry and placements come from
 // the compiled MoonBit module; no landmark-specific geometry is authored here.
@@ -20,10 +20,10 @@ export function createMaterials() {
   const materials = {};
   for (const [key, color] of Object.entries(colors)) {
     const glass = key.startsWith('glass');
-    materials[key] = new THREE.MeshStandardMaterial({
+    materials[key] = new Rend.MeshStandardMaterial({
       color, roughness: glass ? 0.22 : key === 'water' ? 0.16 : 0.8,
       metalness: glass ? 0.42 : ['silver','metal','copper','cable'].includes(key) ? 0.48 : 0,
-      side: THREE.DoubleSide,
+      side: Rend.DoubleSide,
     });
     if (key === 'lamp' || key === 'trimLight') {
       materials[key].emissive.set('#ffe1a0');
@@ -35,7 +35,7 @@ export function createMaterials() {
 }
 
 function roundedShape(w, d, radius) {
-  const s = new THREE.Shape();
+  const s = new Rend.Shape();
   const x = -w / 2, z = -d / 2, r = Math.min(radius,w/2,d/2);
   s.moveTo(x+r,z);s.lineTo(x+w-r,z);s.quadraticCurveTo(x+w,z,x+w,z+r);
   s.lineTo(x+w,z+d-r);s.quadraticCurveTo(x+w,z+d,x+w-r,z+d);
@@ -45,53 +45,58 @@ function roundedShape(w, d, radius) {
 }
 
 function extrude(shape,height) {
-  const g = new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:8,steps:1});
+  const g = new Rend.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:8,steps:1});
   // The authored outline is X/Z; extrusion becomes +Y without mirroring it.
   const a = g.attributes.position;
   for (let i=0;i<a.count;i++) {const y=a.getY(i),z=a.getZ(i);a.setXYZ(i,a.getX(i),z,y);}
   // Swapping Y and Z reverses handedness. Restore triangle winding explicitly.
-  for(let i=0;i<a.count;i+=3){const bx=a.getX(i+1),by=a.getY(i+1),bz=a.getZ(i+1);a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,bx,by,bz);}
+  const faces = g.index.array;
+  for (let i = 0; i < faces.length; i += 3) {
+    const b = faces[i + 1];
+    faces[i + 1] = faces[i + 2];
+    faces[i + 2] = b;
+  }
   g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
 
 export function buildStudy(data,materials) {
-  const root = new THREE.Group(), context = new THREE.Group(), landmark = new THREE.Group();
+  const root = new Rend.Group(), context = new Rend.Group(), landmark = new Rend.Group();
   root.add(context,landmark);root.name=data.id;
   const layers=new Map([['context',context],['landmark',landmark]]);
   const geometryCache = new Map(), batches = new Map(), owned = new Set();
   const ownedMaterials = [], ownedTextures = [];
   const primitiveGeometry = {
-    box:new THREE.BoxGeometry(1,1,1),
-    sphere:new THREE.SphereGeometry(.5,10,8),
-    crown:new THREE.IcosahedronGeometry(.5,1),
-    cone:new THREE.ConeGeometry(.5,1,8),
-    cylinder:new THREE.CylinderGeometry(.5,.5,1,8),
-    beam:new THREE.CylinderGeometry(1,1,1,6),
-    girder:new THREE.BoxGeometry(1,1,1),
+    box:new Rend.BoxGeometry(1,1,1),
+    sphere:new Rend.SphereGeometry(.5,10,8),
+    crown:new Rend.IcosahedronGeometry(.5,1),
+    cone:new Rend.ConeGeometry(.5,1,8),
+    cylinder:new Rend.CylinderGeometry(.5,.5,1,8),
+    beam:new Rend.CylinderGeometry(1,1,1,6),
+    girder:new Rend.BoxGeometry(1,1,1),
   };
   Object.values(primitiveGeometry).forEach(g=>owned.add(g));
-  const dummy = new THREE.Object3D(), up = new THREE.Vector3(0,1,0);
+  const dummy = new Rend.Object3D(), up = new Rend.Vector3(0,1,0);
   let reflector;
   for (const p of data.parts) {
     if (!materials[p.material]) throw new Error('Unknown material '+p.material);
-    if(!layers.has(p.layer)){const layer=new THREE.Group();layer.name=p.layer;landmark.add(layer);layers.set(p.layer,layer);}
+    if(!layers.has(p.layer)){const layer=new Rend.Group();layer.name=p.layer;landmark.add(layer);layers.set(p.layer,layer);}
     const group = layers.get(p.layer);
     if(p.kind==='sign') {
       const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
       const ctx=canvas.getContext('2d');ctx.fillStyle='#334643';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font='500 150px "PingFang SC", "Microsoft YaHei", sans-serif';ctx.fillText(p.caption,512,128,980);
-      const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;ownedTextures.push(texture);
-      const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.7,depthWrite:false,side:THREE.DoubleSide});ownedMaterials.push(material);
-      const geometry=new THREE.PlaneGeometry(p.scale[0],p.scale[1]);owned.add(geometry);
-      const mesh=new THREE.Mesh(geometry,material);mesh.position.fromArray(p.position);mesh.rotation.y=p.rotation;mesh.userData.originalMaterial=material;group.add(mesh);continue;
+      const texture=new Rend.CanvasTexture(canvas);texture.colorSpace=Rend.SRGBColorSpace;ownedTextures.push(texture);
+      const material=new Rend.MeshStandardMaterial({map:texture,transparent:true,roughness:.7,depthWrite:false,side:Rend.DoubleSide});ownedMaterials.push(material);
+      const geometry=new Rend.PlaneGeometry(p.scale[0],p.scale[1]);owned.add(geometry);
+      const mesh=new Rend.Mesh(geometry,material);mesh.position.fromArray(p.position);mesh.rotation.y=p.rotation;mesh.userData.originalMaterial=material;group.add(mesh);continue;
     }
     if(p.kind==='triangles') {
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p.points.flat(),3));g.computeVertexNormals();g.computeBoundingSphere();owned.add(g);
-      const m=new THREE.Mesh(g,materials[p.material]);m.castShadow=true;m.receiveShadow=true;m.userData.originalMaterial=m.material;group.add(m);continue;
+      const g=new Rend.BufferGeometry();g.setAttribute('position',new Rend.Float32BufferAttribute(p.points.flat(),3));g.computeVertexNormals();g.computeBoundingSphere();owned.add(g);
+      const m=new Rend.Mesh(g,materials[p.material]);m.castShadow=true;m.receiveShadow=true;m.userData.originalMaterial=m.material;group.add(m);continue;
     }
     // Large water surfaces get a live reflection; small water gardens use PBR.
     if(p.material==='water'&&p.scale[0]>200) {
-      const g=new THREE.PlaneGeometry(p.scale[0],p.scale[2]);owned.add(g);
+      const g=new Rend.PlaneGeometry(p.scale[0],p.scale[2]);owned.add(g);
       reflector=new Reflector(g,{color:0x74a29f,textureWidth:768,textureHeight:768,clipBias:0.003});
       reflector.rotation.x=-Math.PI/2;reflector.position.set(p.position[0],p.position[1]+p.scale[1]/2+.01,p.position[2]);
       reflector.userData.originalMaterial=reflector.material;group.add(reflector);continue;
@@ -101,14 +106,14 @@ export function buildStudy(data,materials) {
     if(p.kind==='profile') {
       key='profile:'+JSON.stringify(p.points)+':'+p.scale[1];
       geometry=geometryCache.get(key);
-      if(!geometry){const shape=new THREE.Shape(p.points.map(v=>new THREE.Vector2(v[0],v[1])));shape.closePath();geometry=extrude(shape,p.scale[1]);geometryCache.set(key,geometry);owned.add(geometry);}
+      if(!geometry){const shape=new Rend.Shape(p.points.map(v=>new Rend.Vector2(v[0],v[1])));shape.closePath();geometry=extrude(shape,p.scale[1]);geometryCache.set(key,geometry);owned.add(geometry);}
       dummy.scale.set(1,1,1);
     } else if(p.kind==='round') {
       key='round:'+p.scale.join(',');geometry=geometryCache.get(key);
       if(!geometry){geometry=extrude(roundedShape(p.scale[0],p.scale[2],Math.min(p.scale[0],p.scale[2])*.05),p.scale[1]);geometry.translate(0,-p.scale[1]/2,0);geometryCache.set(key,geometry);owned.add(geometry);}
       dummy.scale.set(1,1,1);
     } else if(p.kind==='beam'||p.kind==='girder') {
-      const a=new THREE.Vector3().fromArray(p.position),b=new THREE.Vector3().fromArray(p.points[0]);
+      const a=new Rend.Vector3().fromArray(p.position),b=new Rend.Vector3().fromArray(p.points[0]);
       const direction=b.clone().sub(a),length=direction.length();
       if(length<1e-7)continue;
       dummy.position.copy(a).add(b).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(up,direction.normalize());dummy.scale.set(p.scale[0],length,p.kind==='girder'?p.scale[2]:p.scale[0]);
@@ -121,7 +126,7 @@ export function buildStudy(data,materials) {
     batches.get(batchKey).entities.push(p.caption||'');
   }
   for(const b of batches.values()){
-    const mesh=new THREE.InstancedMesh(b.geometry,b.material,b.matrices.length);
+    const mesh=new Rend.InstancedMesh(b.geometry,b.material,b.matrices.length);
     b.matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=!b.material.transparent;mesh.receiveShadow=true;mesh.userData.originalMaterial=b.material;mesh.userData.entities=b.entities;b.group.add(mesh);
   }
   return {root,context,landmark,layers,reflector,dispose(){if(reflector)reflector.getRenderTarget().dispose();if(reflector)reflector.material.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};

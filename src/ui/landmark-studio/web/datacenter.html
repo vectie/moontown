@@ -5,7 +5,6 @@
   <title>MoonTown · 数据中心 3D</title>
   <link rel="stylesheet" href="./datacenter.css">
   <link rel="stylesheet" href="./viewer-ui.css">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body class="viewer viewer-datacenter">
   <header class="app-header viewer-header">
@@ -29,7 +28,7 @@
         <h2>显示设置</h2><div class="viewer-options"><label><input id="show-labels" type="checkbox" checked>设备标注</label><label id="containment-option" hidden><input id="containment" type="checkbox" checked>通道顶罩</label><button id="reverse">背面视角</button></div>
         <h3>模型说明</h3><p id="chapter"></p><p id="entity-kind"></p><p id="model-note">设计模型，非竣工模型。</p><p>模型机位不代表真实机器位置。LunaNexa 负责机器，MoonGate 负责路由；远程 API 不映射为本地机架。</p>
         <p>流动为教学路径，不是抓包、电路或 CFD 仿真。</p><a class="viewer-link" href="./interior.html"><span data-icon="indoor"></span>室内模型</a>
-        <h3>操作帮助</h3><p>拖拽旋转，滚轮缩放，右键平移。方向键旋转，＋／－缩放，Home 复位。双击设备或点击“进入”查看下一层。</p><p>MoonBit 几何 · Three.js 渲染。</p>
+        <h3>操作帮助</h3><p>拖拽旋转，滚轮缩放，右键平移。方向键旋转，＋／－缩放，Home 复位。双击设备或点击“进入”查看下一层。</p><p>MoonBit 几何 · MoonRend 渲染。</p>
       </div></details>
     </aside>
     <section id="viewport" aria-label="交互式数据中心模型">

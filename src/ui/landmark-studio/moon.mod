@@ -8,4 +8,4 @@ source = "src"
 
 license = "Apache-2.0"
 
-description = "Isolated MoonBit-authored Wenyu landmark studies with a Three.js rendering adapter"
+description = "MoonBit-authored Wenyu landmark studies with the MoonRend renderer"

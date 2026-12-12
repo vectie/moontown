@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { reviewedTour } from './derive-wlxk.mjs'
 import { createHash } from 'node:crypto'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -14,7 +15,7 @@ const assetRoot = path.resolve(frontendRoot, '../assets')
 const distRoot = path.join(frontendRoot, 'dist')
 // The governed spatial layers include two transparent authored prop atlases.
 // Keep their release cost inside a narrow, explicit ceiling.
-// Add the preserved offline Three.js studio and its pinned vendor modules.
+// Include the offline landmark studio and its pinned MoonRend module.
 // The complete studio, street-registered building tiles and gzip sidecars
 // share the town release ceiling with the current coffee theme and awards.
 // Round 2 adds a compressed theme reference, two real prize cutouts and the
@@ -99,7 +100,7 @@ const TRANSFORMED_STUDIO_FILES = new Set([
   'landmark-studio/fab.js',
   'landmark-studio/models.js',
   'landmark-studio/navigation.json',
-  'landmark-studio/vendor/three.core.js',
+  'landmark-studio/vendor/moonrend-v1.js',
 ])
 
 async function filesUnder(root, relativeDirectory = '') {
@@ -248,9 +249,9 @@ assert.ok(Math.abs(shownWet-roadAudit.surfaceEnvelopeAfter)<0.02)
 assert.ok(shoreReview.focus[dike.id] && shoreReview.crossings.length>0)
 
 const tour = await readFile(path.join(distRoot, 'landmark-studio/wlxk.html'))
-assert.equal(createHash('sha256').update(tour).digest('hex'),
-  '0af7631133bf393539be890e6be01d19965326c58af52cccfcb45f776e1d096c',
-  'The published energy valley tour must match the reviewed server-integrated release')
+assert.deepEqual(tour, await reviewedTour(), 'WLXK changed beyond the local renderer import block')
+assert.ok(distPathSet.has('landmark-studio/vendor/moonrend-v1.js'))
+assert.doesNotMatch(tour.toString('utf8'), /three@|three\/addons|cdn\.jsdelivr\.net/)
 
 const manifestPath = path.join(distRoot, 'asset-manifest.json')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
@@ -300,7 +301,7 @@ assert.ok(regionalBytes > 0 && regionalBytes < 1280 * 1024, 'regional map exceed
 const anchors = JSON.parse(await readFile(path.join(projectionRoot, 'region-anchors.json'), 'utf8'))
 const regionalProjection = JSON.parse(await readFile(path.join(projectionRoot, 'region-projections.json'), 'utf8'))
 const regionalVersion = createHash('sha256')
-for (const source of ['models.js','town-bake.js','scene-adapter.js','region-geometry.js']) {
+for (const source of ['models.js','town-bake.js','scene-adapter.js','region-geometry.js','vendor/moonrend-v1.js']) {
   regionalVersion.update(await readFile(path.resolve(frontendRoot,'../landmark-studio/web',source)))
 }
 regionalVersion.update(JSON.stringify(anchors.landmarkAxes))

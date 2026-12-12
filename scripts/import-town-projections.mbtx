@@ -1,10 +1,11 @@
-///|
+----
 import {
   "moonbitlang/x@0.5.5/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/base64",
 }
+----
 
 ///|
 fn save_tile(value : Json, name : String, root : String) -> Json raise {

@@ -1,4 +1,4 @@
-// A tiny route observer: the outdoor town never imports Three.js or model data.
+// The outdoor town defers MoonRend and model data until a space opens.
 let pending = false;
 const stylesheet = new URL('./town-space.css', import.meta.url).href;
 async function scan() {

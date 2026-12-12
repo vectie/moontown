@@ -1,6 +1,9 @@
 {
   "private": true,
   "type": "module",
+  "scripts": {
+    "test:moonrend": "node scripts/test-moonrend.mjs && node scripts/test-wlxk-local.mjs"
+  },
   "devDependencies": {
     "esbuild": "0.28.2",
     "jsdom": "30.0.0"

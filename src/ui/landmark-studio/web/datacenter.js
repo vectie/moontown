@@ -1,7 +1,6 @@
 import {compactGraphics, resizeScene, shadowSize} from './scene-resolution.js';
-import * as THREE from 'three';
-import {OrbitControls} from './vendor/OrbitControls.js';
-import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+import * as Rend from './vendor/moonrend-v1.js';
+import {OrbitControls} from './vendor/moonrend-v1.js';
 import {modelRoads,streetLife,runStreet,fixtureLights} from './scene-life.js';
 let streetClock;
 import {buildStudy,createMaterials} from './scene-adapter.js';
@@ -51,7 +50,7 @@ function render(now){
 function placeLabels(){
   const boxes=[];const entities=[...current.entities].sort((a,b)=>(b.id===selected?.id?1:0)-(a.id===selected?.id?1:0));
   for(const entity of entities){
-    const point=new THREE.Vector3().fromArray(entity.position);if(entity.id==='heatsink')point.y+=Number($('explode').value)/100*.12;
+    const point=new Rend.Vector3().fromArray(entity.position);if(entity.id==='heatsink')point.y+=Number($('explode').value)/100*.12;
     point.project(camera);const x=(point.x*.5+.5)*viewport.clientWidth,y=(-point.y*.5+.5)*viewport.clientHeight,label=labelNodes.get(entity.id);
     const width=label.offsetWidth||100,height=30,b={left:x-width/2,right:x+width/2,top:y-height,bottom:y+6};
     const overlaps=boxes.some(a=>a.left<b.right+7&&a.right>b.left-7&&a.top<b.bottom+5&&a.bottom>b.top-5);
@@ -67,7 +66,7 @@ function resize(){
 }
 function resetCamera(mode='overview'){
   const damping=controls.enableDamping;controls.enableDamping=false;controls.update();
-  cameraMode=mode;const study=current.study,target=new THREE.Vector3().fromArray(study.focus),offset=new THREE.Vector3().fromArray(study.detail_offset);
+  cameraMode=mode;const study=current.study,target=new Rend.Vector3().fromArray(study.focus),offset=new Rend.Vector3().fromArray(study.detail_offset);
   if(mode==='reverse'){offset.x*=-1;offset.z*=-1;}
   if(mode==='top'){offset.set(0,offset.length(),.0001);}
   const framing=study.id==='site'?1.22:study.id==='rack'?1.2:1;
@@ -83,11 +82,11 @@ function select(id,focus=false){
   document.querySelectorAll('[data-entity]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.entity===id)));
   labelNodes.forEach((n,key)=>n.classList.toggle('selected',key===id));
   if(highlight){scene.remove(highlight);highlight.geometry.dispose();highlight.material.dispose();highlight=null;}
-  const group=model.layers.get(id);if(group){const bounds=new THREE.Box3().setFromObject(group);if(!bounds.isEmpty()){highlight=new THREE.Box3Helper(bounds,0x7b9a63);highlight.material.depthTest=false;highlight.material.transparent=true;highlight.material.opacity=.75;highlight.renderOrder=10;scene.add(highlight);}}
+  const group=model.layers.get(id);if(group){const bounds=new Rend.Box3().setFromObject(group);if(!bounds.isEmpty()){highlight=new Rend.Box3Helper(bounds,0x7b9a63);highlight.material.depthTest=false;highlight.material.transparent=true;highlight.material.opacity=.75;highlight.renderOrder=10;scene.add(highlight);}}
   if(focus){
-    const target=new THREE.Vector3().fromArray(entity.position),span=current.study.span;
+    const target=new Rend.Vector3().fromArray(entity.position),span=current.study.span;
     let distance=span*(current.study.id==='site'?.28:current.study.id==='hall'?.21:.22);
-    if(group){const size=new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3());distance=Math.max(distance,size.length()*.95);}
+    if(group){const size=new Rend.Box3().setFromObject(group).getSize(new Rend.Vector3());distance=Math.max(distance,size.length()*.95);}
     const direction=camera.position.clone().sub(controls.target).normalize();controls.target.copy(target);camera.position.copy(target).addScaledVector(direction,distance*Math.max(1,1.2/camera.aspect));controls.update();
   }
   invalidate();
@@ -149,13 +148,13 @@ async function start(){
   await import('./models.js');views=globalThis.moonDataCenter?.views;if(!views?.length)throw new Error('请先构建 MoonBit 模型');
   rackIds=views.find(view=>view.study.id==='hall').entities.filter(entity=>entity.visit==='rack').map(entity=>entity.id);
   slotIds=views.find(view=>view.study.id==='rack').entities.filter(entity=>entity.visit==='server').map(entity=>entity.id);
-  renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:!compactGraphics});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=!compactGraphics;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=THREE.SRGBColorSpace;
-  scene=new THREE.Scene();scene.background=new THREE.Color('#e2e8dd');materials=createMaterials();
+  renderer=new Rend.WebGLRenderer({canvas:$('scene'),antialias:!compactGraphics});renderer.shadowMap.enabled=true;renderer.shadowMap.type=Rend.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=!compactGraphics;renderer.toneMapping=Rend.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=Rend.SRGBColorSpace;
+  scene=new Rend.Scene();scene.background=new Rend.Color('#e2e8dd');materials=createMaterials();
   materials.screen.emissive.set('#458f9e');materials.screen.emissiveIntensity=.25;
-  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.38;pmrem.dispose();room.dispose();
-  scene.add(new THREE.HemisphereLight('#e7f2fc','#adac8e',2));sun=new THREE.DirectionalLight('#fff0d5',3);sun.castShadow=true;sun.shadow.mapSize.set(shadowSize(2048),shadowSize(2048));scene.add(sun,sun.target);
-  const fill=new THREE.DirectionalLight('#d9eaf4',1.1);fill.position.set(1,1,-1);scene.add(fill);
-  camera=new THREE.PerspectiveCamera(38,1,.001,2000);controls=new OrbitControls(camera,$('scene'));controls.enableDamping=!reduced.matches;controls.dampingFactor=.15;controls.minPolarAngle=.015;controls.maxPolarAngle=Math.PI-.015;controls.addEventListener('change',invalidate);
+  scene.studioLighting=true;scene.environmentIntensity=.38;
+  scene.add(new Rend.HemisphereLight('#e7f2fc','#adac8e',2));sun=new Rend.DirectionalLight('#fff0d5',3);sun.castShadow=true;sun.shadow.mapSize.set(shadowSize(2048),shadowSize(2048));scene.add(sun,sun.target);
+  const fill=new Rend.DirectionalLight('#d9eaf4',1.1);fill.position.set(1,1,-1);scene.add(fill);
+  camera=new Rend.PerspectiveCamera(38,1,.001,2000);controls=new OrbitControls(camera,$('scene'));controls.enableDamping=!reduced.matches;controls.dampingFactor=.15;controls.minPolarAngle=.015;controls.maxPolarAngle=Math.PI-.015;controls.addEventListener('change',invalidate);
   $('levels').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>navigateView(b.dataset.view)));
   document.querySelectorAll('[data-family]').forEach(b=>b.addEventListener('click',()=>setFamily(b.dataset.family)));
   const updatePlay=()=>{$('play').replaceChildren(viewerIcon(playing?'pause':'play'));$('play').title=playing?'暂停流动':'播放流动';$('play').setAttribute('aria-label',$('play').title);$('play').setAttribute('aria-pressed',String(playing));};
@@ -170,7 +169,7 @@ async function start(){
   $('scene').addEventListener('pointerup',e=>{
     lastPicked=null;
     if(!pointerStart||e.button!==0||Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])>5)return;
-    const r=$('scene').getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+    const r=$('scene').getBoundingClientRect(),ray=new Rend.Raycaster();ray.setFromCamera(new Rend.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
     const hits=ray.intersectObject(model.root,true);
     for(const hit of hits){let group=hit.object,visible=true,id='';for(let o=group;o;o=o.parent){if(!o.visible)visible=false;if(current.entities.some(e=>e.id===o.name))id=o.name;}if(id&&visible){lastPicked=id;select(id);break;}}
   });
@@ -179,7 +178,7 @@ async function start(){
     if(e.key==='Home'){e.preventDefault();resetCamera();return;}
     if(e.key==='Enter'){e.preventDefault();enter();return;}
     const directions={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
-    if(directions[e.key]){e.preventDefault();const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=directions[e.key][0];s.phi=THREE.MathUtils.clamp(s.phi+directions[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));}
+    if(directions[e.key]){e.preventDefault();const s=new Rend.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=directions[e.key][0];s.phi=Rend.MathUtils.clamp(s.phi+directions[e.key][1],.02,Math.PI-.02);camera.position.copy(controls.target).add(new Rend.Vector3().setFromSpherical(s));}
     if(['+','=','-'].includes(e.key)){e.preventDefault();camera.position.sub(controls.target).multiplyScalar(e.key==='-'?1.15:.87).add(controls.target);}controls.update();invalidate();
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('export-dialog').open&&!$('stats').hidden)toggleStats(false);});

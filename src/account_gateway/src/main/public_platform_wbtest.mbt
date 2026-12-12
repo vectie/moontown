@@ -20,7 +20,7 @@ test "public asset boundary excludes workspace state and traversal" {
   for
     relative in [
       "index.html", "tilemap/wenyu_reference_roads.json", "landmark-studio/datacenter.html",
-      "landmark-studio/vendor/three.module.js",
+      "landmark-studio/vendor/moonrend-v1.js",
     ] {
     assert_true(public_asset_allowed(relative))
   }

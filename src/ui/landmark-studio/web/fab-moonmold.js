@@ -1,13 +1,13 @@
-import * as THREE from 'three';
+import * as Rend from './vendor/moonrend-v1.js';
 import {buildFab,poseTool,stations} from './fab-model.js?v=13';
 
 // Static, position-only glTF references share the same metre/Y-up coordinates.
 // MoonMold derives editable placements from mesh nodes, not from render meshes.
 function collectGeometry(roots,coarse,slab){
   const positions=[],indices=[],welded=new Map();
-  const instances=new THREE.Matrix4(),matrix=new THREE.Matrix4();
-  const point=new THREE.Vector3(),ab=new THREE.Vector3(),ac=new THREE.Vector3();
-  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  const instances=new Rend.Matrix4(),matrix=new Rend.Matrix4();
+  const point=new Rend.Vector3(),ab=new Rend.Vector3(),ac=new Rend.Vector3();
+  const a=new Rend.Vector3(),b=new Rend.Vector3(),c=new Rend.Vector3();
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
 
   function indexOf(p){
@@ -32,9 +32,9 @@ function collectGeometry(roots,coarse,slab){
       if(new Set(face).size===3)indices.push(...face);
     }
   }
-  const proxy=new THREE.BoxGeometry();
+  const proxy=new Rend.BoxGeometry();
   if(coarse){
-    const bounds=new THREE.Box3();
+    const bounds=new Rend.Box3();
     for(const root of roots)bounds.expandByObject(root);
     const size=bounds.getSize(point);
     matrix.makeScale(size.x,slab?.32:size.y,size.z);

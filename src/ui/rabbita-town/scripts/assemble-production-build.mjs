@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { reviewedTour } from './derive-wlxk.mjs'
 import {
   copyFile,
   mkdir,
@@ -151,6 +152,11 @@ async function assemble() {
   await copyRequiredFile(compiledMainPath, 'main.js')
 
   for (const relativePath of await runtimeAssetPaths(assetRoot)) {
+    if (relativePath === 'landmark-studio/wlxk.html') {
+      const runtime = await reviewedTour()
+      const preview = await readFile(resolveRuntimeAssetPath(assetRoot, relativePath))
+      if (!runtime.equals(preview)) throw Error('Run node scripts/derive-wlxk.mjs before packaging WLXK')
+    }
     await copyRequiredFile(
       resolveRuntimeAssetPath(assetRoot, relativePath),
       relativePath,

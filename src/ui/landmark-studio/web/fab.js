@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import {OrbitControls} from './vendor/OrbitControls.js';
+import * as Rend from './vendor/moonrend-v1.js';
+import {OrbitControls} from './vendor/moonrend-v1.js';
 import {compactGraphics,resizeScene} from './scene-resolution.js';
 import {initViewerUI,viewerIcon} from './viewer-ui.js';
 import {buildFab,floorLimit,poseTool,stations,toolReferences,processReferences} from './fab-model.js?v=13';
@@ -12,11 +12,11 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const $=id=>document.getElementById('fab-'+id);
 const canvas=$('canvas'),stage=$('stage');
 const pressed=new Set(),touches=new Map();
-const point=new THREE.Vector3(),target=new THREE.Vector3(),movement=new THREE.Vector3();
-const viewEuler=new THREE.Euler(0,0,0,'YXZ'),ray=new THREE.Raycaster();
-const mouse=new THREE.Vector2();
-const clamp=THREE.MathUtils.clamp;
-const lerp=THREE.MathUtils.lerp;
+const point=new Rend.Vector3(),target=new Rend.Vector3(),movement=new Rend.Vector3();
+const viewEuler=new Rend.Euler(0,0,0,'YXZ'),ray=new Rend.Raycaster();
+const mouse=new Rend.Vector2();
+const clamp=Rend.MathUtils.clamp;
+const lerp=Rend.MathUtils.lerp;
 const ease=t=>t*t*(3-2*t);
 const chapterDuration=2.6, chapterHold=.55;
 // Model-space targets and distances keep the active mechanism legible.
@@ -170,7 +170,7 @@ function walk(dt){
     orientation();
   }
   if(!forward&&!sideways)return;
-  movement.set(sideways,0,-forward).normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP,yaw).multiplyScalar(dt*3.2);
+  movement.set(sideways,0,-forward).normalize().applyAxisAngle(Rend.Object3D.DEFAULT_UP,yaw).multiplyScalar(dt*3.2);
   const canStand=(x,z)=>Math.abs(x)<=floorLimit.x&&Math.abs(z)<=floorLimit.z&&
     !model.blocks.some(b=>x>b.minX-.27&&x<b.maxX+.27&&z>b.minZ-.27&&z<b.maxZ+.27);
   const p=camera.position;
@@ -643,25 +643,25 @@ function bind(){
 }
 function start(){
   initViewerUI();
-  renderer=new THREE.WebGLRenderer({canvas,antialias:!compactGraphics,powerPreference:'high-performance'});
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer=new Rend.WebGLRenderer({canvas,antialias:!compactGraphics,powerPreference:'high-performance'});
+  renderer.toneMapping=Rend.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.07;
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0xc7e1e6);
-  scene.fog=new THREE.Fog(0xd5e9eb,60,130);
-  scene.add(new THREE.HemisphereLight(0xe1f5ff,0xb5bcb3,2.25));
-  const key=new THREE.DirectionalLight(0xfff5e4,2.1);
+  scene=new Rend.Scene();
+  scene.background=new Rend.Color(0xc7e1e6);
+  scene.fog=new Rend.Fog(0xd5e9eb,60,130);
+  scene.add(new Rend.HemisphereLight(0xe1f5ff,0xb5bcb3,2.25));
+  const key=new Rend.DirectionalLight(0xfff5e4,2.1);
   key.position.set(-7,16,7);scene.add(key);
-  const fill=new THREE.DirectionalLight(0x97cadf,.65);
+  const fill=new Rend.DirectionalLight(0x97cadf,.65);
   fill.position.set(9,6,-7);scene.add(fill);
-  detailScene=new THREE.Scene();
-  detailScene.background=new THREE.Color(0xe0ecef);
-  detailScene.fog=new THREE.Fog(detailScene.background,11,38);
+  detailScene=new Rend.Scene();
+  detailScene.background=new Rend.Color(0xe0ecef);
+  detailScene.fog=new Rend.Fog(detailScene.background,11,38);
   for(const light of scene.children)detailScene.add(light.clone());
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xd3e0e2,roughness:.84}));
+  const floor=new Rend.Mesh(new Rend.PlaneGeometry(180,180),new Rend.MeshStandardMaterial({color:0xd3e0e2,roughness:.84}));
   floor.rotation.x=-Math.PI/2;detailScene.add(floor);
   model=buildFab();scene.add(model.root);
-  camera=new THREE.PerspectiveCamera(64,1,.07,170);
+  camera=new Rend.PerspectiveCamera(64,1,.07,170);
   orbit=new OrbitControls(camera,canvas);
   orbit.minDistance=3;orbit.maxDistance=95;orbit.maxPolarAngle=Math.PI*.49;
   orbit.target.set(0,.2,0);orbit.addEventListener('change',invalidate);
