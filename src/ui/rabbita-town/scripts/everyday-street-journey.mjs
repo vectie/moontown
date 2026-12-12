@@ -30,7 +30,8 @@ const originalRoute='/town/api/activities/'+first+'/images/'+work.generation_id
 const errors=[]
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'})
-page.setDefaultTimeout(40000)
+const timeout=Number(process.env.TOWN_UI_TEST_TIMEOUT || 40000)
+page.setDefaultTimeout(timeout)
 page.on('pageerror',e=>errors.push(e.stack || e.message))
 const shot=async name=>{
   if(!output)return
@@ -97,7 +98,7 @@ await page.route('**/*',async route=>{
       event_remaining:7,viewer:{account_id:own?'host':p.endsWith('mine')?buyer:'',operator:own},
       recap:own?{event_id:id,revision:2,works:8,submitted:0,approved:0,creators:4,exhibits:0,pending:0,failed:0,channels:[]}:null,
       event:{id,name:act.title,topic:act.title,opens_ms:now-1000,deadline_ms:now+20000,voting_opens_ms:now+30000,
-        voting_closes_ms:now+60000,awards_ms:now+720000,participant_quota:2,provider_ready:true},entries:[],generations:[],gallery:id===first?[work,{...work,id:'8'.repeat(64),retain:false,title:'仅限当期'}]:[],awards:[],review_queue:[],remaining:2})
+        voting_closes_ms:now+60000,awards_ms:now+720000,participant_quota:2,provider_ready:true,upload_max_bytes:8388608},entries:[],generations:[],gallery:id===first?[work,{...work,id:'8'.repeat(64),retain:false,title:'仅限当期'}]:[],awards:[],review_queue:[],remaining:2})
   }
   if(p.startsWith('/town/api/creative/')){errors.push('unexpected fallback to default coffee');return json(route,{},404)}
   const root=p.startsWith('/town/')?town:p.startsWith('/disp/')?resolve(display):''
@@ -115,6 +116,24 @@ try{
   const name=await thumb.innerText()
   assert.ok(name)
   await shot('01-street')
+  for(const selector of ['#street-location','#street-me','.street-art-preview']){
+    const box=await page.locator(selector).boundingBox()
+    assert.ok(box.width>=44 && box.height>=44)
+  }
+  await page.locator('#street-location').focus()
+  await page.keyboard.press('Enter')
+  await visible('#street-overview')
+  await visible('#street-fab')
+  await page.keyboard.press('Escape')
+  await visible('#street-location:focus')
+  assert.equal(await page.locator('.street-menu[open]').count(),0)
+  await click('#street-me')
+  await visible('#street-mine')
+  await click('#street-character')
+  await visible('#street-character-dialog[open]')
+  await shot('01-character')
+  await page.keyboard.press('Escape')
+  await page.locator('#street-character-dialog').waitFor({state:'detached'})
   await thumb.click()
   await visible('.street-gallery[open]')
   await page.waitForFunction(()=>document.querySelector('.street-gallery-image').naturalWidth>0)
@@ -132,6 +151,14 @@ try{
   await visible('.street-art-preview')
   assert.equal(await thumb.innerText(),next)
   await shot('03-mobile')
+  await page.waitForFunction(()=>document.documentElement.dataset.landmarkModels==='ready')
+  assert.ok(await page.evaluate(()=>window.__moontownGoldenValleyCamera.z<=6.4),'mobile entry uses the phone camera after history restoration')
+  await click('#street-location')
+  await visible('.street-places a[href*="layer=compute"]')
+  await click('#street-me')
+  await visible('#street-character')
+  assert.equal(await page.locator('.street-menu[open]').count(),1)
+  await page.keyboard.press('Escape')
   await click('#street-events')
   await visible('#neighborhood-panel')
   assert.equal(await page.getByRole('link',{name:'看往期选展'}).getAttribute('href'),'/disp/#track')
@@ -154,6 +181,13 @@ try{
   await page.getByText('一层发起的画友会').first().waitFor()
   assert.equal(await page.getByText('露台晨读').first().isVisible(),false)
   await shot('04-room')
+  await page.locator('.space-toolbar').getByRole('button',{name:'全层'}).click()
+  await page.locator('.space-toolbar').getByRole('button',{name:'复位'}).click()
+  await mobile()
+  await shot('04-room-mobile')
+  assert.equal(await page.locator('.pack-bridge-launch:visible,.street-floor .space-objects:visible').count(),0)
+  assert.equal(await page.locator('.street-floor').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+  await desktop()
   await click('#neighborhood-close')
   await visible('#g3-events:focus')
   scene='mine'
@@ -228,20 +262,29 @@ try{
   events.find(e=>e.id==='g3').equipment='ST-01'
   await visit('/town/activity-program.html')
   const picker=page.locator('#exhibit-'+first)
+  await click('.earlier > summary')
   await picker.locator('summary').click()
   await picker.getByLabel('关联分享').selectOption('g3')
   assert.equal(await picker.getByRole('combobox',{name:'作品'}).locator('option').count(),1)
   await picker.getByText('留在本店',{exact:true}).click()
   await picker.locator('summary').filter({hasText:'本店留展'}).waitFor()
   await visible('.exhibit-preview')
+  assert.equal(await page.locator('#activity-list > :first-child').getAttribute('id'),'activity-'+first)
+  await page.evaluate(()=>window.scrollTo(0,0))
   await shot('08-exhibit')
   scene='guest'
   await visit(kiosk)
   await visible('#current-art .visit-original')
+  await visible('.entry a[aria-label="去听讲解"] canvas')
+  assert.equal(await page.locator('.qr-frame').count(),1)
+  assert.equal(await page.locator('.copy h1').innerText(),work.title)
+  assert.equal(new URL(await page.locator('.entry a').getAttribute('href')).searchParams.get('street-content'),'events/g3')
   assert.equal(new URL(await page.locator('#current-art .visit-original').getAttribute('href')).searchParams.get('entry'),work.id)
   for(const [width,height] of [[1280,800],[3840,2160],[390,844]]){
     await page.setViewportSize({width,height})
-    await page.locator('#current-art .visit-next').click({trial:true,timeout:4000})
+    const action=page.locator(width<700?'.join-direct':'.entry a')
+    await action.click({trial:true,timeout:4000})
+    assert.equal(new URL(await action.getAttribute('href')).searchParams.get('street-content'),'events/g3')
     assert.ok(await page.locator('#current-art').evaluate(art=>
       art.getBoundingClientRect().bottom<=document.querySelector('.bottom-banner').getBoundingClientRect().top))
     assert.ok(await page.locator('.entry figcaption').evaluateAll(labels=>
@@ -254,6 +297,13 @@ try{
   await visible('#shop-window .visit-next')
   const visibleMs=Math.round(await page.evaluate(()=>performance.now()))
   await shot('10-visit')
+  await visible('#choose-upload.primary')
+  assert.equal(await page.locator('#generate').isVisible(),false)
+  await click('#draft-toggle')
+  await page.locator('#prompt').fill('保留灵感')
+  await click('#draft-toggle')
+  await click('#draft-toggle')
+  assert.equal(await page.locator('#prompt').inputValue(),'保留灵感')
   await click('#shop-window .visit-original')
   await visible('#gallery-grid [data-entry-id="'+work.id+'"]:focus')
   assert.equal(new URL(page.url()).searchParams.get('activity'),first)
@@ -269,7 +319,7 @@ try{
   const openedAt=Date.now()
   await click('#nh-view-equipment')
   const frame=page.frameLocator('.nh-equipment iframe')
-  await frame.locator('#equipment-close-cutaway').waitFor({timeout:60000})
+  await frame.locator('#equipment-close-cutaway').waitFor({timeout:Math.max(60000,timeout)})
   await page.locator('.nh-equipment iframe').waitFor()
   await page.locator('.nh-equipment > button[hidden]').waitFor({state:'attached'})
   assert.equal(cutaways,1)
@@ -295,7 +345,7 @@ try{
   await visible('#nh-view-equipment')
   await shot('14-note')
   await click('#nh-view-equipment')
-  await frame.locator('#equipment-close-cutaway').waitFor({timeout:60000})
+  await frame.locator('#equipment-close-cutaway').waitFor({timeout:Math.max(60000,timeout)})
   await frame.locator('#equipment-close-cutaway').click()
   await visible('#nh-view-equipment:focus')
   assert.equal(cutaways,2)
@@ -314,12 +364,19 @@ try{
   assert.equal(await page.locator('#older-works a').count(),0)
   assert.equal(await page.locator('#shop-window img').count(),0)
   await visit(kiosk)
-  await visible('.qr-frame canvas')
+  await visible('.join-direct')
+  const afterWithdrawal=new URL(await page.locator('.join-direct').getAttribute('href'))
+  assert.equal(afterWithdrawal.searchParams.get('venue'),venue)
+  assert.equal(afterWithdrawal.searchParams.has('street-content'),false)
   assert.equal(await page.locator('#current-art img').count(),0)
+  await desktop()
+  await visible('.qr-frame canvas')
+  assert.equal(new URL(await page.locator('.qr-frame').getAttribute('href')).searchParams.has('street-content'),false)
   console.log('Kept work, invitation, ST-01 cutaway, note, private history, switch and withdrawal passed')
   assert.deepEqual(errors,[])
   console.log('One printed QR, cancel and confirm renewal, display, cafe, old series and withdrawn venue passed')
 }catch(error){
-  console.error(page.url(),errors.slice(0,6),(await page.locator('body').innerText()).slice(0,230))
-  await shot('failure');throw error
+  console.error(page.url(),errors.slice(0,6),error.message)
+  if(output)await page.screenshot({path:resolve(output,'failure.png'),timeout:5000}).catch(()=>{})
+  throw error
 }finally{await browser.close()}

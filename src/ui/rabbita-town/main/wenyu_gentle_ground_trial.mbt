@@ -431,7 +431,7 @@ fn draw_wenyu_gentle_ground_trial(
     }
     let street_position = match street_position {
       Some(_) => street_position
-      None if street => street_spawn()
+      None if street => street_arrival()
       _ => None
     }
     let street_depth = street_position

@@ -21,6 +21,7 @@ async fn main {
     #|    const route = new URL('?view=overview&community=0', base).href;
     #|    const guest = await browser.newPage();
     #|    await guest.goto(route, { waitUntil: 'domcontentloaded' });
+    #|    await guest.locator('#street-location').click();
     #|    await guest.locator('#street-overview').waitFor();
     #|    assert.equal(await guest.locator('button[aria-controls=map-lab-panel]').count(), 0);
     #|    await guest.close();
@@ -37,6 +38,7 @@ async fn main {
     #|        }));
     #|      });
     #|      await page.goto(route, { waitUntil: 'domcontentloaded' });
+    #|      await page.locator('#street-location').click();
     #|      await page.getByLabel('地图设置', { exact: true }).click();
     #|      await page.getByRole('button', { name: '打开地图编辑', exact: true }).click({ timeout: 8000 });
     #|      const panel = page.getByRole('dialog', { name: '地图编辑', exact: true });
@@ -49,6 +51,7 @@ async fn main {
     #|      await search.focus();
     #|      await search.press('Escape');
     #|      await panel.waitFor({ state: 'detached' });
+    #|      await page.locator('#street-location').click();
     #|      await page.getByLabel('地图设置', { exact: true }).click();
     #|      await page.getByRole('button', { name: '打开地图编辑', exact: true }).click();
     #|      await panel.waitFor();
@@ -156,7 +159,7 @@ async fn main {
     #|      }
     #|      await panel.getByRole('button', { name: '关闭地图编辑', exact: true }).click();
     #|      await panel.waitFor({ state: 'detached' });
-    #|      await page.locator('#street-overview').waitFor();
+    #|      await page.locator('#street-location').waitFor();
     #|      assert.equal(await page.locator('#map-lab-canvas').count(), 0);
     #|      assert.equal(new URL(page.url()).searchParams.get('view'), 'overview');
     #|      assert.deepEqual(errors, []);

@@ -200,20 +200,27 @@ function init() {
   // Fetch a single edition only when its owner opens the picker.
   function exhibitPicker(venue,activity) {
     const content=node('div'), kept=venue.exhibit?.activity_id===activity.id;
-    const panel=details(kept?'本店留展':'选一件留展',content);
+    const panel=details(kept?'本店留展 · '+activity.title:'选一件留展',content);
     panel.id='exhibit-'+activity.id;
     const stamp={application_id:venue.application_id,venue_id:venue.id,expected_revision:venue.revision};
     const save=async(action,fields={})=>{
       const result=await write(action,{...stamp,...fields});
       if(!result){$('program-notice').scrollIntoView({block:'nearest'});return;}
       const updated=$(panel.id);
-      if(updated){updated.open=true;updated.querySelector('summary').focus();}
+      if(updated){
+        const archive=updated.closest('.earlier');
+        if(archive)archive.open=true;
+        updated.open=true;updated.querySelector('summary').focus();
+      }
     };
     panel.ontoggle=async()=>{
       if(!panel.open || content.childElementCount)return;
       const status=node('p','正在查看作品…');
       status.setAttribute('role','status');content.append(status);
-      if(kept)content.append(button('撤下留展',()=>save('clear-exhibit')));
+      const remove=kept?button('撤下留展',()=>{
+        if(confirm('从「'+venue.name+'」撤下这件作品和关联分享？原作仍会保留。'))save('clear-exhibit');
+      }):null;
+      if(remove)content.append(remove);
       const [gallery,street]=await Promise.allSettled([
         request('../activities/'+activity.id+'/public',{credentials:'omit'}),
         request('../neighborhood/public',{credentials:'omit'})
@@ -248,6 +255,7 @@ function init() {
       if(!events.length)meeting.parentElement.hidden=true;
       const preview=()=>{
         const work=works.find(w=>w.id===choice.value);
+        photo.alt=work.title;
         photo.src='./api/activities/'+activity.id+'/images/'+work.generation_id+'/thumb';
       };
       choice.onchange=()=>{meeting.value='';preview();};preview();
@@ -264,6 +272,7 @@ function init() {
         content.append(button('重试',()=>{content.replaceChildren();panel.ontoggle();}));
       }
       content.append(form);
+      if(remove)content.append(remove);
     };
     return panel;
   }
@@ -308,8 +317,18 @@ function init() {
   function renderActivities() {
     const activities=state.activities;
     $('activities-section').hidden=!activities.length;
+    // Only current, manageable venues may expose an exhibit editor.
+    const venues=new Map((state.venues || []).filter(v=>v.revision).map(v=>[v.application_id,v]));
+    const current=new Map(state.applications.map(app=>[app.id,currentRound(state,app.id)?.id]));
+    const pinned=[],pending=[],live=[],history=[];
+    const archive=node('div',undefined,'program-cards');
+    const earlier=details('往期活动',archive);
+    earlier.open=Boolean($('activity-list').querySelector('.earlier[open]'));
+    earlier.className='earlier';
     let renew=null;
-    $('activity-list').replaceChildren(...activities.map(activity=>{
+    for(const activity of activities){
+      const venue=venues.get(activity.application_id);
+      const kept=activity.may_manage && venue?.exhibit?.activity_id===activity.id;
       const card=node('article',undefined,'program-card');card.id=`activity-${activity.id}`;
       card.append(node('h3',activity.title),node('span',activityStates[activity.status] || activity.status,'state'));
       if(activity.lesson)card.append(details('本期尝试',node('p',activity.lesson)));
@@ -335,10 +354,16 @@ function init() {
           if(requestedRound===activity.id)renew=()=>openLaunch(sourceApplication,activity);
           actions.append(button('筹备下一期',()=>openLaunch(sourceApplication,activity)));
         }
-        const venue=state.venues?.find(v=>v.application_id===activity.application_id && v.revision);
-        if(venue && (venue.exhibit?.activity_id===activity.id ||
-          activity.status==='published' && activity.may_manage))card.append(exhibitPicker(venue,activity));
-        if(sourceApplication && currentRound(state,activity.application_id)?.id===activity.id){
+        if(venue && (kept || activity.status==='published')){
+          const picker=exhibitPicker(venue,activity);
+          if(kept){
+            picker.open=true;
+            card.classList.add('is-kept');
+            card.querySelector('h3').textContent=venue.name;
+            actions.before(picker);
+          }else card.append(picker);
+        }
+        if(sourceApplication && current.get(activity.application_id)===activity.id){
           card.append(channelsFor(sourceApplication));
         }
         if(activity.status==='paused')actions.append(button('恢复活动',()=>write('resume-activity',{activity_id:activity.id}),true));
@@ -351,8 +376,14 @@ function init() {
         card.append(details('策展与资源',settings));
       }
       if(!actions.children.length)actions.remove();
-      return card;
-    }));
+      if(kept)pinned.push(card);
+      else if(activity.may_manage && ['failed','ready'].includes(activity.status))pending.push(card);
+      else if(current.get(activity.application_id)!==activity.id &&
+        (activity.status==='revoked' || activity.status==='published' && activity.awards_ms<state.server_ms)) history.push(card);
+      else live.push(card);
+    }
+    archive.append(...history);
+    $('activity-list').replaceChildren(...pinned,...pending,...live,...(history.length?[earlier]:[]));
     if(requestedRound && actor){
       const previous=requestedRound;
       requestedRound=null;

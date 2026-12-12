@@ -55,15 +55,7 @@ fn render_avatar_wizard(
   if step == 0 {
     body.push(
       div(class="wizard-body", [
-        div(
-          id="avatar-wizard-title",
-          class="wizard-title",
-          "你叫什么？ 🌱",
-        ),
-        p(
-          class="wizard-copy",
-          "能源谷会把真实 Runtime Agent 的工作投影进大楼；离线时只展示明确标注的预览居民。给自己起个名字，他们就认识你了。",
-        ),
+        div(id="avatar-wizard-title", class="wizard-title", "你叫什么？"),
         @html.label(
           class="wizard-label",
           for_="avatar-name-input",
@@ -72,7 +64,7 @@ fn render_avatar_wizard(
         input(
           id="avatar-name-input",
           class="wizard-input",
-          placeholder="例如：小谷",
+          placeholder="小谷",
           value=model.avatar_draft_name,
           on_input=value => dispatch(AvatarDraftName(value)),
         ),
@@ -81,16 +73,7 @@ fn render_avatar_wizard(
   } else if step == 1 {
     body.push(
       div(class="wizard-body", [
-        div(
-          id="avatar-wizard-title",
-          class="wizard-title",
-          "你想怎样参与？ 🧭",
-        ),
-        p(
-          class="wizard-copy",
-          "选择一种人设。它会成为你的居民身份，并显示在角色卡与居民档案里。",
-        ),
-        div(class="wizard-label", "你的气质"),
+        div(id="avatar-wizard-title", class="wizard-title", "你的气质"),
         div(
           class="wizard-persona-grid",
           avatar_persona_options().map(option => {
@@ -123,15 +106,7 @@ fn render_avatar_wizard(
   } else {
     body.push(
       div(class="wizard-body", [
-        div(
-          id="avatar-wizard-title",
-          class="wizard-title",
-          "挑一个醒目的形象 🎨",
-        ),
-        p(
-          class="wizard-copy",
-          "地图上你的角色会带着这颗专属色的小星星，朋友一眼就能认出你。",
-        ),
+        div(id="avatar-wizard-title", class="wizard-title", "选择形象"),
         div(
           class="wizard-color-grid",
           [
@@ -160,7 +135,7 @@ fn render_avatar_wizard(
         ),
         div(class="wizard-preview", [
           img(
-            src="/tilemap/actors/roster/resident_\{model.avatar_draft_color % 12}_walk_strip.png",
+            src="./tilemap/actors/roster/resident_\{model.avatar_draft_color % 12}_walk_strip.png",
             alt="角色预览",
             class="wizard-preview-sprite",
           ),
@@ -170,10 +145,6 @@ fn render_avatar_wizard(
             "★",
           ),
           span(class="wizard-preview-name", model.avatar_draft_name),
-        ]),
-        div(class="wizard-hint", [
-          span("下一步：沿道路行走"),
-          span("再去视察、联系居民、共建知识大楼"),
         ]),
       ]),
     )

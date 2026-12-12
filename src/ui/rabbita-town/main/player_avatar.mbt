@@ -33,7 +33,9 @@ extern "js" fn golden_follow_camera(world_x : Double, world_y : Double) -> Unit 
   #|       camera.streetRecenter = false;
   #|     } else {
   #|       const sx=w/2+(px-camera.x)*camera.z, sy=h/2+(py-camera.y)*camera.z;
-  #|       camera.x += (sx-Math.max(w*.3,Math.min(w*.7,sx)))/camera.z;
+  #|       // Leave the opposite side of the forecourt in reach on a phone.
+  #|       const margin=w<700 ? Math.min(52,w*.12) : w*.3;
+  #|       camera.x += (sx-Math.max(margin,Math.min(w-margin,sx)))/camera.z;
   #|       camera.y += (sy-Math.max(h*.35,Math.min(h*.78,sy)))/camera.z;
   #|     }
   #|     return;

@@ -57,7 +57,13 @@ history.replaceState({ ...history.state, townEntry: entry }, '')
 function currentCamera() {
   const c = globalThis.__moontownGoldenValleyCamera
   return valid(c) && c.livingRoom
-    ? { x: c.x, y: c.y, z: c.z, follow: !!c.streetFollow }
+    ? {
+        x: c.x, y: c.y, z: c.z, follow: !!c.streetFollow,
+        // Only the arrival preset is responsive. A deliberately framed view
+        // must survive the same history and project transitions exactly.
+        presetWidth: c.streetFollow && !c.streetOverview && c.z === c.streetInitialZoom
+          ? c.streetInitialWidth : undefined,
+      }
     : null
 }
 export function saveCamera() {
@@ -114,6 +120,8 @@ export function restoreCamera() {
   const saved = snapshots.get(entry) || history.state?.townCamera,
     c = globalThis.__moontownGoldenValleyCamera
   if (!valid(saved) || !c?.livingRoom) return false
+  if (saved.presetWidth && saved.presetWidth !== c.streetInitialWidth && !c.streetOverview)
+    return false
   delete c.streetTransition
   Object.assign(c, {
     x: saved.x,
@@ -127,7 +135,7 @@ export function restoreCamera() {
 let pending
 function afterGesture(event) {
   if (event.target?.id !== 'energy-valley-canvas' &&
-      !event.target?.closest?.('.street-world-entry, .town-landmark-pins button')) return
+      !event.target?.closest?.('.street-world-entry, .street-art-preview, .town-landmark-pins button')) return
   clearTimeout(pending)
   pending = setTimeout(saveCamera, 120)
 }

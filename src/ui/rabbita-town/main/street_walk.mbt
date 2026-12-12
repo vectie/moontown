@@ -101,6 +101,16 @@ fn street_spawn() -> (Double, Double)? {
 }
 
 ///|
+/// Stand on the registered spur, leaving the original graph gate untouched.
+fn street_arrival() -> (Double, Double)? {
+  guard street_spawn() is Some(gate) &&
+    street_courtyard_point("seat") is Some(seat) else {
+    return None
+  }
+  Some((gate.0 * 0.46 + seat.0 * 0.54, gate.1 * 0.46 + seat.1 * 0.54))
+}
+
+///|
 fn street_position(model : Model) -> (Double, Double)? {
   match model.street_motion {
     Some(motion) =>
@@ -111,7 +121,7 @@ fn street_position(model : Model) -> (Double, Double)? {
           player_walk_speed).max(0.0),
         ),
       )
-    None => street_spawn()
+    None => street_arrival()
   }
 }
 
@@ -258,7 +268,7 @@ fn street_draw_visitor(
   let position = town_canvas_follow_position({ ..view, follow_enabled: true, })
   let position = match position {
     Some(_) => position
-    None => street_spawn()
+    None => street_arrival()
   }
   guard position is Some(p) else { return }
   if (p.0 + p.1).floor().to_int() != depth {
@@ -279,7 +289,7 @@ fn street_draw_visitor(
     golden_screen_x(p.0, p.1, width),
     golden_screen_y(p.0, p.1, height),
     golden_valley_camera_zoom().min(1.12).max(0.35),
-    golden_valley_agent_sprite_path("resident", 0),
+    golden_valley_agent_sprite_path("resident", view.player_sprite),
     next.0 - next.1 < p.0 - p.1,
     if moving && !golden_prefers_reduced_motion() {
       elapsed * 9.0

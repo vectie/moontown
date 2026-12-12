@@ -114,7 +114,8 @@ fn neighborhood_api_path(pathname : String, route : String) -> String {
 extern "js" fn neighborhood_focus(target : String) -> Unit =
   #| target => {
   #|   if (typeof document === 'undefined') return;
-  #|   document.getElementById(target)?.focus({preventScroll:true});
+  #|   const el=document.getElementById(target);
+  #|   (el && !el.hidden ? el : document.getElementById('street-location'))?.focus({preventScroll:true});
   #| }
 
 ///|
@@ -181,8 +182,9 @@ fn update_neighborhood(
               "g3-events"
             } else if model.town_spatial_layer is Indoor(_) {
               "indoor-community"
-            } else if model.neighborhood.section == "stories" ||
-              model.neighborhood.section == "mine" {
+            } else if model.neighborhood.section == "mine" {
+              "street-me"
+            } else if model.neighborhood.section == "stories" {
               "street-stories"
             } else {
               "street-events"

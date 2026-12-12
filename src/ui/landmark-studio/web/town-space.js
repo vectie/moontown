@@ -49,7 +49,11 @@ class TownSpace {
       this.state.orbit = !this.state.orbit; this.syncOrbit(); this.invalidate();
     });
     this.report = button('空间报告', 'chart', () => showSpaceReport(this.host, this.reportContext()));
-    tools.append(this.orbit, button('复位', 'reset', () => this.resetCamera(), true));
+    if (this.kind === 'g3') {
+      this.breadcrumb.hidden = true;
+      tools.append(button('全层', 'top', () => this.resetCamera(true)));
+    }
+    tools.append(this.orbit, button('复位', 'reset', () => this.homeCamera(), true));
     this.toolbar.append(this.breadcrumb, tools);
     this.viewport = node('div', 'space-viewport');
     this.canvas = node('canvas', 'space-canvas'); this.canvas.tabIndex = 0;
@@ -179,7 +183,7 @@ class TownSpace {
     this.sun.shadow.camera.updateProjectionMatrix(); this.sun.shadow.normalBias = span*.0002; this.sun.shadow.bias = -.00006;
     this.explode.value = 0; this.explodeLabel.hidden = !['server','board'].includes(this.state.view);
     this.flowPanel.hidden = this.kind !== 'compute'; this.applyLayers(); this.setFamily(this.family);
-    this.resetCamera();
+    this.homeCamera();
     const saved = this.state.cameras[this.state.view];
     if (restore && saved) {
       this.camera.position.fromArray(saved.position); this.controls.target.fromArray(saved.target); this.camera.zoom = saved.zoom;
@@ -189,12 +193,17 @@ class TownSpace {
   }
   buildBreadcrumb() {
     this.breadcrumb.replaceChildren();
+    if (this.kind === 'g3') return;
     if (this.kind !== 'compute') { this.breadcrumb.append(node('span', '', names[this.state.view])); return; }
     const path = [['site','园区'],['hall','机房'],['rack',this.state.rack || '机柜'],['server',this.state.slot || '服务器'],['board','主板']];
     const depth = path.findIndex(([id]) => id === this.state.view);
     for (const [i,[id,title]] of path.entries()) {
       if (i > depth) break;
-      const b = button(title, '', () => { this.showView(id, true); this.emitView(); });
+      const b = button(title, '', () => {
+        if (id === this.state.view) { this.homeCamera(); return; }
+        this.showView(id, true); this.emitView();
+        this.canvas.focus({preventScroll:true});
+      });
       if (i === depth) b.setAttribute('aria-current', 'location');
       this.breadcrumb.append(b);
     }
@@ -254,6 +263,7 @@ class TownSpace {
   selectEntity(id, announce = false) {
     const entity = this.current.entities.find(e => e.id === id); if (!entity) return;
     this.entity = entity; this.paintSelection();
+    if (announce && this.kind === 'g3') this.focusSelected();
     if (announce) this.emit(entity, this.kind === 'indoor' ? 'runtime' : 'design');
   }
   emit(entity, scope) {
@@ -302,9 +312,26 @@ class TownSpace {
   }
   focusSelected() {
     if (!this.entity) return;
+    if (this.kind === 'g3') this.resetCamera();
+    this.frame(this.entity);
+  }
+  homeCamera() {
+    this.resetCamera();
+    // Frame the shared lounge on first entry. This is a camera preset,
+    // never an association between an event and a specific room.
+    if (this.kind === 'g3') this.frame(this.current.entities.find(e => e.id === 'social'));
+  }
+  frame(entity) {
+    if (!entity || !this.camera) return;
     const direction = this.camera.position.clone().sub(this.controls.target);
-    this.controls.target.fromArray(this.entity.position); this.camera.position.copy(this.controls.target).add(direction);
-    this.camera.zoom = this.kind === 'g3' ? 2.5 : 1.8; this.camera.updateProjectionMatrix(); this.controls.update(); this.invalidate();
+    this.controls.target.fromArray(entity.position);
+    this.camera.position.copy(this.controls.target).add(direction);
+    if (entity.bounds && this.kind === 'g3') {
+      const [x0,z0,x1,z1] = entity.bounds;
+      const width = Math.max(18, Math.hypot(x1-x0,z1-z0)*.071);
+      this.camera.zoom = Math.min(this.controls.maxZoom, this.current.study.span*.86/width);
+    } else this.camera.zoom = 1.8;
+    this.camera.updateProjectionMatrix(); this.controls.update(); this.invalidate();
   }
   syncOrbit() {
     if (this.controls) {

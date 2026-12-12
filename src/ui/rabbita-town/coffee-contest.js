@@ -313,6 +313,8 @@ async function init() {
     $('vote-feedback').textContent = '';
     rankingKey = '';
     $("my-entry").hidden = true;
+    $('follow-community').hidden=true;
+    $('follow-community').open=false;
     $("history").replaceChildren();
     historyKey = '';
     uploadDraft=null;
@@ -471,12 +473,26 @@ async function init() {
     $("credits").textContent = generationCredits(state,Boolean(actor));
     $("credits").hidden = !$("credits").textContent;
     const closed = phase==='closed';
-    $("create-form").hidden = closed;
+    const uploadAllowed = Number(ev.upload_max_bytes)>0 && activityAllowed && phase==='open';
+    const fallback = phase==='open' && !writing && !active() && $('generate').disabled;
+    const draft = $('draft-toggle');
+    // A refresh must not dismiss the prompt while it is being edited.
+    if (!fallback || document.activeElement === $('prompt')) draft.setAttribute('aria-expanded',String(fallback));
+    $('creation-fallback').hidden=!fallback;
+    $('creation-reason').textContent=fallback ? (!activityAllowed ? '本期暂不可投稿' :
+      !canCreate && ev.provider_ready ? '登录后可生成作品' : $('generate').textContent) : '';
+    $('view-gallery').hidden=uploadAllowed;
+    $('retry-create').hidden=!refreshError && (ev.provider_ready || state.remaining===0 || state.event_remaining===0);
+    $('create-form').hidden=closed || (fallback && draft.getAttribute('aria-expanded')!=='true');
+    $('generate').hidden=fallback;
+    $('choose-upload').className=fallback && uploadAllowed ? 'primary' : 'secondary';
+    document.querySelector('.creation-or').hidden=fallback;
+    document.querySelector('.create-section').classList.toggle('upload-first',fallback);
     document.querySelector('.create-section').classList.toggle('is-closed', closed);
     if(ev.name){$("event-name").textContent=ev.name;document.title=`${ev.name}｜未来社区`;}
-    $('choose-upload').disabled=writing || phase!=='open' || !activityAllowed;
+    $('choose-upload').disabled=writing || !uploadAllowed;
     $('replace-upload').disabled=writing;
-    document.querySelector('.upload-option').hidden=closed;
+    document.querySelector('.upload-option').hidden=closed || (!uploadAllowed && !uploadDraft);
     if(ev.topic)$("event-topic").textContent=`本期主题：${ev.topic}`;
     if(ev.scope)$("event-scope").textContent=ev.scope;
     if(ev.first_person_solution)$("first-person-solution").textContent=ev.first_person_solution;
@@ -543,6 +559,9 @@ async function init() {
     $("history").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.job === selected)));
     const entry = [...state.entries || []].reverse().find((e) => e.state !== "superseded");
     $("my-entry").hidden = !entry;
+    const follow=$('follow-community');
+    follow.hidden=!actor || !entry || ['withdrawn','rejected','disqualified'].includes(entry.state);
+    if(follow.hidden)follow.open=false;
     $("my-entry").replaceChildren();
     if (entry) {
       const info = node("div", `${entryLabels[entry.state] || entry.state} · ${entry.title}`);
@@ -1120,6 +1139,13 @@ async function init() {
     }catch(error){if(owner===draftOwner && epoch===identityEpoch){notice(error.message || '连接中断，已保留所选图片，可继续上传。',true,'upload-notice');$('choose-upload').textContent='继续上传已选作品';}}
     finally{writing=false;if(state)render(state);}
   }
+  $('retry-create').onclick=()=>refresh();
+  $('draft-toggle').onclick=()=>{
+    const show=$('create-form').hidden;
+    $('create-form').hidden=!show;
+    $('draft-toggle').setAttribute('aria-expanded',String(show));
+    if(show)$('prompt').focus();
+  };
   $('choose-upload').onclick=()=>{saveDraft();if(!actor){afterAuth='upload';auth.open();}else if(uploadDraft)sendUpload();else $('upload-file').click();};
   $('replace-upload').onclick=()=>{if(actor && !writing)$('upload-file').click();};
   $('upload-file').onchange=async()=>{

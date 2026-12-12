@@ -1,78 +1,89 @@
 ///|
-/// Reserve room for the whole label, not just a point or the collapsed icon.
-/// Group all five destinations if one would be unreachable. This also keeps
-/// focus order stable as a visitor walks between two nearby props.
-fn street_needs_dock(
+/// Each prop owns its hit area. A crowded or off-screen prop remains in the
+/// location list without changing any other prop into a toolbar action.
+fn street_place_hit(
   points : FixedArray[Double],
+  i : Int32,
   width : Double,
   height : Double,
 ) -> Bool {
-  for i in 0..<5 {
-    let x = points[i * 2]
-    let y = points[i * 2 + 1]
-    let half = if i < 3 { 44.0 } else { 22.0 }
-    if x < half + 12 || x > width - half - 12 || y < 100 || y > height - 114 {
-      return true
-    }
-    for j in 0..<i {
-      let peer = if j < 3 { 44.0 } else { 22.0 }
-      if (points[j * 2] - x).abs() < half + peer + 8 &&
-        (points[j * 2 + 1] - y).abs() < 52 {
-        return true
-      }
+  let x = points[i * 2]
+  let y = points[i * 2 + 1]
+  guard x >= 24 && x <= width - 24 && y >= 84 && y <= height - 38 else {
+    return false
+  }
+  for prev in 0..<i {
+    if (points[prev * 2] - x).abs() < 46 &&
+      (points[prev * 2 + 1] - y).abs() < 46 {
+      return false
     }
   }
-  false
+  true
 }
 
 ///|
 fn street_project_entries(width : Int32, height : Int32) -> Unit {
-  let names = ["interior", "events", "stories", "seat", "cafe"]
+  let names = ["cafe", "events", "interior", "seat", "stories"]
   let points = FixedArray::make(10, 0.0)
   for i, name in names {
     guard street_courtyard_point(name) is Some(p) else { return }
     points[2 * i] = golden_screen_x(p.0, p.1, width)
     points[2 * i + 1] = golden_screen_y(p.0, p.1, height)
   }
-  street_place_entries(points, width, height, street_needs_dock)
+  street_place_entries(points, width, height, street_place_hit)
 }
 
 ///|
-/// Browser projection and DOM writes only. The dock is also the CSS fallback
-/// while the world or its navigation graph is loading. No forced layout reads.
+/// Browser-only conversion through the same shear as canvas drawing. No
+/// layout measurements in the frame loop; writes only when positions change.
 extern "js" fn street_place_entries(
   points : FixedArray[Double],
   width : Int32,
   height : Int32,
-  crowded : (FixedArray[Double], Double, Double) -> Bool,
+  fits : (FixedArray[Double], Int32, Double, Double) -> Bool,
 ) -> Unit =
-  #| (points,w,h,crowded) => {
-  #|   const nav = document.querySelector('.street-destinations');
-  #|   if (!nav || nav.children.length !== 5) return;
-  #|   const display=document.getElementById('energy-valley-canvas')?.townProjection;
+  #| (points,w,h,fits) => {
+  #|   const nav=document.querySelector('.street-destinations');
+  #|   if(!nav)return;
   #|   const camera=globalThis.__moontownGoldenValleyCamera;
-  #|   const pos=document.getElementById('street-walk-status')?.dataset.position?.split(',').map(Number);
-  #|   const visitor=pos&&camera?[w/2+((pos[0]-pos[1])*32-camera.x)*camera.z,h/2+((pos[0]+pos[1])*16-camera.y)*camera.z]:null;
+  #|   const display=document.getElementById('energy-valley-canvas')?.townProjection;
   #|   h=display?.height??h;
-  #|   if(visitor&&display) visitor[1]=display.screenY(visitor[0],visitor[1]+(display.h-h)/2);
-  #|   let closest=-1, distance=150;
-  #|   for(let i=0;i<5;i++){
-  #|     const x=points[2*i], y=display?display.screenY(x,points[2*i+1]):points[2*i+1];
-  #|     if(visitor && i<3){
-  #|       const d=Math.hypot(visitor[0]-x,visitor[1]-y);
-  #|       if(d<distance) { distance=d; closest=i; }
+  #|   const zoom=camera?.z||1;
+  #|   const onStreet=!camera?.streetOverview && zoom>=1.35;
+  #|   const size=Math.round(Math.min(zoom*24, w*.45, h*.39));
+  #|   const ids=['street-cafe','street-events','street-interior','street-seat','street-stories'];
+  #|   const place=(el,x,y,show)=>{
+  #|     if(!el)return;
+  #|     if(el.hidden===show)el.hidden=!show;
+  #|     if(!show)return;
+  #|     const t='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';
+  #|     if(el.style.transform!==t)el.style.transform=t;
+  #|     if(!el.dataset.anchored)el.dataset.anchored='true';
+  #|   };
+  #|   if(nav.dataset.size!==String(size)){
+  #|     nav.style.setProperty('--booth',size+'px');
+  #|     nav.dataset.size=String(size);
+  #|   }
+  #|   for(let i=0;i<ids.length;i++){
+  #|     const x=Math.round(points[i*2]),raw=points[i*2+1];
+  #|     const foot=display?display.screenY(x,raw):raw;
+  #|     const y=Math.round(foot-(i===0?size*.51:i===2?72:14));
+  #|     points[i*2]=x;points[i*2+1]=y;
+  #|     const el=document.getElementById(ids[i]);
+  #|     let show=onStreet && fits(points,i,w,h);
+  #|     if(!show && onStreet && i>0 && x>24 && x<w-24 && y>84 && y<h-38){
+  #|       // Displace only a conflicting sign, by a single hit area at most.
+  #|       for(const [dx,dy] of [[46,0],[-46,0],[0,46],[0,-46]]){
+  #|         points[i*2]=x+dx;points[i*2+1]=y+dy;
+  #|         if(fits(points,i,w,h)){show=true;break}
+  #|       }
   #|     }
-  #|     points[2*i]=Math.round(x);
-  #|     points[2*i+1]=Math.round(y-52);
+  #|     place(el,points[i*2],points[i*2+1],show);
+  #|     if(!show)points[i*2]=-1000;
+  #|     if(i===0){
+  #|       const frame=document.getElementById('street-window');
+  #|       if(frame)place(frame,x+(x>size*.85+16?-1:1)*size*.55,foot-size*.36,show);
+  #|     }
   #|   }
-  #|   const mode = camera?.streetOverview || crowded(points,w,h) ? 'dock' : 'pins';
-  #|   if(mode==='dock' && nav.dataset.layout==='dock') return;
-  #|   if(nav.dataset.layout!==mode) nav.dataset.layout=mode;
-  #|   for(let i=0;i<5;i++){
-  #|     const el=nav.children[i];
-  #|     const transform=mode==='dock'?'':'translate('+points[2*i]+'px,'+points[2*i+1]+'px) translate(-50%,-50%)';
-  #|     if(el.style.transform!==transform) el.style.transform=transform;
-  #|     const near=String(mode==='pins' && closest===i);
-  #|     if(el.dataset.near!==near) el.dataset.near=near;
-  #|   }
+  #|   if(!nav.dataset.layout)nav.dataset.layout='world';
   #| }

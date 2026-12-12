@@ -517,6 +517,7 @@ fn canvas_frame_test_view(tick : Int32) -> TownCanvasViewState {
     intersection_preview: false,
     authoring_overlay: false,
     follow_enabled: false,
+    player_sprite: 0,
     player_idle_position: None,
     player_motion: None,
   }

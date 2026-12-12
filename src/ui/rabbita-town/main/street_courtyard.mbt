@@ -62,6 +62,7 @@ fn street_visit_allowed(model : Model) -> Bool {
   model.town_spatial_layer is Outdoor &&
   !model.neighborhood.open &&
   !model.energy_request_open &&
+  !model.energy_intro_open &&
   model.dashboard_section is None &&
   !model.imported_outputs.open
 }
@@ -86,7 +87,7 @@ fn street_visit_begin(
   }
   guard street_courtyard_point(place) is Some(goal) &&
     street_position(model) is Some(start) else {
-    // The dock is interactive before the first road graph arrives. Open
+    // The place list works before the first road graph arrives. Open
     // content without recording a walk or a visit that did not take place.
     return street_open_destination(dispatch, model, place)
   }
@@ -182,6 +183,23 @@ extern "js" fn street_courtyard_state(
   #| (seated,visit,memories,archive)=>{
   #|   const root=globalThis.document?.documentElement;
   #|   if(!root)return;
+  #|   if(!root.dataset.streetMenus){
+  #|     root.dataset.streetMenus='1';
+  #|     const dismiss=e=>{
+  #|       const menu=document.querySelector('.street-menu[open]');
+  #|       if(!menu)return;
+  #|       const escape=e.key==='Escape';
+  #|       if(e.type==='keydown' && !escape)return;
+  #|       const select=e.type==='click' && e.target.closest?.('button,a') && !e.target.closest?.('.street-dpad,#street-project-distribution');
+  #|       if(escape || select || !menu.contains(e.target)){
+  #|         menu.open=false;
+  #|         if(escape || (select && menu.contains(document.activeElement)))menu.querySelector('summary').focus({preventScroll:true});
+  #|       }
+  #|     };
+  #|     document.addEventListener('click',dismiss);
+  #|     document.addEventListener('keydown',dismiss);
+  #|     document.addEventListener('focusin',dismiss);
+  #|   }
   #|   root.dataset.streetSeated=String(seated);
   #|   root.dataset.streetVisit=visit;
   #|   root.dataset.streetMemories=memories;

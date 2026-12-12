@@ -119,6 +119,12 @@ export function watchVenue(scope,root,update,page=document) {
 export function showVisit(container,visit) {
   if(!visit){showExhibit(container,null);return;}
   showExhibit(container,visit.work,visit.images,visit.original);
+  if(container.id==='street-shop-art'){
+    const label=container.querySelector('.visit-credit') || document.createElement('div');
+    label.className='visit-credit';
+    label.textContent=[visit.work.title,visit.work.display_name].filter(Boolean).join(' · ');
+    if(!label.isConnected)container.append(label);
+  }
   const old=container.querySelector('.visit-next');
   if(!visit.next){old?.remove();return;}
   const link=old || document.createElement('a');
@@ -132,10 +138,10 @@ export function showVisit(container,visit) {
 
 // A kept work and today's rotating gallery share one slot. The two clocks
 // never borrow each other's image root or replace the current invitation.
-export function shopArtwork(container,scope,root) {
+export function shopArtwork(container,scope,root,onVisit) {
   let kept=null,current=null,images=null;
   const paint=()=>kept?showVisit(container,kept):showExhibit(container,current,images);
-  const stop=watchVenue(scope,root,visit=>{kept=visit;paint();});
+  const stop=watchVenue(scope,root,visit=>{kept=visit;paint();onVisit?.(visit);});
   return {
     update(event,work){
       current=work;

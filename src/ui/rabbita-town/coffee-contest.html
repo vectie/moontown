@@ -88,6 +88,12 @@
           <div id="history" class="history" aria-label="本期生成记录"></div>
         </div>
       </div>
+      <div id="creation-fallback" hidden>
+        <p id="creation-reason" role="status"></p>
+        <a href="#gallery" class="primary" id="view-gallery">看作品</a>
+        <button type="button" class="text-button" id="retry-create">重新检查</button>
+        <button type="button" class="text-button" id="draft-toggle" aria-expanded="false" aria-controls="create-form">编辑草稿</button>
+      </div>
       <div class="upload-option">
         <span class="creation-or">或</span>
         <button id="choose-upload" disabled class="secondary" type="button">上传其他 AI 创作的作品</button>
@@ -99,6 +105,10 @@
       </div>
       <section id="my-entry" class="my-entry" aria-label="我的投稿" hidden>
 </section>
+      <details id="follow-community" hidden>
+        <summary>关注社区</summary>
+        <img loading="lazy" src="/disp/assets/community-qr.png" width="186" height="200" alt="社区公众号二维码">
+      </details>
     </section>
 
     <section id="gallery" class="gallery-section" aria-labelledby="gallery-title">

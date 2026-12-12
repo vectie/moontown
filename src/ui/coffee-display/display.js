@@ -31,12 +31,9 @@ function present(entry,event) {
  }
  document.title=event?.name||'未来社区创意活动';
  const series=document.querySelector('.series');
- series.textContent=event?.name?.split(/[：:]/)[0] || '未来社区创意活动';
+ series.textContent=entry.phase==='retained'?event.name:event?.name?.split(/[：:]/)[0] || '未来社区创意活动';
  series.hidden=series.textContent===topic;
  display.dataset.phase=entry.phase;
- direct.textContent=entry.label;
- caption.textContent='扫码'+entry.label;
- scan.setAttribute('aria-label',entry.label);
 }
 // Keep the archive and motion controls usable even on an offline kiosk.
 const params=new URL(location.href).searchParams;
@@ -50,25 +47,45 @@ async function connect(){
  const {watchCoffee,publicEndpoint,shopScope,shopCode,shopArtwork}=await import('/town/coffee-entry.js');
  const root=new URL('/town/',location.origin);
  const scope=shopScope(location.href);
- if(scope){
-  if(!scope.value)throw Error('invalid address');
-  const href=new URL('coffee-contest.html',root);
-  href.searchParams.set(scope.key,scope.value);
+ if(scope && !scope.value)throw Error('invalid address');
+ const join=new URL('coffee-contest.html',root);
+ if(scope)join.searchParams.set(scope.key,scope.value);
+ let visit=null,invitation=null,currentCode='',index=0,round=null,phase=null;
+ const frame=scan.closest('figure');
+ // The next step belongs to the retained piece, even after the shop renews.
+ // Never leave a previous QR visible while the next one is being generated.
+ function syncAction(){
+  const action=visit?.next || invitation;
+  const work=visit?.work;
+  display.toggleAttribute('data-retained',Boolean(work));
+  if(work)present({phase:'retained'},{topic:work.title,name:work.display_name || work.title});
+  else if(phase)present(phase,round);
+  direct.hidden=!action;
+  if(!action){currentCode='';frame.hidden=true;return;}
+  direct.textContent=action.label;
+  caption.textContent='扫码'+action.label;
+  scan.setAttribute('aria-label',action.label);
+  if(!scope){frame.hidden=false;return;}
+  const href=new URL(action.href);
   href.searchParams.set('source','display-direct');
   direct.href=href.href;
   href.searchParams.set('source','display-qr');
-  scan.href=href.href;
-  scan.replaceChildren(await shopCode(href.href));
+  if(currentCode===href.href)return;
+  currentCode=href.href;
+  frame.hidden=true;
+  shopCode(href.href).then(code=>{
+    if(currentCode!==href.href)return;
+    scan.href=href.href;
+    scan.replaceChildren(code);
+    frame.hidden=false;
+  }).catch(()=>{if(currentCode===href.href)currentCode='';});
  }
- const address=publicEndpoint(scope,root);
- const artwork=shopArtwork(kiosk,scope,root);
- let index=0;
- watchCoffee(address,(entry,event,retry,works)=>{
-  present(entry,event);
-  const allow=Boolean(event) && !(scope && entry.target==='exhibit');
-  direct.hidden=!allow;
-  scan.closest('figure').hidden=!allow;
+ const artwork=shopArtwork(kiosk,scope,root,value=>{visit=value;syncAction();});
+ watchCoffee(publicEndpoint(scope,root),(entry,event,retry,works)=>{
+  phase=entry;round=event;
+  invitation=event && !(scope && entry.target==='exhibit')?{href:join.href,label:entry.label}:null;
   artwork.update(event,works.length?works[index++ % works.length]:null);
+  syncAction();
  });
 }
 connect().catch(()=>{direct.hidden=true;scan.closest('figure').hidden=true});

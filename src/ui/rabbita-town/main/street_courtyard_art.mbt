@@ -2,7 +2,19 @@
 /// All furniture uses the landmark's east/south/elevation basis. The renderer
 /// consumes geometry; it cannot change routes, content permissions or models.
 let street_courtyard_props : Array[(String, Double, Double)] = [
-  ("tree", -112, 104),
+  ("canopy", -144, 49),
+  ("blossom", -100, 202),
+  ("canopy", 46, 52),
+  ("blossom", 126, 49),
+  ("canopy", 125, 198),
+  ("canopy", 153, 186),
+  ("bed", -91, 174),
+  ("bed", -100, 192),
+  ("bed", 42, 86),
+  ("bed", 104, 88),
+  ("bed", 100, 184),
+  ("bed", 133, 176),
+  ("bed", 35, 191),
   ("cafe", -75, 110),
   ("pot", -48, 104),
   ("table", -15, 120),
@@ -11,8 +23,7 @@ let street_courtyard_props : Array[(String, Double, Double)] = [
   ("board", 55, 118),
   ("events", 100, 118),
   ("pot", 120, 130),
-  ("tree", -105, 170),
-  ("tree", 154, 178),
+  ("bed", 101, 104),
   ("flowers", 45, 164),
   ("flowers", -93, 151),
   ("flowers", 132, 161),
@@ -73,22 +84,6 @@ fn street_courtyard_draw_depth(
   for (kind, x, z) in street_courtyard_props {
     let p = town_landmark_at(l, x, z)
     if (p.x + p.y).floor().to_int() == depth {
-      if kind == "tree" {
-        town_botanical_draw_tree(
-          c,
-          golden_screen_x(p.x, p.y, w),
-          golden_screen_y(p.x, p.y, h),
-          basis[6] * 0.72,
-          if x == -105 {
-            1
-          } else {
-            0
-          },
-          1.0,
-          x.abs() / 160.0,
-        )
-        continue
-      }
       street_paint_furniture(
         c,
         Json(basis).stringify(),
@@ -153,6 +148,24 @@ extern "js" fn street_paint_furniture(
   #| disc(0,0,0,r*.35,r*.10,'rgba(56,96,76,.13)');};
   #| const leaf=(a,b,h,rx,ry,color)=>{const q=p(a,b,h);const points=[];
   #| for(let i=0;i<11;i++){const angle=i*Math.PI*2/11,r=.9+.12*Math.sin(i*4.7+a*.3+b*.7+x);points.push([q[0]+Math.cos(angle)*rx*v*r,q[1]+Math.sin(angle)*ry*v*r]);}poly(points,color);};
+  #| if(['blossom','canopy','bed','seat'].includes(kind)){
+  #|   if(v<.26)return;
+  #|   let atlas=globalThis.__moonTownGarden;
+  #|   if(!atlas){
+  #|     atlas=globalThis.__moonTownGarden=new Image();
+  #|     atlas.src=new URL('./street-garden.webp',document.baseURI).href;
+  #|   }
+  #|   if(atlas.naturalWidth){
+  #|     const tree=kind==='canopy'||kind==='blossom';
+  #|     const size=v*(tree?(105+Math.abs(x)%37):kind==='seat'?57:46);
+  #|     const [bx,by]=p(0,0);
+  #|     c.save(); shadow(tree?58:18);
+  #|     c.drawImage(atlas,kind==='blossom'||kind==='seat'?384:0,tree?0:384,384,384,
+  #|       bx-size*.5,by-size*(tree?.92:kind==='bed'?.74:.84),size,size);
+  #|     c.restore();return;
+  #|   }
+  #|   if(kind!=='seat')return;
+  #| }
   #| c.save();c.lineJoin='round';c.lineCap='round';
   #| if(kind==='cafe'){
   #| shadow(35);box(-18,-9,36,18,20,'#e9d9b8','#a99370','#c5b38e');

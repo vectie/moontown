@@ -34,6 +34,8 @@ const BROWSER_FILES = [
   'coffee-contest.html',
   'coffee-contest.js',
   'coffee-entry.js',
+  'street-kiosk.webp',
+  'street-garden.webp',
   'coffee-auth.js',
   'coffee-acquisition.js',
   'coffee-drafts.js',

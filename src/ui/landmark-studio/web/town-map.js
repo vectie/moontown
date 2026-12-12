@@ -155,7 +155,7 @@ function openStudy(kind, district='', landmark=selected, unit='', fromHistory=fa
     dialog.remove();
     if(viewer!==dialog)return;
     viewer=null;globalThis.__moontownStudioOpen=false;
-    const returnTarget=fab?(document.getElementById('street-fab')||inspector?.querySelector('[data-action="fab"]'))
+    const returnTarget=fab?(document.getElementById('street-location')||inspector?.querySelector('[data-action="fab"]'))
       :inspector?.querySelector(tour&&districtSelection==='xingke'?'[data-action="wlxk"]':'[data-action="study"]');
     returnTarget?.focus();render();
   },{once:true});
@@ -417,13 +417,24 @@ async function showProjects(){
     directoryPicker.onchange=()=>{if(directoryPicker.value)visitDistrict(directoryPicker.value).catch(projectError)};
   }
   const mount=document.querySelector('.street-walk-hud');
-  if(mount){mount.append(directoryPicker);directoryPicker.hidden=false;directoryPicker.focus()}
+  if(mount){
+    const menu=mount.closest('.street-menu');
+    if(menu)menu.open=true;
+    mount.append(directoryPicker);
+    directoryPicker.hidden=false;
+    directoryPicker.focus();
+  }
 }
 async function visitDistrict(key){
   viewer?.close();const n=++routeGeneration;
   await projects();if(n!==routeGeneration)return;
   setMapDestination(key);
-  if(directoryPicker)directoryPicker.hidden=true;
+  if(directoryPicker){
+    directoryPicker.hidden=true;
+    const menu=directoryPicker.closest('.street-menu');
+    if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});}
+  }
+  inspector?.setAttribute('data-district','');
   focusInTown(key);
 }
 function applyMapRoute(){
@@ -437,7 +448,10 @@ function applyMapRoute(){
   else if(study?.startsWith('district/'))openStudy('district',study.slice(9),selected,q.get('unit')||'',true);
   else if(study?.startsWith('landmark/')){const p=api.places.find(p=>p.id===study.slice(9));if(p)openStudy('study','',p,'',true)}
   if(directoryPicker)directoryPicker.hidden=true;
-  if(!q.has('district')&&inspector)inspector.querySelector('details').open=false;
+  if(inspector){
+    inspector.toggleAttribute('data-district',q.has('district'));
+    if(!q.has('district'))inspector.querySelector('details').open=false;
+  }
   if(q.has('district')||q.has('projects')){
     projects().then(()=>{if(n!==routeGeneration)return;
       if(q.has('district'))focusInTown(q.get('district'),q.get('landmarks'));else showProjects();

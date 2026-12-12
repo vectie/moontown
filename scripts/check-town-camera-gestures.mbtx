@@ -42,6 +42,7 @@ async fn main {
     #|  assert.equal(new URL(p.url()).searchParams.get('view'),'overview');
     #|  assert.ok(await nativeAngle(),'Overview must use the same isometric projection');
     #|  assert.equal(await p.locator('.region-map').count(),0);
+    #|  await p.locator('#street-location').click();
     #|  await p.locator('#street-project-distribution').click();
     #|  await p.getByLabel('定位项目').selectOption('vision');
     #|  await p.waitForFunction(()=>new URL(location.href).searchParams.get('district')==='vision');
@@ -56,6 +57,7 @@ async fn main {
     #|  await p.goForward();await p.locator('.town-studio-dialog[open]').waitFor();
     #|  await p.getByRole('button',{name:'返回小镇',exact:true}).click();
     #|  await p.locator('.town-studio-dialog').waitFor({state:'detached'});
+    #|  await p.locator('#street-location').click();
     #|  await p.locator('#street-overview').click();await p.waitForTimeout(400);
     #|  await p.mouse.move(300,330);
     #|  for(let i=0;i<8;i++)await p.mouse.wheel(0,210);

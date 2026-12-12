@@ -27,6 +27,7 @@ priv struct TownCanvasViewState {
   intersection_preview : Bool
   authoring_overlay : Bool
   follow_enabled : Bool
+  player_sprite : Int32
   player_idle_position : (Double, Double)?
   player_motion : PlayerMotion?
 }
@@ -516,7 +517,7 @@ extern "js" fn install_golden_valley_canvas_input(
   #|     const [a,b] = fingers.values();
   #|     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
   #|   };
-  #|   const limitZoom = z => Math.min(3.6, Math.max(camera.frontierMinZoom || .025, z));
+  #|   const limitZoom = z => Math.min(camera.livingRoom ? 12 : 3.6, Math.max(camera.frontierMinZoom || .025, z));
   #|   const detach = () => {camera.streetFollow=false;delete camera.streetTransition;};
   #|   let zoomSettle;
   #|   lifecycle.cleanups.push(() => clearTimeout(zoomSettle));
@@ -608,7 +609,7 @@ extern "js" fn install_golden_valley_canvas_input(
   #|   listen(canvas, "wheel", onWheel, { passive: false });
   #|   // Projected pins can move under a stationary mouse during a wheel gesture.
   #|   listen(globalThis.document, "wheel", event => {
-  #|     if (!event.target?.closest?.(".street-world-entry, .town-landmark-pins button")) return;
+  #|     if (!event.target?.closest?.(".street-world-entry, .street-art-preview, .town-landmark-pins button")) return;
   #|     const r=canvas.getBoundingClientRect();
   #|     if (event.clientX>=r.left && event.clientX<r.right && event.clientY>=r.top && event.clientY<r.bottom) onWheel(event);
   #|   }, { passive: false });

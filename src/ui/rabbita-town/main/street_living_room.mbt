@@ -27,7 +27,7 @@ fn prepare_street_living_room_camera(
   match town_landmark_find("center") {
     Some(center) => {
       // The south forecourt, not the roof mass, is the arrival focal point.
-      let forecourt = town_landmark_at(center, -15.0, 125.0)
+      let forecourt = town_landmark_at(center, -32.0, 135.0)
       street_living_room_camera(arriving, overview, forecourt.x, forecourt.y)
     }
     None => ()
@@ -60,13 +60,20 @@ extern "js" fn street_living_room_camera(
   #|     canvas.dataset.townView = 'overview';
   #|     return;
   #|   }
-  #|   const w = canvas.clientWidth || 1280, h = canvas.clientHeight || 720;
+  #|   const w = canvas.clientWidth || globalThis.innerWidth || 1280;
+  #|   const h = canvas.clientHeight || globalThis.innerHeight || 720;
   #|   const stamp = `${w}:${h}`;
-  #|   if (!camera.livingRoom) {
+  #|   // Layout may settle after the first projection. Refit only the untouched
+  #|   // entry preset. Gestures, history and project focus own their camera.
+  #|   const rotated = camera.streetInitialWidth !== w && camera.streetFollow &&
+  #|     !camera.streetOverview && !camera.streetTransition && camera.z === camera.streetInitialZoom;
+  #|   if (!camera.livingRoom || rotated) {
   #|     const mobile = w < 700;
-  #|     camera.z = mobile ? 2.6 : Math.min(3.6, Math.max(2.8, w / 340));
-  #|     camera.x = (worldX-worldY)*32;
-  #|     camera.y = (worldX+worldY)*16 - h*0.08/camera.z;
+  #|     camera.z = Math.max(1.5,Math.min(mobile ? 6.4 : 10.5, w / (mobile ? 66 : 115), h / 74));
+  #|     camera.streetInitialZoom = camera.z;
+  #|     camera.streetInitialWidth = w;
+  #|     camera.x = (worldX-worldY)*32 - (mobile ? w*.025/camera.z : 0);
+  #|     camera.y = (worldX+worldY)*16 - h*0.12/camera.z;
   #|     camera.livingRoom = true;
   #|     camera.streetOverview = false;
   #|     camera.streetFollow = true;
@@ -128,38 +135,16 @@ fn render_street_notice(
   let section = if stories { "stories" } else { "events" }
   let item = street_featured_item(state, stories, browser_now_ms())
   let target = item.map(row => neighborhood_text(row, "id")).unwrap_or("")
-  // Keep the five projection slots. A confirmed empty feed should not
-  // spend two of them sending a visitor to blank lists.
-  if item is None &&
-    state.snapshot is Some(_) &&
-    state.error.is_empty() &&
-    !state.loading {
-    let mine = stories
-    return button(
-      id=if stories { "street-stories" } else { "street-events" },
-      class="street-world-entry",
-      title=if mine { "我的街区" } else { "街区动态" },
-      on_click=dispatch(
-        OpenStreetContent(if mine { "mine" } else { "events" }, ""),
-      ),
-      town_ui_label(
-        if mine {
-          "people"
-        } else {
-          "book"
-        },
-        if mine {
-          "我的"
-        } else {
-          "街区"
-        },
-      ),
-    )
-  }
   let title = match item {
     Some(item) => neighborhood_text(item, "title")
     None if state.loading => "正在读取…"
     None if !state.error.is_empty() => "暂未连接"
+    None if state.snapshot is Some(_) =>
+      if stories {
+        "邻里故事"
+      } else {
+        "街区活动"
+      }
     None =>
       if stories {
         "等你来写第一篇"
@@ -171,15 +156,17 @@ fn render_street_notice(
     id=if stories { "street-stories" } else { "street-events" },
     class="street-world-entry",
     title~,
-    attrs=@html.Attrs::build().aria_label(
-      if stories {
-        "邻里故事"
-      } else if !state.error.is_empty() && item is None {
-        "重试连接街区"
-      } else {
-        "街区活动"
-      },
-    ),
+    attrs=@html.Attrs::build()
+      .data_set("live", (!target.is_empty()).to_string())
+      .aria_label(
+        if stories {
+          "邻里故事"
+        } else if !state.error.is_empty() && item is None {
+          "重试连接街区"
+        } else {
+          "街区活动"
+        },
+      ),
     on_click=dispatch(
       if !stories && !state.error.is_empty() && item is None {
         NeighborhoodEvent(Preview)
@@ -247,32 +234,7 @@ fn render_street_living_room(
         street_overview=model.street_overview,
       ),
     ]),
-    header(class="street-header", [
-      h1(
-        class=if model.street_overview {
-          "street-location street-sr-only"
-        } else {
-          "street-location"
-        },
-        town_ui_label(
-          "pin",
-          if model.street_overview {
-            "全镇"
-          } else {
-            "未来中心"
-          },
-        ),
-      ),
-      div(class="street-header-actions", [
-        button(
-          id="street-fab",
-          class="street-button",
-          attrs=@html.Attrs::build().aria_haspopup("dialog"),
-          town_ui_label("building", "晶圆厂"),
-        ),
-        render_public_platform_account(),
-      ]),
-    ]),
+    render_street_header(dispatch, model),
     @html.nav(
       class=if model.neighborhood.open {
         "street-destinations street-panel-open"
@@ -283,6 +245,7 @@ fn render_street_living_room(
       [
         button(
           id="street-interior",
+          title="进入室内",
           class="street-world-entry street-door-button",
           on_click=dispatch(
             if model.street_overview {
@@ -326,25 +289,23 @@ fn render_street_living_room(
           title="去咖啡亭看看",
           attrs=@html.Attrs::build().aria_label("去咖啡亭看看"),
           on_click=dispatch(StreetVisit("cafe", "")),
-          town_ui_icon("coffee"),
+          [
+            img(src="./street-kiosk.webp", alt="", class="street-kiosk"),
+            town_ui_label("coffee", "咖啡亭"),
+          ],
         ),
+        if archive {
+          div(id="street-window", class="street-window", no_children())
+        } else {
+          @html.nothing
+        },
       ],
-    ),
-    render_street_tools(
-      dispatch,
-      model.street_overview,
-      frontier_requested(),
-      can_edit=current_quest(model) is None,
     ),
     @html.footer(class="street-footer", [
       a(href="https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
     ]),
-    if archive {
-      div(id="street-window", class="street-window", no_children())
-    } else {
-      @html.nothing
-    },
     render_street_cafe(),
+    render_street_character(dispatch, model),
     render_neighborhood_panel(dispatch, model),
     if model.energy_request_open {
       div(
@@ -388,14 +349,25 @@ fn render_street_tools(
           .aria_label(if overview { "返回街区" } else { "总览" })
           .aria_pressed(if overview { "true" } else { "false" }),
         on_click=dispatch(StreetOverview),
-        town_ui_icon(if overview { "back" } else { "menu" }),
+        town_ui_label(
+          if overview {
+            "back"
+          } else {
+            "menu"
+          },
+          if overview {
+            "返回街区"
+          } else {
+            "全镇总览"
+          },
+        ),
       ),
       button(
         class="street-button street-tool street-recenter",
         title="找到我",
         attrs=@html.Attrs::build().aria_label("找到我"),
         on_click=dispatch(StreetRecenter),
-        town_ui_icon("pin"),
+        town_ui_label("pin", "找到我"),
       ),
       if overview {
         a(
@@ -417,7 +389,7 @@ fn render_street_tools(
         @html.summary(
           title="地图设置",
           attrs=@html.Attrs::build().aria_label("地图设置"),
-          town_ui_icon("sliders"),
+          town_ui_label("sliders", "地图设置"),
         ),
         div(class="street-controls-panel", [
           div(class="street-dpad", [

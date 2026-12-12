@@ -191,7 +191,7 @@ fn frontier_draw_props(
   let position = match
     town_canvas_follow_position({ ..view, follow_enabled: true, }) {
     Some(p) => Some(p)
-    None => street_spawn()
+    None => street_arrival()
   }
   if position is Some(p) && !frontier_core.contains({ x: p.0, y: p.1, }) {
     ordered.push((p.0 + p.1, 2, 0))

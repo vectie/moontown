@@ -39,3 +39,17 @@
 .space-report p { overflow-wrap:anywhere; }.space-report table { width:100%; text-align:left; font-size:13px; border-collapse:collapse; }.space-report td,.space-report th { padding:8px 4px; border-bottom:1px solid #c8cec0; overflow-wrap:anywhere; }.space-report details { padding:12px 0; }
 .space-report summary { cursor:pointer; min-height:40px; }.space-report label { display:flex; gap:12px; align-items:center; }
 @media(max-width:560px) { .space-viewport { height:360px; }.space-toolbar { padding:8px; }.space-tools { gap:4px; }.town-space-host button { min-height:44px; }.space-report { padding:16px; } }
+
+body:has(.street-floor > .neighborhood-panel) .pack-bridge-launch { display:none; }
+.street-floor .town-space-host { position:relative; }
+.street-floor .space-viewport { height:clamp(380px,calc(100dvh - 208px),1040px); }
+.street-floor .space-toolbar { position:absolute; z-index:2; right:10px; top:10px; border:0; padding:0; background:transparent; }
+.street-floor .space-toolbar button { min-height:44px; min-width:44px; }
+.street-floor .space-objects,.street-floor .space-advanced { background:var(--town-ui-paper); }
+.street-floor summary { min-height:44px; }
+@media(max-width:900px) {
+  .street-floor .space-viewport { height:clamp(310px,54dvh,640px); }
+  .street-floor .space-badge { top:auto; bottom:12px; }
+  .street-floor:has(> .neighborhood-panel) :is(.space-objects,.space-advanced) { display:none; }
+  .street-floor:has(> .neighborhood-panel) .space-viewport { height:max(206px,calc(45dvh - 88px)); }
+}

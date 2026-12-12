@@ -82,6 +82,7 @@ fn render_energy_valley_page_with_snapshot(
     follow_enabled: model.player_follow &&
     !intersection_preview &&
     !model.map_lab_open,
+    player_sprite: street_sprite(model),
     player_idle_position: player_idle_position(model),
     player_motion: model.player_motion,
   }
@@ -107,7 +108,7 @@ fn render_energy_valley_page_with_snapshot(
     return render_street_living_room(dispatch, model, snapshot, {
       ..town_canvas_view,
       follow_enabled: !model.street_overview,
-      player_idle_position: street_spawn(),
+      player_idle_position: street_arrival(),
       player_motion: model.street_motion,
     })
   }

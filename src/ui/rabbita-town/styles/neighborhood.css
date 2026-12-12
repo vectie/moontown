@@ -61,24 +61,29 @@
 .nh-disclosure > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; }
 .nh-disclosure > .nh-stack { padding-block: 8px; }
 .neighborhood-panel .town-advanced { color: var(--town-ui-muted, #596859); border-color: var(--town-ui-line, #c7cebc); }
-/* Keep the room and its current camera visible while reading local events. */
-@media (min-width: 901px) {
-  .building-interior-layer:has(> .neighborhood-panel) {
-    display: grid;
-    grid-template-columns: minmax(0, 1100px) clamp(360px, 32vw, 440px);
-    column-gap: 20px;
-    justify-content: center;
-    align-content: start;
-    align-items: start;
-  }
-  .building-interior-layer:has(> .neighborhood-panel) > .building-interior-header { grid-column: 1 / -1; width: 100%; }
-  .building-interior-layer:has(> .neighborhood-panel) > .building-interior-grid { grid-template-columns: minmax(0, 1fr); }
-  .building-interior-layer:has(> .neighborhood-panel) .building-interior-side { display: none; }
-  .building-interior-layer > .neighborhood-panel { position: static; grid-area: 2 / 2; width: 100%; max-height: max(300px, 100dvh - 164px); }
-  .building-interior-layer > .neighborhood-panel .nh-grid { grid-template-columns: minmax(0, 1fr); }
+/* The camera and the local sheet share one floor. Opening it keeps the model mounted. */
+.street-floor.building-interior-layer { padding:clamp(10px,1.5vw,22px); background:#e2e8dd; }
+.street-floor .building-interior-header { width:100%; display:flex; align-items:center; gap:8px; }
+.street-floor .building-interior-title h1 { font-size:clamp(17px,2vw,24px); margin:0; }
+.street-floor .building-interior-grid {
+  width:100%; grid-template-columns:minmax(0,1fr) clamp(256px,24vw,340px); margin-top:14px; align-items:start;
 }
-@media (max-width: 900px) {
-  .building-interior-layer > .neighborhood-panel { position: fixed; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+.street-floor .building-interior-side { min-width:0; }
+.street-floor #g3-events { width:100%; min-height:48px; justify-content:center; }
+.street-floor:has(> .neighborhood-panel) .building-interior-side { display:none; }
+@media (min-width:901px) {
+  .street-floor:has(> .neighborhood-panel) {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(352px,32vw,440px);
+    column-gap:16px; align-content:start; align-items:start;
+  }
+  .street-floor > .building-interior-header { grid-column:1 / -1; }
+  .street-floor:has(> .neighborhood-panel) > .building-interior-grid { grid-template-columns:minmax(0,1fr); }
+  .street-floor > .neighborhood-panel { position:static; grid-area:2 / 2; width:100%; margin-top:14px; max-height:calc(100dvh - 112px); }
+  .street-floor > .neighborhood-panel .nh-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:900px) {
+  .street-floor .building-interior-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .street-floor > .neighborhood-panel { position:fixed; top:auto; left:8px; bottom:max(8px,env(safe-area-inset-bottom)); width:calc(100% - 16px); max-height:55dvh; }
 }
 @media (max-width: 640px) {
   .neighborhood-panel { top: 76px; left: 8px; width: calc(100% - 16px); max-height: calc(100% - 148px); border-radius: 16px; font-size: 16px; }

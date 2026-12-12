@@ -144,7 +144,16 @@ fn render_neighborhood_panel(
       }),
     [
       header(class="nh-header", [
-        div([h2(id="neighborhood-title", "身边的人与事")]),
+        div([
+          h2(
+            id="neighborhood-title",
+            if model.town_spatial_layer is ReferenceInterior {
+              "楼层动态"
+            } else {
+              "身边的人与事"
+            },
+          ),
+        ]),
         div(class="nh-actions", [
           button(
             type_="button",

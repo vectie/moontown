@@ -168,6 +168,29 @@ test "arrival camera uses registered center and cannot change road calibration" 
 }
 
 ///|
+extern "js" fn street_test_viewport(width : Int32, height : Int32) -> Unit =
+  #| (width,height) => {
+  #|   const c=document.getElementById('energy-valley-canvas');
+  #|   c.clientWidth=width;
+  #|   c.clientHeight=height;
+  #| }
+
+///|
+test "street settles from desktop dimensions to phone without retaining desktop zoom" {
+  canvas_frame_test_install_harness(true)
+  town_landmarks_init()
+  street_test_viewport(1280, 800)
+  prepare_street_living_room_camera(true)
+  let large = golden_valley_camera_zoom()
+  street_test_viewport(390, 844)
+  prepare_street_living_room_camera(true)
+  let phone = golden_valley_camera_zoom()
+  assert_true(large > phone && phone > 1.35 && phone <= 6.4)
+  prepare_street_living_room_camera(false)
+  canvas_frame_test_remove_harness()
+}
+
+///|
 test "map utilities have accessible icon names and closed advanced diagnostics" {
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let home = disclosure_test_html(render_street_tools(dispatch, false, false))
