@@ -26,6 +26,7 @@ body:has(.street-living-room) .town-landmark-inspector:has(>details[open]):not([
 .street-shop::backdrop {background:rgb(27 49 37 / 18%);}
 .street-shop .nh-header {padding:0;}
 .street-shop h2 {margin:0;font-size:18px;line-height:1.4;}
+#street-shop-art img { display:block; width:100%; height:min(180px,24dvh); object-fit:contain; margin-bottom:12px; }
 .street-shop p {margin:6px 0 16px;font-size:15px;overflow-wrap:anywhere;}
 .street-shop .nh-button {flex:1;text-decoration:none;text-align:center;justify-content:center;}
 .street-destinations {

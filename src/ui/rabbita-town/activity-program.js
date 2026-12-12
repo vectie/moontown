@@ -173,15 +173,38 @@ function init() {
       if(activity.reason)card.append(node('p',activity.reason));
       const actions=node('div',undefined,'actions');
       if(['published','paused'].includes(activity.status)){
-        const link=node('a','打开活动','secondary');link.href=`coffee-contest.html?activity=${encodeURIComponent(activity.id)}`;actions.append(link);
+        const link=node('a','打开活动','secondary');link.href=`coffee-contest.html?activity=${encodeURIComponent(activity.id)}&source=merchant`;actions.append(link);
+        if(activity.may_manage && activity.status==='published'){
+          const series=encodeURIComponent(activity.application_id);
+          const shop=node('a','常驻入口','text-button');
+          shop.href='./coffee-contest.html?series='+series+'&source=merchant';
+          const screen=node('a','现场大屏','text-button');
+          screen.href='/disp/?series='+series;
+          const venue=node('a','咖啡亭','text-button');
+          venue.href='./?view=living-room&place=cafe&community=0&series='+series;
+          const channels=node('details');
+          const choose=node('summary','现场入口');
+          const links=node('div',undefined,'actions');
+          links.append(shop,screen,venue);
+          channels.append(choose,links);actions.append(channels);
+        }
         if(activity.may_manage){const manage=node('a','审核作品','text-button');manage.href=`${link.href}#moderation`;actions.append(manage);}
       }
       if(activity.may_manage){
+        if(activity.status==='ready'){
+          const preview=node('a','预览活动','secondary');
+          preview.href='./coffee-contest.html?activity='+encodeURIComponent(activity.id);
+          actions.append(preview);
+        }
         if(activity.status==='failed')actions.append(button('重试准备',()=>write('retry-activity',{activity_id:activity.id}),true));
         const sourceApplication=state.applications.find(app=>app.id===activity.application_id);
         if(activity.status==='ready' && (activity.may_publish ?? (state.viewer.owner || sourceApplication?.grant?.allow_publish)))actions.append(button('核对并发布',()=>{
           publishActivity=activity;$('publish-preview').replaceChildren(node('h3',activity.title),node('p',activity.topic),facts(launchPreviewRows(activity)));notify('',false,'publish-notice');$('publish-dialog').showModal();setBusy();fitDialog();
         },true));
+        if(sourceApplication && activity.status==='published' &&
+           !activities.some(other=>other.application_id===activity.application_id && Number(other.opens_ms)>Number(activity.opens_ms) && other.status!=='revoked') && launchAvailability(sourceApplication,state.server_ms).allowed){
+          actions.append(button('筹备下一期',()=>openLaunch(sourceApplication,activity)));
+        }
         if(activity.status==='published')actions.append(button('暂停活动',()=>write('pause-activity',{activity_id:activity.id})));
         if(activity.status==='paused')actions.append(button('恢复活动',()=>write('resume-activity',{activity_id:activity.id}),true));
         card.append(node('p',`本期上限 ${activity.event_quota} 次生成 · 每人 ${activity.participant_quota} 次`,'fine-print'));
@@ -281,11 +304,11 @@ function init() {
   $('app-save').onclick=()=>saveApplication(false);
   $('application-form').onsubmit=event=>{event.preventDefault();saveApplication(true);};
   function latestLaunchApp(){return state.applications.find(app=>app.id===launchApp?.id) || launchApp;}
-  function openLaunch(app) {
+  function openLaunch(app,previous=null) {
     launchApp=app;launchIntent=createLaunchIntent();$('launch-form').reset();
-    for(const [id,key]of Object.entries({'launch-name':'title','launch-topic':'topic','launch-scope':'scope','launch-prizes':'prize_plan'}))$(id).value=app[key];
-    $('launch-solution').value='我写提示词，生成一张图，再选一张正式参赛。';
-    const grant=app.grant,start=Math.ceil(Math.max(Number(state.server_ms || Date.now())+300000,Number(grant.starts_ms))/60000)*60000;
+    for(const [id,key]of Object.entries({'launch-name':'title','launch-topic':'topic','launch-scope':'scope','launch-prizes':'prize_plan'}))$(id).value=previous?.[key] || app[key];
+    $('launch-solution').value=previous?.first_person_solution || '我写提示词，生成一张图，再选一张正式参赛。';
+    const grant=app.grant,start=Math.ceil(Math.max(Number(state.server_ms || Date.now())+300000,Number(previous?.awards_ms || 0)+60000,Number(grant.starts_ms))/60000)*60000;
     const span=Math.min(8*86400000,Number(grant.ends_ms)-start);
     if(span<1800000){notify('授权剩余时间不足，请先申请延长有效期。',true);return;}
     const moments={'launch-opens':start,'launch-deadline':start+span*.6,'launch-voting':start+span*.65,'launch-close':start+span*.9,'launch-awards':start+span*.95};

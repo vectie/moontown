@@ -37,9 +37,50 @@ function present(entry,event) {
  scan.setAttribute('aria-label',entry.label);
 }
 // Keep the archive and motion controls usable even on an offline kiosk.
-import('/town/coffee-entry.js').then(({watchCoffee})=>{
- watchCoffee('/town/api/creative/public',present);
-}).catch(()=>{direct.textContent='查看活动';caption.textContent='扫码查看'});
+const series=new URL(location.href).searchParams.get('series');
+const kiosk=document.querySelector('#current-art');
+if(series){
+ direct.hidden=true;
+ scan.closest('figure').hidden=true;
+}
+async function connect(){
+ const {watchCoffee,resolveRound,showExhibit}=await import('/town/coffee-entry.js');
+ const root=new URL('/town/',location.origin);
+ if(series){
+  if(!/^[a-z0-9_-]{1,128}$/i.test(series))throw Error('invalid series');
+  const {matrix}=await import('/town/coffee-qr.js');
+  const href=new URL('coffee-contest.html',root);
+  href.searchParams.set('series',series);
+  href.searchParams.set('source','display-direct');
+  direct.href=href.href;
+  href.searchParams.set('source','display-qr');
+  scan.href=href.href;
+  const [size,...pixels]=matrix(href.href);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(size+8)*8;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#111';
+  pixels.forEach((bit,i)=>{if(bit)ctx.fillRect((4+i%size)*8,(4+Math.floor(i/size))*8,8,8)});
+  scan.replaceChildren(canvas);
+  direct.hidden=false;
+  scan.closest('figure').hidden=false;
+ }
+ const address=async signal=>series?
+  new URL('api/activities/'+await resolveRound(series,root,signal)+'/public',root):
+  new URL('api/creative/public',root);
+ let index=0;
+ watchCoffee(address,(entry,event,retry,works)=>{
+  present(entry,event);
+  const allow=Boolean(event) && !(series && entry.target==='exhibit');
+  direct.hidden=!allow;
+  scan.closest('figure').hidden=!allow;
+  const base=series && event?'api/activities/'+event.id+'/':'api/creative/';
+  const work=works.length ? works[index++ % works.length] : null;
+  showExhibit(kiosk,work,new URL(base,root));
+ });
+}
+connect().catch(()=>{direct.hidden=true;scan.closest('figure').hidden=true});
 const positions={figure:'0% 50%',tote:'50% 50%',coffee:'100% 50%'},items=[];
 function sync(){const reason=manualPaused?'manual':dialog.open?'detail':focused?'keyboard':document.hidden?'hidden':'';display.dataset.pauseReason=reason;display.dataset.paused=String(!!reason);motion.querySelector('.motion-play').hidden=!manualPaused;motion.querySelector('.motion-pause').hidden=manualPaused;const label=manualPaused?'继续滚动':'暂停滚动';motion.setAttribute('aria-label',label);motion.title=label}
 document.addEventListener('keydown',event=>{if(event.key==='Tab')keyboardNavigation=true},true);

@@ -1,4 +1,4 @@
-import { coffeeEntry,creationPhase } from './coffee-entry.js';
+import { coffeeEntry,creationPhase,resolveRound,recapLines } from './coffee-entry.js';
 import { coffeeAuth } from './coffee-auth.js';
 import { scopedDraftStore } from './coffee-drafts.js';
 import { coffeeClaim, claimGroup } from './coffee-claim.js';
@@ -68,7 +68,7 @@ const jobLabels = Object.freeze({
   needs_reconcile: "这次生成需要主办核对。我们会保留记录，不会自动重复生成。",
   failed: "这次没有完成，次数已退回。可以再试一次。"
 });
-const entryLabels = Object.freeze({ pending: "审核中", approved: "参赛中", rejected: "未过审", superseded: "已被新版替换", withdrawn: "已撤回", disqualified:'已下架' });
+const entryLabels = Object.freeze({ pending: "审核中", approved: "已展出", rejected: "未过审", superseded: "已被新版替换", withdrawn: "已撤回", disqualified:'已下架' });
 function generationStatus(job, now, activity) {
   if (!job) return '';
   if (!['queued', 'running'].includes(job.state) || !job.queue) return jobLabels[job.state] || '';
@@ -111,7 +111,22 @@ function labelPng(bytes, produceId = "") {
   return result;
 }
 if (typeof document !== "undefined") init();
-function init() {
+async function init() {
+  const locationUrl=new URL(location.href), query=locationUrl.searchParams;
+  if(query.has('series') && !query.has('activity')){
+    const retry=document.getElementById('reconnect');
+    retry.hidden=true;
+    try{
+      const activity=await resolveRound(query.get('series'),locationUrl,AbortSignal.timeout(8000));
+      query.set('activity',activity);
+      location.replace(locationUrl.href);
+    }catch(error){
+      document.getElementById('event-name').textContent='每周创作';
+      document.getElementById('phase').textContent=error.message==='本系列暂未发布活动'?error.message:'活动暂未连接';
+      retry.hidden=false;retry.onclick=init;
+    }
+    return;
+  }
   const archived=archivedShareHref(location.href);if(archived){location.replace(archived);return;}
   const $ = (id) => document.getElementById(id);
   let endpoint;
@@ -163,10 +178,17 @@ function init() {
     queueMicrotask(()=>{if(owner===draftOwner && epoch===identityEpoch && state)render(state);});
   }
   const params=new URL(location.href).searchParams;
+  const origin=params.get('source') || 'activity-direct';
+  $('shop-consent').hidden=location.pathname.includes('coffee-week');
+  if(params.has('activity')){
+    $('shop-consent').querySelector('span').textContent='也在本期现场大屏展出';
+    $('previous-round').hidden=true;
+    document.querySelector('.prize-preview').hidden=true;
+  }
   if(params.get('wall')==='mine')wall='mine';
   if(params.get('source')==='street-cafe'){
     const back=document.querySelector('.town-link');
-    back.href='./?view=living-room&place=cafe&community=0';
+    back.href='./?view=living-room&place=cafe&community=0'+(params.has('series')?'&series='+encodeURIComponent(params.get('series')):'');
     back.setAttribute('aria-label','回到咖啡亭');
     back.querySelector('span:last-child').textContent='咖啡亭';
   }
@@ -185,6 +207,22 @@ function init() {
   const sharing=coffeeShare({getState:()=>state,fitDialog,now:()=>Date.now()+clockOffset,
     imageUrl:id=>url(`images/${id}/preview`),loadImage:(path,signal)=>originalImage(path,fetch,()=>{},signal),labelPng});
   let titleVariant=0,sharedTargetHandled=false,landingHandled=false;
+  // A local receipt contains no names, prompts or images. Only compare it
+  // after the authenticated projection has identified the same owner.
+  function showPersonalProgress(seen=false) {
+    const link=$('my-works-link');
+    link.textContent='我的作品';
+    if(!actor || !state?.entries?.length)return;
+    const key=['town-review',endpoint.pathname,draftEventId,actor].join(':');
+    const latest=state.entries.findLast(entry=>entry.state!=='superseded');
+    if (!latest) return;
+    const version=latest.id+'-'+latest.state;
+    try {
+      const previous=localStorage.getItem(key);
+      if(!previous || seen)localStorage.setItem(key,version);
+      else if(previous!==version)link.textContent='我的作品 · '+(entryLabels[latest.state] || '有更新');
+    } catch { /* The personal wall still reads the authoritative status. */ }
+  }
   function land() {
     if(landingHandled || sharedTarget)return;
     landingHandled=true;
@@ -251,6 +289,8 @@ function init() {
     $("empty-preview").hidden = false;
     $("result-panel").classList.add("is-empty");
     $("moderation").hidden = true;
+    $('recap-lines').replaceChildren();delete $('recap-lines').dataset.version;
+    $('recap').hidden=true;
     $("host-shortcut").hidden = true;
     $('vote-feedback').textContent = '';
     rankingKey = '';
@@ -261,6 +301,7 @@ function init() {
     $('replace-upload').hidden=true;
     $('own-wall').replaceChildren();
     $('review-queue').replaceChildren();
+    $('my-works-link').textContent='我的作品';
     reviewDrafts.clear();
     reviewReturns.clear();
     reviewKey = '';
@@ -380,7 +421,7 @@ function init() {
     const invitation=coffeeEntry(value,now);
     const guide=creationGuide(ev);
     document.querySelector('.prompt-chips').hidden=false;
-    $('previous-round').hidden=ev.id==='banxing-coffee-20261106';
+    $('previous-round').hidden=params.has('activity') || ev.id==='banxing-coffee-20261106';
     $('previous-round').href=guide.key==='snowfall'?'/coffee-week04/coffee-contest.html':guide.key==='winter'?'/coffee-week03/coffee-contest.html':guide.key==='warm'?'/coffee-week02/coffee-contest.html':'/coffee-week01/coffee-contest.html';
     $('previous-round').textContent=guide.key==='snowfall'?'第四期作品':guide.key==='winter'?'第三期作品':guide.key==='warm'?'第二期作品':'第一期作品';
     $('claim-group').textContent=claimGroup(ev)?.kind==='community'?'开奖与领奖通知':'开奖与领奖群';
@@ -421,7 +462,7 @@ function init() {
     if(ev.topic)$("event-topic").textContent=`本期主题：${ev.topic}`;
     if(ev.scope)$("event-scope").textContent=ev.scope;
     if(ev.first_person_solution)$("first-person-solution").textContent=ev.first_person_solution;
-    if(ev.prize_plan)$('prize-description').textContent=ev.prize_plan;
+    if(params.has('activity'))$('prize-description').textContent=state.activity?.prize_plan || ev.prize_plan || '';
     const date = (value,withTime=false) => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',weekday:'short',...(withTime?{hour:'2-digit',minute:'2-digit',hour12:false}:{})}).format(Number(value));
     $("start-time").textContent=date(ev.opens_ms);
     $("deadline-time").textContent=date(ev.deadline_ms,true);
@@ -548,6 +589,7 @@ function init() {
     renderHostControls();
     renderOwnWall();
     sharing.update();
+    showPersonalProgress();
     land();
     if(sharedTarget && !sharedTargetHandled){
       sharedTargetHandled=true;showWall('public');
@@ -556,7 +598,7 @@ function init() {
       else notice('这件作品暂不可公开展示，可以看看其他作品。',false,'vote-feedback');
     }
   }
-  function showWall(value){wall=value;if(state)renderOwnWall();}
+  function showWall(value){wall=value;if(state){renderOwnWall();if(wall==='mine')showPersonalProgress(true);}}
   $('wall-public').onclick=()=>showWall('public');
   $('wall-mine').onclick=()=>showWall('mine');
   function renderOwnWall(){
@@ -604,7 +646,8 @@ function init() {
   }
   function renderVoting() {
     const voting = state.voting, builtin = voting?.mode === 'builtin';
-    const roster = Boolean(voting?.counts?.some(row => row.eligible && state.gallery.some(e=>e.id===row.entry_id)));
+    const eligible=new Set(state.gallery.map(e=>e.id));
+    const roster = Boolean(voting?.counts?.some(row => row.eligible && eligible.has(row.entry_id)));
     $('leaderboard').hidden = !builtin || !roster || voting.phase === 'waiting';
     $('cancel-vote').hidden = !builtin || !actor || !voting.my_entry_id || voting.phase !== 'open';
     $('cancel-vote').disabled = writing;
@@ -616,7 +659,8 @@ function init() {
       button.setAttribute('aria-pressed', String(chosen));
       button.disabled = writing || voting?.phase !== 'open' || own.has(id) || count?.eligible === false || Boolean(actor && !voting.can_vote);
       button.textContent = voting?.phase === 'closed' ? `${count?.votes || 0} 票 · 已封榜` : `${own.has(id) ? '你的作品' : chosen ? '已投这张' : actor ? '投给这张' : '登录后投票'} · ${count?.votes || 0} 票`;
-      if (!actor && builtin && voting.phase === 'open') button.disabled = writing;
+      if (!actor && builtin && voting.phase === 'open') button.disabled = writing || !count?.eligible;
+      if (state.activity?.generation_allowed===false || refreshError) button.disabled=true;
     });
     if (!builtin) return;
     $('vote').hidden = !roster || voting.phase === 'waiting' || Boolean(refreshError);
@@ -654,6 +698,13 @@ function init() {
   function renderHostControls() {
     const manager = state.viewer.operator && state.activity?.management_allowed !== false;
     $("moderation").hidden = !manager;
+    const recap=recapLines(state);
+    $('recap').hidden=!recap.length;
+    const recapKey=recap.length ? state.event.id+'-'+state.revision : '';
+    if ($('recap-lines').dataset.version!==recapKey) {
+      $('recap-lines').dataset.version=recapKey;
+      $('recap-lines').replaceChildren(...recap.map(line=>node('p',line)));
+    }
     $("host-shortcut").hidden = !manager;
     $('gallery-grid').querySelectorAll('[data-disqualify-entry]').forEach(button=>{button.hidden=!manager;button.disabled=writing;});
     $('confirm-disqualify').disabled=writing;
@@ -862,7 +913,7 @@ function init() {
     $("submit-entry").disabled = true;
     if (dialog.open) $("submit-entry").textContent = "正在提交…";
     try {
-      const value = await request("actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload:{...payload,expected_event_id:draftEventId}, expected_actor_id: actor }) });
+      const value = await request("actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload:{...payload,origin,expected_event_id:draftEventId}, expected_actor_id: actor }) });
       writing = false;
       if (action === "set-voting-url") votingDirty = false;
       render(value);
@@ -884,6 +935,14 @@ function init() {
       if (state) render(state);
     }
   }
+  $('save-recap').onclick=()=>{
+    const rows=recapLines(state);
+    if (!rows.length) return;
+    const text=['活动复盘草稿 · '+state.event.name,'来源 '+state.event.id+' · 版本 '+state.revision,...rows].join('\n');
+    const href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');link.href=href;link.download='recap-'+state.event.id+'.txt';link.click();
+    setTimeout(()=>URL.revokeObjectURL(href),5000);
+  };
   $("prompt").addEventListener("input", () => {
     $("prompt-count").textContent = `${$("prompt").value.length} / 2000`;
     document.querySelectorAll("[data-prompt]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.prompt === $("prompt").value)));
@@ -928,6 +987,7 @@ function init() {
     });
     saveDraft();
     $("consent").checked = false;
+    $('showcase').checked = false;
     notice("", false, "submit-notice");
     $("submit-dialog").showModal();
     fitDialog();
@@ -949,7 +1009,7 @@ function init() {
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('无法读取图片，请重新选择。'));reader.readAsDataURL(draft.file);});
       if(owner!==draftOwner || epoch!==identityEpoch)return;
-      const value=await request('uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_actor_id:actor,expected_event_id:draftEventId,filename:draft.name,content_type:draft.type,intent:draft.intent,data_base64:data})});
+      const value=await request('uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_actor_id:actor,expected_event_id:draftEventId,origin,filename:draft.name,content_type:draft.type,intent:draft.intent,data_base64:data})});
       if(owner!==draftOwner || epoch!==identityEpoch)return;
       writing=false;uploadDraft=null;await drafts.writeFile(owner,null);render(value);
       const job=state.generations.find(j=>j.intent===draft.intent) || state.generations.at(-1);
@@ -994,7 +1054,7 @@ function init() {
   };
   $("submit-form").onsubmit = async (event) => {
     event.preventDefault();
-    if (await perform("submit", { generation_id: selected, title: $("entry-title").value, display_name: $("display-name").value, consent: $("consent").checked }, "submit-notice")) {
+    if (await perform("submit", { generation_id: selected, title: $("entry-title").value, display_name: $("display-name").value, consent: $("consent").checked, showcase:!$('shop-consent').hidden && $('showcase').checked }, "submit-notice")) {
       drafts.writeNickname(actor,$('display-name').value);saveDraft();
       $("submit-dialog").close();
       showWall('mine');

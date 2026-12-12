@@ -106,6 +106,7 @@ pub async fn import_image(
   @fs.rename(target + ".next", target, replace=true)
   save_previews(path, id, clean)
   let job : Generation = {
+    origin: creative_origin(payload),
     id,
     actor,
     intent,

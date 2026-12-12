@@ -64,5 +64,5 @@ test('current cover UTF-8, local assets and module dependencies resolve from a c
  const local=[...html.matchAll(/(?:src|srcset|href)="((?:assets\/|display\.)[^"?]+)(?:\?[^" ]*)?"/g)].map(m=>m[1]);
  assert.ok(local.includes('assets/snowfall-cover-v2.webp'));assert.ok(local.includes('assets/snowfall-cover-mobile-v2.webp'));
  for(const path of local)assert.ok((await stat(new URL(path,here))).size>0,path);
- const js=await readFile(new URL('display.js',here),'utf8');assert.match(js,/from '\.\/display-awards\.js\?v=5'/);assert.match(html,/display\.js\?v=street-1/);
+ const js=await readFile(new URL('display.js',here),'utf8');assert.match(js,/from '\.\/display-awards\.js\?v=5'/);assert.match(html,/display\.js\?v=street-2/);
 });

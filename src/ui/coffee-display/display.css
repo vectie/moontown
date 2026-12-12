@@ -110,3 +110,8 @@ body[data-cover=snowfall]{--paper:#eef0f0;--ink:#20374b;--line:#354d612b;backgro
  [data-cover=snowfall] .copy h1{font-size:5.9cqw;line-height:1.6;letter-spacing:.02em}
  [data-cover=snowfall] .partners{background:transparent;padding:14px 20px 16px;border-radius:0;height:auto}
 }
+.display [hidden] {display:none!important}
+#current-art {position:absolute;left:44%;bottom:6%;width:17%;margin:0;z-index:1;pointer-events:none}
+#current-art img {display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--paper);border:0.35cqw solid var(--paper);border-radius:1cqw;box-shadow:0 .5cqw 2cqw #3f34572e}
+.entry canvas {display:block;width:100%;height:auto;image-rendering:pixelated}
+.copy h1,.copy .series {overflow-wrap:anywhere}

@@ -32,6 +32,7 @@ pub struct Config {
 ///|
 #derive(ToJson, FromJson)
 struct Generation {
+  origin : String?
   id : String
   actor : String
   intent : String
@@ -48,6 +49,7 @@ struct Generation {
 ///|
 #derive(ToJson, FromJson)
 struct Entry {
+  showcase : Bool?
   id : String
   generation_id : String
   actor : String

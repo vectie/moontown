@@ -7,6 +7,7 @@ fn queue_job(
 ) -> Generation {
   {
     id,
+    origin: None,
     actor: "private-" + id,
     intent: id,
     prompt: "private prompt",

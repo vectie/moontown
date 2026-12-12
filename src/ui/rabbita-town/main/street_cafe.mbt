@@ -20,6 +20,14 @@ fn street_return_motion() -> PlayerMotion? {
 
 ///|
 fn render_street_cafe() -> @rabbita.Html {
+  let series = current_browser_query_param("series")
+  let source = "./coffee-contest.html?source=street-cafe" +
+    (if series.length() == 64 &&
+      series.all(c => c.is_ascii_digit() || (c >= 'a' && c <= 'f')) {
+      "&series=" + series
+    } else {
+      ""
+    })
   @html.dialog(
     id="street-shop",
     class="street-shop",
@@ -42,18 +50,15 @@ fn render_street_cafe() -> @rabbita.Html {
         attrs=@html.Attrs::build().role("status"),
         "正在查看活动…",
       ),
+      div(id="street-shop-art", hidden=true, no_children()),
       div(class="nh-actions", [
         a(
           id="street-shop-entry",
           class="nh-button nh-button-primary",
-          href="./coffee-contest.html?source=street-cafe",
+          href=source,
           "查看活动",
         ),
-        a(
-          class="nh-button",
-          href="./coffee-contest.html?source=street-cafe&wall=mine#gallery",
-          "我的作品",
-        ),
+        a(class="nh-button", href=source + "&wall=mine#gallery", "我的作品"),
       ]),
     ],
   )

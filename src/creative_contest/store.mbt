@@ -11,6 +11,7 @@ fn public_entry(entry : Entry, state : State) -> Json {
     "display_name": entry.display_name,
     "sha256": job.sha256,
     "submitted_ms": entry.submitted_ms,
+    "showcase": entry.showcase == Some(true),
   }
 }
 
@@ -56,6 +57,11 @@ fn snapshot(
     state.generations.filter(job => !external_image(job)).length()).max(0),
     "viewer": { "account_id": actor.unwrap_or(""), "operator": operator },
     "gallery": approved.map(entry => public_entry(entry, state)),
+    "recap": if operator {
+      creative_recap(state)
+    } else {
+      Json::null()
+    },
     "generations": own.map(job => {
       (
         {
@@ -247,6 +253,7 @@ fn transition(
             id,
             actor,
             intent,
+            origin: creative_origin(payload),
             prompt,
             state: "queued",
             created_ms: now,
@@ -304,6 +311,7 @@ fn transition(
         title,
         state: "pending",
         submitted_ms: now,
+        showcase: Some(payload is { "showcase": True, .. }),
         reviewed_ms: 0UL,
         reviewer: "",
         reason: "",

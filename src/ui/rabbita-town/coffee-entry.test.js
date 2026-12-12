@@ -40,3 +40,27 @@ test('public display ignores an out of order response and disconnects without po
     assert.equal(requests.length,2);
   } finally { stop(); globalThis.fetch=old; }
 });
+
+import {currentRound,exhibitedWorks,recapLines} from './coffee-entry.js';
+test('series changes on the server clock within one approved application only',()=>{
+ const round=(id,start,status='published')=>({id,application_id:'merchant',status,opens_ms:String(start),awards_ms:String(start+20)});
+ const activities=[round('last',10),round('next',70),round('current',40),round('draft',45,'ready'),round('expired',48,'revoked'),{...round('notours',49),application_id:'other'}];
+ const current=server_ms=>currentRound({activities,server_ms},'merchant')?.id;
+ assert.deepEqual([1,25,36,48,61,76,99].map(current),['last','last','current','current','next','next','next']);
+ activities[2].status='paused';
+ assert.equal(current(50),'current');
+ assert.equal(currentRound({activities,server_ms:50},'unbound'),null);
+});
+test('only explicit display consent in the current approved gallery can supply street art',()=>{
+ const allowed={generation_id:'a'.repeat(64),showcase:true};
+ assert.deepEqual(exhibitedWorks({gallery:[allowed,{...allowed,showcase:false},{...allowed,generation_id:'../secret'}]}),[allowed]);
+ assert.deepEqual(exhibitedWorks({gallery:[],entries:[allowed]}),[]);
+ assert.deepEqual(exhibitedWorks({gallery:[{generation_id:allowed.generation_id}]}),[]);
+});
+test('a recap is scoped to the current revision and does not invent a conversion rate',()=>{
+ const data={event,revision:2,viewer:{operator:true},recap:{event_id:event.id,revision:2,creators:0,works:0,failed:0,approved:0,pending:0,submitted:0,exhibits:0,channels:[]}};
+ assert.match(recapLines(data).join(' '),/无法计算/);
+ assert.deepEqual(recapLines({...data,revision:3}),[]);
+ assert.deepEqual(recapLines({...data,viewer:{operator:false}}),[]);
+ assert.deepEqual(recapLines({...data,activity:{management_allowed:false}}),[]);
+});

@@ -1,5 +1,10 @@
 # MoonTown handoff notes
 
+## 2026-12-12 · 展出范围和系列入口
+
+- 作品上墙和允许现场展出分开确认。旧记录缺少授权时不能进入咖啡亭和现场轮播。主办发布的往期策展仍走原入口。
+- 常驻码按系列找期次，已开始的操作绑定原期。复制活动只填表，不发起预算消耗。来源按作品记录，重投不增加创作数。
+
 ## 2026-12-12 · Browser navigation and creative rounds
 
 - This town mounts Rabbita without a URL-request router. Its default link

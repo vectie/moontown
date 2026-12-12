@@ -177,6 +177,10 @@
 <p class="fine-print">只展示主动投稿的作品。自己的作品需另一位主办审核。</p>
 <div id="review-queue" class="review-queue">
 </div>
+<details id="recap" hidden>
+<summary>本期复盘</summary><div id="recap-lines"></div>
+<button id="save-recap" type="button" class="secondary">保存复盘草稿</button>
+</details>
 <details id="host-settings">
 <summary>投票与奖项设置</summary>
 <form id="voting-form">
@@ -240,7 +244,8 @@
 <input id="consent" type="checkbox" required>
 <span>我确认有权使用相关素材，同意本张作品在本期活动中公开展示和投票。</span>
 </label>
-<p class="fine-print">每人一张有效投稿；新投稿会替换旧版并重新审核。</p>
+<label class="consent" id="shop-consent"><input id="showcase" type="checkbox"><span>也在本期咖啡亭和现场大屏展出</span></label>
+<p class="fine-print">每人一张有效投稿。新投稿会替换旧版并重新审核。</p>
 <button id="submit-entry" class="primary" type="submit">提交审核</button>
 <p id="submit-notice" class="notice" role="status"></p>
 </form>
