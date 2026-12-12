@@ -55,7 +55,7 @@
     }
   }
 
-  const otherProducts = ['/mana', '/user', '/docs', '/moondesk', '/comfyui', '/moonrobo']
+  const otherProducts = ['/disp', '/mana', '/user', '/docs', '/moondesk', '/comfyui', '/moonrobo']
   // Neighborhood publications and participation share one service even when
   // opened from a personal workspace. All other workspace traffic stays scoped.
   const sharedNeighborhoodPaths = new Set([

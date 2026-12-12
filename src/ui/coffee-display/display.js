@@ -37,45 +37,35 @@ function present(entry,event) {
  scan.setAttribute('aria-label',entry.label);
 }
 // Keep the archive and motion controls usable even on an offline kiosk.
-const series=new URL(location.href).searchParams.get('series');
+const params=new URL(location.href).searchParams;
 const kiosk=document.querySelector('#current-art');
-if(series){
+if(params.has('series') || params.has('venue')){
+ document.querySelector('#carousel-title').textContent='街区往期选展';
  direct.hidden=true;
  scan.closest('figure').hidden=true;
 }
 async function connect(){
- const {watchCoffee,resolveRound,showExhibit}=await import('/town/coffee-entry.js');
+ const {watchCoffee,publicEndpoint,shopScope,shopCode,showExhibit}=await import('/town/coffee-entry.js');
  const root=new URL('/town/',location.origin);
- if(series){
-  if(!/^[a-z0-9_-]{1,128}$/i.test(series))throw Error('invalid series');
-  const {matrix}=await import('/town/coffee-qr.js');
+ const scope=shopScope(location.href);
+ if(scope){
+  if(!scope.value)throw Error('invalid address');
   const href=new URL('coffee-contest.html',root);
-  href.searchParams.set('series',series);
+  href.searchParams.set(scope.key,scope.value);
   href.searchParams.set('source','display-direct');
   direct.href=href.href;
   href.searchParams.set('source','display-qr');
   scan.href=href.href;
-  const [size,...pixels]=matrix(href.href);
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=(size+8)*8;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#111';
-  pixels.forEach((bit,i)=>{if(bit)ctx.fillRect((4+i%size)*8,(4+Math.floor(i/size))*8,8,8)});
-  scan.replaceChildren(canvas);
-  direct.hidden=false;
-  scan.closest('figure').hidden=false;
+  scan.replaceChildren(await shopCode(href.href));
  }
- const address=async signal=>series?
-  new URL('api/activities/'+await resolveRound(series,root,signal)+'/public',root):
-  new URL('api/creative/public',root);
+ const address=publicEndpoint(scope,root);
  let index=0;
  watchCoffee(address,(entry,event,retry,works)=>{
   present(entry,event);
-  const allow=Boolean(event) && !(series && entry.target==='exhibit');
+  const allow=Boolean(event) && !(scope && entry.target==='exhibit');
   direct.hidden=!allow;
   scan.closest('figure').hidden=!allow;
-  const base=series && event?'api/activities/'+event.id+'/':'api/creative/';
+  const base=scope && event?'api/activities/'+event.id+'/':'api/creative/';
   const work=works.length ? works[index++ % works.length] : null;
   showExhibit(kiosk,work,new URL(base,root));
  });

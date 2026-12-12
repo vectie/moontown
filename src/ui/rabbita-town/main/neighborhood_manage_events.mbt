@@ -69,6 +69,34 @@ fn render_neighborhood_manage_events(
                 disabled=busy,
                 multiline=true,
               ),
+              div(
+                class="nh-actions",
+                attrs=@html.Attrs::build()
+                  .role("group")
+                  .aria_label("关联地点"),
+                [
+                  ("cafe", "一层咖啡亭"),
+                  ("future-center-g3", "G 座三层"),
+                  ("", "其他地点"),
+                ].map(item => {
+                  button(
+                    type_="button",
+                    class=if form.place_id == item.0 {
+                      "nh-button nh-button-primary"
+                    } else {
+                      "nh-button"
+                    },
+                    disabled=busy,
+                    attrs=@html.Attrs::build().aria_pressed(
+                      (form.place_id == item.0).to_string(),
+                    ),
+                    on_click=dispatch(
+                      NeighborhoodManageEvent(EventField("place_id", item.0)),
+                    ),
+                    item.1,
+                  )
+                }),
+              ),
               neighborhood_manage_field(
                 "nh-event-location",
                 "活动地点",

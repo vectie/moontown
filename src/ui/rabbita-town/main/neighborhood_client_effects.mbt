@@ -181,7 +181,8 @@ fn update_neighborhood(
               "g3-events"
             } else if model.town_spatial_layer is Indoor(_) {
               "indoor-community"
-            } else if model.neighborhood.section == "stories" {
+            } else if model.neighborhood.section == "stories" ||
+              model.neighborhood.section == "mine" {
               "street-stories"
             } else {
               "street-events"

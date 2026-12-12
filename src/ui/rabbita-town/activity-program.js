@@ -1,4 +1,6 @@
 import {coffeeAuth} from './coffee-auth.js';
+import {currentRound,shopCode,recapSuggestion,launchAvailability,renewalSource} from './coffee-entry.js';
+export {launchAvailability};
 
 const appFields = {title:'app-title',topic:'app-topic',scope:'app-scope',audience:'app-audience',proposal:'app-proposal',prize_plan:'app-prizes',contact:'app-contact',cash_budget_cny:'app-cash',requested_instances:'app-instances',requested_total_quota:'app-total',requested_participant_quota:'app-person'};
 const applicationStates = {draft:'草稿',submitted:'等待市长审核',changes_requested:'需要补充',approved:'企划已批准',rejected:'未获批准'};
@@ -63,14 +65,6 @@ export function createLaunchIntent(newId=()=>crypto.randomUUID()) {
     clear() { saved=null; }
   };
 }
-export function launchAvailability(app,now) {
-  const grant=app?.grant;
-  if(!grant || grant.status!=='active')return {allowed:false,reason:'活动授权不可用'};
-  if(Number(now)<Number(grant.starts_ms))return {allowed:false,reason:'授权尚未开始'};
-  if(Number(now)>=Number(grant.ends_ms))return {allowed:false,reason:'活动授权已到期'};
-  if(Number(grant.remaining_instances)<=0 || Number(grant.remaining_generation_quota)<=0)return {allowed:false,reason:'授权额度已用完'};
-  return {allowed:true,reason:''};
-}
 export function launchPreviewRows(activity) {
   const rows=[['作品要求',activity.scope],['怎么玩',activity.first_person_solution],['奖品',activity.prize_plan]];
   for(const [label,key]of [['征集开始','opens_ms'],['投稿截止','deadline_ms'],['投票开始','voting_opens_ms'],['投票截止','voting_closes_ms'],['公布结果','awards_ms']])rows.push([label,cstInput(activity[key]).replace('T',' ')]);
@@ -113,6 +107,7 @@ function init() {
     for(const id of ['review-dialog','revoke-dialog','publish-dialog'])$(id).close();
     for(const id of ['application-editor','launch-editor','my-applications','owner-review'])$(id).hidden=true;
     for(const id of ['application-list','review-list','grant-list','activity-list'])$(id).replaceChildren();
+    lessonRequest?.abort();$('launch-learning').hidden=true;$('launch-learning').textContent='';
     editor={id:'',revision:0,intent:crypto.randomUUID()};editorDirty=false;launchApp=reviewApp=revokeApp=publishActivity=null;launchIntent.clear();$('publish-preview').replaceChildren();
   }
   function render(value) {
@@ -122,6 +117,7 @@ function init() {
     if(actor && actor!==value.viewer.account_id){clearPrivate();notify('账户已切换，已清理上一账户的企划。');}
     actor=value.viewer.account_id || ''; state=value;
     $('login').textContent=actor?'账户 ↗':'登录 ↗';
+    $('program-description').hidden=Boolean(state.applications.length);
     $('program-description').textContent=state.template.name?`提交「${state.template.name}」企划，通过后填写活动落地书。`:'提交企划，通过后填写活动落地书。';
     $('start-application').textContent=actor?editorDirty?'继续填写企划':'新建企划':'登录后申请';
     $('review-shortcut').hidden=!state.viewer.owner;
@@ -139,15 +135,20 @@ function init() {
     $('application-list').replaceChildren(...mine.map(app=>{
       const card=node('article',undefined,'program-card');card.append(node('h3',app.title),node('span',app.grant?.status==='revoked'?'授权已撤销':applicationStates[app.status] || app.status,'state'));
       if(app.review_note)card.append(node('p',app.review_note));
+      const body=applicationBody(app);
       const actions=node('div',undefined,'actions');
       if(['draft','changes_requested'].includes(app.status))actions.append(button('继续填写',()=>editApplication(app),true));
       if(app.status==='rejected')actions.append(button('以此新建企划',()=>editApplication({...app,id:'',revision:0}),true));
       if(app.status==='approved' && app.grant?.status==='active'){
         card.append(node('p',`剩余 ${app.grant.remaining_instances} 期 · ${app.grant.remaining_generation_quota} 次生成 · ${app.grant.remaining_cash_budget_cny ?? app.grant.cash_budget_cny} 元`,'fine-print'));
-        const launch=button('填写活动落地书',()=>openLaunch(app),true);launch.dataset.launchApplication=app.id;actions.append(launch);
-        card.append(node('p',`授权至 ${cstInput(app.grant.ends_ms).replace('T',' ')}（北京时间）`,'fine-print'));
+        // Continue the last round by default. A blank workbook is still available.
+        const launch=button('填写活动落地书',()=>openLaunch(app),true);
+        launch.dataset.launchApplication=app.id;
+        if(state.activities.some(a=>a.application_id===app.id && a.status!=='revoked'))body.append(launch);
+        else actions.append(launch);
+        body.append(node('p',`授权至 ${cstInput(app.grant.ends_ms).replace('T',' ')}（北京时间）`,'fine-print'));
       }
-      card.append(details('查看企划',applicationBody(app)),actions);return card;
+      card.append(details('查看企划',body));if(actions.children.length)card.append(actions);return card;
     }));
     if(!state.viewer.owner)return;
     const submitted=state.applications.filter(app=>app.status==='submitted');
@@ -164,30 +165,87 @@ function init() {
       }));return card;
     }));
   }
+  function venueControls(app) {
+    const stations=(state.venues || []).filter(item=>item.revision>0);
+    const form=node('form',undefined,'venue-form');
+    const select=node('select');
+    select.setAttribute('aria-label','常驻码');
+    select.add(new Option('创建新店码',''));
+    for(const item of stations)select.add(new Option('切换 · '+item.name,item.id));
+    select.hidden=!stations.length;
+    const label=node('label','公开店名');
+    const name=node('input');
+    name.maxLength=48;name.required=true;name.autocomplete='off';
+    label.append(name);
+    const save=node('button','生成店码','secondary');save.type='submit';
+    select.onchange=()=>{
+      label.hidden=name.disabled=!!select.value;
+      save.textContent=select.value?'确认切换企划':'生成店码';
+    };
+    form.append(select,label,save);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const selected=stations.find(item=>item.id===select.value);
+      if(!selected && !name.value.trim()){name.focus();return;}
+      if(selected && !confirm('将「'+selected.name+'」的常驻码和大屏切换到「'+app.title+'」？原系列链接保持不变。'))return;
+      const binding=selected?{venue_id:selected.id,expected_revision:selected.revision}:{name:name.value.trim()};
+      const saved=await write('bind-venue',{application_id:app.id,...binding});
+      if(!saved){$('program-notice').scrollIntoView({block:'nearest'});return;}
+      const panel=document.getElementById('channels-'+app.id);
+      if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});}
+    };
+    return form;
+  }
+  function channelsFor(app) {
+    const venue=state.venues?.find(item=>item.application_id===app.id);
+    const series='series='+encodeURIComponent(app.id);
+    const key=venue?'venue='+encodeURIComponent(venue.id):series;
+    const content=node('div');
+    const links=node('div',undefined,'actions');
+    const anchor=(title,href)=>{
+      const link=node('a',title,'text-button');
+      link.href=href;links.append(link);
+      return link;
+    };
+    const shop=anchor(venue?'常驻入口':'系列入口','./coffee-contest.html?'+key+'&source=merchant');
+    anchor('现场大屏','/disp/?'+key);
+    anchor('咖啡亭','./?view=living-room&place=cafe&community=0&'+key);
+    const panel=details(venue?'店码 · '+venue.name:'现场入口',content);
+    panel.id='channels-'+app.id;
+    if(venue){
+      anchor('原系列','./coffee-contest.html?'+series+'&source=merchant');
+      const download=node('a',undefined,'venue-qr');
+      download.download=venue.name+'-常驻码.png';
+      panel.ontoggle=async ()=>{
+        if(!panel.open || download.href || download.dataset.loading)return;
+        download.dataset.loading='1';
+        try{
+          const code=await shopCode(shop.href);
+          download.href=code.toDataURL('image/png');
+          download.replaceChildren(code,node('span','下载店码'));
+        }catch{download.textContent='二维码未生成，请重新展开';}
+        finally{delete download.dataset.loading;}
+      };
+      content.append(download);
+    }else if(app.actor===actor && state.activities.some(row=>row.application_id===app.id && row.status==='published')){
+      content.append(venueControls(app));
+    }
+    content.append(links);
+    return panel;
+  }
+  let requestedRound=new URL(location.href).searchParams.get('renew');
   function renderActivities() {
     const activities=state.activities;
     $('activities-section').hidden=!activities.length;
+    let renew=null;
     $('activity-list').replaceChildren(...activities.map(activity=>{
       const card=node('article',undefined,'program-card');card.id=`activity-${activity.id}`;
       card.append(node('h3',activity.title),node('span',activityStates[activity.status] || activity.status,'state'));
       if(activity.reason)card.append(node('p',activity.reason));
       const actions=node('div',undefined,'actions');
+      card.append(actions);
       if(['published','paused'].includes(activity.status)){
         const link=node('a','打开活动','secondary');link.href=`coffee-contest.html?activity=${encodeURIComponent(activity.id)}&source=merchant`;actions.append(link);
-        if(activity.may_manage && activity.status==='published'){
-          const series=encodeURIComponent(activity.application_id);
-          const shop=node('a','常驻入口','text-button');
-          shop.href='./coffee-contest.html?series='+series+'&source=merchant';
-          const screen=node('a','现场大屏','text-button');
-          screen.href='/disp/?series='+series;
-          const venue=node('a','咖啡亭','text-button');
-          venue.href='./?view=living-room&place=cafe&community=0&series='+series;
-          const channels=node('details');
-          const choose=node('summary','现场入口');
-          const links=node('div',undefined,'actions');
-          links.append(shop,screen,venue);
-          channels.append(choose,links);actions.append(channels);
-        }
         if(activity.may_manage){const manage=node('a','审核作品','text-button');manage.href=`${link.href}#moderation`;actions.append(manage);}
       }
       if(activity.may_manage){
@@ -201,19 +259,34 @@ function init() {
         if(activity.status==='ready' && (activity.may_publish ?? (state.viewer.owner || sourceApplication?.grant?.allow_publish)))actions.append(button('核对并发布',()=>{
           publishActivity=activity;$('publish-preview').replaceChildren(node('h3',activity.title),node('p',activity.topic),facts(launchPreviewRows(activity)));notify('',false,'publish-notice');$('publish-dialog').showModal();setBusy();fitDialog();
         },true));
-        if(sourceApplication && activity.status==='published' &&
-           !activities.some(other=>other.application_id===activity.application_id && Number(other.opens_ms)>Number(activity.opens_ms) && other.status!=='revoked') && launchAvailability(sourceApplication,state.server_ms).allowed){
+        if(renewalSource(state,activity)){
+          if(requestedRound===activity.id)renew=()=>openLaunch(sourceApplication,activity);
           actions.append(button('筹备下一期',()=>openLaunch(sourceApplication,activity)));
         }
-        if(activity.status==='published')actions.append(button('暂停活动',()=>write('pause-activity',{activity_id:activity.id})));
+        if(sourceApplication && currentRound(state,activity.application_id)?.id===activity.id){
+          card.append(channelsFor(sourceApplication));
+        }
         if(activity.status==='paused')actions.append(button('恢复活动',()=>write('resume-activity',{activity_id:activity.id}),true));
-        card.append(node('p',`本期上限 ${activity.event_quota} 次生成 · 每人 ${activity.participant_quota} 次`,'fine-print'));
+        const settings=node('div');
+        settings.append(node('p',`本期上限 ${activity.event_quota} 次生成 · 每人 ${activity.participant_quota} 次`,'fine-print'));
         const binding=activity.binding || {};
         const rows=[['策展书',binding.book_id],['策展 profile',binding.curator_profile || binding.profile_id],['工作流',binding.workflow_id],['版本',binding.workflow_version]];
-        if(rows.some(([,value])=>value))card.append(details('策展与资源',facts(rows)));
+        if(rows.some(([,value])=>value))settings.append(facts(rows));
+        if(activity.status==='published')settings.append(button('暂停活动',()=>write('pause-activity',{activity_id:activity.id})));
+        card.append(details('策展与资源',settings));
       }
-      card.append(actions);return card;
+      if(!actions.children.length)actions.remove();
+      return card;
     }));
+    if(requestedRound && actor){
+      const previous=requestedRound;
+      requestedRound=null;
+      if(renew)renew();
+      else {
+        notify('当前无法续办，请核对企划授权和期次。',true);
+        document.getElementById('activity-'+previous)?.scrollIntoView({block:'center'});
+      }
+    }
   }
   function setBusy() {
     $('start-application').disabled=!state || writing;
@@ -304,13 +377,38 @@ function init() {
   $('app-save').onclick=()=>saveApplication(false);
   $('application-form').onsubmit=event=>{event.preventDefault();saveApplication(true);};
   function latestLaunchApp(){return state.applications.find(app=>app.id===launchApp?.id) || launchApp;}
+  // Only a public activity ID crosses pages. Get the operator's current
+  // evidence once, on demand. The launch remains usable without a recap.
+  let lessonRequest;
+  async function showLesson(previous) {
+    lessonRequest?.abort();
+    const line=$('launch-learning');
+    line.hidden=true;line.textContent='';
+    if(!previous)return;
+    const person=actor;
+    const request=lessonRequest=new AbortController();
+    try {
+      const response=await fetch('./api/activities/'+encodeURIComponent(previous.id)+'/mine',{
+        cache:'no-store',credentials:'same-origin',signal:request.signal
+      });
+      if(!response.ok)return;
+      const data=await response.json();
+      if(request!==lessonRequest || person!==actor || data.viewer?.account_id!==actor ||
+        data.activity?.id!==previous.id || !data.activity.management_allowed)return;
+      const suggestion=recapSuggestion(data);
+      if(!suggestion)return;
+      line.textContent='上期 · '+suggestion;
+      line.hidden=false;
+    }catch{ /* Optional evidence never blocks editing. */ }
+  }
   function openLaunch(app,previous=null) {
     launchApp=app;launchIntent=createLaunchIntent();$('launch-form').reset();
-    for(const [id,key]of Object.entries({'launch-name':'title','launch-topic':'topic','launch-scope':'scope','launch-prizes':'prize_plan'}))$(id).value=previous?.[key] || app[key];
+    for(const [id,key]of Object.entries({'launch-name':'title','launch-topic':'topic','launch-scope':'scope','launch-prizes':'prize_plan'}))$(id).value=previous?.[key] || app[key] || '';
     $('launch-solution').value=previous?.first_person_solution || '我写提示词，生成一张图，再选一张正式参赛。';
     const grant=app.grant,start=Math.ceil(Math.max(Number(state.server_ms || Date.now())+300000,Number(previous?.awards_ms || 0)+60000,Number(grant.starts_ms))/60000)*60000;
     const span=Math.min(8*86400000,Number(grant.ends_ms)-start);
     if(span<1800000){notify('授权剩余时间不足，请先申请延长有效期。',true);return;}
+    showLesson(previous);
     const moments={'launch-opens':start,'launch-deadline':start+span*.6,'launch-voting':start+span*.65,'launch-close':start+span*.9,'launch-awards':start+span*.95};
     for(const [id,millis]of Object.entries(moments))$(id).value=cstInput(millis);
     $('launch-quota').value=Math.min(Number(grant.per_event_quota),Number(grant.remaining_generation_quota));

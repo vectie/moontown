@@ -112,41 +112,10 @@ fn street_featured_item(
   now : Double,
 ) -> Json? {
   guard state.snapshot is Some(snapshot) else { return None }
-  let items = neighborhood_items(
-    snapshot,
-    if stories {
-      "stories"
-    } else {
-      "events"
-    },
-  )
-  let published = items.filter(item => {
-    neighborhood_text(item, "state") == "published"
-  })
-  if stories {
-    return published.get(0)
-  }
-  let upcoming = published.filter(item => {
-    neighborhood_field(item, "ends_ms") is Some(Number(ends, ..)) && ends > now
-  })
-  if !upcoming.is_empty() {
-    upcoming.sort_by((a, b) => {
-      let start = fn(item) {
-        match neighborhood_field(item, "starts_ms") {
-          Some(Number(n, ..)) => n
-          _ => 1.0e30
-        }
-      }
-      start(a).compare(start(b))
-    })
-    upcoming.get(0)
-  } else {
-    items
-    .filter(item => {
-      ["published", "ended"].contains(neighborhood_text(item, "state"))
-    })
-    .get(0)
-  }
+  let items = neighborhood_ordered(snapshot, stories, now)
+  items
+  .iter()
+  .find_first(item => neighborhood_text(item, "state") != "cancelled")
 }
 
 ///|
@@ -158,6 +127,35 @@ fn render_street_notice(
 ) -> @rabbita.Html {
   let section = if stories { "stories" } else { "events" }
   let item = street_featured_item(state, stories, browser_now_ms())
+  let target = item.map(row => neighborhood_text(row, "id")).unwrap_or("")
+  // Keep the five projection slots. A confirmed empty feed should not
+  // spend two of them sending a visitor to blank lists.
+  if item is None &&
+    state.snapshot is Some(_) &&
+    state.error.is_empty() &&
+    !state.loading {
+    let mine = stories
+    return button(
+      id=if stories { "street-stories" } else { "street-events" },
+      class="street-world-entry",
+      title=if mine { "我的街区" } else { "街区动态" },
+      on_click=dispatch(
+        OpenStreetContent(if mine { "mine" } else { "events" }, ""),
+      ),
+      town_ui_label(
+        if mine {
+          "people"
+        } else {
+          "book"
+        },
+        if mine {
+          "我的"
+        } else {
+          "街区"
+        },
+      ),
+    )
+  }
   let title = match item {
     Some(item) => neighborhood_text(item, "title")
     None if state.loading => "正在读取…"
@@ -176,15 +174,19 @@ fn render_street_notice(
     attrs=@html.Attrs::build().aria_label(
       if stories {
         "邻里故事"
+      } else if !state.error.is_empty() && item is None {
+        "重试连接街区"
       } else {
         "街区活动"
       },
     ),
     on_click=dispatch(
-      if walk {
-        StreetVisit(section)
+      if !stories && !state.error.is_empty() && item is None {
+        NeighborhoodEvent(Preview)
+      } else if walk {
+        StreetVisit(section, target)
       } else {
-        OpenStreetContent(section, "")
+        OpenStreetContent(section, target)
       },
     ),
     [
@@ -194,7 +196,9 @@ fn render_street_notice(
         } else {
           "clock"
         },
-        if stories {
+        if !stories && !state.error.is_empty() && item is None {
+          "重试"
+        } else if stories {
           "故事"
         } else {
           "活动"
@@ -211,10 +215,25 @@ fn render_street_living_room(
   snapshot : @energy_valley_contract.TownSnapshot,
   view : TownCanvasViewState,
 ) -> @rabbita.Html {
+  let now = browser_now_ms()
+  let archive = public_platform_enabled() &&
+    !model.street_overview &&
+    !model.neighborhood.open &&
+    !model.neighborhood.loading &&
+    model.neighborhood.error.is_empty() &&
+    model.neighborhood.snapshot is Some(summary) &&
+    street_cafe_scope().is_empty() &&
+    !neighborhood_items(summary, "stories").any(s => {
+      neighborhood_text(s, "state") == "published"
+    }) &&
+    !neighborhood_items(summary, "events").any(e => {
+      neighborhood_registration_open(e, now)
+    })
   street_courtyard_state(
     model.street_seated,
     model.street_visit,
     model.street_memories.join(","),
+    archive,
   )
   div(class="energy-valley-golden street-living-room", [
     div(class="street-scene", [
@@ -267,7 +286,7 @@ fn render_street_living_room(
             if model.street_overview {
               OpenReferenceInterior
             } else {
-              StreetVisit("interior")
+              StreetVisit("interior", "")
             },
           ),
           attrs=@html.Attrs::build().aria_label("进入室内"),
@@ -296,7 +315,7 @@ fn render_street_living_room(
               "坐一会"
             },
           ),
-          on_click=dispatch(StreetVisit("seat")),
+          on_click=dispatch(StreetVisit("seat", "")),
           town_ui_icon(if model.street_seated { "forward" } else { "seat" }),
         ),
         button(
@@ -304,7 +323,7 @@ fn render_street_living_room(
           class="street-world-entry street-prop-entry",
           title="去咖啡亭看看",
           attrs=@html.Attrs::build().aria_label("去咖啡亭看看"),
-          on_click=dispatch(StreetVisit("cafe")),
+          on_click=dispatch(StreetVisit("cafe", "")),
           town_ui_icon("coffee"),
         ),
       ],
@@ -318,6 +337,11 @@ fn render_street_living_room(
     @html.footer(class="street-footer", [
       a(href="https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
     ]),
+    if archive {
+      div(id="street-window", class="street-window", no_children())
+    } else {
+      @html.nothing
+    },
     render_street_cafe(),
     render_neighborhood_panel(dispatch, model),
     if model.energy_request_open {

@@ -64,3 +64,74 @@ test('a recap is scoped to the current revision and does not invent a conversion
  assert.deepEqual(recapLines({...data,viewer:{operator:false}}),[]);
  assert.deepEqual(recapLines({...data,activity:{management_allowed:false}}),[]);
 });
+
+import {shopScope,shopRound,publicEndpoint,previousActivity,archiveChoice} from './coffee-entry.js';
+const scopeFor=query=>shopScope('https://example.test/town/?'+query);
+test('a shop moves between approved series, independent of a second shop, old print and withdrawn works',()=>{
+  const program={server_ms:150,
+    venues:[{id:'one',application_id:'a'},{id:'two',application_id:'b'}],
+    activities:['a','b','c'].map(label=>({id:label+'1',application_id:label,status:'published',opens_ms:100,awards_ms:180}))};
+  const chosen=query=>shopRound(program,scopeFor(query))?.id;
+  assert.equal(chosen('venue=one'),'a1');
+  program.venues[0].application_id='c';
+  assert.equal(chosen('venue=one'),'c1');
+  assert.equal(chosen('venue=two'),'b1');
+  assert.equal(chosen('series=a'),'a1');
+  program.activities[2].status='paused';
+  assert.equal(chosen('venue=one'),'c1');
+  program.activities[2].status='revoked';
+  for(const query of ['venue=one','venue=wrong','venue=','venue=two&series=a','venue=two&venue=one','series=../a']){
+    assert.equal(chosen(query),undefined);
+  }
+});
+test('anonymous endpoints refuse missing shop bindings without falling through to another event',async t=>{
+  const root=new URL('https://example.test/town/');
+  const fetch=t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({server_ms:3,activities:[]})}));
+  await assert.rejects(publicEndpoint(scopeFor('venue=shop'),root)(),/暂无公开活动/);
+  assert.equal(fetch.mock.callCount(),1);
+  assert.equal(fetch.mock.calls[0].arguments[0].pathname,'/town/api/program/public');
+  assert.equal(fetch.mock.calls[0].arguments[1].credentials,'omit');
+  assert.equal(publicEndpoint(null,root).pathname,'/town/api/creative/public');
+});
+test('local return to a previous activity is scoped by account and venue, with no prompt or image',()=>{
+  const items=new Map(), storage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v)};
+  const previous=(actor,id,hasWorks,scope='venue=one')=>previousActivity(storage,scopeFor(scope),actor,id,hasWorks);
+  assert.equal(previous('a','last',true),'');
+  assert.equal(previous('a','current',false),'last');
+  assert.equal(previous('b','current',false),'');
+  assert.equal(previous('a','current',false,'venue=two'),'');
+  assert.equal(previous('','last',true),'');
+  assert.equal(previous('a','current',true),'last');
+  assert.equal(previous('a','last',true),'current');
+  assert.deepEqual([...items.values()],['current,last']);
+});
+test('the window rotates at midnight in Beijing, keeps a pin only while present and handles an empty archive',()=>{
+  const works=['a','b'].map(thumb=>({work:{thumb}}));
+  assert.equal(archiveChoice(works,null,16*3600000-1),works[0]);
+  assert.equal(archiveChoice(works,null,16*3600000),works[1]);
+  assert.equal(archiveChoice(works,'a',16*3600000),works[0]);
+  assert.equal(archiveChoice(works.slice(1),'a',16*3600000),works[1]);
+  assert.equal(archiveChoice([],null,1),undefined);
+});
+test('a current operator recap prioritizes one observed issue and never invents an empty-day explanation',()=>{
+  const feedback=stats=>recapLines({revision:2,event,viewer:{operator:true},recap:{event_id:event.id,revision:2,works:0,creators:0,submitted:0,pending:0,failed:0,approved:0,exhibits:0,channels:[],...stats}});
+  assert.equal(feedback({pending:2,failed:3}).filter(x=>x.includes('下一期')).length,0);
+  assert.match(feedback({pending:2,failed:3})[0],/先审核剩余 2/);
+  assert.match(feedback({works:4})[0],/完成 4 件，尚无人投稿/);
+  assert.match(feedback({approved:2,works:3,submitted:2})[0],/尚无橱窗授权/);
+  assert.doesNotMatch(feedback({}).join(' '),/下一期/);
+});
+
+import {renewalSource} from './coffee-entry.js';
+test('a renewal needs a live organizer, an available slot and no later round in the same series',()=>{
+  const grant={status:'active',starts_ms:1,ends_ms:86400000,remaining_instances:1,remaining_generation_quota:4};
+  const app={id:'spring',grant};
+  const round={application_id:app.id,opens_ms:10,awards_ms:80000,status:'published',may_manage:true};
+  const program={server_ms:100000,activities:[round],applications:[app]};
+  assert.equal(renewalSource(program,round),app);
+  assert.equal(renewalSource(program,{...round,may_manage:false}),null);
+  assert.equal(renewalSource({...program,activities:[{...round,status:'ready',opens_ms:110000}]},round),null);
+  for(const patch of [{remaining_instances:0},{remaining_generation_quota:0},{ends_ms:130000},{status:'revoked'}]){
+    assert.equal(renewalSource({...program,applications:[{...app,grant:{...grant,...patch}}]},round),null);
+  }
+});

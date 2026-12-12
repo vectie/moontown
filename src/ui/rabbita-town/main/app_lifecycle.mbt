@@ -115,7 +115,8 @@ fn update_non_form_message_before_imported_surface_fence(
       model_only_update({ ..model, street_overview: false, })
     }
     StreetStep(dx, dy) => model_only_update(street_step(model, dx, dy))
-    StreetVisit(place) => street_visit_begin(dispatch, model, place)
+    StreetVisit(place, target) =>
+      street_visit_begin(dispatch, model, place, target~)
     StreetVisitArrived(generation) =>
       street_visit_arrive(dispatch, model, generation)
     SetStreetLivingRoom(arriving) => {
@@ -154,7 +155,7 @@ fn update_non_form_message_before_imported_surface_fence(
     OpenStreetContent(section, id) => {
       let (command, opened) = update_neighborhood(dispatch, model, Open)
       let (state, _) = neighborhood_transition(
-        opened.neighborhood,
+        { ..opened.neighborhood, section, return_to_mine: false, },
         if id.is_empty() {
           SelectSection(section)
         } else if section == "stories" {

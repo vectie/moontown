@@ -85,26 +85,28 @@ export function connectShop(sheet) {
   const art=sheet.querySelector('#street-shop-art');
   const mine=sheet.querySelector('a[href*="wall=mine"]');
   const root=new URL('./',document.baseURI);
-  const series=new URL(location.href).searchParams.get('series');
-  const endpoint=series?async signal=>new URL('api/activities/'+await resolveRound(series,root,signal)+'/public',root):new URL('api/creative/public',root);
+  const scope=shopScope(location.href);
+  const endpoint=publicEndpoint(scope,root);
   const stop=watchCoffee(endpoint,(entry,event,retry,exhibit)=>{
     if (!sheet.isConnected) { stop(); return; }
     const page=new URL('coffee-contest.html?source=street-cafe',root);
-    if(series)page.searchParams.set('series',series);
-    if(series && event)page.searchParams.set('activity',event.id);
+    if(scope)page.searchParams.set(scope.key,scope.value);
+    if(scope && event)page.searchParams.set('activity',event.id);
+    mine.hidden=Boolean(scope && !event);
     mine.href=page.href+'&wall=mine#gallery';
-    showExhibit(art,exhibit[0],new URL(series && event?'api/activities/'+event.id+'/':'api/creative/',root));
+    showExhibit(art,exhibit[0],new URL(scope && event?'api/activities/'+event.id+'/':'api/creative/',root));
     topic.textContent=event ? event.topic+' · '+entry.status : entry.status;
     const archived=entry.target==='exhibit';
-    link.textContent=event ? (archived && series?'查看活动':entry.label) : '重试';
-    link.href=page.href+({gallery:'#gallery',awards:'#awards',upload:'#choose-upload',exhibit:series?'':'#exhibition'}[entry.target] || '');
+    link.hidden=false;
+    link.textContent=event ? (archived && scope?'查看活动':entry.label) : '重试';
+    link.href=page.href+({gallery:'#gallery',awards:'#awards',upload:'#choose-upload',exhibit:scope?'':'#exhibition'}[entry.target] || '');
     link.onclick=event ? null : e=>{
       e.preventDefault();
       topic.textContent='正在查看活动…';
       retry();
     };
   });
-  sheet.addEventListener('close',()=>{stop();showExhibit(art,null);link.onclick=null;link.href='./coffee-contest.html?source=street-cafe'},{once:true});
+  sheet.addEventListener('close',()=>{stop();showExhibit(art,null);link.onclick=null;link.removeAttribute('href');mine.hidden=true},{once:true});
 }
 
 // Resolve only within the selected organizer's approved application. The
@@ -118,12 +120,53 @@ export function currentRound(program,series) {
   return rounds.find(a=>a.opens_ms<=now && now<=a.awards_ms) ||
     rounds.findLast(a=>a.opens_ms>now) || rounds[0] || null;
 }
-export async function resolveRound(series,root,signal) {
+// Never silently lose an address (including a blank or ambiguous one).
+export function shopScope(href) {
+  const params=new URL(href).searchParams;
+  const keys=['venue','series'].filter(key=>params.has(key));
+  if(!keys.length)return null;
+  const key=keys[0], values=params.getAll(key);
+  const value=keys.length===1 && values.length===1 && /^[a-z0-9_-]{1,128}$/i.test(values[0]) ? values[0] : '';
+  return {key,value};
+}
+
+export function publicEndpoint(scope,root) {
+  return scope
+    ? async signal=>new URL('api/activities/'+await resolveRound(scope,root,signal)+'/public',root)
+    : new URL('api/creative/public',root);
+}
+
+export function shopRound(program,scope) {
+  if(!scope?.value)return null;
+  const series=scope.key==='venue'
+    ? program.venues?.find(venue=>venue.id===scope.value)?.application_id
+    : scope.value;
+  return currentRound(program,series);
+}
+
+export async function resolveRound(scope,root,signal) {
+  // Preserve existing display clients during a rolling upgrade.
+  if(typeof scope==='string')scope={key:'series',value:scope};
+  if(!scope?.value)throw new Error('活动链接无效');
   const response=await fetch(new URL('api/program/public',root),{signal,credentials:'omit',cache:'no-store'});
   if(!response.ok)throw new Error('活动暂未连接');
-  const round=currentRound(await response.json(),series);
-  if(!round)throw new Error('本系列暂未发布活动');
+  const round=shopRound(await response.json(),scope);
+  if(!round)throw new Error('暂无公开活动');
   return round.id;
+}
+
+// Generate only on explicit request or when a scoped display is connected.
+export async function shopCode(href) {
+  const {matrix}=await import('./coffee-qr.js');
+  const [size,...pixels]=matrix(href);
+  if(!size || pixels.length!==size*size)throw new Error('无法生成二维码');
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(size+8)*8;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#111';
+  pixels.forEach((bit,i)=>{if(bit)ctx.fillRect((4+i%size)*8,(4+Math.floor(i/size))*8,8,8)});
+  return canvas;
 }
 
 export function exhibitedWorks(data) {
@@ -148,15 +191,63 @@ export function showExhibit(container,work,root) {
 }
 
 const channelName={'street-cafe':'咖啡亭','display-qr':'大屏扫码','display-direct':'大屏直达','activity-direct':'直接访问','work-share':'作品分享','merchant':'店方链接'};
-export function recapLines(data) {
+// Remember one prior activity per account and printed address, never the work.
+// Re-opening it still requires the ordinary authenticated projection.
+export function previousActivity(storage,scope,actor,activity,hasWorks) {
+  if(!actor || !scope?.value || !/^[a-z0-9_-]{1,128}$/i.test(activity || ''))return '';
+  const key='town-work-history:'+JSON.stringify([actor,scope.key,scope.value]);
+  try {
+    const known=(storage.getItem(key)||'').split(',').filter(s=>/^[a-z0-9_-]{1,128}$/i.test(s));
+    const previous=known.find(id=>id!==activity) || '';
+    if(hasWorks && !known.includes(activity))storage.setItem(key,[activity,previous].filter(Boolean).join(','));
+    return previous;
+  } catch {return '';}
+}
+
+function verifiedRecap(data) {
   const stats=data.recap;
-  if(!data.viewer?.operator || data.activity?.management_allowed===false || !stats ||
-    data.event.id!==stats.event_id || data.revision!==stats.revision) return [];
-  const rows=[
+  return data.viewer?.operator && data.activity?.management_allowed!==false && stats &&
+    data.event?.id===stats.event_id && data.revision===stats.revision ? stats : null;
+}
+
+export function recapSuggestion(data) {
+  const stats=verifiedRecap(data);
+  if(!stats)return '';
+  if(stats.pending>0)return '先审核剩余 '+stats.pending+' 件投稿，再判断展出结果。';
+  if(stats.failed>0)return '有 '+stats.failed+' 次创作失败。下一期先试跑一次创作。';
+  if(stats.works>0 && stats.submitted===0)return '完成 '+stats.works+' 件，尚无人投稿。下一期只试着简化投稿入口。';
+  if(stats.approved>0 && stats.exhibits===0)return '已展出 '+stats.approved+' 件，尚无橱窗授权。下一期在投稿时说明橱窗用途。';
+  return '';
+}
+
+export function launchAvailability(app,now) {
+  const grant=app?.grant;
+  if(!grant || grant.status!=='active')return {allowed:false,reason:'活动授权不可用'};
+  if(Number(now)<Number(grant.starts_ms))return {allowed:false,reason:'授权尚未开始'};
+  if(Number(now)>=Number(grant.ends_ms))return {allowed:false,reason:'活动授权已到期'};
+  if(Number(grant.remaining_instances)<=0 || Number(grant.remaining_generation_quota)<=0)return {allowed:false,reason:'授权额度已用完'};
+  return {allowed:true,reason:''};
+}
+
+export function renewalSource(program,round) {
+  if(!round?.may_manage || round.status!=='published')return null;
+  const app=program.applications.find(row=>row.id===round.application_id);
+  if(!launchAvailability(app,program.server_ms).allowed)return null;
+  if(program.activities.some(other=>other.application_id===round.application_id &&
+    Number(other.opens_ms)>Number(round.opens_ms) && other.status!=='revoked'))return null;
+  const earliest=Math.max(Number(program.server_ms)+300000,Number(round.awards_ms || 0)+60000);
+  return Number(app.grant.ends_ms)-Math.ceil(earliest/60000)*60000>=1800000?app:null;
+}
+
+export function recapLines(data) {
+  const stats=verifiedRecap(data);
+  if(!stats)return [];
+  const rows=[recapSuggestion(data)].filter(Boolean);
+  rows.push(
     '完成 '+stats.works+' 件 · 投稿 '+stats.submitted+' 件 · 展出 '+stats.approved+' 件',
     '创作身份 '+stats.creators+' 个（含访客） · 待审 '+stats.pending+' 件 · 失败 '+stats.failed+' 次',
     '授权橱窗 '+stats.exhibits+' 件'
-  ];
+  );
   if(stats.works)rows.push('投稿比例 '+stats.submitted+' / '+stats.works+'（按作品去重，含后续撤回）');
   else rows.push('尚无完成作品，无法计算投稿比例。');
   for (const row of stats.channels) {
@@ -164,4 +255,86 @@ export function recapLines(data) {
   }
   rows.push('依据创作时的入口。到访人数、复访率和到店转化尚无数据。');
   return rows;
+}
+
+// Public archive only. Never read an account or keep a copy of an image.
+// A pinned key is resolved against the current catalog on every visit.
+export function archiveChoice(works, pinned, now) {
+  if(!works.length)return undefined;
+  const saved=works.find(row=>row.work.thumb===pinned);
+  return saved || works[Math.floor((now+8*3600000)/86400000)%works.length];
+}
+
+export async function streetWindow(frame, catalog) {
+  const {awardGroups,workCaption}=catalog || await import(new URL('coffee-archive.js',import.meta.url).href);
+  if(!frame.isConnected) return;
+  const works=awardGroups.flatMap(group=>group.works.map(work=>({group,work})));
+  if(!works.length) return;
+  const key='town-public-window';
+  let saved='';
+  try { saved=localStorage.getItem(key)||''; } catch {}
+  let current=archiveChoice(works,saved,Date.now());
+  const create=(tag,cls,label='')=>{
+    const el=document.createElement(tag);
+    el.className=cls;el.textContent=label;
+    if(tag==='button') el.type='button';
+    return el;
+  };
+  const launch=create('button','street-art-preview');
+  const thumb=create('img','');
+  thumb.alt='';thumb.decoding='async';
+  const name=create('span','');
+  launch.append(thumb,name);
+  const dialog=create('dialog','street-shop street-gallery');
+  const head=create('header','nh-header');
+  const title=create('h2','');
+  const close=create('button','town-ui-icon-button','×');
+  close.setAttribute('aria-label','回到街区');close.title='回到街区';
+  const photo=create('img','street-gallery-image');
+  const caption=create('p','');
+  const actions=create('div','nh-actions');
+  const keep=create('button','nh-button');
+  const next=create('button','nh-button nh-button-primary','下一幅');
+  head.append(title,close);actions.append(keep,next);next.hidden=works.length<2;
+  dialog.append(head,photo,caption,actions);
+  const updatePin=()=>{
+    keep.textContent=saved===current.work.thumb?'取消保留':'留在橱窗';
+    keep.setAttribute('aria-pressed',String(saved===current.work.thumb));
+  };
+  function select(row) {
+    current=row;
+    const {work,group}=row;
+    name.textContent=work.title;
+    launch.setAttribute('aria-label','往期选展 · '+work.title);
+    launch.title=workCaption(group,work);
+    title.textContent=work.title;
+    caption.textContent=launch.title;
+    dialog.setAttribute('aria-label',work.title);
+    photo.alt=work.title;
+    updatePin();
+    thumb.src='/disp/'+work.thumb;
+    if(dialog.open) photo.src='/disp/'+work.full;
+  }
+  launch.hidden=true;
+  thumb.onload=()=>{launch.hidden=false;};
+  thumb.onerror=()=>{launch.hidden=true;};
+  photo.onerror=()=>{photo.hidden=true;caption.textContent='作品暂时无法查看';};
+  photo.onload=()=>{photo.hidden=false;};
+  launch.onclick=()=>{dialog.showModal();photo.src='/disp/'+current.work.full;};
+  close.onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    photo.removeAttribute('src');
+    select(archiveChoice(works,saved,Date.now()));
+    launch.focus({preventScroll:true});
+  };
+  keep.onclick=()=>{
+    const target=saved===current.work.thumb?'':current.work.thumb;
+    try {
+      if(target)localStorage.setItem(key,target);else localStorage.removeItem(key);
+      saved=target;updatePin();
+    } catch {keep.textContent='本机无法保留';keep.disabled=true;}
+  };
+  next.onclick=()=>select(works[(works.indexOf(current)+1)%works.length]);
+  frame.replaceChildren(launch,dialog);
+  select(current);
 }

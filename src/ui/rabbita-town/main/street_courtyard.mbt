@@ -71,8 +71,11 @@ fn street_visit_begin(
   dispatch : Dispatch[Msg],
   model : Model,
   place : String,
+  target~ : String = "",
 ) -> (Cmd, Model) {
   guard street_visit_allowed(model) else { return model_only_update(model) }
+  // Keep exactly the advertised target, even across a live reordering.
+  let model = { ..model, street_target_id: target, }
   if place == "seat" && model.street_seated {
     return model_only_update({
       ..model,
@@ -152,14 +155,10 @@ fn street_open_destination(
   place : String,
 ) -> (Cmd, Model) {
   if place == "stories" || place == "events" {
-    let id = street_featured_item(
-        next.neighborhood,
-        place == "stories",
-        browser_now_ms(),
-      )
-      .map(item => neighborhood_text(item, "id"))
-      .unwrap_or("")
-    update(dispatch, OpenStreetContent(place, id), next)
+    update(dispatch, OpenStreetContent(place, next.street_target_id), {
+      ..next,
+      street_target_id: "",
+    })
   } else if place == "cafe" {
     (@cmd.custom_cmd(_ => street_cafe_open(), kind=@cmd.after_render), next)
   } else if place == "interior" {
@@ -178,6 +177,19 @@ extern "js" fn street_courtyard_state(
   seated : Bool,
   visit : String,
   memories : String,
+  archive : Bool,
 ) -> Unit =
-  #| (seated,visit,memories)=>{const root=globalThis.document?.documentElement;if(!root)return;
-  #| root.dataset.streetSeated=String(seated);root.dataset.streetVisit=visit;root.dataset.streetMemories=memories;}
+  #| (seated,visit,memories,archive)=>{
+  #|   const root=globalThis.document?.documentElement;
+  #|   if(!root)return;
+  #|   root.dataset.streetSeated=String(seated);
+  #|   root.dataset.streetVisit=visit;
+  #|   root.dataset.streetMemories=memories;
+  #|   if(archive)queueMicrotask(()=>{
+  #|     const frame=document.getElementById('street-window');
+  #|     if(!frame || frame.dataset.loaded)return;
+  #|     frame.dataset.loaded='1';
+  #|     import(new URL('./coffee-entry.js',document.baseURI).href)
+  #|       .then(m=>m.streetWindow(frame)).catch(()=>{delete frame.dataset.loaded});
+  #|   });
+  #| }

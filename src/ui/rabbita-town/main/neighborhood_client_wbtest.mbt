@@ -59,7 +59,9 @@ test "neighborhood personal replies precede registration history without boilerp
     "can_host": false,
     "stories": [],
     "events": [],
-    "registrations": [],
+    "registrations": [
+      { "event_id": "event-b", "state": "confirmed", "updated_ms": 2000 },
+    ],
     "followups": [
       {
         "id": "followup-a",
@@ -644,11 +646,17 @@ test "neighborhood story text is escaped and private projections never enter pub
         {
           "id": "story",
           "title": "<script>bad</script>",
+          "state": "published",
           "body": "<img onerror=bad>",
           "author_name": "Neighbor",
           "published_ms": 1000,
         },
-        { "id": "fresh", "title": "Recent story", "published_ms": 2000 },
+        {
+          "id": "fresh",
+          "title": "Recent story",
+          "published_ms": 2000,
+          "state": "published",
+        },
       ],
       "events": [],
     }),

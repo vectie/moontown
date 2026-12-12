@@ -51,6 +51,7 @@ fn neighborhood_manage_event_from(event : Json) -> NeighborhoodEventForm {
     id: neighborhood_text(event, "id"),
     title: neighborhood_text(event, "title"),
     description: neighborhood_text(event, "description"),
+    place_id: neighborhood_text(event, "place_id"),
     location: neighborhood_text(event, "location"),
     starts: neighborhood_manage_local_time(
       neighborhood_manage_number(event, "starts_ms"),
@@ -242,6 +243,11 @@ fn update_neighborhood_manage(
             id: neighborhood_manage_new_id("event"),
             title: "",
             description: "",
+            place_id: if model.town_spatial_layer is ReferenceInterior {
+              "future-center-g3"
+            } else {
+              ""
+            },
             location: if model.town_spatial_layer is ReferenceInterior {
               "未来中心 G 座三层"
             } else {
@@ -266,6 +272,22 @@ fn update_neighborhood_manage(
       let next = match key {
         "title" => { ..form, title: value, }
         "description" => { ..form, description: value, }
+        "place_id" => {
+          let default_location = fn(key : String) {
+            match key {
+              "future-center-g3" => "未来中心 G 座三层"
+              "cafe" => "未来中心一层咖啡亭"
+              _ => ""
+            }
+          }
+          let location = if form.location.is_blank() ||
+            form.location == default_location(form.place_id) {
+            default_location(value)
+          } else {
+            form.location
+          }
+          { ..form, place_id: value, location, }
+        }
         "location" => { ..form, location: value, }
         "starts" => { ..form, starts: value, }
         "ends" => { ..form, ends: value, }
@@ -298,6 +320,7 @@ fn update_neighborhood_manage(
         "id": form.id,
         "title": form.title,
         "description": form.description,
+        "place_id": form.place_id,
         "location": form.location,
         "starts_ms": Json(browser_timestamp_ms(form.starts)),
         "ends_ms": Json(browser_timestamp_ms(form.ends)),

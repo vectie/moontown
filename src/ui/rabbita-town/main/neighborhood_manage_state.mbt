@@ -24,6 +24,7 @@ struct NeighborhoodEventForm {
   id : String
   title : String
   description : String
+  place_id : String
   location : String
   starts : String
   ends : String
@@ -197,6 +198,7 @@ fn neighborhood_manage_event_saved(
       neighborhood_text(event, "title") == form.title.trim().to_owned() &&
       neighborhood_text(event, "description") ==
       form.description.trim().to_owned() &&
+      neighborhood_text(event, "place_id") == form.place_id &&
       neighborhood_text(event, "location") == form.location.trim().to_owned() &&
       neighborhood_manage_number(event, "starts_ms") ==
       browser_timestamp_ms(form.starts) &&

@@ -62,7 +62,8 @@ test('standalone MoonTown keeps its existing root paths', () => {
 test('weekly archive links stay on their own public route from town and QA mounts', () => {
   for (const script of ['/town/platform-base.js', '/coffee-week03-qa/platform-base.js', '/coffee-week02/platform-base.js']) {
     const app = load(script)
-    for (const route of ['/coffee-week01/coffee-contest.html', '/coffee-week02/coffee-contest.html?entry=old']) {
+    assert.notEqual(app.fetch('/disp-private/'), '/disp-private/')
+    for (const route of ['/disp/#track','/disp/assets/day.webp','/coffee-week01/coffee-contest.html', '/coffee-week02/coffee-contest.html?entry=old']) {
       const link = new app.Element()
       link.setAttribute('href', route)
       assert.equal(link.getAttribute('href'), route)

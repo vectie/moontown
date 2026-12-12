@@ -45,3 +45,11 @@
   .program-panel dl { grid-template-columns:76px minmax(0,1fr); }
   .actions > .primary { flex:1; }
 }
+
+.venue-form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }
+.venue-form label { flex:1 1 12rem; min-width:0; }
+.venue-form input { display:block; margin-top:6px; }
+.venue-form select { max-width:100%; padding:10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; color:inherit; font:inherit; }
+.venue-qr { display:inline-grid; gap:6px; color:inherit; text-align:center; font-size:14px; }
+.venue-qr canvas { width:min(200px,50vw); height:auto; image-rendering:pixelated; }
+.program-card summary { overflow-wrap:anywhere; }

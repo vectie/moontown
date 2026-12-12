@@ -1,4 +1,4 @@
-import { coffeeEntry,creationPhase,resolveRound,recapLines } from './coffee-entry.js';
+import { coffeeEntry,creationPhase,resolveRound,recapLines,shopScope,previousActivity,renewalSource } from './coffee-entry.js';
 import { coffeeAuth } from './coffee-auth.js';
 import { scopedDraftStore } from './coffee-drafts.js';
 import { coffeeClaim, claimGroup } from './coffee-claim.js';
@@ -113,16 +113,19 @@ function labelPng(bytes, produceId = "") {
 if (typeof document !== "undefined") init();
 async function init() {
   const locationUrl=new URL(location.href), query=locationUrl.searchParams;
-  if(query.has('series') && !query.has('activity')){
+  const scope=shopScope(location.href);
+  if(scope && !query.has('activity')){
+    // A missing shop must not expose the generic submission page or its controls.
+    for(const el of document.querySelectorAll('main > :not(.hero),.hero-art,.site-header nav,footer'))el.hidden=true;
     const retry=document.getElementById('reconnect');
     retry.hidden=true;
     try{
-      const activity=await resolveRound(query.get('series'),locationUrl,AbortSignal.timeout(8000));
+      const activity=await resolveRound(scope,locationUrl,AbortSignal.timeout(8000));
       query.set('activity',activity);
       location.replace(locationUrl.href);
     }catch(error){
-      document.getElementById('event-name').textContent='每周创作';
-      document.getElementById('phase').textContent=error.message==='本系列暂未发布活动'?error.message:'活动暂未连接';
+      document.getElementById('event-name').textContent=scope.key==='venue'?'店铺活动':'系列活动';
+      document.getElementById('phase').textContent=['暂无公开活动','活动链接无效'].includes(error.message)?error.message:'活动暂未连接';
       retry.hidden=false;retry.onclick=init;
     }
     return;
@@ -188,7 +191,7 @@ async function init() {
   if(params.get('wall')==='mine')wall='mine';
   if(params.get('source')==='street-cafe'){
     const back=document.querySelector('.town-link');
-    back.href='./?view=living-room&place=cafe&community=0'+(params.has('series')?'&series='+encodeURIComponent(params.get('series')):'');
+    back.href='./?view=living-room&place=cafe&community=0'+(scope?'&'+scope.key+'='+encodeURIComponent(scope.value):'');
     back.setAttribute('aria-label','回到咖啡亭');
     back.querySelector('span:last-child').textContent='咖啡亭';
   }
@@ -290,7 +293,8 @@ async function init() {
     $("result-panel").classList.add("is-empty");
     $("moderation").hidden = true;
     $('recap-lines').replaceChildren();delete $('recap-lines').dataset.version;
-    $('recap').hidden=true;
+    $('recap').hidden=true;$('recap').open=false;renewalKey='';
+    for(const id of ['older-works','renew-round']){$(id).hidden=true;$(id).removeAttribute('href');}
     $("host-shortcut").hidden = true;
     $('vote-feedback').textContent = '';
     rankingKey = '';
@@ -610,6 +614,21 @@ async function init() {
     $('vote-note').hidden=mine || !state.gallery.length && !state.voting_url;
     if(mine)$('my-entry').hidden=true;
     const works=personalWorks(state), jobs=works.map(item=>item.job);
+    const older=$('older-works');
+    older.hidden=true;
+    if(actor && scope && state.activity?.id===params.get('activity')) {
+      try {
+        const prior=previousActivity(localStorage,scope,actor,state.activity.id,jobs.length>0);
+        if(mine && prior) {
+          const link=new URL('coffee-contest.html',location.href);
+          link.searchParams.set(scope.key,scope.value);
+          link.searchParams.set('activity',prior);
+          link.searchParams.set('wall','mine');
+          if(params.get('source')==='street-cafe')link.searchParams.set('source','street-cafe');
+          link.hash='gallery';older.href=link.href;older.hidden=false;
+        }
+      }catch{ /* Storage may be unavailable; this wall still works. */ }
+    }
     $('own-wall-empty').hidden=!mine || jobs.length>0;
     if (mine && !jobs.length && active()) {
       $('own-wall').replaceChildren();ownWallKey='';
@@ -695,11 +714,36 @@ async function init() {
       }));
     }
   }
+  // Only an open, current operator recap needs to look up the remaining quota.
+  let renewalKey='';
+  async function syncRenewal(){
+    const link=$('renew-round');
+    const eligible=$('recap').open && !$('recap').hidden && actor && state?.activity?.management_allowed &&
+      state.activity.status==='published' && state.recap?.pending===0 &&
+      Number(state.server_ms)>=Number(state.event.voting_closes_ms);
+    const key=eligible?[actor,state.activity.id,state.revision].join(':'):'';
+    if(key===renewalKey)return;
+    renewalKey=key;
+    link.hidden=true;link.removeAttribute('href');
+    if(!eligible)return;
+    try{
+      const response=await fetch('./api/program/mine',{cache:'no-store',credentials:'same-origin'});
+      if(!response.ok)return;
+      const program=await response.json();
+      if(renewalKey!==key || program.viewer?.account_id!==actor)return;
+      const round=program.activities.find(a=>a.id===state.activity.id);
+      if(!renewalSource(program,round))return;
+      link.href='./activity-program.html?renew='+encodeURIComponent(round.id);
+      link.hidden=false;
+    }catch{ /* Recap and export do not depend on the launch service. */ }
+  }
+  $('recap').ontoggle=syncRenewal;
   function renderHostControls() {
     const manager = state.viewer.operator && state.activity?.management_allowed !== false;
     $("moderation").hidden = !manager;
     const recap=recapLines(state);
     $('recap').hidden=!recap.length;
+    syncRenewal();
     const recapKey=recap.length ? state.event.id+'-'+state.revision : '';
     if ($('recap-lines').dataset.version!==recapKey) {
       $('recap-lines').dataset.version=recapKey;

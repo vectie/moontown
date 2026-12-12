@@ -140,6 +140,8 @@ async function assemble() {
   for (const relativePath of BROWSER_FILES) {
     await copyRequiredFile(path.join(frontendRoot, relativePath), relativePath)
   }
+  // Only the curated index ships here. Images remain on the public display.
+  await copyRequiredFile(path.join(frontendRoot, '../coffee-display/display-awards.js'), 'coffee-archive.js')
   await copyRequiredFile(compiledMainPath, 'main.js')
 
   for (const relativePath of await runtimeAssetPaths(assetRoot)) {

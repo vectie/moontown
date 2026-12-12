@@ -19,15 +19,20 @@ fn street_return_motion() -> PlayerMotion? {
 }
 
 ///|
+extern "js" fn street_cafe_scope() -> String =
+  #| () => {
+  #|   const p=new URLSearchParams(globalThis.location?.search || '');
+  #|   return ['venue','series'].flatMap(k=>p.getAll(k).map(v=>'&'+k+'='+encodeURIComponent(v))).join('');
+  #| }
+
+///|
+fn street_cafe_source() -> String {
+  "./coffee-contest.html?source=street-cafe" + street_cafe_scope()
+}
+
+///|
 fn render_street_cafe() -> @rabbita.Html {
-  let series = current_browser_query_param("series")
-  let source = "./coffee-contest.html?source=street-cafe" +
-    (if series.length() == 64 &&
-      series.all(c => c.is_ascii_digit() || (c >= 'a' && c <= 'f')) {
-      "&series=" + series
-    } else {
-      ""
-    })
+  let source = street_cafe_source()
   @html.dialog(
     id="street-shop",
     class="street-shop",
@@ -73,10 +78,11 @@ extern "js" fn street_cafe_open() -> Unit =
   #|   const topic=sheet.querySelector('#street-shop-topic');
   #|   const link=sheet.querySelector('#street-shop-entry');
   #|   topic.textContent='正在查看活动…';
-  #|   link.textContent='查看活动';
+  #|   link.hidden=true;
+  #|   sheet.querySelector('a[href*="wall=mine"]').hidden=true;
   #|   sheet.querySelector('#street-shop-close').onclick=()=>sheet.close();
   #|   sheet.showModal();
   #|   import(new URL('./coffee-entry.js',document.baseURI).href).then(({connectShop})=>{
   #|     if (sheet.open && sheet.isConnected) connectShop(sheet);
-  #|   }).catch(()=>{topic.textContent='活动暂未连接'});
+  #|   }).catch(()=>{topic.textContent='活动暂未连接，请关闭后重试'});
   #| }

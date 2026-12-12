@@ -323,6 +323,7 @@ priv struct Model {
   street_living_room : Bool
   street_overview : Bool
   street_motion : PlayerMotion?
+  street_target_id : String
   street_visit : String
   street_visit_generation : Int32
   street_seated : Bool
@@ -482,7 +483,7 @@ priv enum Msg {
   StreetOverview
   StreetRecenter
   StreetStep(Int32, Int32)
-  StreetVisit(String)
+  StreetVisit(String, String)
   StreetVisitArrived(Int32)
   OpenStreetContent(String, String)
   NeighborhoodEvent(NeighborhoodMsg)

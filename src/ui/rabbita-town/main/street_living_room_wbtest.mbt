@@ -53,7 +53,7 @@ test "arrival cards never promote drafts or private stories and choose next even
       { "id": "published", "state": "published", "title": "公开故事" },
     ],
     "events": [
-      { "id": "archive", "state": "ended" },
+      { "id": "archive", "state": "ended", "ends_ms": 4500 },
       { "id": "late", "state": "published", "starts_ms": 3000, "ends_ms": 4000 },
       { "id": "next", "state": "published", "starts_ms": 2000, "ends_ms": 3000 },
       {

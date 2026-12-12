@@ -60,37 +60,39 @@ fn render_neighborhood_manage(
   let can_manage_events = neighborhood_can_host(model) ||
     !neighborhood_items(mine, "events").is_empty()
   section(id="neighborhood-manage", class="nh-stack", [
-    div(
-      class="nh-actions",
-      attrs=@html.Attrs::build()
-        .role("group")
-        .aria_label("管理自己的街区内容"),
-      [
-        (ManageStories, "我的故事"),
-        (ManageEvents, "主办活动"),
-        (ManageFollowups, "会后跟进"),
-      ]
-      .filter(item => item.0 == ManageStories || can_manage_events)
-      .map(item => {
-        button(
-          class=if state.section == item.0 {
-            "nh-button nh-button-primary"
-          } else {
-            "nh-button"
-          },
-          disabled=busy,
-          attrs=@html.Attrs::build().aria_pressed(
-            if state.section == item.0 {
-              "true"
+    if can_manage_events {
+      div(
+        class="nh-actions",
+        attrs=@html.Attrs::build()
+          .role("group")
+          .aria_label("管理自己的街区内容"),
+        [
+          (ManageStories, "我的故事"),
+          (ManageEvents, "主办活动"),
+          (ManageFollowups, "会后跟进"),
+        ].map(item => {
+          button(
+            class=if state.section == item.0 {
+              "nh-button nh-button-primary"
             } else {
-              "false"
+              "nh-button"
             },
-          ),
-          on_click=dispatch(NeighborhoodManageEvent(Section(item.0))),
-          item.1,
-        )
-      }),
-    ),
+            disabled=busy,
+            attrs=@html.Attrs::build().aria_pressed(
+              if state.section == item.0 {
+                "true"
+              } else {
+                "false"
+              },
+            ),
+            on_click=dispatch(NeighborhoodManageEvent(Section(item.0))),
+            item.1,
+          )
+        }),
+      )
+    } else {
+      @html.nothing
+    },
     if state.notice.is_empty() {
       @html.nothing
     } else {
@@ -161,36 +163,66 @@ fn render_neighborhood_manage_attention(
     } else {
       None
     }
-    action.map(a => (neighborhood_text(event, "title"), a.0, a.1))
+    action.map(a => {
+      (
+        if questions > 0 {
+          0
+        } else if status == "published" {
+          1
+        } else {
+          2
+        },
+        neighborhood_manage_number(event, "starts_ms"),
+        neighborhood_text(event, "title"),
+        a.0,
+        a.1,
+      )
+    })
   })
   if count == 0 && active.is_empty() {
     return @html.nothing
   }
-  div(
-    class="nh-actions",
-    [
-      if count > 0 {
-        neighborhood_manage_button(
-          dispatch,
-          "待跟进 \{count}",
-          Section(ManageFollowups),
-          disabled=neighborhood_busy(model),
-          primary=true,
-        )
-      } else {
-        @html.nothing
-      },
-      ..active.map(pair => {
-        let (title, label, action) = pair
-        neighborhood_manage_button(
-          dispatch,
-          label + " · " + title,
-          action,
-          disabled=neighborhood_busy(model),
-        )
-      }),
-    ],
-  )
+  active.sort_by((a, b) => {
+    if a.0 != b.0 {
+      a.0.compare(b.0)
+    } else {
+      a.1.compare(b.1)
+    }
+  })
+  let buttons : Array[@rabbita.Html] = []
+  if count > 0 {
+    buttons.push(
+      neighborhood_manage_button(
+        dispatch,
+        "待跟进 \{count}",
+        Section(ManageFollowups),
+        disabled=neighborhood_busy(model),
+        primary=true,
+      ),
+    )
+  }
+  for (_, _, title, label, action) in active {
+    buttons.push(
+      neighborhood_manage_button(
+        dispatch,
+        label + " · " + title,
+        action,
+        disabled=neighborhood_busy(model),
+        primary=buttons.is_empty(),
+      ),
+    )
+  }
+  div(class="nh-stack", [
+    buttons[0],
+    if buttons.length() > 1 {
+      @html.details(class="nh-disclosure town-advanced", [
+        @html.summary("其他待办"),
+        div(class="nh-actions", buttons[1:].to_owned()),
+      ])
+    } else {
+      @html.nothing
+    },
+  ])
 }
 
 ///|
@@ -253,10 +285,7 @@ fn render_neighborhood_manage_stories(
       neighborhood_manage_button(dispatch, "写故事", NewStory, disabled=busy),
     ]),
     if stories.is_empty() {
-      p(
-        class="nh-empty",
-        "还没有自己的故事。先写草稿，只有你明确发布后才会公开。",
-      )
+      @html.nothing
     } else {
       div(
         class="nh-actions",
