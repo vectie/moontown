@@ -1,5 +1,19 @@
 # MoonTown handoff notes
 
+## 2026-12-12 · Street entry and event continuity
+
+- [Product review and reproduction steps](town-product-review-2026-12-12.md).
+  At 1280 × 720 the public event button's center hit the seat. At 390 × 844
+  three of five destinations were hidden at arrival. Test real pointer hits
+  before and after labels expand, including an alternative for clipped places.
+- On 8443 the town and Creative Contest loaded while the public neighborhood
+  returned 503 `neighborhood_unavailable`. Verify the gateway revision,
+  absolute state path and persistent storage separately from the homepage.
+- The fifth display still invited submissions after the deadline. Its QR
+  decoded to campaign coffee-03, the direct link to coffee-05, and both
+  reached the fifth page. Check the resolved event and phase as well as
+  the artwork hashes. Keep organizer selections distinct from official awards.
+
 ## 2026-12-09 · Hall dialogue playback
 
 - Whole-hall replay groups recorded messages from different tables into the
