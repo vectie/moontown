@@ -59,7 +59,9 @@ test "neighborhood personal replies precede registration history without boilerp
     "can_host": false,
     "stories": [],
     "events": [],
-    "registrations": [],
+    "registrations": [
+      { "event_id": "event-b", "state": "confirmed", "updated_ms": 2000 },
+    ],
     "followups": [
       {
         "id": "followup-a",
@@ -274,6 +276,7 @@ test "neighborhood validation failure keeps editable fields and does not pretend
     neighborhood_manage: {
       ..initial_neighborhood_manage_state(),
       story: Some({
+        source_event: "",
         id: "story",
         title: "A",
         author_name: "",
@@ -449,7 +452,9 @@ test "neighborhood retries failed account reads without mistaking them for sign-
   let login = disclosure_test_html(
     render_neighborhood_account_gate(dispatch, anonymous),
   )
-  assert_true(login.contains("刷新登录"))
+  // Login opens the portal. Only the panel header refreshes the session.
+  assert_true(login.contains("登录统一账户"))
+  assert_false(login.contains("刷新登录"))
   assert_false(login.contains("重试"))
 }
 
@@ -643,11 +648,17 @@ test "neighborhood story text is escaped and private projections never enter pub
         {
           "id": "story",
           "title": "<script>bad</script>",
+          "state": "published",
           "body": "<img onerror=bad>",
           "author_name": "Neighbor",
           "published_ms": 1000,
         },
-        { "id": "fresh", "title": "Recent story", "published_ms": 2000 },
+        {
+          "id": "fresh",
+          "title": "Recent story",
+          "published_ms": 2000,
+          "state": "published",
+        },
       ],
       "events": [],
     }),
@@ -679,7 +690,8 @@ test "neighborhood mine login offers an effective refresh and no private managem
   let html = render_test_dom(
     component_of_html(render_neighborhood_panel(dispatch, model)),
   )
-  assert_true(html.contains("刷新登录"))
+  assert_true(html.contains("aria-label=\"刷新登录\""))
+  assert_false(html.contains("刷新街区"))
   assert_true(html.contains("https://suanli.kechuangfuwu.com:8443/user/"))
   assert_false(html.contains("故事草稿"))
   assert_false(html.contains("neighborhood-manage"))

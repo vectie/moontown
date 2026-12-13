@@ -1,0 +1,77 @@
+* { box-sizing: border-box }
+body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidden; font-family: system-ui, "PingFang SC", sans-serif }
+.equipment-brand, .equipment-controls { display: flex; align-items: center; gap: 8px }
+.equipment-brand h1 { margin: 0; font-size: 19px; font-weight: 650; white-space: nowrap }
+.viewer-equipment main { grid-template-columns: minmax(0, 1fr) 306px }
+#equipment-stage { min-height: 0; min-width: 0; position: relative; overflow: hidden; background: #dceadf }
+#equipment-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -4px }
+#equipment-canvas:active { cursor: grabbing }
+#equipment-markers { position: absolute; inset: 0; pointer-events: none }
+.viewer #equipment-markers button {
+  position: absolute; min-height: 32px; padding: 5px 8px; transform: translate(-50%, -50%);
+  white-space: nowrap; pointer-events: auto; border-color: #a6b7a0; box-shadow: 0 3px 10px #35483a30;
+  font-size: 12px; line-height: 1;
+}
+#equipment-loading { position: absolute; inset: 18px auto auto 18px; margin: 0; padding: 12px; border-radius: 10px; background: var(--viewer-paper) }
+#equipment-move { position: absolute; left: 12px; bottom: 12px; display: none; grid-template-columns: repeat(3, 44px); gap: 4px }
+#equipment-move button { touch-action: none; padding: 4px }
+#equipment-move button:first-child { grid-column: 2 }
+#equipment-move button:nth-child(2) { grid-column: 1 }
+.equipment-panel { background: var(--viewer-paper); padding: 20px 16px; overflow: auto; border-left: 1px solid var(--viewer-line) }
+.equipment-panel h2 { margin: 0 0 14px; font-size: 17px }
+.equipment-panel h3 { margin: 0 0 8px; font-size: 15px }
+.equipment-panel p { margin: 0 0 12px; color: var(--viewer-muted); line-height: 1.55 }
+#equipment-rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.viewer #equipment-rooms button { justify-content: flex-start; text-align: left; padding: 6px 8px; font-size: 12px }
+.room-dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #263d3b65 }
+#equipment-selection { margin-top: 18px; border-top: 1px solid var(--viewer-line); padding-top: 16px }
+.equipment-record-head { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap }
+#equipment-serial { font: 600 12px ui-monospace, monospace; color: var(--viewer-accent) }
+#equipment-current { min-height: 44px }
+#equipment-reading { display: block; margin: 0 0 8px; padding: 7px 9px; border-left: 2px solid var(--viewer-accent); background: var(--viewer-wash); font-size: 13px; font-variant-numeric: tabular-nums }
+#equipment-reading[data-result="fail"] { border-color: #a34031; color: #883025; background: #fff1e8 }
+#equipment-retest { width: 100%; margin-bottom: 8px }
+#equipment-history { margin: 8px 0 0; padding-left: 18px; font-size: 13px }
+#equipment-history li + li { margin-top: 6px }
+#equipment-history small { display: block; color: var(--viewer-muted); font-variant-numeric: tabular-nums }
+#equipment-progress { display: block; width: 100%; min-height: 30px; accent-color: var(--viewer-accent); margin: 0 0 9px }
+#equipment-steps, #equipment-steps > div { display: grid; gap: 5px }
+#equipment-steps { margin-bottom: 12px; max-height: min(40dvh, 410px); overflow: auto; scrollbar-width: thin }
+#equipment-steps > div + div { border-top: 1px solid var(--viewer-line); padding-top: 5px }
+.viewer #equipment-steps button { justify-content: flex-start; padding: 6px 10px; text-align: left }
+#equipment-replay { margin-bottom: 12px }
+#equipment-inspect-trolley { margin-bottom: 12px }
+#equipment-selection > button { margin: 0 4px 4px 0 }
+#equipment-assemblies { display: grid; gap: 5px; margin-bottom: 14px }
+.viewer #equipment-assemblies button { justify-content: flex-start; text-align: left }
+#equipment-cutaway-id { font: 600 12px ui-monospace, monospace; color: var(--viewer-accent) }
+#equipment-part-detail { min-height: 44px }
+.equipment-operation, .equipment-playback { display: flex; align-items: center; gap: 6px; margin-top: 10px }
+.equipment-operation button { flex: 1 }
+.equipment-playback input { flex: 1; min-width: 0; accent-color: var(--viewer-accent) }
+#equipment-mechanics-references { margin-top: 15px }
+@media (pointer: coarse) {
+  #equipment-move { display: grid }
+  #equipment-stage #equipment-hint { display: none }
+}
+@media (max-width: 720px) {
+  body.viewer-equipment { grid-template-rows: auto minmax(0, 1fr) }
+  .viewer-equipment .viewer-header { height: auto; min-height: 64px; padding: 8px 12px; flex-wrap: wrap }
+  .viewer-equipment main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 57%) minmax(0, 1fr); overflow: hidden }
+  .equipment-panel { padding: 12px; border: 0; border-top: 1px solid var(--viewer-line) }
+  #equipment-steps { max-height: 25dvh }
+  #equipment-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  #equipment-assemblies { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px }
+  #equipment-mechanics .equipment-record-head { margin-bottom: 8px }
+  #equipment-mechanics .equipment-record-head h2 { margin: 0 }
+  #equipment-part-detail { margin-bottom: 0 }
+  .equipment-operation, .equipment-playback { margin-top: 6px }
+  .viewer-equipment main:has(#equipment-mechanics:not([hidden])) {
+    /* Three assembly rows and the full 44px playback control must fit. */
+    grid-template-rows: minmax(210px, min(57%, 100% - 360px)) minmax(0, 1fr);
+  }
+  .equipment-brand h1 { font-size: 17px }
+  .equipment-controls { gap: 4px }
+  .viewer .equipment-controls button { padding-inline: 7px }
+  .viewer #equipment-markers button { display: none }
+}

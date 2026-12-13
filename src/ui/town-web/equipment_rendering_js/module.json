@@ -1,0 +1,33 @@
+{
+  "name": "equipment_rendering_js",
+  "path": "src/ui/landmark-studio/web/equipment-rendering.js",
+  "imports": [],
+  "exports": [
+    "batch_key",
+    "dispatch_add",
+    "dispatch_angle_to",
+    "dispatch_attach",
+    "dispatch_equals",
+    "dispatch_get_objects_by_property",
+    "dispatch_get_point_at",
+    "dispatch_get_style",
+    "dispatch_get_tangent_at",
+    "dispatch_get_world_quaternion",
+    "dispatch_length",
+    "dispatch_normalize",
+    "dispatch_set_z",
+    "dispatch_slerp",
+    "extrude",
+    "lathe",
+    "octahedron",
+    "plane",
+    "sphere",
+    "tube"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

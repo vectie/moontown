@@ -1,0 +1,210 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/env",
+  "moonbitlang/x@0.5.5/crypto",
+}
+----
+
+///|
+let root = "/home/HwHiAiUser/coffee-quality-20261207"
+
+///|
+let ns = "aigc-acceptance-20260915"
+
+///|
+let name = "moontown-coffee-week05-quality-qa"
+
+///|
+fn obj(value : Json) -> Map[String, Json] raise {
+  guard value is Object(fields) else { fail("Object expected") }
+  fields
+}
+
+///|
+fn get(value : Json, key : String) -> Json raise {
+  obj(value).get(key).unwrap()
+}
+
+///|
+fn str(value : Json) -> String raise {
+  guard value is String(text) else { fail("String expected") }
+  text
+}
+
+///|
+async fn kube(args : Array[String]) -> String {
+  let result = @shell.Cmd(
+    "kubectl",
+    ["--kubeconfig", "/home/HwHiAiUser/.kube/lunanexa-management", ..args],
+  ).output()
+  if !result.stderr().is_empty() {
+    println(result.stderr())
+  }
+  result.check()
+  result.stdout()
+}
+
+///|
+fn rewrite(value : Json) -> Json {
+  match value {
+    String(text) =>
+      Json::string(
+        text
+        .replace(old="coffee-week05-qa", new="coffee-week05-quality-qa")
+        .replace(
+          old="banxing-coffee-week05-quality-qa-20261207",
+          new="banxing-coffee-week05-qa-quality-20261207",
+        ),
+      )
+    Array(items) => Json::array(items.map(rewrite))
+    Object(fields) => Json::object(fields.map((_, item) => rewrite(item)))
+    other => other
+  }
+}
+
+///|
+async fn apply(value : Json, label : String) -> Unit {
+  let path = root + "/" + label + ".json"
+  @fs.write_file(path, value.stringify(indent=2), permission=0o600)
+  println(kube(["apply", "-f", path]))
+}
+
+///|
+async fn main {
+  let receipt = @json.parse(
+    @fs.read_file(
+      "/home/HwHiAiUser/coffee-week05-20261207/week04-backup-receipt.json",
+    ).text(),
+  )
+  let path = str(get(receipt, "state_path"))
+  guard path.has_prefix("/data/lunanexa-workspaces/") &&
+    path.has_suffix("/banxing-coffee-20261130/state.json") &&
+    !path.contains("..") else {
+    fail("Unexpected fourth state")
+  }
+  let bytes = @fs.read_file(path).binary()
+  let state = @json.parse(@fs.read_file(path).text())
+  let counts : Map[String, Json] = Map([])
+  for
+    key in ["entries", "generations", "vote_events", "awards", "voting_rosters"] {
+    if obj(state).get(key) is Some(Array(items)) {
+      counts[key] = Json::number(items.length().to_double())
+    }
+  }
+  counts["previous_state_exact"] = Json::boolean(
+    @crypto.bytes_to_hex_string(@crypto.sha256(bytes)) ==
+    str(get(receipt, "sha256")),
+  )
+  let audit = Json::object(counts)
+  @fs.write_file(
+    root + "/fourth-audit.json",
+    audit.stringify(indent=2),
+    permission=0o600,
+  )
+  println(audit.stringify())
+  if @env.args().contains("--stop") {
+    let existing = @json.parse(
+      kube(["-n", ns, "get", "configmap", name, "-o", "json"]),
+    )
+    let settings = @json.parse(str(get(get(existing, "data"), "event.json")))
+    guard get(get(settings, "brief"), "id") ==
+      Json::string("banxing-coffee-week05-qa-quality-20261207") else {
+      fail("Unexpected QA binding")
+    }
+    println(kube(["-n", ns, "scale", "deployment", name, "--replicas=0"]))
+    println(
+      kube(["-n", ns, "delete", "ingressroute", name, "--ignore-not-found"]),
+    )
+    println(
+      kube([
+        "-n", "lunanexa", "delete", "networkpolicy", name, "--ignore-not-found",
+      ]),
+    )
+    println(
+      "Stopped isolated quality route/provider access; diagnostic state retained",
+    )
+    return
+  }
+  let continuing = @env.args().contains("--resume")
+  guard continuing ||
+    kube([
+      "-n", ns, "get", "deployment", name, "--ignore-not-found", "-o", "name",
+    ])
+    .trim()
+    .is_empty() else {
+    fail("QA already exists; do not reset")
+  }
+  for
+    kind in ["configmap", "deployment", "service", "middleware", "ingressroute"] {
+    if continuing && ["configmap", "deployment"].contains(kind) {
+      continue
+    }
+    let source = @json.parse(
+      kube(["-n", ns, "get", kind, "moontown-coffee-week05-qa", "-o", "json"]),
+    )
+    let value = rewrite(source)
+    let fields = obj(value)
+    fields["metadata"] = { "name": name, "namespace": ns }
+    ignore(fields.remove("status"))
+    if kind == "service" {
+      let spec = obj(get(value, "spec"))
+      for
+        key in [
+          "clusterIP", "clusterIPs", "ipFamilies", "ipFamilyPolicy", "healthCheckNodePort",
+        ] {
+        ignore(spec.remove(key))
+      }
+    }
+    if kind == "configmap" {
+      let data = obj(get(value, "data"))
+      let settings = @json.parse(str(data.get("event.json").unwrap()))
+      let now = @async.now().reinterpret_as_uint64()
+      obj(settings)["opens_ms"] = Json::string((now - 60000UL).to_string())
+      obj(get(settings, "brief"))["deadline_ms"] = Json::string(
+        (now + 7200000UL).to_string(),
+      )
+      obj(settings)["voting_opens_ms"] = Json::string(
+        (now + 7260000UL).to_string(),
+      )
+      obj(settings)["voting_closes_ms"] = Json::string(
+        (now + 7500000UL).to_string(),
+      )
+      obj(settings)["awards_ms"] = Json::string((now + 7600000UL).to_string())
+      obj(settings)["participant_quota"] = 5
+      obj(settings)["event_quota"] = 10
+      data["event.json"] = Json::string(settings.stringify())
+    }
+    apply(value, kind)
+  }
+  guard @json.parse(kube(["-n", ns, "get", "networkpolicy", "-o", "json"]))
+    is { "items": Array(policies), .. } else {
+    fail("Policies missing")
+  }
+  for policy in policies {
+    if get(get(policy, "spec"), "podSelector")
+      is { "matchLabels": { "app": "moontown-coffee-week05-qa", .. }, .. } {
+      let value = rewrite(policy)
+      let oldname = str(get(get(value, "metadata"), "name"))
+      obj(value)["metadata"] = { "name": oldname, "namespace": ns }
+      apply(value, oldname)
+    }
+  }
+  let provider = rewrite(
+    @json.parse(
+      kube([
+        "-n", "lunanexa", "get", "networkpolicy", "moontown-coffee-week05-qa", "-o",
+        "json",
+      ]),
+    ),
+  )
+  obj(provider)["metadata"] = { "name": name, "namespace": "lunanexa" }
+  apply(provider, "provider-policy")
+  println(
+    kube(["-n", ns, "rollout", "status", "deployment/" + name, "--timeout=55s"]),
+  )
+}

@@ -1,0 +1,38 @@
+{
+  "name": "equipment_manufacturing_trolley_js",
+  "path": "src/ui/landmark-studio/web/equipment-manufacturing-trolley.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./equipment-cutaway-st.js",
+      "items": {
+        "buildSpectraCarrier": "buildSpectraCarrier",
+        "buildTrolleyCover": "buildTrolleyCover",
+        "buildTrolleyMechanics": "buildTrolleyMechanics",
+        "hoistFloor": "hoistFloor",
+        "setTrolleyMotion": "setTrolleyMotion",
+        "SERIAL": "trolleySerial"
+      }
+    },
+    {
+      "source": "./equipment-workshop-core.js",
+      "items": {
+        "workshopTools": "workshopTools"
+      }
+    }
+  ],
+  "exports": [
+    "buildWorkshop"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

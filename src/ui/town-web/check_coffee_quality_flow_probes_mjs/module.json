@@ -1,0 +1,20 @@
+{
+  "name": "check_coffee_quality_flow_probes_mjs",
+  "path": "scripts/check-coffee-quality-flow-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

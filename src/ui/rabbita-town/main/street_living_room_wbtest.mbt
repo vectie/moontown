@@ -53,7 +53,7 @@ test "arrival cards never promote drafts or private stories and choose next even
       { "id": "published", "state": "published", "title": "公开故事" },
     ],
     "events": [
-      { "id": "archive", "state": "ended" },
+      { "id": "archive", "state": "ended", "ends_ms": 4500 },
       { "id": "late", "state": "published", "starts_ms": 3000, "ends_ms": 4000 },
       { "id": "next", "state": "published", "starts_ms": 2000, "ends_ms": 3000 },
       {
@@ -164,6 +164,40 @@ test "arrival camera uses registered center and cannot change road calibration" 
     (center.origin.x, center.origin.y, center.east.x, center.south.y),
   )
   calibration_test_gentle_asset(false)
+  canvas_frame_test_remove_harness()
+}
+
+///|
+fn street_test_viewport(width : Int32, height : Int32) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_width : @bridge.V, v_height : @bridge.V) => {
+        let v_c : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("energy-valley-canvas")],
+        )
+        @bridge.put(v_c, "clientWidth", v_width) |> ignore
+        @bridge.put(v_c, "clientHeight", v_height) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(width), @bridge.value(height)],
+    ),
+  )
+}
+
+///|
+test "street settles from desktop dimensions to phone without retaining desktop zoom" {
+  canvas_frame_test_install_harness(true)
+  town_landmarks_init()
+  street_test_viewport(1280, 800)
+  prepare_street_living_room_camera(true)
+  let large = golden_valley_camera_zoom()
+  street_test_viewport(390, 844)
+  prepare_street_living_room_camera(true)
+  let phone = golden_valley_camera_zoom()
+  assert_true(large > phone && phone > 1.35 && phone <= 6.4)
+  prepare_street_living_room_camera(false)
   canvas_frame_test_remove_harness()
 }
 

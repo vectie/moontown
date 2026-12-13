@@ -1,6 +1,6 @@
 # Preserved 3D studies → calibrated town map
 
-2026-09-29. Work stays on `main`; this change does not commit or push.
+2026-09-29. Work stays on `main`, this change does not commit or push.
 
 ## What is preserved
 
@@ -39,7 +39,7 @@ The Amap coordinates are GCJ-02, not WGS84. Do not paste those values into OSM
 registration. The campus anchors above are approximate inferred WGS84 centers,
 not a claim of exact coordinate conversion or surveyed parcel boundaries. A
 surveyed footprint/entrance remains a refinement gate. Bridge studies also retain
-their original interpretive geometry and cropped 352 m decks; their source total
+their original interpretive geometry and cropped 352 m decks, their source total
 bridge lengths and main-span references are not interchangeable.
 
 The G3 and data-center interiors are **design portals hosted at Future Center**.
@@ -51,14 +51,14 @@ rooms, racks or machines exist beneath that real building.
 `main/town_landmarks.mbt` owns stable IDs, origins, local metre axes, footprint
 reservations and navigation state. It calls the existing geographic registration
 (`town_bearing_geo_to_ground`) without changing the terrain or calibrated roads.
-Buildings use geographic east/south; bridges rotate those axes onto their source
+Buildings use geographic east/south, bridges rotate those axes onto their source
 road alignment. Vertical height stays vertical.
 
 `web/town-map.js` is a browser rendering/UI boundary. It applies the MoonBit basis
 to the original 3D geometry, renders transparent orthographic tiles once, then
 releases its WebGL context. The normal Canvas2D town compositor draws those tiles
 with the same camera/zoom as the ground. It does not rotate a pre-rendered picture.
-Bridge deck height is normalized to the registered road plane; piers extend below
+Bridge deck height is normalized to the registered road plane, piers extend below
 that plane. A separate near-side rail/rib render handles crossing-agent occlusion.
 The study's rectangular terrain, roads, river and banks are not imported.
 
@@ -81,7 +81,7 @@ The new pure MoonBit `landmark_routes` package provides bounded endpoint snappin
 and shortest paths. Unconnected routes fail closed instead of drawing a straight
 line over water. A selected bridge can be traversed between its actual OSM way
 endpoints. The local navigation agent moves at constant arc-length speed, supports
-pause/resume/stop, and reports arrival. It is explicitly labeled as a simulation;
+pause/resume/stop, and reports arrival. It is explicitly labeled as a simulation,
 it does not claim that Codex/DeepSeek/GLM/Kimi performed a task.
 
 Building journeys currently stop at a nearby road node (maximum four map units),
@@ -112,25 +112,25 @@ Build from repository root:
 
 Exterior architectural reviews open in a modal with an explicit return-to-town
 button. Indoor and compute product journeys now use the town-owned space route
-described below; they no longer open independent iframe applications.
+described below, they no longer open independent iframe applications.
 
 ## Unified space integration — 2026-10-23
 
 One town route now owns navigation, entity inspection and work/request context.
 `main/spatial_scene.mbt` passes a small JSON presentation contract into a lazy
-Three.js viewport. The renderer emits inspection events; it cannot submit tasks,
+Three.js viewport. The renderer emits inspection events, it cannot submit tasks,
 assign machines or manufacture runtime facts. Existing town inspectors/actions
-remain authoritative. Exterior geometry, G3 and all five compute scales survive;
+remain authoritative. Exterior geometry, G3 and all five compute scales survive,
 independent reviewers remain available under Advanced.
 
 - Policy hall and other semantic buildings use `town_interior_study`, a MoonBit
   room layout reusing the original authored furniture. Each furniture group uses
-  the actual interaction-slot ID; list selection and mesh picking update the same
+  the actual interaction-slot ID, list selection and mesh picking update the same
   inspector. Resident sprites use accepted slot presences, not invented activity.
 - `?layer=indoor&building=future-center-g3` embeds the complete reference plan in
   the same shell, with 14 selectable zones. It is a distinct design space, not a
   renamed policy hall, and has no invented resident/task bindings.
-- Compute defaults to the hall. Design racks drill into servers and boards;
+- Compute defaults to the hall. Design racks drill into servers and boards,
   breadcrumbs retain rack/slot identity. Runtime machines are listed as logical
   endpoints until physical placement is verified. Remote services remain external
   MoonGate routes. A design rack click never assigns a real machine.
@@ -140,13 +140,13 @@ independent reviewers remain available under Advanced.
 - Orthographic default framing, shared outline icons and paper/sage controls
   follow the UI/UX skill's progressive-disclosure and state-preservation guidance.
   Orbit, top view, cutaway and Advanced flows inspect the same model. No flow
-  animation starts automatically; reduced-motion settings disable playback.
+  animation starts automatically, reduced-motion settings disable playback.
 - Renderer state is kept per space in memory (up to 16 spaces), including camera
   and compute depth. Returning through the lift restores it without a page reload.
   This is session navigation state, not persistence across a full browser reload.
   Native entity selection and work context stay in the MoonBit model.
 - Outdoor only loads a small route observer. Three.js/model data load on first
-  entry. Removed spaces release WebGL resources, textures, observers and frames;
+  entry. Removed spaces release WebGL resources, textures, observers and frames,
   idle scenes render on demand. A render failure retains the runtime list and
   native work panel, with a retry action.
 
@@ -166,8 +166,8 @@ deleted. These debug caches can be regenerated with MoonBit.
 ## Map refinement — campus setbacks and bridge readability
 
 The initial map review showed three presentation problems: approximate campus
-centers put the western wings close to the street; the original 352 m study decks
-looked undersized in the town; fine lattice and mullions aliased when a large
+centers put the western wings close to the street, the original 352 m study decks
+looked undersized in the town, fine lattice and mullions aliased when a large
 cached render was reduced directly to town zoom.
 
 The source studies remain unchanged. The map-only calibration is now:
@@ -180,7 +180,7 @@ The source studies remain unchanged. The map-only calibration is now:
 | Arch bridge | Center 116.46234725, 40.12283585; bearing between the two inner way nodes | Main-span fit rather than approach-to-approach bearing |
 | Both bridges | Length ×1.14, width ×1.28, vertical silhouette ×1.18 | Presentation scale only, deck still on the registered road plane |
 
-The local-metre offsets use the existing calibrated geographic basis; they are
+The local-metre offsets use the existing calibrated geographic basis, they are
 not raw screen-pixel nudges or changes to the global map registration. The
 nominal 263 × 151 m inner courtyard from each original study is retained to ground
 the buildings. The much larger studio terrain, road rectangles and banks remain
@@ -190,7 +190,7 @@ Bridge toes have short tapered, feathered shoulders (model X 168–204) to softe
 the transition from the deck to the existing road. These are visual transitions,
 not new graph edges. The original road SVG, terrain, graph nodes and 847 graph
 edges are unchanged. Near-side bridge occlusion uses the same published enlarged
-footprint as the map reservation rather than a separate hard-coded hit box.
+footprint as the map reservation instead of a separate hard-coded hit box.
 
 Tiles now bake at up to 4× (2048 px cap), with progressive 2:1 downsample levels.
 Canvas compositing chooses a level for the current zoom and backing-store scale,
@@ -199,15 +199,15 @@ pixel-art characters keep their own rendering treatment. This addresses thin
 detail shimmer without blurring the entire town or running continuous WebGL.
 
 Regression coverage: 11 registration/bearing/routing tests, including coupled
-door/setback movement, courtyard reservation, main-span axis and enlargement;
+door/setback movement, courtyard reservation, main-span axis and enlargement,
 the unchanged original studio retains its 17 passing tests. Calibration is still
 reference-led design fitting, not surveyed placement or an as-built bridge model.
 
 Final browser checks: both campus setbacks/courtyard edges inspected at focus
-zoom; full-town reduction inspected; Center → Vision reached arrival; wave bridge
-reached arrival; arch bridge paused at 84% on the deck, resumed and reached
+zoom, full-town reduction inspected, Center → Vision reached arrival, wave bridge
+reached arrival, arch bridge paused at 84% on the deck, resumed and reached
 arrival. Original wave study still opens in the map portal. Browser error log was
-empty; model/navigation readiness were `ready`, and `wenyuRiversideShiftsApplied`
+empty, model/navigation readiness were `ready`, and `wenyuRiversideShiftsApplied`
 remained `false`. Release assembly verified 303 files / 71.2 MiB. No commit or push.
 
 ## Future Center siting verification

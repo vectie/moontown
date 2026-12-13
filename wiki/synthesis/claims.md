@@ -79,8 +79,8 @@ Not yet established here:
 - an independently documented registry contract spanning the projects beyond
   those surfaces
 
-This claim is intentionally narrower than the prior stack-only materialization;
-the current source set supports provider-backed execution but not a broader
+This claim is intentionally narrower than the prior stack-only materialization.
+The current source set supports provider-backed execution, but not a broader
 registry specification.
 
 ### 5. The keeper boundary is real as a handoff seam, but not fully implemented

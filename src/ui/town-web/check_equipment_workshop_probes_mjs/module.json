@@ -1,0 +1,27 @@
+{
+  "name": "check_equipment_workshop_probes_mjs",
+  "path": "scripts/check-equipment-workshop-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8",
+    "probe9"
+  ],
+  "deferred": [
+    "./vendor/moonrend-v1.js",
+    "./equipment-cutaway.js",
+    "./equipment-workshop.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

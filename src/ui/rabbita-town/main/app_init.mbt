@@ -131,7 +131,8 @@ fn init_model() -> Model {
     street_overview: ["overview", "region"].contains(
       current_browser_query_param("view"),
     ),
-    street_motion: None,
+    street_motion: street_return_motion(),
+    street_target_id: "",
     street_visit: "",
     street_visit_generation: 0,
     street_seated: false,
@@ -297,6 +298,12 @@ fn init_model() -> Model {
     ],
     map_lab_selected_id: "",
     map_lab_draft: None,
+    map_lab_evaluating: false,
+    map_lab_review: false,
+    map_lab_multi: false,
+    map_lab_selected_buildings: [],
+    map_lab_moving: false,
+    map_lab_blocked: None,
     map_lab_feedback: "",
     map_lab_query: "",
   }

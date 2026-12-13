@@ -3,6 +3,7 @@
 /// Keep navigation labels visible; only conventional utility controls go icon-only.
 fn town_ui_icon(name : String) -> @rabbita.Html {
   let path = match name {
+    "down" => "M6 9l6 6 6-6"
     "close" => "M6 6l12 12M18 6L6 18"
     "back" => "M15 5l-7 7 7 7M8 12h13"
     "forward" => "M9 5l7 7-7 7M3 12h13"

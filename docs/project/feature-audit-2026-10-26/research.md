@@ -4,13 +4,13 @@
 
 ## 口径与验收边界
 
-- 按独立用户能力列项；保存、重新打开、下载、刷新等同一能力的操作不分别计数。
+- 按独立用户能力列项，保存、重新打开、下载、刷新等同一能力的操作不分别计数。
 - 状态统一为 **可用 / 条件可用 / 演示 / 未完成**。范围另行说明“本地作者工具”“本地 CLI”“跨产品”等。
-- **可用**：存在完整本地实现及明确操作路径；不代表本轮实际执行验收或当前线上已开放。
-- **条件可用**：实现存在，但完整旅程依赖已配置的 runtime、身份、Book、transport 或已有真实结果等条件。
-- 本轮仅阅读代码、接口和历史文档；没有执行研究、调用模型、登录账户、改动业务数据、重跑测试或重新验收生产。测试文件存在不作为本轮通过证据。
+- **可用**：存在完整本地达成及明确操作路径，并未表明本轮实际执行验收或当前线上已开放。
+- **条件可用**：达成存在，但完整旅程依赖已配置的 runtime、身份、Book、transport 或已有真实结果等条件。
+- 本轮仅阅读代码、接口和历史文档，没有执行研究、调用模型、登录账户、改动业务数据、重跑测试或重新验收生产。测试文件存在未当作本轮通过证据。
 - 本链没有足够证据将整条旅程标为“当前 8443 生产已验收”。历史本地 staging 运行与线上用户可用必须分开。
-- **跨链路去重**：R01 是材料链 **K11** 的关注创建入口；R02 是材料链 **K19** 的 PDF 研究创建部分。为完整呈现入口保留两行，但总表应使用别名归并，不能再算两项主能力。
+- **跨链路去重**：R01 是材料链 **K11** 的关注创建入口，R02 是材料链 **K19** 的 PDF 研究创建部分。为完整呈现入口保留两行，但总表应使用别名归并，不能再算两项主能力。
 
 ## 完整清单
 
@@ -52,13 +52,13 @@
 
 ## 演示和历史证据必须单独标识
 
-- 本链没有将独立主能力列为“演示”；**这不代表所有样例内容都是真实业务**。
-- [oneoff fixture](/Users/kq/Workspace/moontown/docs/ONEOFF_COLLABORATION.md:56) 无外部模型、provider 或真实 Agent dispatch；它验证生产存储路径，但不证明真实业务结果。
+- 本链没有将独立主能力列为“演示”，**这并未表明所有样例内容都是真实业务**。
+- [oneoff fixture](/Users/kq/Workspace/moontown/docs/ONEOFF_COLLABORATION.md:56) 无外部模型、provider 或真实 Agent dispatch，它验证生产存储路径，但不证明真实业务结果。
 - [Idea Salon fixture](/Users/kq/Workspace/moontown/docs/IDEA_SALON.md:55) 不证明自主涌现、真实 provider 质量或公司承诺。
-- [claim-comparison samples](/Users/kq/Workspace/moontown/docs/CLAIM_COMPARISON.md:84) 是合成资料。样例应标“演示资料”，不能把样例成功升级为线上可用。
+- [claim-comparison samples](/Users/kq/Workspace/moontown/docs/CLAIM_COMPARISON.md:84) 是合成资料。样例应标“演示资料”，不能将样例成功升级为线上可用。
 - [2026-08-01 本地 staging 记录](/Users/kq/Workspace/moontown/docs/DEPLOYMENT_HANDOFF.md:231) 记载真实 `gpt-5.6-sol` 的 Supervisor、child worker 成功及重启回放。这是历史本地跨产品证据，不是当下 8443 验收。
-- [同次 WeChat UI 资格化未通过](/Users/kq/Workspace/moontown/docs/DEPLOYMENT_HANDOFF.md:255)：DevTools service port 未开启；不能记为已通过 UI-to-UI。
-- 历史文档中的 production 未部署等时点结论不能覆盖最新部署事实；本文件只将其用于限定那次证据，不判断当前公共门户是否部署成功。
+- [同次 WeChat UI 资格化未通过](/Users/kq/Workspace/moontown/docs/DEPLOYMENT_HANDOFF.md:255)：DevTools service port 未开启，不能记为已通过 UI-to-UI。
+- 历史文档中的 production 未部署等时点结论不能覆盖最新部署事实，本文件只将其用于限定那次证据，不判断当前公共门户是否部署成功。
 
 ## 状态计数与收敛建议
 
@@ -69,6 +69,6 @@
 
 主入口建议收敛为：**关注、创建研究、协作任务、我的 Agent、待我审核、成果、继续研究**。它们是导航结构，不是重新增加七项能力。
 
-R13/R14 及详细证据/诊断从上下文 Advanced 进入；R16 只留开发者路线图。R07 成果库应上提，而不是把所有复杂能力一律隐藏。
+R13/R14 及详细证据/诊断从上下文 Advanced 进入，R16 只留开发者路线图。R07 成果库应上提，而不是将所有复杂能力一律隐藏。
 
-本建议使用 MoonBit 项目规范核对实现，并应用 UI/UX `product-journeys` 的“用户决策与系统证据事件分离”原则：简化前台步骤，不移除后端权限、证据校验、审核、幂等和不确定执行恢复边界。没有进行浏览器视觉验收。
+本建议使用 MoonBit 项目规范核对实现，并应用 UI/UX `product-journeys` 的“用户决策与系统证据事件分离”原则：简化前台步骤，不移除后端权限、证据校验、审核、幂等和不确定执行恢复边界。没有执行浏览器视觉验收。

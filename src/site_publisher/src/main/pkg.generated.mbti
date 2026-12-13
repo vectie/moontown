@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown-site-publisher/main"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Asset
+
+type Bundle
+
+type Preview
+
+#derive(@json.FromJson, @json.ToJson)
+type Revision
+
+#derive(@json.FromJson, @json.ToJson)
+type Site
+
+type State
+
+// Type aliases
+
+// Traits

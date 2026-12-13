@@ -199,48 +199,50 @@ function _M0FP36vectie14moontown_2dweb17coffee__claim__js10initialize(_bindings)
   const v_coffee_claim = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
   const _p$2 = (v_event, arg_1) => {
     const v_now = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_1, () => _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Date"), "now", []));
-    const _p$3 = "banxing-coffee-20261130";
-    const _p$4 = "banxing-coffee-week04-qa-20261127";
-    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$3, _p$4]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]))) {
-      const _p$5 = "coffee/community-qr.png";
-      const _tmp = { _0: "src", _1: _p$5 };
-      const _p$6 = "community";
-      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, { _0: "kind", _1: _p$6 }, { _0: "expired", _1: false }], 3));
-    }
-    const _p$5 = "banxing-coffee-20261123";
-    const _p$6 = "banxing-coffee-week03-qa-20261123";
-    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$5, _p$6]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]))) {
-      const _p$7 = "coffee/claim-group-20261123.jpg";
+    const _p$3 = "banxing-coffee-20261207";
+    const _p$4 = "banxing-coffee-week05-qa-20261207";
+    const _p$5 = "banxing-coffee-20261130";
+    const _p$6 = "banxing-coffee-week04-qa-20261127";
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$3, _p$4, _p$5, _p$6]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]))) {
+      const _p$7 = "coffee/community-qr.png";
       const _tmp = { _0: "src", _1: _p$7 };
-      const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Date");
-      const _p$8 = "2026-11-30T00:00:00+08:00";
-      const _p$9 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_now, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "parse", [_p$8]), ">=");
-      const _tmp$3 = { _0: "expired", _1: _p$9 };
-      const _p$10 = "11月30日";
-      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, _tmp$3, { _0: "validUntil", _1: _p$10 }], 3));
+      const _p$8 = "community";
+      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, { _0: "kind", _1: _p$8 }, { _0: "expired", _1: false }], 3));
     }
-    const _p$7 = "banxing-coffee-20261116";
-    const _p$8 = "banxing-coffee-week02-qa-20261116";
+    const _p$7 = "banxing-coffee-20261123";
+    const _p$8 = "banxing-coffee-week03-qa-20261123";
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$7, _p$8]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]))) {
-      const _p$9 = "coffee/claim-group-20261116.jpg";
+      const _p$9 = "coffee/claim-group-20261123.jpg";
       const _tmp = { _0: "src", _1: _p$9 };
       const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Date");
-      const _p$10 = "2026-11-23T00:00:00+08:00";
+      const _p$10 = "2026-11-30T00:00:00+08:00";
       const _p$11 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_now, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "parse", [_p$10]), ">=");
       const _tmp$3 = { _0: "expired", _1: _p$11 };
-      const _p$12 = "11月23日";
+      const _p$12 = "11月30日";
       return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, _tmp$3, { _0: "validUntil", _1: _p$12 }], 3));
     }
-    const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_event_ids.val, "has", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]));
-    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$9)) {
+    const _p$9 = "banxing-coffee-20261116";
+    const _p$10 = "banxing-coffee-week02-qa-20261116";
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$9, _p$10]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]))) {
+      const _p$11 = "coffee/claim-group-20261116.jpg";
+      const _tmp = { _0: "src", _1: _p$11 };
+      const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Date");
+      const _p$12 = "2026-11-23T00:00:00+08:00";
+      const _p$13 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_now, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "parse", [_p$12]), ">=");
+      const _tmp$3 = { _0: "expired", _1: _p$13 };
+      const _p$14 = "11月23日";
+      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, _tmp$3, { _0: "validUntil", _1: _p$14 }], 3));
+    }
+    const _p$11 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_event_ids.val, "has", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "id")]));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$11)) {
       return _M0FP36vectie14moontown_2dweb6bridge11null__value;
     }
-    const _p$10 = "coffee/claim-group-20261109.jpg";
-    const _tmp = { _0: "src", _1: _p$10 };
+    const _p$12 = "coffee/claim-group-20261109.jpg";
+    const _tmp = { _0: "src", _1: _p$12 };
     const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Date");
-    const _p$11 = "2026-11-16T00:00:00+08:00";
-    const _p$12 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_now, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "parse", [_p$11]), ">=");
-    return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, { _0: "expired", _1: _p$12 }], 2));
+    const _p$13 = "2026-11-16T00:00:00+08:00";
+    const _p$14 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_now, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "parse", [_p$13]), ">=");
+    return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, { _0: "expired", _1: _p$14 }], 2));
   };
   v_claim_group.val = _p$2;
   const _p$3 = (arg_0) => {

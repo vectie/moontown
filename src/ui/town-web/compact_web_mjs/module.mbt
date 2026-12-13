@@ -3,6 +3,13 @@
 /// It never scans strings, comments, HTML or user-supplied code for expressions.
 priv struct UnitSource {
   code : String
+  cells : Bool
+  shared : Bool
+  equipment : Bool
+  field_keys : Map[Int32, String]
+  field_values : Map[Int32, @bridge.V]
+  patches : Map[Int32, String]
+  installers : Map[String, @bridge.V]
 }
 
 ///|
@@ -42,6 +49,16 @@ fn UnitSource::literal(self : UnitSource, node : @bridge.V) -> String? {
   guard kind(array) == "ArrayExpression" else { return None }
   let fields = []
   for field in @bridge.entries(prop(array, "elements")) {
+    if self.equipment && kind(field) == "Identifier" {
+      let binding = symbol(field)
+      if self.field_keys.get(@bridge.number(prop(field, "start")).to_int())
+        is Some(key) {
+        fields.push(key + ":" + binding)
+      } else {
+        fields.push("[" + binding + "._0]:" + binding + "._1")
+      }
+      continue
+    }
     guard kind(field) == "ObjectExpression" else { return None }
     let pair = prop(field, "properties")
     guard @bridge.number(prop(pair, "length")).to_int() == 2 &&
@@ -77,15 +94,79 @@ fn UnitSource::specialize(
   parts : Array[String],
 ) -> String? {
   let name = symbol(prop(node, "callee"))
-  guard name.strip_prefix("_M0FP36vectie14moontown_2dweb6bridge") is Some(op) else {
-    return None
+  let tag = match name.strip_prefix("_M0FP36vectie14moontown_2dweb6bridge") {
+    Some(_) as tag => tag
+    None =>
+      name.strip_prefix("_M0FP36vectie14moontown_2dweb18equipment__support")
   }
+  guard tag is Some(op) else { return None }
   let args = prop(node, "arguments")
   let first = prop(args, "0")
   let second = prop(args, "1")
   let a = parts.get(1).unwrap_or("")
   let b = parts.get(2).unwrap_or("")
   let c = parts.get(3).unwrap_or("")
+  if self.equipment {
+    match op.to_owned() {
+      "3get" | "8required" if a == "bindings" &&
+        b == "\"Rend\"" &&
+        self.code.contains("\"Rend\": townImport0") =>
+        return Some("townImport0")
+      "3get" | "8required" => {
+        let key = if symbol(prop(second, "callee")) ==
+          "_M0FP36vectie14moontown_2dweb6bridge4text" {
+          self.rewrite(prop(prop(second, "arguments"), "0"))
+        } else {
+          b
+        }
+        let access = if op == "8required" ||
+          a == "Math" ||
+          a == "townImport0" ||
+          a == "bindings" {
+          "["
+        } else {
+          "?.["
+        }
+        return Some("(" + a + access + key + "])")
+      }
+      "7protect" if kind(first) == "ArrowFunctionExpression" &&
+        kind(second) == "ArrowFunctionExpression" =>
+        return Some(
+          "(()=>{try{(" + a + ")()}catch(cause){(" + b + ")(cause)}})()",
+        )
+      "4kind" => return Some("(typeof " + a + ")")
+      "6spread" if kind(first) == "ArrayExpression" => {
+        let pieces : Array[String] = []
+        for chunk in @bridge.entries(prop(first, "elements")) {
+          let expr = self.rewrite(chunk)
+          if symbol(prop(chunk, "callee")) ==
+            "_M0FP36vectie14moontown_2dweb6bridge4list" &&
+            expr.has_prefix("[") {
+            if expr != "[]" {
+              pieces.push(arguments(expr))
+            }
+          } else if expr.has_prefix("(Array)[\"from\"](") &&
+            expr.has_suffix(")") {
+            pieces.push("...(" + expr[16:expr.length() - 1].to_owned() + ")")
+          } else {
+            pieces.push("...(" + expr + ")")
+          }
+        }
+        return Some("[" + pieces.join(",") + "]")
+      }
+      "9defaulted" if kind(first) == "Identifier" =>
+        return Some("(" + a + "===void 0?(" + b + ")():" + a + ")")
+      "4text" if kind(first) == "Literal" =>
+        return Some(
+          @bridge.text(
+            @bridge.call(@bridge.global("JSON"), "stringify", [
+              @bridge.value(@bridge.text(prop(first, "value"))),
+            ]),
+          ),
+        )
+      _ => ()
+    }
+  }
   match op.to_owned() {
     "3get" if kind(second) == "Literal" || kind(second) == "Identifier" =>
       Some("(" + a + "?.[" + b + "])")
@@ -148,6 +229,17 @@ fn nodes(node : @bridge.V) -> Array[@bridge.V] {
 
 ///|
 fn UnitSource::rewrite(self : UnitSource, node : @bridge.V) -> String {
+  if self.equipment {
+    if self.field_values.get(field(node, "start")) is Some(value) {
+      return self.rewrite(value)
+    }
+    if self.patches.get(field(node, "start")) is Some(code) {
+      return code
+    }
+    if self.special_cell(node) is Some(code) {
+      return code
+    }
+  }
   if kind(node) == "NewExpression" {
     let ctor = symbol(prop(node, "callee"))
     if ctor.has_prefix("_M0TP36vectie14moontown_2dweb") &&
@@ -167,7 +259,15 @@ fn UnitSource::rewrite(self : UnitSource, node : @bridge.V) -> String {
     if start < cursor {
       continue
     }
-    let raw = self.rewrite(item)
+    let raw = if self.equipment &&
+      (kind(node) == "BinaryExpression" || kind(node) == "UnaryExpression") &&
+      ["-", "*", "/", "%", "**"].contains(@bridge.text(prop(node, "operator"))) &&
+      symbol(prop(item, "callee")) ==
+      "_M0FP36vectie14moontown_2dweb6bridge6number" {
+      "(" + self.rewrite(prop(prop(item, "arguments"), "0")) + ")"
+    } else {
+      self.rewrite(item)
+    }
     let next = if [
         "ConditionalExpression", "LogicalExpression", "AssignmentExpression", "BinaryExpression",
         "SequenceExpression",
@@ -206,9 +306,35 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ("ecmaVersion", @bridge.value("latest")),
       ]),
     ])
-    let src : UnitSource = { code, }
+    let equipment = code.has_prefix(
+      "// Generated from src/ui/town-web/equipment_",
+    )
+    let shared = equipment &&
+      !code.has_prefix(
+        "// Generated from src/ui/town-web/equipment_rendering_js/",
+      ) &&
+      code.contains("_M0FP36vectie14moontown_2dweb17equipment__shapes")
+    let src : UnitSource = {
+      code,
+      equipment,
+      shared,
+      cells: !code.contains("_State_0"),
+      field_keys: {},
+      field_values: {},
+      patches: {},
+      installers: {},
+    }
+    if equipment {
+      src.prepare_fields(tree)
+      src.prepare(tree)
+    }
+    let prefix = if shared {
+      "import * as equipmentRenderer from './equipment-rendering.js'\n"
+    } else {
+      ""
+    }
     let result = @bridge.invoke(prop(bindings, "transformSync"), [
-      @bridge.value(src.rewrite(tree)),
+      @bridge.value(prefix + src.rewrite(tree)),
       @bridge.object([
         (
           "mangleProps",
@@ -222,6 +348,38 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ("legalComments", @bridge.value("none")),
       ]),
     ])
+    if equipment {
+      let minified = @bridge.invoke(prop(bindings, "minify_sync"), [
+        @bridge.value(
+          pool_literals(
+            @bridge.text(prop(result, "code")),
+            prop(bindings, "parse"),
+          ),
+        ),
+        @bridge.object([
+          ("module", @bridge.value(true)),
+          ("ecma", @bridge.value(2022)),
+          ("compress", @bridge.object([("passes", @bridge.value(3))])),
+        ]),
+      ])
+      let compacted = @bridge.text(prop(minified, "code"))
+      if compacted.length() < 3000 {
+        return compacted + "\n"
+      }
+      let pooled = pool_properties(compacted, prop(bindings, "parse"))
+      if pooled == compacted {
+        return compacted + "\n"
+      }
+      let final_form = @bridge.invoke(prop(bindings, "minify_sync"), [
+        @bridge.value(pooled),
+        @bridge.object([
+          ("module", @bridge.value(true)),
+          ("ecma", @bridge.value(2022)),
+          ("compress", @bridge.object([("passes", @bridge.value(3))])),
+        ]),
+      ])
+      return @bridge.text(prop(final_form, "code")) + "\n"
+    }
     @bridge.text(prop(result, "code"))
   }
   @bridge.object([("compact", @bridge.value(compact))])

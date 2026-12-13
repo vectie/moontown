@@ -17,7 +17,7 @@ MoonClaw = temporary executor/participant/reviewer
 MoonDesk = human-facing desktop/file manager for books and artifacts
 ```
 
-For the building task specifically, model it as a document protocol, not a single job:
+For the building task in detail, model it as a document protocol, not a single job:
 
 ```text
 building/
@@ -53,7 +53,7 @@ So for a Research Salon building:
 -> agents go back to their home books
 ```
 
-This matches the Linux philosophy baseline: files/books are the stable interface. The system should avoid hidden state and avoid making agent runs the source of truth. Agent runs are like processes; documents are the filesystem.
+This matches the Linux philosophy baseline: files/books are the stable interface. The system should avoid hidden state and avoid making agent runs the source of truth. Agent runs are like processes, documents are the filesystem.
 
 ## Core Idea
 
@@ -149,8 +149,8 @@ review queues, but the product concept is the protocol place.
   per-domain reasoning.
 - Self-patching is allowed only as a bounded document protocol: PlanBook names
   the gap, target files, acceptance criteria, validation commands, and output
-  contract; MoonClaw launches the configured Codex ACP target; Codex patches the
-  repository; PlanBook records validation, diff hygiene, commit readiness, and
+  contract, MoonClaw launches the configured Codex ACP target, Codex patches the
+  repository, PlanBook records validation, diff hygiene, commit readiness, and
   review evidence.
 - ACP configuration is only a route. It becomes accepted self-patching evidence
   only after a `planbook.repair.patch_receipt.v1` receipt proves source-root

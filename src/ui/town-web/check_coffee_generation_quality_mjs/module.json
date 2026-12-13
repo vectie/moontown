@@ -1,0 +1,25 @@
+{
+  "name": "check_coffee_generation_quality_mjs",
+  "path": "scripts/check-coffee-generation-quality.mjs",
+  "imports": [
+    {
+      "source": "./check-coffee-generation-quality-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

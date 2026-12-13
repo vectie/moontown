@@ -1,0 +1,13 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+// Serve the assembled product. EQUIPMENT_URL can also select the source viewer.
+// Use EQUIPMENT_MODELS_ONLY=1 to check model animation while editing a tool.
+async fn main {
+  @shell.Cmd("node", ["scripts/check-equipment-cutaway.mjs"]).run()
+}

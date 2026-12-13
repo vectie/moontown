@@ -565,7 +565,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.call(@bridge.global("Object"), "assign", [
           object_3896,
           @bridge.invoke(@bridge.get(bindings, "launchPayload"), [
-            v_launch, v_app,
+            {
+              let object_3914 = @bridge.object([])
+              @bridge.call(@bridge.global("Object"), "assign", [
+                object_3914, v_launch,
+              ])
+              |> ignore
+              @bridge.put(
+                object_3914,
+                "lesson",
+                @bridge.value("  private-lesson  "),
+              )
+              |> ignore
+              object_3914
+            },
+            v_app,
           ]),
         ])
         |> ignore
@@ -589,6 +603,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         |> ignore
         object_3896
       }
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(v_activity, "lesson"),
+        @bridge.value("private-lesson"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.call(@bridge.global("Reflect"), "has", [
+          @bridge.invoke(@bridge.get(bindings, "launchPayload"), [
+            v_launch, v_app,
+          ]),
+          @bridge.value("lesson"),
+        ]),
+        @bridge.value(false),
+      ])
+      |> ignore
       let v_rows : @bridge.V = @bridge.invoke(
         @bridge.get(bindings, "launchPreviewRows"),
         [v_activity],
@@ -613,8 +642,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.call(@bridge.get(bindings, "assert"), "deepEqual", [
         @bridge.call(v_rows, "find", [
           @bridge.value((arg_0 : @bridge.V) => {
-            let group_4245 : @bridge.V = arg_0
-            let v_label : @bridge.V = @bridge.get(group_4245, "0")
+            let group_4389 : @bridge.V = arg_0
+            let v_label : @bridge.V = @bridge.get(group_4389, "0")
             @bridge.value(@bridge.equal(v_label, @bridge.value("投票截止")))
           }),
         ]),
@@ -627,7 +656,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.call(@bridge.get(bindings, "assert"), "doesNotMatch", [
         v_preview,
         @bridge.construct(@bridge.global("RegExp"), [
-          @bridge.value("private-contact|private-plan|private\\/provider"),
+          @bridge.value(
+            "private-lesson|private-contact|private-plan|private\\/provider",
+          ),
           @bridge.value(""),
         ]),
       ])

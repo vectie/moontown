@@ -1,0 +1,34 @@
+{
+  "name": "equipment_cutaway_st_js",
+  "path": "src/ui/landmark-studio/web/equipment-cutaway-st.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./equipment-cutaway-geometry.js",
+      "items": {
+        "assembly": "assembly",
+        "rig": "rig"
+      }
+    }
+  ],
+  "exports": [
+    "trolleySerial",
+    "buildTrolleyCover",
+    "buildSpectraCarrier",
+    "hoistFloor",
+    "buildTrolleyMechanics",
+    "setTrolleyMotion",
+    "buildCutaway"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

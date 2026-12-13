@@ -71,10 +71,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   })
   v_account_projection_for_moon.val = @bridge.value((v_account : @bridge.V) => {
     let v_projection : @bridge.V = {
-      let object_1461 = @bridge.object([])
-      @bridge.call(@bridge.global("Object"), "assign", [object_1461, v_account])
+      let object_1525 = @bridge.object([])
+      @bridge.call(@bridge.global("Object"), "assign", [object_1525, v_account])
       |> ignore
-      object_1461
+      object_1525
     }
     if @bridge.truth(
         @bridge.value(
@@ -509,7 +509,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.missing
       })
       |> ignore
-      let group_6292 : @bridge.V = @bridge.resolve(
+      let group_6119 : @bridge.V = @bridge.resolve(
         @bridge.checked_call(@bridge.global("Promise"), "all", [
           @bridge.list([
             @bridge.invoke(
@@ -523,19 +523,27 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ]),
         ]),
       )
-      let group_6293 : @bridge.V = @bridge.get(group_6292, "0")
+      let group_6120 : @bridge.V = @bridge.get(group_6119, "0")
       let v_install_account_management : @bridge.V = @bridge.get(
-        group_6293, "installAccountManagement",
+        group_6120, "installAccountManagement",
       )
-      let group_6323 : @bridge.V = @bridge.get(group_6292, "1")
+      let group_6150 : @bridge.V = @bridge.get(group_6119, "1")
       let v_install_pack_bridge_panel : @bridge.V = @bridge.get(
-        group_6323, "installPackBridgePanel",
+        group_6150, "installPackBridgePanel",
       )
       @bridge.checked_invoke(v_install_account_management, []) |> ignore
       @bridge.checked_invoke(v_install_pack_bridge_panel, []) |> ignore
       @bridge.missing
     })
   })
+  @bridge.put(
+    @bridge.global("globalThis"),
+    "__moonTownLoadCoffee",
+    @bridge.value(() => {
+      @bridge.invoke(@bridge.get(bindings, "load:./coffee-entry.js"), [])
+    }),
+  )
+  |> ignore
   @bridge.put(
     @bridge.global("globalThis"),
     "__moonTownLoadPanel",
@@ -646,7 +654,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       v_app.val,
       "innerHTML",
       @bridge.value(
-        "\n    <div class=\"boot-shell\">\n      <div class=\"boot-panel\">\n        <p class=\"boot-eyebrow\">MoonTown</p>\n        <h1 class=\"boot-headline\">Loading Rabbita Town</h1>\n        <p class=\"boot-copy\">Preparing city hall, moonbook houses, worker yard, and anomaly corner.</p>\n      </div>\n    </div>\n  ",
+        "\n    <div class=\"boot-shell\" role=\"status\">正在进入小镇…</div>\n  ",
       ),
     )
     |> ignore

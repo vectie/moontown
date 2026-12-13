@@ -1,0 +1,5 @@
+import {
+  "vectie/moontown-web/bridge",
+}
+
+supported_targets = "js"

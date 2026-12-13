@@ -68,7 +68,7 @@ the panel.
 - Verify budget deductions and Dashboard’s self-built count.
 - Inspect a self-built building and demolish it.
 - Verify the 50% refund and removal.
-- Place road and forest tiles; verify explicit success feedback.
+- Place road and forest tiles, verify explicit success feedback.
 - Quit and reopen the installed app.
 
 Result: invalid placement explains the exact recovery, construction events and
@@ -112,11 +112,11 @@ Day 1 with custom construction removed.
   `@rabbita/vite` `0.2.0`.
 - Lepusa `verify macos --strict`: pass.
 - Lepusa bundle materialization: `verified: true`.
-- DMG contains MoonTown and an `/Applications` shortcut; visually inspected in
+- DMG contains MoonTown and an `/Applications` shortcut, visually inspected in
   Finder.
 - DMG-installed copy launches at
   `lepusa://packaged/main/index.html`.
-- Packaged web surface: 4 files, 0.3 MiB; installed app: 3.4 MiB; DMG:
+- Packaged web surface: 4 files, 0.3 MiB, installed app: 3.4 MiB, DMG:
   2,182,907 bytes.
 - Signature is valid before and after first launch.
 - No `.moontown` or `.moonsuite` state was written inside
@@ -135,7 +135,7 @@ Day 1 with custom construction removed.
 - Native close leaves no MoonTown launcher or Lepusa runtime process behind.
 - Product commit `8550a55ad4f9a1e07544d3b786022d2c14afcebd` is present on
   GitHub `main`, and `v0.1.0` points to that exact commit.
-- GitHub reports both release assets uploaded; the published DMG digest matches
+- GitHub reports both release assets uploaded, the published DMG digest matches
   the local digest and a fresh release download passes the published checksum.
 - DMG SHA-256:
   `71d885b48558f12ba26cd0d3d803412bd1dc0da31317d5e769354b5eb3d342c2`.
@@ -143,7 +143,7 @@ Day 1 with custom construction removed.
 
 Current temporary artifact:
 `/tmp/moontown-release.OCxxsQ/bundle/moontown-0.1.0.dmg`.
-Superseded release/install directories were detached and moved to Trash; this
+Superseded release/install directories were detached and moved to Trash, this
 final candidate and its installed smoke-test copy remain available.
 
 Publication-ready local files:
@@ -186,7 +186,7 @@ Publication-ready local files:
   before promoting the release to stable.
 - Lepusa’s direct development command
   `run macos --launch --project lepusa.json` crashed with an invalid-memory
-  error. The handover’s bundled-runtime/DMG path works; the framework dev-launch
+  error. The handover’s bundled-runtime/DMG path works, the framework dev-launch
   issue should still be tracked separately.
 - The production manifest correctly has `devtools: false`, so browser console
   and failed-request panels were not directly inspectable in the native

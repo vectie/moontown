@@ -60,6 +60,114 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ),
       )
       |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [
+            @bridge.value("#fab-overview"),
+          ]),
+          "click",
+          [],
+        ),
+      )
+      |> ignore
+      let v_pin : @bridge.V = @bridge.checked_call(v_view, "locator", [
+        @bridge.value("#fab-lot-pin"),
+      ])
+      @bridge.resolve(@bridge.checked_call(v_pin, "waitFor", [])) |> ignore
+      @bridge.checked_call(v_assert.val, "equal", [
+        @bridge.resolve(@bridge.checked_call(v_pin, "textContent", [])),
+        @bridge.value("WY-0241"),
+      ])
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [@bridge.value("#fab-lot")]),
+          "selectOption",
+          [@bridge.value("2")],
+        ),
+      )
+      |> ignore
+      @bridge.checked_call(v_assert.val, "equal", [
+        @bridge.resolve(@bridge.checked_call(v_pin, "textContent", [])),
+        @bridge.value("WY-0243"),
+      ])
+      |> ignore
+      @bridge.checked_call(v_assert.val, "match", [
+        @bridge.resolve(
+          @bridge.checked_call(
+            @bridge.checked_call(v_view, "locator", [
+              @bridge.value("#fab-stations [data-lot-destination]"),
+            ]),
+            "textContent",
+            [],
+          ),
+        ),
+        @bridge.construct(@bridge.global("RegExp"), [
+          @bridge.value("电性测试"),
+          @bridge.value(""),
+        ]),
+      ])
+      |> ignore
+      @bridge.resolve(@bridge.checked_call(v_pin, "click", [])) |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [
+            @bridge.value(
+              "#fab-stage[data-machine=\"TE-06\"][data-process-step=\"2\"]",
+            ),
+          ]),
+          "waitFor",
+          [],
+        ),
+      )
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(v_pin, "waitFor", [
+          @bridge.object([("state", @bridge.value("hidden"))]),
+        ]),
+      )
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [
+            @bridge.value("#fab-close-tool"),
+          ]),
+          "press",
+          [@bridge.value("Escape")],
+        ),
+      )
+      |> ignore
+      @bridge.checked_call(v_assert.val, "ok", [
+        @bridge.resolve(
+          @bridge.checked_call(v_pin, "evaluate", [
+            @bridge.get(@bridge.get(bindings, "probes"), "probe0"),
+          ]),
+        ),
+      ])
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [@bridge.value("#fab-lot")]),
+          "selectOption",
+          [@bridge.value("0")],
+        ),
+      )
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_invoke(v_screenshot.val, [
+          v_page,
+          @bridge.value("overview-batch"),
+        ]),
+      )
+      |> ignore
+      @bridge.resolve(
+        @bridge.checked_call(
+          @bridge.checked_call(v_view, "locator", [@bridge.value("#fab-walk")]),
+          "click",
+          [],
+        ),
+      )
+      |> ignore
       let v_itinerary : @bridge.V = @bridge.checked_call(v_view, "locator", [
         @bridge.value("#fab-itinerary"),
       ])
@@ -648,11 +756,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.value("插座测试"),
         ]),
       ])
-      for item_5064 in @bridge.entries(v_tools) {
-        let group_5074 : @bridge.V = item_5064
-        let v_name : @bridge.V = @bridge.get(group_5074, "0")
-        let v_id : @bridge.V = @bridge.get(group_5074, "1")
-        let v_step : @bridge.V = @bridge.get(group_5074, "2")
+      for item_5821 in @bridge.entries(v_tools) {
+        let group_5831 : @bridge.V = item_5821
+        let v_name : @bridge.V = @bridge.get(group_5831, "0")
+        let v_id : @bridge.V = @bridge.get(group_5831, "1")
+        let v_step : @bridge.V = @bridge.get(group_5831, "2")
         let v_prior : @bridge.V = @bridge.resolve(
           @bridge.checked_call(v_stage, "getAttribute", [
             @bridge.value("data-camera"),
@@ -750,13 +858,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         )
         |> ignore
         for
-          item_5673 in @bridge.entries(
+          item_6430 in @bridge.entries(
             @bridge.list([
               @bridge.value("#fab-tool-reference"),
               @bridge.value("#fab-process-reference"),
             ]),
           ) {
-          let v_source : @bridge.V = item_5673
+          let v_source : @bridge.V = item_6430
           @bridge.checked_call(v_assert.val, "match", [
             @bridge.resolve(
               @bridge.checked_call(
@@ -946,8 +1054,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           v_all_parts,
         ])
         |> ignore
-        for item_6993 in @bridge.entries(v_part_ids) {
-          let v_part : @bridge.V = item_6993
+        for item_7750 in @bridge.entries(v_part_ids) {
+          let v_part : @bridge.V = item_7750
           @bridge.resolve(
             @bridge.checked_call(v_selector, "selectOption", [v_part]),
           )
@@ -1939,11 +2047,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                   @bridge.value(36),
                 ])
                 |> ignore
-                for item_13246 in @bridge.entries(v_animations) {
-                  let group_13256 : @bridge.V = item_13246
-                  let v_id : @bridge.V = @bridge.get(group_13256, "0")
-                  let v_title : @bridge.V = @bridge.get(group_13256, "1")
-                  let v_poses : @bridge.V = @bridge.get(group_13256, "2")
+                for item_14003 in @bridge.entries(v_animations) {
+                  let group_14013 : @bridge.V = item_14003
+                  let v_id : @bridge.V = @bridge.get(group_14013, "0")
+                  let v_title : @bridge.V = @bridge.get(group_14013, "1")
+                  let v_poses : @bridge.V = @bridge.get(group_14013, "2")
                   @bridge.checked_call(v_assert.val, "ok", [
                     @bridge.value(
                       @bridge.compare(v_poses, @bridge.value(3), ">="),
@@ -2007,6 +2115,19 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 @bridge.checked_call(v_assert.val, "equal", [
                   @bridge.get(v_logistics, "sawTrays"),
                   @bridge.value(true),
+                ])
+                |> ignore
+                @bridge.checked_call(v_assert.val, "ok", [
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.get(v_logistics, "crossedCorner"),
+                      () => @bridge.get(v_logistics, "sawTrayPath"),
+                    ),
+                    () => @bridge.get(v_logistics, "routeAligned"),
+                  ),
+                  @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                    v_logistics,
+                  ]),
                 ])
                 |> ignore
                 @bridge.checked_call(v_assert.val, "deepEqual", [
@@ -2092,7 +2213,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                   @bridge.value("false"),
                 ])
                 |> ignore
-                let group_14460 : @bridge.V = @bridge.checked_call(
+                let group_15332 : @bridge.V = @bridge.checked_call(
                   @bridge.checked_call(
                     @bridge.resolve(
                       @bridge.checked_call(v_stage, "getAttribute", [
@@ -2105,8 +2226,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                   "map",
                   [@bridge.global("Number")],
                 )
-                let v_w : @bridge.V = @bridge.get(group_14460, "0")
-                let v_h : @bridge.V = @bridge.get(group_14460, "1")
+                let v_w : @bridge.V = @bridge.get(group_15332, "0")
+                let v_h : @bridge.V = @bridge.get(group_15332, "1")
                 @bridge.checked_call(v_assert.val, "ok", [
                   @bridge.value(
                     @bridge.compare(
@@ -2376,6 +2497,36 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                   @bridge.checked_invoke(v_screenshot.val, [
                     v_mobile,
                     @bridge.value("mobile-cutaway"),
+                  ]),
+                )
+                |> ignore
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.checked_call(v_mobile, "getByRole", [
+                      @bridge.value("button"),
+                      @bridge.object([("name", @bridge.value("双台扫描"))]),
+                    ]),
+                    "tap",
+                    [],
+                  ),
+                )
+                |> ignore
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.checked_call(v_mobile, "locator", [
+                      @bridge.value(
+                        "#fab-stage[data-process-step=\"2\"][data-process-motion=\"1.000\"]",
+                      ),
+                    ]),
+                    "waitFor",
+                    [],
+                  ),
+                )
+                |> ignore
+                @bridge.resolve(
+                  @bridge.checked_invoke(v_screenshot.val, [
+                    v_mobile,
+                    @bridge.value("mobile-twinscan"),
                   ]),
                 )
                 |> ignore

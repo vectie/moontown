@@ -323,6 +323,7 @@ priv struct Model {
   street_living_room : Bool
   street_overview : Bool
   street_motion : PlayerMotion?
+  street_target_id : String
   street_visit : String
   street_visit_generation : Int32
   street_seated : Bool
@@ -464,7 +465,13 @@ priv struct Model {
   map_lab_layers : Array[MapLabLayer]
   map_lab_selected_id : String
   map_lab_query : String
-  map_lab_draft : MapLabDraft?
+  map_lab_draft : MapLabBatch?
+  map_lab_evaluating : Bool
+  map_lab_review : Bool
+  map_lab_multi : Bool
+  map_lab_selected_buildings : Array[String]
+  map_lab_moving : Bool
+  map_lab_blocked : @energy_valley_contract.Polygon?
   map_lab_feedback : String
 }
 
@@ -476,7 +483,7 @@ priv enum Msg {
   StreetOverview
   StreetRecenter
   StreetStep(Int32, Int32)
-  StreetVisit(String)
+  StreetVisit(String, String)
   StreetVisitArrived(Int32)
   OpenStreetContent(String, String)
   NeighborhoodEvent(NeighborhoodMsg)
@@ -615,5 +622,11 @@ priv enum Msg {
   SetMapLabQuery(String)
   ApplyMapLabDraft
   DiscardMapLabDraft
+  UndoMapLabEdit
+  RedoMapLabEdit
+  ReviewMapLabEdits
+  ResumeMapLabEdits
+  ToggleMapLabMulti
+  StartMapLabMove
   TownLifeStorageChanged
 }

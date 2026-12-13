@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown-web/equipment_support"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn protect(() -> Unit, (@js.Value) -> Unit) -> Unit
+
+pub fn required(@js.Value, String) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

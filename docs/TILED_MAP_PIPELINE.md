@@ -25,7 +25,7 @@ Wenyu reference evidence + procedural grammar + WorldDelta
 
 The grass, river, trees, flowers, paths, plaza, and bridge use generated PNG
 assets under `src/ui/assets/tilemap/`. The reference evidence is compiled with
-the procedural grammar before the renderer receives a snapshot; the renderer
+the procedural grammar before the renderer receives a snapshot, the renderer
 does not own an independent fixed-coordinate scene.
 
 The next scalable target is:
@@ -47,7 +47,7 @@ The interactive Wenyu feature layer is specified separately in
   runtime bindings
 
 Do not bake civic service UI into the base terrain raster. The base map should
-remain a calm Wenyu Valley landscape; optional service buildings should be
+remain a calm Wenyu Valley landscape, optional service buildings should be
 loaded from module configuration and rendered above it.
 
 ## Asset Procedure
@@ -103,7 +103,7 @@ Generate tiles in batches with fixed constraints:
   tile thickness
 - browser display tile: 96x72
 - viewport ground: render more tiles than the visible frame needs, so buildings
-  near the edge still stand on generated land rather than on the page background
+  near the edge still stand on generated land instead of on the page background
 - object bounds: multiples of 16px
 - palette: spring valley greens, warm tan paths, blue-green river
 - lighting: top-left light, bottom-right shadow
@@ -365,7 +365,7 @@ Add a renderer that reads:
 - `maps/wenyu-valley.json`
 
 It should compile the same semantic road, parcel, place, terrain, and actor
-contracts into a `TownSnapshot`; it must not introduce a parallel coordinate model.
+contracts into a `TownSnapshot`, it must not introduce a parallel coordinate model.
 
 ### Phase 3: Add Dynamic Actors
 

@@ -313,6 +313,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         }
       }
       let v_other_products : @bridge.V = @bridge.list([
+        @bridge.value("/disp"),
         @bridge.value("/mana"),
         @bridge.value("/user"),
         @bridge.value("/docs"),
@@ -439,7 +440,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         if @bridge.truth(
             @bridge.call(
               @bridge.construct(@bridge.global("RegExp"), [
-                @bridge.value("^\\/coffee-week0[123](?:\\/|$)"),
+                @bridge.value("^\\/coffee-week0[1234](?:\\/|$)"),
                 @bridge.value(""),
               ]),
               "test",
@@ -585,10 +586,10 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       @bridge.put(
         @bridge.get(@bridge.global("Element"), "prototype"),
         "setAttribute",
-        @bridge.bind_method(context_4951 => {
+        @bridge.bind_method(context_4961 => {
           @bridge.value((v_name : @bridge.V, v_value : @bridge.V) => {
             return @bridge.call(v_original_set_attribute, "call", [
-              context_4951,
+              context_4961,
               v_name,
               if @bridge.truth(
                   @bridge.call(v_url_attributes, "has", [
@@ -611,7 +612,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       for
-        item_5136 in @bridge.entries(
+        item_5146 in @bridge.entries(
           @bridge.list([
             @bridge.list([
               @bridge.get(@bridge.global("globalThis"), "HTMLAnchorElement"),
@@ -631,9 +632,9 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
             ]),
           ]),
         ) {
-        let group_5147 : @bridge.V = item_5136
-        let v_constructor : @bridge.V = @bridge.get(group_5147, "0")
-        let v_property : @bridge.V = @bridge.get(group_5147, "1")
+        let group_5157 : @bridge.V = item_5146
+        let v_constructor : @bridge.V = @bridge.get(group_5157, "0")
+        let v_property : @bridge.V = @bridge.get(group_5157, "1")
         if @bridge.truth(@bridge.value(!@bridge.truth(v_constructor))) {
           continue
         }
@@ -651,18 +652,18 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
           @bridge.get(v_constructor, "prototype"),
           v_property,
           {
-            let object_5569 = @bridge.object([])
+            let object_5579 = @bridge.object([])
             @bridge.call(@bridge.global("Object"), "assign", [
-              object_5569, v_descriptor,
+              object_5579, v_descriptor,
             ])
             |> ignore
             @bridge.put(
-              object_5569,
+              object_5579,
               "set",
-              @bridge.bind_method(context_5601 => {
+              @bridge.bind_method(context_5611 => {
                 @bridge.value((v_value : @bridge.V) => {
                   @bridge.call(@bridge.get(v_descriptor, "set"), "call", [
-                    context_5601,
+                    context_5611,
                     @bridge.invoke(v_rewrite, [
                       @bridge.invoke(@bridge.global("String"), [v_value]),
                     ]),
@@ -673,7 +674,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               }),
             )
             |> ignore
-            object_5569
+            object_5579
           },
         ])
         |> ignore

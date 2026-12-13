@@ -306,12 +306,9 @@ fn render_reference_interior(
   dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
-  @html.main_(class="building-interior-layer", [
+  @html.main_(class="building-interior-layer street-floor", [
     header(class="building-interior-header", [
-      div(class="building-interior-title", [
-        p("小镇 / 未来中心 / 室内"),
-        h1("G 座 · 三层"),
-      ]),
+      div(class="building-interior-title", [h1("未来中心 G 座 · 三层")]),
       button(
         on_click=dispatch(ExitEnergyBuilding),
         class="building-interior-exit",
@@ -324,6 +321,13 @@ fn render_reference_interior(
         "context": spatial_scene_context(model),
       }),
       div(class="building-interior-side", [
+        button(
+          id="g3-events",
+          type_="button",
+          class="nh-button nh-button-primary",
+          on_click=dispatch(OpenStreetContent("events", "")),
+          town_ui_label("clock", "本层活动"),
+        ),
         render_spatial_design_inspector(model),
         section(class="building-interior-panel", [
           render_advanced_details(
@@ -339,5 +343,6 @@ fn render_reference_interior(
         render_indoor_compute_lift(dispatch),
       ]),
     ]),
+    render_neighborhood_panel(dispatch, model),
   ])
 }

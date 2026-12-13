@@ -17,8 +17,10 @@ struct NeighborhoodState {
   notice : String
   section : String
   selected_id : String
+  return_to_mine : Bool
   draft_event_id : String
   display_name : String
+  question : String
   contact : String
   followup_message : String
   followup_consent : Bool
@@ -67,8 +69,10 @@ fn initial_neighborhood_state() -> NeighborhoodState {
     notice: "",
     section: "events",
     selected_id: "",
+    return_to_mine: false,
     draft_event_id: "",
     display_name: "",
+    question: "",
     contact: "",
     followup_message: "",
     followup_consent: false,
@@ -143,6 +147,7 @@ fn neighborhood_clear_identity(state : NeighborhoodState) -> NeighborhoodState {
       ""
     },
     display_name: "",
+    question: "",
     contact: "",
     followup_message: "",
     followup_consent: false,
@@ -367,7 +372,12 @@ fn neighborhood_transition(
     SelectSection(section) =>
       if ["events", "stories", "mine"].contains(section) {
         (
-          neighborhood_clear_feedback({ ..state, section, selected_id: "", }),
+          neighborhood_clear_feedback({
+            ..state,
+            section,
+            selected_id: "",
+            return_to_mine: false,
+          }),
           None,
         )
       } else {
@@ -379,6 +389,7 @@ fn neighborhood_transition(
           ..state,
           section: "stories",
           selected_id: id,
+          return_to_mine: state.return_to_mine || state.section == "mine",
         }),
         None,
       )
@@ -390,6 +401,7 @@ fn neighborhood_transition(
           ..state,
           draft_event_id: id,
           display_name: "",
+          question: "",
           contact: "",
           followup_message: "",
           followup_consent: false,
@@ -400,14 +412,29 @@ fn neighborhood_transition(
           ..draft,
           section: "events",
           selected_id: id,
+          return_to_mine: state.return_to_mine || state.section == "mine",
         }),
         None,
       )
     }
-    Back => (neighborhood_clear_feedback({ ..state, selected_id: "", }), None)
+    Back =>
+      (
+        neighborhood_clear_feedback({
+          ..state,
+          section: if state.return_to_mine {
+            "mine"
+          } else {
+            state.section
+          },
+          return_to_mine: false,
+          selected_id: "",
+        }),
+        None,
+      )
     Edit(field, value) => {
       let next = match field {
         "name" => { ..state, display_name: value, }
+        "question" => { ..state, question: value, }
         "contact" => { ..state, contact: value, }
         "followup" => { ..state, followup_message: value, }
         _ => state

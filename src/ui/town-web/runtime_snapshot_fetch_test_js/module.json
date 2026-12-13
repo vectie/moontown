@@ -25,7 +25,9 @@
     }
   ],
   "exports": [],
-  "deferred": [],
+  "deferred": [
+    "./runtime_snapshot_manifest.js"
+  ],
   "workers": [],
   "dynamic": false,
   "reexports": [],

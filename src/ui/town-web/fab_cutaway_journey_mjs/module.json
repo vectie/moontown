@@ -1,0 +1,25 @@
+{
+  "name": "fab_cutaway_journey_mjs",
+  "path": "src/ui/landmark-studio/tests/fab-cutaway-journey.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

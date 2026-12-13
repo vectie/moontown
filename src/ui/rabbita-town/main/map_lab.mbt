@@ -64,8 +64,7 @@ priv struct MapLabViewState {
   layers : Array[MapLabLayer]
   selected_id : String
   query : String
-  draft : MapLabDraft?
-  feedback : String
+  editor : MapLabEditorView
 }
 
 ///|
@@ -1706,11 +1705,11 @@ fn render_map_lab_validation(
 }
 
 ///|
-fn render_map_lab_panel(
+fn render_map_lab_inspection(
   dispatch : Dispatch[Msg],
   view : MapLabViewState,
   snapshot : @energy_valley_contract.TownSnapshot,
-) -> @rabbita.Html {
+) -> Array[@rabbita.Html] {
   let selected = map_lab_selected_entity(snapshot, view.selected_id)
   let anchor = match map_lab_entity_anchor(snapshot.world, view.selected_id) {
     Some(point) => Some(point)
@@ -1733,6 +1732,65 @@ fn render_map_lab_panel(
   for layer in map_lab_all_layers() {
     toggles.push(render_map_lab_layer_toggle(dispatch, view, layer))
   }
+  [
+    render_map_lab_selected(selected, anchor),
+    render_map_lab_entity_browser(
+      dispatch,
+      { ..view, selected_id: selected_key, },
+      page,
+    ),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary("图层"),
+      div(
+        class="map-lab-layers",
+        attrs=@html.Attrs::build().aria_label("地图实验室图层"),
+        toggles,
+      ),
+    ]),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary(
+        if issue_count == 0 {
+          "校验"
+        } else {
+          "校验 · \{issue_count}"
+        },
+      ),
+      render_map_lab_validation(snapshot, issues),
+    ]),
+    @html.details(class="map-lab-disclosure", [
+      @html.summary("统计"),
+      render_map_lab_counts(map_lab_counts(snapshot, issues~)),
+    ]),
+  ]
+}
+
+///|
+fn render_map_lab_panel(
+  dispatch : Dispatch[Msg],
+  view : MapLabViewState,
+  snapshot : @energy_valley_contract.TownSnapshot,
+) -> @rabbita.Html {
+  let sections = [
+    header(class="map-lab-head", [
+      h2(
+        id="map-lab-title",
+        if view.editor.review {
+          "批量预览"
+        } else {
+          "地图编辑"
+        },
+      ),
+      button(
+        id="map-lab-close",
+        class="map-lab-icon-button",
+        title="关闭地图编辑（Esc）",
+        on_click=dispatch(CloseMapLab),
+        attrs=@html.Attrs::build().aria_label("关闭地图编辑"),
+        town_ui_icon("close"),
+      ),
+    ]),
+    render_map_lab_draft(dispatch, view.editor),
+  ]
   aside(
     id="map-lab-panel",
     class="map-lab-panel pointer-events-auto",
@@ -1740,48 +1798,11 @@ fn render_map_lab_panel(
       .role("dialog")
       .aria_modal("false")
       .aria_labelledby("map-lab-title"),
-    [
-      header(class="map-lab-head", [
-        h2(id="map-lab-title", "地图编辑"),
-        button(
-          id="map-lab-close",
-          class="map-lab-icon-button",
-          title="关闭地图编辑（Esc）",
-          on_click=dispatch(CloseMapLab),
-          attrs=@html.Attrs::build().aria_label("关闭地图编辑"),
-          town_ui_icon("close"),
-        ),
-      ]),
-      render_map_lab_draft(dispatch, view.draft, view.feedback),
-      render_map_lab_selected(selected, anchor),
-      render_map_lab_entity_browser(
-        dispatch,
-        { ..view, selected_id: selected_key, },
-        page,
-      ),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary("图层"),
-        div(
-          class="map-lab-layers",
-          attrs=@html.Attrs::build().aria_label("地图实验室图层"),
-          toggles,
-        ),
-      ]),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary(
-          if issue_count == 0 {
-            "校验"
-          } else {
-            "校验 · \{issue_count}"
-          },
-        ),
-        render_map_lab_validation(snapshot, issues),
-      ]),
-      @html.details(class="map-lab-disclosure", [
-        @html.summary("统计"),
-        render_map_lab_counts(map_lab_counts(snapshot, issues~)),
-      ]),
-    ],
+    if view.editor.review {
+      sections
+    } else {
+      sections + render_map_lab_inspection(dispatch, view, snapshot)
+    },
   )
 }
 
@@ -1860,6 +1881,7 @@ fn install_map_lab_shortcuts() -> Unit {
           @bridge.value("keydown"),
           @bridge.value((v_event : @bridge.V) => {
             let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_key : Ref[@bridge.V] = Ref(@bridge.missing)
             if @bridge.truth(
                 @bridge.alternative(@bridge.get(v_event, "defaultPrevented"), () => {
                   @bridge.get(v_event, "isComposing")
@@ -1875,11 +1897,34 @@ fn install_map_lab_shortcuts() -> Unit {
                   ),
                 ),
               ) {
+              let v_move : @bridge.V = @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "document"),
+                "getElementById",
+                [@bridge.value("map-lab-move")],
+              )
               let v_close : @bridge.V = @bridge.or_else(
-                @bridge.method_if(
-                  @bridge.get(@bridge.global("globalThis"), "document"),
-                  "getElementById",
-                  [@bridge.value("map-lab-draft-discard")],
+                @bridge.or_else(
+                  @bridge.method_if(
+                    @bridge.get(@bridge.global("globalThis"), "document"),
+                    "getElementById",
+                    [@bridge.value("map-lab-resume")],
+                  ),
+                  () => {
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.method_if(v_move, "getAttribute", [
+                              @bridge.value("aria-pressed"),
+                            ]),
+                            @bridge.value("true"),
+                          ),
+                        ),
+                      ) {
+                      v_move
+                    } else {
+                      @bridge.null_value
+                    }
+                  },
                 ),
                 () => {
                   @bridge.method_if(
@@ -1904,6 +1949,67 @@ fn install_map_lab_shortcuts() -> Unit {
                   () => @bridge.get(v_target.val, "isContentEditable"),
                 ),
               ) {
+              return @bridge.missing
+            }
+            v_key.val = @bridge.method_if(
+              @bridge.get(v_event, "key"),
+              "toLowerCase",
+              [],
+            )
+            if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.alternative(@bridge.get(v_event, "ctrlKey"), () => {
+                      @bridge.get(v_event, "metaKey")
+                    }),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(@bridge.get(v_event, "altKey")),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.alternative(
+                      @bridge.value(
+                        @bridge.equal(v_key.val, @bridge.value("z")),
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.equal(v_key.val, @bridge.value("y")),
+                        )
+                      },
+                    )
+                  },
+                ),
+              ) {
+              let v_button : @bridge.V = @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "document"),
+                "getElementById",
+                [
+                  if @bridge.truth(
+                      @bridge.alternative(
+                        @bridge.value(
+                          @bridge.equal(v_key.val, @bridge.value("y")),
+                        ),
+                        () => @bridge.get(v_event, "shiftKey"),
+                      ),
+                    ) {
+                    @bridge.value("map-lab-redo")
+                  } else {
+                    @bridge.value("map-lab-undo")
+                  },
+                ],
+              )
+              if @bridge.truth(
+                  @bridge.and_then(v_button, () => {
+                    @bridge.value(
+                      !@bridge.truth(@bridge.get(v_button, "disabled")),
+                    )
+                  }),
+                ) {
+                @bridge.call(v_event, "preventDefault", []) |> ignore
+                @bridge.call(v_button, "click", []) |> ignore
+              }
               return @bridge.missing
             }
             if @bridge.truth(

@@ -11,7 +11,7 @@ or imply that two observations prove a pattern.
 Build `src/cmd/material_notebook` with the paired MoonChat source layout described
 in [Collaboration composer](COLLABORATION_COMPOSER.md). In the commands below,
 `material_notebook` means that native executable. All paths refer to your local
-machine. Use your existing registered Book catalog; this tool never registers
+machine. Use your existing registered Book catalog, this tool never registers
 or changes a Book.
 
 1. Write `selection.json`, choosing Book IDs and their exact workspace-relative
@@ -36,13 +36,13 @@ or changes a Book.
    full UTF-8 source text, Book/path identity, byte size and SHA-256 digest.
    `find` is case-sensitive literal line search across every imported page. It
    reports the real matching-line count and returns up to 100 matches with
-   Book, path, digest and one-based line number; truncation is explicit. `read`
+   Book, path, digest and one-based line number, truncation is explicit. `read`
    prints the exact imported file text. Neither reads newer live files.
 
 3. Edit `notebook.json` with your usual text editor. Leave `pages` unchanged.
    Fill in `title`, `question`, `falsifier`, `dissent`, `assumptions`, and the
    named human reviewer/objection owner IDs and names. Use explicit uncertainty
-   rather than an empty field. Add 2–16 `excerpts` drawn from at least two Books:
+   instead of an empty field. Add 2–16 `excerpts` drawn from at least two Books:
 
    ```json
    {
@@ -71,7 +71,7 @@ or changes a Book.
    The host independently resolves every selected Book, captures each selected
    current file, then checks its digest, size and full text against your notebook
    before persisting those very buffers. If material changed or the imported
-   copy was edited, save is refused. Re-import and review the current passages;
+   copy was edited, save is refused. Re-import and review the current passages,
    do not copy a new digest over an old quote to bypass review. Changed excluded
    pages do not block saving because they are not used.
 
@@ -98,7 +98,7 @@ character excerpt limit must be narrowed explicitly before selecting it.
 As with `find`, the query is a case-sensitive literal single line, the total
 matching-line count is exact and only the first 100 matches are returned, with
 an explicit truncation flag. Neighbor windows are clipped at page boundaries.
-Search reads imported bytes only; the ordinary `save` still checks current
+Search reads imported bytes only, the ordinary `save` still checks current
 registered sources and requires a completed multi-Book inquiry.
 
 ### Revise notes on a selected passage
@@ -124,13 +124,13 @@ collaboration revision, and does not turn an observation into a verified fact.
 The local notebook is an editable file you retain. Import does not overwrite it
 unless you choose the same shell output path. On an uncertain save, retry the
 same notebook or reopen its ID: an exact retry returns the original revision.
-The save command creates a fresh draft; it refuses different content under an
+The save command creates a fresh draft, it refuses different content under an
 existing ID. Use the ordinary composer for subsequent revisions, or a new ID for
 a separate notebook inquiry. Reopening verifies captured files and never silently
 substitutes live Book content.
 
 Ordinary composer saves can recapture current files. The original notebook's
-passage/digest context remains historical authored context in the question;
+passage/digest context remains historical authored context in the question,
 if you want to re-establish notebook byte equality after source changes, import
 and review a fresh notebook with a new draft ID.
 
@@ -139,7 +139,7 @@ and review a fresh notebook with a new draft ID.
 Import accepts up to 16 regular nonhidden files, each at most 64 KiB, with at most
 256 KiB of text in total. Paths must be relative, nontraversing and symlink-free
 under existing registered Book roots. Binary/non-UTF-8 and NUL-containing files
-are refused. The CLI accepts JSON inputs up to 1 MiB. A draft is at most 64 KiB;
+are refused. The CLI accepts JSON inputs up to 1 MiB. A draft is at most 64 KiB,
 select shorter passages if it does not fit. Owners, falsifier, dissent and
 assumptions are required before notebook save. These bounds are smaller than
 the ordinary binary-capable source composer by design.
@@ -165,4 +165,4 @@ Run contract tests with `moon test src/collaboration_contract --target js` and
 native material tests with `moon test src/collaboration_authoring/material_notebook_wbtest.mbt --target native --strip -j 1` plus
 `material_notebook_test.mbt`. Follow normal private HOME/XDG, external target and
 serialized native build conventions. The feature tests use fictional local
-observations; they do not qualify real Book findings or provider execution.
+observations, they do not qualify real Book findings or provider execution.

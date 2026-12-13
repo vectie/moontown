@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown-web/equipment_shapes"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn batch_key(@js.Value) -> @js.Value
+
+pub fn call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn checked_call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn dispatch_add(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_angle_to(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_attach(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_equals(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_object_by_id(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_objects_by_property(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_point_at(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_style(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_tangent_at(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_get_world_quaternion(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_intersects_box(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_length(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_normalize(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_reflect(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_set_z(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn dispatch_slerp(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn extrude(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn lathe(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn octahedron(@js.Value, @js.Value) -> @js.Value
+
+pub fn plane(@js.Value, Double, Double, Int32, Int32) -> @js.Value
+
+pub fn sphere(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn tube(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

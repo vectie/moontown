@@ -1,0 +1,12 @@
+import {
+  "vectie/moontown-web/equipment_shapes",
+  "vectie/moontown-web/bridge",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

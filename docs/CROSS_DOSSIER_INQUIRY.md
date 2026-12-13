@@ -13,7 +13,7 @@ MOONTOWN-UC03/MOONTOWN-B03. It does not change authored PRD completion status.
    and an independent challenge, then choose “Add or replace this dossier's
    selections in cross-dossier inquiry.”
 2. Inspect another historical result. Added selections and the authored question
-   fields remain in the basket; the new dossier's contribution controls start
+   fields remain in the basket, the new dossier's contribution controls start
    empty. Select its contributions and add them. Repeat as useful.
 3. Write the new ID, title, scoped question, observable falsifier, dissent,
    unresolved assumptions and named review/objection owners. Inspect the visible
@@ -36,7 +36,7 @@ the union of its selected source paths. Cancel discards the unsaved basket.
 Each dossier keeps its own question, five-field outcome key, archive digest,
 output identity, exact quote, historical input snapshots, prior review decisions,
 original objection and owner, unselected successes and failures. Contradictions
-are retained as separate attributed context; no consensus or endorsement is
+are retained as separate attributed context, no consensus or endorsement is
 inferred. Current source capture does not rewrite historical evidence.
 
 Saving creates an unrun ordinary draft. No provider is invoked, no work is
@@ -64,6 +64,6 @@ inspection basket, renderer/request wiring and native save/edit/reopen/Prepare
 with changed current source bytes. Tests do not constitute live graphical-browser,
 HTTP deployment, provider, identity-authentication or owning-Book acceptance
 qualification. The development toolchain is Moon 0.1.20261016 / moonc
-0.10.16+b1a0e846e; bounded syntax-only compatibility edits replace removed `try?`
+0.10.16+b1a0e846e, bounded syntax-only compatibility edits replace removed `try?`
 expressions in required existing compilation inputs. No dependency version was
 upgraded by this feature.

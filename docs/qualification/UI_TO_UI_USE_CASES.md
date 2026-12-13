@@ -32,7 +32,7 @@ MOONTOWN_MOONFIND_CALLBACK_URL="http://127.0.0.1:4313/api/v1/moontown/result" \
 moon run src/cmd/desktop_server
 ```
 
-For MT-02, reuse the exact `MF_QUAL` exported by MoonFind rather than creating
+For MT-02, reuse the exact `MF_QUAL` exported by MoonFind instead of creating
 an empty standalone workspace.
 
 Only one process may own port `17842`. Open the canonical canvas with the
@@ -43,7 +43,7 @@ http://127.0.0.1:17842/index.html?seed=20260727
 ```
 
 Use `/index.html?seed=20260727` in every qualification record. The bare
-`/viewport.html` path is only a compatibility alias to the same canvas;
+`/viewport.html` path is only a compatibility alias to the same canvas,
 `v=wenyu`, `v=wenyu-modules`, and `surface=legacy-viewport` are retired labels
 with no routing effect. There is no second raster product surface.
 
@@ -53,7 +53,7 @@ with no routing effect. There is no second raster product surface.
 2. Confirm the accessible map label is **能源谷可交互等距地图** and the town
    badge identifies **MoonTown · 能源谷**.
 3. Confirm the canonical seed label is stable after reload.
-4. Change the simulation speed, weather mode, and selected tool; confirm each
+4. Change the simulation speed, weather mode, and selected tool, confirm each
    control updates without creating a civic job.
 5. Select a civic building and inspect its live work/telemetry projection.
 6. Open **看板**, inspect current runtime state, then return to the same map.
@@ -62,11 +62,11 @@ with no routing effect. There is no second raster product surface.
 
 Expected visible result:
 
-- the full-screen procedural Wenyu canvas is the primary surface;
+- the full-screen procedural Wenyu canvas is the primary surface,
 - roads, water, parcels, civic buildings, residents, and work projections share
-  one navigable map;
-- simulation and authoring controls do not create a civic job;
-- runtime staleness is shown as telemetry, not confused with UI version;
+  one navigable map,
+- simulation and authoring controls do not create a civic job,
+- runtime staleness is shown as telemetry, not confused with UI version,
 - the page does not claim a successful MoonClaw run from map rendering.
 
 ## MT-02 — receive and execute a typed MoonFind salon
@@ -91,10 +91,10 @@ http://127.0.0.1:17842/index.html?seed=20260727&handoff_contract=moontown.civic.
 
 Expected positive result:
 
-- status becomes **RETURNED · REVIEW PENDING**;
-- execution is `completed`;
-- review is `pending`;
-- MoonFind callback is `delivered`;
+- status becomes **RETURNED · REVIEW PENDING**,
+- execution is `completed`,
+- review is `pending`,
+- MoonFind callback is `delivered`,
 - the UI never labels the synthesis accepted.
 
 Evidence is written under:
@@ -117,26 +117,26 @@ http://127.0.0.1:17842/index.html?seed=20260727&handoff_id=only-an-id
 
 Expected visible result:
 
-- **Research handoff blocked**;
+- **Research handoff blocked**,
 - the message says `handoff_url`, `handoff_contract`, and `handoff_id` are all
-  required;
-- the town remains unchanged;
+  required,
+- the town remains unchanged,
 - no Start action is available.
 
 ## MT-N2 — unsafe source or identity drift
 
 Try one of these:
 
-- use an `https://` or non-loopback `handoff_url`;
-- use port `17842` as the handoff source;
-- change `handoff_id` while leaving the source artifact unchanged;
+- use an `https://` or non-loopback `handoff_url`,
+- use port `17842` as the handoff source,
+- change `handoff_id` while leaving the source artifact unchanged,
 - use any contract except
   `moontown.civic.communication.handoff.v1`.
 
 Expected visible result:
 
-- the panel is **BLOCKED**;
-- it identifies the source-policy, contract, or identity mismatch;
+- the panel is **BLOCKED**,
+- it identifies the source-policy, contract, or identity mismatch,
 - no MoonClaw attempt or callback is created.
 
 ## Failure recovery
@@ -146,7 +146,7 @@ Expected visible result:
 - Callback fails after execution: restore MoonFind and click
   **Reconcile same attempt**. Never click a control that creates a replacement
   run.
-- MoonClaw remains active: inspect the existing MoonClaw run and reconcile; do
+- MoonClaw remains active: inspect the existing MoonClaw run and reconcile, do
   not switch to a template/fixture reducer in a production qualification.
 - A stale standalone viewport remains visible: open
   `/index.html?seed=20260727`, rebuild the Rabbita bundle, restart the service,

@@ -38,17 +38,32 @@ async fn main {
     "--outfile=" + root + "/main.js",
     "--allow-overwrite",
   ]).run()
+  // Compress the complete entry before computing its ETag and gzip sidecar.
+  // Keep public properties intact for browser bindings and saved state.
+  @shell.Cmd(ui + "/node_modules/.bin/terser", [
+    root + "/main.js",
+    "--module",
+    "--ecma",
+    "2022",
+    "--compress",
+    "passes=1",
+    "--mangle",
+    "--output",
+    root + "/main.js",
+  ]).run()
   // The offline projection signature uses the canonical compiler output below.
   // Minify only the shipped ES module; retain all geometry and public exports.
+  // Equipment entries have already been compacted from the linked MoonBit AST
+  // during assembly. A second minification would change their symbol table.
   for name in ["models.js", "fab.js", "fab-model.js"] {
-    let studio_file = root + "/landmark-studio/" + name
+    let module_path = root + "/landmark-studio/" + name
     @shell.Cmd(esbuild, [
-      studio_file,
+      module_path,
       "--minify",
       "--format=esm",
       "--charset=utf8",
       "--target=es2022",
-      "--outfile=" + studio_file,
+      "--outfile=" + module_path,
       "--allow-overwrite",
     ]).run()
   }
@@ -106,7 +121,11 @@ async fn main {
     let bytes = @fs.read_file_to_bytes(path)
     let etag = "\"" + @crypto.bytes_to_hex_string(@crypto.sha256(bytes)) + "\""
     @fs.write_string_to_file(path + ".etag", etag)
-    if bytes.length() > 1024 &&
+    if (
+        bytes.length() > 1024 ||
+        path.has_suffix("/equipment-workshop.js") ||
+        path.has_suffix("/equipment-cutaway.js")
+      ) &&
       [".js", ".css", ".json", ".svg", ".html"].any(ext => path.has_suffix(ext)) {
       @shell.Cmd("gzip", ["-n", "-9", "-k", "-f", path]).run()
     }

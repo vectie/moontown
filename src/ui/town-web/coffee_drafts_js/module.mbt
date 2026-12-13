@@ -549,8 +549,8 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                   ) {
                   return @bridge.missing
                 }
-                for item_4665 in @bridge.entries(v_legacy.val) {
-                  let v_old : @bridge.V = item_4665
+                for item_4692 in @bridge.entries(v_legacy.val) {
+                  let v_old : @bridge.V = item_4692
                   let v_value : @bridge.V = @bridge.resolve(
                     @bridge.checked_call(v_old, "read", [v_creator]),
                   )
@@ -639,6 +639,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               @bridge.value("banxing-coffee-20261106"),
               @bridge.value("banxing-coffee-20261116"),
               @bridge.value("banxing-coffee-20261123"),
+              @bridge.value("banxing-coffee-20261130"),
             ]),
             "includes",
             [v_event_id],
@@ -646,7 +647,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
           () => {
             @bridge.call(
               @bridge.construct(@bridge.global("RegExp"), [
-                @bridge.value("^\\/coffee-week0[123]\\/api\\/creative\\/$"),
+                @bridge.value("^\\/coffee-week0[1234]\\/api\\/creative\\/$"),
                 @bridge.value(""),
               ]),
               "test",
@@ -656,10 +657,10 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         ),
       ) {
       for
-        item_4316 in @bridge.entries(
+        item_4343 in @bridge.entries(
           @bridge.list([@bridge.value("town"), @bridge.value("moontown")]),
         ) {
-        let v_prefix : @bridge.V = item_4316
+        let v_prefix : @bridge.V = item_4343
         @bridge.call(v_legacy_scopes, "add", [
           @bridge.value(
             "" +
@@ -694,14 +695,14 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ],
     )
     return {
-      let object_5027 = @bridge.object([])
+      let object_5054 = @bridge.object([])
       @bridge.call(@bridge.global("Object"), "assign", [
-        object_5027,
+        object_5054,
         v_current.val,
       ])
       |> ignore
       @bridge.put(
-        object_5027,
+        object_5054,
         "read",
         @bridge.value((v_creator : @bridge.V) => {
           @bridge.promise(() => {
@@ -713,7 +714,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_5027,
+        object_5054,
         "readFile",
         @bridge.value((v_creator : @bridge.V) => {
           @bridge.promise(() => {
@@ -724,7 +725,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         }),
       )
       |> ignore
-      object_5027
+      object_5054
     }
   })
   @bridge.object([

@@ -32,7 +32,7 @@ An empty store produces an empty library without creating a collaboration store.
 
 - completed: all attributed participant contributions were retained
 - partial: all participants reached a terminal state, with failures retained
-- not_retained: this saved revision has no collected terminal dossier yet;
+- not_retained: this saved revision has no collected terminal dossier yet,
   this does not assert that work is running, failed, or successful
 - unavailable: a retained entry could not be verified, including a missing
   contribution, changed source, corrupt review, or unsafe path
@@ -60,7 +60,7 @@ Later review decisions do not change an earlier pinned archive. A missing or
 changed selected version fails instead of silently downloading the latest one.
 Cancel, filter changes, newer selection, clearing the composer, or leaving its
 surface invalidate pending callbacks and prevent a late download from saving.
-Reloading the application discards the UI selection; loading the library
+Reloading the application discards the UI selection, loading the library
 reconstructs it from retained evidence.
 
 The archive contains:
@@ -111,8 +111,8 @@ POST the existing moontown.collaboration.request.v1 envelope to
 /api/collaboration with:
 
 - outcome-list: bounded all-revision index in the reply's outcomes field
-- outcome-inspect: payload is an explicit OutcomeKey; returns outcome
-- outcome-export: same exact key; returns a byte-checked deterministic tar
+- outcome-inspect: payload is an explicit OutcomeKey, returns outcome
+- outcome-export: same exact key, returns a byte-checked deterministic tar
 
 OutcomeKey has draft_id, revision, result_digest, review_version, and
 review_digest. The first two must match the request envelope. outcome-list
@@ -123,9 +123,9 @@ Reads take the same process and filesystem lock used by authoring writes,
 without creating files or repairing incomplete data. The index bounds are 128
 draft directories, 64 revision entries per draft, and 512 total revision rows.
 Directory enumeration is bounded before allocation. Individual failures are
-visible as unavailable rows; exceeding the total bound fails explicitly rather
+visible as unavailable rows, exceeding the total bound fails explicitly rather
 than returning a silently truncated index. Review history is limited to 101
-versions and 16 MiB; dossier members are limited to 32 MiB / 2048 files and the
+versions and 16 MiB, dossier members are limited to 32 MiB / 2048 files and the
 complete tar to 40 MiB. Sources retain the existing 1 MiB per-file limit.
 
 The library checks saved revision identity, captured source hashes, each
@@ -136,7 +136,7 @@ selected version. It never invokes the mutating read_oneoff collector.
 Each exact draft, source, terminal and contribution buffer passed to the archive
 is revalidated against that pinned snapshot. The archive then uses those same
 immutable buffers, so an external same-size replacement between verification and
-member assembly is rejected rather than assigned a new manifest hash.
+member assembly is rejected instead of assigned a new manifest hash.
 
 ## Verification
 
@@ -146,7 +146,7 @@ one-off tests also verify that actual local Claw outputs enter the library.
 Rabbita tests cover rendering, stale selection, cancel/filter/route fences,
 digest-checked downloads and the real native HTTP crossing when
 MOONTOWN_OUTCOME_HTTP_URL is set. Without that explicit URL the HTTP test says
-the crossing is not configured; that run is not HTTP evidence.
+the crossing is not configured, that run is not HTTP evidence.
 
 The normal asset recipe is unchanged: compile Rabbita and landmark-studio,
 run the existing MoonBit landmark assembly/package scripts, then run the

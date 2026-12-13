@@ -1,0 +1,40 @@
+{
+  "name": "equipment_workshop_core_js",
+  "path": "src/ui/landmark-studio/web/equipment-workshop-core.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./equipment-workshop-record.js",
+      "items": {
+        "applyFixtureFault": "applyFixtureFault"
+      }
+    },
+    {
+      "source": "./equipment-workshop-layout.js",
+      "items": {
+        "workshopLayout": "workshopLayout"
+      }
+    }
+  ],
+  "exports": [
+    "workshopTools",
+    "loadManufacturingPlan",
+    "buildDeviceWorkshop"
+  ],
+  "deferred": [
+    "./equipment-manufacturing-vacuum.js",
+    "./equipment-manufacturing-optics.js",
+    "./equipment-manufacturing-wet.js",
+    "./equipment-manufacturing-package.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -21,7 +21,7 @@
 .neighborhood-panel :is(h2, h3, p) { margin: 0; color: inherit; }
 .neighborhood-panel h2 { font-size: 23px; line-height: 1.3; font-weight: 650; }
 .neighborhood-panel h3 { font-size: 17px; line-height: 1.5; font-weight: 650; }
-.neighborhood-panel .nh-detail-title { font-size: 23px; }
+.neighborhood-panel .nh-detail-title { font-size: 23px; overflow-wrap:anywhere; text-wrap:balance; }
 .nh-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 20px 16px; }
 .neighborhood-panel .nh-eyebrow { color: var(--town-ui-muted, #596859); font-size: 11px; letter-spacing: .12em; margin-bottom: 5px; }
 .nh-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 20px 12px; border: 1px solid var(--town-ui-line, #c7cebc); border-radius: 12px; background: var(--town-ui-wash, #e9eddf); }
@@ -33,7 +33,10 @@
 .nh-card { border: 1px solid var(--town-ui-line, #c7cebc); border-radius: 14px; padding: 18px; background: var(--town-ui-card, #fffdf5); min-width: 0; }
 .nh-card:has(> .nh-card-open) { position: relative; }
 .nh-card:has(> .nh-card-open) > :is(h3, .nh-card-meta) { padding-right: 48px; }
-.nh-card-open { position: absolute; right: 12px; top: 12px; }
+.neighborhood-panel .nh-card-open { position:absolute; inset:0; width:100%; height:100%; padding:18px; align-items:flex-start; justify-content:flex-end; }
+.neighborhood-panel .nh-card-open:hover { background:transparent; color:var(--town-ui-accent); }
+.neighborhood-panel .nh-card:has(.nh-card-open:hover) { border-color:var(--town-ui-accent); }
+.neighborhood-panel .nh-card-open:focus-visible { outline-offset:-2px; }
 .nh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nh-header .nh-actions { flex-wrap: nowrap; gap: 2px; }
 .nh-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 9px 16px; border: 1px solid var(--town-ui-line, #c7cebc); border-radius: 10px; background: var(--town-ui-card, #fffdf5); color: var(--town-ui-ink, #293b30); font: inherit; font-size: 14px; font-weight: 550; text-decoration: none; cursor: pointer; transition: background 120ms, color 120ms; }
@@ -51,7 +54,6 @@
 .nh-status { border-left: 3px solid var(--town-ui-accent, #3f614a); padding: 8px 12px; background: var(--town-ui-wash, #e9eddf); border-radius: 0 8px 8px 0; overflow-wrap: anywhere; }
 .nh-error { border-left-color: var(--town-ui-focus, #956b24); }
 .nh-empty { padding: 32px 12px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-.nh-back { align-self: flex-start; }
 .nh-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 14px; }
 .nh-field :is(input, textarea, select) { width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px; border: 1px solid var(--town-ui-line, #c7cebc); border-radius: 10px; padding: 10px 12px; color: var(--town-ui-ink, #293b30); background: var(--town-ui-card, #fffdf5); font: inherit; font-size: 16px; line-height: 1.6; }
 .nh-field textarea { resize: vertical; min-height: 110px; }
@@ -61,6 +63,30 @@
 .nh-disclosure > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; }
 .nh-disclosure > .nh-stack { padding-block: 8px; }
 .neighborhood-panel .town-advanced { color: var(--town-ui-muted, #596859); border-color: var(--town-ui-line, #c7cebc); }
+/* The camera and the local sheet share one floor. Opening it keeps the model mounted. */
+.street-floor.building-interior-layer { padding:clamp(10px,1.5vw,22px); background:#e2e8dd; }
+.street-floor .building-interior-header { width:100%; display:flex; align-items:center; gap:8px; }
+.street-floor .building-interior-title h1 { font-size:clamp(17px,2vw,24px); margin:0; }
+.street-floor .building-interior-grid {
+  width:100%; grid-template-columns:minmax(0,1fr) clamp(256px,24vw,340px); margin-top:14px; align-items:start;
+}
+.street-floor .building-interior-side { min-width:0; }
+.street-floor #g3-events { width:100%; min-height:48px; justify-content:center; }
+.street-floor:has(> .neighborhood-panel) .building-interior-side { display:none; }
+@media (min-width:901px) {
+  .street-floor:has(> .neighborhood-panel) {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(352px,32vw,440px);
+    column-gap:16px; align-content:start; align-items:start;
+  }
+  .street-floor > .building-interior-header { grid-column:1 / -1; }
+  .street-floor:has(> .neighborhood-panel) > .building-interior-grid { grid-template-columns:minmax(0,1fr); }
+  .street-floor > .neighborhood-panel { position:static; grid-area:2 / 2; width:100%; margin-top:14px; max-height:calc(100dvh - 112px); }
+  .street-floor > .neighborhood-panel .nh-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:900px) {
+  .street-floor .building-interior-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .street-floor > .neighborhood-panel { position:fixed; top:auto; left:8px; bottom:max(8px,env(safe-area-inset-bottom)); width:calc(100% - 16px); max-height:55dvh; }
+}
 @media (max-width: 640px) {
   .neighborhood-panel { top: 76px; left: 8px; width: calc(100% - 16px); max-height: calc(100% - 148px); border-radius: 16px; font-size: 16px; }
   .nh-header { padding: 16px 14px 12px; }
@@ -78,3 +104,9 @@
 @media (prefers-reduced-motion: reduce) {
   .neighborhood-panel *, .neighborhood-panel *::before, .neighborhood-panel *::after { transition: none !important; animation: none !important; }
 }
+
+.nh-equipment { width:100dvw; height:100dvh; max-width:none; max-height:none; padding:0; border:0; background:var(--town-ui-paper); }
+.nh-equipment iframe { width:100%; height:100%; display:block; border:0; }
+.nh-equipment > [role="status"] { position:absolute; inset:0; display:grid; place-items:center; background:var(--town-ui-paper); color:var(--town-ui-ink); }
+.nh-equipment > button { position:absolute; z-index:1; right:16px; bottom:16px; }
+.nh-equipment > button[hidden] { display:none; }

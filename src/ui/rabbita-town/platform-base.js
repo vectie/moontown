@@ -527,107 +527,108 @@ function _M0FP36vectie14moontown_2dweb18platform__base__js10initialize(_bindings
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
     }
-    const _p$7 = "/mana";
-    const _p$8 = "/user";
-    const _p$9 = "/docs";
-    const _p$10 = "/moondesk";
-    const _p$11 = "/comfyui";
-    const _p$12 = "/moonrobo";
-    const v_other_products = _M0FP36vectie14moontown_2dweb6bridge4list([_p$7, _p$8, _p$9, _p$10, _p$11, _p$12]);
+    const _p$7 = "/disp";
+    const _p$8 = "/mana";
+    const _p$9 = "/user";
+    const _p$10 = "/docs";
+    const _p$11 = "/moondesk";
+    const _p$12 = "/comfyui";
+    const _p$13 = "/moonrobo";
+    const v_other_products = _M0FP36vectie14moontown_2dweb6bridge4list([_p$7, _p$8, _p$9, _p$10, _p$11, _p$12, _p$13]);
     const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("Set");
-    const _p$13 = "/moontown/api/neighborhood/public";
-    const _p$14 = "/moontown/api/neighborhood/mine";
-    const _p$15 = "/moontown/api/neighborhood/actions";
-    const v_shared_neighborhood_paths = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$3, [_M0FP36vectie14moontown_2dweb6bridge4list([_p$13, _p$14, _p$15])]);
-    const _p$16 = (v_input) => {
+    const _p$14 = "/moontown/api/neighborhood/public";
+    const _p$15 = "/moontown/api/neighborhood/mine";
+    const _p$16 = "/moontown/api/neighborhood/actions";
+    const v_shared_neighborhood_paths = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$3, [_M0FP36vectie14moontown_2dweb6bridge4list([_p$14, _p$15, _p$16])]);
+    const _p$17 = (v_input) => {
       const v_url = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("URL"), [v_input, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "href")]);
-      const _p$17 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "host"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "host"));
-      const v_same_origin = _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$17, () => {
-        const _p$18 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "protocol"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "protocol"));
-        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$18, () => {
+      const _p$18 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "host"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "host"));
+      const v_same_origin = _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$18, () => {
+        const _p$19 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "protocol"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "protocol"));
+        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$19, () => {
           const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "protocol");
-          const _p$19 = "https:";
-          const _p$20 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$19);
-          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$20, () => {
+          const _p$20 = "https:";
+          const _p$21 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$20);
+          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$21, () => {
             const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "protocol");
-            const _p$21 = "wss:";
-            const _p$22 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$21);
-            return _p$22;
+            const _p$22 = "wss:";
+            const _p$23 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$22);
+            return _p$23;
           });
         }), () => {
           const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "protocol");
-          const _p$19 = "http:";
-          const _p$20 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$19);
-          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$20, () => {
+          const _p$20 = "http:";
+          const _p$21 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$20);
+          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$21, () => {
             const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "protocol");
-            const _p$21 = "ws:";
-            const _p$22 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$21);
-            return _p$22;
+            const _p$22 = "ws:";
+            const _p$23 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$22);
+            return _p$23;
           });
         });
       });
-      const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_same_origin);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$18, () => {
+      const _p$19 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_same_origin);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$19, () => {
         const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname");
-        const _p$19 = "/";
-        const _p$20 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "startsWith", [_p$19]));
-        return _p$20;
+        const _p$20 = "/";
+        const _p$21 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "startsWith", [_p$20]));
+        return _p$21;
       }))) {
         return v_input;
       }
-      const _p$19 = "/moontown/workspace";
-      const _p$20 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_base, _p$19);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$20, () => {
+      const _p$20 = "/moontown/workspace";
+      const _p$21 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_base, _p$20);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$21, () => {
         const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname");
-        const _p$21 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}/coffee-contest.html`;
-        const _p$22 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$21);
-        return _p$22;
+        const _p$22 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}/coffee-contest.html`;
+        const _p$23 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$4, _p$22);
+        return _p$23;
       }))) {
-        const _p$21 = "/moontown/coffee-contest.html";
-        _M0FP36vectie14moontown_2dweb6bridge3put(v_url, "pathname", _p$21);
+        const _p$22 = "/moontown/coffee-contest.html";
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_url, "pathname", _p$22);
         return _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "href");
       }
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_shared_neighborhood_paths, "has", [_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname")]))) {
         return v_input;
       }
       const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("RegExp");
-      const _p$21 = "^\\/coffee-week0[123](?:\\/|$)";
-      const _p$22 = "";
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$4, [_p$21, _p$22]), "test", [_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname")]))) {
+      const _p$22 = "^\\/coffee-week0[1234](?:\\/|$)";
+      const _p$23 = "";
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$4, [_p$22, _p$23]), "test", [_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname")]))) {
         return v_input;
       }
-      const _p$23 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"), v_base);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$23, () => {
+      const _p$24 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"), v_base);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$24, () => {
         const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname");
-        const _p$24 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}/`;
-        return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "startsWith", [_p$24]);
+        const _p$25 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}/`;
+        return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "startsWith", [_p$25]);
       }))) {
         return v_input;
       }
-      const _p$24 = (v_prefix) => {
-        const _p$25 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"), v_prefix);
-        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$25, () => {
+      const _p$25 = (v_prefix) => {
+        const _p$26 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"), v_prefix);
+        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$26, () => {
           const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname");
-          const _p$26 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_prefix)}/`;
-          return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "startsWith", [_p$26]);
+          const _p$27 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_prefix)}/`;
+          return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "startsWith", [_p$27]);
         });
       };
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_other_products, "some", [_p$24]))) {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_other_products, "some", [_p$25]))) {
         return v_input;
       }
-      const _p$25 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}${_M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"))}`;
-      _M0FP36vectie14moontown_2dweb6bridge3put(v_url, "pathname", _p$25);
+      const _p$26 = `${_M0FP36vectie14moontown_2dweb6bridge4text(v_base)}${_M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname"))}`;
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_url, "pathname", _p$26);
       return _M0FP36vectie14moontown_2dweb6bridge3get(v_url, "href");
     };
-    const v_rewrite = _p$16;
+    const v_rewrite = _p$17;
     const v_original_fetch = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "fetch"), "bind", [_M0FP36vectie14moontown_2dweb6bridge6global("globalThis")]);
     const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-    const _p$17 = (v_input, v_init) => {
+    const _p$18 = (v_input, v_init) => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Request"), "prototype"), "isPrototypeOf", [v_input]))) {
         const v_target = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [_M0FP36vectie14moontown_2dweb6bridge3get(v_input, "url")]);
         let _tmp$5;
-        const _p$18 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_target, _M0FP36vectie14moontown_2dweb6bridge3get(v_input, "url"));
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$18)) {
+        const _p$19 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_target, _M0FP36vectie14moontown_2dweb6bridge3get(v_input, "url"));
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$19)) {
           _tmp$5 = v_input;
         } else {
           _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Request"), [v_target, v_input]);
@@ -636,73 +637,73 @@ function _M0FP36vectie14moontown_2dweb18platform__base__js10initialize(_bindings
       }
       return _M0FP36vectie14moontown_2dweb6bridge6invoke(v_original_fetch, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [v_input]), v_init]);
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "fetch", _p$17);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "fetch", _p$18);
     const v__native_web_socket = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "WebSocket");
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(v__native_web_socket)) {
       const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-      const _p$18 = (v_url, v_protocols) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [v_url]), v_protocols]);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "WebSocket", _M0FP36vectie14moontown_2dweb6bridge8subclass(v__native_web_socket, _p$18));
+      const _p$19 = (v_url, v_protocols) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [v_url]), v_protocols]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "WebSocket", _M0FP36vectie14moontown_2dweb6bridge8subclass(v__native_web_socket, _p$19));
     }
     const v__native_event_source = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "EventSource");
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(v__native_event_source)) {
       const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-      const _p$18 = (v_url, v_options) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [v_url]), v_options]);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "EventSource", _M0FP36vectie14moontown_2dweb6bridge8subclass(v__native_event_source, _p$18));
+      const _p$19 = (v_url, v_options) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [v_url]), v_options]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "EventSource", _M0FP36vectie14moontown_2dweb6bridge8subclass(v__native_event_source, _p$19));
     }
     const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6global("Set");
-    const _p$18 = "href";
-    const _p$19 = "src";
-    const _p$20 = "action";
-    const _p$21 = "poster";
-    const v_url_attributes = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$5, [_M0FP36vectie14moontown_2dweb6bridge4list([_p$18, _p$19, _p$20, _p$21])]);
+    const _p$19 = "href";
+    const _p$20 = "src";
+    const _p$21 = "action";
+    const _p$22 = "poster";
+    const v_url_attributes = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$5, [_M0FP36vectie14moontown_2dweb6bridge4list([_p$19, _p$20, _p$21, _p$22])]);
     const v_original_set_attribute = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Element"), "prototype"), "setAttribute");
-    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Element"), "prototype"), "setAttribute", _M0FP36vectie14moontown_2dweb6bridge12bind__method((context_4951) => {
-      const _p$22 = (v_name, v_value) => _M0FP36vectie14moontown_2dweb6bridge4call(v_original_set_attribute, "call", [context_4951, v_name, _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_url_attributes, "has", [_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_name]), "toLowerCase", [])])) ? _M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_value])]) : v_value]);
-      return _p$22;
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Element"), "prototype"), "setAttribute", _M0FP36vectie14moontown_2dweb6bridge12bind__method((context_4961) => {
+      const _p$23 = (v_name, v_value) => _M0FP36vectie14moontown_2dweb6bridge4call(v_original_set_attribute, "call", [context_4961, v_name, _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_url_attributes, "has", [_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_name]), "toLowerCase", [])])) ? _M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_value])]) : v_value]);
+      return _p$23;
     }));
     const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "HTMLAnchorElement");
-    const _p$22 = "href";
-    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$6, _p$22]);
+    const _p$23 = "href";
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$6, _p$23]);
     const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "HTMLImageElement");
-    const _p$23 = "src";
-    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$8, _p$23]);
-    const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "HTMLIFrameElement");
     const _p$24 = "src";
-    const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$10, _p$24]);
+    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$8, _p$24]);
+    const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "HTMLIFrameElement");
+    const _p$25 = "src";
+    const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$10, _p$25]);
     const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "HTMLFormElement");
-    const _p$25 = "action";
-    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_tmp$7, _tmp$9, _tmp$11, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$12, _p$25])]));
+    const _p$26 = "action";
+    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_tmp$7, _tmp$9, _tmp$11, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$12, _p$26])]));
     const _bind$2 = _bind.len;
     const _bind$3 = _bind.buf;
     let _tmp$13 = 0;
     while (true) {
       const _ = _tmp$13;
       if (_ < _bind$2) {
-        const item_5136 = _bind$3[_];
+        const item_5146 = _bind$3[_];
         _L: {
-          const v_constructor = _M0FP36vectie14moontown_2dweb6bridge3get(item_5136, "0");
-          const v_property = _M0FP36vectie14moontown_2dweb6bridge3get(item_5136, "1");
-          const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_constructor);
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$26)) {
+          const v_constructor = _M0FP36vectie14moontown_2dweb6bridge3get(item_5146, "0");
+          const v_property = _M0FP36vectie14moontown_2dweb6bridge3get(item_5146, "1");
+          const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_constructor);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$27)) {
             break _L;
           }
           const v_descriptor = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "getOwnPropertyDescriptor", [_M0FP36vectie14moontown_2dweb6bridge3get(v_constructor, "prototype"), v_property]);
-          const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_descriptor, "set"));
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$27)) {
+          const _p$28 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_descriptor, "set"));
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$28)) {
             break _L;
           }
           const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge6global("Object");
           const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_constructor, "prototype");
-          const object_5569 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_5569, v_descriptor]);
-          _M0FP36vectie14moontown_2dweb6bridge3put(object_5569, "set", _M0FP36vectie14moontown_2dweb6bridge12bind__method((context_5601) => {
-            const _p$28 = (v_value) => {
-              _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_descriptor, "set"), "call", [context_5601, _M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_value])])]);
+          const object_5579 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_5579, v_descriptor]);
+          _M0FP36vectie14moontown_2dweb6bridge3put(object_5579, "set", _M0FP36vectie14moontown_2dweb6bridge12bind__method((context_5611) => {
+            const _p$29 = (v_value) => {
+              _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_descriptor, "set"), "call", [context_5611, _M0FP36vectie14moontown_2dweb6bridge6invoke(v_rewrite, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_value])])]);
               return _M0FP36vectie14moontown_2dweb6bridge7missing;
             };
-            return _p$28;
+            return _p$29;
           }));
-          _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "defineProperty", [_tmp$15, v_property, object_5569]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "defineProperty", [_tmp$15, v_property, object_5579]);
           break _L;
         }
         _tmp$13 = _ + 1 | 0;

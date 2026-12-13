@@ -69,6 +69,34 @@ fn render_neighborhood_manage_events(
                 disabled=busy,
                 multiline=true,
               ),
+              div(
+                class="nh-actions",
+                attrs=@html.Attrs::build()
+                  .role("group")
+                  .aria_label("关联地点"),
+                [
+                  ("cafe", "一层咖啡亭"),
+                  ("future-center-g3", "G 座三层"),
+                  ("", "其他地点"),
+                ].map(item => {
+                  button(
+                    type_="button",
+                    class=if form.place_id == item.0 {
+                      "nh-button nh-button-primary"
+                    } else {
+                      "nh-button"
+                    },
+                    disabled=busy,
+                    attrs=@html.Attrs::build().aria_pressed(
+                      (form.place_id == item.0).to_string(),
+                    ),
+                    on_click=dispatch(
+                      NeighborhoodManageEvent(EventField("place_id", item.0)),
+                    ),
+                    item.1,
+                  )
+                }),
+              ),
               neighborhood_manage_field(
                 "nh-event-location",
                 "活动地点",
@@ -79,6 +107,38 @@ fn render_neighborhood_manage_events(
                   )
                 },
                 disabled=busy,
+              ),
+              button(
+                type_="button",
+                class=if form.equipment == "ST-01" {
+                  "nh-button nh-button-primary"
+                } else {
+                  "nh-button"
+                },
+                disabled=busy,
+                attrs=@html.Attrs::build().aria_pressed(
+                  (form.equipment == "ST-01").to_string(),
+                ),
+                on_click=dispatch(
+                  NeighborhoodManageEvent(
+                    EventField(
+                      "equipment",
+                      if form.equipment == "ST-01" {
+                        ""
+                      } else {
+                        "ST-01"
+                      },
+                    ),
+                  ),
+                ),
+                town_ui_label(
+                  "inspect",
+                  if form.equipment == "ST-01" {
+                    "已附天车剖视 · ST-01"
+                  } else {
+                    "附上天车剖视 · ST-01"
+                  },
+                ),
               ),
               div(class="nh-grid", [
                 neighborhood_manage_field(
@@ -194,6 +254,24 @@ fn render_neighborhood_manage_events(
                     @html.nothing
                   },
                 ]),
+                if status == "ended" {
+                  let note = neighborhood_event_note(mine, form.id)
+                  neighborhood_manage_button(
+                    dispatch,
+                    if note is Some(_) {
+                      "查看会后笔记"
+                    } else {
+                      "写会后笔记"
+                    },
+                    match note {
+                      Some(note) => EditStory(neighborhood_text(note, "id"))
+                      None => NewEventNote(form.id)
+                    },
+                    disabled=busy,
+                  )
+                } else {
+                  @html.nothing
+                },
                 render_neighborhood_manage_roster(dispatch, model, event),
               ])
           },
@@ -201,6 +279,23 @@ fn render_neighborhood_manage_events(
       }
     },
   ])
+}
+
+///|
+fn neighborhood_event_note(mine : Json, event_id : String) -> Json? {
+  neighborhood_items(mine, "stories")
+  .iter()
+  .find_first(s => {
+    !event_id.is_empty() && neighborhood_text(s, "event_id") == event_id
+  })
+}
+
+///|
+fn neighborhood_question_open(event : Json, record : Json) -> Bool {
+  ["published", "ended"].contains(neighborhood_text(event, "state")) &&
+  neighborhood_text(record, "state") != "cancelled" &&
+  !neighborhood_text(record, "question").is_empty() &&
+  neighborhood_text(record, "answer").is_empty()
 }
 
 ///|
@@ -235,6 +330,46 @@ fn render_neighborhood_manage_roster(
                 neighborhood_text(registration, "state"),
               ),
             ),
+            if !neighborhood_text(registration, "question").is_empty() &&
+              neighborhood_text(registration, "state") != "cancelled" {
+              let id = neighborhood_text(registration, "id")
+              let answer = model.neighborhood_manage.followup_fields
+                .get(id + ":answer")
+                .unwrap_or("")
+              div(class="nh-stack", [
+                p(neighborhood_text(registration, "question")),
+                if neighborhood_question_open(event, registration) {
+                  div(class="nh-stack", [
+                    neighborhood_manage_field(
+                      "nh-answer-" + id,
+                      "私下答复",
+                      answer,
+                      value => {
+                        dispatch(
+                          NeighborhoodManageEvent(
+                            FollowupField(id, "answer", value),
+                          ),
+                        )
+                      },
+                      disabled=busy,
+                      multiline=true,
+                    ),
+                    neighborhood_manage_button(
+                      dispatch,
+                      "发送答复",
+                      AnswerQuestion(id),
+                      disabled=busy || answer.is_blank(),
+                    ),
+                  ])
+                } else if !neighborhood_text(registration, "answer").is_empty() {
+                  p("已答复 · " + neighborhood_text(registration, "answer"))
+                } else {
+                  @html.nothing
+                },
+              ])
+            } else {
+              @html.nothing
+            },
             if neighborhood_text(registration, "contact").is_empty() {
               @html.nothing
             } else {

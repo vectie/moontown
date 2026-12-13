@@ -57,6 +57,15 @@ async fn save_state(path : String, state : State) -> Unit {
 }
 
 ///|
+pub fn accepts_action(action : String) -> Bool {
+  [
+    "save-story", "publish-story", "withdraw-story", "save-event", "publish-event",
+    "cancel-event", "end-event", "register", "cancel-registration", "check-in", "request-follow-up",
+    "resolve-follow-up", "answer-question",
+  ].contains(action)
+}
+
+///|
 fn apply(
   state : State,
   operation : String,
@@ -75,6 +84,7 @@ fn apply(
     "register" => register(state, payload, actor, now_ms)
     "cancel-registration" =>
       change_registration(state, payload, actor, now_ms, false)
+    "answer-question" => answer_question(state, payload, actor, now_ms)
     "check-in" => change_registration(state, payload, actor, now_ms, true)
     "request-follow-up" => request_followup(state, payload, actor, now_ms)
     "resolve-follow-up" => resolve_followup(state, payload, actor, now_ms)
@@ -125,4 +135,35 @@ pub async fn execute(
     "operation": operation,
     "payload": snapshot(next, actor, can_host),
   }
+}
+
+///|
+/// A display needs one link, not the public feed, attendee counts or roster.
+/// A published note is unique per ended event (see save_story).
+pub async fn published_destination(
+  path : String,
+  event_id : String,
+  now_ms : UInt64,
+) -> Json? {
+  store_mutex.acquire()
+  defer store_mutex.release()
+  let lock = store_lock(path)
+  defer lock.close()
+  defer lock.unlock()
+  let state = load_state(path)
+  guard state.events.iter().find_first(e => e.id == event_id) is Some(event) &&
+    event.published_ms is Some(_) else {
+    return None
+  }
+  if event.state == "published" && event.ends_ms > now_ms {
+    return Some({ "section": "events", "id": event.id, "title": event.title })
+  }
+  guard event.state == "ended" &&
+    state.stories
+    .iter()
+    .find_first(s => s.event_id == Some(event_id) && s.state == "published")
+    is Some(note) else {
+    return None
+  }
+  Some({ "section": "stories", "id": note.id, "title": note.title })
 }

@@ -42,7 +42,10 @@ fn initial_app_cmd(dispatch : Dispatch[Msg], model : Model) -> Cmd {
     install_spatial_scene_bridge(dispatch),
   ]
   if initial_neighborhood_requested() {
-    commands.push(dispatch(NeighborhoodEvent(Open)))
+    let (section, id) = neighborhood_content_route(
+      current_browser_query_param("street-content"),
+    )
+    commands.push(dispatch(OpenStreetContent(section, id)))
   } else if model.energy_request_open {
     commands.push(dispatch(OpenWorkWorkspace(model.request_composer)))
   } else if model.street_living_room {

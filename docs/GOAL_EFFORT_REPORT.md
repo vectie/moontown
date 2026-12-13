@@ -12,10 +12,10 @@ effort. This is a bounded part of the authored PRD MOONTOWN-R03/F03 and N05.
 1. Use a saved `standing-goals.json` from your Town state, or a retained exact
    copy. The standard state filename is
    `.moonsuite/products/moontown/standing-goals.json` under the configured suite
-   root. Pass its explicit path; the command does not search for or create it.
+   root. Pass its explicit path, the command does not search for or create it.
    The canonical `core.StandingGoal` decoder is shared with the existing storage
    reader. Copy IDs exactly, including case and whitespace. Duplicate/blank goal
-   IDs and diary rows naming absent goals fail rather than creating a new goal.
+   IDs and diary rows naming absent goals fail instead of creating a new goal.
 2. In a CSV or TSV diary, use these exact eleven headers in this order:
 
    ```text
@@ -28,24 +28,24 @@ effort. This is a bounded part of the authored PRD MOONTOWN-R03/F03 and N05.
    are valid Gregorian `YYYY-MM-DD` from years 0001 through 9999, inclusive start
    and exclusive end. A seven-day window is `2026-10-01` to `2026-10-08`.
    Each pair must have the same positive day count. Town windows for one goal
-   must not overlap; manual windows for that goal must not overlap either. A
+   must not overlap, manual windows for that goal must not overlap either. A
    manual window may overlap a Town window, for example for parallel comparison.
    Touching endpoints are allowed. Different goals can use the same windows.
 4. Name the common outcome in `outcome`, for example “Review five launch
    sources.” Measure both sides with the same work scope, people, and method.
    Equal window lengths alone do not establish comparable workload or quality.
    Record timing method, workload changes and caveats in `note`. Those are
-   human-supplied statements; this tool cannot verify measurements or equivalence.
+   human-supplied statements, this tool cannot verify measurements or equivalence.
 5. `manual_minutes` is the total human time for the manual method, including its
    follow-up. For the Town method, record nonoverlapping categories:
    `review_minutes` for reading/evaluating outputs, `supervision_minutes` for
    setup/coordination/repair, and `followup_minutes` for remaining human action.
    Count each minute once and apply the same person-minute basis to both methods.
-   Report all effort needed for the outcome, including setup attributable to it;
+   Report all effort needed for the outcome, including setup attributable to it,
    otherwise the comparison will understate cost.
 
 All four measurements are whole minutes `0` through `100000`. A blank cell means
-unknown; zero means explicitly measured zero. Signs, decimals, surrounding spaces,
+unknown, zero means explicitly measured zero. Signs, decimals, surrounding spaces,
 scientific notation and negative inputs fail. Leading zero digits are accepted.
 Measured manual minutes, including zero, require both manual dates. If the
 baseline was not measured, leave its minutes and dates blank. You may retain a
@@ -68,7 +68,7 @@ contacts another service. It prints stdout only after the entire report succeeds
 Failures print stderr and exit 1, with empty stdout. Redirection can itself create
 an empty destination on failure. Never redirect output onto either input because
 the shell would truncate it before the command starts. Read stable snapshots when
-another process could update your source files; this is not a cross-file atomic
+another process could update your source files, this is not a cross-file atomic
 snapshot or live-state authentication.
 
 JSON includes every saved goal in file order, even disabled or unmeasured goals.
@@ -80,7 +80,7 @@ period:
 - `town_minutes = review_minutes + supervision_minutes + followup_minutes`,
   only when all three components were measured
 - `manual_minus_town_minutes = manual_minutes - town_minutes`, only when both
-  methods are fully measured; a negative result means more reported Town effort
+  methods are fully measured, a negative result means more reported Town effort
 
 Each goal also has totals across its supplied nonoverlapping periods. A field's
 total is null if any period is missing that field, and all minute totals are null
@@ -95,7 +95,7 @@ source diary rows, source digests and `period_pairs_json` containing both window
 and outcomes for each contributing row. Use JSON for the individual measurements
 and notes. CSV quotes every cell, doubles quotes and uses CRLF. It prefixes
 formula-leading strings with an apostrophe, including formula-looking goal titles
-and computed negative differences. Import CSV as text; remove the apostrophe from
+and computed negative differences. Import CSV as text, remove the apostrophe from
 a known computed numeric column only if you deliberately want spreadsheet arithmetic.
 JSON retains numeric negatives and the exact original text values.
 
@@ -118,9 +118,9 @@ goal_effort assets/samples/goal-effort/standing-goals.json assets/samples/goal-e
 ```
 
 - Customer goal: two period pairs, manual 70 minutes, Town 40, difference +30
-- Market goal: Town 15 minutes; baseline and difference unknown
+- Market goal: Town 15 minutes, baseline and difference unknown
 - High-supervision goal: manual 5, Town 17, difference -12
-- Paused goal: no measured periods; all minute totals unknown
+- Paused goal: no measured periods, all minute totals unknown
 
 The numbers describe only the supplied synthetic measurements. Positive differences
 are not causal time-saved estimates, quality gains, revenue or a recommendation to
@@ -132,7 +132,7 @@ an execution/attention budget. Review the evidence before making that decision.
 Inputs: 1 MiB each, at most 2,000 saved goals and 2,000 diary periods. The shared
 CSV/TSV parser additionally enforces lossless UTF-8, rectangular records, no NUL,
 128 columns and 100,000 cells. The fixed diary has eleven columns. Final output is
-at most 4 MiB; oversize output fails without truncation. All sums are bounded by
+at most 4 MiB, oversize output fails without truncation. All sums are bounded by
 these minute/row limits and stay within exact signed 32-bit integer range.
 
 `goal_effort.report(goal_bytes, diary_bytes, delimiter, format="json"|"csv")`

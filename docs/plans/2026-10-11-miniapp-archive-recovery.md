@@ -10,7 +10,7 @@ existing fixture service, preserving the same identity and retained records.
 
 MOONTOWN-UC05/B05 in the 30 September 2026 product PRD motivates inspecting exact
 durable records and intervening within owning-service authority. The repository
-PRODUCT_CONTRACT requires persistent, recoverable town records; WENYU_VALLEY_PRD
+PRODUCT_CONTRACT requires persistent, recoverable town records, WENYU_VALLEY_PRD
 §2 and §8 preserve knowledge ownership and explicit publication boundaries.
 This is a bounded development-service extension, not fulfillment of the PRD's
 native visual-item acceptance or production recovery requirements.
@@ -19,11 +19,11 @@ native visual-item acceptance or production recovery requirements.
 
 - Source of truth: the explicit local mini-app JSON state, not MoonBook truth.
 - Protocol owner: the existing Node mini-app service's building lifecycle.
-- Agent roles: none; no provider or worker is launched.
+- Agent roles: none, no provider or worker is launched.
 - Ledgers: append a building.restored audit event in the same saved state.
 - Review gate: the local operator inspects the archived version then explicitly
-  restores that version; publication remains a separate existing operation.
-- Projection: GET archive list and the existing town snapshot; no UI is added.
+  restores that version, publication remains a separate existing operation.
+- Projection: GET archive list and the existing town snapshot, no UI is added.
 
 ## Affected files and implementation steps
 
@@ -33,7 +33,7 @@ native visual-item acceptance or production recovery requirements.
 2. List only buildings editable by the current local fixture user, with retained
    record counts and the non-public restoration visibility.
 3. Restore personal buildings to private_draft and fixture organization buildings
-   to shared_private; preserve identity, book reference, content and history.
+   to shared_private, preserve identity, book reference, content and history.
 4. Add executable route/HTTP-adapter and save/reload tests, plus exact operator
    documentation, a docs index entry and explicit local-only qualification.
 
@@ -48,11 +48,11 @@ native visual-item acceptance or production recovery requirements.
 - Old version-1 state files need no migration.
 - Run node --test scripts/miniapp-archive-recovery.test.mjs
   scripts/miniapp-session-retention.test.mjs and node --check on the service.
-- No MoonBit files or interface metadata change; Moon/native/browser/provider and
+- No MoonBit files or interface metadata change, Moon/native/browser/provider and
   full product tests are not run or qualified. No dependencies are installed.
 
 ## Rollback
 
 Revert this source commit. Restore only changes existing building visibility,
 version, timestamp and audit events, all already supported by the old schema.
-Retain the local state file as evidence; do not overwrite or remove histories.
+Retain the local state file as evidence, do not overwrite or remove histories.

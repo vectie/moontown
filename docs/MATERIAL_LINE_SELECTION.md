@@ -15,11 +15,11 @@ material_notebook remove selected.json 1 > revised.json
 ```
 
 Always redirect to a NEW output file. Shell redirection to the input path would
-truncate it before the command reads it. A failed command produces no JSON;
+truncate it before the command reads it. A failed command produces no JSON,
 inspect its error before replacing your working notebook.
 
 Quotes preserve exact imported text, including CRLF and Unicode. The final
-selected line's line-feed delimiter is excluded; CR characters remain as source
+selected line's line-feed delimiter is excluded, CR characters remain as source
 bytes. The command refuses unknown sources, invalid/blank or >2000-character
 ranges, blank notes, duplicate passages and more than 16 excerpts. Observation
 and challenge limits remain 4000 characters. Remove uses the one-based position
@@ -35,6 +35,6 @@ autonomous emergence. Browser, provider execution and production release gates
 remain separate.
 
 API: `MaterialNotebook.select_lines` and `remove_excerpt`. Focused contract tests
-are in `src/collaboration_contract/material_selection_test.mbt`; the native CLI
+are in `src/collaboration_contract/material_selection_test.mbt`, the native CLI
 journey imports two fictional Books, selects/removes/reselects, refuses a
 duplicate, saves through the actual store and retries byte-identically.

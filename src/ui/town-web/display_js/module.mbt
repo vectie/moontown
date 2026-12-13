@@ -10,6 +10,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   let v_detail_prize : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_manual_paused : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_focused : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_direct : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_scan : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_caption : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_present : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_kiosk : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_connect : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_positions : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_items : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -18,6 +24,389 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   let v_make_card : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_cycle : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_layout : Ref[@bridge.V] = Ref(@bridge.missing)
+  v_present.val = @bridge.value((v_entry : @bridge.V, v_event : @bridge.V) => {
+    let v_topic : Ref[@bridge.V] = Ref(@bridge.missing)
+    v_topic.val = @bridge.alternative(@bridge.get(v_event, "topic"), () => {
+      @bridge.value("主办选展")
+    })
+    let v_title : @bridge.V = @bridge.call(
+      @bridge.global("document"),
+      "querySelector",
+      [@bridge.value(".copy h1")],
+    )
+    if @bridge.truth(
+        @bridge.value(
+          !@bridge.equal(@bridge.get(v_title, "textContent"), v_topic.val),
+        ),
+      ) {
+      @bridge.call(v_title, "replaceChildren", [v_topic.val]) |> ignore
+      if @bridge.truth(
+          @bridge.value(
+            @bridge.equal(v_topic.val, @bridge.value("就让这大雪落下")),
+          ),
+        ) {
+        @bridge.call(v_title, "replaceChildren", [
+          @bridge.value("就让这"),
+          @bridge.call(@bridge.global("document"), "createElement", [
+            @bridge.value("br"),
+          ]),
+          @bridge.value("大雪落下"),
+        ])
+        |> ignore
+      }
+    }
+    @bridge.put(
+      @bridge.global("document"),
+      "title",
+      @bridge.alternative(@bridge.get(v_event, "name"), () => {
+        @bridge.value("未来社区创意活动")
+      }),
+    )
+    |> ignore
+    let v_series : @bridge.V = @bridge.call(
+      @bridge.global("document"),
+      "querySelector",
+      [@bridge.value(".series")],
+    )
+    @bridge.put(
+      v_series,
+      "textContent",
+      if @bridge.truth(
+          @bridge.value(
+            @bridge.equal(
+              @bridge.get(v_entry, "phase"),
+              @bridge.value("retained"),
+            ),
+          ),
+        ) {
+        @bridge.get(v_event, "name")
+      } else {
+        @bridge.alternative(
+          @bridge.get(
+            @bridge.method_if(@bridge.get(v_event, "name"), "split", [
+              @bridge.construct(@bridge.global("RegExp"), [
+                @bridge.value("[：:]"),
+                @bridge.value(""),
+              ]),
+            ]),
+            @bridge.text(@bridge.value(0)),
+          ),
+          () => @bridge.value("未来社区创意活动"),
+        )
+      },
+    )
+    |> ignore
+    @bridge.put(
+      v_series,
+      "hidden",
+      @bridge.value(
+        @bridge.equal(@bridge.get(v_series, "textContent"), v_topic.val),
+      ),
+    )
+    |> ignore
+    @bridge.put(
+      @bridge.get(v_display.val, "dataset"),
+      "phase",
+      @bridge.get(v_entry, "phase"),
+    )
+    |> ignore
+    @bridge.missing
+  })
+  v_connect.val = @bridge.value(() => {
+    @bridge.promise(() => {
+      let v_shop_code : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_scope : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_visit : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_invitation : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_current_code : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_round : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_phase : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_frame : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_sync_action : Ref[@bridge.V] = Ref(@bridge.missing)
+      v_sync_action.val = @bridge.value(() => {
+        let v_work : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_href : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_action : @bridge.V = @bridge.alternative(
+          @bridge.get(v_visit.val, "next"),
+          () => v_invitation.val,
+        )
+        v_work.val = @bridge.get(v_visit.val, "work")
+        @bridge.call(v_display.val, "toggleAttribute", [
+          @bridge.value("data-retained"),
+          @bridge.invoke(@bridge.global("Boolean"), [v_work.val]),
+        ])
+        |> ignore
+        if @bridge.truth(v_work.val) {
+          @bridge.invoke(v_present.val, [
+            @bridge.object([("phase", @bridge.value("retained"))]),
+            @bridge.object([
+              ("topic", @bridge.get(v_work.val, "title")),
+              (
+                "name",
+                @bridge.alternative(@bridge.get(v_work.val, "display_name"), () => {
+                  @bridge.get(v_work.val, "title")
+                }),
+              ),
+            ]),
+          ])
+          |> ignore
+        } else if @bridge.truth(v_phase.val) {
+          @bridge.invoke(v_present.val, [v_phase.val, v_round.val]) |> ignore
+        }
+        @bridge.put(
+          v_direct.val,
+          "hidden",
+          @bridge.value(!@bridge.truth(v_action)),
+        )
+        |> ignore
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_action))) {
+          ({
+            v_current_code.val = @bridge.value("")
+            v_current_code.val
+          })
+          |> ignore
+          @bridge.put(v_frame.val, "hidden", @bridge.value(true)) |> ignore
+          return @bridge.missing
+        }
+        @bridge.put(v_direct.val, "textContent", @bridge.get(v_action, "label"))
+        |> ignore
+        @bridge.put(
+          v_caption.val,
+          "textContent",
+          @bridge.add(@bridge.value("扫码"), @bridge.get(v_action, "label")),
+        )
+        |> ignore
+        @bridge.call(v_scan.val, "setAttribute", [
+          @bridge.value("aria-label"),
+          @bridge.get(v_action, "label"),
+        ])
+        |> ignore
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_scope.val))) {
+          @bridge.put(v_frame.val, "hidden", @bridge.value(false)) |> ignore
+          return @bridge.missing
+        }
+        v_href.val = @bridge.construct(@bridge.global("URL"), [
+          @bridge.get(v_action, "href"),
+        ])
+        @bridge.call(@bridge.get(v_href.val, "searchParams"), "set", [
+          @bridge.value("source"),
+          @bridge.value("display-direct"),
+        ])
+        |> ignore
+        @bridge.put(v_direct.val, "href", @bridge.get(v_href.val, "href"))
+        |> ignore
+        @bridge.call(@bridge.get(v_href.val, "searchParams"), "set", [
+          @bridge.value("source"),
+          @bridge.value("display-qr"),
+        ])
+        |> ignore
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(v_current_code.val, @bridge.get(v_href.val, "href")),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        ({
+          v_current_code.val = @bridge.get(v_href.val, "href")
+          v_current_code.val
+        })
+        |> ignore
+        @bridge.put(v_frame.val, "hidden", @bridge.value(true)) |> ignore
+        @bridge.call(
+          @bridge.call(
+            @bridge.invoke(v_shop_code.val, [@bridge.get(v_href.val, "href")]),
+            "then",
+            [
+              @bridge.value((v_code : @bridge.V) => {
+                if @bridge.truth(
+                    @bridge.value(
+                      !@bridge.equal(
+                        v_current_code.val,
+                        @bridge.get(v_href.val, "href"),
+                      ),
+                    ),
+                  ) {
+                  return @bridge.missing
+                }
+                @bridge.put(v_scan.val, "href", @bridge.get(v_href.val, "href"))
+                |> ignore
+                @bridge.call(v_scan.val, "replaceChildren", [v_code]) |> ignore
+                @bridge.put(v_frame.val, "hidden", @bridge.value(false))
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [
+            @bridge.value(() => {
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(
+                      v_current_code.val,
+                      @bridge.get(v_href.val, "href"),
+                    ),
+                  ),
+                ) {
+                ({
+                  v_current_code.val = @bridge.value("")
+                  v_current_code.val
+                })
+                |> ignore
+              }
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+        @bridge.missing
+      })
+      let group_2706 : @bridge.V = @bridge.resolve(
+        @bridge.invoke(@bridge.get(bindings, "load:/town/coffee-entry.js"), []),
+      )
+      let v_watch_coffee : @bridge.V = @bridge.get(group_2706, "watchCoffee")
+      let v_public_endpoint : @bridge.V = @bridge.get(
+        group_2706, "publicEndpoint",
+      )
+      let v_shop_scope : @bridge.V = @bridge.get(group_2706, "shopScope")
+      v_shop_code.val = @bridge.get(group_2706, "shopCode")
+      let v_shop_artwork : @bridge.V = @bridge.get(group_2706, "shopArtwork")
+      let v_root : @bridge.V = @bridge.checked_construct(
+        @bridge.global("URL"),
+        [
+          @bridge.value("/town/"),
+          @bridge.get(@bridge.global("location"), "origin"),
+        ],
+      )
+      v_scope.val = @bridge.checked_invoke(v_shop_scope, [
+        @bridge.get(@bridge.global("location"), "href"),
+      ])
+      if @bridge.truth(
+          @bridge.and_then(v_scope.val, () => {
+            @bridge.value(!@bridge.truth(@bridge.get(v_scope.val, "value")))
+          }),
+        ) {
+        return @bridge.invalid(
+          @bridge.checked_invoke(@bridge.global("Error"), [
+            @bridge.value("invalid address"),
+          ]),
+        )
+      }
+      let v_join : @bridge.V = @bridge.checked_construct(
+        @bridge.global("URL"),
+        [@bridge.value("coffee-contest.html"), v_root],
+      )
+      if @bridge.truth(v_scope.val) {
+        @bridge.checked_call(@bridge.get(v_join, "searchParams"), "set", [
+          @bridge.get(v_scope.val, "key"),
+          @bridge.get(v_scope.val, "value"),
+        ])
+        |> ignore
+      }
+      v_visit.val = @bridge.null_value
+      v_invitation.val = @bridge.null_value
+      v_current_code.val = @bridge.value("")
+      let mut v_index : @bridge.V = @bridge.value(0)
+      v_round.val = @bridge.null_value
+      v_phase.val = @bridge.null_value
+      v_frame.val = @bridge.checked_call(v_scan.val, "closest", [
+        @bridge.value("figure"),
+      ])
+      let v_artwork : @bridge.V = @bridge.checked_invoke(v_shop_artwork, [
+        v_kiosk.val,
+        v_scope.val,
+        v_root,
+        @bridge.value((v_value : @bridge.V) => {
+          ({
+            v_visit.val = v_value
+            v_visit.val
+          })
+          |> ignore
+          @bridge.invoke(v_sync_action.val, []) |> ignore
+          @bridge.missing
+        }),
+      ])
+      @bridge.checked_invoke(v_watch_coffee, [
+        @bridge.checked_invoke(v_public_endpoint, [v_scope.val, v_root]),
+        @bridge.value((
+          v_entry : @bridge.V,
+          v_event : @bridge.V,
+          _v_retry : @bridge.V,
+          v_works : @bridge.V,
+        ) => {
+          ({
+            v_phase.val = v_entry
+            v_phase.val
+          })
+          |> ignore
+          ({
+            v_round.val = v_event
+            v_round.val
+          })
+          |> ignore
+          ({
+            v_invitation.val = if @bridge.truth(
+                @bridge.and_then(v_event, () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.and_then(v_scope.val, () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_entry, "target"),
+                            @bridge.value("exhibit"),
+                          ),
+                        )
+                      }),
+                    ),
+                  )
+                }),
+              ) {
+              @bridge.object([
+                ("href", @bridge.get(v_join, "href")),
+                ("label", @bridge.get(v_entry, "label")),
+              ])
+            } else {
+              @bridge.null_value
+            }
+            v_invitation.val
+          })
+          |> ignore
+          @bridge.call(v_artwork, "update", [
+            v_event,
+            if @bridge.truth(@bridge.get(v_works, "length")) {
+              @bridge.get(
+                v_works,
+                @bridge.text(
+                  @bridge.value(
+                    @bridge.number(
+                      {
+                        let prior = v_index
+                        ({
+                          v_index = @bridge.add(v_index, @bridge.value(1))
+                          v_index
+                        })
+                        |> ignore
+                        prior
+                      },
+                    ) %
+                    @bridge.number(@bridge.get(v_works, "length")),
+                  ),
+                ),
+              )
+            } else {
+              @bridge.null_value
+            },
+          ])
+          |> ignore
+          @bridge.invoke(v_sync_action.val, []) |> ignore
+          @bridge.missing
+        }),
+      ])
+      |> ignore
+      @bridge.missing
+    })
+  })
   v_sync.val = @bridge.value(() => {
     let v_reason : @bridge.V = if @bridge.truth(v_manual_paused.val) {
       @bridge.value("manual")
@@ -154,7 +543,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         "放大查看第" +
         @bridge.text(@bridge.get(v_group, "issue")) +
         "期" +
-        @bridge.text(@bridge.get(v_group, "rank")) +
+        @bridge.text(
+          @bridge.alternative(@bridge.get(v_group, "rank"), () => {
+            @bridge.value("主办选展")
+          }),
+        ) +
         "：" +
         @bridge.text(@bridge.get(v_work, "title")) +
         "，" +
@@ -166,16 +559,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.invoke(v_bind_item.val, [
       v_card,
       {
-        let object_3520 = @bridge.object([])
-        @bridge.call(@bridge.global("Object"), "assign", [object_3520, v_work])
+        let object_6245 = @bridge.object([])
+        @bridge.call(@bridge.global("Object"), "assign", [object_6245, v_work])
         |> ignore
         @bridge.put(
-          object_3520,
+          object_6245,
           "caption",
           @bridge.invoke(@bridge.get(bindings, "workCaption"), [v_group, v_work]),
         )
         |> ignore
-        object_3520
+        object_6245
       },
     ])
     |> ignore
@@ -197,11 +590,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     )
     @bridge.put(v_copy, "className", @bridge.value("slide-copy")) |> ignore
     for
-      item_3781 in @bridge.entries(
+      item_6506 in @bridge.entries(
         @bridge.list([
           @bridge.list([
             @bridge.value("slide-kicker"),
-            @bridge.value("获奖作品"),
+            if @bridge.truth(@bridge.get(v_group, "rank")) {
+              @bridge.value("获奖作品")
+            } else {
+              @bridge.value("主办选展 · AI")
+            },
           ]),
           @bridge.list([
             @bridge.value("slide-title"),
@@ -213,9 +610,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ]),
         ]),
       ) {
-      let group_3791 : @bridge.V = item_3781
-      let v_cls : @bridge.V = @bridge.get(group_3791, "0")
-      let v_value : @bridge.V = @bridge.get(group_3791, "1")
+      let group_6516 : @bridge.V = item_6506
+      let v_cls : @bridge.V = @bridge.get(group_6516, "0")
+      let v_value : @bridge.V = @bridge.get(group_6516, "1")
       let v_text : @bridge.V = @bridge.call(
         @bridge.global("document"),
         "createElement",
@@ -278,10 +675,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     |> ignore
     {
       let mut v_i : @bridge.V = @bridge.value(1)
-      let mut first_5616 = true
+      let mut first_8417 = true
       while true {
-        if first_5616 {
-          first_5616 = false
+        if first_8417 {
+          first_8417 = false
         } else {
           ({
             let prior = v_i
@@ -526,70 +923,59 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   v_focused.val = @bridge.value(false)
   let mut v_playback_chosen : @bridge.V = @bridge.value(false)
   let mut v_keyboard_navigation : @bridge.V = @bridge.value(false)
+  v_direct.val = @bridge.call(@bridge.global("document"), "querySelector", [
+    @bridge.value(".join-direct"),
+  ])
+  v_scan.val = @bridge.call(@bridge.global("document"), "querySelector", [
+    @bridge.value(".entry a"),
+  ])
+  v_caption.val = @bridge.call(@bridge.global("document"), "querySelector", [
+    @bridge.value(".entry figcaption"),
+  ])
+  let v_params : @bridge.V = @bridge.get(
+    @bridge.construct(@bridge.global("URL"), [
+      @bridge.get(@bridge.global("location"), "href"),
+    ]),
+    "searchParams",
+  )
+  v_kiosk.val = @bridge.call(@bridge.global("document"), "querySelector", [
+    @bridge.value("#current-art"),
+  ])
   if @bridge.truth(
-      @bridge.get(
-        @bridge.get(@bridge.get(@bridge.global("document"), "body"), "dataset"),
-        "opensMs",
+      @bridge.alternative(
+        @bridge.call(v_params, "has", [@bridge.value("series")]),
+        () => @bridge.call(v_params, "has", [@bridge.value("venue")]),
       ),
     ) {
-    let v_starts_at : @bridge.V = @bridge.invoke(@bridge.global("Number"), [
-      @bridge.get(
-        @bridge.get(@bridge.get(@bridge.global("document"), "body"), "dataset"),
-        "opensMs",
-      ),
-    ])
-    let v_entry : @bridge.V = @bridge.call(
-      @bridge.global("document"),
-      "querySelector",
-      [@bridge.value(".join-direct")],
+    @bridge.put(
+      @bridge.call(@bridge.global("document"), "querySelector", [
+        @bridge.value("#carousel-title"),
+      ]),
+      "textContent",
+      @bridge.value("街区往期选展"),
     )
-    let v_caption : @bridge.V = @bridge.call(
-      @bridge.global("document"),
-      "querySelector",
-      [@bridge.value(".entry figcaption")],
+    |> ignore
+    @bridge.put(v_direct.val, "hidden", @bridge.value(true)) |> ignore
+    @bridge.put(
+      @bridge.call(v_scan.val, "closest", [@bridge.value("figure")]),
+      "hidden",
+      @bridge.value(true),
     )
-    let v_sync_entry : @bridge.V = @bridge.value(() => {
-      let v_waiting : @bridge.V = @bridge.value(
-        @bridge.compare(
-          @bridge.call(@bridge.global("Date"), "now", []),
-          v_starts_at,
-          "<",
-        ),
-      )
+    |> ignore
+  }
+  @bridge.call(@bridge.invoke(v_connect.val, []), "catch", [
+    @bridge.value(() => {
+      @bridge.put(v_direct.val, "hidden", @bridge.value(true)) |> ignore
       @bridge.put(
-        v_entry,
-        "textContent",
-        if @bridge.truth(v_waiting) {
-          @bridge.value("查看赛题 · 11月30日开赛")
-        } else {
-          @bridge.value("创作参赛")
-        },
-      )
-      |> ignore
-      @bridge.put(
-        v_caption,
-        "textContent",
-        if @bridge.truth(v_waiting) {
-          @bridge.value("扫码查看赛题")
-        } else {
-          @bridge.value("一键参赛有奖")
-        },
+        @bridge.call(v_scan.val, "closest", [@bridge.value("figure")]),
+        "hidden",
+        @bridge.value(true),
       )
       |> ignore
       @bridge.missing
-    })
-    @bridge.invoke(v_sync_entry, []) |> ignore
-    @bridge.invoke(@bridge.global("setInterval"), [
-      v_sync_entry,
-      @bridge.value(60000),
-    ])
-    |> ignore
-    @bridge.call(@bridge.global("document"), "addEventListener", [
-      @bridge.value("visibilitychange"),
-      v_sync_entry,
-    ])
-    |> ignore
-  }
+    }),
+  ])
+  |> ignore
   v_positions.val = @bridge.object([
     ("figure", @bridge.value("0% 50%")),
     ("tote", @bridge.value("50% 50%")),
@@ -639,11 +1025,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   ])
   @bridge.put(v_cycle.val, "className", @bridge.value("carousel-cycle"))
   |> ignore
-  for item_4102 in @bridge.entries(@bridge.get(bindings, "awardGroups")) {
-    let v_group : @bridge.V = item_4102
+  for item_6850 in @bridge.entries(@bridge.get(bindings, "awardGroups")) {
+    let v_group : @bridge.V = item_6850
     let v_issue : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_rank : Ref[@bridge.V] = Ref(@bridge.missing)
-    let v_prize : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_section : @bridge.V = @bridge.call(
       @bridge.global("document"),
       "createElement",
@@ -658,7 +1043,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         "期" +
         @bridge.text(@bridge.get(v_group, "theme")) +
         " · " +
-        @bridge.text(@bridge.get(v_group, "rank")) +
+        @bridge.text(
+          @bridge.alternative(@bridge.get(v_group, "rank"), () => {
+            @bridge.value("主办选展")
+          }),
+        ) +
         "",
       ),
     ])
@@ -684,85 +1073,91 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.value("strong"),
     ])
     @bridge.put(v_rank.val, "className", @bridge.value("group-rank")) |> ignore
-    @bridge.put(v_rank.val, "textContent", @bridge.get(v_group, "rank"))
-    |> ignore
-    let v_data : @bridge.V = @bridge.get(
-      @bridge.get(bindings, "prizeItems"),
-      @bridge.text(@bridge.get(v_group, "prize")),
-    )
-    v_prize.val = @bridge.call(@bridge.global("document"), "createElement", [
-      @bridge.value("button"),
-    ])
-    @bridge.put(v_prize.val, "type", @bridge.value("button")) |> ignore
     @bridge.put(
-      v_prize.val,
-      "className",
-      @bridge.value(
-        "group-prize " + @bridge.text(@bridge.get(v_data, "sprite")) + "",
-      ),
+      v_rank.val,
+      "textContent",
+      @bridge.alternative(@bridge.get(v_group, "rank"), () => {
+        @bridge.value("主办选展")
+      }),
     )
     |> ignore
-    if @bridge.truth(@bridge.get(v_data, "thumb")) {
+    @bridge.call(v_lead, "append", [v_issue.val, v_rank.val]) |> ignore
+    if @bridge.truth(@bridge.get(v_group, "prize")) {
+      let v_prize : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_data : @bridge.V = @bridge.get(
+        @bridge.get(bindings, "prizeItems"),
+        @bridge.text(@bridge.get(v_group, "prize")),
+      )
+      v_prize.val = @bridge.call(@bridge.global("document"), "createElement", [
+        @bridge.value("button"),
+      ])
+      @bridge.put(v_prize.val, "type", @bridge.value("button")) |> ignore
       @bridge.put(
-        @bridge.get(v_prize.val, "style"),
-        "backgroundImage",
+        v_prize.val,
+        "className",
         @bridge.value(
-          "url(\"" + @bridge.text(@bridge.get(v_data, "thumb")) + "\")",
+          "group-prize " + @bridge.text(@bridge.get(v_data, "sprite")) + "",
         ),
       )
       |> ignore
-    }
-    @bridge.call(v_prize.val, "setAttribute", [
-      @bridge.value("aria-label"),
-      @bridge.value(
-        "查看第" +
-        @bridge.text(@bridge.get(v_group, "issue")) +
-        "期" +
-        @bridge.text(@bridge.get(v_group, "rank")) +
-        "奖品：" +
-        @bridge.text(@bridge.get(v_data, "title")) +
-        "",
-      ),
-    ])
-    |> ignore
-    @bridge.invoke(v_bind_item.val, [
-      v_prize.val,
-      {
-        let object_4879 = @bridge.object([])
-        @bridge.call(@bridge.global("Object"), "assign", [object_4879, v_data])
-        |> ignore
+      if @bridge.truth(@bridge.get(v_data, "thumb")) {
         @bridge.put(
-          object_4879,
-          "caption",
-          @bridge.alternative(@bridge.get(v_data, "caption"), () => {
-            if @bridge.truth(@bridge.get(v_data, "full")) {
-              @bridge.value("实物奖品照片")
-            } else {
-              @bridge.value("咖啡券示意，以主办方兑奖安排为准")
-            }
-          }),
+          @bridge.get(v_prize.val, "style"),
+          "backgroundImage",
+          @bridge.value(
+            "url(\"" + @bridge.text(@bridge.get(v_data, "thumb")) + "\")",
+          ),
         )
         |> ignore
-        object_4879
-      },
-    ])
-    |> ignore
-    let v_prize_name : @bridge.V = @bridge.call(
-      @bridge.global("document"),
-      "createElement",
-      [@bridge.value("span")],
-    )
-    @bridge.put(v_prize_name, "className", @bridge.value("group-prize-name"))
-    |> ignore
-    @bridge.put(v_prize_name, "textContent", @bridge.get(v_data, "title"))
-    |> ignore
-    @bridge.call(v_lead, "append", [
-      v_issue.val,
-      v_rank.val,
-      v_prize.val,
-      v_prize_name,
-    ])
-    |> ignore
+      }
+      @bridge.call(v_prize.val, "setAttribute", [
+        @bridge.value("aria-label"),
+        @bridge.value(
+          "查看第" +
+          @bridge.text(@bridge.get(v_group, "issue")) +
+          "期" +
+          @bridge.text(@bridge.get(v_group, "rank")) +
+          "奖品：" +
+          @bridge.text(@bridge.get(v_data, "title")) +
+          "",
+        ),
+      ])
+      |> ignore
+      @bridge.invoke(v_bind_item.val, [
+        v_prize.val,
+        {
+          let object_7689 = @bridge.object([])
+          @bridge.call(@bridge.global("Object"), "assign", [object_7689, v_data])
+          |> ignore
+          @bridge.put(
+            object_7689,
+            "caption",
+            @bridge.alternative(@bridge.get(v_data, "caption"), () => {
+              if @bridge.truth(@bridge.get(v_data, "full")) {
+                @bridge.value("实物奖品照片")
+              } else {
+                @bridge.value(
+                  "咖啡券示意，以主办方兑奖安排为准",
+                )
+              }
+            }),
+          )
+          |> ignore
+          object_7689
+        },
+      ])
+      |> ignore
+      let v_prize_name : @bridge.V = @bridge.call(
+        @bridge.global("document"),
+        "createElement",
+        [@bridge.value("span")],
+      )
+      @bridge.put(v_prize_name, "className", @bridge.value("group-prize-name"))
+      |> ignore
+      @bridge.put(v_prize_name, "textContent", @bridge.get(v_data, "title"))
+      |> ignore
+      @bridge.call(v_lead, "append", [v_prize.val, v_prize_name]) |> ignore
+    }
     @bridge.call(v_section, "append", [v_lead]) |> ignore
     @bridge.call(@bridge.get(v_group, "works"), "forEach", [
       @bridge.value((v_work : @bridge.V) => {

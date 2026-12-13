@@ -96,7 +96,7 @@ MoonDesk edited workspace
 ```
 
 This boundary keeps the town viewport legible. MoonTown designs the civic
-system and supervises groups of agents; MoonDesk handles the deep single-book
+system and supervises groups of agents, MoonDesk handles the deep single-book
 and single-agent work that would otherwise overload the town map.
 
 ## Module Registry
@@ -186,7 +186,7 @@ but the building itself is not always a MoonBook. The registry distinguishes:
 - `agent-workspace`: agents perform domain work and MoonBook is the primary
   workspace.
 - `exchange-place`: the building is mainly a town place for requests, matching,
-  consent, ledgers, or exchange; MoonBook stores supporting history/review.
+  consent, ledgers, or exchange, MoonBook stores supporting history/review.
 - `projection-surface`: the building mainly displays runtime/accounting state.
 - `gateway`: the building gates external/offline action and confirmation.
 - `hybrid`: the building combines agent work with a visible civic place.
@@ -295,7 +295,7 @@ to each participant home book at
 
 The research-salon projection is now fed by generic `CivicCommunicationScenario`
 templates.
-There is no domain-specific default proof scenario in MoonBit; new domains
+There is no domain-specific default proof scenario in MoonBit, new domains
 arrive as template JSON and generated skill rules instead of frontend or
 MoonBit branches.
 
@@ -324,7 +324,7 @@ Recommended upgrades:
 - Buildings: each civic module gets a distinct silhouette and roof language.
 - Interiors: clicking a module switches to an interior scene with furniture
   matched to the module function.
-- Agents: working agents appear outside and move toward their active module;
+- Agents: working agents appear outside and move toward their active module,
   idle or finished agents stay inside relevant buildings.
 - Labels: building info stays hidden by default and appears on hover/focus.
 - Seasonal detail: flowers, window glow, weather, and day phase should be
@@ -468,7 +468,7 @@ Current status:
 
 - the civic registry defines one service contract per enabled civic building
 - Mayor decomposition uses that registry to create isolated service lanes
-- civic protocol support workspaces route directly to the service workflow first, rather than through
+- civic protocol support workspaces route directly to the service workflow first, instead of through
   the Wenyu research/bootstrap gate used by product-build books
 - worker context enrichment adds generic and module-specific civic skill files
 - each civic output contract uses explicit markers such as
@@ -489,7 +489,7 @@ Remaining:
 - Persist building inbox, contribution, reduction, outbox, and review ledgers.
 - Route resident/operator/mayor/book/worker signals into building inboxes.
 - Let MoonClaw reducers choose the module-native aggregation/reduction strategy
-  from the building `SKILL.md`, rather than forcing a generic research or fixed
+  from the building `SKILL.md`, instead of forcing a generic research or fixed
   procedural workflow.
 - Persist accepted reductions into the building's MoonBook role.
 - Project protocol state into the viewport: inbox pressure, active reduction,
@@ -510,7 +510,7 @@ Current status:
 - protocol definitions exist for all 11 enabled Wenyu civic buildings
 - civic workspaces include `BUILDING_PROTOCOL_CONTRACT.md`
 - worker prompts and civic skills explicitly treat buildings as protocol
-  places rather than generic research books
+  places instead of generic research books
 - Social Square has a first durable protocol proof slice and appears in the
   viewport as a consent-gated protocol review
 - generic Social Square salon templates now measure idea yield, research
@@ -524,7 +524,7 @@ Remaining:
 - add one real scenario template and reducer path for each other civic building
 - route mayor/operator/resident/watch signals into protocol inboxes
 - persist accepted/rejected reductions into the correct MoonBook pages
-- show recent protocol history, not just current counters, inside interiors
+- show recent protocol history, not only current counters, inside interiors
 
 ## Acceptance Criteria
 
@@ -535,10 +535,10 @@ Remaining:
 - A designer can size the module using `footprint_w`, `footprint_h`,
   `display_w`, and `display_h` without changing renderer code.
 - A designer can bind behavior using `protocol_pattern`, `use_case`, and
-  `agent_flow`; the interior panel must show these fields.
-- A designer can add a new building by adding one JSON object and one asset.
+  `agent_flow`, the interior panel must show these fields.
+- Designers can add a new building by adding one JSON object and one asset.
 - The viewport still loads if a module asset is missing.
-- Hover/focus reveals building information; labels are hidden otherwise.
+- Hover/focus reveals building information, labels are hidden otherwise.
 - The base terrain remains visually calm.
 - River depth/reflection is visible but not noisy.
 - The UI builds with `./scripts/build-rabbita-ui.sh`.

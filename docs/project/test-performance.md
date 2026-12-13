@@ -25,8 +25,8 @@ On a machine with at least eight free CPU cores, try `8` instead of `4`.
 The runner builds once with `--jobs 8`, discovers all `*_test.mbt` and
 `*_wbtest.mbt` files in `main`, and gives idle workers the next four-file
 batch. A failing batch makes the whole run fail. An optional second argument
-sets files per batch; four remains the measured default. The script is for the
-Rabbita `main` package; it does not replace the root native suite or the
+sets files per batch, four remains the measured default. The script is for the
+Rabbita `main` package, it does not replace the root native suite or the
 separate landmark-studio module tests.
 
 ## Why these choices
@@ -49,14 +49,14 @@ separate landmark-studio module tests.
 
 The cold-build rows used fresh `--target-dir` directories and one run per
 configuration, so they include cache and machine-load noise. Default Moon
-already parallelizes compilation; `--jobs 8` is a modest improvement over
+already parallelizes compilation, `--jobs 8` is a modest improvement over
 default here, not an eightfold speedup. The hot-cache delay is test execution:
 a single Node process occupies one core. `--release` is not a reliable large
 runtime improvement for the measured rendering file. The same two expensive
 files took about 35 seconds one after another and about 21 seconds when run
 concurrently.
 
-The dynamic queue did not beat eight fixed shards before the road fix; it
+The dynamic queue did not beat eight fixed shards before the road fix, it
 reports progress and identifies slow batches while keeping idle workers useful.
 Earlier monolithic JS runs were stopped after more than eight minutes, so
 there is no exact completed single-process baseline for a speedup ratio.
@@ -67,16 +67,16 @@ instead showed `RoadNetwork::neighbors` and `is_reachable` dominating the
 runtime: reachability rescanned every road segment for every BFS node.
 Reusing the existing adjacency-based shortest-path traversal reduced that
 file to 17.28 seconds and the complete sharded suite from 314.88 to 145.84
-seconds on this machine. These are warm-cache measurements; the first run
+seconds on this machine. These are warm-cache measurements, the first run
 after source changes also includes recompilation.
 
 One-file batches were stopped after exceeding five minutes with work still
-remaining; two-file batches were stopped at 345 seconds with work remaining.
+remaining, two-file batches were stopped at 345 seconds with work remaining.
 Launching all known slow files first was also slower than the default due to
 CPU contention. Neither experimental schedule became the default. Reuse the
-normal `_build` cache between runs; changing `--target-dir` forces a cold build.
+normal `_build` cache between runs, changing `--target-dir` forces a cold build.
 
 Do not use `-v` merely to get test progress: for this package it prints a very
 large generated runner command and test-filter JSON. `-q` keeps ordinary
-success output small; `--diagnostic-limit 0` avoids flooding the terminal with
+success output small, `--diagnostic-limit 0` avoids flooding the terminal with
 existing deprecation warnings. Neither flag changes which tests execute.

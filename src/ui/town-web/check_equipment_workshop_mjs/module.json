@@ -1,0 +1,25 @@
+{
+  "name": "check_equipment_workshop_mjs",
+  "path": "scripts/check-equipment-workshop.mjs",
+  "imports": [
+    {
+      "source": "./check-equipment-workshop-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

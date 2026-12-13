@@ -69,11 +69,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_normalized : @bridge.V = @bridge.invoke(v_safe_runtime_path.val, [
       v_relative_path,
     ])
-    let group_9863 : @bridge.V = @bridge.call(v_normalized, "split", [
+    let group_9899 : @bridge.V = @bridge.call(v_normalized, "split", [
       @bridge.value("/"),
     ])
-    let v_directory : @bridge.V = @bridge.get(group_9863, "0")
-    let v_children : @bridge.V = @bridge.call(group_9863, "slice", [
+    let v_directory : @bridge.V = @bridge.get(group_9899, "0")
+    let v_children : @bridge.V = @bridge.call(group_9899, "slice", [
       @bridge.value(1),
     ])
     if @bridge.truth(
@@ -253,28 +253,28 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         [v__f_i_x_e_d__r_u_n_t_i_m_e__a_s_s_e_t_s.val],
       )
       for
-        item_11113 in @bridge.entries(
+        item_11149 in @bridge.entries(
           v__r_u_n_t_i_m_e__a_s_s_e_t__d_i_r_e_c_t_o_r_i_e_s.val,
         ) {
-        let v_directory : @bridge.V = item_11113
+        let v_directory : @bridge.V = item_11149
         for
-          item_11170 in @bridge.entries(
+          item_11206 in @bridge.entries(
             @bridge.resolve(
               @bridge.checked_invoke(v_directory_asset_paths.val, [
                 v_asset_root, v_directory,
               ]),
             ),
           ) {
-          let v_relative_path : @bridge.V = item_11170
+          let v_relative_path : @bridge.V = item_11206
           @bridge.checked_call(v_paths, "add", [v_relative_path]) |> ignore
         }
       }
       {
         let mut v_index : @bridge.V = @bridge.value(0)
-        let mut first_11291 = true
+        let mut first_11327 = true
         while true {
-          if first_11291 {
-            first_11291 = false
+          if first_11327 {
+            first_11327 = false
           } else {
             ({
               v_index = @bridge.add(v_index, @bridge.value(1))
@@ -298,14 +298,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         }
       }
       for
-        item_11416 in @bridge.entries(
+        item_11452 in @bridge.entries(
           @bridge.resolve(
             @bridge.checked_invoke(v_configured_module_asset_paths.val, [
               v_asset_root,
             ]),
           ),
         ) {
-        let v_relative_path : @bridge.V = item_11416
+        let v_relative_path : @bridge.V = item_11452
         @bridge.checked_call(v_paths, "add", [v_relative_path]) |> ignore
       }
       let v_validated : @bridge.V = @bridge.checked_call(
@@ -321,8 +321,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         "sort",
         [],
       )
-      for item_11584 in @bridge.entries(v_validated) {
-        let v_relative_path : @bridge.V = item_11584
+      for item_11620 in @bridge.entries(v_validated) {
+        let v_relative_path : @bridge.V = item_11620
         if @bridge.truth(
             @bridge.value(
               !@bridge.truth(
@@ -361,6 +361,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.value("coffee/claim-group-20261116.jpg"),
     @bridge.value("coffee/warm-reference.webp"),
     @bridge.value("coffee/winter-reference.webp"),
+    @bridge.value("coffee/snowfall-reference.webp"),
     @bridge.value("coffee/community-qr.png"),
     @bridge.value("coffee/claim-group-20261123.jpg"),
     @bridge.value("moontown.svg"),

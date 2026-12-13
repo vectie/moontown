@@ -11,7 +11,7 @@ them together, and formulate a reviewable domain question.
    `(pack_id, evidence_ref)`. Equal paths from different packs never merge.
 2. Choose **Review shared material**. Read each source's exact title, summary,
    identity, lifecycle, published timestamp and evidence references. No source
-   is included by default. Explicitly include two to twelve sources; leave
+   is included by default. Explicitly include two to twelve sources, leave
    irrelevant sources excluded. Write **Your tentative pattern**.
 3. Choose **Continue to proposal**. The existing editable domain candidate
    composer displays the grouping basis, included/excluded identities and the
@@ -26,7 +26,7 @@ them together, and formulate a reviewable domain question.
    the POST. Reopen the group and review its current contents.
 6. Existing native v1 intake retains the submitted envelope and returns the
    existing candidate receipt. Inspect it in Candidate flow. Submission routes
-   a pending candidate; it does not accept knowledge, run a domain operation or
+   a pending candidate, it does not accept knowledge, run a domain operation or
    authorize downstream effects.
 
 ## Cancel, refresh and interrupted submission
@@ -45,10 +45,10 @@ candidate identity and serialized body. Choosing a group or reopening the normal
 composer resumes that candidate. Retry reconciles the original envelope without
 rebasing it to newer sources. See [candidate recovery](SOURCE_LINKED_PACK_CANDIDATES.md).
 
-Draft retention is in memory only. Reload clears unsent reviews; it does not
+Draft retention is in memory only. Reload clears unsent reviews, it does not
 cancel a POST. Inspect the durable candidate list/mailbox before composing a new
 copy when a previous result was uncertain. Up to forty group reviews are retained
-per mounted panel; additional reviews are refused visibly rather than evicting
+per mounted panel, additional reviews are refused visibly instead of evicting
 existing drafts silently.
 
 ## Provenance and bounds
@@ -59,7 +59,7 @@ material reference, observed/included/excluded subject identities, original
 operator hypothesis, capture timestamp and SHA-256 binding of the entire
 reviewed group. The binding covers sorted subject identities and each captured
 pack/product/version, title, summary, schema, lifecycle and evidence-reference
-array. Publication time alone is excluded from the content binding; the original
+array. Publication time alone is excluded from the content binding, the original
 capture timestamp remains historical provenance. An unchanged timestamp-only
 republish and subject-array reordering do not invalidate the group.
 
@@ -74,7 +74,7 @@ Source text remains literal data.
 Discovery is bounded to 128 entries in each snapshot pack collection and 1,000
 total projected observations. Invalid/ambiguous observations and unavailable
 packs are skipped with visible counts. Groups are ordered by observation count,
-then exact scoped reference; at most forty are displayed with a truncation
+then exact scoped reference, at most forty are displayed with a truncation
 notice. Layer filtering narrows displayed groups. More than 128 observations
 in one group disables review instead of silently picking a subset. Existing
 source-text limits, twelve included sources, 2,000-character operator notes and
@@ -98,7 +98,7 @@ node --test src/ui/rabbita-town/pack_candidate_sources.test.js src/ui/rabbita-to
 All 30 focused tests pass, covering the connected journey, exclusions, cancel and
 refresh retention, stale/invalid/unavailable groups, limits, literal rendering,
 repeated continuation, preflight overlap, lost-response replay and asset
-declarations. Tests use a minimal event DOM and substitute fetch responses;
+declarations. Tests use a minimal event DOM and substitute fetch responses,
 they do not qualify browser layout, focus behavior, accessibility or live intake.
 
 The broader frontend suite has seven reproduced baseline failures: five runtime
@@ -107,4 +107,4 @@ view assertion differs from current map source, and one transit portal assertion
 differs from current map source. They also fail on the verified baseline.
 No native production source or schema changed. Full production assembly, native
 intake execution and real-browser/installed workflow qualification remain
-separate release gates; a focused pass is not a full release pass.
+separate release gates, a focused pass is not a full release pass.

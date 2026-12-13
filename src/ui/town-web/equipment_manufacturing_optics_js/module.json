@@ -1,0 +1,22 @@
+{
+  "name": "equipment_manufacturing_optics_js",
+  "path": "src/ui/landmark-studio/web/equipment-manufacturing-optics.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Raycaster": "Raycaster",
+        "Vector3": "Vector3"
+      }
+    }
+  ],
+  "exports": [
+    "opticsManufacturing"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

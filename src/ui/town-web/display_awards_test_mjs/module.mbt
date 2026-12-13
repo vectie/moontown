@@ -7,7 +7,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.get(@bridge.get(bindings, "meta"), "url"),
   ])
   @bridge.invoke(@bridge.get(bindings, "test"), [
-    @bridge.value("phone ticker completes both issues in about one minute"),
+    @bridge.value(
+      "phone ticker keeps the established readable speed and minimum duration",
+    ),
     @bridge.value(() => {
       let v_seconds : @bridge.V = @bridge.invoke(
         @bridge.get(bindings, "tickerDuration"),
@@ -54,19 +56,25 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value(
-      "third issue leads the existing ticker with complete 1/2/3 slots and preserves previous winners",
+      "only confirmed winners have ranks and prizes, including mixed issues",
     ),
     @bridge.value(() => {
       @bridge.call(@bridge.get(bindings, "assert"), "deepEqual", [
-        @bridge.call(@bridge.get(bindings, "awardGroups"), "map", [
-          @bridge.value((v_g : @bridge.V) => {
-            @bridge.list([
-              @bridge.get(v_g, "issue"),
-              @bridge.get(v_g, "rank"),
-              @bridge.get(@bridge.get(v_g, "works"), "length"),
-            ])
-          }),
-        ]),
+        @bridge.call(
+          @bridge.call(@bridge.get(bindings, "awardGroups"), "filter", [
+            @bridge.value((v_g : @bridge.V) => @bridge.get(v_g, "rank")),
+          ]),
+          "map",
+          [
+            @bridge.value((v_g : @bridge.V) => {
+              @bridge.list([
+                @bridge.get(v_g, "issue"),
+                @bridge.get(v_g, "rank"),
+                @bridge.get(@bridge.get(v_g, "works"), "length"),
+              ])
+            }),
+          ],
+        ),
         @bridge.list([
           @bridge.list([
             @bridge.value(3),
@@ -74,56 +82,97 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.value(1),
           ]),
           @bridge.list([
-            @bridge.value(3),
-            @bridge.value("二等奖"),
-            @bridge.value(2),
-          ]),
-          @bridge.list([
-            @bridge.value(3),
-            @bridge.value("三等奖"),
-            @bridge.value(3),
-          ]),
-          @bridge.list([
             @bridge.value(1),
             @bridge.value("一等奖"),
             @bridge.value(1),
           ]),
           @bridge.list([
             @bridge.value(1),
-            @bridge.value("二等奖"),
-            @bridge.value(2),
-          ]),
-          @bridge.list([
-            @bridge.value(1),
             @bridge.value("三等奖"),
-            @bridge.value(3),
+            @bridge.value(2),
           ]),
           @bridge.list([
             @bridge.value(2),
             @bridge.value("一等奖"),
             @bridge.value(1),
           ]),
-          @bridge.list([
-            @bridge.value(2),
-            @bridge.value("二等奖"),
-            @bridge.value(2),
+        ]),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(
+          @bridge.call(@bridge.get(bindings, "awardGroups"), "filter", [
+            @bridge.value((v_g : @bridge.V) => {
+              @bridge.value(!@bridge.truth(@bridge.get(v_g, "rank")))
+            }),
           ]),
-          @bridge.list([
-            @bridge.value(2),
-            @bridge.value("三等奖"),
-            @bridge.value(3),
-          ]),
+          "length",
+        ),
+        @bridge.value(4),
+      ])
+      |> ignore
+      let v_fourth : @bridge.V = @bridge.call(
+        @bridge.get(bindings, "awardGroups"),
+        "filter",
+        [
+          @bridge.value((v_g : @bridge.V) => {
+            @bridge.value(
+              @bridge.equal(@bridge.get(v_g, "issue"), @bridge.value(4)),
+            )
+          }),
+        ],
+      )
+      @bridge.call(@bridge.get(bindings, "assert"), "ok", [
+        @bridge.call(v_fourth, "every", [
+          @bridge.value((v_g : @bridge.V) => {
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_g, "theme"),
+                  @bridge.value("把冬天泡开"),
+                ),
+              ),
+              () => {
+                @bridge.call(@bridge.get(v_g, "works"), "every", [
+                  @bridge.value((v_w : @bridge.V) => {
+                    @bridge.and_then(
+                      @bridge.and_then(@bridge.get(v_w, "ai"), () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_w, "selection"),
+                            @bridge.value("organizer-display"),
+                          ),
+                        )
+                      }),
+                      () => {
+                        @bridge.value(
+                          !@bridge.truth(@bridge.get(v_w, "entryId")),
+                        )
+                      },
+                    )
+                  }),
+                ])
+              },
+            )
+          }),
         ]),
       ])
       |> ignore
       let v_winners : @bridge.V = @bridge.call(
         @bridge.call(@bridge.get(bindings, "awardGroups"), "filter", [
           @bridge.value((v_g : @bridge.V) => {
-            @bridge.value(
-              @bridge.equal(
-                @bridge.get(v_g, "rank"),
-                @bridge.value("一等奖"),
+            @bridge.and_then(
+              @bridge.value(
+                !@bridge.equal(@bridge.get(v_g, "issue"), @bridge.value(4)),
               ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_g, "rank"),
+                    @bridge.value("一等奖"),
+                  ),
+                )
+              },
             )
           }),
         ]),
@@ -178,7 +227,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value(
-      "generated display winners retain internal provenance and organizer selection without creating participant records",
+      "organizer exhibits retain internal provenance and organizer selection without creating participant records",
     ),
     @bridge.value(() => {
       let v_ai : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -193,15 +242,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         "filter",
         [
           @bridge.value((arg_0 : @bridge.V) => {
-            let group_1267 : @bridge.V = arg_0
-            let v_w : @bridge.V = @bridge.get(group_1267, "1")
+            let group_1444 : @bridge.V = arg_0
+            let v_w : @bridge.V = @bridge.get(group_1444, "1")
             @bridge.get(v_w, "ai")
           }),
         ],
       )
       @bridge.call(@bridge.get(bindings, "assert"), "equal", [
         @bridge.get(v_ai.val, "length"),
-        @bridge.value(13),
+        @bridge.value(19),
       ])
       |> ignore
       @bridge.call(@bridge.get(bindings, "assert"), "equal", [
@@ -209,21 +258,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.construct(@bridge.global("Set"), [
             @bridge.call(v_ai.val, "map", [
               @bridge.value((arg_0 : @bridge.V) => {
-                let group_1338 : @bridge.V = arg_0
-                let v_w : @bridge.V = @bridge.get(group_1338, "1")
+                let group_1515 : @bridge.V = arg_0
+                let v_w : @bridge.V = @bridge.get(group_1515, "1")
                 @bridge.get(v_w, "author")
               }),
             ]),
           ]),
           "size",
         ),
-        @bridge.value(13),
+        @bridge.value(19),
       ])
       |> ignore
-      for item_1367 in @bridge.entries(v_ai.val) {
-        let group_1377 : @bridge.V = item_1367
-        let v_g : @bridge.V = @bridge.get(group_1377, "0")
-        let v_w : @bridge.V = @bridge.get(group_1377, "1")
+      for item_1544 in @bridge.entries(v_ai.val) {
+        let group_1554 : @bridge.V = item_1544
+        let v_g : @bridge.V = @bridge.get(group_1554, "0")
+        let v_w : @bridge.V = @bridge.get(group_1554, "1")
         @bridge.call(@bridge.get(bindings, "assert"), "ok", [
           @bridge.get(v_w, "author"),
         ])
@@ -241,9 +290,27 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.call(@bridge.get(bindings, "assert"), "match", [
           @bridge.invoke(@bridge.get(bindings, "workCaption"), [v_g, v_w]),
           @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("主办方确认获奖"),
+            @bridge.value("主办选展 · AI 创作"),
             @bridge.value(""),
           ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.get(bindings, "assert"), "doesNotMatch", [
+          @bridge.invoke(@bridge.get(bindings, "workCaption"), [v_g, v_w]),
+          @bridge.construct(@bridge.global("RegExp"), [
+            @bridge.value("等奖|获奖"),
+            @bridge.value(""),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+          @bridge.get(v_g, "rank"),
+          @bridge.missing,
+        ])
+        |> ignore
+        @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+          @bridge.get(v_g, "prize"),
+          @bridge.missing,
         ])
         |> ignore
         @bridge.call(@bridge.get(bindings, "assert"), "equal", [
@@ -574,11 +641,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.checked_construct(@bridge.global("Set"), [v_paths]),
             "size",
           ),
-          @bridge.value(36),
+          @bridge.value(48),
         ])
         |> ignore
-        for item_3309 in @bridge.entries(v_paths) {
-          let v_path : @bridge.V = item_3309
+        for item_3600 in @bridge.entries(v_paths) {
+          let v_path : @bridge.V = item_3600
           @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
             v_path,
             @bridge.construct(@bridge.global("RegExp"), [
@@ -619,10 +686,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.value(() => {
       @bridge.promise(() => {
         let mut v_thumb_bytes : @bridge.V = @bridge.value(0)
-        for item_3545 in @bridge.entries(@bridge.get(bindings, "awardGroups")) {
-          let v_g : @bridge.V = item_3545
-          for item_3572 in @bridge.entries(@bridge.get(v_g, "works")) {
-            let v_w : @bridge.V = item_3572
+        for item_3836 in @bridge.entries(@bridge.get(bindings, "awardGroups")) {
+          let v_g : @bridge.V = item_3836
+          for item_3863 in @bridge.entries(@bridge.get(v_g, "works")) {
+            let v_w : @bridge.V = item_3863
             let v_bytes : @bridge.V = @bridge.get(
               @bridge.resolve(
                 @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
@@ -675,7 +742,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 @bridge.resolve(
                   @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
                     @bridge.checked_construct(@bridge.global("URL"), [
-                      @bridge.value("assets/winter-cover-v1.webp"),
+                      @bridge.value("assets/snowfall-cover-v2.webp"),
                       v_here,
                     ]),
                   ]),
@@ -698,7 +765,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 @bridge.resolve(
                   @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
                     @bridge.checked_construct(@bridge.global("URL"), [
-                      @bridge.value("assets/winter-cover-mobile-v1.webp"),
+                      @bridge.value("assets/snowfall-cover-mobile-v2.webp"),
                       v_here,
                     ]),
                   ]),
@@ -714,29 +781,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ),
         ])
         |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
-          @bridge.value(
-            @bridge.compare(
-              @bridge.get(
-                @bridge.resolve(
-                  @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
-                    @bridge.checked_construct(@bridge.global("URL"), [
-                      @bridge.value("assets/winter-cover-4k-v2.webp"),
-                      v_here,
-                    ]),
-                  ]),
-                ),
-                "size",
-              ),
-              @bridge.value(
-                @bridge.number(@bridge.value(1500)) *
-                @bridge.number(@bridge.value(1024)),
-              ),
-              "<",
-            ),
-          ),
-        ])
-        |> ignore
         @bridge.missing
       })
     }),
@@ -744,10 +788,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value(
-      "fourth cover gives an upcoming entry while preserving the stable participation QR",
+      "the current QR matches the visible link module for module and does not freeze an issue",
     ),
     @bridge.value(() => {
       @bridge.promise(() => {
+        let group_4322 : @bridge.V = @bridge.resolve(
+          @bridge.invoke(
+            @bridge.get(bindings, "load:../rabbita-town/coffee-qr.js"),
+            [],
+          ),
+        )
+        let v_matrix : @bridge.V = @bridge.get(group_4322, "matrix")
         let v_html : @bridge.V = @bridge.resolve(
           @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
             @bridge.checked_construct(@bridge.global("URL"), [
@@ -757,54 +808,121 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.value("utf8"),
           ]),
         )
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
-          v_html,
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("<h1>把冬天泡开<\\/h1>"),
-            @bridge.value(""),
+        let v_href : @bridge.V = @bridge.get(
+          @bridge.checked_call(v_html, "match", [
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("class=\"qr-frame\" href=\"([^\"]+)\""),
+              @bridge.value(""),
+            ]),
+          ]),
+          @bridge.text(@bridge.value(1)),
+        )
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+          v_href,
+          @bridge.value(
+            "https://suanli.kechuangfuwu.com:8443/town/coffee-contest.html?source=display-qr",
+          ),
+        ])
+        |> ignore
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+          @bridge.checked_call(v_html, "includes", [
+            @bridge.checked_call(v_href, "replace", [
+              @bridge.value("display-qr"),
+              @bridge.value("display-direct"),
+            ]),
           ]),
         ])
         |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "doesNotMatch", [
           v_html,
           @bridge.construct(@bridge.global("RegExp"), [
             @bridge.value(
-              "<title>未来社区创意活动 第四期：把冬天泡开<\\/title>",
+              "一键参赛有奖|创作参赛|历届获奖|coffee-05|week03.svg",
             ),
             @bridge.value(""),
           ]),
         ])
         |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
-          v_html,
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("data-opens-ms=\"1795968000000\""),
-            @bridge.value(""),
+        let v_svg : @bridge.V = @bridge.resolve(
+          @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
+            @bridge.checked_construct(@bridge.global("URL"), [
+              @bridge.value("assets/participate-current.svg"),
+              v_here,
+            ]),
+            @bridge.value("utf8"),
+          ]),
+        )
+        let group_4834 : @bridge.V = @bridge.checked_invoke(v_matrix, [v_href])
+        let v_size : @bridge.V = @bridge.get(group_4834, "0")
+        let v_pixels : @bridge.V = @bridge.call(group_4834, "slice", [
+          @bridge.value(1),
+        ])
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+          @bridge.checked_call(v_svg, "includes", [
+            @bridge.add(
+              @bridge.add(
+                @bridge.add(
+                  @bridge.add(
+                    @bridge.value("viewBox=\"0 0 "),
+                    @bridge.add(v_size, @bridge.value(8)),
+                  ),
+                  @bridge.value(" "),
+                ),
+                @bridge.add(v_size, @bridge.value(8)),
+              ),
+              @bridge.value("\""),
+            ),
           ]),
         ])
         |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
-          v_html,
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("查看赛题 · 11月30日开赛"),
-            @bridge.value(""),
+        let v_path : @bridge.V = @bridge.checked_call(
+          @bridge.checked_call(v_pixels, "map", [
+            @bridge.value((v_v : @bridge.V, v_i : @bridge.V) => {
+              if @bridge.truth(v_v) {
+                @bridge.add(
+                  @bridge.add(
+                    @bridge.add(
+                      @bridge.add(
+                        @bridge.value("M"),
+                        @bridge.add(
+                          @bridge.value(
+                            @bridge.number(v_i) % @bridge.number(v_size),
+                          ),
+                          @bridge.value(4),
+                        ),
+                      ),
+                      @bridge.value(" "),
+                    ),
+                    @bridge.add(
+                      @bridge.call(@bridge.global("Math"), "floor", [
+                        @bridge.value(
+                          @bridge.number(v_i) / @bridge.number(v_size),
+                        ),
+                      ]),
+                      @bridge.value(4),
+                    ),
+                  ),
+                  @bridge.value("h1v1h-1z"),
+                )
+              } else {
+                @bridge.value("")
+              }
+            }),
           ]),
-        ])
-        |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
-          v_html,
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("进入第四期把冬天泡开活动"),
-            @bridge.value(""),
-          ]),
-        ])
-        |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
-          v_html,
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("type=\"module\""),
-            @bridge.value(""),
-          ]),
+          "join",
+          [@bridge.value("")],
+        )
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+          @bridge.get(
+            @bridge.checked_call(v_svg, "match", [
+              @bridge.construct(@bridge.global("RegExp"), [
+                @bridge.value("<path d=\"([^\"]+)\""),
+                @bridge.value(""),
+              ]),
+            ]),
+            @bridge.text(@bridge.value(1)),
+          ),
+          v_path,
         ])
         |> ignore
         @bridge.missing
@@ -917,35 +1035,18 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         )
         @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
           @bridge.checked_call(v_local, "includes", [
-            @bridge.value("assets/winter-cover-v1.webp"),
+            @bridge.value("assets/snowfall-cover-v2.webp"),
           ]),
         ])
         |> ignore
         @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
           @bridge.checked_call(v_local, "includes", [
-            @bridge.value("assets/winter-cover-mobile-v1.webp"),
+            @bridge.value("assets/snowfall-cover-mobile-v2.webp"),
           ]),
         ])
         |> ignore
-        @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
-          @bridge.get(
-            @bridge.checked_call(v_local, "filter", [
-              @bridge.value((v_path : @bridge.V) => {
-                @bridge.value(
-                  @bridge.equal(
-                    v_path,
-                    @bridge.value("assets/winter-cover-4k-v2.webp"),
-                  ),
-                )
-              }),
-            ]),
-            "length",
-          ),
-          @bridge.value(1),
-        ])
-        |> ignore
-        for item_5321 in @bridge.entries(v_local) {
-          let v_path : @bridge.V = item_5321
+        for item_5911 in @bridge.entries(v_local) {
+          let v_path : @bridge.V = item_5911
           @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
             @bridge.value(
               @bridge.compare(
@@ -979,7 +1080,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
           v_js,
           @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("from ['\"]\\.\\/display-awards\\.js\\?v=3['\"]"),
+            @bridge.value("from ['\"]\\.\\/display-awards\\.js\\?v=5['\"]"),
+            @bridge.value(""),
+          ]),
+        ])
+        |> ignore
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "match", [
+          v_html,
+          @bridge.construct(@bridge.global("RegExp"), [
+            @bridge.value("display\\.js\\?v=street-3"),
             @bridge.value(""),
           ]),
         ])

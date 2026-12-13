@@ -29,7 +29,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.get(bindings, "fileURLToPath"),
     [
       @bridge.construct(@bridge.global("URL"), [
-        @bridge.value("../../../output/coffee-display-4k-20261127/"),
+        @bridge.value("../../../output/coffee-week05-20261207/display-qa/"),
         @bridge.get(@bridge.get(bindings, "meta"), "url"),
       ]),
     ],
@@ -54,6 +54,94 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               @bridge.promise(() => {
                 match
                   @bridge.attempt_async(() => {
+                    let v_name : Ref[@bridge.V] = Ref(@bridge.missing)
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_request, "url"),
+                            @bridge.value("/town/coffee-entry.js"),
+                          ),
+                        ),
+                      ) {
+                      @bridge.checked_call(v_response, "writeHead", [
+                        @bridge.value(200),
+                        @bridge.object([
+                          (
+                            "Content-Type",
+                            @bridge.get(
+                              v_mime,
+                              @bridge.text(@bridge.value(".js")),
+                            ),
+                          ),
+                        ]),
+                      ])
+                      |> ignore
+                      return Some(
+                        @bridge.checked_call(v_response, "end", [
+                          @bridge.resolve(
+                            @bridge.checked_invoke(
+                              @bridge.get(bindings, "readFile"),
+                              [
+                                @bridge.checked_invoke(
+                                  @bridge.get(bindings, "resolve"),
+                                  [
+                                    v_root,
+                                    @bridge.value(
+                                      "../rabbita-town/coffee-entry.js",
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ]),
+                      )
+                    }
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_request, "url"),
+                            @bridge.value("/town/api/creative/public"),
+                          ),
+                        ),
+                      ) {
+                      @bridge.checked_call(v_response, "writeHead", [
+                        @bridge.value(200),
+                        @bridge.object([
+                          ("Content-Type", @bridge.value("application/json")),
+                        ]),
+                      ])
+                      |> ignore
+                      return Some(
+                        @bridge.checked_call(v_response, "end", [
+                          @bridge.checked_call(
+                            @bridge.global("JSON"),
+                            "stringify",
+                            [
+                              @bridge.object([
+                                ("server_ms", @bridge.value(500)),
+                                (
+                                  "event",
+                                  @bridge.object([
+                                    ("id", @bridge.value("fixture")),
+                                    ("name", @bridge.value("创意活动")),
+                                    (
+                                      "topic",
+                                      @bridge.value("就让这大雪落下"),
+                                    ),
+                                    ("opens_ms", @bridge.value(100)),
+                                    ("deadline_ms", @bridge.value(200)),
+                                    ("voting_opens_ms", @bridge.value(300)),
+                                    ("voting_closes_ms", @bridge.value(400)),
+                                  ]),
+                                ),
+                                ("gallery", @bridge.list([])),
+                              ]),
+                            ],
+                          ),
+                        ]),
+                      )
+                    }
                     let v_path : @bridge.V = @bridge.checked_invoke(
                       @bridge.get(bindings, "resolve"),
                       [
@@ -103,7 +191,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                         ),
                       )
                     }
-                    let v_name : @bridge.V = if @bridge.truth(
+                    v_name.val = if @bridge.truth(
                         @bridge.alternative(
                           @bridge.value(@bridge.equal(v_path, v_root)),
                           () => {
@@ -141,7 +229,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                               @bridge.text(
                                 @bridge.checked_invoke(
                                   @bridge.get(bindings, "extname"),
-                                  [v_name],
+                                  [v_name.val],
                                 ),
                               ),
                             ),
@@ -155,7 +243,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                       @bridge.resolve(
                         @bridge.checked_invoke(
                           @bridge.get(bindings, "readFile"),
-                          [v_name],
+                          [v_name.val],
                         ),
                       ),
                     ])
@@ -218,15 +306,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         {
           let outcome = @bridge.attempt_async(() => {
             for
-              item_1733 in @bridge.entries(
+              item_2285 in @bridge.entries(
                 @bridge.list([
                   @bridge.list([@bridge.value("chromium"), v_chromium]),
                   @bridge.list([@bridge.value("webkit"), v_webkit]),
                 ]),
               ) {
-              let group_1744 : @bridge.V = item_1733
-              let v_name : @bridge.V = @bridge.get(group_1744, "0")
-              let v_engine : @bridge.V = @bridge.get(group_1744, "1")
+              let group_2296 : @bridge.V = item_2285
+              let v_name : @bridge.V = @bridge.get(group_2296, "0")
+              let v_engine : @bridge.V = @bridge.get(group_2296, "1")
               @bridge.resolve(
                 @bridge.checked_call(v_t, "test", [
                   v_name,
@@ -440,7 +528,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                                           [],
                                         ),
                                       ),
-                                      @bridge.value(18),
+                                      @bridge.value(24),
                                     ],
                                   )
                                   |> ignore
@@ -929,7 +1017,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                           @bridge.resolve(
                             @bridge.checked_call(v_t, "test", [
                               @bridge.value(
-                                "4K image is decoded and mobile retains its small full-composition source",
+                                "4K layout keeps the native title sharp and mobile uses its smaller source",
                               ),
                               @bridge.value(() => {
                                 @bridge.promise(() => {
@@ -944,12 +1032,87 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                                         "hero",
                                       ),
                                       @bridge.list([
-                                        @bridge.value(3840),
-                                        @bridge.value(2160),
+                                        @bridge.value(1672),
+                                        @bridge.value(941),
                                       ]),
                                     ],
                                   )
                                   |> ignore
+                                  @bridge.checked_call(
+                                    @bridge.get(bindings, "assert"),
+                                    "equal",
+                                    [
+                                      @bridge.resolve(
+                                        @bridge.checked_call(
+                                          @bridge.checked_call(
+                                            v_page,
+                                            "locator",
+                                            [@bridge.value(".copy h1")],
+                                          ),
+                                          "textContent",
+                                          [],
+                                        ),
+                                      ),
+                                      @bridge.value("就让这大雪落下"),
+                                    ],
+                                  )
+                                  |> ignore
+                                  if @bridge.truth(
+                                      @bridge.value(
+                                        !@bridge.truth(
+                                          @bridge.get(
+                                            @bridge.get(
+                                              @bridge.global("process"),
+                                              "env",
+                                            ),
+                                            "COFFEE_DISPLAY_URL",
+                                          ),
+                                        ),
+                                      ),
+                                    ) {
+                                    @bridge.checked_call(
+                                      @bridge.get(bindings, "assert"),
+                                      "equal",
+                                      [
+                                        @bridge.resolve(
+                                          @bridge.checked_call(
+                                            @bridge.checked_call(
+                                              v_page,
+                                              "locator",
+                                              [@bridge.value(".join-direct")],
+                                            ),
+                                            "textContent",
+                                            [],
+                                          ),
+                                        ),
+                                        @bridge.value("看选展"),
+                                      ],
+                                    )
+                                    |> ignore
+                                    @bridge.checked_call(
+                                      @bridge.get(bindings, "assert"),
+                                      "equal",
+                                      [
+                                        @bridge.resolve(
+                                          @bridge.checked_call(
+                                            @bridge.checked_call(
+                                              v_page,
+                                              "locator",
+                                              [
+                                                @bridge.value(
+                                                  ".carousel-cycle:not([data-clone]) .group-prize",
+                                                ),
+                                              ],
+                                            ),
+                                            "count",
+                                            [],
+                                          ),
+                                        ),
+                                        @bridge.value(4),
+                                      ],
+                                    )
+                                    |> ignore
+                                  }
                                   @bridge.resolve(
                                     @bridge.checked_call(
                                       @bridge.get(v_page, "mouse"),
@@ -1011,7 +1174,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                                         @bridge.global("RegExp"),
                                         [
                                           @bridge.value(
-                                            "winter-cover-mobile-v1.webp",
+                                            "snowfall-cover-mobile-v2.webp",
                                           ),
                                           @bridge.value(""),
                                         ],

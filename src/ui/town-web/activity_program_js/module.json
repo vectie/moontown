@@ -7,15 +7,26 @@
       "items": {
         "coffeeAuth": "coffeeAuth"
       }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "currentRound": "currentRound",
+        "shopCode": "shopCode",
+        "exhibitedWorks": "exhibitedWorks",
+        "recapSuggestion": "recapSuggestion",
+        "launchAvailability": "launchAvailability",
+        "renewalSource": "renewalSource"
+      }
     }
   ],
   "exports": [
+    "launchAvailability",
     "cstInput",
     "cstMillis",
     "applicationPayload",
     "launchPayload",
     "createLaunchIntent",
-    "launchAvailability",
     "launchPreviewRows"
   ],
   "deferred": [],

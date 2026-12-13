@@ -1,5 +1,28 @@
 # MoonTown handoff notes
 
+## 2026-12-13 · Equipment workshop transfers
+
+Consecutive steps can use the same dock. When the transfer starts and ends
+at the same instant, normalizing time divides by zero and breaks the pallet
+transform. Keep the explicit endpoint checks in the workshop easing function.
+Run the workshop workflow probe against both generated and packaged modules.
+It exercises ST-01 separately and takes the other eleven device IDs as input.
+
+Only the trolley loads its manufacturing module and trolley model on entry.
+The other rooms load the shared workshop core and their selected device
+family. Keep the shared files, synchronous entry point, and every on-demand
+family in the production size checks, including their sidecars.
+
+## 2026-12-13 · Equipment module packaging
+
+Keep equipment-specific browser helpers in `equipment_support`. Even adding
+a helper to the common bridge can renumber generated symbols in `town-bake.js`
+and invalidate the projection signature. When adding an equipment helper,
+check its compiled symbol in `compact_web_mjs` and exercise the assembled
+modules. The loader selects a family from the fixed device list and rejects
+unknown IDs before importing anything. It still needs its gzip sidecar when
+smaller than one KiB.
+
 ## 2026-12-13 · Landmark studio preview paths
 
 Serve the source preview from `src/ui/landmark-studio/web` or the assembled
@@ -52,6 +75,102 @@ of previews and packages. From the Rabbita UI directory, run
   `MOONTOWN_NEIGHBORHOOD_STATE_FILE` path is configured. Verify the deployed
   revision, path and persistent storage before attributing the failure.
   A successful anonymous read still leaves registration and follow-up untested.
+
+## 2026-12-13 · 公共地图与嵌入剖视性能
+
+- 公共入口曾将温榆河建筑配置当作工作区数据置空。打包和运行时输入摘要不同，街区仍可打开，却会退回重新生成。保持公开配置的精确路径和摘要校验，复测成品时检查 `__townPublicBaseline`，不要扩大工作区文件访问范围。
+- 剖视打开时，纹理完成回调也能重画隐藏的街区。检查首帧、后台绘制数和关闭后的焦点与车流。4K 缩放还要单列最长帧间隔，主线程耗时下降不保证画面更流畅。[复测方法与数据](town-street-experience.md)
+
+## 2026-12-13 · 街区入口、焦点和留展
+
+- 首次挂载时画布可能尚无尺寸。手机曾误用 1280 宽的 10.5 倍镜头，首屏没有活动入口。取真实视口，保留手势、历史和已选项目的镜头。验收时从桌面切到手机再打开街区。
+- 地点菜单内的「项目分布」还要继续选项目。不要在链接点击时一并关掉它。另测关闭编辑器后再次打开、前进后退以及地图上的滚轮。
+- 大屏的留展和当期征集来自不同刷新周期。用同一件留展的标题和关联分享生成主入口，切换时先撤掉旧码。原店铺印刷码继续选期。三层公共交流区只是初始镜头，活动只按显式地点过滤。[分阶段设计与验收](town-street-experience.md)
+
+## 2026-12-12 · 换期与设备入口
+
+- 店码在本期 `awards_ms` 之后可直接选中未开场的下一期。验收同时检查原件、店内当期展位和换设备后的「我的」。访客的 `previousActivity` 只记当前标签页的路径。登录后的「我的」向 `returns` 查询同企划的本人作品，切勿拿本地记录推断归属。见[两期复现和现场试验](town-product-review-2026-12-12.md#八换期之后街区留下什么)。
+- ST-01 的独立入口 `equipment.html#st-01` 打开车间。查看器只在嵌入时读取 `?inspect=ST-01` 直达机械剖视。活动链接应分别验证这两种打开方式和返回位置。
+- `showcase` 只授权当期。跨期还需作者显式选择 `retain` 和主办选展。店码、原件链接、当前报名分别验证。不要从旧投稿或静态选展倒推新授权。关活动与发布笔记之间允许只有画，没有讲解按钮。
+- 发布网关后再发布小镇和大屏。可选字段允许旧数据读入，旧写入端重存会丢失新字段。测试大屏要检查缩略图下方的讲解按钮能实际点到，底部滚动条在桌面至少占 108 像素。见[阶段记录与复测](town-place-memory.md)。
+
+## 2026-12-12 · 空闲日、店码与回访
+
+- 上一条“街区选期和地点归属”记录的是修订 40 的行为。新实现用 `venue` 关联主办明确选定的企划，`series` 固定申请，`activity` 固定原期。店名和房间地址都不给权限。旧程序如果重写注册表，可能丢掉可选的地点字段。切换网关前先备份并保留单一写入版本。
+- `platform-base.js` 会改写相对根路径。本轮将 `/disp` 留在公共挂载点。大屏选展索引在打包时复制到小镇，图片保留在 `/disp/assets/`。验收必须跑带前缀的成品，白天无活动、店码换企划、撤回、关闭后焦点和账户切换都需要覆盖。见[交付与实测](town-everyday-delivery.md)。
+- 网关的 moon.work 包括相邻项目。验证网关从 `src/account_gateway` 指定 `moon test --target native src/main`。大屏地址用本地浏览器截图扫码核对，不能只验二维码画布是否存在。
+
+## 2026-12-12 · 街区选期和地点归属
+
+- 商户入口参数 `series` 取自 `activity.application_id`。同一申请下的下一期能被旧系列码选中，换申请后不能自动跨过去。不要据此承诺一张物理店码在换申请后仍指向新活动。单件作品分享始终保留原期。
+- 街道推荐故事按快照顺序，列表按发布时间排序。三层预填的是文字地点，当前入口仍可看到全街区。验收时至少准备两个地点和两篇顺序不同的故事。改进方案见[发布后复盘](town-product-review-2026-12-12.md#七发布后复盘)。
+
+## 2026-12-12 · 8443 街区发布
+
+- 公网街景的算力与登录沿用了深色 HUD 的白字。浅色街景要在真实公开模式下核对对比度，本地开发环境可能没有这两个入口。
+- 室内活动面板与街区面板共用组件，宽屏对齐室内侧栏，窄屏用固定面板。验收同时检查房间、活动地址、关闭焦点和 3D 视口。浏览器回归入口见[发布记录](town-street-release-2026-12-12.md)。
+- 平台修订 37 起已挂载街区卷。后续的资源更新不得撤掉卷或覆盖其他服务的挂载。大屏使用独立入口和版本文件，更新小镇后另行核对。
+
+## 2026-12-12 · 公共站快照与首屏交互
+
+- 公网只给出账户范围内的算力快照。之前每轮还请求 15 个工作区文件，都被网关正确拒绝。公共端现在直接使用这些文件原有的缺省值，算力仍经服务端核验身份。勿为消除 404 开放私有文件。
+- 首屏导航早于路网。内容入口可先打开，不能凭点击写到访记录。路网就绪后仍由原有步行到达判定。
+
+## 2026-12-12 · 发布基线、室内返回和设备剖视
+
+- 先以待发布的树单独导出，构建并装配 landmark-studio 的 models.js，再装配小镇。带有其他工作修改的本地 dist 不能用作这次发布。当前场景内嵌时按相同工位号取剖视，暂时停止外层绘制，关闭剖视释放内嵌页。
+- 生产服务内部路径仍为 /moontown，外部由网关重写为 /town。大屏用独立站点，先验证小镇模块可达，再切换 HTML。构建机的默认依赖索引落后，使用本次独立 MOON_HOME 及已锁的依赖，不升级共享编译器。
+
+## 2026-12-12 · 公开活动和实名答复
+
+- 桌面与公网网关原来各有一份街区写操作清单。两者统一调用 neighborhood.accepts_action，身份取自服务端。答复属于报名私有投影，任何导出到公开故事的动作都需重新编辑并授权。
+- 集群修订 36 未挂载街区存储，修订 37 才有。若回退程序，保留独立卷与路径。勿用老部署文件覆盖活动与创作配置。
+
+## 2026-12-12 · 展出范围和系列入口
+
+- 作品上墙和允许现场展出分开确认。旧记录缺少授权时不能进入咖啡亭和现场轮播。主办发布的往期策展仍走原入口。
+- 常驻码按系列找期次，已开始的操作绑定原期。复制活动只填表，不发起预算消耗。来源按作品记录，重投不增加创作数。
+
+## 2026-12-12 · Browser navigation and creative rounds
+
+- This town mounts Rabbita without a URL-request router. Its default link
+  listener cancels native clicks. Use the shared native anchor in
+  `main/package_imports.mbt` for document routes. Check the URL after a click,
+  then exercise the return link. A correct href alone missed this regression.
+- Resolve the current event and draft owner before reading local drafts.
+  Check the event again on writes. Do not assign a new creative round from a
+  printed campaign marker or transfer an old file when an event changes.
+- Public neighborhood 503 recovery is documented in
+  [the scoped deployment procedure](town-neighborhood-recovery.md). Do not
+  rerun an old bootstrap over the current multi-service pod.
+
+## 2026-12-12 · Street navigation
+
+- A Rabbita command can run before the next DOM patch. Set focus with
+  `@cmd.after_render` on opening and closing the street panel. An autofocus
+  attribute alone left Escape inactive when walking to an event.
+- The town bundle already contains the street styles. Keep independently
+  linked page CSS only. Check the HTML references against the ship list
+  before increasing the street size budget.
+
+## 2026-12-12 · Street entry and event continuity
+
+- [Product review and reproduction steps](town-product-review-2026-12-12.md).
+  At 1280 × 720 the public event button's center hit the seat. At 390 × 844
+  three of five destinations were hidden at arrival. Test real pointer hits
+  before and after labels expand, including an alternative for clipped places.
+- On 8443 the town and Creative Contest loaded while the public neighborhood
+  returned 503 `neighborhood_unavailable`. Verify the gateway revision,
+  absolute state path and persistent storage separately from the homepage.
+- The fifth display still invited submissions after the deadline. Its QR
+  decoded to campaign coffee-03, the direct link to coffee-05, and both
+  reached the fifth page. Check the resolved event and phase as well as
+  the artwork hashes. Keep organizer selections distinct from official awards.
+
+## 2026-12-12 · Static site publisher
+
+- The publisher distinguishes the account portal, public site and private preview origins. The public HTTPS wildcard and TLS certificate must exist before enabling the portal navigation link. Adoption and local acceptance are recorded in [My services](site-publisher.md). The account verification route is reused without granting compute, operator or workspace access.
+- A browser preview uses a top-level POST to exchange a short-lived grant. The portal document needs strict-origin-when-cross-origin so the exchange can verify Origin without exposing the portal path. Anonymous checks must compare a versioned asset, because a valid homepage alone cannot demonstrate publication or rollback.
 
 ## 2026-12-09 · Hall dialogue playback
 
@@ -179,6 +298,781 @@ The Qiji directory and company Books are published from the independent
 seeding, publishing and verification. The installed directory keeps its
 existing `/book-output/qiji-company-research/book/site/generated/index.html` URL.
 
+## 2026-12-07 · Fourth awards and fifth generation quality
+
+- Owner approved six AI-only fourth-round display selections after raw storage
+  confirmed zero fourth entries/jobs/votes. Lead the existing strip with1/2/3
+  slots, retain internal AI provenance, never invent backend participant rows.
+  Full prompts: `COFFEE_WEEK04_DISPLAY_PROVENANCE.json`, report and acceptance:
+  `COFFEE_WEEK04_AWARDS_AND_GENERATION_QA_2026-12-07.md`.
+-24 works now use `display-awards-round04-results-v1.js`. Bump the top-level
+  display JS URL too: native refresh does not fingerprint nested imports.
+- Actual cluster generation passes blank/custom/guest phone flows in about
+  10–11s, with reload/offline drafts retained;1024px default still tends toward
+  photography. Do not confuse built-in ImageGen display art with cluster output.
+- Diagnostic clones must drop Service allocation fields. Guest polling uses
+  `/guest`, not authenticated `/mine`. Existing test cookies can expire, renew
+  the same scoped identity and assert its operator flag. Extra QA event IDs are
+  outside the exact claim-QR allowlist, do not mistake that for a formal bug.
+- Wait for visible lazy images to decode before screenshots. Screenshotting
+  immediately after wall/review navigation can capture blank loading tiles.
+- Late recheck exposed real infrastructure503s: node `ubuntu` DiskPressure
+  evicted the IDP, DB and identity edges. Inspect endpoints and fresh login,
+  not only stale Ready snapshots. After bounded historical `_build` cleanup,
+  DiskPressure cleared and the registry recovered. Restore missing exact image
+  pins from retained archives: PostgreSQL4fae780… was republished with identical
+  executable layers/config, Keycloak ff4257d… reimported using the existing
+  LunaNexa recovery workflow. Preserve those original archives.
+- Post-recovery fresh login/session/profile/formal reads all returned200,
+  another real guest image and two-user/organizer flow passed. Extra QA was
+  stopped, formal still revision0/budget200. Direct `/auth/session` probes need
+  normal Sec-Fetch-Site/Dest headers or correctly return401. Disable smooth
+  scrolling in screenshot helpers so captures show the intended section.
+
+## 2026-12-07 · Fifth coffee round: 就让这大雪落下
+
+- Fifth event `banxing-coffee-20261207` is open. Dec10 20:00 submissions close,
+  22:00 voting opens, Dec11 18:00 voting closes,20:00 results (Asia/Shanghai).
+  Reuse the existing participant/upload/moderation/voting pipeline and budgets.
+- Owner rejected another blue/amber generic café as too close to round4.
+  Selected art uses the actual Future Center reference: pale vertical frames,
+  courtyard axis and distant paired towers, frost-white/grey with one red cup.
+  Title is native HTML text;1672×941 master was not upscaled or called native4K.
+  Preserve original logos/colors, QR bytes, idle cursor and18-work ticker.
+- Fourth state/config/images backed up and byte-verified, fourth has no entries.
+  Archive `/coffee-week04/` preserves that event. Shared links and draft-copy
+  migration include fourth, never import those drafts into fifth or erase them.
+- New reference images must enter runtime_asset_manifest as well as the release
+  overlay. Its studio resolver uses `landmark-studio/web`, not assets/studio,
+  a clean worktree may need existing generated models.js for package checks.
+  Remove task-created links afterwards. Browser QA must wait for route recovery
+  after a QA rollout, editing the composer is unavailable in voting phase.
+- Full isolated2-generation/upload/review/6-vote/settlement check passed, with
+  no formal test entries/votes. Formal phone and display checks/HTTPS hashes
+  passed. Native runtime and qualified full UI base preserved. .23 SSH was not
+  reachable, existing app can update via its website polling when online.
+  Exact assets, prompt, pins, schedule and evidence: `COFFEE_WEEK05_2026-12-07.md`.
+
+## 2026-12-03 · DFD6363 option evidence and separate packaging cutaways
+
+- The exact DFD6363 option photo has a vertical six-place stocker. DISCO's
+  four-way changer patent describes a different holder orientation. The new
+  scene uses the pictured layout with an illustrative movement path. Test hub
+  transfer on the same object, the coaxial replacement, and the light check
+  only after the spindle returns to its home position.
+- AD830 Plus has reference photos of its collet and open rear bay. Keep the
+  photographed connector bank and exposed routing distinct from the annotated
+  inferred harness beyond the cabinet. Switch to the rear inspection chapter
+  for a clear view of the comb and attached plugs.
+- PK-11 and FT-12 open through distinct modules and share one small packaging
+  rig. The compressed cutaway path is 20,564 and 14,858 bytes respectively.
+  Include the trolley rig only for ST-01, and the packaging rig only for those
+  two rooms, when checking budgets. Count the references and all sidecars in
+  the archive, where the current total is 467,818 bytes.
+- When ray-checking a bore, refresh the mesh's world transform. Updating only
+  the parent leaves the new child matrix stale. Continue selecting named
+  chapters in the comparison script when an inspection gains new sections.
+
+## 2026-12-02 · PK-11 measured cabinet and optional blade changer
+
+- Use the DFD6363 cabinet datum for the named external dimensions. The
+  protruding controls and signal tower are separate geometry. The AD830 Plus
+  uses its own cabinet display scale, and the available exact leadframe
+  dimensions use the local mechanism scale. Keep these assertions separate.
+- Build the ABC inspection model only when its own chapter opens. When the
+  used blade is captured or the replacement is seated, keep the same blade
+  object and change its parent to the actual receiving mechanism. Complete
+  retraction before drawing the optical checking path. Treat the model as an
+  option study based on the brochure and patent, with undimensioned cabinet
+  installation points.
+- Keep the suction seal and steel rim in separate, adjacent annuli. A second
+  face at the same depth flickers, even with correct seating geometry. Check
+  the slide shoes against the top of the guide rails in the same close-up.
+  The built cutaway archive is 442,116 bytes with gzip and ETags. Opening
+  the packaging cutaway transfers 29,817 bytes of cutaway scripts.
+
+## 2026-12-02 · Dimensioned interfaces and physical contact
+
+- Keep the TAS300 J1, AT93000 and rated DFD6363 motion as separate inspection
+  chapters. These dimensioned views anchor a compatible component or a rated
+  axis, with their own physical scale. The ST-01 dock geometry is built only
+  when its chapter first opens. Its two doors move together after the 70 mm
+  slide seats, and the carrier stays on the table during the door motion.
+- Update ancestor transforms before comparing world-space contact planes.
+  A `Box3` taken from a mesh alone can read a stale parent transform after
+  seeking. Test the two ST-01 doors, FT-12 cage and pogo segment, both PK-11
+  cutter edges, and the IM-09 inlet/outlet tangent directions after posing.
+- The release now fits 431,017 archive bytes within 425 KiB. The largest
+  guarded family path is 74,805 bytes of minified JavaScript and the largest
+  gzip path is 30,599 bytes. The existing 74 KiB and 30 KiB initial-load
+  ceilings and deferred source links still apply.
+
+## 2026-12-02 · Machine exterior, physical interfaces and evidence
+
+- Inspect the closed cover at the fully seated pose. Fit its actual bounds
+  across both camera axes, and restore the saved component camera and phase
+  when opening it. The per-model inspection direction points at the actual
+  loading side. Keep this independent from workshop or fab navigation.
+- ST-01 shares the Cleanway-inspired cover and Spectra carrier between the
+  workshop and cutaway. The carrier may adopt the published envelope ratios
+  without moving the flange contact plane. Test the moving E-core and fixed
+  induction conductors for clearance. In IM-09 preserve the original chuck
+  datum while the physical two-link drive follows it and keeps the wafer plane.
+- Keep reference links deferred until their foldout opens. The release now
+  budgets both packaged cutaway storage (400 KiB including sidecars) and
+  the per-family inspection path (74 KiB JavaScript and 30 KiB gzip). The
+  largest path is 72,610 bytes of minified JavaScript and 29,955 transfer bytes
+  with gzip available. Neither the campus nor the town entry loads a cutaway.
+- Reserve level 5 on an equipment criterion for confirmed model-specific
+  evidence. Document exact dimensions only where the asset uses them, such
+  as the Spectra carrier ratios and the DISCO DFD6363 exterior and tape frame.
+
+## 2026-12-02 · Sampled acceptance, equipment routes and rework
+
+- A checkpoint can sample multiple chapter phases. Evaluate each pose with
+  up-to-date world transforms, report the worst finite error, and make passed
+  calibration data available by step name. Keep `step.from` numeric for chapter
+  playback. Floor movement uses `originDock` and `dock` coordinates.
+- ST-01 applies the teaching jig's measured height correction during pickup.
+  Test the wheels across the short-rail traverse and check retained contact
+  through loaded departure and the independent stopping mark. PK-11 and FT-12
+  also use readings from earlier calibration in their later acceptance gates.
+- Each room has its own service docks and floor transfer path. Steer the
+  transporter in the travel direction, keep desks outside the swept deck, and
+  clear the operator's path. Update fixture ancestor matrices before caching
+  walk blockers. Subdivide pointer movement so it cannot jump over a desk.
+- The advanced fault exercise alters real scene geometry or a scalar instrument
+  setting. Store only the resulting changes for reversible repair. Restore a
+  pending hold on refresh and keep it until a fresh check passes. The simulator
+  history is stored on that browser and origin by device serial.
+- The [manufacturing review](equipment-manufacturing-review.md) scores the
+  model and public references. Report simulation quantities and reserve
+  specific-model dimensional and factory-process evidence for documented data.
+- Rank the equipment by the physical model and corresponding machine evidence.
+  Review the exterior, internals, mounts, connections, motion, dimensions and
+  model-specific references. A patent supports the depicted mechanism, not its
+  presence in a specific model unless other evidence confirms the match.
+- The CT-08 LITHIUS-inspired cover has a lower loader compartment. Keep the
+  rear frame at the local roof height so it cannot protrude above the closed
+  cabinet. The cover uses the existing shell toggle and rigid-part batching.
+
+## 2026-12-02 · Equipment manufacturing and calibrated release
+
+- `equipment-manufacturing-*.js` defines the 11 device-specific processes and
+  the public drawings behind them. The dedicated ST-01 hall retains its real
+  rail, lift, transport cart and FOUP, with separate encoder, wheel contact,
+  teaching-jig and flange checks. The docking cushions sit above the jaws.
+  Measure the lower flange contact surfaces during pickup.
+- The same serial and machine root move from assembly through calibration,
+  testing and lock-down. The assembly plan lists parts that enter on particular
+  steps. Rewinding restores the pending parts to their earlier visibility.
+  Keep each plan in its own lazy-loaded family and preserve the cutaway's
+  chapter-specific visibility once those assemblies have been introduced.
+- Settle the checkpoint pose and update world matrices before reading points or
+  casting rays. A direct seek to release
+  must evaluate every earlier measurement, stop at the first failure, and leave
+  the shell open. Rewinding discards cached readings and retains the fault.
+- A moving pallet exposes any world/local transform mix-up. DP-02 and CP-10
+  now map transfer endpoints back into the actual model parent. PK-11 uses the
+  traversed blade position for each kerf and a fixed sampling grid so a seek
+  cannot remove an earlier cut. Compare the blades to independent coupon
+  datums during the cut and use separate targets for optical height checks.
+- The [manufacturing review](equipment-manufacturing-review.md) records
+  six criteria each for mechanical detail and manufacturing realism,
+  with deductions, representative station sequences and source links.
+  Compare scores against the named evidence and shared rubric. Nominal
+  simulator readings describe model behavior and provide no measured
+  equipment tolerances.
+
+## 2026-12-02 · Equipment and fab acceptance review
+
+- The batch pin, station highlight, route inspection and transfer ribbon all
+  read the same route state. Split rail segments at the four real turn points.
+  Once the material is in trays, use the separate conveyor at floor level.
+  Show the ribbon during transfer and keep the pin at the stopped batch.
+  Refresh selection when the mode changes even while the simulator is paused.
+- The fab scanner's third chapter frames the incoming light and the two tables
+  together. Keep the CT-08 rinse camera high enough to show the colored rinse
+  front and use a raised PK-11 camera to see the die between pickup and substrate.
+- Check contact at the actual probe tip surface for TE-06. The signal follows
+  the modeled pad even if the pad is displaced. CT-08 compares the wafer to the develop chuck in
+  all three dimensions. The negative tests displace the pad and chuck datum,
+  or change a final test response. A failed test keeps the model open at the
+  fixture and holds the pallet.
+- See [the product and workshop review](fab-reference-catalog.md#2026-12-02-model-and-workshop-review)
+  for the 12 paired ratings and the separate fab rating. Scores apply to the
+  teaching simulation. The factories use shared hall construction, schematic
+  test fixtures and publicly documented equipment mechanisms.
+- Final browser checks passed for the packaged equipment workshops, desktop
+  and mobile cutaways, and the MoonTown fab entry and return. The separately
+  loaded workshop and its sidecars total 29,217 bytes.
+
+## 2026-12-02 · Equipment factory grading pass
+
+- Previously only ST-01 entered a timed factory. Every room now opens a
+  dedicated manufacturing scene with a stable hash, serial, functioning
+  assembly chapters and a product-specific model check. The same model
+  stays on the pallet from assembly through testing and release. The
+  factory layouts and acceptance values represent a simulation.
+  [ASML assembly and subsystem qualification overview](https://www.asml.com/en/company/stories/2020/inside-high-tech-manufacturing)
+- The factory acceptance checkpoint samples visible or measurable model
+  state. A failed check leaves the product at the test station, with its
+  shell open. The FT-12 regression changes a sample response and checks
+  that the pallet cannot leave. Offer a seekable timeline and open the
+  corresponding mechanical chapter at its current phase under the same
+  serial. Closing that view restores the factory camera and time.
+- ST-01 uses the same running datum in the trolley and rail geometry.
+  Raycast actual tread contact on both the test and installation rails,
+  and check that both jaw pads meet the underside of the first FOUP's
+  flange before lifting.
+- Keep mechanical models and the workshop script deferred. The browser
+  checks campus startup before entering any factory. Count the workshop
+  script and sidecars independently. These total 29,086 bytes under a
+  29 KiB allowance, with the street and cutaway ceilings unchanged.
+- A good grade requires at least 4/5 for both clarity and correctness.
+  The acceptance review above covers both the equipment campus and the
+  separate wafer fab's 36 chapters.
+
+## 2026-12-02 · Equipment cutaway review repairs
+
+- On PK-11, verify the blade's running rim during the calibration return
+  and prewet, as well as during chuck indexing. The parked blade now
+  clears the wafer until after the spindle and coolant start. The surface
+  witness is derived from the traversed blade positions.
+- LI-03 uses a bored illumination port with a folded relay from the
+  collector focus. Check all reflected chief rays against the port as
+  well as the six mirror surfaces. The two tables move apart in depth
+  as they exchange stations. IN-05 uses the actual grating surface for
+  the coaxial incident and zero-order rays through a shared objective.
+  [ASML dual stages](https://www.asml.com/en/company/stories/2021/twinscan-20-years-innovation)
+  · [ASML dark-field optical arrangement](https://patents.google.com/patent/US20160334715A1/en)
+- DP-02 now has a continuous load-lock to deposition sequence. CT-08
+  tracks a single wafer through the chill plate and the interface to
+  external exposure, then to post-exposure bake, cooling and develop.
+  CP-10 and TE-06 carry the actual model wafer onto the brush cradle and
+  probe chuck, respectively. Keep receiver coordinates and visible sample
+  identity stable while seeking or changing chapters.
+- ET-04 shows the pattern and the connected gas route together. IM-09
+  uses opposing corrector curves and an illustrative deceleration gap and
+  energy filter. FT-12 routes using a simulated return value recorded on
+  the moving package. If both results match, place the two BGA samples in
+  separate pockets in their shared bin.
+  [Axcelis beamline and energy filter](https://www.axcelis.com/wp-content/uploads/2019/03/IntroducingThePurionH_Vanderberg_FINAL.pdf#page=3)
+  · [Advantest test-based sorting](https://www.advantest.com/en/products/component-test-system/test-handler/)
+- The first-open camera uses the first assembly's target. Keep the reset
+  control available for the entire machine. The deferred cutaway modules
+  and sidecars total 303,187 bytes under the 297 KiB allowance. The
+  browser suite checks 56 assemblies across 12 shops. The process
+  demonstrations use illustrative timing, clearances and sample values.
+
+## 2026-12-02 · Single-wafer cleaner drain and mist exhaust
+
+- The WC-07 cup section shows an outer drain gutter, an overhanging
+  guide skirt and a raised annular baffle. Keep the waste tracer outside
+  the baffle before the floor drain. Lead the mist under the skirt and
+  over the inner baffle to its own through-bore and exhaust duct.
+  [TEL gas-liquid separator section, Figures 1 and 3–4](https://patents.google.com/patent/US20240085813A1/en)
+  · [TEL concentric cleaner passages](https://patents.google.com/patent/US8042560B2/en)
+- Open the shell and lift the guide, outer hood and baffle independently
+  for assembly inspection. Show continued spin and exhaust after the
+  rinse stops. The section combines public bath geometries. The particle
+  paths, clearances and timing are illustrative.
+- In the vendored Three.js version, `CurvePath.getPoint(t, target)`
+  forwards the target to the selected child curve. Sample a range of
+  phases when checking narrow clearances between a tracer and a baffle.
+  The deferred cutaway modules and sidecars total 287,298 bytes under a
+  281 KiB allowance.
+
+## 2026-12-02 · Four-station carrier-ring index drive
+
+- DP-02 has four open carrier rings with inner wafer lips. The fixed
+  pedestal shoulders first carry the rings. The spider closes its
+  clearance, supports the rings from below, turns a quarter turn and
+  sets them down onto the next fixed shoulders. Track the same wafer
+  mesh through the entire indexing cycle.
+  [Lam VECTOR system](https://www.lamresearch.com/product/vector-product-family/)
+  · [Lam indexer arms and carrier rings](https://patents.google.com/patent/US20170121819A1/en)
+- The drive shares the spider's vertical and rotary motion. The lift screw
+  follows the carriage travel by its lead. The moving lower bellows
+  flange follows the carriage while the upper flange stays on the
+  chamber. Expose the feedthrough through a cut between the pedestal
+  mounts so the lift hardware remains visible below the floor.
+  The illustrated layout combines representative examples.
+  Stroke, clearances and cycle timing are schematic.
+  [Lam Fig. 37 vacuum seal and moving drive](https://patents.google.com/patent/US20240213070A1/en)
+  · [Screw lift and guide cross-section](https://patents.google.com/patent/EP4018473A1/en)
+- The deferred cutaway modules and sidecars total 283,198 bytes under a
+  278 KiB allowance. The bearing balls share one instanced mesh.
+
+## 2026-12-02 · CMP retaining ring slurry paths
+
+- CP-10 uses a continuous polymer wear ring with a bonded interface
+  and rigid steel backer. Use twelve oblique bottom grooves with
+  real openings from the outer edge to the inner edge. The rounded
+  groove ceilings and tracer paths share the slot geometry.
+  [Applied Materials grooves, Figures 1–4](https://patents.google.com/patent/WO2005058545A1/en)
+  · [Applied Materials multilayer ring](https://patents.google.com/patent/US8470125B2/en)
+- Translate the wear ring clear of the carrier before flipping it to
+  show the underside. Keep slurry in the slot only after the loaded
+  ring and wafer meet the pad. The translucent section uses enlarged
+  passages and illustrative particle paths, with no fluid simulation.
+  [Ensinger part photographs](https://www.ensingerplastics.com/en/semiconductor/cmp-retaining-rings)
+  · [Entegris ring photographs and dye study](https://nccavs-usergroups.avs.org/wp-content/uploads/CMPUG2009/cmp2009_5wargo.pdf#page=6)
+- The deferred cutaway modules and sidecars total 276,734 bytes under
+  a 271 KiB allowance.
+
+## 2026-12-02 · Final-test instrument cassette and liquid couplings
+
+- FT-12 shows an illustrative removable liquid-cooled ATE instrument.
+  The two connectors mate with the separate supply and return manifolds.
+  The double shutoff valves each have a seat, moving poppet and spring.
+  Keep the rack connectors fixed. The card-side halves translate with
+  the instrument, supported by telescoping guides.
+  [Advantest ATE and cooling architecture](https://www.advantest.com/en/products/semiconductor-test-system/soc/v93000/)
+  · [Teradyne quick-disconnect manifold](https://patents.google.com/patent/WO2014105242A1/en)
+  · [CPC double shutoff couplings](https://www.cpcworldwide.com/Portals/0/Downloadable-Content/TRM/Literature/Catalogs/CPC-Everis-Liquid-Cooling-Catalog.pdf#page=27)
+- Show coolant only after the card seats and latches. Use the existing
+  handler compression and tracked package to gate the electrical pulse.
+  Route it through the rack connector and load board to a single
+  compressed pin and solder ball. The geometry combines public examples.
+  The timing, illustrated wiring and coolant traces are schematic.
+- The deferred cutaway modules and sidecars total 271,424 bytes against
+  a 266 KiB allowance.
+
+## 2026-12-02 · Dicing theta chuck and rotary vacuum feed
+
+- The PK-11 frame supports the film outside and below the wafer. Seat it
+  before the two jaws swing in and lower. During indexing, the frame,
+  ceramic, manifold, seal plate and motor magnets move with the rotor.
+  Keep the central shaft, vacuum hose and torque motor coils fixed to
+  the carriage. Lift the jaws before swinging them out to unload.
+  [DISCO frame clamp drawings](https://patents.google.com/patent/JP3424052B2/en)
+  · [DISCO rotary joint and direct drive, Figures 3–4](https://patents.google.com/patent/JP6726473B2/en)
+- Trace suction from enlarged example pores into the plenum and the
+  shared axial bore. Keep suction on during the two traverses and the
+  intervening quarter turn. The section combines public DISCO examples.
+  Pore sizes, paths and cycle timing are illustrative.
+  [DISCO porous support cross section, Figures 2–3](https://patents.google.com/patent/JP2024145232A/en)
+  · [University of Utah DISCO saw photographs](https://www.nanofab.utah.edu/assets/svn/__svn__/equipment/public/packaging/dicing/disco-dad641/SOP/Disco%2BDAD641%2BSOP/Disco%2BDAD641%2BSOP.pdf#page=4)
+- Park both blades above the highest assembled or separated wafer during
+  this inspection. The parked blades must clear the wafer during indexing.
+  The deferred cutaway modules and sidecars total 264,278 bytes against a
+  259 KiB allowance.
+
+## 2026-12-02 · Optical metrology autofocus
+
+- IN-05 projects a slit from one tilted head and receives the specular
+  return on the opposite side. Keep the illumination and reflection on
+  the same wafer plane. The returned slit image shifts sideways across
+  a fixed sensor as wafer height changes. Leave the main metrology ray
+  off until the returned image is centered within the model tolerance.
+  [Nikon inspection brochure](https://www.nikon.com/business/semi/lineup/pdf/OPTISTATION-3200_3100_3000_e.pdf#page=2)
+  · [Nikon optical layout, Figures 1A–2](https://patents.google.com/patent/US8111406B2/en)
+- Move the existing raster wafer on a short vertical flexure stage,
+  independently of the two planar axes. The piezo, flexures and sensor
+  plates are schematic. The relay is represented by its chief ray and
+  image displacement at unit magnification. Stroke, cycle, focal
+  tolerance and visible colors are illustrative.
+  [PI flexure-guided vertical piezo stage](https://www.physikinstrumente.com/en/products/nanopositioning-piezo-flexure-stages/linear-piezo-flexure-stages/p-733z-high-dynamics-z-nanopositioner-scanner-201270/)
+- Keep the cutaways deferred on campus entry. With the autofocus parts
+  the modules and sidecars total 255,243 bytes under a 250 KiB allowance.
+
+## 2026-12-02 · Etch chuck and wafer-back cooling
+
+- Use two independent helium feeds through the ceramic and cold-plate
+  cover. Raised concentric seal bands and the wafer enclose the two
+  backside zones. Seal the three lift-pin openings separately. The coolant
+  loop is below the cover with its own inlet and return.
+  [Lam dual-zone chuck and cooled base](https://patents.google.com/patent/US8520360B2/en)
+  · [Lam seal bands and mesas, Figures 11A–B](https://patents.google.com/patent/WO2026106861A2/en)
+- Keep all three lift-pin tips on the wafer underside at handoff and reduce
+  the lift to seat the wafer before showing helium. Use the same wafer in
+  both chapters. In the cooling chapter the wafer and pipes are translucent
+  to expose the flow. The layer spacing, routing and cycle are illustrative.
+  [Texas Instruments cross-section photos](https://www.plasmetrex.com/ref/applications/2016/Texas%20Instruments%20-%20ESC_Improvement%20-%20apcmReutlingne2016.pdf#page=3)
+  · [NTK Ceratec product photos](https://www.ceratech.co.jp/wp-content/uploads/2023/03/ESC_E.pdf#page=1)
+- The deferred equipment modules and sidecars now total 248,688 bytes
+  against a 244 KiB allowance. The ceramic mesas share one instanced mesh.
+
+## 2026-12-02 · Implant ion source cross-section
+
+- IM-09 uses an indirectly heated cathode with an external filament and
+  opposed repeller. Keep their axis perpendicular to the outgoing ion
+  beam. The four slits are actual slots in the meshes. The housing floor
+  has a physical gas-entry bore connected to the side supply line.
+  [Varian cathode and repeller](https://patents.google.com/patent/EP1299895B1/en)
+  · [Side extraction example](https://patents.google.com/patent/WO2020123071A1/en)
+- Section the arc chamber without closing the beam entrance into the
+  existing mass analyzer. Separate filament warm-up, gas, discharge, and
+  extraction in the illustrative animation. Use distinct gas, electron and
+  ion tracers. The paths and timing are schematic.
+  [Axcelis ion-source photograph and component locations](https://www.axcelis.com/wp-content/uploads/2024/10/Low_metals_ion_source.pdf#page=2)
+
+- The production verifier budgets the deferred cutaway modules and their
+  sidecars together. With the new geometry this group totals 240,750 bytes
+  against a 236 KiB budget. Opening the campus still defers these modules.
+
+## 2026-12-02 · Wafer tester docking and signal path
+
+- TE-06 uses a conventional docking fixture with stationary follower
+  rollers and moving cams. Derive the variable-radius slot from the
+  head draw-in and cam angle, so the rollers stay in the cam openings.
+  Guide pins enter the fixed bars before the cam draws the head down.
+  [Teradyne docking figures 1–3](https://patents.google.com/patent/US6304092B1/en)
+- Docking springs compress against the mounted probe card. The wafer
+  then rises against the original probe tips and one signal tracer reaches
+  the corresponding device pad before returning. Keep tracer timing
+  within mechanical contact. The installed stack and contact count
+  represent the interface principle at enlarged scale.
+  [Advantest spring-contact module](https://patents.google.com/patent/US12467970B2/en)
+
+## 2026-12-02 · Two-fluid cleaning and backside rinse
+
+- WC-07 uses separate wetting, internal-mix and backside nozzles. The
+  water and nitrogen traces only share the internal mixing space. Keep
+  the taper open and retract the outlet cartridge to see the section in
+  assembly mode. The front sweep follows a radial portion of the actual
+  wafer and the independent rear jet aims at the wafer underside.
+  [TEL internal-mixing section](https://patents.google.com/patent/US7803230B2/en)
+  · [TEL spray sweep and back-side flow](https://patents.google.com/patent/US20250046627A1/en)
+- Derive both jet endpoints from the mounted wafer rather than using a
+  fixed animation length. In the demonstration, clear all fluid tracers
+  before spin-dry. The particle spread and stage timing are illustrative.
+
+## 2026-12-02 · Etch inductive coils and RF matching
+
+- The ET-04 source follows Lam's paired inner and outer spirals. The
+  example exposes the two branch adjustments, the inner series inductor,
+  the direct inner return and the outer return capacitor. The shared
+  input matching stage is a single enclosure. Keep the dielectric
+  window between antenna and plasma and hide the connecting buses
+  while the antenna is separated for assembly.
+  [Lam Figures 2–4B](https://patents.google.com/patent/US9059678B2/en)
+- Keep capacitor shells and lower electrodes fixed. The upper electrode
+  banks slide axially, changing overlap without radial contact. Bellows
+  follow the upper banks and stay attached to the fixed cap. Timing and
+  signal tracers illustrate the controls without representing RF
+  frequency, recipe settings, or a plasma calculation.
+  [Comet vacuum capacitor drawing](https://comet.tech/getContentAsset/d4d2195f-07cc-4f98-940c-64f14fe160b6/8453dbad-8de3-45d3-9ff0-774682f4f15b/LAMi-Con-Example-data-sheet.pdf?language=en#page=1)
+  · [Comet internal mechanism](https://data.epo.org/publication-server/rest/v1.0/publication-dates/20230531/patents/EP4187565NWA1/document.pdf#page=1)
+
+## 2026-12-02 · Deposition heater and common pin lift
+
+- The front DP-02 station has two ceramic layers with aligned through
+  bores, inner and outer resistive traces, lower lead routing and a hollow
+  feedthrough shaft. Keep traces clear of the pin bores. In the isolated
+  inspection view the heater sits on a mounting bracket forward of the
+  chamber so the bellows and pin drive remain visible.
+  [NGK susceptor](https://patents.google.com/patent/WO2025154185A1/en)
+  · [Watlow routing layer](https://patents.google.com/patent/US20220338305A1/en)
+- Drive the three pins and the bellows upper end from one lift stroke.
+  At full raise, all three pin tips touch the same wafer underside. After
+  seating, animate the two circuit indicators separately. This is a
+  representative assembly with illustrative dimensions and timing.
+  [Shared lift ring reference](https://patents.google.com/patent/US20060156987A1/en)
+
+## 2026-12-02 · Metrology raster stage and air isolation
+
+- Two nested direct-drive axes move the same inspection wafer. Keep the
+  stator and encoder scale fixed to each axis bed, the coil and readhead
+  on its carriage, and the alternating V-rail rollers in a cage moving
+  half the carriage stroke. Index the cross axis between scan lines.
+  [PI wafer inspection stage](https://www.pi-usa.us/fileadmin/user_upload/pi_us/files/catalogs/Motion_Control_Electronics-Semiconductor_Test_Inspection_Manufacturing_BRO64-R1-.pdf#page=14)
+  · [THK cross-roller guide](https://tech.thk.com/en/products/pdf/en_a07_002.pdf#page=2)
+- The air isolator housing follows the illustrative floor input. Keep
+  the piston on the platen, and expose the rolling diaphragm and damping
+  passage in section. Relative motion is exaggerated and scripted.
+  [Newport BT section](https://www.newport.com/medias/sys_master/npresources/h3a/h25/9954514108446/DS-042104%20BT%20Platform%20Datasheet/DS-042104-BT-Platform-Datasheet.pdf#page=2)
+
+## 2026-12-02 · Final-test thermal pusher
+
+- Put the active thermal stack on the lid, above the device, to keep the
+  contact shoe and BGA top on a common plane as the spring pins compress.
+  The stack and its coolant tracers also move with the lid in the handler's
+  pick/place cycle. The socket PCB remains below the device.
+  [Advantest active thermal control](https://www.advantest.com/en/products/component-test-system/test-handler/m4872/)
+- Keep the two circuits independent. Each colored flow travels through a
+  lower manifold, a real bore and a groove, then returns through the second
+  bore to its own outlet. Alternate directions in adjacent grooves. The
+  display uses a transparent cover, enlarged passages, and contact-phase
+  tracers. It does not calculate temperature or flow rate.
+  [Delta Design figures 3–7](https://patents.google.com/patent/US7355428B2/en)
+
+## 2026-12-02 · Dicing spindle cross-section
+
+- Use one axial section mirrored for the opposing PK-11 spindles. Keep
+  the stator and air-bearing sleeves on the housing, and the rotor,
+  thrust collar and clamped blade on the same shaft. Rotation and
+  assembly separation must respect that ownership.
+  [DISCO spindle figure 1](https://patents.google.com/patent/JP2000046054A/en)
+  · [DISCO air seal and flange](https://patents.google.com/patent/JP2016004811A/en)
+- Preserve the optical height check before feeding the cutting table.
+  The two cooling jets end at opposite blade faces, with a third stream
+  directed to the rim. Keep the jets off during measurement and lift the
+  blades before the frame passes. The air gaps, speed and water paths
+  are illustrative.
+  [Tokyo Seimitsu nozzle layout, figure 3](https://patents.google.com/patent/US20020158158A1/en)
+
+## 2026-12-02 · EUV long and short stroke stages
+
+- Keep the stator and position scale fixed, the readhead on the moving
+  carrier, and the precision table on a separate magnetic actuator pair.
+  The scanning optics still use the 4:1 reticle-to-wafer trajectory.
+  [ASML mechanics](https://www.asml.com/technology/lithography-principles/mechanics-and-mechatronics)
+  · [ASML actuator drawings](https://patents.google.com/patent/EP4752627A1/en)
+- The wafer handoff shares the measurement table wafer. At full insertion
+  the pins pass through chuck bores between the tines. The fork retracts
+  only once the pins reach the wafer. Seat the wafer before showing the
+  clamp indicator and closing the gate. Stage travel, pin layout and the
+  indicator are illustrative.
+  [ASML substrate support, paragraphs 20–23](https://patents.google.com/patent/WO2026092957A1/en)
+
+## 2026-12-02 · CMP conditioner and slurry delivery
+
+- CP-10 uses EBARA's spherical bearing and separate torque pins as the
+  example for a compliant conditioner head. The grit tips lie on the pad
+  plane during radial sweep. Lift the disk before crossing the pad edge
+  or rotating into the off-pad rinse cup. The pad and conditioner spin
+  on separate axes. Grit count, motion and dimensions are illustrative.
+  [EBARA figures 2 and 4–6](https://patents.google.com/patent/US20100190417A1/en)
+  · [3M abrasive disk photo](https://multimedia.3m.com/mws/media/974538O/3m-tm-diamond-pad-conditioner-a2812.pdf#page=1)
+- The feed arm keeps two manifold rows separate. The end port points inward
+  along its own axis. Stop providing slurry before showing water through the
+  rinse row and the feed row. Use the pad plane for both streams and preserve
+  the separate brush-bay rinse demonstration.
+  [Applied Materials figures 3A and 4A–4B](https://patents.google.com/patent/WO2010051284A2/en)
+
+## 2026-12-02 · Implant mass selection and beam parallelization
+
+- IM-09 uses a continuous entry tangent, circular bend and straight exit.
+  Three example trajectories share the same entrance and diverge through
+  the opposing pole shoes. The two off-axis paths end at the actual
+  upstream faces of the resolving jaws. Keep the ceramic bushings and
+  extraction electrodes open on the same source axis.
+  [Axcelis mass analysis drawings](https://patents.google.com/patent/US6670624B1/en)
+- The magnetic scanner introduces a transverse slope, the drift preserves
+  it, and the corrector returns the slope to zero. The scan and wafer-end
+  views share that same geometric path, including both dose cups. Pole
+  profiles, curvature, and animation speed are schematic and represent
+  beam direction rather than a calculated field or a process recipe.
+  [Axcelis Purion H figure 1](https://www.axcelis.com/wp-content/uploads/2023/01/Ion_Implanter_Beam_Optics_Design_Using_Global_Optimization_Techniques.pdf#page=2)
+
+## 2026-12-02 · FOUP door and tray singulation
+
+- TE-06 follows the public FIMS door sequence. Dock the carrier before
+  turning the two keys; withdraw the coupled door past the sill before
+  lowering it. The selected wafer stays on its slot rails until the
+  transfer pads touch its underside. Keep the retracted door out of the
+  fork path. The cutaway exposes six representative wafer slots.
+  [Brooks load port manual](https://www.brooks.com/getmedia/8b4d6e7b-59fd-463d-b0ff-aa9e2c4f325d/606712.pdf#page=66)
+  · [FOUP latch drawing](https://patents.google.com/patent/US8833806B2/en)
+- FT-12 reuses its tracked input tray and packages for the magazine view.
+  Lift to take the weight before withdrawing the fingers. Lower the
+  stack by one tray pitch, engage the fingers under the next tray, and
+  transfer the separated tray at the fixed roller height.
+  [Micron tray retainer](https://patents.google.com/patent/US6866470B2/en)
+  · [Advantest handler photographs](https://www3.advantest.com/documents/11348/146262/pdf_datasheet_M4871_8.5x11.pdf/de6ee0b4-cc6e-a8ca-4d2c-0442b885877f#page=1)
+
+## 2026-12-02 · Wafer prealignment and pneumatic diaphragm valve
+
+- IN-05 uses a real notch in the wafer outline. Intersect the outline with
+  the fixed sensor line, recover the center from three rim samples, then
+  find the notch from the smallest radius relative to that fitted center.
+  The orthogonal slides move the chuck and wafer together; the verification
+  lamp responds to the final notch at the sensor. Offset and beam spacing
+  are enlarged for inspection.
+  [Hitachi figures 2–3](https://patents.google.com/patent/JP2010123824A/en)
+  · [Logosol production units](https://logosolinc.com/prealigners/)
+- WC-07 shows a representative normally closed weir valve. The section
+  leaves the wet passage distinct from the actuator. Keep the diaphragm
+  rim clamped, and its closed section seated across the full wetted width.
+  The spring shortens against a fixed cap as the pilot lifts the piston.
+  Enable downstream liquid tracers only once there is visible clearance.
+  [CKD section and parts list](https://www.ckd.co.jp/kiki/en/file/22102#page=2)
+
+## 2026-12-02 · Load lock, spin-cup recovery and slit-scan development
+
+- DP-02 uses the Novellus single-wafer example for the loading stage. The
+  same wafer rides the atmospheric fork, fixed support pins, lift pedestal,
+  and vacuum-side fork. Neither door can open during pump-down or venting.
+  Keep the pump and vent ports open through the floor. The three indicators
+  represent atmospheric, transition and vacuum states without measured values.
+  [Novellus figures 2 and 4](https://patents.google.com/patent/US6722835B1/en)
+  · [Lam Research cluster interface](https://patents.google.com/patent/US20090142163A1/en)
+- CT-08 uses TEL's sectioned guide and drain geometry to show liquid
+  recovery separately from the exhaust. Derive the nozzle stop from its
+  pivot; placing a nozzle at an arbitrary angle misses the wafer center.
+  [TEL figures 1–4](https://patents.google.com/patent/US10699919B2/en)
+- The CT-08 developing example follows SCREEN's figure 6 variant. Both
+  slits move in the same direction; the rinse jet points back against its
+  travel. Limit each liquid band to the wafer and the advancing scan line;
+  the chuck rotates only after rinsing. Motion and sectional dimensions are
+  illustrative and the bands represent coverage without fluid simulation.
+  [SCREEN figures 6–7](https://patents.google.com/patent/US6749351B2/en)
+
+## 2026-12-02 · Winding radius, turbo stages and brush edge drive
+
+- ST-01 derives the winding radius and drum turns from the same paid-out
+  length. The reel and guide share a tangent; keep the two through-slots
+  open in the playground and workshop chassis and attach both ends to the
+  gripper. The displayed tape thickness is enlarged.
+  [Murata Machinery winding model](https://patents.google.com/patent/US20220108905A1/en)
+- ET-04 uses a sectioned upstream butterfly and three rotor/stator pairs.
+  Keep the stator fixed; only the rotating shaft carries the alternating
+  rotor rows. Downstream tracers require an open passage. The animation
+  illustrates routing rather than predicting flow or pressure.
+  [Leybold sectional drawing](https://www.leybold.com/en/knowledge/vacuum-fundamentals/vacuum-generation/how-does-a-turbomolecular-pump-work)
+- CP-10 seats a horizontal wafer, brings both brush carriages in, then
+  starts the edge drive and opposite brush rotation. Open both carriages
+  before unload. The hollow brush shafts feed the porous sleeves.
+  [Lam Research brush station](https://patents.google.com/patent/US6425158B2/en)
+  · [Brush feed drawings](https://patents.google.com/patent/US5806126A/en)
+
+## 2026-12-02 · Reticle projection, dual-plenum showerhead and tape release
+
+- LI-03 places the schematic chief ray on the reflective side of the reticle.
+  Derive the six mirror normals from the adjacent ray directions. Keep the
+  exposure slit fixed while the reticle and wafer stages scan at opposite
+  4:1 travel. Geometry is for visual explanation, with no optical prescription.
+  [ZEISS figure 2](https://patents.google.com/patent/US9188771B2/en)
+  · [ASML projection overview](https://www.asml.com/en/products/euv-lithography-systems)
+- DP-02 uses the Lam independent-plenum example. Route center flow around
+  the baffle, edge flow through the radial passage, and both through separate
+  drilled face holes. The tracer timing only helps distinguish the two paths.
+  [Lam Research figures 2A–3B](https://patents.google.com/patent/US20160340781A1/en)
+- PK-11 uses a constrained flexible tape surface outside the die. Four
+  corner pins lift the central patch through actual bores, and the same
+  die changes from tape support to the nozzle at their shared contact plane.
+  [ASM figures 3 and 4C](https://patents.google.com/patent/EP1429372A1/en)
+
+## 2026-12-02 · EUV source, vertical probe and track hotplate
+
+- LI-03 derives both foci from one revolved ellipsoid. Keep the collector
+  aperture and flange open for the incoming drive beam. The UV paths become
+  visible after plasma; a separate unstruck droplet reaches the catcher.
+  [ASML LPP source](https://www.asml.com/en/technology/lithography-principles/light-and-lasers)
+  · [ASML source collector module](https://patents.google.com/patent/US9860966B2/en)
+- TE-06 uses one illustrated vertical probe layout. Match the chuck's first
+  contact plane to the true pad and tip surfaces. In overdrive, keep the pad
+  and probe tip together while the material bows between fixed guide plates.
+  [Vertical probe card figures 1–2](https://patents.google.com/patent/WO2023105553A1/en)
+- CT-08 captures one wafer through delivery, bake and pickup. The fixed plate
+  has actual bores and the fork has clearance from all three pins. The cover
+  cannot close before the fork withdraws or remain shut during pickup.
+  [TEL heat-treatment module](https://patents.google.com/patent/US20050173396A1/en)
+
+## 2026-12-02 · CMP pressure zones, dark-field relay and final-test contacts
+
+- CP-10 illustrates a common membrane below three independently supplied
+  chambers. The retaining ring seats first. Limit both contact surfaces to
+  the pad plane, and keep a subpixel rendering clearance on the ring shoes
+  to avoid coplanar flicker.
+  [Applied Materials figures 1–3](https://patents.google.com/patent/EP2926365B1/en)
+- IN-05 models the detection-side variant with an on-axis zero-order stop and
+  one off-axis hole. Both first orders reach the same camera on different
+  exposures. Use the aperture mesh to verify that a closed path stays blocked
+  during the selector transition, and park the focus barrel above the relay
+  when showing the detection cutaway.
+  [ASML figure 3 and detection-side variant](https://patents.google.com/patent/US20160334715A1/en)
+- FT-12 keeps each tracked BGA package from input to its destination tray.
+  Retract the pickup before bringing the contact head in. Model front-row
+  springs as animated meshes so static batching does not freeze compression.
+  The two destinations are scripted examples.
+  [Yamaichi Electronics figures 7–9](https://patents.google.com/patent/US9105994B2/en)
+
+## 2026-12-02 · Etch exhaust, edge grip and implant dosimetry
+
+- ET-04 combines two separately modelled slotted rings. The lower plate turns
+  while the upper stays put during operation. The tracer follows the shared
+  opening and disappears at maximum offset. Use the cutaway geometry to
+  explain local exhaust, without assigning a pressure or flow rate.
+  [Lam Research figures 1 and 2A–2C](https://patents.google.com/patent/US8900398B2/en)
+- WC-07's pins pivot off-center, lift the wafer onto V grooves and hold it
+  before the spindle accelerates. Stop the spindle before releasing the wafer.
+  Keep the collection cup independent of the moving chuck.
+  [SCREEN figures 4A–5](https://patents.google.com/patent/US20140261162A1/en)
+- IM-09 demonstrates the public scanned-spot configuration. The fast lateral
+  beam sweep and slower vertical stage travel are independent. Restrict each
+  current witness to the side cup the beam intersects. When the beam misses
+  both the wafer and the cups it reaches the rear collector.
+  [Axcelis figures 3–4](https://patents.google.com/patent/US10395889B2/en)
+
+## 2026-12-02 · Gripper docking, wafer transfer and blade setup
+
+- The ST-01 cutaway adds slotted jaw supports and pads that visibly
+  compress against the hoist only when the closed gripper reaches its
+  travel position. Draw this as the public patent example. [Murata figures 6–9](https://patents.google.com/patent/US8579128B2/en)
+- Follow the same DP-02 incoming wafer through the open slit valve,
+  transfer fork, three receiving pins and fixed pedestal. Keep the wafer
+  world pose fixed while the fork withdraws. [Lam chamber drawings](https://patents.google.com/patent/US20160358808A1/en)
+- PK-11 carries the detector on the chuck support and aligns it below the
+  blade. Its light crosses the blade plane. Check that the source still
+  emits when the blade cuts off the receiver segment. [DISCO figures 4–5](https://patents.google.com/patent/US6552811B2/en)
+- The full native suite needs the local Claw and Book fixture executables.
+  Parallel runs can trip timing assertions in the watcher and HTTP suites.
+  With both fixtures and `--no-parallelize`, all 2,181 native tests passed.
+
+## 2026-12-02 · Mechanical detail and source verification
+
+- Equipment cutaways link the relevant public photos or drawings from
+  their inspector. Treat patent examples as functional evidence and mark
+  representative transmissions, optical paths and cold-plate routing as
+  illustrative geometry for the corresponding machine.
+- The DP-02 indexing fork lifts and turns the wafers above the fixed heated
+  pedestals, then lowers them at the next station. Regression checks sample
+  lift, rotation and reseating as separate states. [Lam drawings](https://patents.google.com/patent/US20160358808A1/en)
+- Keep trolley wheel angle constant during cart transport. The traction
+  pinion, reduction gear and encoder now share the motion used in the
+  walkthrough and in the standalone inspection rig.
+
+## 2026-12-02 · Equipment mechanical cutaways
+
+- All 12 equipment bays open interactive cutaways. The ST-01 workshop and
+  cutaway share the trolley drive, encoder, hoist and gripper geometry.
+  Keep the load stationary until the jaws close, and follow the lifting
+  height from that point so the reference FOUP does not jump on pickup.
+- Assembly and operation samples must restore both hidden and visible mesh
+  poses. When a tool enters inspection, park the workshop clock and camera.
+  On exit restore the original scene, camera and playback state.
+- Load the selected cutaway family on demand. Cutaway assets have their
+  own measured release allowance. Use `scripts/check-equipment-cutaway.mbtx`
+  to check rendering, pose changes, repeatability and navigation.
+- Manufacturer information and patents support the functional relationships.
+  The demo uses representative dimensions. [Daifuku transport and hoist](https://patents.google.com/patent/US20240339346A1/en) · [Murata Machinery travel drive and encoder](https://patents.google.com/patent/US20110024377A1/en)
+
+## 2026-12-02 · Equipment manufacturing campus
+
+- `landmark-studio/equipment.html` opens the standalone campus. `#st-01`
+  opens the detailed trolley workshop. The campus has 12 overview bays and
+  loads the ST-01 geometry only when opened.
+- The ST-01 clock determines the positions of the same trolley and test
+  FOUP throughout the run. Seeking, pausing and replaying use that same
+  clock. The first pickup happens on the workshop's trial track. There is
+  no wafer-fab handoff in this version.
+- Check both views with `scripts/check-equipment-workshop.mbtx`. Keep the
+  world position, carrier pose and FOUP attachment checks in addition to
+  checking the step labels.
+
+## 2026-12-02 · Map Lab batch editing
+
+- Keep draft geometry, knowledge changes and causal dots together in each
+  revision. Switch tools and close or reopen the editor without discarding the
+  draft. Draft history lasts for the current page session.
+- Group movement uses one grid offset and validates the whole set against
+  the canonical projection. Keep each selected building's entity and
+  incarnation IDs, orientation, and entrance offset. Restrict the operation
+  to browser-authored buildings. A rejected group never leaves a partial move.
+- Review shows the net footprint changes and lets the user locate each step.
+  Apply compares the current map and knowledge basis with the initial draft
+  basis, then writes one cumulative V3 shard. Keep the draft if this check
+  fails or storage rejects the write.
+- The production verifier still applies the existing size cap. Whitespace
+  minification also covers the shipped Three.js entry module. Verification
+  retains manifest hashes and leaves the pinned vendor source intact.
+- Run `scripts/check-map-editor.mbtx` against the production bundle for
+  the actual click, keyboard, review and local storage sequence. Set
+  `MAP_EDITOR_SCREENSHOT_DIR` to keep the review screenshot.
+
 ## 2026-12-02 · Map Lab placement preview
 
 - Construction clicks in Map Lab stage one validated browser-local edit.
@@ -208,7 +1102,7 @@ existing `/book-output/qiji-company-research/book/site/generated/index.html` URL
 
 ## 2026-12-02 · Fab itinerary and editor keyboard review
 
-- The itinerary uses each visit's machine and chapter rather than opening
+- The itinerary uses each visit's machine and chapter instead of opening
   every visit at the start of the machine's full sequence. The coat and
   develop visits in particular share the same machine and start at different
   chapters. A cutaway keeps the current batch and camera state and returns
@@ -292,11 +1186,11 @@ Use `scripts/check-fab-tour.mbtx` for standalone and embedded browser checks. `F
 
 ## 2026-11-29 · Main deployment and north-exit acceptance
 
-Deployed `github/main` `08ab19e5` to `moontown-platform` by replacing only the `public-assets` image with `moon/hosted-apps@sha256:73b0b3eabe52e25d646e4a824e17f927b5b0f2fed24062713a82ad04f289fcb8`. Gateway runtime, permissions, storage and other services were preserved. Actual browser walking crossed the north exit outward and back; 926 browser tests and full static-production verification passed. Evidence and exact acceptance coordinates: `output/town-main-deploy-20261129/DEPLOYMENT.md`.
+Deployed `github/main` `08ab19e5` to `moontown-platform` by replacing only the `public-assets` image with `moon/hosted-apps@sha256:73b0b3eabe52e25d646e4a824e17f927b5b0f2fed24062713a82ad04f289fcb8`. Gateway runtime, permissions, storage and other services were preserved. Actual browser walking crossed the north exit outward and back, 926 browser tests and full static-production verification passed. Evidence and exact acceptance coordinates: `output/town-main-deploy-20261129/DEPLOYMENT.md`.
 
-Legacy authoring `.mbtx` helpers still need RC1 frontmatter/package-version adaptations; this release applied them only in its isolated source tree. Recompiling landmark models invalidates projection signatures: rebake landmark and regional projections and both camera atlases rather than changing signature files to bypass checks. Retain the main navigation graph (`9599231f…`) and current tracked boundary as a pair.
+Legacy authoring `.mbtx` helpers still need RC1 frontmatter/package-version adaptations, this release applied them only in its isolated source tree. Recompiling landmark models invalidates projection signatures: rebake landmark and regional projections and both camera atlases instead of changing signature files to bypass checks. Retain the main navigation graph (`9599231f…`) and current tracked boundary as a pair.
 
-The registry TLS certificate expired on November 28. Transfers used its Kubernetes-attested public key and verified OCI digests; the release was imported into the assigned node's cache with an explicit digest reference. Trust settings were not weakened or changed, and no registry restart occurred. Uncached pulls remain blocked until certificate renewal. The local/remote deployment receipts retain the full details.
+The registry TLS certificate expired on November 28. Transfers used its Kubernetes-attested public key and verified OCI digests, the release was imported into the assigned node's cache with an explicit digest reference. Trust settings were not weakened or changed, and no registry restart occurred. Uncached pulls remain blocked until certificate renewal. The local/remote deployment receipts retain the full details.
 
 ## 2026-11-27 · BNO055 source preserved on .191
 
@@ -309,19 +1203,19 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
   compile/link into separate x86_64 verification outputs on .191. No sensor
   programs or new services were run there. Dependency/migration notes and known
   original bugs: `ELF_BNO055_TRANSFER_2026-11-27.md`. No credentials copied.
-- Bus numbers differ between examples: fixed reader uses i2c-1/0x28; read and
+- Bus numbers differ between examples: fixed reader uses i2c-1/0x28, read and
   simple test use i2c-4/0x29. Preserve originals and configure a working copy
-  when moving to another board. User subsequently plugged a sensor into .192;
+  when moving to another board. User subsequently plugged a sensor into .192,
   its hardware status must be checked independently from this source backup.
 - .192 is now reachable and also uses `elf` (elf2/elf2 failed), with the same
   `elf2-desktop` hostname and ELF2 hardware string as .23. Distinguish by IP and
-  host key, not hostname. It has no `/home/elf/bno055`; USB enumeration shows a
+  host key, not hostname. It has no `/home/elf/bno055`, USB enumeration shows a
   RealSense D455 and QinHeng USB serial device. Sensor identity clarification is
-  pending; do not assume the D455 is the BNO055 or probe unrelated I2C devices.
+  pending, do not assume the D455 is the BNO055 or probe unrelated I2C devices.
 
 ## 2026-11-27 · Exhibition idle cursor
 
-- Native Lepusa exhibition now hides the cursor initially and after1.8s idle;
+- Native Lepusa exhibition now hides the cursor initially and after1.8s idle,
   deliberate mouse movement/click reveals it. Ignore displacement below4px
   from the last accepted point so jitter/stationary layout events do not wake
   it. The selector covers buttons too, avoiding cursor shape changes as moving
@@ -329,9 +1223,9 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
 - Real .23 WebView probe verified cursorHidden=true and computed cursor=none
   while ticker still advanced. Original native manifest restored and app
   restarted. New CSS/JS are immutable cursor-v4 resources, HTTPS hashes pass.
-  Two browser engines cover reveal/idle/jitter/keyboard and continuing playback;
+  Two browser engines cover reveal/idle/jitter/keyboard and continuing playback,
   no global GNOME cursor settings, OS input devices or background agents changed.
-- Evidence: `output/coffee-display-cursor-20261127/`; publisher
+- Evidence: `output/coffee-display-cursor-20261127/`, publisher
   `scripts/publish-coffee-display-cursor.mbtx`. Native probe accepts an optional
   expected script revision, retaining the previous4k-v2 default for old checks.
 
@@ -339,12 +1233,12 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
 
 - Owner deferred native4K generation and requested only the label change.
   Preserve the current cover. Light/inverted partner lettering became illegible
-  over snow and was rejected; it was never published. Keep original raster
+  over snow and was rejected, it was never published. Keep original raster
   wordmarks and brand colors, without CSS inversion or drop-shadow treatments.
 - The winter label now has a warmer translucent paper gradient with subtle
   corners, replacing the white panel. Mobile retains the transparent flow row.
-  Checked4K,1024×600,1024×768 and390px in WebKit; no horizontal overflow.
-- Label publisher changes only CSS and HTML; preserves artwork, logos, QR and
+  Checked4K,1024×600,1024×768 and390px in WebKit, no horizontal overflow.
+- Label publisher changes only CSS and HTML, preserves artwork, logos, QR and
   ticker hashes. Guard mkdir with exists when restaging: the current standalone
   async fs still errors on an existing directory even with recursive=true.
 
@@ -352,79 +1246,79 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
 
 - Responsive4K layout still served1672×941 artwork. Desktop>=1800px now
   selects `winter-cover-4k-v2.webp`3840×2160, about1.04MiB. This is an
-  ImageGen restoration exported/upscaled to4K, not native4K generation;
+  ImageGen restoration exported/upscaled to4K, not native4K generation,
   the tool still returned1672×941. Mobile retains its100KiB source.
   Exact prompt/hashes: `COFFEE_DISPLAY_4K_2026-11-27.md`.
 - CSS hover paused the ticker even while data-paused=false. Remove that
-  hidden pause; retain explicit pause/dialog/keyboard reading behavior.
-  Native exhibition autoplays despite desktop reduced-motion; ordinary
+  hidden pause, retain explicit pause/dialog/keyboard reading behavior.
+  Native exhibition autoplays despite desktop reduced-motion, ordinary
   browsers honor it. Pointer/programmatic focus must not freeze playback.
 - Actual WebView on .23 measured76.944px movement in1.6s. Original runtime
-  manifest restored after the temporary title-based probe; normal topic and
+  manifest restored after the temporary title-based probe, normal topic and
   fullscreen checks passed again. Public Chromium/WebKit4K and mobile tests
-  passed. Board still exposes only1024×600 DSI; physical4K awaits a screen.
+  passed. Board still exposes only1024×600 DSI, physical4K awaits a screen.
   The5-minute app updater needs internet and defers while paused/enlarging.
 
 ## 2026-11-27 · ELF 2 native exhibition app
 
 - Correct board is `192.168.2.23`, hardware `ELF 2 Board`, hostname
-  `elf2-desktop`, desktop user `elf`; hostname is not the SSH username.
+  `elf2-desktop`, desktop user `elf`, hostname is not the SSH username.
 - Installed Lepusa ARM64 app0.1.3, opening the existing `/disp/` website.
   Actual build compiler is `v1.0.0-rc1+3c0520448 (2026-11-26)`, not final1.0.
   User-scoped systemd services and XDG autostart reuse existing GDM autologin.
   A real reboot passed: automatic start, loaded theme and native fullscreen.
 - External4K detection selects only advertised3840×2160 modes, scale1,
-  closest60Hz, temporary external-only output; absent4K preserves current
+  closest60Hz, temporary external-only output, absent4K preserves current
   display. Board currently has only1024×600 DSI. Physical HDMI4K and hotplug
-  still need an attached screen; never report those as already verified.
+  still need an attached screen, never report those as already verified.
 - Moon async masks termination signals while GTK owns its blocking main loop.
   The isolated Lepusa build applies `scripts/patches/lepusa-linux-gtk-stop.patch`
   to unblock those signals and stop on the GLib thread, then restore masks and
-  handlers. Normal stop252ms; Linux backend9/9 pass. Shared Lepusa source stays
+  handlers. Normal stop252ms, Linux backend9/9 pass. Shared Lepusa source stays
   unchanged. Headless backend tests need an unavailable Wayland display and a
   PATH without SDK binaries so fixture servers cannot accidentally start.
 - Full WebKit page accessibility and noninteractive GNOME screenshots are
   unavailable. Proof uses real native window geometry plus page-ready topic
-  title after ticker creation and image decoding; no browser screenshot is
+  title after ticker creation and image decoding, no browser screenshot is
   presented as a board capture. Build/install/stop commands, compatibility
   patches, package hashes and evidence: `COFFEE_DISPLAY_ELF_2026-11-27.md`.
 
 ## 2026-11-27 · Fourth issue release
 
-- Owner approved the exact 把冬天泡开 cover and scheduled Nov30 opening,
+- Owner approved the exact 将冬天泡开 cover and scheduled Nov30 opening,
   Dec3 20:00 submissions close/22:00 voting opens, Dec4 18:00 voting closes/
   20:00 awards (Asia/Shanghai). Do not move these deadlines to preview time.
-- Cover has its title baked in; the HTML heading remains accessible but is
+- Cover has its title baked in, the HTML heading remains accessible but is
   visually clipped. Phones show the complete composition, then existing logos,
   entry/QR and the unchanged18-work winner ticker. WebP derivatives are369KiB
-  and100KiB; the exact1672×941 master is retained, not advertised as native4K.
+  and100KiB, the exact1672×941 master is retained, not advertised as native4K.
 - Reuse participation SVG bytes/campaign03: its canonical route selects the
   current event. New direct visits use campaign04. Fourth claim notifications
-  use the existing community account QR; third group code expires Nov30.
-- Third archive is `/coffee-week03/`; share redirects require an entry ID and
+  use the existing community account QR, third group code expires Nov30.
+- Third archive is `/coffee-week03/`, share redirects require an entry ID and
   third event campaign. Event/account-scoped drafts copy across canonical and
   archive routes without deleting their source or importing into fourth drafts.
 - `scripts/*coffee-week04*.mbtx` stage/hash/package qualified UI overlays and
-  guarded releases. Keep the native runtime and full hosted-app base pinned;
+  guarded releases. Keep the native runtime and full hosted-app base pinned,
   never replace MoonBook/MoonClaw/Studio with a coffee-only build.
 - Fourth cover and scheduled event are now live. QA natural seal/settlement,
-  3/2/1 voting and prize publication passed; formal pre-open writes rejected
+  3/2/1 voting and prize publication passed, formal pre-open writes rejected
   without consuming quota. Third state is byte-for-byte preserved. Release
   details and pins: `COFFEE_WEEK04_2026-11-27.md`. Screenshots include320/390px,
   portrait977px and4K. Refresh pre-existing open tabs to load updated modules.
 - MoonBit String.replace changes only the first match. Use replace_all for
   multi-occurrence release derivation and inspect IDs/paths before shipping.
-  Historical publishers need a newly adapted frontmatter copy for current Moon;
+  Historical publishers need a newly adapted frontmatter copy for current Moon,
   do not edit historical release scripts or receipts in place.
 
 
 ## 2026-11-27 · Fourth-theme cover preview
 
-- The owner selected 把冬天泡开 and requested one artful cover preview, avoiding
+- The owner selected 将冬天泡开 and requested one artful cover preview, avoiding
   a cartoon look. V1 is a single16:9 silkscreen/paper-collage composition: a
   luminous amber coffee cup, cold blue snow town and one steam/road ribbon that
   thaws snow into terracotta and blossom. The exact theme and small fourth-issue
-  line are baked into this preview; avoid double titles if later adapting it.
+  line are baked into this preview, avoid double titles if later adapting it.
 - Preview and exact built-in ImageGen prompt are retained in
   `output/coffee-week04-cover-20261127/{winter-thaw-cover-v1.png,request.json}`.
   This is a preview, not a fourth-event opening or a live cover replacement.
@@ -435,13 +1329,13 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
   generated display works to fill2 second/3 third slots. Record owner selection,
   not vote-based settlement: the formal event has one approved entry and0 votes.
   `COFFEE_WEEK03_AWARDS_2026-11-27.md` records all asset paths and exact prompts.
-- Third groups lead the existing single ticker; earlier groups, current cover,
+- Third groups lead the existing single ticker, earlier groups, current cover,
   QR bytes, borderless play/two-line pause controls and CSS are retained. New
   image masters are read on enlargement;384px thumbnails keep18-work initial
   image cost under1MiB. Preserve the real winner's exact PNG hash.
 - Management display backup/receipt: `coffee-week03-awards-20261127`. The
   publisher checks the actual approved winner before switching HTML last.
-- The fourth topic was subsequently selected as 把冬天泡开; see the preview
+- The fourth topic was subsequently selected as 将冬天泡开, see the preview
   note above. The fourth event/schedule has not been opened by that preview.
 - Browser QA passed at390px and4K, including original enlargement and resumed
   rolling. Use full-page capture for the4K screenshot: viewport-only capture
@@ -451,30 +1345,30 @@ The registry TLS certificate expired on November 28. Transfers used its Kubernet
 
 - The management `.moon-new/bin/moon` now requires `.mbtx` imports inside
   opening/closing `----` frontmatter. Historical bare-import scripts fail before
-  execution. Adapt a new copy for read-only audits; preserve old release scripts
+  execution. Adapt a new copy for read-only audits, preserve old release scripts
   and receipts. The updated third-round audit completed successfully.
 
 ## 2026-11-23 · NAT 对照实验恢复内网访问
 
-用户随后授权在 `.191` 启动临时测试服务，并亲自操作公网 18091 映射。两台同端口对照发现：新增／切换临时 NAT 后原 8443 恢复，删除临时 NAT 后两台同时重新超时（服务仍运行、LAN 直连正常、外网正常）。14:38 用户重新保存正式 `8443 → .173:443` 映射后，两台原 8443/443/32123 恢复；没有改 Nginx、服务器网络、权限隔离或 DNS/hosts。两台临时服务已停止、18091 映射已删除；14:44 间隔复测两台四个业务路径均 200，外网 8443 也为 200，临时目录已清理、端口无监听。外网 443 未纳入最终验收。详细时间线和证据边界见 [NAT 对照记录](nat-probe-comparison-2026-11-23.md)。这支持映射应用／回流运行状态问题，但没有网关内部日志可证明具体缓存机制或归责。
+用户随后授权在 `.191` 启动临时测试服务，并亲自操作公网 18091 映射。两台同端口对照发现：新增／切换临时 NAT 后原 8443 恢复，删除临时 NAT 后两台同时重新超时（服务仍运行、LAN 直连正常、外网正常）。14:38 用户重新保存正式 `8443 → .173:443` 映射后，两台原 8443/443/32123 恢复，没有改 Nginx、服务器网络、权限隔离或 DNS/hosts。两台临时服务已停止、18091 映射已删除，14:44 间隔复测两台四个业务路径均 200，外网 8443 也为 200，临时目录已清理、端口无监听。外网 443 未纳入最终验收。详细时间线和证据边界见 [NAT 对照记录](nat-probe-comparison-2026-11-23.md)。这支持映射应用／回流运行状态问题，但没有网关内部日志可证明具体缓存机制或归责。
 
 ## 2026-11-23 · 公网回流复核与访问机边界
 
-独立访问机 `.191` 曾成功访问公网 443/8443/32123，随后 13:53、13:57 均在 TCP 阶段超时；同期外网 8443 与 `.191` 直连 `.173:8443` 都返回 200。不要沿用“整个 LAN 从未支持回流”或“`.191` 已稳定恢复”的判断。目标端同步抓包看到外网和 LAN 直连 SYN/回应，未看到失败回流请求抵达 `.173`。本轮未修改 Nginx 或网络配置，尚未修通普通域名访问。用户明确 `.191` 是访问机，禁止修改；提出的 hosts 方案已撤回且未执行。详见 [诊断记录](management-public-self-access-2026-11-23.md)。
+独立访问机 `.191` 曾成功访问公网 443/8443/32123，随后 13:53、13:57 均在 TCP 阶段超时，同期外网 8443 与 `.191` 直连 `.173:8443` 都返回 200。不要沿用“整个 LAN 从未支持回流”或“`.191` 已稳定恢复”的判断。目标端同步抓包看到外网和 LAN 直连 SYN/回应，未看到失败回流请求抵达 `.173`。本轮未修改 Nginx 或网络配置，尚未修通普通域名访问。用户明确 `.191` 是访问机，禁止修改，提出的 hosts 方案已撤回且未执行。详见 [诊断记录](management-public-self-access-2026-11-23.md)。
 
-后续用户要求只查 `.173`。确认当前 Netplan/ARP 文件与 LunaNexa 11 月 10 日双网卡迁移归档逐字节一致。发现 `.175` 专属 `LNX-WORKSPACES` 规则，但它只管 NFS 2049，不能当作 HTTPS 故障根因扩大权限。`.191` 直连 `.173`、`.175` 的 443/8443 全部 200。14:13 从正确接口重新通告 `.173` 的 ARP 未改善公网回流；没有更改访问机、路由器或服务器持久配置。多网卡抓包和限制详见诊断记录后续段。
+后续用户要求只查 `.173`。确认当前 Netplan/ARP 文件与 LunaNexa 11 月 10 日双网卡迁移归档逐字节一致。发现 `.175` 专属 `LNX-WORKSPACES` 规则，但它只管 NFS 2049，不能当作 HTTPS 故障根因扩大权限。`.191` 直连 `.173`、`.175` 的 443/8443 全部 200。14:13 从正确接口重新通告 `.173` 的 ARP 未改善公网回流，没有更改访问机、路由器或服务器持久配置。多网卡抓包和限制详见诊断记录后续段。
 
 ## 2026-11-20 · WLXK 服务缺失与 LAN 回流
 
-下午的另一账户上传已把 WLXK 更新为 `2bfe3a…` 的新供稿，不能再把上午手册中的 11 月 18 日版本当成线上现状。新供稿只有 HTML，却新增了 API/WebSocket 调用；静态资源 200 不代表在线功能可用。已新增独立 MoonBit `src/wlxk_server`，委托原网关验证账户，访客和账户存档分离。部署和测试详情见 [修复记录](wlxk-server-repair-2026-11-20.md)。
+下午的另一账户上传已将 WLXK 更新为 `2bfe3a…` 的新供稿，不能再将上午手册中的 11 月 18 日版本当成线上现状。新供稿只有 HTML，却新增了 API/WebSocket 调用，静态资源 200 并未表明在线功能可用。已新增独立 MoonBit `src/wlxk_server`，委托原网关验证账户，访客和账户存档分离。部署和测试详情见 [修复记录](wlxk-server-repair-2026-11-20.md)。
 
-LAN 域名解析到公网 `106.39.18.146`，内网连 8443 在 TCP 阶段超时；保持 SNI/Host 直连 `192.168.2.173:443` 则 21 ms 返回 200。已补 LAN 8443 listener，直连验证 26 ms 返回 200；LAN DNS/路由器配置仍需管理入口。不要将这个问题误诊为证书或 3D 页面故障。
+LAN 域名解析到公网 `106.39.18.146`，内网连 8443 在 TCP 阶段超时，保持 SNI/Host 直连 `192.168.2.173:443` 则 21 ms 返回 200。已补 LAN 8443 listener，直连验证 26 ms 返回 200，LAN DNS/路由器配置仍需管理入口。不要将这个问题误诊为证书或 3D 页面故障。
 
-18:20 后进一步确认：管理节点普通公网 HTTPS 正常，自身公网 443/8443/32123 均超时；另一网络桌面绑定真实网卡并固定公网 IP 可访问 8443。已有授权主机身份的只读抓包看到 SYN 重传、未见回包。源 `.175` 同样失败；它与 `.173` 是同一物理主机，不能计作第二台 LAN 客户端。路由器具体 NAT 规则仍未取得，需 WAN 地址与转发目标；旧 10 月部署记录已注明 LAN DNS 前提，不能归罪于本次静态发布。未修改主机路由/防火墙或路由器。详细证据在修复记录的 18:20–18:27 段。
+18:20 后进一步确认：管理节点普通公网 HTTPS 正常，自身公网 443/8443/32123 均超时，另一网络桌面绑定真实网卡并固定公网 IP 可访问 8443。已有授权主机身份的只读抓包看到 SYN 重传、未见回包。源 `.175` 同样失败，它与 `.173` 是同一物理主机，不能计作第二台 LAN 客户端。路由器具体 NAT 规则仍未取得，需 WAN 地址与转发目标，旧 10 月部署记录已注明 LAN DNS 前提，不能归罪于本次静态发布。未修改主机路由/防火墙或路由器。详细证据在修复记录的 18:20–18:27 段。
 
-修复 UI 已上线为 `66132aed…`，HTML 为 `0af76311…`；原账户网关 runtime 保持 `5baf6c9c…`。正式浏览器已验证进入、移动、保存恢复和小镇内嵌返回。原供稿手机面板为固定宽度且 `body` 隐藏溢出，`scrollWidth` 无溢出不等于无裁切；保留原样式的本轮没有修手机布局，也没有恢复供稿指向另一内网机器的 AI 服务。详见修复记录的验收边界。
+修复 UI 已上线为 `66132aed…`，HTML 为 `0af76311…`，原账户网关 runtime 保持 `5baf6c9c…`。正式浏览器已验证进入、移动、保存恢复和小镇内嵌返回。原供稿手机面板为固定宽度且 `body` 隐藏溢出，`scrollWidth` 无溢出不同于无裁切，保留原样式的本轮没有修手机布局，也没有恢复供稿指向另一内网机器的 AI 服务。详见修复记录的验收边界。
 
-该 namespace 有 default-deny；新服务必须同时配置 Traefik 入站、身份服务出站、DNS，以及身份网关接收新服务的规则。macOS 上传源码需去掉 AppleDouble `._*.mbt`；Linux native 链接需要 `-pthread -ldl`。浏览器测试与重启验收应串行，路由收敛可能晚于 Pod readiness。
+该 namespace 有 default-deny，新服务必须同时配置 Traefik 入站、身份服务出站、DNS，以及身份网关接收新服务的规则。macOS 上传源码需去掉 AppleDouble `._*.mbt`，Linux native 链接需要 `-pthread -ldl`。浏览器测试与重启验收应串行，路由收敛可能晚于 Pod readiness。
 
 ## 2026-11-20 · 未来星科发布交接
 
@@ -486,11 +1380,11 @@ LAN 域名解析到公网 `106.39.18.146`，内网连 8443 在 TCP 阶段超时�
 
 ## 2026-11-18 · 未来星科漫游新版
 
-新版供稿为 Downloads 的 `未来科学城能源谷_3D漫游-2.html`，373522 字节，SHA-256 为 `0d81dba2f4714302e3af054481e60d26e0604764e54ce8ba1cfe47bd8cd5c0ad`。原样替换 `wlxk.html`，独立 `/wlxk` 和小镇中的入口共用。原作的 AI 对话指向 `http://192.168.5.206:8001/v1`，公网 HTTPS 下不能把这项算作可用。原作新增车流在浏览器中显示 20 辆车。
+新版供稿为 Downloads 的 `未来科学城能源谷_3D漫游-2.html`，373522 字节，SHA-256 为 `0d81dba2f4714302e3af054481e60d26e0604764e54ce8ba1cfe47bd8cd5c0ad`。原样替换 `wlxk.html`，独立 `/wlxk` 和小镇中的入口共用。原作的 AI 对话指向 `http://192.168.5.206:8001/v1`，公网 HTTPS 下不能将这项算作可用。原作新增车流在浏览器中显示 20 辆车。
 
 发布脚本从部署当前的 hosted-apps 镜像增量打包。11 月 18 日之前的底包已含第二期咖啡活动，不能回退到 11 月 13 日的底包。漫游按需加载，原始 HTML、gzip、ETag 合计独立限制为 512 KiB。验收同时检查小镇首屏没有请求漫游文件。
 
-此环境的网关对 HEAD 请求可能断开连接，Traefik 会返回 502；GET 同一路径返回 200。健康验证必须实际获取正文并检查浏览器。11 月 18 日旧 SSH 跳板 32122 不可用，已有授权的 `HwHiAiUser@106.39.18.146:32123` 可直接到达持有 kubeconfig 的管理节点。
+此环境的网关对 HEAD 请求可能断开连接，Traefik 会返回 502，GET 同一路径返回 200。健康验证必须实际获取正文并检查浏览器。11 月 18 日旧 SSH 跳板 32122 不可用，已有授权的 `HwHiAiUser@106.39.18.146:32123` 可直接到达持有 kubeconfig 的管理节点。
 
 ## 2026-11-13 · 未来星科漫游发布
 
@@ -498,13 +1392,13 @@ LAN 域名解析到公网 `106.39.18.146`，内网连 8443 在 TCP 阶段超时�
 
 ## 2026-11-13 · RK3588 场景动画验收
 
-OrbitControls 开启阻尼后会在 `controls.update()` 内同步发出 change。渲染器在帧首清空了 rAF 句柄时，change 回调和帧尾都可能预约下一帧；连续旋转会积累重复的绘制任务。所有帧尾续订都要检查是否已有预约。运行 `scripts/check-town-scene-frames.mbtx`，同时断言相机角度确实变化、每次显示刷新至多一次相机写入。
+OrbitControls 开启阻尼后会在 `controls.update()` 内同步发出 change。渲染器在帧首清空了 rAF 句柄时，change 回调和帧尾都可能预约下一帧，连续旋转会积累重复的绘制任务。所有帧尾续订都要检查是否已有预约。运行 `scripts/check-town-scene-frames.mbtx`，同时断言相机角度确实变化、每次显示刷新至多一次相机写入。
 
 Chromium 114 会在首次 modulepreload 时解析模块映射。主入口的 Three.js import map 必须在预载之前。独立查看器正常不能证明从小镇进入室内或机房正常。
 
-真板测量要记录连接的显示器、浏览器实际窗口、CSS 视口、2D/3D 绘制缓冲四种尺寸。rAF、WebGL 调用和实体坐标能证明场景逻辑在运行；上屏另用 Viz 呈帧事件验证。若场景完全在小尺寸客户窗口的可见区域之外，4K CSS 仿真仍会更新其相机，而合成器可以跳过上屏。须在覆盖该模型的真实窗口内复测。
+真板测量要记录连接的显示器、浏览器实际窗口、CSS 视口、2D/3D 绘制缓冲四种尺寸。rAF、WebGL 调用和实体坐标能证明场景逻辑在运行，上屏另用 Viz 呈帧事件验证。若场景完全在小尺寸客户窗口的可见区域之外，4K CSS 仿真仍会更新其相机，而合成器可以跳过上屏。须在覆盖该模型的真实窗口内复测。
 
-滚轮压力用例要在以前没绘制过的中间倍率松手，并把恢复车流算入计时。六次放大再六次缩回会回到已缓存的画面，两个用例能发现不同的停顿。快速后退再前进时，MoonBit 的按钮状态可能还在等待下一帧提交；只让当前历史条目结束镜头还原。[全场景实测](rk3588-scenes-2026-11-13.md)
+滚轮压力用例要在以前没绘制过的中间倍率松手，并将恢复车流算入计时。六次放大再六次缩回会回到已缓存的画面，两个用例能发现不同的停顿。快速后退再前进时，MoonBit 的按钮状态可能还在等待下一帧提交，只让当前历史条目结束镜头还原。[全场景实测](rk3588-scenes-2026-11-13.md)
 
 ## 2026-11-12 · 4K wheel presentation
 
@@ -522,7 +1416,7 @@ The ELF 2 board runs Chromium 114 with hardware Canvas and Mali-G610 Panfrost. I
 
 On public `/town/`, cold map readiness took 12.68 s at both sizes. In the separate 4K startup CPU profile a 9.59 s main-thread task spanned world initialization and mount. Snapshot/world reconstruction, initial save migration, road lookup and world validation appear in those stacks. Measure from navigation to the first live canvas and ready ground/district, as the HTML load event occurred within 0.31 s. Home animation delivered about 18 full map callbacks/s in both sizes. The 4K full overview delivered 1.65/s, with 64.5% of main-thread samples inside tree drawing including descendants. Its browser-tree PSS was 918 MiB and system MemAvailable was 997 MiB at that sample.
 
-During 4K home zoom the café button moved under the stationary pointer and received 14 of 18 wheels. On a clear point at Guoxian all 12 real wheel events reached the canvas and the camera returned to its initial zoom, but frame callback gaps still reached 1.16 s. Record event targets, visible car coordinates and camera recovery alongside paint timing. The matched project test used the same world center and each viewport's normal auto-fit. Measurements, CPU profiles and gesture traces are in `output/rk3588-board-20261112/`; `board-results.json` contains the comparison.
+During 4K home zoom the café button moved under the stationary pointer and received 14 of 18 wheels. On a clear point at Guoxian all 12 real wheel events reached the canvas and the camera returned to its initial zoom, but frame callback gaps still reached 1.16 s. Record event targets, visible car coordinates and camera recovery alongside paint timing. The matched project test used the same world center and each viewport's normal auto-fit. Measurements, CPU profiles and gesture traces are in `output/rk3588-board-20261112/`, `board-results.json` contains the comparison.
 
 ## 2026-11-12 · 4K display performance
 
@@ -543,14 +1437,14 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - Public project links, the former region view, the viewport alias and the town overview use the same outdoor canvas. The registered 256 × 144 design controls the core. Geographic surroundings use the local east/south frame at Future Vision and a spatial index. This outside registration is an approximation. Peripheral buildings have less detail than the individually studied landmarks.
 - Preserve a camera per browser history entry. Project, campus building, fit, indoor and 3D navigation can visit the same URL at different zooms. An embedded viewer changing its own hash can silently consume the parent's Back button. The map has an explicit inverse display transform for picking, dragging, pinch anchors and wheel anchors. Testing the logical isometric coordinates alone misses off-centre gesture errors.
 - Test the hosted prefix as well as the local build. On a fresh connection the district geometry becomes ready before a requested project's directory and camera finish loading. Wait for the selected project's name before measuring a drag. Run `scripts/check-town-camera-gestures.mbtx` against the published prefix for the complete route.
-- On 4 GB clients the outdoor canvas caps its pixel count, caches static terrain, caps footprint and facade textures, and budgets moving traffic separately. Measure actual map paints and vehicle positions. Browser animation callbacks can continue at 60 Hz while the map is painting at 20 Hz. A six-second Chrome test on the public left-dike view at 1100 × 720, 2× DPR and 4× CPU throttle gave 63.1 → 7.3 ms median paint and 132.5 → 9.4 ms p95. Vehicles changed visible positions. This benchmark used a desktop with a simulated 4 GB browser profile; the RK3588 board still needs an on-device run.
+- On 4 GB clients the outdoor canvas caps its pixel count, caches static terrain, caps footprint and facade textures, and budgets moving traffic separately. Measure actual map paints and vehicle positions. Browser animation callbacks can continue at 60 Hz while the map is painting at 20 Hz. A six-second Chrome test on the public left-dike view at 1100 × 720, 2× DPR and 4× CPU throttle gave 63.1 → 7.3 ms median paint and 132.5 → 9.4 ms p95. Vehicles changed visible positions. This benchmark used a desktop with a simulated 4 GB browser profile, the RK3588 board still needs an on-device run.
 - QA and formal use UI digest `sha256:a15c65fe43ae64556f15c3e1ecf1e5cacd1649e4eab01e9a18e001ca5e1563fe` from the init container. The runtime gateway stays pinned. Management retains the rollout records under `town-camera-20261112-r1` and `town-camera-20261112-r2`. The release evidence in `output/town-camera-20261112/` contains the production screenshots, measurements and asset checksums. The registered road asset, 3D models and account resources are inherited from the existing image.
 
 ## 2026-11-12 · 公共小镇改址与校岸版上线
 
-8443 正式入口为 `https://suanli.kechuangfuwu.com:8443/town/`。新公共前缀在 Traefik 转给原服务；旧浏览器链接保留路径、查询参数并 302 跳转。原有身份交接与私有工作区仍使用 `/moontown/workspace/`。公共启动脚本与存储分区同时识别 `/town/`。路由配置见 `deploy/town-public-routes.yaml` 与 `deploy/town-public-legacy.yaml`。
+8443 正式入口为 `https://suanli.kechuangfuwu.com:8443/town/`。新公共前缀在 Traefik 转给原服务，旧浏览器链接保留路径、查询参数并 302 跳转。原有身份交接与私有工作区仍使用 `/moontown/workspace/`。公共启动脚本与存储分区同时识别 `/town/`。路由配置见 `deploy/town-public-routes.yaml` 与 `deploy/town-public-legacy.yaml`。
 
-预发布与正式服务使用同一 UI 镜像 `moon/hosted-apps@sha256:9d25d893a03bfd6c529e6c4092bc3c968226765ab6095074f01b886c61453ff2`。管理节点的 `/home/HwHiAiUser/town-public-20261112-r1` 保存上版配置、镜像与发布记录。新包已纳入 4a8e6c65 的咖啡模块；正式网关继续用 5baf6c9c，回滚 UI 应参照 `before-formal.json` 的 initContainer。新首页、校准路网、区域二进制、3D 核心库、品牌图和活动模块均经 8443 实际取回并与发布包逐字节核对。匿名公共账户返回 public，未登录访问私有账户接口返回 401。
+预发布与正式服务使用同一 UI 镜像 `moon/hosted-apps@sha256:9d25d893a03bfd6c529e6c4092bc3c968226765ab6095074f01b886c61453ff2`。管理节点的 `/home/HwHiAiUser/town-public-20261112-r1` 保存上版配置、镜像与发布记录。新包已纳入 4a8e6c65 的咖啡模块，正式网关继续用 5baf6c9c，回滚 UI 应参照 `before-formal.json` 的 initContainer。新首页、校准路网、区域二进制、3D 核心库、品牌图和活动模块均经 8443 实际取回并与发布包逐字节核对。匿名公共账户返回 public，未登录访问私有账户接口返回 401。
 ## 2026-11-23 · Borderless motion control
 
 - The owner removed the square frame around play/pause. Keep the control
@@ -563,7 +1457,7 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
   management `coffee-borderless-control-20261123`.
 - Actual390px acceptance confirmed zero border, transparent background, no
   shadow,44×44px hit area and working pause/resume. Both public file hashes
-  matched; ten display tests passed. Temporary viewport override was reset.
+  matched, ten display tests passed. Temporary viewport override was reset.
 - The publisher's `plain-pause` option changes only HTML and retains the v3
   CSS/v2 modules. Its private backup root adds the `-plain-pause` suffix.
 
@@ -572,7 +1466,7 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - `COFFEE_WEEK03_2026-11-23.md` records the approved Nov26/27 schedule, new
   group QR (valid before Nov30), qualified images, private backups and real
   generation/upload/review/voting acceptance. The third submission format is
-  static PNG/JPG/WebP; do not imply animated uploads are connected.
+  static PNG/JPG/WebP, do not imply animated uploads are connected.
 - Keep old event state and draft scopes separate. A canonical shared entry
   link must route to its archived event before draft restoration. Historical
   pages read canonical same-event draft aliases without deleting originals.
@@ -586,15 +1480,15 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
   windows are closed after two real generations, one external upload, review
   return/resubmit and six-ballot ranked settlement. Never copy those into formal.
 - The display has a five-minute HTML cache. A newly opened tab may reuse the
-  earlier preview within that window; ordinary Reload revalidates it. Management
-  cannot hairpin the external8443 route reliably; deployment guards use validated
+  earlier preview within that window, ordinary Reload revalidates it. Management
+  cannot hairpin the external8443 route reliably, deployment guards use validated
   internal443 and final verification uses public8443 from the local machine.
 - The owner requested icon-only play/pause controls and fixed random aliases
   for the eight generated display works, then explicitly replaced the AI补位
   wording with ordinary 获奖作品/主办方确认获奖. Preserve internal provenance
-  and every existing participant author; these display selections do not create
+  and every existing participant author, these display selections do not create
   backend contestants or ballots. This supersedes earlier display badge notes.
-  Shared icon geometry comes from MoonVis's play/paused SVGs; touch target
+  Shared icon geometry comes from MoonVis's play/paused SVGs, touch target
   remains at least44px. Final display release is coffee-display-controls-20261123-v2.
 
 ## 2026-11-23 · Second first-prize Judy product photo
@@ -605,7 +1499,7 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - `COFFEE_WEEK02_PRIZE_2026-11-23.md` records the transparent cutout, built-in
   extraction prompt, PNG and small alpha WebP. The renderer reads the per-prize
   thumb when present and keeps the existing click-to-enlarge behavior.
-- Publish both new main/data module filenames together, then HTML; preserve
+- Publish both new main/data module filenames together, then HTML, preserve
   warm-cover-v4 and accepted layout-v4 CSS. Release backup/receipt: management
   `coffee-week02-prize-20261123`. No formal contest state or prize voting changes.
 
@@ -631,32 +1525,32 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
   fluffy brushwork and produced a tail longer than the cat. Current v2 edits the
   ORIGINAL `siamese-cover-original.png` directly, preserving the original face,
   separated dry-brush fur and feathered edges. Tail is tucked beside the rear
-  haunch; do not reintroduce the foreground ribbon or wrap it around the cup.
+  haunch, do not reintroduce the foreground ribbon or wrap it around the cup.
 - Current assets are `warm-cover-{original-,mobile-,}v2.{png,webp}` (see the exact
   paths and built-in prompt in `WARM_COVER_EDIT_2026-11-22.md`). CSS/JS layout-v4,
   暖暖 title, QR bytes and award data are unchanged. Release backup/receipt is
-  management `coffee-warm-fluffy-20261122`; old versions remain for rollback.
+  management `coffee-warm-fluffy-20261122`, old versions remain for rollback.
 
 ## 2026-11-22 · 暖暖 name and tail correction
 
 - The user renamed the third theme to 暖暖. This supersedes 杯中暹罗 in visible
   copy, metadata and accessibility names. Keep the preview status and existing
-  accepted layout; only the HTML and two new immutable WebP paths are published.
+  accepted layout, only the HTML and two new immutable WebP paths are published.
 - `WARM_COVER_EDIT_2026-11-22.md` records built-in ImageGen lineage, saved master
   and final prompt. The tail has one visible root at the rear haunch and a free
   lower-center tip, separated from the head/neck and foreleg. Inspect anatomy in
   the whole illustration and in the actual page: the footer overlays its bottom.
 - Release backup: management `coffee-warm-20261122`. Previous layout-v4 CSS/JS,
   logos, QR bytes and all two-issue award data remain unchanged. Formal event
-  state still refers to issue2; this name edit does not open issue3 registration.
+  state still refers to issue2, this name edit does not open issue3 registration.
 
 ## 2026-11-22 · Third-cover layout correction
 
 - The user rejected the third cover's changed layout. Preserve the previous
-  issue's full-screen artwork and single bottom ticker structure; do not shrink
+  issue's full-screen artwork and single bottom ticker structure, do not shrink
   the full artwork into a shorter frame with internal side gutters.
 - Restore the footer's8% desktop proportion, with a108px floor for normal
-  browser widths. Give work images, captions and prize leads independent widths;
+  browser widths. Give work images, captions and prize leads independent widths,
   percentage-only thumbnail sizing plus a squeezed flex caption made titles
   break into tiny fragments. Each caption now has a bounded width, at most two
   title lines, and full text in its accessible button name and enlargement.
@@ -667,9 +1561,9 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - `fix-coffee-third-layout.mbtx` publishes only new versioned CSS/JS and HTML,
   with a previous-HTML hash guard and retained old resources. No art, award,
   contest state or QR bytes change. Browser acceptance covers320px,977px and4K.
-  Final live modules are `display-week03-layout-v4.{css,js}`; final HTML hash is
+  Final live modules are `display-week03-layout-v4.{css,js}`, final HTML hash is
   `12d502991b84f7c45a1e2a38c11a11ef98f0059b699ed0ff243b394961ba0fdf`.
-  Both layout release roots on management retain their own previous HTML;
+  Both layout release roots on management retain their own previous HTML,
   screenshots are in `output/coffee-third-layout-20261122`. Live4K footer height
   is172.8px, prize lead149.5px, with no card image/text overlap. Live390px keeps
   two132px QR frames and a48px CTA. Live977px starts at the page top and shows
@@ -679,10 +1573,10 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 
 - `COFFEE_THIRD_COVER_2026-11-22.md` records the 杯中暹罗 cover, organizer-confirmed
   second first-prize work, and eight explicitly labelled AI supplements. The user
-  rejected 对味; do not revert that earlier name. No third schedule is implied.
+  rejected 对味, do not revert that earlier name. No third schedule is implied.
 - Keep one complete static artwork with only the established footer scrolling.
   Full-resolution winner images load on click. Preserve clear AI labels both on
-  cards and in the enlargement dialog; never create fake votes or contestants.
+  cards and in the enlargement dialog, never create fake votes or contestants.
 - Bound ticker speed in px/s on phones: using viewport-relative speed alone made
   a390px two-issue cycle take629 seconds. The48px/s floor gives about61 seconds.
   Query-version both JS and imported data together when adding a shared export.
@@ -694,13 +1588,13 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 ## 2026-11-22 · Siamese coffee visual direction
 
 - The user explicitly rejected animating two isolated cutouts before establishing
-  the artwork. First finish one beautiful, cohesive full-scene master illustration;
+  the artwork. First finish one beautiful, cohesive full-scene master illustration,
   then develop motion from that scene. Preserve the direct overhead perspective
   and the two coffee-colored faces. Current still-v2 uses a curled full Siamese
   cat, paw/saucer contact, latte-art face and a shared morning window shadow.
 - Preview-only image/prompt live in
   `output/double-half-awake-20261122/still-v2` of the original MoonTown checkout.
-  Current source image is1672×941; do not label it as a finished native4K render.
+  Current source image is1672×941, do not label it as a finished native4K render.
   The old local animation preview server was stopped. Formal competition content,
   permissions and schedule were not changed.
 
@@ -709,10 +1603,10 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - Nov19 read-only participation audit: `gallery: []` means no approved public
   entries, not no submissions. The ordinary QA host has no formal-event manager
   permission, so its empty review queue cannot answer an all-submissions request.
-  Read the authorized durable event state or an actual formal organizer snapshot;
+  Read the authorized durable event state or an actual formal organizer snapshot,
   preserve superseded submissions when exporting the complete history.
 - For unsubmitted-work attribution, join generation.actor to an entry.actor and
-  label the result with that submission nickname; do not guess a profile name.
+  label the result with that submission nickname, do not guess a profile name.
   Guest actors identify browser histories, not real people. Nov19 export excluded
   both historical submitted generation IDs and separated the known Nov16 acceptance
   image: 8 unsubmitted images share the 魔法使 submission account, 4 belong to one
@@ -724,8 +1618,8 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
   same exclusive state lock, approval guards, atomic save and review-event fields
   as the application, with an explicit `operations:owner-confirmed:20261119`
   audit actor. Backup/receipt: management `coffee-review-20261119-c14d65aa`.
-  Revision46 became47; only this pending entry, its audit event and revision
-  changed. Public API verified one visible approved entry; no account roles,
+  Revision46 became47, only this pending entry, its audit event and revision
+  changed. Public API verified one visible approved entry, no account roles,
   contest times, older entry, generations or votes changed.
 - Nov19 the configured `lunanexa-access` jump at port32122 closed connections.
   The pre-existing authenticated management jump on port32123 worked with an
@@ -734,13 +1628,13 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 
 - See `COFFEE_WEEK02_2026-11-16.md` for approved dates, immutable image pins,
   preserved first-round history, QA evidence and rollback locations. Canonical
-  live route is `/town/`; legacy `/moontown/` redirects preserve acquisition query
-  parameters. Public HTTPS uses 8443; only internal 443 was verified.
+  live route is `/town/`, legacy `/moontown/` redirects preserve acquisition query
+  parameters. Public HTTPS uses 8443, only internal 443 was verified.
 - New event IDs require event-scoped browser drafts/file caches. Preserve legacy
   first-round keys and migrate non-destructively only into that same event.
   Snapshot revisions may reset across events: reject stale revisions only within
   the same event, and invalidate older asynchronous restoration callbacks.
-- `participant_account_ids: []` means deny every registered participant; omit the
+- `participant_account_ids: []` means deny every registered participant, omit the
   field for open admission. Explicit manager IDs are scoped to the QA event,
   never promoted into global organizer roles.
 - Use explicit UTF-8 encoding for HTML bytes: String.to_bytes() yields raw UTF-16
@@ -749,54 +1643,54 @@ QA and formal use UI digest `sha256:da58e8ded58b9a0efbac24855eb2144d52ba092e81ba
 - Standalone scripts are formatted with explicit `.mbtx` paths. A whole-workspace
   `moon fmt` can introduce unrelated formatting churn in local sibling projects.
   Production assembly requires npm dependencies plus built/assembled Landmark
-  Studio models; do not bypass these checks or remove the preserved studio.
+  Studio models, do not bypass these checks or remove the preserved studio.
 - Group QR `claim-group-20261116.jpg` is the user's latest supplied image, valid
   before Nov23, superseding the temporary community-account fallback. The group
   code and public community-account code have distinct purposes.
 ## 2026-11-16 · Crystal coffee close-up direction
 
-- User's latest composition is a large anime woman's head facing the camera and sky, holding a crystalline coffee mug that refracts sunlight onto her face, shoulder and hair. This supersedes the ornate butterfly/princess treatment as the current candidate. Prefer expressive linework, bold light/dark shapes and the face/cup/light relationship; no jewelry overload.
-- New sibling preview is `output/transformation-crystal-20261116`; retain the preceding two candidates. Use its dedicated4:5 phone composition so the face, cup, handle and fingers stay visible together, rather than cropping the landscape. Exact original marks, equal QR codes, transparent physical prizes and only the bottom8% grouped ticker remain. No live event, ranking or deployment change is implied by design iteration.
+- User's latest composition is a large anime woman's head facing the camera and sky, holding a crystalline coffee mug that refracts sunlight onto her face, shoulder and hair. This supersedes the ornate butterfly/princess treatment as the current candidate. Prefer expressive linework, bold light/dark shapes and the face/cup/light relationship, no jewelry overload.
+- New sibling preview is `output/transformation-crystal-20261116`, retain the preceding two candidates. Use its dedicated4:5 phone composition so the face, cup, handle and fingers stay visible together, instead of cropping the landscape. Exact original marks, equal QR codes, transparent physical prizes and only the bottom8% grouped ticker remain. No live event, ranking or deployment change is implied by design iteration.
 
 ## 2026-11-15 · Sparkling transformation and physical prizes
 
-- Latest visual direction supersedes the earlier flat-print rule below: the user now explicitly wants beautiful magical-girl transformation, sparkling jewels and iridescent wings. Preserve one full-screen composition and only the bottom8% grouped ticker; do not reintroduce the right banner.
+- Latest visual direction supersedes the earlier flat-print rule below: the user now explicitly wants beautiful magical-girl transformation, sparkling jewels and iridescent wings. Preserve one full-screen composition and only the bottom8% grouped ticker, do not reintroduce the right banner.
 - Use user-supplied physical prize photos, with transparent backgrounds. The tote is white in reality: correct the yellow/gray photo lighting while retaining fabric weave, folds, dark handles and original print. Keep handle holes transparent and remove the external jute display string. Do not expose the source WeChat filenames, which contain query identifiers.
-- The figure cutout was blocked twice by image_gen output review; user explicitly approved local tools afterward. Local rembg2.0.87/BiRefNet-general-lite + ViTMatte + decontamination preserves the photographed plush, with FFmpeg alpha cleanup for its attached dark display tag. Final asset is `assets/prize-figure-real.png` (810×1040 RGBA), with a640px-highWebP derivative; no cloud cutout or generated replacement toy. Keep failed/intermediate mattes out of the user preview package.
-- Local preview assets are in `output/transformation-banners-20261115`. Brand marks and QR codes remain exact separate assets; generated hero illustrations must leave their space quiet. Recompose phone typography around the face rather than overlaying it. This remains a design preview, with no backend award settlement or production release.
+- Figure cutout was blocked twice by image_gen output review, user explicitly approved local tools afterward. Local rembg2.0.87/BiRefNet-general-lite + ViTMatte + decontamination preserves the photographed plush, with FFmpeg alpha cleanup for its attached dark display tag. Final asset is `assets/prize-figure-real.png` (810×1040 RGBA), with a640px-highWebP derivative, no cloud cutout or generated replacement toy. Keep failed/intermediate mattes out of the user preview package.
+- Local preview assets are in `output/transformation-banners-20261115`. Brand marks and QR codes remain exact separate assets, generated hero illustrations must leave their space quiet. Recompose phone typography around the face instead of overlaying it. This remains a design preview, with no backend award settlement or production release.
 
 ## 2026-11-15 · Final banner and award-preview direction
 
 - Latest steering supersedes the right-banner experiments: remove the right banner entirely, keep the full-screen4K artwork, and use only a bottom continuous ticker at8% height. Group first/second/third prize artwork beside its corresponding prize, with content-sized cards and tight internal spacing. The large side panel and ultra-thin4.4% ticker were both rejected.
-- User selected 小王's《深秋半醒，刚刚好》for the first-place display. Spoon/forest are third-place display works; user requested2 generated second-place works and1 simple generated third-place supplement. Final host AI works deliberately vary in style: ink《一盏未醒》, op art《醒来频率》, line drawing《早安，半醒》. Keep AI provenance visible; do not invent participant identities. This is local display configuration, not a backend settlement or approval change.
-- Local files are at `output/transformation-banners-20261115`. Native uploads are used only on explicit enlargement; ticker images are derived384px WebP. Keep clone cycles hidden from assistive technology and out of keyboard traversal. All original brand/QR assets remain separate.
+- User selected 小王's《深秋半醒，刚刚好》for the first-place display. Spoon/forest are third-place display works, user requested2 generated second-place works and1 simple generated third-place supplement. Final host AI works deliberately vary in style: ink《一盏未醒》, op art《醒来频率》, line drawing《早安，半醒》. Keep AI provenance visible, do not invent participant identities. This is local display configuration, not a backend settlement or approval change.
+- Local files are at `output/transformation-banners-20261115`. Native uploads are used only on explicit enlargement, ticker images are derived384px WebP. Keep clone cycles hidden from assistive technology and out of keyboard traversal. All original brand/QR assets remain separate.
 
 ## 2026-11-15 · Art direction: mature flat graphic design
 
-- Final display-format correction: each candidate is ONE full-bleed3840×2160,16:9 composition for the4K screen. The user rejected the impression of several portrait posters tiled together and separate stacked image/information bands. Recompose the whole scene horizontally; keep logos, equal QR codes and adjacent vertical prizes in intentional negative space. Do not stretch/crop a portrait or default to a gallery/rotation.
-- The user rejected Nov14's cute coffee characters and Nov15's realistic oil-painting concepts. For subsequent campaign work, “艺术” means mature conceptual flat poster design: silhouette, collage, printmaking, restrained solid colors, negative space and integrated typography. Avoid photoreal anatomy, modeled lighting, 3D and childish illustration.
-- Current two directions remain the user's own: a kneeling woman holding coffee with one butterfly wing free and the other emerging from silk; a seated person on a raised stage undergoing change amid storm/lightning. Clever details should be legible visual relationships, not claims about invisible microscopic details. New design files belong in `output/transformation-flat-20261115`; old cartoon and realistic drafts are superseded.
+- Final display-format correction: each candidate is ONE full-bleed3840×2160,16:9 composition for the4K screen. The user rejected the impression of several portrait posters tiled together and separate stacked image/information bands. Recompose the whole scene horizontally, keep logos, equal QR codes and adjacent vertical prizes in intentional negative space. Do not stretch/crop a portrait or default to a gallery/rotation.
+- User feedback rejected Nov14's cute coffee characters and Nov15's realistic oil-painting concepts. For subsequent campaign work, “艺术” means mature conceptual flat poster design: silhouette, collage, printmaking, restrained solid colors, negative space and integrated typography. Avoid photoreal anatomy, modeled lighting, 3D and childish illustration.
+- Current two directions remain the user's own: a kneeling woman holding coffee with one butterfly wing free and the other emerging from silk, a seated person on a raised stage undergoing change amid storm/lightning. Clever details should be legible visual relationships, not claims about invisible microscopic details. New design files belong in `output/transformation-flat-20261115`, old cartoon and realistic drafts are superseded.
 
 ## 2026-11-14 · Transformation poster preview
 
-- Local design deliverables live at `/Users/kq/Workspace/moontown/output/coffee-transform-20261114`; no production event or display was changed. Existing QR bytes still target the first activity: reconnect to the correct second-round entry before publication.
-- Keep original brand marks and QR/prize assets separate from generated illustrations. Generated blank cup fronts can receive the exact native logo as a positioned PNG. A percentage-height square in an auto-sized grid can resolve from its width and overflow the invitation footer; explicitly position the square inside its measured artwork bounds, and inspect captions as well as the image.
-- A buildless offline design preview should use a deferred classic script when it needs no modules, so opening index.html locally does not depend on file-origin ESM permissions.
+- Local design deliverables live at `/Users/kq/Workspace/moontown/output/coffee-transform-20261114`, no production event or display was changed. Existing QR bytes still target the first activity: reconnect to the correct second-round entry before publication.
+- Keep original brand marks and QR/prize assets separate from generated illustrations. Generated blank cup fronts can receive the exact native logo as a positioned PNG. A percentage-height square in an auto-sized grid can resolve from its width and overflow the invitation footer, explicitly position the square inside its measured artwork bounds, and inspect captions as well as the image.
+- Buildless offline design previews should use a deferred classic script when they need no modules, so opening index.html locally does not depend on file-origin ESM permissions.
 
 ## 2026-11-12 · Supplied Banxing raster and production coffee imports
 
-- See `BANXING_LOGO_2026-11-12.md`. The supplied new logo supersedes v6: keep its complete cup, Chinese lettering and English line; remove white by pixel alpha detection, never redraw. The optimized PNG is960×934 and282734 bytes. Original is retained outside production allowlists.
-- Nov11 moved management to192.168.2.173 and deployed an account-storage-scope runtime fix. UI releases must inherit the current qualified hosted-apps image and preserve the formal runtime `sha256:5baf6c9c2c930abf41ab2a4ba839adedf7cc80ee624145ccc64954928803325e`; do not deploy an older checkout's runtime during a brand change.
+- Refer to `BANXING_LOGO_2026-11-12.md`. The supplied new logo supersedes v6: keep its complete cup, Chinese lettering and English line, remove white by pixel alpha detection, never redraw. The optimized PNG is960×934 and282734 bytes. Original is retained outside production allowlists.
+- Nov11 moved management to192.168.2.173 and deployed an account-storage-scope runtime fix. UI releases must inherit the current qualified hosted-apps image and preserve the formal runtime `sha256:5baf6c9c2c930abf41ab2a4ba839adedf7cc80ee624145ccc64954928803325e`, do not deploy an older checkout's runtime during a brand change.
 - Nov11's production assembly omitted `coffee-share.js` and `coffee-qr.js`, leaving the activity loading forever. Both assembly and required-file validation now include them. `coffee-package.test.js` follows the actual coffee ESM dependency graph and checks referenced image assets so a normal build cannot silently omit these files again. HTTP200 on HTML alone is insufficient: verify rendered event name and schedule.
-- The local ffmpeg has no libwebp encoder. Use its lossless PNG encoder for this raster workflow. Browser viewport overrides affect the selected tab; inspect actual innerWidth and reset after acceptance.
+- Local ffmpeg has no libwebp encoder. Use its lossless PNG encoder for this raster workflow. Browser viewport overrides affect the selected tab, inspect actual innerWidth and reset after acceptance.
 ## 2026-11-11 · Cluster refresh compatibility fix
 
 This isolated checkout is on `codex/cluster-refresh-20261111`, based on fetched
 main ef19c952. The production gateway normalizes tagged account digests into
-the existing `account-<64 hex>` browser storage scope; retain the frontend's
+the existing `account-<64 hex>` browser storage scope, retain the frontend's
 strict isolation guard. Its real HTTP fixture checks the exact scope shape,
 two-account separation, expiry and revocation. Focused native tests passed
-3/3 and browser storage tests 7/7; the real signed-in public map loads.
+3/3 and browser storage tests 7/7, the real signed-in public map loads.
 The three application services/launch profiles were updated with state and
 rollback backups. GLM remains stopped, so new private launches are still gated
 on model readiness. Full release evidence and digests are recorded in
@@ -805,94 +1699,94 @@ on model readiness. Full release evidence and digests are recorded in
 
 ## 2026-11-10 · Equal QR codes, vertical prizes and subtle motion
 
-- `COFFEE_EQUAL_QR_2026-11-10.md` supersedes v10's unequal QR sizes and horizontal prizes. Both QR frames and captions must match; prizes are vertical beside the participation code. Phones stack the equal codes with prizes alongside. Keep the prize stack close on both desktop and phone.
-- Measure visible label edges, not only container bounds: fixed trailing text widths can hide a large visual gap. Right-align the whole phone prize stack inside its grid column. Only illustrations wiggle; pause/play and reduced-motion preferences control them along with the original video.
+- Document `COFFEE_EQUAL_QR_2026-11-10.md` supersedes v10's unequal QR sizes and horizontal prizes. Both QR frames and captions must match, prizes are vertical beside the participation code. Phones stack the equal codes with prizes alongside. Keep the prize stack close on both desktop and phone.
+- Measure visible label edges, not only container bounds: fixed trailing text widths can hide a large visual gap. Right-align the whole phone prize stack inside its grid column. Only illustrations wiggle, pause/play and reduced-motion preferences control them along with the original video.
 
 ## 2026-11-10 · Unified coffee invitation band
 
-- `COFFEE_INVITATION_DESIGN_2026-11-10.md` supersedes the v9 surrounding-prize design below, which the user rejected. Use one orange footer with equal-size prize illustrations in a row and primary/secondary QR hierarchy; keep partners upper right. The mobile direct action precedes the QR row.
-- Clip the baked-in video footer and render the invitation in HTML; do not force new controls into the original video footer's fixed space. Preserve every poster caption. QR/prize artwork keeps its native proportions; compare complete desktop composition and phone action placement before publication.
+- `COFFEE_INVITATION_DESIGN_2026-11-10.md` supersedes the v9 surrounding-prize design below, which the user rejected. Use one orange footer with equal-size prize illustrations in a row and primary/secondary QR hierarchy, keep partners upper right. The mobile direct action precedes the QR row.
+- Clip the baked-in video footer and render the invitation in HTML, do not force new controls into the original video footer's fixed space. Preserve every poster caption. QR/prize artwork keeps its native proportions, compare complete desktop composition and phone action placement before publication.
 
 ## 2026-11-10 · Display QR and partner swap
 
-- See `COFFEE_DISPLAY_SWAP_2026-11-10.md`. Partners occupy the upper right; prize illustrations surround the participation QR in the lower right. Mobile partners precede the posters in DOM order. Keep the QR area transparent on desktop so the native orange stripe and English remain intact.
-- Validate the entire fixed16:9 composition, especially the bottom QR caption and artwork captions, plus320px prize/QR gaps. Keep QR module quiet space inside the original image and its white frame; surrounding prizes must never cover it.
+- Check `COFFEE_DISPLAY_SWAP_2026-11-10.md`. Partners occupy the upper right, prize illustrations surround the participation QR in the lower right. Mobile partners precede the posters in DOM order. Keep the QR area transparent on desktop so the native orange stripe and English remain intact.
+- Validate the entire fixed16:9 composition, especially the bottom QR caption and artwork captions, plus320px prize/QR gaps. Keep QR module quiet space inside the original image and its white frame, surrounding prizes must never cover it.
 
 ## 2026-11-09 · Suggested titles and approved sharing
 
-- See `COFFEE_TITLES_SHARING_2026-11-09.md` for release, role walkthrough and checks. Gate sharing on membership in the current public gallery, not a stale private `approved` state. A withdrawn saved card cannot be recalled; its link must handle removal without revealing private content.
-- Nickname memory is account-scoped across events; existing drafts remain event/account-scoped. Async nickname restoration must not overwrite new typing or another identity. Suggested titles must use the selected generation's prompt; ignore color words such as 森林绿 when detecting themes.
-- Load QR encoding on demand and render integer modules with a four-module quiet zone. Keep sharing on an explicit click after PNG preparation for mobile user activation, with download/link fallbacks. Inspect actual GET responses after rollout; this server's HEAD probes returned empty replies/502 and were not useful availability evidence.
+- See `COFFEE_TITLES_SHARING_2026-11-09.md` for release, role walkthrough and checks. Gate sharing on membership in the current public gallery, not a stale private `approved` state. A withdrawn saved card cannot be recalled, its link must handle removal without revealing private content.
+- Nickname memory is account-scoped across events, existing drafts remain event/account-scoped. Async nickname restoration must not overwrite new typing or another identity. Suggested titles must use the selected generation's prompt, ignore color words such as 森林绿 when detecting themes.
+- Load QR encoding on demand and render integer modules with a four-module quiet zone. Keep sharing on an explicit click after PNG preparation for mobile user activation, with download/link fallbacks. Inspect actual GET responses after rollout, this server's HEAD probes returned empty replies/502 and were not useful availability evidence.
 
 ## 2026-11-09 · Prizes, default creation and claim-group flow
 
-- See `COFFEE_PRIZES_CLAIM_2026-11-09.md` for assets, exact release and acceptance. Keep group QR bytes intact; CSS cropping and downloading the full original are separate concerns. This invitation says valid before Nov16, so expiry is conservative at Nov16 00:00 CST.
+- See `COFFEE_PRIZES_CLAIM_2026-11-09.md` for assets, exact release and acceptance. Keep group QR bytes intact, CSS cropping and downloading the full original are separate concerns. This invitation says valid before Nov16, so expiry is conservative at Nov16 00:00 CST.
 - Never hide a creator's own work because public gallery approval is pending or rejected. Default to the personal wall when private records exist, and place the latest review state on each image. Only public gallery exposure remains approval-gated.
-- A local HTTP preview must strip query strings before filesystem resolution: versioned CSS otherwise 404s and shows an unstyled video. On macOS a stopped test listener can briefly remain unavailable; inspect listeners rather than repeatedly retrying the same port.
-- Package only after final small-screen button checks. Long primary labels can wrap in a two-button QR dialog on 320px screens; “查看作品” keeps the next action concise. Formal asset-only updates preserve creative state; verified revision35 and all prior IDs after rollout.
+- Local HTTP previews must strip query strings before filesystem resolution: versioned CSS otherwise 404s and shows an unstyled video. On macOS a stopped test listener can briefly remain unavailable, inspect listeners instead of repeatedly retrying the same port.
+- Package only after final small-screen button checks. Long primary labels can wrap in a two-button QR dialog on 320px screens, “查看作品” keeps the next action concise. Formal asset-only updates preserve creative state, verified revision35 and all prior IDs after rollout.
 
 ## 2026-11-09 · Contact registration and stacked display mark
 
-- The user's final choice is the original stacked 半醒工坊 logo. v6 rasterizes the entire original SVG without rearranging glyphs; it supersedes the single-line v5 note below.
-- See `COFFEE_CONTACT_REGISTRATION_2026-11-09.md`. Attribution uses its own first-touch cookie, never draft or image-cache keys; it is untrusted marketing metadata, not authorization.
-- Management kubelet has 5% eviction thresholds plus 10% minimum reclaim and a five-minute transition period. DiskPressure recovery needs roughly 15% free, not just the 5% threshold. Remove only reviewed inactive image export caches; retain source, executable/venv symlinks, PVCs, models and rollback releases.
-- Check standalone release scripts with `moon check path.mbtx` before upload. Source overlays exported from macOS need `COPYFILE_DISABLE=1` and `--no-xattrs`; AppleDouble `._*.mbt` files break Linux package compilation. Native Linux builds must use the current moonleaf sibling containing CSV, not an older release sibling.
+- Final user choice is the original stacked 半醒工坊 logo. v6 rasterizes the entire original SVG without rearranging glyphs, it supersedes the single-line v5 note below.
+- See `COFFEE_CONTACT_REGISTRATION_2026-11-09.md`. Attribution uses its own first-touch cookie, never draft or image-cache keys, it is untrusted marketing metadata, not authorization.
+- Management kubelet has 5% eviction thresholds plus 10% minimum reclaim and a five-minute transition period. DiskPressure recovery needs roughly 15% free, not only the 5% threshold. Remove only reviewed inactive image export caches, retain source, executable/venv symlinks, PVCs, models and rollback releases.
+- Check standalone release scripts with `moon check path.mbtx` before upload. Source overlays exported from macOS need `COPYFILE_DISABLE=1` and `--no-xattrs`, AppleDouble `._*.mbt` files break Linux package compilation. Native Linux builds must use the current moonleaf sibling containing CSV, not an older release sibling.
 ## 2026-11-19 · Read-only worker access review
 
 - Audited.176/.177/.178/.179 through existing management SSH, without changing
   services, access controls, keys, deployment or models. No.191/build-VM action.
-  User explicitly treats192.168.2.x access as expected; do not flag.6's older
+  User explicitly treats192.168.2.x access as expected, do not flag.6's older
   password sessions as suspicious solely from the address.
 - Nov19 00:00–21:00 China time:4,151 external failed-password records on.176,
-  19,337 on.179; none on.177/.178 in retained records. Automated guessing is
-  ongoing. No successful public-IP login found in the retained histories;
+  19,337 on.179, none on.177/.178 in retained records. Automated guessing is
+  ongoing. No successful public-IP login found in the retained histories,
   do not equate failed attempts or TCP established state with compromise.
 - Large successful SSH volume from.173 on.178/.179 matches management key and
   system unit lunanexa-glm-control.service/PID1265. Its native observation
   launches per-target SSH queries, both during2-second monitoring and status
-  requests. This creates70k/day logins per node; no optimization applied here.
+  requests. This creates70k/day logins per node, no optimization applied here.
 - Evidence/report:output/node-access-audit-20261119/REPORT.md. Retention differs:
   .178/.179 success journals startNov14, not the full requestedNov12 interval.
   Helpers stayed in exact /tmp task paths on management, no worker install.
 - Analysis pitfall: current StringView Compare orders by length first. Use
-  lexical_compare for timestamp bounds; ordinary comparison against a short
+  lexical_compare for timestamp bounds, ordinary comparison against a short
   date cutoff wrongly discards longer log lines. Final history-r3 summaries
-  correct that analysis-only bug; earlier history summaries are superseded.
+  correct that analysis-only bug, earlier history summaries are superseded.
 - Ingress follow-up21:14: bounded header-only tcpdump on.179 enP7s7 captured
   six public-source SYNs to192.168.2.179:22. All Ethernet source MACs match
   gateway192.168.2.1/b8:27:c5:bb:5b:f9. This proves upstream wired IPv4 ingress,
   not website/Wi-Fi/public IPv6 exposure. Exact NAT/DMZ/automatic rule remains
-  unconfirmed; router admin page requires login. Do not claim user published
+  unconfirmed, router admin page requires login. Do not claim user published
   SSH or assume UPnP/DMZ is enabled without reading authenticated settings.
   Management NAT search found only relevant80/443 web rules, no worker SSH
-  forward. Public32123 is management; limited other-port probes were negative
+  forward. Public32123 is management, limited other-port probes were negative
   and do not rule out other ports/WANs. No network or service change.
 - User then disabled mappings.120-second.176/.179 header-only captures saw
-  zero new external SYNs and no new external SSH auth events in the window;
+  zero new external SYNs and no new external SSH auth events in the window,
   management SSH to all four and public8443 lead/userHTTP200 remain working.
   Do not call the short observation exhaustive proof of all closed ports.
 - ExplicitNov5–19 search for192.168.110.x found no SSH/auth/wtmp/btmp/current
   connection evidence on all four or management.173. Own sudo/zgrep query
-  strings are not connection evidence. .176/.177 journals include the period;
+  strings are not connection evidence. .176/.177 journals include the period,
   .178/.179 detailed journals beginNov14, so earlier successful non-PTY SSH
   access cannot be excluded from surviving wtmp/btmp alone. Management journal
   beginsNov6. Evidence and exact coverage are appended to the same report.
 - Month extensionOct19–Nov19: old btmp archives show sustained public guessing
   in October on.176/.179 and management.173. Retained failed SSH records total
   473,211/.176,783,526/.179,218,743/.173 (not unique attempts). .177/.178 show
-  only expected LAN failed records. Worker last external failures21:16:39/45;
+  only expected LAN failed records. Worker last external failures21:16:39/45,
   management still under guessing at21:38 and still permits external password
   auth (root SSH disabled). No access restriction applied during this review.
 - Management successful public-key sources all match this Mac's existing SEMq
   fingerprint. Own-public-IP password sessions require qualified reporting:
   .176 has143 onNov9 10:29–16:01, paired with103 management password sessions
-  from.176; management has one own-public-IP password sessionOct26. Likely
-  relay/hairpin maintenance is an inference; original operator is not proved
+  from.176, management has one own-public-IP password sessionOct26. Likely
+  relay/hairpin maintenance is an inference, original operator is not proved
   by NAT-masked source alone. No successful login from guessing IPs or unknown
   key found. .178/.179 earlier detailed-success coverage remains missing.
-- Management rotated auth files use traditional Oct/Nov timestamps; normalize
-  these rather than discarding them as non-ISO. Only172.16–31 is private,
-  not all172.x; initial helper diagnostic label corrected, counts unchanged.
+- Management rotated auth files use traditional Oct/Nov timestamps, normalize
+  these instead of discarding them as non-ISO. Only172.16–31 is private,
+  not all172.x, initial helper diagnostic label corrected, counts unchanged.
   Month evidence appended to output/node-access-audit-20261119/REPORT.md.
 
 Read this with `AGENTS.md` before starting work. Keep task evidence in its
@@ -902,19 +1796,19 @@ existing documentation and record concrete pitfalls here.
 
 - This supersedes the v4 partner treatment recorded below. The group mark must
   come from the user's original group-logo.jpg raster, cropping the newer mark
-  and detecting near-white pixels for alpha; do not substitute vector tracing.
+  and detecting near-white pixels for alpha, do not substitute vector tracing.
   group-mark-raster-v5.png is 196×218 with alpha=0 at its background corner.
 - Coffee contour indexes are not glyph IDs: a later contour may be a counter
   inside the preceding letter. Group complete glyphs by spatial bounds, align
-  all four to one baseline, then rasterize; banxing-single-line-v5.png retains
+  all four to one baseline, then rasterize, banxing-single-line-v5.png retains
   the original cup/letter contours. The sticker uses its original filled SVG,
   not the unfilled v2. The two PNGs total about 70 KiB.
 - prepare-coffee-partner-rasters.mbtx pins both source hashes. Packaged manifest
   SHA256 is d31e9a1c7a6c5b668918d0e5bc74c33c31c8a3302ed72650447d9a7ec4d755cd.
-  New assets, CSS, then HTML were published atomically; old HTML/CSS are kept in
+  New assets, CSS, then HTML were published atomically, old HTML/CSS are kept in
   /home/HwHiAiUser/moontown-display-20261108/copy-partners-v5/. No service restart,
   video replacement, account/contest change or QR modification was needed.
-- Live desktop 1920×1080 and phone 375×812 render all six images, no overflow;
+- Live desktop 1920×1080 and phone 375×812 render all six images, no overflow,
   local 320×740 also has no overflow and retains its 48px CTA. Phone selects HD,
   desktop 4K. Both 443/8443 checks passed exact HTML/CSS/logo/QR byte comparison,
   video Range 206 and participant page 200 (verification-v5.json on management).
@@ -926,41 +1820,41 @@ existing documentation and record concrete pitfalls here.
 - See `COFFEE_PARTICIPATION_2026-11-09.md` for actual acceptance and immutable
   deployed digests. Root native 2,072/2,072, gateway 10/10, browser 192/192.
 - platform-base scopes localStorage by identity. Use IndexedDB as canonical
-  draft text storage plus synchronous localStorage backup; localStorage alone
+  draft text storage plus synchronous localStorage backup, localStorage alone
   loses the guest-to-account handoff after reload. Never delete the old account
   draft when switching. Pending uploads remain private IndexedDB Blobs until a
-  confirmed response; stable intents survive uncertain network outcomes.
+  confirmed response, stable intents survive uncertain network outcomes.
 - Guest capabilities must be event-scoped Secure/HttpOnly cookies and expire
   after an atomic claim. Worker completion must use the CURRENT durable job,
   not its dispatch-time actor: login can claim a running job before it finishes.
 - Rebuild allowlisted uploaded image pixels before persistence. Bound bytes,
-  decoded pixels and concurrent bodies; do not serve original uploads or claim
+  decoded pixels and concurrent bodies, do not serve original uploads or claim
   this is an antivirus engine. Public visibility still requires explicit review.
   JPEG requires `-ljpeg` in every native executable consumer, not only the FFI
   package. Production uses private official libjpeg-turbo 3.2.1 libs and license.
 - Native HTTP cookies live in Response.cookies, not its raw headers map. Use
   send_response(cookies=...) and test parsed cookies. Dynamic activity routing
   must forward thumb/preview paths as well as original images.
-- A sparse worktree without tilemap breaks the editor movement contract test;
+- A sparse worktree without tilemap breaks the editor movement contract test,
   the full browser asset suite also needs existing ignored landmark-studio
   runtime assets. Restore those inputs before interpreting broad failures.
-  A new compiler's root fmt/info can touch hundreds of unrelated files; retain
+  A new compiler's root fmt/info can touch hundreds of unrelated files, retain
   only changed-package outputs and inspect all generated interfaces.
 - GUI fixture public roots must use canonical `/private/tmp/...` paths: the
   strict immutable-root guard correctly rejects a `/tmp` symlink. Rehearsal
   state retention is limited to `/private/tmp/coffee-participation-*`. Verify
-  actual innerWidth before labeling screenshots mobile; viewport overrides
+  actual innerWidth before labeling screenshots mobile, viewport overrides
   affect the currently selected browser tab. Allow smooth anchor scrolling to
   settle before capture. Retained fixture screenshots are not real GPU evidence.
 - Production UI deploy defaults to formal when its optional deployment argument
-  is omitted; it deliberately rejects an explicit formal name. Preserve stale
+  is omitted, it deliberately rejects an explicit formal name. Preserve stale
   gzip/ETag invalidation when overlaying UI assets. Runtime upgrades require
   stopping writers and verifying both complete PVC backups before resuming.
 ## 原镇路网与校岸结果
 
-原镇默认入口曾把左堤路用零平移、单位缩放重新生成，审查图里的校正没有进游戏。生产构建现在通过 `scripts/rebuild-wenyu-bank.mbtx` 重放 `wenyu-major-road-fit.json`，一次生成道路图层、步行和车行轨迹、街坊地块、镇内导航与外围出口。冻结的 `wenyu-bank-node-overrides.json` 和 `wenyu-bank-surface-audit.json` 是拟合基线，不要用最终产物覆盖。新路口使用按保存的连接树拆分的节点；真实桥面保留原坐标。云谷东西两街坊共用创元路与北侧骑行道的五个定位点，引用分叉路口时须用 OSM 道路和原节点的组合。
+原镇默认入口曾将左堤路用零平移、单位缩放重新生成，审查图里的校正没有进游戏。生产构建现在通过 `scripts/rebuild-wenyu-bank.mbtx` 重放 `wenyu-major-road-fit.json`，一次生成道路图层、步行和车行轨迹、街坊地块、镇内导航与外围出口。冻结的 `wenyu-bank-node-overrides.json` 和 `wenyu-bank-surface-audit.json` 是拟合基线，不要用最终产物覆盖。新路口使用按保存的连接树拆分的节点，真实桥面保留原坐标。云谷东西两街坊共用创元路与北侧骑行道的五个定位点，引用分叉路口时须用 OSM 道路和原节点的组合。
 
-原镇普通路面含连接段的累计压水由 493.78 格降至 308.53 格。左堤路 47518902 的 63 个顶点保留，84.54 格降至 0；其他同名路段仍有压水。详见 [镇图验算](wenyu-town-road-audit.json)。从原镇 `?view=overview&road=47518902` 查看这一段，地图设置里的「路网复核」标出全镇剩余压水（红线）、新增交叉（紫圈）、缺失交叉（紫叉）。复核数据按需加载。
+原镇普通路面含连接段的累计压水由 493.78 格降至 308.53 格。左堤路 47518902 的 63 个顶点保留，84.54 格降至 0，其他同名路段仍有压水。详见 [镇图验算](wenyu-town-road-audit.json)。从原镇 `?view=overview&road=47518902` 查看这一段，地图设置里的「路网复核」标出全镇剩余压水（红线）、新增交叉（紫圈）、缺失交叉（紫叉）。复核数据按需加载。
 
 ## A21 与星科地块配准
 
@@ -969,19 +1863,19 @@ existing documentation and record concrete pitfalls here.
 ## 2026-11-07 · 20-user coffee load test
 
 - Read `COFFEE_LOAD20_2026-11-07.md`. Twenty real ordinary sessions submitted
-  within 2ms; all twenty distinct images completed. The formal-first-event
-  creative path was cloned into an isolated instance; this is not a benchmark
+  within 2ms, all twenty distinct images completed. The formal-first-event
+  creative path was cloned into an isolated instance, this is not a benchmark
   of twenty physical browsers or twenty concurrent Book launches.
 - The worker and image adapter serialize inference. Median execution was 8.56s,
   but median user-visible completion was 105.20s and the tail 204.12s. Do not
   equate twenty accepted jobs with twenty GPU executions.
 - Forty of 620 authenticated polls returned 503 in two waves near the 3500ms
-  identity budget; subsequent polls recovered. Idle read-only replay was 80/80.
+  identity budget, subsequent polls recovered. Idle read-only replay was 80/80.
   Diagnose the auth dependency before claiming the concurrent UX is ready.
   Do not cache completed authorization to hide this while breaking revocation.
-- First image-download verification retained one truncated file; a download-only
+- First image-download verification retained one truncated file, a download-only
   replay passed 20/20 without GPU resubmission. A load tool must persist all
-  response/transport errors before failing; early task-group cancellation loses
+  response/transport errors before failing, early task-group cancellation loses
   diagnostic evidence and must not be mistaken for a complete success report.
 - Test route/policies removed, dedicated deployment scaled to zero, PVC and
   evidence retained. Existing formal/QA events and model settings were untouched.
@@ -996,14 +1890,14 @@ existing documentation and record concrete pitfalls here.
   Their branches are reconciled in main without replacing newer code.
 - Run browser-side Node tests with an explicit source pattern:
   `node --test *.test.js styles/*.test.js` from `src/ui/rabbita-town`.
-  Bare `node --test` also discovers generated MoonBit test drivers in `_build`;
+  Bare `node --test` also discovers generated MoonBit test drivers in `_build`,
   those require the MoonBit runner and fail under Node's test protocol.
 - Use `moon run scripts/test-rabbita-sharded.mbtx 4 8` for the large Rabbita
   suite. It builds once and runs bounded batches. Native commands sharing
-  `_build` serialize on Moon's lock; avoid launching redundant native builds.
+  `_build` serialize on Moon's lock, avoid launching redundant native builds.
 - `output/` contains local screenshots, logs and document exports, including
   unrelated PDF review materials. It is ignored and retained locally.
-  `evidence/R796` preserves the feature worker's original diagnostic evidence;
+  `evidence/R796` preserves the feature worker's original diagnostic evidence,
   diagnostic diagram whitespace is intentional.
 - Cross-dossier research uses one save action for the current selection mode.
   The existing unsaved-draft guard applies to both modes, and busy saves disable
@@ -1013,7 +1907,7 @@ existing documentation and record concrete pitfalls here.
   built Book `cmd/outcome_lessons`. Use the fixture, never a real provider.
   Final native 2026/2026, Rabbita 194 files/25 batches and browser source
   177/177 passed. Earlier transfer-deadline and reviewer-source tests failed
-  intermittently, then passed isolated and in the final full run; see
+  intermittently, then passed isolated and in the final full run, see
   `MAIN_INTEGRATION_2026-11-06.md` for the actual sequence.
 
 ## 2026-11-07 · 半醒咖啡首期
@@ -1022,17 +1916,17 @@ existing documentation and record concrete pitfalls here.
   8443 public origin. Use `BANXING_COFFEE_IMPLEMENTATION.md` for current facts,
   qualification measurements and remaining real-account/prize/voting work.
 - The source visuals and reusable curator live in the private registered
-  `banxing-coffee-curator` MoonBook; do not copy original posters into a contest
+  `banxing-coffee-curator` MoonBook, do not copy original posters into a contest
   gallery as submissions. Portable media use `portable/outputs/`, not `raw/`.
 - Only 177 changed its Qwen reservation and device-plugin profile, with explicit
   user authorization. CPU adapters, event code and credentials remain on 175.
-  Fresh-seed warm images took about 8.1s; text latency increased during overlap.
+  Fresh-seed warm images took about 8.1s, text latency increased during overlap.
 - Package static UI from the existing web base: the native gateway base lacks
   `/bin/cp`. Public deployment uses one replica and maxSurge=0. Exclude macOS
   AppleDouble files when exporting MoonBit sources to Linux.
 - The private UI harness can use a loopback qualified provider only when its
   explicit rehearsal environment is present. Test logins remain `_wbtest` code,
-  never production auth. Real images plus A/B/moderation/withdrawal were tested;
+  never production auth. Real images plus A/B/moderation/withdrawal were tested,
   real SSO accounts still need the owner's participation.
 - Current acceptance: native 2035/2035, gateway 8/8, browser JS 180/180 and the
   unchanged 194-file Rabbita batch suite passed. A same-seed cache hit is not
@@ -1047,7 +1941,7 @@ existing documentation and record concrete pitfalls here.
   targets and 16px form inputs. Do not add a fixed footer above the keyboard.
 - Submission dialogs follow visualViewport and retain a sticky close control
   while scrolling. Verified a 375×400 contracted viewport, not a real iOS/Android
-  keyboard. The gallery opens an accessible, AI-labelled image dialog; landscape
+  keyboard. The gallery opens an accessible, AI-labelled image dialog, landscape
   812×375 was checked. New generations select the newest image and focus the
   result on mobile without interrupting someone typing into another field.
 - For visual QA, the `_wbtest` harness can load an explicit local base64 image
@@ -1057,7 +1951,7 @@ existing documentation and record concrete pitfalls here.
   previous digest, back up privately and patch only the public-assets image.
 - This pass: browser JS 180/180, isolated gateway native 184/184, production
   artifact 797 files verified. `moon info`/`moon fmt` passed in the isolated
-  dependency closure; the shared workspace info command encounters unrelated
+  dependency closure, the shared workspace info command encounters unrelated
   in-progress dependency errors. Do not rewrite neighbouring projects to fix
   those while making this UI change.
 
@@ -1066,109 +1960,109 @@ existing documentation and record concrete pitfalls here.
 - Read `COFFEE_MOBILE_JOURNEY_2026-11-07.md` and `ORGANIZER_ACTIVITY_PROPOSAL.md`.
   QA lives under `/coffee-qa/` with an independent state PVC, three invited
   ordinary accounts and an event-only manager. Never grant PlatformOperator
-  merely to test organizing; the QA host's formal-event mutation returned 403.
+  merely to test organizing, the QA host's formal-event mutation returned 403.
 - Registration can create the identity then return TrialProvisioningPending.
   The coffee page now uses the existing same-origin identity gateway in a
-  dialog and tries one normal login after registration 503; never blindly
+  dialog and tries one normal login after registration 503, never blindly
   register again. A fresh real signup verified this recovery. The general
   portal's trial initialization remains a LunaNexa issue.
 - A/B each generated one real image (7.7 / 8.6 seconds), submitted, and the host
   approved A, rejected B, then approved B's revised title without a new image.
   Exported CSV contained exactly those two approved entries. Preview selections
-  did not change revision 13; there is still no real counting or live leaderboard.
+  did not change revision 13, there is still no real counting or live leaderboard.
 - UI now prioritizes pending reviews for hosts and voting after the deadline.
   State-dependent controls must update even when the data revision is unchanged.
   Preserve private drafts, but hide unusable prompt forms after closure.
-- Verify the actual DOM viewport dimensions when using browser overrides; the
+- Verify the actual DOM viewport dimensions when using browser overrides, the
   capability targets the selected tab. A request to resize another tab is not
   evidence that it changed. This pass checked real 375×400 DOM bounds, not a
   physical mobile keyboard.
 - Static UI digest is `4e95f7cc5e51f5ab628c8253c51e1ad85a64134d346a06bce3640789e9814655`.
-  The formal native service remains fdb14e92…; scoped delegation is active only
+  The formal native service remains fdb14e92…, scoped delegation is active only
   in QA runtime 98e8924e…. GPU services were unchanged. Focused gateway closure
   187/187, browser JS 180/180, 800 static files verified.
 - For Linux builds, export a fresh dependency closure without AppleDouble or
-  caches and target `src/main`; building every package in the reduced workspace
+  caches and target `src/main`, building every package in the reduced workspace
   can attempt to link dependency libraries as executables. Keep sources and
   credentials out of the UI layer and use the existing web base for its copier.
 
 ## 2026-11-07 · 主办申请、真实 Book 落地与站内投票
 
-- Current evidence is `ACTIVITY_LAUNCH_ACCEPTANCE_2026-11-07.md`; earlier mobile
+- Current evidence is `ACTIVITY_LAUNCH_ACCEPTANCE_2026-11-07.md`, earlier mobile
   journey/implementation/proposal files are historical snapshots. The expanded
   flow is deployed formally and verified end-to-end in isolated QA. Natural
-  13:30 voting passed vote/cancel/revote and the two-entry live tie; natural
+  13:30 voting passed vote/cancel/revote and the two-entry live tie, natural
   13:35 close sealed settlement 16 / roster 11. No three-award result was published.
-- Ordinary A submitted a bounded two-event application; the QA scoped approver
+- Ordinary A submitted a bounded two-event application, the QA scoped approver
   granted 4 total generations / 2 per event / 2 per participant, cash 0 and
-  allow_publish=false. A completed the three-step workbook; actual native Book
+  allow_publish=false. A completed the three-step workbook, actual native Book
   readiness preceded preview and the independent host's publication. A/B each
-  generated and submitted a real new image; the host approved both. B's actual
-  UI exposed no A private preview or organizer entry; A's self-review stayed
+  generated and submitted a real new image, the host approved both. B's actual
+  UI exposed no A private preview or organizer entry, A's self-review stayed
   disabled. HTTP 403/404 isolation assertions are separate regression evidence.
 - Activity Book imports are real, immutable and resumable. The 1.2.0 thin runtime
   preset retains source methods/provenance without duplicating 1.1.0's media.
   Actual Linux import fell from 869,216 KiB / 9.55s to 20,228 KiB / 1.50s. Ship
-  the trusted CLI with seed/ and configure book_cli_cwd; never fake Book init.
+  the trusted CLI with seed/ and configure book_cli_cwd, never fake Book init.
   The curated profile is configured-not-started and needs a runtime grant.
-- ConfigMap projected files are symlinks; use individual subPath mounts for the
+- ConfigMap projected files are symlinks, use individual subPath mounts for the
   strict regular-file configuration reader. After vote-state schema changes,
-  never resume an old native writer against the new state; it can discard fields.
+  never resume an old native writer against the new state, it can discard fields.
 - Keep success/error feedback current, derive dynamic dates/quotas from the
   selected activity and invalidate stale identity responses when switching users.
   Quota exhaustion copy must distinguish personal and event limits.
-- Validate grant time after the body is read, using a fresh server clock; the
+- Validate grant time after the body is read, using a fresh server clock, the
   actual streamed-body regression returns 403. Hotfix native image 62213c1b… is
   deployed formally and in QA (Ready 1/1). After upgrade QA retains settlement
   16 / 2 votes / the same f9afbe6e… digest and the second event's 2 remaining uses.
 - Focused native 44/44 (11 program, 5 bridge, 19 creative, 9 gateway), browser JS
-  190/190; static package 809 files / 72.1 MiB. Both native digests are 62213c1b…;
+  190/190, static package 809 files / 72.1 MiB. Both native digests are 62213c1b…,
   final UI v3 4914aeaf… is deployed formally and to QA. This is not a full-suite run.
-- Formal program registry returns 200 and is empty; no QA approver allowlist was
+- Formal program registry returns 200 and is empty, no QA approver allowlist was
   copied. The logged-in QA host sees New proposal, not approval controls. The
-  existing formal event changed only voting_mode under an exclusive backup guard;
+  existing formal event changed only voting_mode under an exclusive backup guard,
   all other configuration deep-equals its prior value. It has no votes or gallery
   entries and retains 500 generations. New program template limits are separate.
 - For the QA hotfix, stop the writer before backing up both complete PVCs through
   a read-only UID 1000 Pod. kubectl cp, archive digest and restored terminal state
-  were verified; root access fallback was not used. Private 175 archives remain
-  in qa-runtime-final-apply with mode 0600; the owned backup Pod was deleted.
-  Formal backup guards record state-file presence/absence rather than inventing
+  were verified, root access fallback was not used. Private 175 archives remain
+  in qa-runtime-final-apply with mode 0600, the owned backup Pod was deleted.
+  Formal backup guards record state-file presence/absence instead of inventing
   an empty state file when none existed.
 - Still bounded to the coffee template and three awards. No automatic MoonClaw
-  jobs, payments, anti-Sybil identity or monthly reset; physical mobile keyboard
+  jobs, payments, anti-Sybil identity or monthly reset, physical mobile keyboard
   testing remains outstanding. Do not turn those proposal items into claims.
 
 ## 2026-11-08 · Coffee queue, image variants and authentication diagnosis
 
 - Current work/evidence: `COFFEE_AUTH_QUEUE_LOAD20_2026-11-07.md`. Runtime
   b760272c… and UI 7dccb07f… are deployed formally and in QA. They retain the
-  real MoonBook CLI/seed/1.2.0 curator package. Original PNGs remain unchanged;
+  real MoonBook CLI/seed/1.2.0 curator package. Original PNGs remain unchanged,
   gallery/history use 384px WebPs, review/results 768px, explicit zoom/save use
   originals. Approved media checks current visibility without repeated identity
-  HTTP calls; private variants and withdrawal retain the same ACL.
+  HTTP calls, private variants and withdrawal retain the same ACL.
 - Native libpng/libwebp flags must preserve `-pthread -ldl` in executable/test
   consumers. Ship libm as well as libpng/webp/zlib. Normalize OCI layer directory
-  modes; async mkdir under host umask can produce 0750 despite requesting 0755.
+  modes, async mkdir under host umask can produce 0750 despite requesting 0755.
   Explicitly chmod nonroot hostPath executable directories. Startup failures in
   private candidates were rolled back before any inference or state write.
 - Thumbnail backfill never resubmits inference or rewrites event/vote state.
-  The bounded cache remembers only derivative presence, never authorization;
+  The bounded cache remembers only derivative presence, never authorization,
   missing media reads invalidate it for repair. R5's 20.35 MB originals became
   0.20 MB thumbnails / 0.55 MB previews. A 400-image, twenty-visitor public load
-  succeeded; this does not qualify the separate live identity pipeline.
+  succeeded, this does not qualify the separate live identity pipeline.
 - Auth latency has multiple layers: account authorize used to persist a whole
-  snapshot on every read; global 30s activity checkpoints retain fresh role and
-  revocation checks. Browser gateway session I/O was synchronous and serialized;
+  snapshot on every read, global 30s activity checkpoints retain fresh role and
+  revocation checks. Browser gateway session I/O was synchronous and serialized,
   use the existing async PgPool. GET profile responses must not wait for durable
-  operational metrics; mutations retain their existing audit order. Preserve
+  operational metrics, mutations retain their existing audit order. Preserve
   the internal TLS service alias, strict origin and unchanged 3500ms deadline.
 - Retain failed iterations. R2/R3 had 20/49 HTTP503s, R4 had one timed-out image
   body, R5 had 150 profile-stage HTTP503s despite all 20 generations/images
   completing. Do not call these a passing end-to-end load test. R3/R4 are stopped
   with public routes/policies removed and PVC evidence retained.
 - Native database test URLs must name a disposable *_test database. A management
-  host cannot resolve cluster DNS; use the verified service IP for host-side
+  host cannot resolve cluster DNS, use the verified service IP for host-side
   tests. The session-pool regression passed against lunanexa_test. Large native
   API test linking needed `ulimit -s 65536` to avoid a compiler stack overflow.
 - Formal programme registry may legitimately be absent. Accept absence only for
@@ -1176,38 +2070,38 @@ existing documentation and record concrete pitfalls here.
   preserve it, and back up both full PVCs. Failed/Succeeded historical Pods are
   not active writers and must not block a stop-and-backup wait forever.
 - Final paired controller 7bef5632… / browser gateway 2c973649… retains both auth
-  fixes. A later controller release had overwritten checkpoint source; final
+  fixes. A later controller release had overwritten checkpoint source, final
   build receipts now pin both source hashes and the executable. LunaNexa main
-  0685c0e is on both remotes; its strict native check and full 1,959-test suite
+  0685c0e is on both remotes, its strict native check and full 1,959-test suite
   passed. The local LunaNexa checkout was fast-forwarded without touching its
-  unrelated dirty files. Session/profile P95 is 42/57ms; 1,000 reads had no 503.
+  unrelated dirty files. Session/profile P95 is 42/57ms, 1,000 reads had no 503.
 - R6 completes twenty distinct new images (20 concurrent admissions in 1ms),
   all forty WebPs and 1,147 HTTP200s / no 503. One original body still timed out
-  after HTTP200; first hashes were 19/20, download recheck 20/20. HTTP/1.1's
-  twenty originals succeeded first time; HTTP/2 recovered one timeout with a
-  single retry. Retain these attempts; do not describe all original first loads
+  after HTTP200, first hashes were 19/20, download recheck 20/20. HTTP/1.1's
+  twenty originals succeeded first time, HTTP/2 recovered one timeout with a
+  single retry. Retain these attempts, do not describe all original first loads
   as successful or infer the exact client/proxy/network fault from this alone.
 - Final zoom/save uses one bounded image-only retry, cancellation on close or
   identity change, and explicit recovery. It does not retry authorization errors
   or inference. Queue status hides exhausted-quota copy while a job is pending.
-  Browser tests are 194/194; actual mobile zoom/save verification is recorded in
+  Browser tests are 194/194, actual mobile zoom/save verification is recorded in
   the report. Await build/transfer completion and verify archive hashes before
   OCI packaging: a private empty-UI candidate was rejected before publication.
 - R2/R3/R4/R6 routes and added policies are removed, replicas zero, all PVCs and
   evidence retained. R5 remains the single twenty-work public example, with
   twenty votes naturally sealed. Formal still has no public entries/programme
   activities and retains 500 generations. Only the final OCI archives/caches
-  and state backups are needed; superseded generated OCI caches were cleaned.
+  and state backups are needed, superseded generated OCI caches were cleaned.
 - Final MoonTown native suite is **2,067/2,067**, browser source **194/194**.
-  Provide the two documented Claw/Book fixture variables above; without them,
+  Provide the two documented Claw/Book fixture variables above, without them,
   six crossings correctly refuse to run. Do not substitute a real provider.
   Use `--jobs 2` when development disk headroom is tight. The first broad run
-  exhausted local storage; `moon clean` removed owned generated caches, and the
+  exhausted local storage, `moon clean` removed owned generated caches, and the
   bounded complete rerun passed. Root async 0.16.6 defaults file writes
   differently from gateway 0.22.4: explicitly select creation modes in preview
   writes and fixtures. Production's effective CreateOrTruncate behavior is the
   same. Generated .mbti changes are the new image variants/preview API only.
-- Mobile review/ranking inspection: R5 now has zero pending entries; distinguish
+- Mobile review/ranking inspection: R5 now has zero pending entries, distinguish
   its archived real twenty-pending screenshot from the current sealed activity.
   Do not reopen votes or reverse approvals for screenshots. Remaining UX gaps
   are always-visible review textareas, equal approve/reject styling and ranking
@@ -1216,40 +2110,40 @@ existing documentation and record concrete pitfalls here.
 
 ## 2026-11-08 · Mobile review and vote-based prizes
 
-- Work branch `codex/coffee-mobile-review-voting`; QA and the v2 rehearsal have
+- Work branch `codex/coffee-mobile-review-voting`, QA and the v2 rehearsal have
   runtime 1c409d85… / UI 73170424…. Formal and main remain unchanged until
-  phone acceptance. Browser transport is closed; no new screenshots exist.
+  phone acceptance. Browser transport is closed, no new screenshots exist.
 - Review opinions are disclosed on return, approval is primary, ranking rows
-  open artwork. Built-in prizes derive from sealed ranks; ties, insufficient
+  open artwork. Built-in prizes derive from sealed ranks, ties, insufficient
   votes and withdrawn sealed winners block publication. External voting keeps
   manual verification. Native 2070/2070 and frontend source 192/192 passed.
 - The v2 real API journey completed twenty submissions/approvals/voters and
   naturally sealed 9/6/5, then published three test prizes. Reused real R6 images,
   no inference. The earlier zero-vote rehearsal is stopped with evidence kept.
 - Derive rehearsal schedules from a fresh host clock and wait on HTTP server
-  time; script clock drift closed the first window. Exclude AppleDouble files
-  with COPYFILE_DISABLE=1 and tar --no-xattrs. Build gateway src/main explicitly;
+  time, script clock drift closed the first window. Exclude AppleDouble files
+  with COPYFILE_DISABLE=1 and tar --no-xattrs. Build gateway src/main explicitly,
   building all workspace library packages can try to link executables without
   main. Use qualified Linux PNG/WebP include/link directories. See the report.
 ## 2026-11-08 · Coffee rotation display at /disp
 
-- Source `src/ui/coffee-display`; original 17-style, 9+8 opposed-row 12-second
-  animation is preserved. Desktop gets the exact original 4K MP4; phones get a
+- Source `src/ui/coffee-display`, original 17-style, 9+8 opposed-row 12-second
+  animation is preserved. Desktop gets the exact original 4K MP4, phones get a
   1,039,830-byte 1080p rendition. QR SVG and both visible links point to the
   formal `https://suanli.kechuangfuwu.com:8443/moontown/coffee-contest.html`.
 - Live backend is the unprivileged user service `moontown-coffee-display.service`
   on 175:18089. User linger is enabled. Its official NGINX runtime is verified
-  from OCI manifest 7b5016a1…; files/config live in the private management release
+  from OCI manifest 7b5016a1…, files/config live in the private management release
   `/home/HwHiAiUser/moontown-display-20261108`. It uses no GPU or account token.
 - Existing Traefik TLS exposes `/disp` and `/disp/`. The display Service has no
   selector and mirrors a single explicit Endpoints address, 192.168.2.175:18089.
   Never replace the missing selector with `{}` (which could select other Pods).
-  The failed container candidate is scaled to zero; manifests/evidence retained.
+  The failed container candidate is scaled to zero, manifests/evidence retained.
 - Direct external image pulls hung and serialized the node's pull queue. Do not
   restart the shared runtime to serve this display. The official amd64 image was
-  fetched with crane, blob hashes verified and mirrored in the internal registry;
+  fetched with crane, blob hashes verified and mirrored in the internal registry,
   rootless NGINX avoids the unavailable container pull path. Runtime limits are
-  declared, but this user's legacy cgroup did not report MemoryCurrent; do not
+  declared, but this user's legacy cgroup did not report MemoryCurrent, do not
   claim that those limits were measured or enforced.
 - Under systemd's journal socket, `/dev/stderr` and `/dev/stdout` cannot be
   reopened as ordinary log files. Host config uses `error_log stderr` and
@@ -1258,23 +2152,23 @@ existing documentation and record concrete pitfalls here.
   existing directory even with recursive=true.
 - Verified from 175: HTTPS 443/8443 both return 200, `/disp` redirects to `/disp/`,
   SVG matches exactly and video byte requests return 206/1024 bytes. The local
-  external 443 probe failed TLS, while the actual browser verified 8443; retain
+  external 443 probe failed TLS, while the actual browser verified 8443, retain
   the explicit 8443 public link and do not infer global 443 reachability from
   the management probe alone. No TLS validation was bypassed.
 - Actual browser acceptance: 320/375px without overflow, 48px phone CTA, phone
   HD and desktop 4K playback, pause/resume, QR visibility and navigation into the
   formal first event. Captures are in output/coffee-disp-20261108. Browser access
-  recovered for this display; the separate mobile moderation branch a9f8aa12 is
+  recovered for this display, the separate mobile moderation branch a9f8aa12 is
   still pending its own complete phone journey and is not part of this release.
 - Display copy follow-up: HTML now supplies the requested Chinese event title,
   masks the video's baked-in English heading/footer and adds three partner marks.
-  Mobile crops only those video text bands; both poster rows remain. Official
-  company assets are byte copies from LunaNexa; the new group mark uses the same
+  Mobile crops only those video text bands, both poster rows remain. Official
+  company assets are byte copies from LunaNexa, the new group mark uses the same
   CSS crop as its public site (the source JPG is an old/new comparison, not a
-  standalone logo). Half-awake keeps the cup's existing extracted SVG contours;
+  standalone logo). Half-awake keeps the cup's existing extracted SVG contours,
   Vector Sticker is a new editable SVG wordmark draft. Avoid font substitution
   for the cup logo. Explicit `left: 0` is required on the absolutely positioned
-  company wordmark image; centered inline static positioning otherwise clips it.
+  company wordmark image, centered inline static positioning otherwise clips it.
 - `update-coffee-display-copy.mbtx` validates a pinned 11-file manifest and old
   HTML/CSS hashes, preserves private rollback copies and publishes four new brand
   assets, CSS, then HTML. It changes no GPU, routing, login or service runtime.
@@ -1288,15 +2182,15 @@ existing documentation and record concrete pitfalls here.
   English lines. The previous full-width brand overlay incorrectly replaced
   that content. The event-series heading is now 1.75cqw (was 3cqw), and the
   partner marks are compact and right-aligned inside the orange area. Desktop
-  exposes the original video footer without a masking background; mobile
+  exposes the original video footer without a masking background, mobile
   reflows the same invitation in HTML, with small right-aligned partners below.
-  Keep the top English subtitle removed. Publish only HTML/CSS; original video,
+  Keep the top English subtitle removed. Publish only HTML/CSS, original video,
   QR, brand files and display runtime remain unchanged. The pinned copy updater
   now targets copy-footer-v3 and preserves the preceding v2 HTML/CSS for rollback.
-- Footer v3 acceptance: checked desktop 1920×1080 plus mobile 320/375px;
+- Footer v3 acceptance: checked desktop 1920×1080 plus mobile 320/375px,
   no overflow, all images loaded, mobile CTA remains 48px. Management 443/8443
   checks pass for exact HTML/CSS/brand/QR bytes, video 206 and participant 200.
-  Public browser needed a normal reload to invalidate its cached v2 document;
+  Public browser needed a normal reload to invalidate its cached v2 document,
   stylesheet URL is display.css?v=20261108-footer-3. Captures:
   output/coffee-disp-20261108/{desktop,mobile}-orange-footer-v3.jpg.
 - Partner/community follow-up: use the existing LunaNexa official vector sheet
@@ -1305,31 +2199,31 @@ existing documentation and record concrete pitfalls here.
   sticker SVG's cream fill is now none, and the extra partnership label is gone.
   Company, coffee and sticker text now have matching optical heights. Coffee's
   complete original contour groups are arranged horizontally with their counters
-  intact; do not split the original curved lettering with a rectangular crop.
+  intact, do not split the original curved lettering with a rectangular crop.
   `prepare-coffee-partner-vectors.mbtx` pins source hashes and regenerates SVGs.
-- Community QR is an exact copy of the user's supplied PNG, SHA8911f1e3…;
+- Community QR is an exact copy of the user's supplied PNG, SHA8911f1e3…,
   CSS crops its caption, preserving the complete code and at least four modules
   of white margin. Display labels distinguish participation from community.
   Mobile shows two equal QR frames above the full-width 48px entry button.
   Never remove white quiet margins from QR images while removing logo backgrounds.
 - Copy updater targets copy-partners-v4, pinned 12-file manifest, and v3 source
-  hashes. It adds three SVGs and the QR, then CSS and HTML; private backups remain
+  hashes. It adds three SVGs and the QR, then CSS and HTML, private backups remain
   in the release folder. Media, login, routing and service processes are unchanged.
 - V4 acceptance: actual desktop 1920×1080 and phone 320/375px have no horizontal
-  overflow; all six images load, CTA is 48px, both QR captions are distinct.
+  overflow, all six images load, CTA is 48px, both QR captions are distinct.
   Public 8443 displays transparent blue group paths, unfilled sticker interior,
   complete coffee lettering and no partnership label. Management 443/8443 passed
   exact served HTML/CSS/brand/community/participation QR comparisons, video Range
   206 and participant page 200. Captures are
   output/coffee-disp-20261108/{desktop,mobile}-community-transparent-v4.jpg.
-  QR source and deployed bytes match; no physical WeChat scan was performed.
+  QR source and deployed bytes match, no physical WeChat scan was performed.
 ## Wenyu shore fit: exact connections before parcel generation
 
 - Run `moon run scripts/check-wenyu-shore-fit.mbtx` from this checkout. See
   `wenyu-bank-fit-review.json` for the candidate transforms and controls.
   This is an offline test only, not input to the renderer or land compiler.
 - With other streets and bridge geometry untouched, preserve their shared OSM
-  nodes exactly; conservatively pin in-frame dry T/cross junctions too. The
+  nodes exactly, conservatively pin in-frame dry T/cross junctions too. The
   24 target ways have zero joint degrees of freedom for translations plus
   uniform scale. Even splitting at actual junctions (98 reaches), 1,046 of
   1,277 strict river/lake samples are on immovable reaches. Two right-bank
@@ -1342,7 +2236,7 @@ existing documentation and record concrete pitfalls here.
 - A separate, non-uniform cross-chord scale trial holds both endpoints fixed,
   caps each endpoint bearing change at 3 degrees, and improves 16 reaches:
   1,277 to 1,198 wet samples, 288.28 to 270.19 grid units. It remains a review
-  candidate, not a completed shoreline correction. No production data changed;
+  candidate, not a completed shoreline correction. No production data changed,
   decide the tie-in/shore tolerance before cutting the riverside blocks.
 
 ## 2026-11-08 · Bank-registered surface roads and bounded display parcels
@@ -1356,9 +2250,9 @@ existing documentation and record concrete pitfalls here.
   the landmark studio model is built. This is offline work. Stopping after the
   first stage omits the parcel runs required by the scene reader.
 - Classify *ways*, not names: a named dike road can contain both an explicit
-  OSM bridge and an ordinary ground way. 338 tagged bridge ways are invariant;
+  OSM bridge and an ordinary ground way. 338 tagged bridge ways are invariant,
   21 contact open-water cells by the conservative pavement envelope in frame.
-  Fourteen tagged tunnels are separate; no ordinary way inherits an exemption
+  Fourteen tagged tunnels are separate, no ordinary way inherits an exemption
   from its name, its neighbour or a bridge cell. Keep those ambiguous cells
   separate from strict river/lake length and defer their adjacent parcels.
 - Transforms are whole-reach cross-chord scales, common translations of
@@ -1367,13 +2261,13 @@ existing documentation and record concrete pitfalls here.
   snapping, new connectors, road clipping, new bridge tags or terrain carving.
   Original dry junctions, shared bridge nodes and calibration control
   neighbourhoods are pinned. Veto a reach if it changes a proper crossing in
-  the visible grid; this prevents damage elsewhere but reduces apparent gains.
+  the visible grid, this prevents damage elsewhere but reduces apparent gains.
 - See `wenyu-bank-surface-audit.json`: 154 adopted reaches, four fully clear
-  even at pavement width; centerline open-water length 524.77 → 496.48 grid
+  even at pavement width, centerline open-water length 524.77 → 496.48 grid
   units, conservative width-envelope contact 580.10 → 550.29. These are not
   surveyed metres or pavement area. 141 OSM ways still contact an open-water
   cell by width. Named-corridor samples are 617/361/229 versus 641/373/263.
-  Eleven wet endpoints moved together with their incident ways; zero shared
+  Eleven wet endpoints moved together with their incident ways, zero shared
   node disagreement, zero changed proper crossings. Do not label this a
   zero-overlap result or infer two bridgeheads have been moved onto dry land.
 - Only closed, uncontested dry components with street frontage and >=6 cells
@@ -1390,7 +2284,7 @@ existing documentation and record concrete pitfalls here.
   coordinate sets and produces three before/after crops from the shipped
   SVG geometry. The local static preview has no live account/activity API.
 - Acceptance: 24/24 focused MoonBit scene/frontage/density/landmark/walking
-  tests, 194/194 browser-source tests; 812-file production artifact verified.
+  tests, 194/194 browser-source tests, 812-file production artifact verified.
   The in-app browser loaded the new default layer and the overview. The
   comparison shows a sidewalk now clear at full width, the unchanged 东路桥
   and an improved but still wet greenway. No online release or live SSO test.
@@ -1401,11 +2295,11 @@ existing documentation and record concrete pitfalls here.
   road and parallel cycleway between the same two dry junctions (4178135388
   and 4178135989 on ways 47518902 and 417225061). Moving just the road can
   swap the two lanes. A common smooth displacement along the corridor keeps
-  their order; its value and slope are zero at both ends. The two selected
+  their order, its value and slope are zero at both ends. The two selected
   fitting parameters are height 3.0 and skew -1.3 in the design grid.
 - Preserve original OSM nodes. Extra negative IDs are deterministic local
   shape vertices, not surveyed points, new junctions, bridges or new streets.
-  Display occupancy, SVG and walk paths use the same curves; both navigation
+  Display occupancy, SVG and walk paths use the same curves, both navigation
   compilers consume the expanded shape index when selecting a way. Keep the
   original sample stations when comparing named-corridor counts: densifying
   a curve must not improve the metric by changing its denominator.
@@ -1417,16 +2311,16 @@ existing documentation and record concrete pitfalls here.
   coordinate overrides outside the pilot and just three changed SVG paths
   (road, cycleway, decorative green spine).
 - This is *local* clearance, not clearance of the entire named dike or town.
-  Town-wide ordinary-road centerline contact goes from 496.48 to 480.11;
+  Town-wide ordinary-road centerline contact goes from 496.48 to 480.11,
   pavement-envelope contact from 550.29 to 532.76. 140 OSM way records
   still touch open water by width. The parcel file is byte-identical: 177
   blocks, 280 lots, 52 deferred. Do not promote adjacent unresolved areas.
 - Rebuild with the same bank rebuild command. The added authoring search is
-  offline, not a startup/per-frame step; SVG and scene grew only 2,639 and
+  offline, not a startup/per-frame step, SVG and scene grew only 2,639 and
   2,010 raw bytes respectively. The review checks the actual SVG, exported
   walk polylines and route graphs. 24/24 geometry/walking tests, 194/194
   browser-source tests and the 812-file build verification passed. Screenshot:
-  `output/left-bank-pilot/comparison.png`. Local main; not deployed.
+  `output/left-bank-pilot/comparison.png`. Local main, not deployed.
 
 ## 2026-11-09 · Connected shore roads beyond the left-dike pilot
 
@@ -1478,14 +2372,14 @@ existing documentation and record concrete pitfalls here.
   records. Width contact falls from 514.23 to 467.16 grid units and centerline
   contact from 464.37 to 417.24. The worst left-dike way (47518902) improves
   from 73.86 to 66.92. All 135 previously wet ordinary ways still retain
-  some wet pavement. The audit's `dikeWayContact` is per unique way;
+  some wet pavement. The audit's `dikeWayContact` is per unique way,
   `dikeBends` contains shorter comparison spans and their original vertices.
 - Rebuild with the standard bank rebuild. The updated road boundaries yield 180 dry blocks
-  and 284 parcels; 49 coastal components are deferred. The SVG gained three
+  and 284 parcels, 49 coastal components are deferred. The SVG gained three
   bytes, the scene lost four, and fitting remains offline. The complete local
   rebuild took 22.5s. Packaged geometry, the two route graphs, overview and
   walking fixtures were verified. Focused map tests 25/25, browser-source
-  tests 194/194; production packaging 812 files. Local review assets are
+  tests 194/194, production packaging 812 files. Local review assets are
   `wenyu-dike-bends-comparison.svg` and `output/dike-network/comparison.jpg`.
 
 ## 2026-11-10 · Rejected left-dike strip experiment (OSM 47518902)
@@ -1494,7 +2388,7 @@ existing documentation and record concrete pitfalls here.
   contact. The new full-width result is 5.0113, with 2.7055 at centerline.
   Fifteen other ordinary ways clear the open-water mask and none worsens
   above exported precision. The town-wide width measure is 369.59.
-  The review uses the same crop and projection for both full alignments;
+  The review uses the same crop and projection for both full alignments,
   orange traces come from exact segment intervals on river and lake cells.
 - Translate the dike and its feeders together, then scale the strip across
   each bend. Split edges at triangle boundaries to retain the same mapping
@@ -1503,7 +2397,7 @@ existing documentation and record concrete pitfalls here.
   the original approach while both the bridgehead and three-way junction
   retain their coordinates. The 1.5431-unit approach between OSM nodes
   3351127195 and 605038669 has zero length clear at full dike width. The
-  projected spread of each bridge must be checked over the complete deck;
+  projected spread of each bridge must be checked over the complete deck,
   a crossing can slide from one deck segment to the next.
 - `wenyu-left-dike-shapes.json` records source stations and synthetic
   shape vertices. Both navigation compilers read them. A virtual bend has
@@ -1544,7 +2438,7 @@ existing documentation and record concrete pitfalls here.
   and all vertices of their connecting streets were excluded, then other
   ways sharing displaced junctions were checked until the set stabilized.
   The pilot designs, strip-shape files and authoring traces are historical.
-  The surface compiler now supplies the overlay, occupancy and walker paths;
+  The surface compiler now supplies the overlay, occupancy and walker paths,
   the two navigation compilers use the original OSM edges with its export.
 - Rebuild with `moon run scripts/rebuild-wenyu-bank.mbtx`. To compare a saved
   strip build with the current export, pass its scene/audit directory and an
@@ -1560,7 +2454,7 @@ existing documentation and record concrete pitfalls here.
   approach. Pinning every dry junction answers a different question.
   Run `moon run scripts/trial-wenyu-dike-group.mbtx` from the calibrated main
   worktree. The script writes its audit and same-scale comparison to
-  `output/left-dike-group/`; the selected parameters are recorded in
+  `output/left-dike-group/`, the selected parameters are recorded in
   `docs/project/wenyu-left-dike-group-trial.json`.
 - The 22 ground ways on the dike, greenway and immediate branches travel with
   19 adjoining park paths under one affine map. Translation and positive
@@ -1573,7 +2467,7 @@ existing documentation and record concrete pitfalls here.
   crossing-preserving fit reduces full-width dike contact from 84.5380 to
   76.2415 and group contact including approaches from 146.3902 to 138.5337.
   The two principal compressions are 6.0085% and 0.1978%. Parameter trials
-  include refined and repeated candidates; these are sampled minima.
+  include refined and repeated candidates, these are sampled minima.
 - Optimizing the dike alone can give zero with both bridges connected. The
   selected zero-contact candidate still has 3.7014 units of wet pavement over
   the group and introduces 64 exterior crossing or contact conflicts while
@@ -1763,33 +2657,33 @@ existing documentation and record concrete pitfalls here.
   A named OSM landuse polygon is an imagery window, not proof of title, phase, or an
   individual tenant's building number. Multi-sheet plans must register to one combined
   parcel drawing: even individually correct footprints can erase the separating street.
-  Digitise individual review windows rather than contact-sheet coordinates. Accept
+  Digitise individual review windows instead of contact-sheet coordinates. Accept
   street arrivals only from the shipped walking graph component: the closest tagged
   sidewalk to Greenland Cloud Valley was disconnected from Future Center.
 
 - Test a fresh district deep link before creating an avatar. Read the active tool
   from the town model, even when onboarding hides its dock button. The town
-  canvas owns touch: one-finger drag pans; a two-finger gesture preserves the
+  canvas owns touch: one-finger drag pans, a two-finger gesture preserves the
   world point under its moving midpoint. A drag or pinch must never pick a
   building or dispatch a ground click on release. In embedded 3D rooms, turning
   off rotation should leave drag-to-pan available.
 - Street scenery is presentation-only. Generate motor lanes from the corrected
   dry surface lines, not the walking graph. Keep static cars in the canonical
-  3D source for map baking; substitute moving cars only in the interactive
+  3D source for map baking, substitute moving cars only in the interactive
   studio. Do not add vehicle motion or simulated telemetry inside machine rooms.
 
 
 ### 住宅与园区外立面（2026-11-11）
 
-- 研究楼体的原始米制轮廓、顺序和稳定楼号是 3D 与小镇共用的立面坐标。不要按相机投影后的屏幕边长重新排窗；缩放或旋转会让同一面墙改变开间。地图只给通过原有岸线、道路和占地检验的楼体绘制对应立面。
-- 星科按集团实景区分深色实墙、横向条窗、玻璃段和银灰板；机器人园按公开鸟瞰图区分白色深框和深色玻璃；星耀、国誉、寰宇参考公开方案图。其他项目采用用途研究，未核验的开间、材料和夜景不可作为竣工事实。来源在 [项目核对表](science-city-estates.md) 和各项目查看器的“资料与依据”。
-- 专用地标修改后需重烘焙城镇投影；研究楼体使用共用的米制立面规则和按可见面缓存的地图贴片。地图背景建筑则使用 MoonBit 的按用途与可见方向生成的简化立面。
+- 研究楼体的原始米制轮廓、顺序和稳定楼号是 3D 与小镇共用的立面坐标。不要按相机投影后的屏幕边长重新排窗，缩放或旋转会让同一面墙改变开间。地图只给通过原有岸线、道路和占地检验的楼体绘制对应立面。
+- 星科按集团实景区分深色实墙、横向条窗、玻璃段和银灰板，机器人园按公开鸟瞰图区分白色深框和深色玻璃，星耀、国誉、寰宇参考公开方案图。其他项目采用用途研究，未核验的开间、材料和夜景不可作为竣工事实。来源在 [项目核对表](science-city-estates.md) 和各项目查看器的“资料与依据”。
+- 专用地标修改后需重烘焙城镇投影，研究楼体使用共用的米制立面规则和按可见面缓存的地图贴片。地图背景建筑则使用 MoonBit 的按用途与可见方向生成的简化立面。
 
-- [逐栋位置及立面复核](science-city-building-review.md)区分门牌、屋面投影、楼脚、园区竣工实景和四向立面。逸园 12 个法定楼号分为 14 个体量；按开发商附件中的带号鸟瞰和逐单元层数配对。北排高楼的屋顶视差曾导致两段被院界裁掉。星科一期与二期 1 号厂房的面材、横带及凹口不同，按楼体选择外观。
+- [逐栋位置及立面复核](science-city-building-review.md)区分门牌、屋面投影、楼脚、园区竣工实景和四向立面。逸园 12 个法定楼号分为 14 个体量，按开发商附件中的带号鸟瞰和逐单元层数配对。北排高楼的屋顶视差曾导致两段被院界裁掉。星科一期与二期 1 号厂房的面材、横带及凹口不同，按楼体选择外观。
 
 ## 2026-11-11 · Regional map and building registration
 
-- The legacy camera migration uses the old wide zoom and center as its signature. A just-fitted Wenyu overview can have the same values, especially with reduced motion. Only migrate the legacy camera and verify the final fit after canvas input has mounted.
+- Legacy camera migration uses the old wide zoom and center as its signature. A just-fitted Wenyu overview can have the same values, especially with reduced motion. Only migrate the legacy camera and verify the final fit after canvas input has mounted.
 - In a multi-parcel plan the same building number can recur, and postal POIs can disagree with the design sequence. Use phase-qualified controls and check direction, retained support and actual project bounds. Huanyu’s numeric subset admitted an implausible rotation. Its independently identified north/south parcels give the stable fit.
 - A good footprint overlap can still cover a courtyard. Check both outer and inner rings against the image. Prefer a unique reference inside the enclosure for a previously rejected roof. See [regional checks, source and build workflow](science-city-regional-map.md).
 
@@ -1797,11 +2691,11 @@ existing documentation and record concrete pitfalls here.
 
 - Do not equate the planning reference's 75 stable road enclosures with a
   partition derived from the displayed OSM overlay. Core building placement
-  checks occupied cells and frontage; exterior lots use world-grid candidates.
+  checks occupied cells and frontage, exterior lots use world-grid candidates.
 - The historical `waterSamplesAfter` mixes river `r`, lake `l` and bridge `b`
   terrain cells even after excluding ways tagged bridge/tunnel/ford. Keeping
   the original gentle projection and sampling scheme, strict `r`+`l` counts
-  are 641/1327 (左堤路), 373/1498 (右堤路), and 263/958 (绿道昌平段); bridge-cell
+  are 641/1327 (左堤路), 373/1498 (右堤路), and 263/958 (绿道昌平段), bridge-cell
   counts are 92, 54, 12 separately. These are design-grid samples, not lengths
   or surveyed encroachments. The public 8443 unshifted overlay and terrain
   labels matched the local asset hashes during the audit. No map changes.
@@ -1811,46 +2705,46 @@ existing documentation and record concrete pitfalls here.
 - Read `CLUSTER_REFRESH_20261111.md` for source provenance, artifact digests,
   services, backups and acceptance. The ordinary checkout is on an older
   mobile-review branch. Latest Town was built from fetched `github/main`
-  ef19c952 in `/Users/kq/Workspace/moontown-release-20261111`; the compatibility
+  ef19c952 in `/Users/kq/Workspace/moontown-release-20261111`, the compatibility
   fix and HTTP regression are on `codex/cluster-refresh-20261111` there.
 - All three personal launch profiles, the active Desk workspace, public Town,
   shared Robo and management-node Desk/Town user services were upgraded.
   Existing volumes, permissions and companion/model services are preserved.
   GPU nodes, GLM pause state, training and ComfyUI were not changed.
 - A real login exposed `account-sha256:<hex>` versus the browser's canonical
-  `account-<64 hex>` scope contract. Strip the backend digest tag; never relax
+  `account-<64 hex>` scope contract. Strip the backend digest tag, never relax
   the frontend storage-isolation guard. Native public tests 3/3, browser scope
   tests 7/7 and the real signed-in map passed. The stopped allowed GLM model
-  still blocks new private handoffs; that is separate from login success.
+  still blocks new private handoffs, that is separate from login success.
 - Preserve legacy nested MoonBit module metadata in snapshots. Preserve base
   image glibc/loader when adding host-built binaries. A static UI image is not
-  a full Town runtime; package the launcher-required policy templates too.
+  a full Town runtime, package the launcher-required policy templates too.
 - Private build/source/state backups and final inventories are on management
   node .173 under `moon-public/work/products-20261111-r1`. New shared releases
-  are `moondesk-20261111-r1` and `moontown-20261111-r1`; old releases remain.
+  are `moondesk-20261111-r1` and `moontown-20261111-r1`, old releases remain.
   Keep the first state backup when retrying, and wait for real endpoint health
-  after rollout rather than treating a ready/stale Deployment count as HTTP
+  after rollout instead of treating a ready/stale Deployment count as HTTP
   acceptance. Failed historical Pods are not live state writers.
 
 ## 2026-11-17 · Standalone .25 GRUB repair
 
 - User's test machine 192.168.2.25 is not a cluster node. Used management only
-  as an SSH jump; no cluster mutation or enrollment. Old access port 32122
-  closed before key exchange; existing direct management port 32123 worked
+  as an SSH jump, no cluster mutation or enrollment. Old access port 32122
+  closed before key exchange, existing direct management port 32123 worked
   with its current key/host-key identity. SSH config was not rewritten.
-- Arch ISO was BIOS-booted. Samsung 1TB contains Arch; ZHITAI 2TB Ubuntu
-  22.04.5. Old Arch GRUB default selected an absent Windows EFI UUID; its
+- Arch ISO was BIOS-booted. Samsung 1TB contains Arch, ZHITAI 2TB Ubuntu
+  22.04.5. Old Arch GRUB default selected an absent Windows EFI UUID, its
   Ubuntu entries referenced removed kernel files. Ubuntu EFI was empty and
   its fstab referenced the absent UUID. See
   `output/grub-repair-20261117/REPAIR.md` and its original-files archive.
 - At user's explicit correction, restored Arch GRUB as primary, with Ubuntu
   first/default and Arch retained second. `09_ubuntu` uses Ubuntu root UUID
   and maintained `/boot/vmlinuz` + `/boot/initrd.img` symlinks. Reinstalled
-  Arch native and fallback EFI; restored Ubuntu signed EFI independently and
+  Arch native and fallback EFI, restored Ubuntu signed EFI independently and
   fixed its fstab. All changes backed up on both systems and this Mac.
 - Syntax, EFI type, root UUID, kernel paths and unchanged partition tables
   passed. All repair mounts unmounted and disks synced. Physical reboot into
-  Samsung UEFI/GRUB then Ubuntu is pending user confirmation; do not claim
+  Samsung UEFI/GRUB then Ubuntu is pending user confirmation, do not claim
   OS boot acceptance before observing it. BIOS live mode cannot set EFI
   NVRAM. Do not install BIOS GRUB by altering these GPT partition tables.
 
@@ -1864,7 +2758,7 @@ existing documentation and record concrete pitfalls here.
   rejoined under `lunanexa-gpu-180` on boot. To keep the machine standalone,
   cordoned that existing record, then used user-supplied sudo authentication
   to stop and disable its k3s-agent. Verified inactive/dead/disabled. No join
-  command was issued; no software/data removed. Do not uncordon or enable it
+  command was issued, no software/data removed. Do not uncordon or enable it
   without a new user request. Credentials were not saved in project files.
 
 ### .191 slow shutdown investigation
@@ -1872,49 +2766,49 @@ existing documentation and record concrete pitfalls here.
 - Read-only journals show three consecutive boots spending ~90 seconds on
   `session-1.scope`, then killing remaining `sogoupinyin-ser` processes.
   `output/grub-repair-20261117/SHUTDOWN_DIAGNOSIS.md` records timestamps and
-  boundaries; private raw log `previous-boot-shutdown.log` retains evidence.
+  boundaries, private raw log `previous-boot-shutdown.log` retains evidence.
 - Existing user@.service 5-second timeout does not affect the login session
   scope's actual 90-second timeout. Do not conflate those units or label the
   old k3s-agent as this bottleneck: it stopped in ~0.066 seconds in boot -1.
-- Startup separately takes ~56 seconds; it is not shutdown time. No reboot,
+- Startup separately takes ~56 seconds, it is not shutdown time. No reboot,
   active input-method kill, package change or timeout change was performed.
   Next repair should preserve Chinese input and verify the Sogou lifecycle
-  with an actual shutdown/reboot comparison rather than claim it is fixed.
+  with an actual shutdown/reboot comparison instead of claim it is fixed.
 
 ### .191 Sogou lifecycle repair applied; no further testing
 
 - At user's repair request, installed two per-user Sogou units and XDG
   autostart overrides. Use Type=forking for these daemonizing binaries,
-  PartOf=graphical-session.target and After=dbus.service. Stop watchdog first;
+  PartOf=graphical-session.target and After=dbus.service. Stop watchdog first,
   call SogouImeServerExit before a Sogou-only 3-second cleanup fallback.
   Keep vendor packages, dictionaries and global timeouts unchanged.
 - Existing Sogou processes migrated into dedicated user service cgroups.
-  A stop/restart took 4.36 seconds; both services and D-Bus owners recovered,
+  A stop/restart took 4.36 seconds, both services and D-Bus owners recovered,
   and Fcitx still advertised enabled Chinese Sogou. Internal Sogou threads
-  still required the targeted fallback; do not claim upstream code was fixed.
+  still required the targeted fallback, do not claim upstream code was fixed.
 - User then explicitly said **no reboot** and **no testing**. No reboot was
-  issued. Stop here; do not resume tests automatically. Whole-machine shutdown
+  issued. Stop here, do not resume tests automatically. Whole-machine shutdown
   and next-login behavior are unverified. See
   `output/grub-repair-20261117/SHUTDOWN_REPAIR.md` for applied files, backup and
   rollback. The active desktop/input method and disabled k3s-agent are retained.
 
 ### .191 ToDesk desktop crash repair — 2026-11-19
 
-- New explicit user request authorized ToDesk-only diagnosis and repair; prior
+- New explicit user request authorized ToDesk-only diagnosis and repair, prior
   no-reboot restriction and independent-machine setup remain. Do not resume
   earlier shutdown tests or operate its build VM as part of this repair.
 - Old 4.8.6.2 daemon was healthy but the frontend segfaulted after ~4 seconds
   in its bundled HTML renderer (`determine_style`/`window_frame_ctl`). Fresh
-  application data, accessibility-environment and XIM probes did not fix it;
+  application data, accessibility-environment and XIM probes did not fix it,
   missing libraries, disk capacity and Wayland were not the observed cause.
 - User downloaded official Ubuntu amd64 4.9.8.1 after the vendor download's
   CAPTCHA blocked automation. Transfer SHA-256 matched. Backed up old package
   files, service, launchers and user state before dpkg upgrade. Private 0600
   rollback archive on .191: `~/.local/state/todesk-repair-20261119/before-upgrade.tgz`.
-- Installed app remains open with a viewable X11 window; new daemon active,
+- Installed app remains open with a viewable X11 window, new daemon active,
   no restart loop, IPC listener present, no repeated old crash signature.
   End-to-end external remote-control session was not tested. Existing vendor
-  autostart matches the new package; no persistent workaround was required.
+  autostart matches the new package, no persistent workaround was required.
 - Only ToDesk was restarted. No reboot, build-guest action, cluster join,
   global display/input/accessibility change or configuration reset. Verified
   k3s-agent still inactive/disabled. Full evidence and scope limitations:
@@ -1926,7 +2820,7 @@ existing documentation and record concrete pitfalls here.
   repair directory's extracted update/control files, fresh diagnostic profile
   and redundant installer copy. Working 4.9.8.1, current settings, original
   user state and the Mac's downloaded installer are retained. No restart or
-  reboot; full old binary rollback is no longer available.
+  reboot, full old binary rollback is no longer available.
 
 ### .191 ToDesk lag investigation — 2026-11-19, pending UI control
 
@@ -1934,41 +2828,41 @@ existing documentation and record concrete pitfalls here.
   aggregate instead reports 4480×2520 VP8/libvpx software decode, target60,
   mean42.055/min28/max50 fps and12 decode stalls/3063ms. These are historical
   aggregates, not a fresh controlled test. Current connection requests60fps.
-- Decoder thread is busy; GPU decode utilization stayed0% in four samples.
+- Decoder thread is busy, GPU decode utilization stayed0% in four samples.
   Mapped NVIDIA libraries do not establish actual hardware decode. CPU is a
   homogeneous i9-7900X, not hybrid P/E cores. No scheduling workaround applied.
 - The user is actively controlling this Mac from .191. Avoid a reverse
   remote-control loop or an unannounced client restart. User cannot find
-  hardware-decoding controls. Native UI tools control only this Mac; explicit
+  hardware-decoding controls. Native UI tools control only this Mac, explicit
   permission requested for SSH command-based UI control on .191 and pending.
 - No settings/performance fix applied yet. Do not claim the lag is fixed or
   guess private configuration keys. Evidence and next action boundary:
   `output/todesk-repair-20261119/PERFORMANCE.md`.
-- User approved SSH UI control. Installed only xdotool/libxdo3; restored classic
+- User approved SSH UI control. Installed only xdotool/libxdo3, restored classic
   ToDesk toolbar to expose Display → Advanced. Renderer acceleration and
   hardware decode/encode preference were already on, vertical sync off,
   fixed frame rate off. Clicked fixed-fps control, but final state/performance
-  remains unverified; action log alone is insufficient.
+  remains unverified, action log alone is insufficient.
 - User confirmed intentionally closing the remote connection, then could not
-  reopen. Desktop PID104832 stayed hidden and ignored SIGTERM; cleared only
+  reopen. Desktop PID104832 stayed hidden and ignored SIGTERM, cleared only
   its user unit and relaunched installed client as PID140647. Main window is
-  viewable; daemon PID104717 stayed active with zero restarts. No reboot,
+  viewable, daemon PID104717 stayed active with zero restarts. No reboot,
   settings reset or build-VM change. Task's transient client stop timeout is5s.
 - Actual reconnect dialog now says account permits one simultaneous controlling
   device, occupied by host466932609. Asked permission before disconnecting
-  that different host; no account/purchase/other-session action performed yet.
+  that different host, no account/purchase/other-session action performed yet.
   Do not mislabel it a stale .191 connection or claim reconnection is fixed.
 - Follow-up15:01–15:30: user had reconnected and reported10fps. Read actual
   per-device JSON config and logs. Historical received/decoded fps~42–47,
-  rendered~8–10; do not confuse decoder throughput with presentation rate.
-  GPU driver/GLX is healthy; no driver update. Low-level .xlog is encrypted.
+  rendered~8–10, do not confuse decoder throughput with presentation rate.
+  GPU driver/GLX is healthy, no driver update. Low-level .xlog is encrypted.
 - Enabled and verified hardware-decode preference (saved PreferHardDecode=1),
-  but live VP8 remained software. A Smooth-quality trial was reverted; final
+  but live VP8 remained software. A Smooth-quality trial was reverted, final
   Quality=2/High.60fps target and fixed-frame preference were already enabled.
-- Found logged4480-wide VP8 stream exceeds NVIDIA's documented4096VP8 limit;
+- Found logged4480-wide VP8 stream exceeds NVIDIA's documented4096VP8 limit,
   this is a real incompatibility but not proof of the only fallback reason.
   At15:26 selected ToDesk remote1920×1080HiDPI, physical3840×2160, preserving
-  HiDPI and High quality. This changes the sending Mac workspace; .191's
+  HiDPI and High quality. This changes the sending Mac workspace, .191's
   monitor stays4K60. User then reported60fps. No session/service restart.
 - GPU counters still do not show active ToDesk NVDEC after that result. Report
   the effective resolution/rendering-load change, not a proved GPU decode fix.
@@ -1976,32 +2870,32 @@ existing documentation and record concrete pitfalls here.
   settings and remaining limits are in the performance report.
 - Follow-up15:42–15:43: a temporary PID-filtered uprobe of ToDesk's log
   appender captured live plaintext before encrypted xlog writing. Removed the
-  task-owned probe afterward; no process-memory patch or restart. Twelve
+  task-owned probe afterward, no process-memory patch or restart. Twelve
   reports show3840×2160 VP8/libvpx, rendered57–60fps, quality2. Hardware
-  decoding remains inactive; this was steady-state capture, not a captured
+  decoding remains inactive, this was steady-state capture, not a captured
   initialization failure. Root-private raw trace retained in the repair
-  directory on .191; selected metrics saved locally in the report's ui folder.
+  directory on .191, selected metrics saved locally in the report's ui folder.
 - Desktop currently locked (loginctl LockedHint=yes, GNOME ScreenSaver=true).
   XWD still returns the underlying window, but menus do not receive input.
-  User asked to unlock locally; do not bypass the screen lock or misdiagnose
+  User asked to unlock locally, do not bypass the screen lock or misdiagnose
   the blocked clicks as an app hang. Need native codec/decode selection test
   once unlocked, preserving current4K60/High. Build VM untouched.
 - Nov23 recurrence: reconnect log selected2240×1260HiDPI again at11:26
   (physical4480×2520). User reported21fps, then independently selected
   1920×1080HiDPI at11:42:57 and confirmed recovery. A subsequent20-second
   PID-filtered trace verified3840×2160, High/quality2 and four rendered
-  reports59,59,60,60fps. Still VP8/libvpx; GPU decoding is not fixed.
+  reports59,59,60,60fps. Still VP8/libvpx, GPU decoding is not fixed.
   No evidence establishes why the larger mode returned or a persistent
-  reconnect fix. Probe removed/absence verified; no restart, VM or cluster
+  reconnect fix. Probe removed/absence verified, no restart, VM or cluster
   operation. Evidence: `output/todesk-repair-20261123/REPORT.md`.
 - Nov23 later: attempted persistence/GPU investigation after explicit request.
-  Saved profile still follows remote (ResolutionX/Y=-1); no config change.
-  Reconnection blocked by one-channel account limit occupied by137815886;
+  Saved profile still follows remote (ResolutionX/Y=-1), no config change.
+  Reconnection blocked by one-channel account limit occupied by137815886,
   did not disconnect it. User then said no testing, requested only restart
   of .191 ToDesk. Stopped frontend, restarted todeskd.service (PID886370,
   active/running), relaunched frontend with existing environment. Temporary
   trace probe removed/absence verified. No VM/reboot/quality/resolution change.
-  Persistence and GPU decode are still unresolved; do not resume tests unless
+  Persistence and GPU decode are still unresolved, do not resume tests unless
   newly requested.
 
 ### .191 network activation notifications — 2026-11-23
@@ -2011,27 +2905,27 @@ existing documentation and record concrete pitfalls here.
   udev/modinfo identify Huawei pcivnic host driver, not a build-VM bridge.
 - Backed up original runtime keyfile/profile in root-private
   `/root/network-repair-20261123/`. Deleted only UUID
-  `684e00ca-6e29-3b6b-b27b-5d77f4ac5ba0`; installed matching-only-endvnic
+  `684e00ca-6e29-3b6b-b27b-5d77f4ac5ba0`, installed matching-only-endvnic
   managed=0 config `/etc/NetworkManager/conf.d/90-ignore-ascend-endvnic.conf`.
-  Reloaded conf without restarting NM; set live endvnic unmanaged. Verified
+  Reloaded conf without restarting NM, set live endvnic unmanaged. Verified
   loaded config, unmanaged state, deleted profile and intact LAN/robot routes.
 - Do not unload Ascend drivers or delete the interface as a stale VM network.
-  Main192.168.2.191/enp4s0 and robot192.168.55.101/eno1 retained; no VM,
+  Main192.168.2.191/enp4s0 and robot192.168.55.101/eno1 retained, no VM,
   reboot, cluster, other-host or ToDesk operation. Evidence/rollback:
   `output/network-repair-191-20261123/REPORT.md`.
 
 ## 2026-11-29 · MoonBit 1.0 RC1 source migration
 
-- Inventory includes both `src/ui/rabbita-town` and `src/ui/landmark-studio`;
+- Inventory includes both `src/ui/rabbita-town` and `src/ui/landmark-studio`,
   scanning only a root `ui/` directory misses them. Check browser entrypoints
   explicitly as well as the native root and keep test imports in WB scope.
 - Reserved source identifiers keep their original JSON keys through derive
-  field renames. New case-insensitive HTTP keys preserve original spelling;
+  field renames. New case-insensitive HTTP keys preserve original spelling,
   normalize at old String-map boundaries. Use errdefer for cancellation cleanup.
 - Do not use bulk IDE rename for Unicode-rich sources: an earlier migration
   attempt corrupted UTF-16 offsets. Use semantic navigation and source-checked
-  edits; automation and safe lexical transforms are retained as .mbtx evidence.
-- Static HTML uses the public renderer; effect tests mount an isolated DOM and
+  edits, automation and safe lexical transforms are retained as .mbtx evidence.
+- Static HTML uses the public renderer, effect tests mount an isolated DOM and
   use the supported command runtime. Await async tests and keep fixture globals
   alive until their command resolves. No framework-private VDOM/command hacks.
 - Retained compatibility projections and WB traits have declaration-level lint
@@ -2042,7 +2936,7 @@ existing documentation and record concrete pitfalls here.
 - Full suite evidence and the current test outcome are in LunaNexa's
   `docs/MOONBIT_1_SUITE_MIGRATION_20261129.md` and its referenced private logs.
 - Array-to-FixedArray FFI adapters must preserve cache ownership: mesh buffers
-  are cached on the mesh and invalidated on mutation; installation arrays cross
+  are cached on the mesh and invalidated on mutation, installation arrays cross
   as opaque JS Value identity keys, never as inspected JS arrays. Water ripples
   query live prefix occupancy without copying the entire grid every frame.
 - Install async browser globals only after the synchronous driver yields. Save,
@@ -2051,24 +2945,24 @@ existing documentation and record concrete pitfalls here.
   from the current core map. Regenerate it from the current arrival component,
   using the original OSM source in the retained `moontown-main-shore` worktree as
   the script's optional input. Core geometry, all four exit positions/directions
-  and river mouths stay unchanged. Rebuilds are deterministic; full browser tests
+  and river mouths stay unchanged. Rebuilds are deterministic, full browser tests
   pass 919/919, including bidirectional four-gate connectivity.
 
 ## 2026-11-29 · Migration integration into main
 
-- The existing `main` worktree is `moontown-main-shore`; qualify the merge in
+- The existing `main` worktree is `moontown-main-shore`, qualify the merge in
   an isolated worktree with committed dependency refs so ongoing work is not
   included in the checks or rewritten. Preserve the eight newer exhibition/ELF
   commits already on main.
 - Generated `landmark-studio/navigation.json` is Git-ignored and differs between
   the main and migration worktrees. Use main's input when qualifying its merged
-  tree; the four-exit regression also passes against that input. Do not silently
+  tree, the four-exit regression also passes against that input. Do not silently
   replace main's navigation asset with the migration checkout's copy.
 - Merge checks and preservation evidence are retained in LunaNexa's
   `output/moontown-main-merge-20261129/`.
 - RC1 interprets structured native linker settings as executable configuration
   unless package kind is explicit. `image_preview`, `creative_contest` and
-  `activity_curation` are foreign libraries; keep their C stubs and linker flags.
+  `activity_curation` are foreign libraries, keep their C stubs and linker flags.
   Run the production native build as well as checks/tests to catch missing-main
   link failures on these packages.
 

@@ -28,26 +28,26 @@ links, and no source bytes or Book/Town records are changed.
 Selected CSV keeps all original headers/columns and source row order. It uses
 the existing spreadsheet-safe export: formula-leading cells are prefixed with
 an apostrophe, including negative coordinate strings. For exact bytes use the
-original download; for reimportable geometry use GeoJSON. CSV safety prefixes
+original download, for reimportable geometry use GeoJSON. CSV safety prefixes
 must be removed deliberately before such a CSV can be mapped back to numbers.
 
 ## Supported inputs and limits
 
-- Existing bounded UTF-8 CSV/TSV parser: header first; quoted separators,
-  escaped quotes and quoted newlines; CRLF/LF/CR and BOM supported.
-- Four distinct explicit columns; blank names/categories are retained as empty
+- Existing bounded UTF-8 CSV/TSV parser: header first, quoted separators,
+  escaped quotes and quoted newlines, CRLF/LF/CR and BOM supported.
+- Four distinct explicit columns, blank names/categories are retained as empty
   text. Coordinates are finite WGS84 decimal degrees. Surrounding coordinate
-  whitespace and scientific notation are accepted; latitude is -90 to 90,
+  whitespace and scientific notation are accepted, latitude is -90 to 90,
   longitude -180 to 180. Zero is valid. Decimal commas, DMS and projected/local
   coordinates are unsupported. The operator is responsible for the coordinate
-  system; ranges cannot detect a plausible but wrong mapping.
+  system, ranges cannot detect a plausible but wrong mapping.
 - At most 1 MiB source text, 128 columns, 100,000 cells, 2,000 places and 1 MiB
   derived GeoJSON. Repeated header preservation can reach the derived limit
   before the source limit. A malformed row or coordinate rejects the complete
   intake and reports its data-row number. There is no partial-row import.
 - The schematic is the existing local view, at most 100 whole features and
   2,000 positions. All accepted places remain searchable/selectable/exportable.
-  North is up, axes scale independently; no basemap, geocoding, routing, external
+  North is up, axes scale independently, no basemap, geocoding, routing, external
   map service or live location. For a separate Polygon boundary file, use the local
   [table-to-zone join command](TABLE_ZONE_JOIN.md) to export all assignments,
   overlaps and unmatched places. The drawer itself remains a one-file view.
@@ -66,7 +66,7 @@ places_export assets/samples/table-places/venues.csv csv 2 3 1 4 csv reception
 places_export assets/samples/table-places/landmarks.tsv tsv 2 3 1 4 geojson ""
 ```
 
-An empty query includes all rows; filtering is case-insensitive name/category
+An empty query includes all rows, filtering is case-insensitive name/category
 substring matching. Invalid mappings, malformed inputs and unreadable files fail
 without an export on stdout. `--help` describes the interface.
 

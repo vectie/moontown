@@ -18,13 +18,13 @@ require two-Book bridges and an experiment falsifier.
 
 ## Document protocol fit
 
-- Source of truth: immutable existing collaboration revisions and retained work;
+- Source of truth: immutable existing collaboration revisions and retained work,
   the new proposal is serialized in the new saved draft question.
 - Protocol owner: existing Collaboration authoring service, with one explicit
   oneoff-followup operation. No parallel scheduler or runner.
 - Agent roles: the successful source Books independently challenge the shared
   proposal through the existing explicitly launched one-off runtime.
-- Ledgers: the original source/result/review histories remain unchanged; the
+- Ledgers: the original source/result/review histories remain unchanged, the
   new ID gets its own saved revisions and run/result/review records.
 - Review gate: a new draft is unrun. No inherited result approval. Book keeps
   its own acceptance gates after the normal result review and submission path.
@@ -35,13 +35,13 @@ require two-Book bridges and an experiment falsifier.
 ## Acceptance and recovery
 
 - At least two completed retained contributions, each linked to its original
-  participant and sources; failed Books remain named and never become evidence.
-- Each excerpt must be an exact substring of its retained output; browser-sent
+  participant and sources, failed Books remain named and never become evidence.
+- Each excerpt must be an exact substring of its retained output, browser-sent
   source/run/output identity cannot override the server-derived references.
-- Question/result changes invalidate form notes; interrupted requests preserve
+- Question/result changes invalidate form notes, interrupted requests preserve
   them. A same-ID exact retry uses the existing save guard. A conflicting ID or
-  changed current source blocks rather than overwriting.
-- New input snapshots explicitly recapture current original Book paths; prior
+  changed current source blocks instead of overwriting.
+- New input snapshots explicitly recapture current original Book paths, prior
   output excerpts and prior source identities remain distinct historical data.
 - Source preparation, run launch, result review and Book acceptance remain
   separate existing actions. No autonomous emergence, saved time or real
@@ -52,7 +52,7 @@ require two-Book bridges and an experiment falsifier.
 Run the focused contract script from any working directory. It compiles the
 exact production core package with the pinned standard library, executes its
 real tests, and verifies generated interface identity. Host/API/storage and UI
-checks need the exact paired MoonChat and declared dependency versions; no
+checks need the exact paired MoonChat and declared dependency versions, no
 substitutions are allowed. Full runtime/provider/browser qualification remains
 separate. The round's FEATURE.json records actual command outcomes.
 
@@ -68,7 +68,7 @@ manual and source-picker input changes.
 The host persistence/API fixture and rendered UI/payload fixture are authored
 but not executed. Host info, host integration test, root formatting and Rabbita
 check stop at the absent relative paired MoonChat workspace. Exact Town
-async 0.16.6 and Rabbita 0.14.0 dependency trees are also absent; restored caches
+async 0.16.6 and Rabbita 0.14.0 dependency trees are also absent, restored caches
 for other products are different versions and were not substituted. Direct
 pinned moonfmt parsed/formatted each changed MoonBit file separately. No
 browser, actual participant execution, provider or production acceptance is

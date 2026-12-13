@@ -4,7 +4,7 @@ To turn a selected JSON comparison group into an ordinary source-verified,
 saved/reopenable collaboration question, see [Source claim challenges](CLAIM_CHALLENGE.md).
 
 Use `claim_compare` to bring a small, explicitly selected set of Book claims into
-one readable comparison brief. Import CSV/TSV labels and exact source quotations;
+one readable comparison brief. Import CSV/TSV labels and exact source quotations,
 the command checks each quote against the selected local UTF-8 file and emits
 Markdown or structured JSON. It reads local snapshots and never starts a worker,
 fetches a URL, accepts knowledge, or changes a Book or source.
@@ -32,13 +32,13 @@ Only the named table and its selected source paths are read. `source_path` is
 relative to the explicitly supplied source directory, never the current Book
 catalog or table's directory. No other files are discovered. CSV/TSV supports
 quoted commas, tabs, quotes and multiline cells, CR/LF/CRLF records and UTF-8 BOM.
-All seven cells must be nonblank; all text, including IDs and surrounding spaces,
+All seven cells must be nonblank, all text, including IDs and surrounding spaces,
 is otherwise preserved exactly. Use an explicit context such as `unspecified`
 when necessary, understanding that those rows will be grouped together.
 
 Redirect only to a new file, never an input or live registry. The shell truncates
 an existing destination before this program runs. Success writes the full report
-to stdout; failure exits 1, writes stderr and leaves stdout empty. There is no
+to stdout, failure exits 1, writes stderr and leaves stdout empty. There is no
 partial report, silent missing-source skip, automatic normalization or repair.
 
 ## How to interpret the output
@@ -52,7 +52,7 @@ or other contexts remain separate even when their values differ.
 - `single_book`: one Book label, so there is no cross-Book comparison in that group
 
 These are exact-text comparisons, not semantic contradiction detection. `Yes` and
-`yes` are different; equivalent prose is not recognized. A matching quote proves
+`yes` are different, equivalent prose is not recognized. A matching quote proves
 that the quoted text exists in the captured bytes, not that the operator's value
 is entailed by it. Book labels are operator input, not authenticated identities.
 The command does not verify source ownership, truth, age, permission or semantic
@@ -66,14 +66,14 @@ or replay a decision. Use each Book's existing review process for any actual cha
 
 JSON retains all imported fields, group states, table SHA-256/byte count and each
 unique source path's SHA-256/byte count. Markdown contains the same source-backed
-claims and identities; JSON quoting makes controls and newlines visible, while
+claims and identities, JSON quoting makes controls and newlines visible, while
 Markdown punctuation is escaped so source text cannot create active links/HTML.
 Source content is not copied wholesale, only the selected exact quotes. Quotes
 may contain sensitive information: inspect the report before sharing it.
 
 Changing any captured source bytes changes its digest even if the selected quote
 still matches. If a quote disappears, the whole command fails. Re-run against a
-new stable snapshot to inspect a change; an old report is historical evidence and
+new stable snapshot to inspect a change, an old report is historical evidence and
 is never silently re-labelled current. Hashes are local integrity identifiers,
 not signatures or proof of a human review. The source table and source bytes are
 read separately, with no live-filesystem transaction or lock. The supported use
@@ -97,19 +97,19 @@ labels and text, not observations about an actual company.
 
 ## Bounds and failure behavior
 
-- Claim table: at most 1 MiB and 1–200 rows; each nonblank cell at most 16,384 UTF-16 code units
+- Claim table: at most 1 MiB and 1–200 rows, each nonblank cell at most 16,384 UTF-16 code units
 - Sources: at most 64 distinct paths, 256 KiB per file, 8 MiB combined
 - Successful output: at most 2 MiB, otherwise fail without truncation
 - Tables and sources must be regular files and valid UTF-8
 - Relative paths cannot be absolute, contain empty/dot/traversal segments,
-  backslashes or control characters; resolving outside the selected directory fails
-- Symlinks resolving inside that directory are supported; outside symlinks fail
+  backslashes or control characters, resolving outside the selected directory fails
+- Symlinks resolving inside that directory are supported, outside symlinks fail
 - Missing files, directories, FIFOs, malformed tables, duplicate IDs, unmatched
   quotes, invalid formats and all exceeded limits fail explicitly
 
 The portable `claim_comparison.source_paths` API validates the table and returns
 the selected paths. `claim_comparison.report` takes table bytes, a CSV/TSV delimiter,
-an exact path-to-bytes map and `json`/`markdown` format; it does no filesystem IO.
+an exact path-to-bytes map and `json`/`markdown` format, it does no filesystem IO.
 Extra or missing source-map entries fail. Both APIs return `Result` with errors.
 
 ## Build and focused verification

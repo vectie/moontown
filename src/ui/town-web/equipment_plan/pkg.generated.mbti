@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown-web/equipment_plan"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn assembly(name~ : String, detail~ : String, chapter~ : Int32, to~ : Double, installs~ : @js.Value, focus? : @js.Value, tool_target? : @js.Value) -> @js.Value
+
+pub fn inspection(kind~ : String, name~ : String, detail~ : String, chapter~ : Int32, from_time? : @js.Value, to~ : Double, samples? : @js.Value, metric~ : String, unit~ : @js.Value, limit~ : Double, measure~ : @js.Value, fixture~ : String, tool_target? : @js.Value, focus? : @js.Value, calibration? : @js.Value, fault~ : @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

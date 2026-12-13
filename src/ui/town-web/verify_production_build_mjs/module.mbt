@@ -22,7 +22,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         )
         let v_files : @bridge.V = @bridge.list([])
         for
-          item_2155 in @bridge.entries(
+          item_3590 in @bridge.entries(
             @bridge.checked_call(v_entries, "sort", [
               @bridge.value((v_left : @bridge.V, v_right : @bridge.V) => {
                 @bridge.call(@bridge.get(v_left, "name"), "localeCompare", [
@@ -31,7 +31,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               }),
             ]),
           ) {
-          let v_entry : @bridge.V = item_2155
+          let v_entry : @bridge.V = item_3590
           let v_relative_path : @bridge.V = @bridge.checked_call(
             @bridge.get(@bridge.get(bindings, "path"), "posix"),
             "join",
@@ -86,6 +86,120 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ) *
       @bridge.number(@bridge.value(1024)),
     )
+    let v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__a_r_c_h_i_v_e__b_y_t_e_s : @bridge.V = @bridge.value(
+      @bridge.number(@bridge.value(460)) * @bridge.number(@bridge.value(1024)),
+    )
+    let v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__b_y_t_e_s : @bridge.V = @bridge.value(
+      @bridge.number(@bridge.value(74)) * @bridge.number(@bridge.value(1024)),
+    )
+    let v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__g_z_i_p__b_y_t_e_s : @bridge.V = @bridge.value(
+      @bridge.number(@bridge.value(30)) * @bridge.number(@bridge.value(1024)),
+    )
+    let v__m_a_x__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__b_y_t_e_s : @bridge.V = @bridge.value(
+      @bridge.number(@bridge.value(43)) * @bridge.number(@bridge.value(1024)),
+    )
+    let v__m_a_x__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__f_a_m_i_l_y__b_y_t_e_s : @bridge.V = @bridge.value(
+      @bridge.number(@bridge.value(32)) * @bridge.number(@bridge.value(1024)),
+    )
+    let v__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__m_o_d_u_l_e_s : @bridge.V = @bridge.checked_call(
+      @bridge.list([
+        @bridge.value("equipment-workshop.js"),
+        @bridge.value("equipment-workshop-core.js"),
+        @bridge.value("equipment-workshop-layout.js"),
+        @bridge.value("equipment-workshop-record.js"),
+      ]),
+      "map",
+      [
+        @bridge.value((v_name : @bridge.V) => {
+          @bridge.value("landmark-studio/" + @bridge.text(v_name) + "")
+        }),
+      ],
+    )
+    let v__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__m_o_d_u_l_e_s : @bridge.V = @bridge.checked_call(
+      @bridge.list([
+        @bridge.value("trolley"),
+        @bridge.value("vacuum"),
+        @bridge.value("optics"),
+        @bridge.value("wet"),
+        @bridge.value("package"),
+      ]),
+      "map",
+      [
+        @bridge.value((v_family : @bridge.V) => {
+          @bridge.value(
+            "landmark-studio/equipment-manufacturing-" +
+            @bridge.text(v_family) +
+            ".js",
+          )
+        }),
+      ],
+    )
+    let v__c_u_t_a_w_a_y__e_n_t_r_y : @bridge.V = @bridge.value(
+      "landmark-studio/equipment-cutaway.js",
+    )
+    let v__t_r_o_l_l_e_y__r_i_g : @bridge.V = @bridge.value(
+      "landmark-studio/equipment-cutaway-geometry.js",
+    )
+    let v__p_a_c_k_a_g_i_n_g__r_i_g : @bridge.V = @bridge.value(
+      "landmark-studio/equipment-cutaway-package-rig.js",
+    )
+    let v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__f_a_m_i_l_i_e_s : @bridge.V = @bridge.checked_construct(
+      @bridge.global("Map"),
+      [
+        @bridge.checked_call(
+          @bridge.list([
+            @bridge.list([
+              @bridge.value("st"),
+              @bridge.list([v__t_r_o_l_l_e_y__r_i_g]),
+            ]),
+            @bridge.list([@bridge.value("vacuum"), @bridge.list([])]),
+            @bridge.list([@bridge.value("optics"), @bridge.list([])]),
+            @bridge.list([@bridge.value("wet"), @bridge.list([])]),
+            @bridge.list([
+              @bridge.value("package"),
+              @bridge.list([v__p_a_c_k_a_g_i_n_g__r_i_g]),
+            ]),
+            @bridge.list([
+              @bridge.value("test-cell"),
+              @bridge.list([v__p_a_c_k_a_g_i_n_g__r_i_g]),
+            ]),
+          ]),
+          "map",
+          [
+            @bridge.value((arg_0 : @bridge.V) => {
+              let group_2115 : @bridge.V = arg_0
+              let v_family : @bridge.V = @bridge.get(group_2115, "0")
+              let v_dependencies : @bridge.V = @bridge.get(group_2115, "1")
+              @bridge.list([
+                @bridge.value(
+                  "landmark-studio/equipment-cutaway-" +
+                  @bridge.text(v_family) +
+                  ".js",
+                ),
+                v_dependencies,
+              ])
+            }),
+          ],
+        ),
+      ],
+    )
+    let v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__m_o_d_u_l_e_s : @bridge.V = @bridge.list(
+      @bridge.spread([
+        @bridge.list([v__c_u_t_a_w_a_y__e_n_t_r_y]),
+        @bridge.list([v__t_r_o_l_l_e_y__r_i_g]),
+        @bridge.call(@bridge.global("Array"), "from", [
+          @bridge.checked_call(
+            v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__f_a_m_i_l_i_e_s,
+            "keys",
+            [],
+          ),
+        ]),
+        @bridge.list([v__p_a_c_k_a_g_i_n_g__r_i_g]),
+        @bridge.list([
+          @bridge.value("landmark-studio/equipment-cutaway-references.js"),
+        ]),
+      ]),
+    )
     let v__r_e_q_u_i_r_e_d__b_r_o_w_s_e_r__f_i_l_e_s : @bridge.V = @bridge.checked_call(
       @bridge.global("JSON"),
       "parse",
@@ -130,13 +244,31 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v__t_r_a_n_s_f_o_r_m_e_d__s_t_u_d_i_o__f_i_l_e_s : @bridge.V = @bridge.checked_construct(
       @bridge.global("Set"),
       [
-        @bridge.list([
-          @bridge.value("landmark-studio/fab-model.js"),
-          @bridge.value("landmark-studio/fab.js"),
-          @bridge.value("landmark-studio/models.js"),
-          @bridge.value("landmark-studio/navigation.json"),
-          @bridge.value("landmark-studio/vendor/moonrend-v1.js"),
-        ]),
+        @bridge.list(
+          @bridge.spread([
+            @bridge.call(@bridge.global("Array"), "from", [
+              v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__m_o_d_u_l_e_s,
+            ]),
+            @bridge.call(@bridge.global("Array"), "from", [
+              v__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__m_o_d_u_l_e_s,
+            ]),
+            @bridge.list([@bridge.value("landmark-studio/equipment.js")]),
+            @bridge.list([@bridge.value("landmark-studio/equipment-campus.js")]),
+            @bridge.list([
+              @bridge.value("landmark-studio/equipment-rendering.js"),
+            ]),
+            @bridge.call(@bridge.global("Array"), "from", [
+              v__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__m_o_d_u_l_e_s,
+            ]),
+            @bridge.list([@bridge.value("landmark-studio/fab-model.js")]),
+            @bridge.list([@bridge.value("landmark-studio/fab.js")]),
+            @bridge.list([@bridge.value("landmark-studio/models.js")]),
+            @bridge.list([@bridge.value("landmark-studio/navigation.json")]),
+            @bridge.list([
+              @bridge.value("landmark-studio/vendor/moonrend-v1.js"),
+            ]),
+          ]),
+        ),
       ],
     )
     let v_dist_files : @bridge.V = @bridge.resolve(
@@ -151,44 +283,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         v_asset_root,
       ]),
     )
-    let v_source_style_paths : @bridge.V = @bridge.checked_call(
-      @bridge.checked_call(
-        @bridge.checked_call(
-          @bridge.resolve(
-            @bridge.checked_invoke(@bridge.get(bindings, "readdir"), [
-              @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
-                v_frontend_root,
-                @bridge.value("styles"),
-              ]),
-              @bridge.object([("withFileTypes", @bridge.value(true))]),
-            ]),
-          ),
-          "filter",
-          [
-            @bridge.value((v_entry : @bridge.V) => {
-              @bridge.and_then(@bridge.call(v_entry, "isFile", []), () => {
-                @bridge.call(@bridge.get(v_entry, "name"), "endsWith", [
-                  @bridge.value(".css"),
-                ])
-              })
-            }),
-          ],
-        ),
-        "map",
-        [
-          @bridge.value((v_entry : @bridge.V) => {
-            @bridge.value(
-              "styles/" + @bridge.text(@bridge.get(v_entry, "name")) + "",
-            )
-          }),
-        ],
-      ),
-      "sort",
-      [],
-    )
     let mut v_total_bytes : @bridge.V = @bridge.value(0)
-    for item_2882 in @bridge.entries(v_dist_files) {
-      let v_relative_path : @bridge.V = item_2882
+    for item_4097 in @bridge.entries(v_dist_files) {
+      let v_relative_path : @bridge.V = item_4097
       ({
         v_total_bytes = @bridge.add(
           v_total_bytes,
@@ -208,8 +305,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       |> ignore
     }
     for
-      item_2993 in @bridge.entries(v__r_e_q_u_i_r_e_d__b_r_o_w_s_e_r__f_i_l_e_s) {
-      let v_relative_path : @bridge.V = item_2993
+      item_4208 in @bridge.entries(v__r_e_q_u_i_r_e_d__b_r_o_w_s_e_r__f_i_l_e_s) {
+      let v_relative_path : @bridge.V = item_4208
       @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
         @bridge.checked_call(v_dist_path_set, "has", [v_relative_path]),
         @bridge.value(
@@ -229,18 +326,73 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ),
     ])
     |> ignore
-    for item_3264 in @bridge.entries(v_source_style_paths) {
-      let v_relative_path : @bridge.V = item_3264
-      @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
-        @bridge.checked_call(v_dist_path_set, "has", [v_relative_path]),
-        @bridge.value(
-          "missing stylesheet: " + @bridge.text(v_relative_path) + "",
+    let v_page_styles : @bridge.V = @bridge.checked_construct(
+      @bridge.global("Set"),
+      [],
+    )
+    for
+      item_4590 in @bridge.entries(
+        @bridge.checked_call(
+          v__r_e_q_u_i_r_e_d__b_r_o_w_s_e_r__f_i_l_e_s,
+          "filter",
+          [
+            @bridge.value((v_name : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.call(v_name, "endsWith", [@bridge.value(".html")]),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(v_name, "includes", [@bridge.value("/")]),
+                    ),
+                  )
+                },
+              )
+            }),
+          ],
         ),
-      ])
-      |> ignore
+      ) {
+      let v_file : @bridge.V = item_4590
+      let v_page : @bridge.V = @bridge.resolve(
+        @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
+          @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
+            v_dist_root, v_file,
+          ]),
+          @bridge.value("utf8"),
+        ]),
+      )
+      for
+        item_4764 in @bridge.entries(
+          @bridge.checked_call(v_page, "matchAll", [
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("href=[\"'](?:\\.\\/)?(styles\\/[^\"'?]+\\.css)"),
+              @bridge.value("g"),
+            ]),
+          ]),
+        ) {
+        let group_4775 : @bridge.V = item_4764
+        let v_href : @bridge.V = @bridge.get(group_4775, "1")
+        @bridge.checked_call(v_page_styles, "add", [v_href]) |> ignore
+      }
     }
-    for item_3395 in @bridge.entries(v_runtime_paths) {
-      let v_relative_path : @bridge.V = item_3395
+    @bridge.checked_call(@bridge.get(bindings, "assert"), "deepEqual", [
+      @bridge.checked_construct(@bridge.global("Set"), [
+        @bridge.checked_call(v_dist_files, "filter", [
+          @bridge.value((v_p : @bridge.V) => {
+            @bridge.and_then(
+              @bridge.call(v_p, "startsWith", [@bridge.value("styles/")]),
+              () => @bridge.call(v_p, "endsWith", [@bridge.value(".css")]),
+            )
+          }),
+        ]),
+      ]),
+      v_page_styles,
+      @bridge.value(
+        "standalone stylesheets must match their page references without shipping duplicate bundle sources",
+      ),
+    ])
+    |> ignore
+    for item_5090 in @bridge.entries(v_runtime_paths) {
+      let v_relative_path : @bridge.V = item_5090
       @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
         @bridge.checked_call(v_dist_path_set, "has", [v_relative_path]),
         @bridge.value(
@@ -311,8 +463,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         |> ignore
       }
     }
-    for item_3850 in @bridge.entries(v_dist_path_set) {
-      let v_relative_path : @bridge.V = item_3850
+    for item_5545 in @bridge.entries(v_dist_path_set) {
+      let v_relative_path : @bridge.V = item_5545
       let v_searchable : @bridge.V = @bridge.value(
         "/" + @bridge.text(v_relative_path) + "",
       )
@@ -357,10 +509,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ])
       |> ignore
       for
-        item_4358 in @bridge.entries(
+        item_6053 in @bridge.entries(
           v__f_o_r_b_i_d_d_e_n__r_e_l_e_a_s_e__s_e_g_m_e_n_t_s,
         ) {
-        let v_segment : @bridge.V = item_4358
+        let v_segment : @bridge.V = item_6053
         @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
           @bridge.checked_call(v_searchable, "includes", [v_segment]),
           @bridge.value(false),
@@ -369,10 +521,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         |> ignore
       }
       for
-        item_4484 in @bridge.entries(
+        item_6179 in @bridge.entries(
           @bridge.get(bindings, "AUTHORING_ONLY_ASSET_SEGMENTS"),
         ) {
-        let v_segment : @bridge.V = item_4484
+        let v_segment : @bridge.V = item_6179
         @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
           @bridge.checked_call(v_searchable, "includes", [v_segment]),
           @bridge.value(false),
@@ -685,8 +837,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       v_expected_models,
     ])
     |> ignore
-    for item_7049 in @bridge.entries(@bridge.get(v_projections, "tiles")) {
-      let v_tile : @bridge.V = item_7049
+    for item_8744 in @bridge.entries(@bridge.get(v_projections, "tiles")) {
+      let v_tile : @bridge.V = item_8744
       @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
         @bridge.checked_call(v_dist_path_set, "has", [
           @bridge.add(
@@ -722,7 +874,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ]),
     )
     for
-      item_7322 in @bridge.entries(
+      item_9017 in @bridge.entries(
         @bridge.checked_call(v_styles, "matchAll", [
           @bridge.construct(@bridge.global("RegExp"), [
             @bridge.value("@import url\\([\"']?([^\"')]+)[\"']?\\)"),
@@ -730,7 +882,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ]),
         ]),
       ) {
-      let v_match : @bridge.V = item_7322
+      let v_match : @bridge.V = item_9017
       let v_imported_path : @bridge.V = @bridge.checked_call(
         @bridge.get(@bridge.get(bindings, "path"), "posix"),
         "normalize",
@@ -856,11 +1008,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       "reduce",
       [
         @bridge.value((v_sum : @bridge.V, arg_1 : @bridge.V) => {
-          let group_8498 : @bridge.V = arg_1
-          let v_x : @bridge.V = @bridge.get(group_8498, "0")
-          let v_y : @bridge.V = @bridge.get(group_8498, "1")
-          let v_u : @bridge.V = @bridge.get(group_8498, "2")
-          let v_v : @bridge.V = @bridge.get(group_8498, "3")
+          let group_10193 : @bridge.V = arg_1
+          let v_x : @bridge.V = @bridge.get(group_10193, "0")
+          let v_y : @bridge.V = @bridge.get(group_10193, "1")
+          let v_u : @bridge.V = @bridge.get(group_10193, "2")
+          let v_v : @bridge.V = @bridge.get(group_10193, "3")
           @bridge.add(
             v_sum,
             @bridge.call(@bridge.global("Math"), "hypot", [
@@ -999,8 +1151,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.value("asset manifest must describe the complete static product"),
     ])
     |> ignore
-    for item_9643 in @bridge.entries(@bridge.get(v_manifest, "files")) {
-      let v_file : @bridge.V = item_9643
+    for item_11338 in @bridge.entries(@bridge.get(v_manifest, "files")) {
+      let v_file : @bridge.V = item_11338
       let v_file_path : @bridge.V = @bridge.checked_call(
         @bridge.get(bindings, "path"),
         "join",
@@ -1068,15 +1220,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     )
     let mut v_wheel_bytes : @bridge.V = @bridge.value(0)
     for
-      item_10258 in @bridge.entries(
+      item_11953 in @bridge.entries(
         @bridge.list([
           @bridge.list([@bridge.value("wheel-"), @bridge.value(2)]),
           @bridge.list([@bridge.value("frontier-wheel-"), @bridge.value(5)]),
         ]),
       ) {
-      let group_10268 : @bridge.V = item_10258
-      let v_prefix : @bridge.V = @bridge.get(group_10268, "0")
-      let v_limit : @bridge.V = @bridge.get(group_10268, "1")
+      let group_11963 : @bridge.V = item_11953
+      let v_prefix : @bridge.V = @bridge.get(group_11963, "0")
+      let v_limit : @bridge.V = @bridge.get(group_11963, "1")
       let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
       let v_bytes : Ref[@bridge.V] = Ref(@bridge.missing)
       let v_inputs : @bridge.V = @bridge.checked_call(
@@ -1098,12 +1250,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ],
       )
       for
-        item_10452 in @bridge.entries(
+        item_12147 in @bridge.entries(
           @bridge.checked_call(@bridge.global("Object"), "entries", [v_inputs]),
         ) {
-        let group_10462 : @bridge.V = item_10452
-        let v_file : @bridge.V = @bridge.get(group_10462, "0")
-        let v_version : @bridge.V = @bridge.get(group_10462, "1")
+        let group_12157 : @bridge.V = item_12147
+        let v_file : @bridge.V = @bridge.get(group_12157, "0")
+        let v_version : @bridge.V = @bridge.get(group_12157, "1")
         let v_bytes : @bridge.V = @bridge.resolve(
           @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
             @bridge.checked_call(@bridge.get(bindings, "path"), "resolve", [
@@ -1299,7 +1451,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       [@bridge.value("sha256")],
     )
     for
-      item_11688 in @bridge.entries(
+      item_13383 in @bridge.entries(
         @bridge.list([
           @bridge.value("models.js"),
           @bridge.value("town-bake.js"),
@@ -1308,7 +1460,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.value("vendor/moonrend-v1.js"),
         ]),
       ) {
-      let v_source : @bridge.V = item_11688
+      let v_source : @bridge.V = item_13383
       @bridge.checked_call(v_regional_version, "update", [
         @bridge.resolve(
           @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
@@ -1348,8 +1500,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       v_expected_models,
     ])
     |> ignore
-    for item_12226 in @bridge.entries(v_region_tiles) {
-      let v_t : @bridge.V = item_12226
+    for item_13921 in @bridge.entries(v_region_tiles) {
+      let v_t : @bridge.V = item_13921
       @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
         @bridge.and_then(
           @bridge.get(
@@ -1401,7 +1553,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ],
     )
     for
-      item_12550 in @bridge.entries(
+      item_14245 in @bridge.entries(
         @bridge.checked_call(@bridge.get(v_studies, "blocks"), "filter", [
           @bridge.value((v_b : @bridge.V) => {
             @bridge.value(
@@ -1415,7 +1567,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           }),
         ]),
       ) {
-      let v_b : @bridge.V = item_12550
+      let v_b : @bridge.V = item_14245
       let v_registration : Ref[@bridge.V] = Ref(@bridge.missing)
       v_registration.val = @bridge.get(
         @bridge.get(v_anchors, "registration"),
@@ -1438,9 +1590,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ),
       ])
       |> ignore
-      let group_12789 : @bridge.V = @bridge.get(v_registration.val, "matrix")
-      let v_a : @bridge.V = @bridge.get(group_12789, "0")
-      let v_bearing : @bridge.V = @bridge.get(group_12789, "1")
+      let group_14484 : @bridge.V = @bridge.get(v_registration.val, "matrix")
+      let v_a : @bridge.V = @bridge.get(group_14484, "0")
+      let v_bearing : @bridge.V = @bridge.get(group_14484, "1")
       @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
         @bridge.and_then(
           @bridge.and_then(
@@ -1629,6 +1781,346 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ),
     ])
     |> ignore
+    let v_cutaway_files : @bridge.V = @bridge.checked_construct(
+      @bridge.global("Set"),
+      [
+        @bridge.checked_call(
+          v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__m_o_d_u_l_e_s,
+          "flatMap",
+          [
+            @bridge.value((v_module : @bridge.V) => {
+              @bridge.list([
+                v_module,
+                @bridge.value("" + @bridge.text(v_module) + ".gz"),
+                @bridge.value("" + @bridge.text(v_module) + ".etag"),
+              ])
+            }),
+          ],
+        ),
+      ],
+    )
+    for
+      item_16029 in @bridge.entries(
+        v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__m_o_d_u_l_e_s,
+      ) {
+      let v_module : @bridge.V = item_16029
+      @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+        @bridge.checked_call(v_dist_path_set, "has", [
+          @bridge.value("" + @bridge.text(v_module) + ".etag"),
+        ]),
+        @bridge.value("missing cutaway ETag: " + @bridge.text(v_module) + ""),
+      ])
+      |> ignore
+      if @bridge.truth(
+          @bridge.value(
+            @bridge.compare(
+              @bridge.get(
+                @bridge.resolve(
+                  @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
+                    @bridge.checked_call(
+                      @bridge.get(bindings, "path"),
+                      "join",
+                      [v_dist_root, v_module],
+                    ),
+                  ]),
+                ),
+                "size",
+              ),
+              @bridge.value(1024),
+              ">",
+            ),
+          ),
+        ) {
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+          @bridge.checked_call(v_dist_path_set, "has", [
+            @bridge.value("" + @bridge.text(v_module) + ".gz"),
+          ]),
+          @bridge.value(
+            "missing compressed cutaway: " + @bridge.text(v_module) + "",
+          ),
+        ])
+        |> ignore
+      }
+    }
+    let v_cutaway_bytes : @bridge.V = @bridge.checked_call(
+      @bridge.get(v_manifest, "files"),
+      "reduce",
+      [
+        @bridge.value((v_sum : @bridge.V, v_file : @bridge.V) => {
+          @bridge.add(
+            v_sum,
+            if @bridge.truth(
+                @bridge.call(v_cutaway_files, "has", [
+                  @bridge.get(v_file, "path"),
+                ]),
+              ) {
+              @bridge.get(v_file, "bytes")
+            } else {
+              @bridge.value(0)
+            },
+          )
+        }),
+        @bridge.value(0),
+      ],
+    )
+    @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+      @bridge.value(
+        @bridge.compare(
+          v_cutaway_bytes, v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__a_r_c_h_i_v_e__b_y_t_e_s,
+          "<=",
+        ),
+      ),
+      @bridge.value(
+        "on-demand equipment cutaways use " +
+        @bridge.text(v_cutaway_bytes) +
+        " bytes; budget is " +
+        @bridge.text(
+          v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__a_r_c_h_i_v_e__b_y_t_e_s,
+        ) +
+        " bytes",
+      ),
+    ])
+    |> ignore
+    for
+      item_16617 in @bridge.entries(
+        v__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__f_a_m_i_l_i_e_s,
+      ) {
+      let group_16628 : @bridge.V = item_16617
+      let v_module : @bridge.V = @bridge.get(group_16628, "0")
+      let v_dependencies : @bridge.V = @bridge.get(group_16628, "1")
+      let v_startup_files : @bridge.V = @bridge.list(
+        @bridge.spread([
+          @bridge.list([v__c_u_t_a_w_a_y__e_n_t_r_y]),
+          @bridge.list([v_module]),
+          @bridge.call(@bridge.global("Array"), "from", [v_dependencies]),
+        ]),
+      )
+      let v_source_bytes : @bridge.V = @bridge.checked_call(
+        @bridge.get(v_manifest, "files"),
+        "reduce",
+        [
+          @bridge.value((v_sum : @bridge.V, v_file : @bridge.V) => {
+            @bridge.add(
+              v_sum,
+              if @bridge.truth(
+                  @bridge.call(v_startup_files, "includes", [
+                    @bridge.get(v_file, "path"),
+                  ]),
+                ) {
+                @bridge.get(v_file, "bytes")
+              } else {
+                @bridge.value(0)
+              },
+            )
+          }),
+          @bridge.value(0),
+        ],
+      )
+      let v_compressed_files : @bridge.V = @bridge.checked_call(
+        v_startup_files,
+        "map",
+        [
+          @bridge.value((v_path : @bridge.V) => {
+            if @bridge.truth(
+                @bridge.call(v_dist_path_set, "has", [
+                  @bridge.value("" + @bridge.text(v_path) + ".gz"),
+                ]),
+              ) {
+              @bridge.value("" + @bridge.text(v_path) + ".gz")
+            } else {
+              v_path
+            }
+          }),
+        ],
+      )
+      let v_compressed_bytes : @bridge.V = @bridge.checked_call(
+        @bridge.get(v_manifest, "files"),
+        "reduce",
+        [
+          @bridge.value((v_sum : @bridge.V, v_file : @bridge.V) => {
+            @bridge.add(
+              v_sum,
+              if @bridge.truth(
+                  @bridge.call(v_compressed_files, "includes", [
+                    @bridge.get(v_file, "path"),
+                  ]),
+                ) {
+                @bridge.get(v_file, "bytes")
+              } else {
+                @bridge.value(0)
+              },
+            )
+          }),
+          @bridge.value(0),
+        ],
+      )
+      @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+        @bridge.value(
+          @bridge.compare(
+            v_source_bytes, v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__b_y_t_e_s,
+            "<=",
+          ),
+        ),
+        @bridge.value(
+          "opening " +
+          @bridge.text(v_module) +
+          " reads " +
+          @bridge.text(v_source_bytes) +
+          " bytes of JavaScript; budget is " +
+          @bridge.text(
+            v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__b_y_t_e_s,
+          ) +
+          " bytes",
+        ),
+      ])
+      |> ignore
+      @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+        @bridge.value(
+          @bridge.compare(
+            v_compressed_bytes, v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__g_z_i_p__b_y_t_e_s,
+            "<=",
+          ),
+        ),
+        @bridge.value(
+          "opening " +
+          @bridge.text(v_module) +
+          " transfers " +
+          @bridge.text(v_compressed_bytes) +
+          " gzip bytes; budget is " +
+          @bridge.text(
+            v__m_a_x__e_q_u_i_p_m_e_n_t__c_u_t_a_w_a_y__o_p_e_n__g_z_i_p__b_y_t_e_s,
+          ) +
+          " bytes",
+        ),
+      ])
+      |> ignore
+    }
+    let v_workshop_bytes : @bridge.V = @bridge.checked_call(
+      v__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__m_o_d_u_l_e_s,
+      "reduce",
+      [
+        @bridge.value((v_sum : @bridge.V, v_module : @bridge.V) => {
+          let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_paths : @bridge.V = @bridge.construct(@bridge.global("Set"), [
+            @bridge.list([
+              v_module,
+              @bridge.value("" + @bridge.text(v_module) + ".gz"),
+              @bridge.value("" + @bridge.text(v_module) + ".etag"),
+            ]),
+          ])
+          v_files.val = @bridge.call(
+            @bridge.get(v_manifest, "files"),
+            "filter",
+            [
+              @bridge.value((v_file : @bridge.V) => {
+                @bridge.call(v_paths, "has", [@bridge.get(v_file, "path")])
+              }),
+            ],
+          )
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            @bridge.get(v_files.val, "length"),
+            @bridge.value(3),
+            @bridge.value(
+              "missing workshop file or sidecar for " +
+              @bridge.text(v_module) +
+              "",
+            ),
+          ])
+          |> ignore
+          return @bridge.add(
+            v_sum,
+            @bridge.call(v_files.val, "reduce", [
+              @bridge.value((v_total : @bridge.V, v_file : @bridge.V) => {
+                @bridge.add(v_total, @bridge.get(v_file, "bytes"))
+              }),
+              @bridge.value(0),
+            ]),
+          )
+        }),
+        @bridge.value(0),
+      ],
+    )
+    @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+      @bridge.value(
+        @bridge.compare(
+          v_workshop_bytes, v__m_a_x__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__b_y_t_e_s,
+          "<=",
+        ),
+      ),
+      @bridge.value(
+        "on-demand equipment workshop uses " +
+        @bridge.text(v_workshop_bytes) +
+        " bytes; budget is " +
+        @bridge.text(v__m_a_x__e_q_u_i_p_m_e_n_t__w_o_r_k_s_h_o_p__b_y_t_e_s) +
+        " bytes",
+      ),
+    ])
+    |> ignore
+    let v_manufacturing_bytes : @bridge.V = @bridge.checked_call(
+      v__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__m_o_d_u_l_e_s,
+      "reduce",
+      [
+        @bridge.value((v_sum : @bridge.V, v_module : @bridge.V) => {
+          let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_bytes : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_paths : @bridge.V = @bridge.construct(@bridge.global("Set"), [
+            @bridge.list([
+              v_module,
+              @bridge.value("" + @bridge.text(v_module) + ".gz"),
+              @bridge.value("" + @bridge.text(v_module) + ".etag"),
+            ]),
+          ])
+          v_files.val = @bridge.call(
+            @bridge.get(v_manifest, "files"),
+            "filter",
+            [
+              @bridge.value((v_file : @bridge.V) => {
+                @bridge.call(v_paths, "has", [@bridge.get(v_file, "path")])
+              }),
+            ],
+          )
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            @bridge.get(v_files.val, "length"),
+            @bridge.value(3),
+            @bridge.value(
+              "missing manufacturing file or sidecar for " +
+              @bridge.text(v_module) +
+              "",
+            ),
+          ])
+          |> ignore
+          v_bytes.val = @bridge.call(v_files.val, "reduce", [
+            @bridge.value((v_total : @bridge.V, v_file : @bridge.V) => {
+              @bridge.add(v_total, @bridge.get(v_file, "bytes"))
+            }),
+            @bridge.value(0),
+          ])
+          @bridge.call(@bridge.get(bindings, "assert"), "ok", [
+            @bridge.value(
+              @bridge.compare(
+                v_bytes.val,
+                v__m_a_x__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__f_a_m_i_l_y__b_y_t_e_s,
+                "<=",
+              ),
+            ),
+            @bridge.value(
+              "" +
+              @bridge.text(v_module) +
+              " uses " +
+              @bridge.text(v_bytes.val) +
+              " bytes; budget is " +
+              @bridge.text(
+                v__m_a_x__e_q_u_i_p_m_e_n_t__m_a_n_u_f_a_c_t_u_r_i_n_g__f_a_m_i_l_y__b_y_t_e_s,
+              ) +
+              " bytes",
+            ),
+          ])
+          |> ignore
+          return @bridge.add(v_sum, v_bytes.val)
+        }),
+        @bridge.value(0),
+      ],
+    )
     let v_street_bytes : @bridge.V = @bridge.value(
       @bridge.number(
         @bridge.value(
@@ -1638,17 +2130,32 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 @bridge.value(
                   @bridge.number(
                     @bridge.value(
-                      @bridge.number(v_total_bytes) -
-                      @bridge.number(v_regional_bytes),
+                      @bridge.number(
+                        @bridge.value(
+                          @bridge.number(
+                            @bridge.value(
+                              @bridge.number(
+                                @bridge.value(
+                                  @bridge.number(v_total_bytes) -
+                                  @bridge.number(v_regional_bytes),
+                                ),
+                              ) -
+                              @bridge.number(v_baseline_bytes),
+                            ),
+                          ) -
+                          @bridge.number(v_wheel_bytes),
+                        ),
+                      ) -
+                      @bridge.number(v_tour_bytes),
                     ),
                   ) -
-                  @bridge.number(v_baseline_bytes),
+                  @bridge.number(v_cutaway_bytes),
                 ),
               ) -
-              @bridge.number(v_wheel_bytes),
+              @bridge.number(v_workshop_bytes),
             ),
           ) -
-          @bridge.number(v_tour_bytes),
+          @bridge.number(v_manufacturing_bytes),
         ),
       ) -
       @bridge.number(v_hall_bytes),

@@ -7,9 +7,11 @@
     "test:moonrend": "node scripts/test-moonrend.mjs && node scripts/test-wlxk-local.mjs"
   },
   "devDependencies": {
+    "@gfx/zopfli": "1.0.15",
     "acorn": "8.18.0",
     "esbuild": "0.28.2",
-    "jsdom": "30.0.0"
+    "jsdom": "30.0.0",
+    "terser": "5.50.0"
   },
   "imports": {
     "#test-dom": "./test-dom-harness.mjs"

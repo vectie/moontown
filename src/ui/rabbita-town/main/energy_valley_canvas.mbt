@@ -27,6 +27,7 @@ priv struct TownCanvasViewState {
   intersection_preview : Bool
   authoring_overlay : Bool
   follow_enabled : Bool
+  player_sprite : Int32
   player_idle_position : (Double, Double)?
   player_motion : PlayerMotion?
 }
@@ -453,6 +454,14 @@ fn install_golden_valley_canvas_input(
               ),
             ) {
             if @bridge.truth(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moontownStudioOpen",
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
                 @bridge.and_then(
                   @bridge.value(
                     @bridge.equal(v_reason, @bridge.value("external")),
@@ -754,10 +763,10 @@ fn install_golden_valley_canvas_input(
           ])
           |> ignore
           for
-            item_5542 in @bridge.entries(
+            item_5735 in @bridge.entries(
               @bridge.get(v_lifecycle.val, "transientRafs"),
             ) {
-            let v_raf : @bridge.V = item_5542
+            let v_raf : @bridge.V = item_5735
             @bridge.method_if(
               @bridge.global("globalThis"),
               "cancelAnimationFrame",
@@ -768,7 +777,7 @@ fn install_golden_valley_canvas_input(
           @bridge.call(@bridge.get(v_lifecycle.val, "transientRafs"), "clear", [])
           |> ignore
           for
-            item_5680 in @bridge.entries(
+            item_5873 in @bridge.entries(
               @bridge.call(
                 @bridge.call(
                   @bridge.get(v_lifecycle.val, "cleanups"),
@@ -779,7 +788,7 @@ fn install_golden_valley_canvas_input(
                 [],
               ),
             ) {
-            let v_cleanup : @bridge.V = item_5680
+            let v_cleanup : @bridge.V = item_5873
             match
               @bridge.attempt(() => {
                 @bridge.invoke(v_cleanup, []) |> ignore
@@ -1499,10 +1508,10 @@ fn install_golden_valley_canvas_input(
           let v_tiles : @bridge.V = @bridge.list([])
           {
             let mut v_y : @bridge.V = @bridge.value(0)
-            let mut first_11685 = true
+            let mut first_11878 = true
             while true {
-              if first_11685 {
-                first_11685 = false
+              if first_11878 {
+                first_11878 = false
               } else {
                 ({
                   v_y = @bridge.add(v_y, v_tile_size)
@@ -1516,10 +1525,10 @@ fn install_golden_valley_canvas_input(
                 break
               }
               let mut v_x : @bridge.V = @bridge.value(0)
-              let mut first_11736 = true
+              let mut first_11929 = true
               while true {
-                if first_11736 {
-                  first_11736 = false
+                if first_11929 {
+                  first_11929 = false
                 } else {
                   ({
                     v_x = @bridge.add(v_x, v_tile_size)
@@ -1843,8 +1852,8 @@ fn install_golden_valley_canvas_input(
             @bridge.get(v_cache, "height"),
           ])
           |> ignore
-          for item_14224 in @bridge.entries(@bridge.get(v_cache, "tiles")) {
-            let v_entry : @bridge.V = item_14224
+          for item_14417 in @bridge.entries(@bridge.get(v_cache, "tiles")) {
+            let v_entry : @bridge.V = item_14417
             @bridge.call(v_context, "drawImage", [
               @bridge.get(v_entry, "tile"),
               @bridge.value(0),
@@ -2000,9 +2009,9 @@ fn install_golden_valley_canvas_input(
           ])
         })
         let v_pair : @bridge.V = @bridge.value(() => {
-          let group_15935 : @bridge.V = @bridge.call(v_fingers, "values", [])
-          let v_a : @bridge.V = @bridge.get(group_15935, "0")
-          let v_b : @bridge.V = @bridge.get(group_15935, "1")
+          let group_16128 : @bridge.V = @bridge.call(v_fingers, "values", [])
+          let v_a : @bridge.V = @bridge.get(group_16128, "0")
+          let v_b : @bridge.V = @bridge.get(group_16128, "1")
           return @bridge.object([
             (
               "x",
@@ -2042,7 +2051,11 @@ fn install_golden_valley_canvas_input(
         })
         let v_limit_zoom : @bridge.V = @bridge.value((v_z : @bridge.V) => {
           @bridge.call(@bridge.global("Math"), "min", [
-            @bridge.value(3.6),
+            if @bridge.truth(@bridge.get(v_camera, "livingRoom")) {
+              @bridge.value(12)
+            } else {
+              @bridge.value(3.6)
+            },
             @bridge.call(@bridge.global("Math"), "max", [
               @bridge.alternative(@bridge.get(v_camera, "frontierMinZoom"), () => {
                 @bridge.value(0.025)
@@ -2701,12 +2714,12 @@ fn install_golden_valley_canvas_input(
                 v_pinch
               })
               |> ignore
-              let group_19618 : @bridge.V = @bridge.get(
+              let group_19836 : @bridge.V = @bridge.get(
                 @bridge.call(@bridge.call(v_fingers, "entries", []), "next", []),
                 "value",
               )
-              let v_id : @bridge.V = @bridge.get(group_19618, "0")
-              let v_p : @bridge.V = @bridge.get(group_19618, "1")
+              let v_id : @bridge.V = @bridge.get(group_19836, "0")
+              let v_p : @bridge.V = @bridge.get(group_19836, "1")
               ({
                 v_active_pointer_id = v_id
                 v_active_pointer_id
@@ -2993,7 +3006,7 @@ fn install_golden_valley_canvas_input(
                       "closest",
                       [
                         @bridge.value(
-                          ".street-world-entry, .town-landmark-pins button",
+                          ".street-world-entry, .street-art-preview, .town-landmark-pins button",
                         ),
                       ],
                     ),
@@ -3275,7 +3288,7 @@ fn install_golden_valley_canvas_input(
             )
             |> ignore
             for
-              item_23907 in @bridge.entries(
+              item_24146 in @bridge.entries(
                 @bridge.list([
                   @bridge.value("关闭指南"),
                   @bridge.value("关闭能源谷运行看板"),
@@ -3286,7 +3299,7 @@ fn install_golden_valley_canvas_input(
                   @bridge.value("关闭小镇今日"),
                 ]),
               ) {
-              let v_label : @bridge.V = item_23907
+              let v_label : @bridge.V = item_24146
               @bridge.method_if(
                 @bridge.method_if(
                   @bridge.get(@bridge.global("globalThis"), "document"),

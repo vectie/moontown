@@ -209,21 +209,28 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.invoke(@bridge.get(bindings, "load:./fab-route.js"), []),
       )
       let v_make_route : @bridge.V = @bridge.get(group_1436, "makeRoute")
+      let v_remaining_transport_path : @bridge.V = @bridge.get(
+        group_1436, "remainingTransportPath",
+      )
       let v_start_lots : @bridge.V = @bridge.get(group_1436, "startLots")
       let v_tick_routes : @bridge.V = @bridge.get(group_1436, "tickRoutes")
       let v_route_view : @bridge.V = @bridge.get(group_1436, "routeView")
+      let v_rail_position : @bridge.V = @bridge.get(group_1436, "railPosition")
       let v_route : @bridge.V = @bridge.checked_invoke(v_make_route, [
         v_stations,
       ])
       let v_lots : @bridge.V = @bridge.checked_invoke(v_start_lots, [v_route])
       let mut v_minimum : @bridge.V = @bridge.global("Infinity")
       let mut v_saw_trays : @bridge.V = @bridge.value(false)
+      let mut v_crossed_corner : @bridge.V = @bridge.value(false)
+      let mut v_saw_tray_path : @bridge.V = @bridge.value(false)
+      let mut v_route_aligned : @bridge.V = @bridge.value(true)
       {
         let mut v_tick : @bridge.V = @bridge.value(0)
-        let mut first_1627 = true
+        let mut first_1732 = true
         while true {
-          if first_1627 {
-            first_1627 = false
+          if first_1732 {
+            first_1732 = false
           } else {
             ({
               let prior = v_tick
@@ -249,10 +256,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           |> ignore
           {
             let mut v_i : @bridge.V = @bridge.value(0)
-            let mut first_1710 = true
+            let mut first_1815 = true
             while true {
-              if first_1710 {
-                first_1710 = false
+              if first_1815 {
+                first_1815 = false
               } else {
                 ({
                   let prior = v_i
@@ -273,10 +280,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 break
               }
               let mut v_j : @bridge.V = @bridge.add(v_i, @bridge.value(1))
-              let mut first_1740 = true
+              let mut first_1845 = true
               while true {
-                if first_1740 {
-                  first_1740 = false
+                if first_1845 {
+                  first_1845 = false
                 } else {
                   ({
                     let prior = v_j
@@ -335,25 +342,258 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               }
             }
           }
-          ({
-            v_saw_trays = @bridge.alternative(v_saw_trays, () => {
-              @bridge.checked_call(v_lots, "some", [
-                @bridge.value((v_lot : @bridge.V) => {
-                  @bridge.get(
-                    @bridge.invoke(v_route_view, [v_route, v_lot]),
-                    "packages",
-                  )
-                }),
-              ])
+          for item_2020 in @bridge.entries(v_lots) {
+            let v_lot : @bridge.V = item_2020
+            let v_state : @bridge.V = @bridge.checked_invoke(v_route_view, [
+              v_route, v_lot,
+            ])
+            let v_path : @bridge.V = @bridge.checked_invoke(
+              v_remaining_transport_path,
+              [v_route, v_lot, v_state],
+            )
+            ({
+              v_saw_trays = @bridge.alternative(v_saw_trays, () => {
+                @bridge.get(v_state, "packages")
+              })
+              v_saw_trays
             })
-            v_saw_trays
-          })
-          |> ignore
+            |> ignore
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_path, "length"))),
+              ) {
+              ({
+                v_route_aligned = @bridge.and_then(v_route_aligned, () => {
+                  @bridge.value(
+                    !@bridge.truth(@bridge.get(v_state, "transfer")),
+                  )
+                })
+                v_route_aligned
+              })
+              |> ignore
+              continue
+            }
+            if @bridge.truth(@bridge.get(v_state, "packages")) {
+              ({
+                v_saw_tray_path = @bridge.value(true)
+                v_saw_tray_path
+              })
+              |> ignore
+              ({
+                v_route_aligned = @bridge.and_then(v_route_aligned, () => {
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(
+                            @bridge.get(v_path, @bridge.text(@bridge.value(0))),
+                            @bridge.text(@bridge.value(2)),
+                          ),
+                          @bridge.get(v_state, "packageZ"),
+                        ),
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(
+                              @bridge.checked_call(v_path, "at", [
+                                @bridge.value(-@bridge.number(@bridge.value(1))),
+                              ]),
+                              @bridge.text(@bridge.value(2)),
+                            ),
+                            @bridge.value(20),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.checked_call(v_path, "every", [
+                        @bridge.value((arg_0 : @bridge.V) => {
+                          let group_2406 : @bridge.V = arg_0
+                          let v_x : @bridge.V = @bridge.get(group_2406, "0")
+                          let v_y : @bridge.V = @bridge.get(group_2406, "1")
+                          @bridge.and_then(
+                            @bridge.value(
+                              @bridge.equal(v_x, @bridge.value(6.91)),
+                            ),
+                            () => {
+                              @bridge.value(
+                                @bridge.equal(v_y, @bridge.value(1.38)),
+                              )
+                            },
+                          )
+                        }),
+                      ])
+                    },
+                  )
+                })
+                v_route_aligned
+              })
+              |> ignore
+            } else {
+              ({
+                v_crossed_corner = @bridge.alternative(v_crossed_corner, () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_path, "length"),
+                      @bridge.value(2),
+                      ">",
+                    ),
+                  )
+                })
+                v_crossed_corner
+              })
+              |> ignore
+              let v_end : @bridge.V = @bridge.checked_invoke(v_rail_position, [
+                @bridge.get(
+                  @bridge.get(
+                    v_route,
+                    @bridge.text(@bridge.get(v_state, "destinationIndex")),
+                  ),
+                  "stop",
+                ),
+              ])
+              ({
+                v_route_aligned = @bridge.and_then(v_route_aligned, () => {
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.and_then(
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(
+                              @bridge.get(
+                                v_path,
+                                @bridge.text(@bridge.value(0)),
+                              ),
+                              @bridge.text(@bridge.value(0)),
+                            ),
+                            @bridge.get(v_state, "x"),
+                          ),
+                        ),
+                        () => {
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.get(
+                                @bridge.get(
+                                  v_path,
+                                  @bridge.text(@bridge.value(0)),
+                                ),
+                                @bridge.text(@bridge.value(2)),
+                              ),
+                              @bridge.get(v_state, "z"),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(
+                              @bridge.checked_call(v_path, "at", [
+                                @bridge.value(-@bridge.number(@bridge.value(1))),
+                              ]),
+                              @bridge.text(@bridge.value(0)),
+                            ),
+                            @bridge.get(v_end, "x"),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(
+                            @bridge.checked_call(v_path, "at", [
+                              @bridge.value(-@bridge.number(@bridge.value(1))),
+                            ]),
+                            @bridge.text(@bridge.value(2)),
+                          ),
+                          @bridge.get(v_end, "z"),
+                        ),
+                      )
+                    },
+                  )
+                })
+                v_route_aligned
+              })
+              |> ignore
+              ({
+                v_route_aligned = @bridge.and_then(v_route_aligned, () => {
+                  @bridge.checked_call(
+                    @bridge.checked_call(v_path, "slice", [@bridge.value(1)]),
+                    "every",
+                    [
+                      @bridge.value((arg_0 : @bridge.V, v_i : @bridge.V) => {
+                        let group_2750 : @bridge.V = arg_0
+                        let v_x : @bridge.V = @bridge.get(group_2750, "0")
+                        let v_y : @bridge.V = @bridge.get(group_2750, "1")
+                        let v_z : @bridge.V = @bridge.get(group_2750, "2")
+                        @bridge.and_then(
+                          @bridge.value(@bridge.equal(v_y, @bridge.value(4.42))),
+                          () => {
+                            @bridge.alternative(
+                              @bridge.value(
+                                @bridge.compare(
+                                  @bridge.call(@bridge.global("Math"), "abs", [
+                                    @bridge.value(
+                                      @bridge.number(v_x) -
+                                      @bridge.number(
+                                        @bridge.get(
+                                          @bridge.get(v_path, @bridge.text(v_i)),
+                                          @bridge.text(@bridge.value(0)),
+                                        ),
+                                      ),
+                                    ),
+                                  ]),
+                                  @bridge.value(1.0e-7),
+                                  "<",
+                                ),
+                              ),
+                              () => {
+                                @bridge.value(
+                                  @bridge.compare(
+                                    @bridge.call(
+                                      @bridge.global("Math"),
+                                      "abs",
+                                      [
+                                        @bridge.value(
+                                          @bridge.number(v_z) -
+                                          @bridge.number(
+                                            @bridge.get(
+                                              @bridge.get(
+                                                v_path,
+                                                @bridge.text(v_i),
+                                              ),
+                                              @bridge.text(@bridge.value(2)),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    @bridge.value(1.0e-7),
+                                    "<",
+                                  ),
+                                )
+                              },
+                            )
+                          },
+                        )
+                      }),
+                    ],
+                  )
+                })
+                v_route_aligned
+              })
+              |> ignore
+            }
+          }
         }
       }
       return @bridge.object([
         ("minimum", v_minimum),
         ("sawTrays", v_saw_trays),
+        ("crossedCorner", v_crossed_corner),
+        ("sawTrayPath", v_saw_tray_path),
+        ("routeAligned", v_route_aligned),
         (
           "completed",
           @bridge.checked_call(v_lots, "map", [

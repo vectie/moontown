@@ -1,0 +1,49 @@
+{
+  "name": "public_street_journey_mjs",
+  "path": "src/ui/rabbita-town/scripts/public-street-journey.mjs",
+  "imports": [
+    {
+      "source": "./public-street-journey-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdir": "mkdir"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "../coffee-entry.js",
+      "items": {
+        "coffeeEntry": "coffeeEntry"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

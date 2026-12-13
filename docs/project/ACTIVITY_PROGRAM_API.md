@@ -4,7 +4,7 @@ Gateway endpoints: `api/program/{public,mine,actions}`. Actions use the existing
 same-origin + verified actor fence. The server passes owner authority, not payload.
 
 Snapshot: `{revision,server_ms,viewer:{account_id,owner},template,applications,activities}`.
-Unsubmitted drafts are applicant-private; the owner sees submitted applications and their
+Unsubmitted drafts are applicant-private, the owner sees submitted applications and their
 review history. Public contains
 only published activity projections, never contact/proposal/provider paths.
 
@@ -15,7 +15,7 @@ Actions and payloads:
   requested_instances,requested_total_quota,requested_participant_quota`.
 - `submit-application`: `application_id,expected_revision`.
 - `review-application`: owner only, `application_id,expected_revision,decision`
-  (`approve|request-changes|reject`), `note`; approve additionally requires
+  (`approve|request-changes|reject`), `note`, approve additionally requires
   `starts_ms,ends_ms,max_instances,total_generation_quota,per_event_quota,
   participant_quota,allow_publish`; `cash_budget_cny` defaults to the requested cash budget.
 - `create-activity`: `application_id,intent,title,topic,scope,first_person_solution,
@@ -29,17 +29,17 @@ application includes `id,actor,revision,status` and all flat proposal fields, pl
 `review_note,submitted_revision,submitted_hash,grant` (object or null).
 Activity status: `preparing,failed,ready,published,paused,revoked`. Public fields include
 `id,application_id,title,topic,status,reason,event_quota,participant_quota`, timestamps,
-`binding`, `may_manage`, `may_publish`; no filesystem paths or trusted template body.
-Save/submit/review return `application_id`; creation/control return `activity_id` alongside
-the full snapshot. Drafts may be partially filled with a title; submission requires the
+`binding`, `may_manage`, `may_publish`, no filesystem paths or trusted template body.
+Save/submit/review return `application_id`, creation/control return `activity_id` alongside
+the full snapshot. Drafts may be partially filled with a title, submission requires the
 topic, scope, audience, proposal, prizes and contact. Text limits are 120/200/2000/1000/
 12000/2000/500 characters respectively. Timestamps use decimal strings in the 64-bit JSON convention.
 
-New fixed coffee instances use `voting_mode:"builtin"`; absence in legacy config is unchanged.
+New fixed coffee instances use `voting_mode:"builtin"`, absence in legacy config is unchanged.
 Creating reserves its maximum request allowance once. Retry never allocates a second
 instance or refunds an already reserved allowance. Total image and cash reservations stay
-within the grant. Additionally, all approved grants combined cannot exceed the deployment's
-`max_total_quota` and `max_cash_budget_cny`; revoked allocations do not silently replenish
+within the grant. Also, all approved grants combined cannot exceed the deployment's
+`max_total_quota` and `max_cash_budget_cny`, revoked allocations do not silently replenish
 the shared pool. There is no automatic purchase or dedicated GPU lease.
 
 Trusted raw creative config additionally contains `program_template` metadata:
@@ -56,16 +56,16 @@ Runtime exports: `execute(action,payload,now,actor?,owner,root,template_path)`,
 The gate lock is held across mutating creative callbacks and dispatch. Revoke/pause uses the same
 application gate, before taking the short registry lock. Snapshot/image/settlement reads
 check fresh registry state without waiting for model inference. Dynamic configs have
-`manager_account_ids:[]`; the gateway passes the
+`manager_account_ids:[]`, the gateway passes the
 fresh `Binding.may_manage` only as creative execution authority. Image access must use
 delegated-manager scope, not the global operator bypass.
 
 Preparation callback `(activity_id,dossier,activity_root)` must return `{ready:true,...}`
 only after actual MoonBook import, profile binding and provider checks. Missing readiness
 produces `failed`, never a successful published activity. Dossier schema is
-`moontown.activity-launch.v1`; it includes the approved application hash/version, organizer,
+`moontown.activity-launch.v1`, it includes the approved application hash/version, organizer,
 template/book/profile/workflow versions, public brief, dates and reserved quotas.
-Receipt fields are explicitly whitelisted; private callback paths are not public.
+Receipt fields are explicitly whitelisted, private callback paths are not public.
 The callback must return the matching book/profile/workflow versions, an actual unique
 book ID and valid source/launch/profile digests, with `agent_state:configured-not-started`.
 It does not claim that a model-backed curator task has already executed.
@@ -81,11 +81,11 @@ of the actual qualified native MoonBook 1.2.0 receipt.
 `moon run scripts/deploy-activity-program.mbtx PLAN_JSON` prepares private
 release manifests and a quiescent legacy creative-state backup on management
 node 175. Add `--apply` to create the unique resources and execute the guarded
-patch. Every invocation uses a new `output_dir`; dry-run does not mutate live
+patch. Every invocation uses a new `output_dir`, dry-run does not mutate live
 resources. The helper refuses an already configured programme instead of
 overwriting its state. Subsequent upgrades require their own inspected plan.
 For an unused legacy event, a missing `state.json` is recorded as
-`state_present:false` under the exclusive event lock; the whole legacy volume
+`state_present:false` under the exclusive event lock, the whole legacy volume
 is still archived. It never creates a synthetic event state to obtain a backup.
 
 The operator-owned plan contains:
@@ -108,7 +108,7 @@ The operator-owned plan contains:
 ```
 
 Formal deployment `moontown-platform` requires absent or empty
-`qa_approver_ids`; its approver comes from the verified platform owner. All
+`qa_approver_ids`, its approver comes from the verified platform owner. All
 paths and IDs are server deployment inputs. The helper uses the existing
 management kubeconfig, fixes namespace `aigc-acceptance-20260915`, retains
 existing environment, resources and security settings, mounts a new 1Gi
@@ -120,7 +120,7 @@ regular-file trust check. For the already deployed QA directory mount,
 RUNTIME_DIGEST [--apply]` prepares a guarded mount-only repair. Native MoonBook CLI and bundle must be
 packaged at the exact qualified `/opt/moonbook` paths. Its JSON patch tests the
 expected resourceVersion and both old image digests before changing the pod.
-The legacy archive and manifests remain private; they contain participant data.
+The legacy archive and manifests remain private, they contain participant data.
 
 `scripts/update-activity-qa-runtime.mbtx NEW_PRIVATE_DIR EXPECTED_RESOURCE_VERSION
 [--apply]` is the pinned QA runtime-only hotfix from gateway `fd234d60…` to
@@ -131,5 +131,5 @@ using the pinned UI image and both PVCs mounted read-only. It copies and checks
 the archive SHA and extracted registry/image journals before restoring one
 replica with the new runtime. Preparing activities or nonterminal image jobs
 abort the update. Failure restores compatible runtime `fd234d60…` and one
-replica; the temporary Pod is removed. No root credential or host ACL change is
+replica, the temporary Pod is removed. No root credential or host ACL change is
 needed. Whole-PVC archives, inventory and restore-check copies remain private.

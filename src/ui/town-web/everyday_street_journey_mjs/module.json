@@ -1,0 +1,57 @@
+{
+  "name": "everyday_street_journey_mjs",
+  "path": "src/ui/rabbita-town/scripts/everyday-street-journey.mjs",
+  "imports": [
+    {
+      "source": "./everyday-street-journey-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "resolve": "resolve",
+        "sep": "sep"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdir": "mkdir",
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "../runtime_snapshot_manifest.js",
+      "items": {
+        "RUNTIME_TEXT_SNAPSHOTS": "RUNTIME_TEXT_SNAPSHOTS"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

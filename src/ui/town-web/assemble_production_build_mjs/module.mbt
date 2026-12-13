@@ -10,7 +10,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_compiled_main_path : Ref[@bridge.V] = Ref(@bridge.missing)
     let v__b_r_o_w_s_e_r__f_i_l_e_s : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_copy_required_file : Ref[@bridge.V] = Ref(@bridge.missing)
-    let v_style_paths : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_files_under : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_file_digest : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_write_asset_manifest : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -53,7 +52,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ]),
         )
         |> ignore
-        if @bridge.truth(
+        let relative = @bridge.text(v_relative_path)
+        if (
+            relative.has_prefix("landmark-studio/equipment") &&
+            relative.has_suffix(".js")
+          ) ||
+          @bridge.truth(
             @bridge.alternative(
               @bridge.value(
                 @bridge.equal(
@@ -83,7 +87,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             ]),
           ])
         }
-        let relative = @bridge.text(v_relative_path)
         if relative.has_prefix("tilemap/") && relative.has_suffix(".png") {
           let input = @bridge.resolve(
             @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
@@ -155,42 +158,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.missing
       })
     })
-    v_style_paths.val = @bridge.value(() => {
-      @bridge.promise(() => {
-        let v_entries : @bridge.V = @bridge.resolve(
-          @bridge.checked_invoke(@bridge.get(bindings, "readdir"), [
-            @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
-              v_frontend_root.val,
-              @bridge.value("styles"),
-            ]),
-            @bridge.object([("withFileTypes", @bridge.value(true))]),
-          ]),
-        )
-        return @bridge.checked_call(
-          @bridge.checked_call(
-            @bridge.checked_call(v_entries, "filter", [
-              @bridge.value((v_entry : @bridge.V) => {
-                @bridge.and_then(@bridge.call(v_entry, "isFile", []), () => {
-                  @bridge.call(@bridge.get(v_entry, "name"), "endsWith", [
-                    @bridge.value(".css"),
-                  ])
-                })
-              }),
-            ]),
-            "map",
-            [
-              @bridge.value((v_entry : @bridge.V) => {
-                @bridge.value(
-                  "styles/" + @bridge.text(@bridge.get(v_entry, "name")) + "",
-                )
-              }),
-            ],
-          ),
-          "sort",
-          [],
-        )
-      })
-    })
     v_files_under.val = @bridge.value((v_root : @bridge.V, arg_1 : @bridge.V) => {
       @bridge.promise(() => {
         let v_relative_directory : @bridge.V = @bridge.defaulted(arg_1, () => {
@@ -206,7 +173,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         )
         let v_files : @bridge.V = @bridge.list([])
         for
-          item_2456 in @bridge.entries(
+          item_2185 in @bridge.entries(
             @bridge.checked_call(v_entries, "sort", [
               @bridge.value((v_left : @bridge.V, v_right : @bridge.V) => {
                 @bridge.call(@bridge.get(v_left, "name"), "localeCompare", [
@@ -215,7 +182,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               }),
             ]),
           ) {
-          let v_entry : @bridge.V = item_2456
+          let v_entry : @bridge.V = item_2185
           let v_relative_path : @bridge.V = @bridge.checked_call(
             @bridge.get(@bridge.get(bindings, "path"), "posix"),
             "join",
@@ -274,13 +241,65 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           [],
         )
         let v_files : @bridge.V = @bridge.list([])
-        for item_3035 in @bridge.entries(v_paths) {
-          let v_relative_path : @bridge.V = item_3035
+        for item_2764 in @bridge.entries(v_paths) {
+          let v_relative_path : @bridge.V = item_2764
           let v_file_path : @bridge.V = @bridge.checked_call(
             @bridge.get(bindings, "path"),
             "join",
             [v_staging_root.val, v_relative_path],
           )
+          // Precompress the largest route bundles at build time. Check the
+          // decoded bytes before publishing either the size or digest.
+          let relative = @bridge.text(v_relative_path)
+          if relative.has_suffix(".js.gz") &&
+            (
+              relative.has_prefix("landmark-studio/equipment") ||
+              relative == "main.js.gz"
+            ) {
+            let path = @bridge.text(v_file_path)
+            let source = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.get(bindings, "readFile"), [
+                @bridge.value(path[:path.length() - 3].to_owned()),
+              ]),
+            )
+            let options = @bridge.object([
+              (
+                "numiterations",
+                @bridge.value(if relative == "main.js.gz" { 3 } else { 25 }),
+              ),
+            ])
+            let packed = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.get(bindings, "gzipAsync"), [
+                source, options,
+              ]),
+            )
+            let decoded = @bridge.checked_call(
+              @bridge.get(bindings, "zlib"),
+              "gunzipSync",
+              [packed],
+            )
+            guard @bridge.truth(
+              @bridge.checked_call(source, "equals", [decoded]),
+            ) else {
+              return @bridge.invalid(
+                @bridge.value("Invalid precompressed file " + relative),
+              )
+            }
+            let previous = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.get(bindings, "stat"), [
+                v_file_path,
+              ]),
+            )
+            if @bridge.number(@bridge.get(packed, "length")) <
+              @bridge.number(@bridge.get(previous, "size")) {
+              @bridge.resolve(
+                @bridge.checked_invoke(@bridge.get(bindings, "writeFile"), [
+                  v_file_path, packed,
+                ]),
+              )
+              |> ignore
+            }
+          }
           @bridge.checked_call(v_files, "push", [
             @bridge.object([
               ("path", v_relative_path),
@@ -349,24 +368,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ]),
         )
         |> ignore
-        for item_3586 in @bridge.entries(v__b_r_o_w_s_e_r__f_i_l_e_s.val) {
-          let v_relative_path : @bridge.V = item_3586
-          @bridge.resolve(
-            @bridge.checked_invoke(v_copy_required_file.val, [
-              @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
-                v_frontend_root.val,
-                v_relative_path,
-              ]),
-              v_relative_path,
-            ]),
-          )
-          |> ignore
-        }
-        for
-          item_3716 in @bridge.entries(
-            @bridge.resolve(@bridge.checked_invoke(v_style_paths.val, [])),
-          ) {
-          let v_relative_path : @bridge.V = item_3716
+        for item_3315 in @bridge.entries(v__b_r_o_w_s_e_r__f_i_l_e_s.val) {
+          let v_relative_path : @bridge.V = item_3315
           @bridge.resolve(
             @bridge.checked_invoke(v_copy_required_file.val, [
               @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
@@ -380,13 +383,23 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         }
         @bridge.resolve(
           @bridge.checked_invoke(v_copy_required_file.val, [
+            @bridge.checked_call(@bridge.get(bindings, "path"), "join", [
+              v_frontend_root.val,
+              @bridge.value("../coffee-display/display-awards.js"),
+            ]),
+            @bridge.value("coffee-archive.js"),
+          ]),
+        )
+        |> ignore
+        @bridge.resolve(
+          @bridge.checked_invoke(v_copy_required_file.val, [
             v_compiled_main_path.val,
             @bridge.value("main.js"),
           ]),
         )
         |> ignore
         for
-          item_3906 in @bridge.entries(
+          item_3687 in @bridge.entries(
             @bridge.resolve(
               @bridge.checked_invoke(
                 @bridge.get(bindings, "runtimeAssetPaths"),
@@ -394,7 +407,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               ),
             ),
           ) {
-          let v_relative_path : @bridge.V = item_3906
+          let v_relative_path : @bridge.V = item_3687
           if @bridge.truth(
               @bridge.value(
                 @bridge.equal(

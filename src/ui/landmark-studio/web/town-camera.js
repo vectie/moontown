@@ -303,7 +303,13 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
       const _tmp$3 = { _0: "z", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_c, "z") };
       const _p$5 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetFollow"));
       const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_p$5);
-      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, _tmp$2, _tmp$3, { _0: "follow", _1: _p$6 }], 4));
+      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp, _tmp$2, _tmp$3, { _0: "follow", _1: _p$6 }, { _0: "presetWidth", _1: _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetFollow"), () => {
+        const _p$7 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetOverview"));
+        return _p$7;
+      }), () => {
+        const _p$7 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "z"), _M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetInitialZoom"));
+        return _p$7;
+      })) ? _M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetInitialWidth") : _M0FP36vectie14moontown_2dweb6bridge7missing }], 5));
     } else {
       return _M0FP36vectie14moontown_2dweb6bridge11null__value;
     }
@@ -320,11 +326,11 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
     }
     _M0FP36vectie14moontown_2dweb6bridge4call(v_snapshots.val, "set", [v_entry.val, v_c]);
     const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("history");
-    const object_2276 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_2276, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
-    _M0FP36vectie14moontown_2dweb6bridge3put(object_2276, "townCamera", v_c);
+    const object_2576 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_2576, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(object_2576, "townCamera", v_c);
     const _p$7 = "";
-    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "replaceState", [object_2276, _p$7]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "replaceState", [object_2576, _p$7]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
   v_save_camera.val = _p$5;
@@ -343,13 +349,13 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
     v_entry.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_new_id.val, []);
     v_entry.val;
     const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("history");
-    const object_2535 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_2535, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
-    _M0FP36vectie14moontown_2dweb6bridge3put(object_2535, "townEntry", v_entry.val);
-    _M0FP36vectie14moontown_2dweb6bridge3put(object_2535, "townCamera", _M0FP36vectie14moontown_2dweb6bridge11null__value);
-    _M0FP36vectie14moontown_2dweb6bridge3put(object_2535, "townViewerFrom", false);
+    const object_2835 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_2835, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(object_2835, "townEntry", v_entry.val);
+    _M0FP36vectie14moontown_2dweb6bridge3put(object_2835, "townCamera", _M0FP36vectie14moontown_2dweb6bridge11null__value);
+    _M0FP36vectie14moontown_2dweb6bridge3put(object_2835, "townViewerFrom", false);
     const _p$7 = "";
-    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "pushState", [object_2535, _p$7, v_url$2]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "pushState", [object_2835, _p$7, v_url$2]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
   v_push_map.val = _p$6;
@@ -359,6 +365,15 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
     const _p$8 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_valid.val, [v_saved]));
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$8, () => {
       const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "livingRoom"));
+      return _p$9;
+    }))) {
+      return false;
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "presetWidth"), () => {
+      const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "presetWidth"), _M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetInitialWidth"));
+      return _p$9;
+    }), () => {
+      const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_c, "streetOverview"));
       return _p$9;
     }))) {
       return false;
@@ -377,7 +392,7 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
     const _p$10 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$9);
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$10, () => {
       const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "target");
-      const _p$11 = ".street-world-entry, .town-landmark-pins button";
+      const _p$11 = ".street-world-entry, .street-art-preview, .town-landmark-pins button";
       const _p$12 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$2, "closest", [_p$11]));
       return _p$12;
     }))) {
@@ -528,11 +543,11 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
       _M0FP36vectie14moontown_2dweb6bridge6invoke(v_push_map.val, [v_target]);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_camera)) {
         const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("history");
-        const object_3305 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_3305, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(object_3305, "townCamera", v_camera);
+        const object_3605 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_3605, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("history"), "state")]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(object_3605, "townCamera", v_camera);
         const _p$20 = "";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "replaceState", [object_3305, _p$20, v_target]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "replaceState", [object_3605, _p$20, v_target]);
       }
       v_writing_surface.val = true;
       v_writing_surface.val;
@@ -611,8 +626,8 @@ function _M0FP36vectie14moontown_2dweb16town__camera__js10initialize(_bindings) 
     while (true) {
       const _ = _tmp$11;
       if (_ < _bind$2) {
-        const item_4828 = _bind$3[_];
-        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_u, "searchParams"), "delete", [item_4828]);
+        const item_5258 = _bind$3[_];
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_u, "searchParams"), "delete", [item_5258]);
         _tmp$11 = _ + 1 | 0;
         continue;
       } else {

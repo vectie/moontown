@@ -1,0 +1,14 @@
+{
+  "name": "equipment_workshop_layout_js",
+  "path": "src/ui/landmark-studio/web/equipment-workshop-layout.js",
+  "imports": [],
+  "exports": [
+    "workshopLayout"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

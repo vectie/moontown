@@ -55,8 +55,7 @@ async fn checked_binding(
   let activity = find_activity(state, id)
   let grant = find_grant(state, activity.application_id)
   let binding = binding_for(activity, grant, now, actor, owner, root)
-  let public = activity.published_ms > 0UL &&
-    ["published", "paused", "revoked"].contains(activity.status)
+  let public = activity.was_published()
   if ["snapshot", "public", "image", "worker"].contains(mode) {
     guard public ||
       (
@@ -78,12 +77,62 @@ async fn checked_binding(
   } else {
     raise Invalid("活动路由操作不可用。")
   }
+  check_config(binding, activity)
+  binding
+}
+
+///|
+fn Activity::was_published(self : Activity) -> Bool {
+  self.published_ms > 0UL &&
+  ["published", "paused", "revoked"].contains(self.status)
+}
+
+///|
+async fn check_config(binding : Binding, activity : Activity) -> Unit {
   guard @fs.exists(binding.config_path) &&
     @fs.kind(binding.config_path, follow_symlink=false) is Regular &&
     hash(@fs.read_file(binding.config_path).text()) == activity.config_sha256 else {
     raise Unavailable
   }
-  binding
+}
+
+///|
+/// One registry read for all the other published editions of this grant.
+/// Release the registry lock before any edition storage is consulted.
+pub async fn related_works(
+  root : String,
+  id : String,
+  actor : String,
+  now : UInt64,
+  has_work : async (Binding) -> Bool,
+) -> Array[Json] {
+  let state = {
+    let lock = registry_lock(root)
+    defer lock.close()
+    defer lock.unlock()
+    read_registry(root)
+  }
+  let original = find_activity(state, id)
+  guard original.was_published() && !actor.is_empty() else { raise Denied }
+  let grant = find_grant(state, original.application_id)
+  let hits : Array[Json] = []
+  for item in state.activities {
+    if item.id == id ||
+      item.application_id != original.application_id ||
+      !item.was_published() {
+      continue
+    }
+    let binding = binding_for(item, grant, now, Some(actor), false, root)
+    check_config(binding, item)
+    if has_work(binding) {
+      hits.push({
+        "id": item.id,
+        "title": item.title,
+        "opens_ms": item.opens_ms,
+      })
+    }
+  }
+  hits
 }
 
 ///|

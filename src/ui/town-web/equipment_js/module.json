@@ -1,0 +1,45 @@
+{
+  "name": "equipment_js",
+  "path": "src/ui/landmark-studio/web/equipment.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "initViewerUI": "initViewerUI",
+        "viewerIcon": "viewerIcon"
+      }
+    },
+    {
+      "source": "./equipment-campus.js",
+      "items": {
+        "buildCampus": "buildCampus",
+        "inspectionRoom": "inspectionRoom"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./equipment-workshop-core.js",
+    "./equipment-cutaway.js",
+    "./equipment-workshop-record.js",
+    "./equipment-cutaway-references.js",
+    "./equipment-manufacturing-trolley.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

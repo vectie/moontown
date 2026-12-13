@@ -47,9 +47,10 @@
       }
     },
     {
-      "source": "./fab-route.js?v=2",
+      "source": "./fab-route.js?v=3",
       "items": {
         "makeRoute": "makeRoute",
+        "remainingTransportPath": "remainingTransportPath",
         "routeView": "routeView",
         "startLots": "startLots",
         "tickRoutes": "tickRoutes"

@@ -1,4 +1,7 @@
 * { box-sizing: border-box; }
+#fab-visit { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #f7f4e9; }
+#fab-visit iframe { display: block; width: 100%; height: 100%; border: 0; }
+#fab-visit-close { position: absolute; left: 12px; top: 10px; z-index: 2; }
 body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; font-family: system-ui, sans-serif; }
 .viewer-fab .viewer-header { flex: none; padding-inline: 14px; }
 .fab-brand, .fab-tools, .fab-lot-actions { display: flex; align-items: center; gap: 8px; }
@@ -8,6 +11,8 @@ body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-
 #fab-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #fab-canvas:active { cursor: grabbing; }
 #fab-reticle { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); color: white; font-size: 18px; text-shadow: 0 1px 4px #173d48; pointer-events: none; }
+.viewer-fab #fab-lot-pin { position: absolute; transform: translate(-50%, -100%); border-color: #765125; background: #ffdc95; color: #422b12; font-variant-numeric: tabular-nums; font-weight: 700; }
+#fab-lot-pin::after { content: ""; position: absolute; top: 100%; left: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%) rotate(45deg); border: solid #765125; border-width: 0 1px 1px 0; background: #ffdc95; }
 #fab-loading, #fab-hint { position: absolute; left: 12px; padding: 8px 10px; border-radius: 8px; background: var(--viewer-paper); }
 #fab-loading { top: 12px; margin: 0; }
 #fab-hint { bottom: 12px; font-size: 12px; pointer-events: none; }
@@ -29,6 +34,7 @@ body.viewer-fab { margin: 0; height: 100dvh; min-height: 0; display: flex; flex-
 #fab-itinerary [aria-current="step"] button { background: var(--viewer-wash); color: var(--viewer-accent); font-weight: 650; }
 #fab-stations { display: grid; gap: 5px; }
 #fab-stations button { justify-content: space-between; }
+#fab-stations button[data-lot-destination] { box-shadow: inset 3px 0 #a66824; }
 #fab-stations small { font-variant-numeric: tabular-nums; }
 #fab-facilities { display: grid; gap: 8px; }
 #fab-deck { min-height: 44px; border: 1px solid var(--viewer-line); border-radius: 8px; padding: 0 8px; background: var(--viewer-card); color: inherit; font: inherit; }

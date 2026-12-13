@@ -295,7 +295,7 @@ function _M0FP36vectie14moontown_2dweb23coffee__acquisition__js10initialize(_bin
       const _p$6 = "activity";
       return _M0FP36vectie14moontown_2dweb6bridge6invoke(v_clean, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "get", [_p$6])]);
     }), () => {
-      const _p$6 = "banxing-01";
+      const _p$6 = "current";
       return _p$6;
     }) }, { _0: "entry", _1: _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_referred.val, () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_clean, [_M0FP36vectie14moontown_2dweb6bridge3get(v_url, "pathname")])), () => {
       const _p$6 = "unknown";

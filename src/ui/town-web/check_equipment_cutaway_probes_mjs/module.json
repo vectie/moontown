@@ -1,0 +1,20 @@
+{
+  "name": "check_equipment_cutaway_probes_mjs",
+  "path": "scripts/check-equipment-cutaway-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3"
+  ],
+  "deferred": [
+    "./equipment-cutaway.js",
+    "./vendor/moonrend-v1.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

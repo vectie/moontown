@@ -8,7 +8,7 @@ new ideas are surfaced, and results are routed for review.
 
 ## Standalone Project Rule
 
-MoonTown must run as its own checkout. It coordinates books and workers through configured roots, published packages, and runtime protocols; it must not assume adjacent MoonBook, MoonClaw, or MoonDesk source checkouts exist. Optional integration tests may use explicit environment variables, but default runtime behavior should stay within the MoonTown workspace.
+MoonTown must run as its own checkout. It coordinates books and workers through configured roots, published packages, and runtime protocols, it must not assume adjacent MoonBook, MoonClaw, or MoonDesk source checkouts exist. Optional integration tests may use explicit environment variables, but default runtime behavior should stay within the MoonTown workspace.
 
 ## Ownership
 
@@ -53,7 +53,7 @@ The contract is the portable handoff after MoonBook persists a result:
 Core fields are `protocol`, `id`, `source`, `book_id`, `result_id`,
 `event_type`, `accepted`, `requires_review`, `notify_town`, `summary`, and
 `artifacts`. Optional fields are `run_id`, `evidence_id`, `review_path`, and
-`lifecycle_proof`; they may be omitted by JSON encoders when absent.
+`lifecycle_proof`, they may be omitted by JSON encoders when absent.
 
 `lifecycle_proof` mirrors MoonBook's persisted executable lifecycle proof. It
 is not a scheduling fact and it does not accept knowledge by itself. MoonTown

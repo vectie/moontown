@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的服务</title>
+  <link rel="stylesheet" href="./services.css">
+  <script src="./services.js" type="module"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="back" href="/user/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
+      <span data-label="portal">算力门户</span>
+    </a>
+  </header>
+  <main>
+    <div class="heading">
+      <h1 data-label="title">我的服务</h1>
+      <button class="primary" id="new" type="button" hidden data-label="new">新建网站</button>
+    </div>
+    <p id="status" role="status">正在加载…</p>
+    <p id="error" role="alert" hidden></p>
+    <div id="recovery" hidden></div>
+    <form id="upload" hidden>
+      <label id="name-field"><span data-label="name">网站名称</span><input name="siteName" maxlength="64" required autocomplete="off"></label>
+      <label><span data-label="zip">网站 ZIP</span><input name="siteZip" type="file" accept=".zip,application/zip" aria-describedby="zip-help" required></label>
+      <small id="zip-help" data-label="zipHelp">上限 12 MB，ZIP 根目录需包含 index.html。</small>
+      <div class="actions">
+        <button id="cancel" type="button" data-label="cancel">取消</button>
+        <button class="primary" type="submit" data-label="upload">上传</button>
+      </div>
+    </form>
+    <section id="sites" aria-label="网站" hidden></section>
+  </main>
+  <dialog id="confirmation" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-message"></p>
+      <div class="actions">
+        <button value="cancel" autofocus data-label="cancel">取消</button>
+        <button class="primary" value="confirm" id="confirm-button"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

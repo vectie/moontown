@@ -1,0 +1,15 @@
+{
+  "name": "equipment_workshop_record_js",
+  "path": "src/ui/landmark-studio/web/equipment-workshop-record.js",
+  "imports": [],
+  "exports": [
+    "applyFixtureFault",
+    "openEquipmentRecord"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -48,7 +48,7 @@ once.
   truth.
 - Buildings are protocol places. MoonBooks are durable support surfaces.
 - PlanBook source repair needs validation evidence and an accepted patch
-  receipt; diagnostics alone are not proof of self-patching.
+  receipt, diagnostics alone are not proof of self-patching.
 - Runtime state belongs under `.moonsuite/products/moontown`, not in source
   packages.
 
@@ -139,7 +139,7 @@ moon run src/cmd/main -- books template requests process
 
 MoonDesk should use this registry as its book-creation palette. The Mayor can
 also use it later when a task says “create a specialized book” and the system
-needs to choose a reusable template rather than inventing a one-off workspace.
+needs to choose a reusable template instead of inventing a one-off workspace.
 The file `.moonsuite/products/moontown/book-template-requests.json` is the
 document-first inbox for that handoff: MoonDesk or Mayor writes pending template
 requests, and the daemon’s `book-template-request` scheduled job installs them.
@@ -177,7 +177,7 @@ family. It is a `research-book` plus template data, schemas, and dedicated
 
 MoonDesk should be the human creation surface for this kind of book: edit
 source websites, cadence, notification policy, and
-`wiki/methods/analysis-method.md`; then export a portable MoonBook folder and a
+`wiki/methods/analysis-method.md`, then export a portable MoonBook folder and a
 standing-goal record for MoonTown. The current MoonTown CLI bridge is:
 
 ```bash
@@ -188,7 +188,7 @@ moon run src/cmd/main -- books pdf-watch status <book-id>
 
 That bridge installs the template into `books/<book-id>/`, registers
 the MoonBook catalog entry, and upserts a standing goal. MoonDesk should wrap
-this behavior with a file-manager-style wizard rather than duplicating the
+this behavior with a file-manager-style wizard instead of duplicating the
 template logic. The config-driven route is the preferred MoonDesk contract
 because it carries websites, cadence, workspace override, and
 `analysis_method_path` without a MoonTown code change.

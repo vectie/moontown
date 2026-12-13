@@ -159,6 +159,20 @@ fn golden_follow_camera(world_x : Double, world_y : Double) -> Unit {
                 @bridge.number(@bridge.get(v_camera, "z")),
               ),
             )
+            let v_margin : @bridge.V = if @bridge.truth(
+                @bridge.value(@bridge.compare(v_w, @bridge.value(700), "<")),
+              ) {
+              @bridge.call(@bridge.global("Math"), "min", [
+                @bridge.value(52),
+                @bridge.value(
+                  @bridge.number(v_w) * @bridge.number(@bridge.value(0.12)),
+                ),
+              ])
+            } else {
+              @bridge.value(
+                @bridge.number(v_w) * @bridge.number(@bridge.value(0.3)),
+              )
+            }
             @bridge.put(
               v_camera,
               "x",
@@ -170,14 +184,10 @@ fn golden_follow_camera(world_x : Double, world_y : Double) -> Unit {
                       @bridge.number(v_sx) -
                       @bridge.number(
                         @bridge.call(@bridge.global("Math"), "max", [
-                          @bridge.value(
-                            @bridge.number(v_w) *
-                            @bridge.number(@bridge.value(0.3)),
-                          ),
+                          v_margin,
                           @bridge.call(@bridge.global("Math"), "min", [
                             @bridge.value(
-                              @bridge.number(v_w) *
-                              @bridge.number(@bridge.value(0.7)),
+                              @bridge.number(v_w) - @bridge.number(v_margin),
                             ),
                             v_sx,
                           ]),

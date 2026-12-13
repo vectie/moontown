@@ -3,7 +3,7 @@
 The Collaboration screen now supports a structured, operator-authored comparison
 of the actual one-off outputs. It reuses the current source capture, participant
 execution, named-owner result review, and Book outcome receiver. This is the
-missing selection interaction; it adds no alternative runner or civic installer.
+missing selection interaction, it adds no alternative runner or civic installer.
 
 ## Journey
 
@@ -11,7 +11,7 @@ missing selection interaction; it adds no alternative runner or civic installer.
    question, assignments, a reviewer, and an independently owned objection.
    Save and prepare the revision using the existing composer.
 2. Run participants once through the configured one-off runtime, then collect
-   their results. With no configured runtime, this remains blocked; opening the
+   their results. With no configured runtime, this remains blocked, opening the
    salon does not manufacture contributions.
 3. Once all participants are terminal and at least two completed contributions
    have retained outputs, choose **Compare ideas from these Books**. Failed Books
@@ -33,7 +33,7 @@ missing selection interaction; it adds no alternative runner or civic installer.
 
 - The same saved question, revision, result digest, and original objection
 - Every successful contribution's comparison, real proposal/run/output identity,
-  output digest, and captured input snapshots; other candidates stay as alternatives
+  output digest, and captured input snapshots, other candidates stay as alternatives
 - Explicit failed Book IDs and the unchanged result dossier with failure details
 - Criterion, selection rationale, alternatives, dissent, and unresolved assumptions
 - `comparison_kind: operator-authored comparison of retained outputs` and
@@ -54,9 +54,9 @@ remain in the existing immutable outcome package, including on idempotent retry.
 
 This is an operator comparison, not a generated multi-agent debate or an
 execution of `evaluate_autonomous_civic_round`. That separate emergence protocol
-requires independently supplied critique/ranking/review stages; this UI does not
+requires independently supplied critique/ranking/review stages, this UI does not
 fabricate them. Deterministic fixture contributions remain fixture rehearsals.
-Configured runtime output is retained as returned; no genuine emergence, live
+Configured runtime output is retained as returned, no genuine emergence, live
 provider quality, company commitment, or automatic Book acceptance is claimed.
 
 No new service, provider, schedule, permission, or recurring goal is installed.

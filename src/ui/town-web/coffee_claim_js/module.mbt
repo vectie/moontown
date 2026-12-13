@@ -12,6 +12,8 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     if @bridge.truth(
         @bridge.call(
           @bridge.list([
+            @bridge.value("banxing-coffee-20261207"),
+            @bridge.value("banxing-coffee-week05-qa-20261207"),
             @bridge.value("banxing-coffee-20261130"),
             @bridge.value("banxing-coffee-week04-qa-20261127"),
           ]),
@@ -105,13 +107,13 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     ])
   })
   v_coffee_claim.val = @bridge.value((arg_0 : @bridge.V) => {
-    let group_999 : @bridge.V = arg_0
-    let v_fit_dialog : @bridge.V = @bridge.get(group_999, "fitDialog")
-    let v_now : @bridge.V = @bridge.defaulted(@bridge.get(group_999, "now"), () => {
+    let group_1061 : @bridge.V = arg_0
+    let v_fit_dialog : @bridge.V = @bridge.get(group_1061, "fitDialog")
+    let v_now : @bridge.V = @bridge.defaulted(@bridge.get(group_1061, "now"), () => {
       @bridge.value(() => @bridge.call(@bridge.global("Date"), "now", []))
     })
     let v_on_done : @bridge.V = @bridge.defaulted(
-      @bridge.get(group_999, "onDone"),
+      @bridge.get(group_1061, "onDone"),
       () => @bridge.value(() => @bridge.missing),
     )
     let v__dollar : Ref[@bridge.V] = Ref(@bridge.missing)

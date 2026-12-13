@@ -3,14 +3,14 @@
 The user supplied the newest Downloads photo (Nov23 12:39) for the second issue's
 first prize. The photo shows a Judy Hopps detective figurine with a product box
 and card. This is a PRIZE replacement, not a replacement for 魔法使's winning work.
-First issue retains its Stitch plush prize; second issue now says 朱迪侦探手办.
+First issue retains its Stitch plush prize, second issue now says 朱迪侦探手办.
 
 Built-in ImageGen, background-extraction mode, extracted the actual photographed
 toy on the right and removed the wall/table/box/card. Selected output:
 `exec-bda7ed53-4c87-4c77-b1da-17f03dbbae3c.png`.
 Saved asset: `src/ui/coffee-display/assets/prize-judy-v1.png`,1024×1536 RGBA,
 2172467 bytes. `prize-judy-v1.webp` is a171×256 preview,13736 bytes, retaining
-alpha. PNG alpha metadata is present; the top-left80×80 sample is entirely zero.
+alpha. PNG alpha metadata is present, the top-left80×80 sample is entirely zero.
 The cutout was inspected against the actual page's cream background.
 
 `prizeItems.judy` supplies its own name, thumbnail and enlargement. Only issue2's
@@ -38,4 +38,4 @@ Published HTML SHA-256:
 
 Final background-extraction prompt (built-in tool, verbatim):
 
-> Use case: background-extraction. Input: an actual prize product photograph. Extract ONLY the real physical Judy Hopps detective figurine standing on the RIGHT of the photo: brown detective cap, small rabbit face with blue eyes, brown detective coat, pale hands/feet, yellow magnifying glass. Remove ALL background including the blue wall, tabletop, product box and illustrated card on the LEFT. Output a faithful photographic cutout of that single exact toy, whole cap through feet visible, centered upright with close clean framing and a small transparent margin, genuinely transparent alpha background. Preserve the exact photographed identity, proportions, paint colors, clothing, face, eyes, ears, magnifying glass, small cap bow and real product texture; do not redraw, beautify, stylize, reimagine, or generate a different toy. Preserve realistic product edge details and remove halos/leftover scenery between limbs and around the magnifying-glass shape. No text, no extra objects, no packaging, no new pedestal, no artificial opaque background.
+> Use case: background-extraction. Input: an actual prize product photograph. Extract ONLY the real physical Judy Hopps detective figurine standing on the RIGHT of the photo: brown detective cap, small rabbit face with blue eyes, brown detective coat, pale hands/feet, yellow magnifying glass. Remove ALL background including the blue wall, tabletop, product box and illustrated card on the LEFT. Output a faithful photographic cutout of that single exact toy, whole cap through feet visible, centered upright with close clean framing and a small transparent margin, genuinely transparent alpha background. Preserve the exact photographed identity, proportions, paint colors, clothing, face, eyes, ears, magnifying glass, small cap bow and real product texture, do not redraw, beautify, stylize, reimagine, or generate a different toy. Preserve realistic product edge details and remove halos/leftover scenery between limbs and around the magnifying-glass shape. No text, no extra objects, no packaging, no new pedestal, no artificial opaque background.

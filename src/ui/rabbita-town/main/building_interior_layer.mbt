@@ -178,7 +178,8 @@ fn render_energy_valley_building_interior(
   snapshot : @energy_valley_contract.TownSnapshot,
   building : GoldenValleyBuilding,
 ) -> @rabbita.Html {
-  let market = golden_valley_building_module_key(building) == "valley-market"
+  let kind = golden_valley_building_module_key(building)
+  let market = kind == "valley-market"
   if market && model.market_hall_open {
     return @html.main_(class="communication-hall-interior", [
       header(class="communication-hall-interior-header", [
@@ -200,6 +201,7 @@ fn render_energy_valley_building_interior(
         title="山谷市集通信大厅",
         allowfullscreen=true,
       ),
+      render_neighborhood_panel(dispatch, model),
     ])
   }
   let place = town_snapshot_place_for_building_view(model, snapshot, building)
@@ -243,6 +245,28 @@ fn render_energy_valley_building_interior(
           show_start=model.indoor_selected_slot_id.is_empty(),
         ),
         render_policy_hall_question_action(dispatch, building),
+        if market ||
+          ["talent-avenue", "broadcast-tower", "contest-express"].contains(kind) {
+          let events = kind == "talent-avenue"
+          button(
+            id="indoor-community",
+            type_="button",
+            class="building-interior-exit",
+            on_click=dispatch(
+              OpenStreetContent(if events { "events" } else { "stories" }, ""),
+            ),
+            town_ui_label(
+              "book",
+              if events {
+                "街区活动"
+              } else {
+                "街区作品"
+              },
+            ),
+          )
+        } else {
+          @html.nothing
+        },
         if market {
           button(
             class="building-interior-exit",
@@ -268,5 +292,6 @@ fn render_energy_valley_building_interior(
       ]),
     ]),
     render_spatial_overlays(dispatch, model),
+    render_neighborhood_panel(dispatch, model),
   ])
 }

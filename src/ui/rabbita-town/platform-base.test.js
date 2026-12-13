@@ -370,40 +370,47 @@ function _M0FP36vectie14moontown_2dweb24platform__base__test__js10initialize(bin
       if (_ < _bind$2) {
         const item_2640 = _bind$3[_];
         const v_app = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_load.val, [item_2640]);
-        const _p$15 = "/coffee-week01/coffee-contest.html";
-        const _p$16 = "/coffee-week02/coffee-contest.html?entry=old";
-        const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$15, _p$16]));
+        const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
+        const _p$15 = "/disp-private/";
+        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [_p$15]);
+        const _p$16 = "/disp-private/";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "notEqual", [_tmp$9, _p$16]);
+        const _p$17 = "/disp/#track";
+        const _p$18 = "/disp/assets/day.webp";
+        const _p$19 = "/coffee-week01/coffee-contest.html";
+        const _p$20 = "/coffee-week02/coffee-contest.html?entry=old";
+        const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$17, _p$18, _p$19, _p$20]));
         const _bind$5 = _bind$4.len;
         const _bind$6 = _bind$4.buf;
-        let _tmp$8 = 0;
+        let _tmp$10 = 0;
         while (true) {
-          const _$2 = _tmp$8;
+          const _$2 = _tmp$10;
           if (_$2 < _bind$5) {
-            const item_2797 = _bind$6[_$2];
+            const item_2864 = _bind$6[_$2];
             const v_link = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(v_app, "Element"), []);
-            const _p$17 = "href";
-            _M0FP36vectie14moontown_2dweb6bridge4call(v_link, "setAttribute", [_p$17, item_2797]);
-            const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
-            const _p$18 = "href";
-            _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "equal", [_M0FP36vectie14moontown_2dweb6bridge4call(v_link, "getAttribute", [_p$18]), item_2797]);
-            _tmp$8 = _$2 + 1 | 0;
+            const _p$21 = "href";
+            _M0FP36vectie14moontown_2dweb6bridge4call(v_link, "setAttribute", [_p$21, item_2864]);
+            const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
+            const _p$22 = "href";
+            _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "equal", [_M0FP36vectie14moontown_2dweb6bridge4call(v_link, "getAttribute", [_p$22]), item_2864]);
+            _tmp$10 = _$2 + 1 | 0;
             continue;
           } else {
             break;
           }
         }
-        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
-        const _p$17 = "/account/self.json";
-        const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [_p$17]);
-        const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("RegExp");
-        const _p$18 = "\\/account\\/self\\.json$";
-        const _p$19 = "";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "match", [_tmp$10, _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$11, [_p$18, _p$19])]);
-        const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
-        const _p$20 = "/coffee-week02-private/state";
-        const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [_p$20]);
-        const _p$21 = "/coffee-week02-private/state";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "notEqual", [_tmp$13, _p$21]);
+        const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
+        const _p$21 = "/account/self.json";
+        const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [_p$21]);
+        const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6global("RegExp");
+        const _p$22 = "\\/account\\/self\\.json$";
+        const _p$23 = "";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "match", [_tmp$12, _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$13, [_p$22, _p$23])]);
+        const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert");
+        const _p$24 = "/coffee-week02-private/state";
+        const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [_p$24]);
+        const _p$25 = "/coffee-week02-private/state";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "notEqual", [_tmp$15, _p$25]);
         _tmp$7 = _ + 1 | 0;
         continue;
       } else {
@@ -429,8 +436,8 @@ function _M0FP36vectie14moontown_2dweb24platform__base__test__js10initialize(bin
     while (true) {
       const _ = _tmp$9;
       if (_ < _bind$2) {
-        const item_3377 = _bind$3[_];
-        const _p$18 = `/moontown/api/neighborhood/${_M0FP36vectie14moontown_2dweb6bridge4text(item_3377)}`;
+        const item_3483 = _bind$3[_];
+        const _p$18 = `/moontown/api/neighborhood/${_M0FP36vectie14moontown_2dweb6bridge4text(item_3483)}`;
         const v_path = _p$18;
         _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moontown_2dweb6bridge4call(v_app, "fetch", [v_path]), v_path]);
         const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6global("Request");

@@ -1,0 +1,15 @@
+----
+import {
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn main {
+  let result = @shell.Cmd("node", ["scripts/check-coffee-quality-flow.mjs"]).output()
+  println(result.stdout())
+  if !result.stderr().is_empty() {
+    println(result.stderr())
+  }
+  result.check()
+}

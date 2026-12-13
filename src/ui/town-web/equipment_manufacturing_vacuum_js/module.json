@@ -1,0 +1,23 @@
+{
+  "name": "equipment_manufacturing_vacuum_js",
+  "path": "src/ui/landmark-studio/web/equipment-manufacturing-vacuum.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "MathUtils": "MathUtils",
+        "Matrix4": "Matrix4",
+        "Vector3": "Vector3"
+      }
+    }
+  ],
+  "exports": [
+    "vacuumManufacturing"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

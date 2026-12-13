@@ -1,0 +1,63 @@
+{
+  "name": "coffee_entry_test_js",
+  "path": "src/ui/rabbita-town/coffee-entry.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "coffeeEntry": "coffeeEntry",
+        "watchCoffee": "watchCoffee"
+      }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "currentRound": "currentRound",
+        "exhibitedWorks": "exhibitedWorks",
+        "recapLines": "recapLines"
+      }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "shopScope": "shopScope",
+        "shopRound": "shopRound",
+        "publicEndpoint": "publicEndpoint",
+        "previousActivity": "previousActivity",
+        "archiveChoice": "archiveChoice"
+      }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "renewalSource": "renewalSource"
+      }
+    },
+    {
+      "source": "./coffee-entry.js",
+      "items": {
+        "visitLinks": "visitLinks",
+        "recapSuggestion": "recapSuggestion"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

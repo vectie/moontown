@@ -4,7 +4,7 @@ This workflow belongs only to `scripts/miniapp-local-backend.mjs`, the existing
 loopback-only, dependency-free Node development fixture. It does not connect to
 canonical MoonTown/MoonBook ledgers, the native mini-app server or a live UI.
 The service has development identities and an intentional caller-selected user
-fallback; it is not a production authentication or multi-tenant security boundary.
+fallback, it is not a production authentication or multi-tenant security boundary.
 See [the frontend adapter boundary](project/FRONTEND_ADAPTER_ARCHITECTURE.md).
 
 ## Why use it
@@ -18,7 +18,7 @@ No run is dispatched or retried, and no book knowledge is accepted.
 ## Run and inspect
 
 Use Node 18 or later. No npm packages or MoonBit compilation are needed. Choose
-a new state filename for a demo; omit `--reset-state` when reopening real local
+a new state filename for a demo, omit `--reset-state` when reopening real local
 fixture work. Stop with Ctrl-C and restart with the same file to reopen it.
 
 ```sh
@@ -67,7 +67,7 @@ console.dir(snapshot.messages.filter(message => message.threadId === 'thread-rec
 ```
 
 The normal snapshot now contains the building and its conversation again. Stop
-and reopen the service with the same state path to verify persistence; dev
+and reopen the service with the same state path to verify persistence, dev
 sessions are memory-only, so log in again after restart.
 
 ## API and lifecycle
@@ -93,7 +93,7 @@ sessions are memory-only, so log in again after restart.
   append a second event. A later archive can be restored with its new version.
 
 The version-1 state schema is unchanged. Existing archived records need no new
-archive metadata and can be restored. All previous records remain in the file;
+archive metadata and can be restored. All previous records remain in the file,
 this operation is recovery, not deletion or backup restoration. The local
 service's existing fixture-only publication and write behavior is unchanged.
 There is no production publishing/review qualification, canonical ledger
@@ -113,14 +113,14 @@ The tests cover the list–inspect–restore loop, previously public buildings,
 fixture organization scope, session identity, stale selection, retained records,
 old state compatibility and persistence/reload through the actual HTTP request
 listener. The portable listener test emits in-process requests without a
-listening socket; it does not qualify network transport or a client UI.
+listening socket, it does not qualify network transport or a client UI.
 
 ## Product rationale
 
 MOONTOWN-UC05/B05 in the 30 September 2026 product PRD calls for exact durable
 record inspection and bounded intervention. This local development workflow
 makes a previously hidden record actionable with its inspected version.
-[PRODUCT_CONTRACT](PRODUCT_CONTRACT.md) preserves town state and authority;
+[PRODUCT_CONTRACT](PRODUCT_CONTRACT.md) preserves town state and authority,
 [Wenyu PRD](WENYU_VALLEY_PRD.md) §2 and §8 retain knowledge ownership and
 publication/privacy boundaries. None of these broader requirements is marked
 complete by a fixture restore. The implementation plan is
@@ -147,4 +147,4 @@ Each archived entry now exposes a `reviewPacket` action for a [source-bound JSON
 
 Archived entries also expose `profileEdit` for a [reviewed title, summary or tag
 correction](MINIAPP_BUILDING_PROFILE.md). Editing keeps the record archived and
-retains its identity and history; restoring remains a separate action.
+retains its identity and history, restoring remains a separate action.

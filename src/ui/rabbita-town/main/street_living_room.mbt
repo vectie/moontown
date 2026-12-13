@@ -27,7 +27,7 @@ fn prepare_street_living_room_camera(
   match town_landmark_find("center") {
     Some(center) => {
       // The south forecourt, not the roof mass, is the arrival focal point.
-      let forecourt = town_landmark_at(center, -15.0, 125.0)
+      let forecourt = town_landmark_at(center, -32.0, 135.0)
       street_living_room_camera(arriving, overview, forecourt.x, forecourt.y)
     }
     None => ()
@@ -98,18 +98,58 @@ fn street_living_room_camera(
           return @bridge.missing
         }
         let v_w : @bridge.V = @bridge.alternative(
-          @bridge.get(v_canvas, "clientWidth"),
+          @bridge.alternative(@bridge.get(v_canvas, "clientWidth"), () => {
+            @bridge.get(@bridge.global("globalThis"), "innerWidth")
+          }),
           () => @bridge.value(1280),
         )
         let v_h : @bridge.V = @bridge.alternative(
-          @bridge.get(v_canvas, "clientHeight"),
+          @bridge.alternative(@bridge.get(v_canvas, "clientHeight"), () => {
+            @bridge.get(@bridge.global("globalThis"), "innerHeight")
+          }),
           () => @bridge.value(720),
         )
         let v_stamp : @bridge.V = @bridge.value(
           "" + @bridge.text(v_w) + ":" + @bridge.text(v_h) + "",
         )
+        let v_rotated : @bridge.V = @bridge.and_then(
+          @bridge.and_then(
+            @bridge.and_then(
+              @bridge.and_then(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(v_camera, "streetInitialWidth"),
+                    v_w,
+                  ),
+                ),
+                () => @bridge.get(v_camera, "streetFollow"),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(@bridge.get(v_camera, "streetOverview")),
+                )
+              },
+            ),
+            () => {
+              @bridge.value(
+                !@bridge.truth(@bridge.get(v_camera, "streetTransition")),
+              )
+            },
+          ),
+          () => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(v_camera, "z"),
+                @bridge.get(v_camera, "streetInitialZoom"),
+              ),
+            )
+          },
+        )
         if @bridge.truth(
-            @bridge.value(!@bridge.truth(@bridge.get(v_camera, "livingRoom"))),
+            @bridge.alternative(
+              @bridge.value(!@bridge.truth(@bridge.get(v_camera, "livingRoom"))),
+              () => v_rotated,
+            ),
           ) {
           let v_mobile : @bridge.V = @bridge.value(
             @bridge.compare(v_w, @bridge.value(700), "<"),
@@ -117,31 +157,63 @@ fn street_living_room_camera(
           @bridge.put(
             v_camera,
             "z",
-            if @bridge.truth(v_mobile) {
-              @bridge.value(2.6)
-            } else {
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(1.5),
               @bridge.call(@bridge.global("Math"), "min", [
-                @bridge.value(3.6),
-                @bridge.call(@bridge.global("Math"), "max", [
-                  @bridge.value(2.8),
-                  @bridge.value(
-                    @bridge.number(v_w) / @bridge.number(@bridge.value(340)),
+                if @bridge.truth(v_mobile) {
+                  @bridge.value(6.4)
+                } else {
+                  @bridge.value(10.5)
+                },
+                @bridge.value(
+                  @bridge.number(v_w) /
+                  @bridge.number(
+                    if @bridge.truth(v_mobile) {
+                      @bridge.value(66)
+                    } else {
+                      @bridge.value(115)
+                    },
                   ),
-                ]),
-              ])
-            },
+                ),
+                @bridge.value(
+                  @bridge.number(v_h) / @bridge.number(@bridge.value(74)),
+                ),
+              ]),
+            ]),
           )
           |> ignore
+          @bridge.put(v_camera, "streetInitialZoom", @bridge.get(v_camera, "z"))
+          |> ignore
+          @bridge.put(v_camera, "streetInitialWidth", v_w) |> ignore
           @bridge.put(
             v_camera,
             "x",
             @bridge.value(
               @bridge.number(
                 @bridge.value(
-                  @bridge.number(v_world_x) - @bridge.number(v_world_y),
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_world_x) - @bridge.number(v_world_y),
+                    ),
+                  ) *
+                  @bridge.number(@bridge.value(32)),
                 ),
-              ) *
-              @bridge.number(@bridge.value(32)),
+              ) -
+              @bridge.number(
+                if @bridge.truth(v_mobile) {
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_w) *
+                        @bridge.number(@bridge.value(0.025)),
+                      ),
+                    ) /
+                    @bridge.number(@bridge.get(v_camera, "z")),
+                  )
+                } else {
+                  @bridge.value(0)
+                },
+              ),
             ),
           )
           |> ignore
@@ -159,7 +231,7 @@ fn street_living_room_camera(
                 @bridge.value(
                   @bridge.number(
                     @bridge.value(
-                      @bridge.number(v_h) * @bridge.number(@bridge.value(0.08)),
+                      @bridge.number(v_h) * @bridge.number(@bridge.value(0.12)),
                     ),
                   ) /
                   @bridge.number(@bridge.get(v_camera, "z")),
@@ -302,13 +374,13 @@ fn street_living_room_camera(
             @bridge.put(v_camera, "streetWide", v_from) |> ignore
             ({
               v_to = {
-                let object_1606 = @bridge.object([])
+                let object_2131 = @bridge.object([])
                 @bridge.call(@bridge.global("Object"), "assign", [
-                  object_1606,
+                  object_2131,
                   @bridge.get(v_camera, "streetClose"),
                 ])
                 |> ignore
-                object_1606
+                object_2131
               }
               v_to
             })
@@ -484,41 +556,10 @@ fn street_featured_item(
   now : Double,
 ) -> Json? {
   guard state.snapshot is Some(snapshot) else { return None }
-  let items = neighborhood_items(
-    snapshot,
-    if stories {
-      "stories"
-    } else {
-      "events"
-    },
-  )
-  let published = items.filter(item => {
-    neighborhood_text(item, "state") == "published"
-  })
-  if stories {
-    return published.get(0)
-  }
-  let upcoming = published.filter(item => {
-    neighborhood_field(item, "ends_ms") is Some(Number(ends, ..)) && ends > now
-  })
-  if !upcoming.is_empty() {
-    upcoming.sort_by((a, b) => {
-      let start = fn(item) {
-        match neighborhood_field(item, "starts_ms") {
-          Some(Number(n, ..)) => n
-          _ => 1.0e30
-        }
-      }
-      start(a).compare(start(b))
-    })
-    upcoming.get(0)
-  } else {
-    items
-    .filter(item => {
-      ["published", "ended"].contains(neighborhood_text(item, "state"))
-    })
-    .get(0)
-  }
+  let items = neighborhood_ordered(snapshot, stories, now)
+  items
+  .iter()
+  .find_first(item => neighborhood_text(item, "state") != "cancelled")
 }
 
 ///|
@@ -530,10 +571,17 @@ fn render_street_notice(
 ) -> @rabbita.Html {
   let section = if stories { "stories" } else { "events" }
   let item = street_featured_item(state, stories, browser_now_ms())
+  let target = item.map(row => neighborhood_text(row, "id")).unwrap_or("")
   let title = match item {
     Some(item) => neighborhood_text(item, "title")
     None if state.loading => "正在读取…"
     None if !state.error.is_empty() => "暂未连接"
+    None if state.snapshot is Some(_) =>
+      if stories {
+        "邻里故事"
+      } else {
+        "街区活动"
+      }
     None =>
       if stories {
         "等你来写第一篇"
@@ -545,18 +593,24 @@ fn render_street_notice(
     id=if stories { "street-stories" } else { "street-events" },
     class="street-world-entry",
     title~,
-    attrs=@html.Attrs::build().aria_label(
-      if stories {
-        "邻里故事"
-      } else {
-        "街区活动"
-      },
-    ),
+    attrs=@html.Attrs::build()
+      .data_set("live", (!target.is_empty()).to_string())
+      .aria_label(
+        if stories {
+          "邻里故事"
+        } else if !state.error.is_empty() && item is None {
+          "重试连接街区"
+        } else {
+          "街区活动"
+        },
+      ),
     on_click=dispatch(
-      if walk {
-        StreetVisit(section)
+      if !stories && !state.error.is_empty() && item is None {
+        NeighborhoodEvent(Preview)
+      } else if walk {
+        StreetVisit(section, target)
       } else {
-        OpenStreetContent(section, "")
+        OpenStreetContent(section, target)
       },
     ),
     [
@@ -566,7 +620,9 @@ fn render_street_notice(
         } else {
           "clock"
         },
-        if stories {
+        if !stories && !state.error.is_empty() && item is None {
+          "重试"
+        } else if stories {
           "故事"
         } else {
           "活动"
@@ -583,10 +639,27 @@ fn render_street_living_room(
   snapshot : @energy_valley_contract.TownSnapshot,
   view : TownCanvasViewState,
 ) -> @rabbita.Html {
+  let now = browser_now_ms()
+  let venue = !current_browser_query_param("venue").is_empty()
+  let quiet = !model.neighborhood.loading &&
+    model.neighborhood.error.is_empty() &&
+    model.neighborhood.snapshot is Some(summary) &&
+    street_cafe_scope().is_empty() &&
+    !neighborhood_items(summary, "stories").any(s => {
+      neighborhood_text(s, "state") == "published"
+    }) &&
+    !neighborhood_items(summary, "events").any(e => {
+      neighborhood_registration_open(e, now)
+    })
+  let archive = public_platform_enabled() &&
+    !model.street_overview &&
+    !model.neighborhood.open &&
+    (venue || quiet)
   street_courtyard_state(
     model.street_seated,
     model.street_visit,
     model.street_memories.join(","),
+    archive,
   )
   div(class="energy-valley-golden street-living-room", [
     div(class="street-scene", [
@@ -598,44 +671,24 @@ fn render_street_living_room(
         street_overview=model.street_overview,
       ),
     ]),
-    header(class="street-header", [
-      h1(
-        class=if model.street_overview {
-          "street-location street-sr-only"
-        } else {
-          "street-location"
-        },
-        town_ui_label(
-          "pin",
-          if model.street_overview {
-            "全镇"
-          } else {
-            "未来中心"
-          },
-        ),
-      ),
-      div(class="street-header-actions", [
-        button(
-          id="street-fab",
-          class="street-button",
-          attrs=@html.Attrs::build().aria_haspopup("dialog"),
-          town_ui_label("building", "晶圆厂"),
-        ),
-        render_public_platform_account(),
-      ]),
-    ]),
+    render_street_header(dispatch, model),
     @html.nav(
-      class="street-destinations",
+      class=if model.neighborhood.open {
+        "street-destinations street-panel-open"
+      } else {
+        "street-destinations"
+      },
       attrs=@html.Attrs::build().aria_label("街区去处"),
       [
         button(
           id="street-interior",
+          title="进入室内",
           class="street-world-entry street-door-button",
           on_click=dispatch(
             if model.street_overview {
               OpenReferenceInterior
             } else {
-              StreetVisit("interior")
+              StreetVisit("interior", "")
             },
           ),
           attrs=@html.Attrs::build().aria_label("进入室内"),
@@ -664,7 +717,7 @@ fn render_street_living_room(
               "坐一会"
             },
           ),
-          on_click=dispatch(StreetVisit("seat")),
+          on_click=dispatch(StreetVisit("seat", "")),
           town_ui_icon(if model.street_seated { "forward" } else { "seat" }),
         ),
         button(
@@ -672,20 +725,24 @@ fn render_street_living_room(
           class="street-world-entry street-prop-entry",
           title="去咖啡亭看看",
           attrs=@html.Attrs::build().aria_label("去咖啡亭看看"),
-          on_click=dispatch(StreetVisit("cafe")),
-          town_ui_icon("coffee"),
+          on_click=dispatch(StreetVisit("cafe", "")),
+          [
+            img(src="./street-kiosk.webp", alt="", class="street-kiosk"),
+            town_ui_label("coffee", "咖啡亭"),
+          ],
         ),
+        if archive {
+          div(id="street-window", class="street-window", no_children())
+        } else {
+          @html.nothing
+        },
       ],
-    ),
-    render_street_tools(
-      dispatch,
-      model.street_overview,
-      frontier_requested(),
-      can_edit=current_quest(model) is None,
     ),
     @html.footer(class="street-footer", [
       a(href="https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
     ]),
+    render_street_cafe(),
+    render_street_character(dispatch, model),
     render_neighborhood_panel(dispatch, model),
     if model.energy_request_open {
       div(
@@ -752,14 +809,25 @@ fn render_street_tools(
           .aria_label(if overview { "返回街区" } else { "总览" })
           .aria_pressed(if overview { "true" } else { "false" }),
         on_click=dispatch(StreetOverview),
-        town_ui_icon(if overview { "back" } else { "menu" }),
+        town_ui_label(
+          if overview {
+            "back"
+          } else {
+            "menu"
+          },
+          if overview {
+            "返回街区"
+          } else {
+            "全镇总览"
+          },
+        ),
       ),
       button(
         class="street-button street-tool street-recenter",
         title="找到我",
         attrs=@html.Attrs::build().aria_label("找到我"),
         on_click=dispatch(StreetRecenter),
-        town_ui_icon("pin"),
+        town_ui_label("pin", "找到我"),
       ),
       if overview {
         a(
@@ -781,7 +849,7 @@ fn render_street_tools(
         @html.summary(
           title="地图设置",
           attrs=@html.Attrs::build().aria_label("地图设置"),
-          town_ui_icon("sliders"),
+          town_ui_label("sliders", "地图设置"),
         ),
         div(class="street-controls-panel", [
           div(class="street-dpad", [
@@ -851,417 +919,5 @@ fn render_street_tools(
         ]),
       ]),
     ],
-  )
-}
-
-///|
-fn street_project_entries(width : Int32, height : Int32) -> Unit {
-  let points = ["interior", "events", "stories", "seat", "cafe"].filter_map(
-    street_courtyard_point,
-  )
-  guard points.length() == 5 else { return }
-  street_place_entries(
-    Json(
-      points.map(p => {
-        [golden_screen_x(p.0, p.1, width), golden_screen_y(p.0, p.1, height)]
-      }),
-    ).stringify(),
-    width,
-    height,
-  )
-}
-
-///|
-/// DOM positioning only; content/actions remain MoonBit. When the destination
-/// is offscreen, use a compact dock instead of a misleading floating pin.
-fn street_place_entries(points : String, width : Int32, height : Int32) -> Unit {
-  ignore(
-    @bridge.invoke(
-      @bridge.value((v_points : @bridge.V, v_w : @bridge.V, v_h : @bridge.V) => {
-        let mut v_h = v_h
-        let v_nav : @bridge.V = @bridge.call(
-          @bridge.global("document"),
-          "querySelector",
-          [@bridge.value(".street-destinations")],
-        )
-        if @bridge.truth(v_nav) {
-          @bridge.put(
-            @bridge.get(v_nav, "style"),
-            "transform",
-            @bridge.value(""),
-          )
-          |> ignore
-        }
-        let v_display : @bridge.V = @bridge.get(
-          @bridge.call(@bridge.global("document"), "getElementById", [
-            @bridge.value("energy-valley-canvas"),
-          ]),
-          "townProjection",
-        )
-        let v_ps : @bridge.V = @bridge.call(
-          @bridge.call(@bridge.global("JSON"), "parse", [v_points]),
-          "map",
-          [
-            @bridge.value((arg_0 : @bridge.V) => {
-              let group_233 : @bridge.V = arg_0
-              let v_x : @bridge.V = @bridge.get(group_233, "0")
-              let v_y : @bridge.V = @bridge.get(group_233, "1")
-              @bridge.list([
-                v_x,
-                if @bridge.truth(v_display) {
-                  @bridge.call(v_display, "screenY", [v_x, v_y])
-                } else {
-                  v_y
-                },
-              ])
-            }),
-          ],
-        )
-        ({
-          v_h = @bridge.or_else(@bridge.get(v_display, "height"), () => v_h)
-          v_h
-        })
-        |> ignore
-        let v_ids : @bridge.V = @bridge.list([
-          @bridge.value("street-interior"),
-          @bridge.value("street-events"),
-          @bridge.value("street-stories"),
-          @bridge.value("street-seat"),
-          @bridge.value("street-cafe"),
-        ])
-        let v_dock : @bridge.V = @bridge.get(
-          @bridge.get(
-            @bridge.global("globalThis"),
-            "__moontownGoldenValleyCamera",
-          ),
-          "streetOverview",
-        )
-        let v_pos : @bridge.V = @bridge.method_if(
-          @bridge.method_if(
-            @bridge.get(
-              @bridge.get(
-                @bridge.call(@bridge.global("document"), "getElementById", [
-                  @bridge.value("street-walk-status"),
-                ]),
-                "dataset",
-              ),
-              "position",
-            ),
-            "split",
-            [@bridge.value(",")],
-          ),
-          "map",
-          [@bridge.global("Number")],
-        )
-        let v_camera : @bridge.V = @bridge.get(
-          @bridge.global("globalThis"),
-          "__moontownGoldenValleyCamera",
-        )
-        let v_visitor : @bridge.V = if @bridge.truth(v_pos) {
-          @bridge.list([
-            @bridge.add(
-              @bridge.value(
-                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
-              ),
-              @bridge.value(
-                @bridge.number(
-                  @bridge.value(
-                    @bridge.number(
-                      @bridge.value(
-                        @bridge.number(
-                          @bridge.value(
-                            @bridge.number(
-                              @bridge.get(v_pos, @bridge.text(@bridge.value(0))),
-                            ) -
-                            @bridge.number(
-                              @bridge.get(v_pos, @bridge.text(@bridge.value(1))),
-                            ),
-                          ),
-                        ) *
-                        @bridge.number(@bridge.value(32)),
-                      ),
-                    ) -
-                    @bridge.number(@bridge.get(v_camera, "x")),
-                  ),
-                ) *
-                @bridge.number(@bridge.get(v_camera, "z")),
-              ),
-            ),
-            @bridge.add(
-              @bridge.value(
-                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
-              ),
-              @bridge.value(
-                @bridge.number(
-                  @bridge.value(
-                    @bridge.number(
-                      @bridge.value(
-                        @bridge.number(
-                          @bridge.add(
-                            @bridge.get(v_pos, @bridge.text(@bridge.value(0))),
-                            @bridge.get(v_pos, @bridge.text(@bridge.value(1))),
-                          ),
-                        ) *
-                        @bridge.number(@bridge.value(16)),
-                      ),
-                    ) -
-                    @bridge.number(@bridge.get(v_camera, "y")),
-                  ),
-                ) *
-                @bridge.number(@bridge.get(v_camera, "z")),
-              ),
-            ),
-          ])
-        } else {
-          @bridge.null_value
-        }
-        if @bridge.truth(@bridge.and_then(v_visitor, () => v_display)) {
-          @bridge.put(
-            v_visitor,
-            @bridge.text(@bridge.value(1)),
-            @bridge.call(v_display, "screenY", [
-              @bridge.get(v_visitor, @bridge.text(@bridge.value(0))),
-              @bridge.add(
-                @bridge.get(v_visitor, @bridge.text(@bridge.value(1))),
-                @bridge.value(
-                  @bridge.number(
-                    @bridge.value(
-                      @bridge.number(@bridge.get(v_display, "h")) -
-                      @bridge.number(v_h),
-                    ),
-                  ) /
-                  @bridge.number(@bridge.value(2)),
-                ),
-              ),
-            ]),
-          )
-          |> ignore
-        }
-        {
-          let mut v_i : @bridge.V = @bridge.value(0)
-          let mut first_826 = true
-          while true {
-            if first_826 {
-              first_826 = false
-            } else {
-              ({
-                let prior = v_i
-                ({
-                  v_i = @bridge.add(v_i, @bridge.value(1))
-                  v_i
-                })
-                |> ignore
-                prior
-              })
-              |> ignore
-            }
-            if !@bridge.truth(
-                @bridge.value(
-                  @bridge.compare(v_i, @bridge.get(v_ids, "length"), "<"),
-                ),
-              ) {
-              break
-            }
-            let v_el : @bridge.V = @bridge.call(
-              @bridge.global("document"),
-              "getElementById",
-              [@bridge.get(v_ids, @bridge.text(v_i))],
-            )
-            if @bridge.truth(@bridge.value(!@bridge.truth(v_el))) {
-              continue
-            }
-            let v_x : @bridge.V = if @bridge.truth(v_dock) {
-              @bridge.add(
-                @bridge.value(
-                  @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
-                ),
-                @bridge.value(
-                  @bridge.number(
-                    @bridge.value(
-                      @bridge.number(v_i) - @bridge.number(@bridge.value(1)),
-                    ),
-                  ) *
-                  @bridge.number(@bridge.value(92)),
-                ),
-              )
-            } else {
-              @bridge.add(
-                @bridge.get(
-                  @bridge.get(v_ps, @bridge.text(v_i)),
-                  @bridge.text(@bridge.value(0)),
-                ),
-                if @bridge.truth(
-                    @bridge.value(@bridge.equal(v_i, @bridge.value(3))),
-                  ) {
-                  @bridge.value(52)
-                } else {
-                  @bridge.value(0)
-                },
-              )
-            }
-            let v_y : @bridge.V = if @bridge.truth(v_dock) {
-              @bridge.value(
-                @bridge.number(v_h) - @bridge.number(@bridge.value(110)),
-              )
-            } else {
-              @bridge.add(
-                @bridge.get(
-                  @bridge.get(v_ps, @bridge.text(v_i)),
-                  @bridge.text(@bridge.value(1)),
-                ),
-                if @bridge.truth(
-                    @bridge.value(@bridge.equal(v_i, @bridge.value(3))),
-                  ) {
-                  @bridge.value(16)
-                } else {
-                  @bridge.value(-@bridge.number(@bridge.value(52)))
-                },
-              )
-            }
-            let v_transform : @bridge.V = @bridge.value(
-              "translate(" +
-              @bridge.text(v_x) +
-              "px," +
-              @bridge.text(v_y) +
-              "px) translate(-50%,-50%)",
-            )
-            if @bridge.truth(
-                @bridge.value(
-                  !@bridge.equal(
-                    @bridge.get(@bridge.get(v_el, "style"), "transform"),
-                    v_transform,
-                  ),
-                ),
-              ) {
-              @bridge.put(@bridge.get(v_el, "style"), "transform", v_transform)
-              |> ignore
-            }
-            let v_visible : @bridge.V = if @bridge.truth(v_dock) {
-              @bridge.value(@bridge.compare(v_i, @bridge.value(3), "<"))
-            } else {
-              @bridge.and_then(
-                @bridge.and_then(
-                  @bridge.and_then(
-                    @bridge.value(@bridge.compare(v_x, @bridge.value(24), ">")),
-                    () => {
-                      @bridge.value(
-                        @bridge.compare(
-                          v_x,
-                          @bridge.value(
-                            @bridge.number(v_w) -
-                            @bridge.number(@bridge.value(24)),
-                          ),
-                          "<",
-                        ),
-                      )
-                    },
-                  ),
-                  () => {
-                    @bridge.value(@bridge.compare(v_y, @bridge.value(70), ">"))
-                  },
-                ),
-                () => {
-                  @bridge.value(
-                    @bridge.compare(
-                      v_y,
-                      @bridge.value(
-                        @bridge.number(v_h) - @bridge.number(@bridge.value(76)),
-                      ),
-                      "<",
-                    ),
-                  )
-                },
-              )
-            }
-            @bridge.put(
-              @bridge.get(v_el, "style"),
-              "visibility",
-              if @bridge.truth(v_visible) {
-                @bridge.value("visible")
-              } else {
-                @bridge.value("hidden")
-              },
-            )
-            |> ignore
-            let v_near : @bridge.V = @bridge.and_then(v_visitor, () => {
-              @bridge.value(
-                @bridge.compare(
-                  @bridge.call(@bridge.global("Math"), "hypot", [
-                    @bridge.value(
-                      @bridge.number(
-                        @bridge.get(v_visitor, @bridge.text(@bridge.value(0))),
-                      ) -
-                      @bridge.number(
-                        @bridge.get(
-                          @bridge.get(v_ps, @bridge.text(v_i)),
-                          @bridge.text(@bridge.value(0)),
-                        ),
-                      ),
-                    ),
-                    @bridge.value(
-                      @bridge.number(
-                        @bridge.get(v_visitor, @bridge.text(@bridge.value(1))),
-                      ) -
-                      @bridge.number(
-                        @bridge.get(
-                          @bridge.get(v_ps, @bridge.text(v_i)),
-                          @bridge.text(@bridge.value(1)),
-                        ),
-                      ),
-                    ),
-                  ]),
-                  @bridge.value(150),
-                  "<",
-                ),
-              )
-            })
-            @bridge.put(
-              @bridge.get(v_el, "dataset"),
-              "near",
-              if @bridge.truth(
-                  @bridge.alternative(v_dock, () => {
-                    @bridge.and_then(
-                      @bridge.and_then(v_near, () => {
-                        @bridge.value(
-                          @bridge.compare(v_x, @bridge.value(60), ">"),
-                        )
-                      }),
-                      () => {
-                        @bridge.value(
-                          @bridge.compare(
-                            v_x,
-                            @bridge.value(
-                              @bridge.number(v_w) -
-                              @bridge.number(@bridge.value(60)),
-                            ),
-                            "<",
-                          ),
-                        )
-                      },
-                    )
-                  }),
-                ) {
-                @bridge.value("true")
-              } else {
-                @bridge.value("false")
-              },
-            )
-            |> ignore
-            @bridge.put(
-              @bridge.get(v_el, "dataset"),
-              "anchored",
-              if @bridge.truth(v_dock) {
-                @bridge.value("false")
-              } else {
-                @bridge.value("true")
-              },
-            )
-            |> ignore
-          }
-        }
-        @bridge.missing
-      }),
-      [@bridge.value(points), @bridge.value(width), @bridge.value(height)],
-    ),
   )
 }

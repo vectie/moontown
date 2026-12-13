@@ -90,7 +90,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               ])
             },
           ),
-          () => @bridge.value("banxing-01"),
+          () => @bridge.value("current"),
         ),
       ),
       (

@@ -318,14 +318,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ) {
         let v_script : @bridge.V = item_2640
         let v_app : @bridge.V = @bridge.invoke(v_load.val, [v_script])
+        @bridge.call(@bridge.get(bindings, "assert"), "notEqual", [
+          @bridge.call(v_app, "fetch", [@bridge.value("/disp-private/")]),
+          @bridge.value("/disp-private/"),
+        ])
+        |> ignore
         for
-          item_2797 in @bridge.entries(
+          item_2864 in @bridge.entries(
             @bridge.list([
+              @bridge.value("/disp/#track"),
+              @bridge.value("/disp/assets/day.webp"),
               @bridge.value("/coffee-week01/coffee-contest.html"),
               @bridge.value("/coffee-week02/coffee-contest.html?entry=old"),
             ]),
           ) {
-          let v_route : @bridge.V = item_2797
+          let v_route : @bridge.V = item_2864
           let v_link : @bridge.V = @bridge.construct(
             @bridge.get(v_app, "Element"),
             [],
@@ -367,14 +374,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.value("/moontown/workspace/platform-base.js"),
       ])
       for
-        item_3377 in @bridge.entries(
+        item_3483 in @bridge.entries(
           @bridge.list([
             @bridge.value("public"),
             @bridge.value("mine"),
             @bridge.value("actions"),
           ]),
         ) {
-        let v_route : @bridge.V = item_3377
+        let v_route : @bridge.V = item_3483
         let v_path : @bridge.V = @bridge.value(
           "/moontown/api/neighborhood/" + @bridge.text(v_route) + "",
         )

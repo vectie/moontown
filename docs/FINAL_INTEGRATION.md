@@ -65,7 +65,7 @@ Checked on 2026-05-28 12:49 CST:
 
 The important interpretation is that the local 24/7 seam is alive and the
 portfolio is installed, but the civic layer still needs accepted service-result
-histories. Protocol rounds and watcher ledgers are operational proof; accepted
+histories. Protocol rounds and watcher ledgers are operational proof, accepted
 MoonBook updates are domain or civic-service proof.
 
 Useful inspection commands:
@@ -118,5 +118,5 @@ Canonical viewport URLs:
 Building interiors are URL-addressable by `module=<module-id>`. The Back To
 Town control returns to the canonical map URL. Generated MoonBook reports,
 projections, review queues, and bridge records are reached from canonical
-building inspectors or the separate operations console; the retired raster
+building inspectors or the separate operations console, the retired raster
 output mode is no longer routed or built.

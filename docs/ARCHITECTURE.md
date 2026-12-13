@@ -23,12 +23,12 @@ The civic-building protocol correction is tracked in
 [WENYU_BUILDING_PROTOCOL_PLAN.md](/Users/kq/Workspace/moontown/docs/WENYU_BUILDING_PROTOCOL_PLAN.md).
 That document defines the next architecture step: each Wenyu building should
 act as an AI-mediated protocol place for aggregation, exchange, reduction, and
-distribution, not merely as a research book or static UI card.
+distribution, not only as a research book or static UI card.
 
 The many-books-per-building knowledge district is specified in
 [KNOWLEDGE_TOWN_ARCHITECTURE.md](/Users/kq/Workspace/moontown/docs/KNOWLEDGE_TOWN_ARCHITECTURE.md).
 It keeps map geometry, semantic domain/book membership, and live runtime truth
-in separate contracts. MoonTown projects those contracts; MoonFlow still owns
+in separate contracts. MoonTown projects those contracts, MoonFlow still owns
 workflow state, MoonClaw still owns bounded execution, and MoonBook/bookkeeper
 still owns accepted knowledge and revision history.
 
@@ -68,7 +68,7 @@ The stable-state cookbook is tracked in
 [COOKBOOK.md](/Users/kq/Workspace/moontown/docs/COOKBOOK.md). The cookbook is a
 MoonBook-generated control book that indexes canonical docs, machine-readable
 definitions, and restart-readable runtime state. MoonDesk should manage the
-human desktop surface for that cookbook; MoonTown consumes its manifest for
+human desktop surface for that cookbook, MoonTown consumes its manifest for
 stable-state checks and drift review.
 
 ## Canonical Operating Architecture
@@ -100,7 +100,7 @@ The non-negotiable boundaries are:
   gets projected.
 - MoonClaw workers are freelance bounded executors. They spawn for one packet,
   use tools, produce structured results/artifacts/memory candidates, and leave.
-- MoonDesk is the future human desktop over books/files; it should not become
+- MoonDesk is the future human desktop over books/files, it should not become
   the town supervisor or worker runtime.
 
 Growth must be visible and accountable. A live town should grow through changed
@@ -164,7 +164,7 @@ book owns. The implementation now has a first-class `policy` package:
   callers.
 - [book_quality/policy_specs.mbt](/Users/kq/Workspace/moontown/src/book_quality/policy_specs.mbt)
   attaches book-quality repair actions to policy-owned profiles for review and
-  repair workflows. Its `PolicySpec` wraps `@policy.PolicyProfile` rather than
+  repair workflows. Its `PolicySpec` wraps `@policy.PolicyProfile` instead of
   duplicating policy/source fields.
 - [book_quality/skill_quality.mbt](/Users/kq/Workspace/moontown/src/skill_quality/contract.mbt)
   owns the shared exploration quality contract used by generated skills: depth,
@@ -336,7 +336,7 @@ book owns. The implementation now has a first-class `policy` package:
   the course entry into the catalog, reading source course/research artifacts,
   writing the course workspace, and rendering readiness status from filesystem
   observations. CLI and bootstrap callers should depend on this runtime package
-  rather than putting MoonBook catalog/file IO back into `course_book/`.
+  instead of putting MoonBook catalog/file IO back into `course_book/`.
 - [moonclaw_policy/](/Users/kq/Workspace/moontown/src/moonclaw_policy)
   owns reusable MoonClaw packet metadata semantics: no-input/best-effort
   wait policy, non-adaptive/no-input profile metadata, execution metadata maps,
@@ -455,7 +455,7 @@ comparing book-type labels locally.
 
 Default output paths are also policy-owned. Packages such as `book_quality/`
 may expose facade helpers like `generated_site_path()`, but those should
-delegate to `policy.default_generated_site_projection_path()` rather than
+delegate to `policy.default_generated_site_projection_path()` instead of
 redefining the path locally.
 Adapters may inspect external layouts, but their canonical MoonTown generated
 site path must delegate to the policy default.
@@ -688,7 +688,7 @@ execution state, but it should not duplicate the repair-goal prefix, collect
 repair goal ids locally, construct/refresh/disable repair standing goals
 locally, or redefine what a book-quality repair loop asks for, when that loop
 recurs, or which generic completion text still leaves a repair gap open.
-Book-quality review dispatch status language is package-owned too; root may
+Book-quality review dispatch status language is package-owned too, root may
 decide that an active run blocks dispatch or that no pending review exists, but
 the operator-facing review message contract should stay with the review domain.
 Book-quality review status section and table rendering are package-owned as
@@ -724,10 +724,10 @@ accumulates written counts, folds changed state,
 and persists the updated ledger after calling the pure per-run transition.
 Book-quality repair-goal retirement policy is package-owned as well. Root may
 observe whether a standing goal is enabled, which book it targets, whether a
-score/result file exists, and whether a result score is semantically ready; the
+score/result file exists, and whether a result score is semantically ready, the
 decision vocabulary and "should retire" rule belong to `book_quality/`.
 The predicate for whether a `BookQualityScore` set contains a book id is also
-package-owned; root should not duplicate score-table semantics while deciding
+package-owned, root should not duplicate score-table semantics while deciding
 retirement.
 Book-quality repair bridge summary wording is package-owned too: root may
 apply repair candidates and retire goals, but the meaning and language of
@@ -744,12 +744,12 @@ candidate, or decide how AI review contract fields map into that schema.
 Operational book bootstrap templates are package-owned too. The reusable index,
 contract, review-policy, journey, operational-keeper skill,
 `moonbook-ui-state.json`, and generated-site shell content belong to
-`book_quality/`; root code may translate MoonBook catalog entries into title,
+`book_quality/`, root code may translate MoonBook catalog entries into title,
 summary, focus, and workspace-root inputs and then write the resulting files,
 but it must not redefine the template text or projection schema.
 New systems should start from `BookPolicy` and
-`@book_quality.*` contracts; book-type checks should become package
-adapters rather than root APIs. The root package may still perform filesystem
+`@book_quality.*` contracts, book-type checks should become package
+adapters instead of root APIs. The root package may still perform filesystem
 audits, evaluate file existence through runtime facades, dispatch MoonClaw
 jobs, and bind repair bridge items to Mayor standing goals, but it must not own
 semantic packet templates, static profile rules, assessment policy, review
@@ -762,7 +762,7 @@ reconciliation record construction,
 repair-goal identity/prompt/cadence policy,
 repair-goal retirement policy, repair bridge summary policy, or repair bridge
 candidate/item construction, repair review page Markdown contracts, or book-quality data
-schemas. Catalog classification rules belong in `policy/book_policy_catalog.mbt`;
+schemas. Catalog classification rules belong in `policy/book_policy_catalog.mbt`,
 book-quality may adapt external MoonBook catalog records into those policy-owned
 classifier inputs, but it must not define a parallel classifier.
 The package also owns the pure transformation from a `BookQualityReviewPacket`
@@ -786,7 +786,7 @@ existence, but the thresholds, points, and strength/gap wording belong to
 Book-template request semantics follow the same rule. `book_templates_runtime/`
 may read and write the request ledger, inspect the template registry file,
 invoke PDF/AppTool installers, and append event logs, but root should call that
-runtime package rather than owning those side effects. `book_templates/` owns
+runtime package instead of owning those side effects. `book_templates/` owns
 the durable request DTOs, registry readiness/output wording, descriptor
 check-path policy, descriptor lookup semantics, count status buckets, whether
 retry is pending runtime work, and
@@ -803,9 +803,9 @@ event-log filenames locally. It should call package path helpers directly
 instead of re-exporting local path wrappers. It should also not phrase unknown-template or
 registered-without-installer failures locally.
 Installers must emit the
-`book_templates/` success marker for installed state; request processing must
+`book_templates/` success marker for installed state, request processing must
 not infer success from human-readable installer prose. Those lifecycle
-contracts belong to `book_templates/`; installer execution belongs to
+contracts belong to `book_templates/`, installer execution belongs to
 `book_templates_runtime/`.
 App ToolBook semantics also follow this split. `app_tool_book/` owns the
 ToolBook install/status DTOs, stable template root, default book id and purpose,
@@ -821,7 +821,7 @@ marker parsing, effective watcher-record decision selection, execution-summary
 classification, ledger preference ordering, keeper closure policy, and
 auto-triage/recovery summary wording belong to
 `standing_watch_policy/`. Reusable transient external dependency vocabulary
-belongs to `runtime_error_policy/`; standing-watch and recovery code may
+belongs to `runtime_error_policy/`, standing-watch and recovery code may
 consume that package, but root should not fork its own provider-infrastructure
 classifier. Root may still call runtime entrypoints and append watcher ledgers,
 but it should not
@@ -1051,7 +1051,7 @@ but it does not become the research engine. MoonBook owns the workspace and
 durable wiki state. MoonClaw owns execution and tool use. MoonTown owns
 cross-book readiness, supervision, and operator-visible acceptance.
 
-The town synthesis is intentionally cross-book rather than book-local. It
+The town synthesis is intentionally cross-book instead of book-local. It
 combines the lane outputs into an executive summary, integrated research
 narrative, lane matrix, relationship model, evidence trail, comparative
 findings, and maturity/gap section. The evidence trail points back to each
@@ -1070,9 +1070,9 @@ explicit observations, and the mayor records the result.
 ### Wenyu Civic Service Bootstrap
 
 Wenyu civic modules use the same ownership rule as research lanes, but they are
-configured as long-lived civic modules rather than one-off research topics. A
+configured as long-lived civic modules instead of one-off research topics. A
 module can be an `agent-workspace`, `exchange-place`, `projection-surface`,
-`gateway`, or `hybrid`; MoonBook is a durable support workspace only when that
+`gateway`, or `hybrid`, MoonBook is a durable support workspace only when that
 module needs memory, wiki pages, review queues, or generated projections.
 
 The stronger target model is building-as-protocol:
@@ -1107,23 +1107,23 @@ turns participant and idea packets into metrics. It also owns
 generic reducer contract helpers: reducer input path, participant path, output
 path, blocker path, step kind, output contract id/type, and MoonClaw profile
 family. The current shared reducer contract id is
-`civic.communication.output.v1`; `research-salon` uses that generic contract
-rather than owning a salon-specific reducer contract. Runtime packages must
+`civic.communication.output.v1`, `research-salon` uses that generic contract
+instead of owning a salon-specific reducer contract. Runtime packages must
 consume those helpers instead of embedding reducer filenames, contract ids, or
 profile ids.
 It also owns
 `CivicCommunicationSchedule`, `CivicCommunicationRoundRecord`, and pure schedule transition
 semantics. Scenario pattern resolution, pattern-label fallback, generic
 building-protocol derivation, and reusable salon protocol notes live in
-`civic/communication_scenario_policy.mbt`; root may pass scenario templates into those
+`civic/communication_scenario_policy.mbt`, root may pass scenario templates into those
 functions, but it must not rebuild those protocol contracts manually. Civic
 service skill text, module-specific skill text, salon participant skill text,
-and salon reducer skill/contract/input text live in `civic/skill_text.mbt`;
+and salon reducer skill/contract/input text live in `civic/skill_text.mbt`,
 root may write those files into MoonBook workspaces, but it must not assemble
 the skill contracts itself. Civic workspace seed text is package-owned too:
 workspace index pages, service contracts, building protocol contracts, schema
 pages, wiki seed pages, review queue pages, service ledgers, exchange ledgers,
-and history pages live in `civic/workspace_text.mbt`; root may choose paths and
+and history pages live in `civic/workspace_text.mbt`, root may choose paths and
 write those generated files, but it must not rebuild their civic semantics
 locally. Civic service and protocol status labels are also civic-owned:
 status buckets, readiness decisions, result-proven checks, and health-note
@@ -1152,7 +1152,7 @@ review/blocked bucket predicates, portfolio count construction, and compact
 Markdown row rendering live in `civic/protocol_portfolio.mbt`. Root may write
 status files and higher-level section headers, but it should not duplicate those
 bucket or row-format rules. Building protocol contract Markdown is package-
-owned in `civic/protocol_contract_text.mbt`; root may write the generated file
+owned in `civic/protocol_contract_text.mbt`, root may write the generated file
 beside protocol ledgers, but it should not assemble reusable protocol contract
 text locally.
 Building-protocol snapshot construction is package-owned as well. Root may
@@ -1213,7 +1213,7 @@ Implemented protocol pieces:
   reductions, and a reviewable question backlog surfaced through the building
   book
 - generic `CivicCommunicationScenario` loading so a new domain can be added by JSON
-  template and schedule entry rather than a new MoonBit branch
+  template and schedule entry instead of a new MoonBit branch
 - communication-pattern effectiveness metrics for idea yield, research-question yield,
   cross-book links, home-book coverage, and returned idea-home records
 - return-home pages in each participating internal workspace so reduced ideas
@@ -1396,7 +1396,7 @@ page count, concept page count, query note count, and pending review count.
 MoonTown normalizes evidence accounting before using the summary: domain
 evidence remains in `evidence_count`, operational watcher/run records are
 reported as `operational_evidence_count`, and the raw audit total is preserved
-as `total_evidence_count`. MoonBook still owns the workspace semantics;
+as `total_evidence_count`. MoonBook still owns the workspace semantics,
 MoonTown only decides whether a lane is acceptable for town-level synthesis.
 
 ### Runtime Status and Daemon Tick
@@ -1478,7 +1478,7 @@ hidden/internal, and an `archived` event is written to the lifecycle journal.
 That keeps smoke proofs and retired watches out of the autonomous cadence while
 preserving evidence. Runtime status and the live autonomy spine therefore report
 both enabled and disabled standing-goal counts. Enabled goals are active 24/7
-workload; disabled goals are preserved audit state and must not be interpreted
+workload, disabled goals are preserved audit state and must not be interpreted
 as current town capacity demand.
 
 Standing goals have two important operating modes:
@@ -1561,10 +1561,10 @@ not reinterpret domain knowledge. It names the canonical artifacts and records
 whether the stable state is complete enough to operate.
 
 Book governance now has two inputs: the curated MoonBook catalog and the saved
-town snapshot. The catalog defines canonical books; the snapshot proves which
+town snapshot. The catalog defines canonical books, the snapshot proves which
 books are actually alive at runtime. The book-quality audit merges both views so
 live standing-watch books cannot avoid review simply because they were spawned
-by the Mayor rather than hand-entered into the catalog.
+by the Mayor instead of hand-entered into the catalog.
 
 ### Planbook
 
@@ -1646,7 +1646,7 @@ are taken one at a time. Once the backlog is clear, the code-building check
 decays to a 30-minute interval. If a worker discovers the item is already done,
 the right output is completion/progress/plan evidence, not code churn.
 PlanBook repair policy constructors consume observed timestamps from runtime
-callers; they must not call wall-clock APIs directly.
+callers, they must not call wall-clock APIs directly.
 
 Daemon supervision also preserves the supervisor-recorded worker PID instead of
 letting a worker loop overwrite it with an unreliable self-detected PID. That
@@ -1694,7 +1694,7 @@ Current structural readiness expectations are book-type specific:
 - civic protocol support workspaces require service contract, building protocol
   contract, generic and module-specific civic skills, schemas, wiki pages when
   needed, ledgers, review queues, service history, MoonClaw profile, and
-  generated projection. The expected shape depends on `persistence_mode`; a
+  generated projection. The expected shape depends on `persistence_mode`, a
   ledger-backed exchange place is not judged like a research book.
 
 The semantic review packet layer writes:
@@ -1726,8 +1726,8 @@ book maturation live while preserving the Mayor -> MoonBook -> MoonClaw
 responsibility boundary.
 
 Scheduled jobs honor their declared `interval_seconds` against the daemon's
-real worker tick. Thirty-second jobs can run every tick; sixty-second jobs run
-every two ticks; the semantic book-review job runs on the thirty-minute cadence
+real worker tick. Thirty-second jobs can run every tick, sixty-second jobs run
+every two ticks, the semantic book-review job runs on the thirty-minute cadence
 unless an operator dispatches a manual review.
 
 ### Dispatch
@@ -1870,7 +1870,7 @@ topic routing or artifact layout.
     helpers
   - must call `@research_policy.*` directly for canonical research artifact
     paths instead of preserving adapter-local `research_*_path` facade helpers
-  - must not hardcode research skill path tables; it should ask
+  - must not hardcode research skill path tables, it should ask
     `research_policy/` which research skills a generated context should expose
   - must not hardcode research bootstrap context-page sets or raw-artifact
     output-contract lines

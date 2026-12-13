@@ -16,7 +16,7 @@ or physical authority.
 
 The browser procedures live in
 [qualification/UI_TO_UI_USE_CASES.md](qualification/UI_TO_UI_USE_CASES.md).
-The canonical Wenyu map remains expressive and spatial; administrative
+The canonical Wenyu map remains expressive and spatial, administrative
 diagnostics must not displace the town as the primary object.
 
 ## Repository shape
@@ -34,4 +34,4 @@ diagnostics must not displace the town as the primary object.
 
 MoonTown is a domain pack with its own application. Its civic runtime is domain
 coordination, not a replacement for MoonFlow, and `src/moonclaw_runtime` is an
-adapter to the sole MoonClaw runtime rather than a second model loop.
+adapter to the sole MoonClaw runtime instead of a second model loop.

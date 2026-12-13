@@ -32,7 +32,7 @@ available. Review the spatial model before integrating it into the town journey.
 
 All geometry is a presentation-scale concept, not a surveyed building, a vendor
 CAD replica or a construction-ready layout. Component spacing is simplified for
-legibility. Moving the heatsinks is an exploded illustration; flow paths continue
+legibility. Moving the heatsinks is an exploded illustration, flow paths continue
 to represent the assembled configuration. The generator is standby and is not
 animated as an active normal power source.
 
@@ -54,20 +54,20 @@ LunaNexa's README and observability types.
   fan telemetry, water measurements, network counters and time-series history are
   absent from the consumed projection. The UI leaves these unavailable.
 - LunaNexa observability owns bounded operational events/counters and external
-  export readiness; it does not make the MoonTown projection a physical sensor feed.
+  export readiness, it does not make the MoonTown projection a physical sensor feed.
 
 No credentials, addresses, node commands, deployment controls or provider tokens
-were added to the browser. The static preview has no live compute endpoint;
+were added to the browser. The static preview has no live compute endpoint,
 404 is an expected, explicitly explained state. Snapshot import stays in memory
 and is not uploaded or persisted. Remote providers stay in the logical service
-list; no Codex/DeepSeek/GLM/Kimi rack location is fabricated.
+list, no Codex/DeepSeek/GLM/Kimi rack location is fabricated.
 
 ## Architecture and arithmetic
 
 The nested `src/ui/landmark-studio` MoonBit module owns the model vocabulary,
 geometry, flow definitions, planning arithmetic and snapshot validation. The
 JavaScript modules are Three.js/DOM/HTTP/file adapters. Three.js remains the
-existing pinned local 0.180.0 distribution; no new CDN or runtime dependency.
+existing pinned local 0.180.0 distribution, no new CDN or runtime dependency.
 
 New public APIs are `data_center_study`, `data_center_report` and
 `data_center_observation`. Other exported studies remain unchanged.
@@ -86,10 +86,10 @@ At 60% the result is 63.648 kW and 32.352 kW of planning headroom. At 100%
 it is 87.84 kW and 8.16 kW. These figures exclude spine switches, cooling,
 UPS losses and ancillary facility loads. They are neither facility power nor a
 validated redundancy/failover calculation. PUE, temperatures and throughput are
-null; no invented time series, operating cost or carbon claim.
+null, no invented time series, operating cost or carbon claim.
 
 Reports distinguish report generation, snapshot receipt and source observation
-times. CSV has units/provenance; text cells are protected against spreadsheet
+times. CSV has units/provenance, text cells are protected against spreadsheet
 formula interpretation. Unknown imported fields are never echoed into reports.
 
 ## Research basis
@@ -120,7 +120,7 @@ formula interpretation. Unknown imported fields are never echoed into reports.
   did not confirm a Blob download event, so download completion is not claimed.
   Preview/copy is the fallback. Native printing and physical-device touch input
   have not been verified.
-- Responsive layout reviewed at 390×844 and normal 1280×720; temporary viewport
+- Responsive layout reviewed at 390×844 and normal 1280×720, temporary viewport
   override restored. Browser error log was clear before the expected endpoint 404.
 - No production backend deployment, live sensor test, fault injection, CFD,
   circuit simulation, cooling sizing or electrical safety certification.
@@ -129,7 +129,7 @@ formula interpretation. Unknown imported fields are never echoed into reports.
 
 1. Approve this visual direction, then mount the explorer under the town's
    underground navigation on the same authenticated origin. Preserve the existing
-   read-only server projection; do not put LunaNexa operator tokens in JS.
+   read-only server projection, do not put LunaNexa operator tokens in JS.
 2. Add an explicitly approved stable asset/placement contract: facility → room →
    row → rack → U range → chassis asset ID. Report unassigned hardware honestly.
 3. Map model parts to manufacturer/inventory evidence instead of assuming every

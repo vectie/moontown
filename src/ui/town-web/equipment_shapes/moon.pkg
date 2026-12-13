@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/math",
+  "vectie/moontown-web/bridge",
+}
+
+supported_targets = "js"

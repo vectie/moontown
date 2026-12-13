@@ -1,0 +1,30 @@
+{
+  "name": "equipment_workshop_js",
+  "path": "src/ui/landmark-studio/web/equipment-workshop.js",
+  "imports": [
+    {
+      "source": "./equipment-manufacturing-trolley.js",
+      "items": {
+        "buildWorkshop": "buildWorkshop"
+      }
+    },
+    {
+      "source": "./equipment-workshop-core.js",
+      "items": {
+        "loadManufacturingPlan": "loadManufacturingPlan",
+        "buildDeviceWorkshop": "buildDeviceWorkshop"
+      }
+    }
+  ],
+  "exports": [
+    "buildWorkshop",
+    "loadManufacturingPlan",
+    "buildDeviceWorkshop"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

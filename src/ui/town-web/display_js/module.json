@@ -3,7 +3,7 @@
   "path": "src/ui/coffee-display/display.js",
   "imports": [
     {
-      "source": "./display-awards.js?v=3",
+      "source": "./display-awards.js?v=5",
       "items": {
         "awardGroups": "awardGroups",
         "prizeItems": "prizeItems",
@@ -13,7 +13,9 @@
     }
   ],
   "exports": [],
-  "deferred": [],
+  "deferred": [
+    "/town/coffee-entry.js"
+  ],
   "workers": [],
   "dynamic": false,
   "reexports": [],

@@ -157,7 +157,7 @@ Daemon-triggered standing-watch handoffs are detached from the tick loop. The
 Mayor records a running snapshot and reconciles the MoonBook standing-watch
 marker on later ticks, so a large MoonClaw proposal import cannot block
 real-world cadence. When `MOONTOWN_MOONCLAW_INLINE=1` is present, the detached
-child passes `--inline` to MoonClaw after confirmation; that keeps the daemon
+child passes `--inline` to MoonClaw after confirmation, that keeps the daemon
 tick nonblocking while letting the child run the confirmed proposal instead of
 leaving an unstarted run for a later shell. If the receipt never appears, the
 stale execution summary includes the captured detached-import stderr excerpt
@@ -181,7 +181,7 @@ cadence instead of being counted as domain progress or durable review evidence.
 If a standing-watch handoff has to retry, the Mayor keeps polling the MoonClaw
 run and then re-reads the MoonBook standing-watch history before final
 accounting. A successful retry appends a corrected watcher ledger row with the
-real task/run id and updates `next_due_tick`; the earlier failed or deferred row
+real task/run id and updates `next_due_tick`, the earlier failed or deferred row
 stays in the append-only log as an operational trail, not as final research
 truth.
 
@@ -220,7 +220,7 @@ If a host process manager aggressively cleans up child processes, run
 `daemon run` in the foreground under that manager instead of using
 `daemon start`. The Codex execution harness does this cleanup, so local smoke
 tests should use `daemon run --once`, `daemon supervise --once`, and
-`daemon doctor`; a normal terminal or OS service wrapper can use `daemon start`.
+`daemon doctor`, a normal terminal or OS service wrapper can use `daemon start`.
 
 ## 1.4 Open The Energy Valley Canvas
 
@@ -243,7 +243,7 @@ interproduct handoffs.
 
 `/viewport.html` is a compatibility alias for the same canonical canvas. The
 retired `surface=legacy-viewport` and raster view/editor/output parameters have
-no routing effect; they also resolve to the canonical canvas.
+no routing effect, they also resolve to the canonical canvas.
 
 ## 1.5 Run A Building Communication Pattern Template
 
@@ -262,7 +262,7 @@ MoonClaw reducer guided by the generated `SKILL.md`, and writes relevant ideas
 back to each home workspace after the reducer emits
 `raw/bootstrap/civic-communication-results.json`. Participant workspaces are treated as
 intermediate pattern state. The public UI and main MoonBook catalog surface the
-building book, such as `wenyu-social-square`, rather than every temporary
+building book, such as `wenyu-social-square`, instead of every temporary
 participant workspace.
 
 Important outputs:
@@ -279,7 +279,7 @@ the participants and reduced outputs declared by that round (with at least two
 participants required for a full exchange score and two questions required per
 output), so a deliberately small salon can reach structural completion without
 inventing extra books. It proves the building performed
-exchange-reduce-distribute; it does not bypass the review queue or claim the
+exchange-reduce-distribute, it does not bypass the review queue or claim the
 ideas are already correct.
 
 When MoonTown and MoonClaw are separate source checkouts, set
@@ -303,7 +303,7 @@ as the copyable contract.
 The viewport editor is intentionally town-level. Use it to compose modules,
 bind books, validate placement, inspect worker lanes, and check output
 availability. Do not use it as a detailed single-agent or single-book editor.
-That deeper workspace belongs in `../moondesk`; MoonDesk-produced books, skill
+That deeper workspace belongs in `../moondesk`, MoonDesk-produced books, skill
 packs, agent profiles, assets, and module packs should be imported back into
 MoonTown as data/config artifacts.
 
@@ -373,7 +373,7 @@ MoonClaw handoffs such as PlanBook repairs and book semantic reviews can run
 inside the supervised worker instead of stopping at a dispatch receipt.
 It keeps the MoonTown, MoonBook, and MoonClaw source checkouts as executable
 code roots while binding all runtime state and books to `MOONTOWN_SUITE_ROOT`.
-That root defaults to `$HOME/moonsuite`; set it explicitly to use another
+That root defaults to `$HOME/moonsuite`, set it explicitly to use another
 MoonSuite workspace.
 
 Stop it with:
@@ -487,9 +487,9 @@ building protocol table. `civic protocols doctor` refreshes
 
 `civic protocols pattern-template <path>` runs a communication-pattern scenario
 from JSON. The runtime materializes the generic `CivicCommunicationIdea` output
-contract; `research-salon` is one pattern example. The template defines
+contract, `research-salon` is one pattern example. The template defines
 participants, pattern id, skill rules, quality rules, output paths, and review
-gate. Template `ideas` are fixture examples only; production runs use the
+gate. Template `ideas` are fixture examples only, production runs use the
 MoonClaw reducer output contract. If the `building_id` is not already in the
 Wenyu registry, MoonTown synthesizes a generic exchange-reduce-distribute
 protocol from the scenario fields. For recurring daemon use, place the file at
@@ -505,7 +505,7 @@ same due-check used by the daemon: it compares real wall-clock time against
 `next_due_ms`, runs only due sessions, advances the schedule, and appends a
 round record to
 `.moonsuite/products/moontown/civic/pattern-runs/<session-id>.jsonl`. There is no
-built-in recurring pattern session; operators add schedules and matching templates
+built-in recurring pattern session, operators add schedules and matching templates
 explicitly while the system is experimental.
 
 Run `civic doctor` after protocol updates so `civic-status.json` includes
@@ -593,18 +593,18 @@ The expected 24/7 loop is:
 - A real no-change cycle is still progress only if it reports nonzero checked
   sources and clear accepted/rejected accounting.
 - A retry is healthy only when the latest row for that task/run is
-  `Update`, `NoChange`, or `NeedsReview`; an older `Failed` row may remain as
+  `Update`, `NoChange`, or `NeedsReview`, an older `Failed` row may remain as
   historical evidence of the retry path.
 - Infrastructure failures such as MoonBook/MoonClaw dependency locks, transient
   transport errors, or MoonClaw proposal-store aborts are not domain review.
   MoonTown classifies them as deferred or transient infrastructure recovery so
   they do not inflate evidence counts or keeper review queues. The live spine
-  reports them separately as `transient_infrastructure_debt`; this is historical
+  reports them separately as `transient_infrastructure_debt`, this is historical
   operational accounting, not an unresolved failure, unless the latest watcher
   is still deferred or the count keeps growing.
 
 Standing goals are data-driven. To add another long-horizon watcher, edit
-`.moonsuite/products/moontown/standing-goals.json`; no MoonBit code change is
+`.moonsuite/products/moontown/standing-goals.json`, no MoonBit code change is
 required as long as the entry follows the same shape:
 
 ```json
@@ -622,7 +622,7 @@ required as long as the entry follows the same shape:
 ```
 
 This creates or reuses the dynamic target MoonBook lane. MoonTown owns the
-schedule and dispatch event; MoonBook owns the topic wiki and generated site;
+schedule and dispatch event, MoonBook owns the topic wiki and generated site,
 MoonClaw owns bounded research execution.
 
 ### PDF Evidence Watch Books
@@ -719,8 +719,8 @@ The config file shape is:
 If `analysis_method` is empty, MoonTown reads `analysis_method_path` relative
 to the config file. If `workspace_root` is empty, MoonTown uses the standard
 `books/<book-id>` workspace. This is the intended MoonDesk contract:
-MoonDesk edits a JSON file plus a method Markdown file; MoonTown installs the
-book and standing goal; MoonBook/MoonClaw handle the watch loop.
+MoonDesk edits a JSON file plus a method Markdown file, MoonTown installs the
+book and standing goal, MoonBook/MoonClaw handle the watch loop.
 
 The command writes:
 
@@ -749,7 +749,7 @@ Example standing goal:
 }
 ```
 
-MoonDesk should call this installer rather than hand-copying directories. Its
+MoonDesk should call this installer instead of hand-copying directories. Its
 creation wizard should fill `book.json`, edit
 `wiki/methods/analysis-method.md`, and let the operator add websites,
 cadence, and notification policy. MoonTown should not need a new MoonBit
@@ -889,7 +889,7 @@ The generic template-request inbox also supports this book type:
 ```
 
 The daemon's `book-template-request` job processes that request without Codex
-manual file creation. Once installed, the standing goal keeps the book alive;
+manual file creation. Once installed, the standing goal keeps the book alive,
 MoonClaw should update `raw/data/latest.json`, `wiki/reports/latest-analysis.md`,
 `app/`, `book/site/generated/tool.html`, and `tool-manifest.json` only when the
 book's accepted knowledge or tool behavior changes.
@@ -1051,7 +1051,7 @@ makes MoonDesk book-creation handoffs visible in the 24/7 operator surface
 instead of hiding them in the daemon log.
 
 That line is part of the stable autonomy spine: if the town is alive but
-waiting, pending and failed template requests should be zero; if MoonDesk or
+waiting, pending and failed template requests should be zero, if MoonDesk or
 Mayor submits a new book request, this line should change before the daemon
 installs the book.
 
@@ -1123,7 +1123,7 @@ For `backlog-*` criteria, accepted repairs must also write
 `planbook repair --dispatch` as an explicit operator/debug trigger. Daemon ticks
 leave active repairs alone until they are resolved or inspected.
 If MoonClaw reports temporary dispatch contention, the repair packet stays
-queued and the daemon retries while the gap remains open; it is not counted as a
+queued and the daemon retries while the gap remains open, it is not counted as a
 blocked implementation failure.
 
 For live operation, use `daemon doctor` to verify the supervisor and worker are
@@ -1205,9 +1205,9 @@ The live daemon includes a `review-book-quality` scheduled job. It dispatches at
 most one semantic review at a time and skips duplicate dispatch while an active
 MoonClaw review is still running. This makes book maturation autonomous without
 turning the town into an unbounded generic agent loop. Scheduled jobs honor
-their `interval_seconds` cadence; `review-book-quality` defaults to a
+their `interval_seconds` cadence, `review-book-quality` defaults to a
 thirty-minute interval. Scheduled semantic reviews are launched detached from
-the daemon tick even when inline MoonClaw execution is enabled for other paths;
+the daemon tick even when inline MoonClaw execution is enabled for other paths,
 otherwise a long AI review would monopolize the Mayor supervision loop.
 
 On every `review-book-quality` tick, MoonTown first reconciles existing AI
@@ -1216,14 +1216,14 @@ the affected MoonBook as `wiki/reviews/book-quality-repair.md`, recorded in
 `.moonsuite/products/moontown/book-quality/repair-bridge.json`, and converted
 into a bounded standing goal named `book-quality-repair-<book-id>`.
 Research-book repairs use
-`web-first`; course, civic, cookbook, planbook, and operational book repairs use
+`web-first`, course, civic, cookbook, planbook, and operational book repairs use
 `book-first` so the target book's own contract and skill decide the work shape.
 If a later semantic review reaches the quality threshold, or the target book is
 removed from the managed catalog or archived as hidden/internal, the bridge
 retires the stale `book-quality-repair-<book-id>` standing goal instead of
 letting the daemon keep polling a satisfied or retired gap.
 For immediate inspection or recovery, run `moon run src/cmd/main -- books ai-review
-bridge`; the daemon runs the same reconciliation automatically on the scheduled
+bridge`, the daemon runs the same reconciliation automatically on the scheduled
 cadence.
 
 `moon run src/cmd/main -- books ai-review status` is intentionally split into two
@@ -1524,7 +1524,7 @@ The synthesis is a mayor-owned control-plane projection. It summarizes:
 - the mayor decision for whether the goal is complete or still blocked
 
 This is intentionally not a MoonBook page. MoonBook owns durable domain
-knowledge; MoonTown owns cross-book supervision and acceptance.
+knowledge, MoonTown owns cross-book supervision and acceptance.
 
 ## 11. Understand The Research Quality Gate
 
@@ -1631,7 +1631,7 @@ also bridges real runtime files: `.moonsuite/products/moontown/town.json`,
 Browser-submitted standing goals use
 [assets/templates/operator-request-policy.json](/Users/kq/Workspace/moontown/assets/templates/operator-request-policy.json)
 for their default `source_policy`. Change that document when the default Mayor
-queue policy should change; do not patch browser glue or the desktop service
+queue policy should change, do not patch browser glue or the desktop service
 for ordinary policy changes.
 
 ## 13.4 Run The Mini-App Backend Adapter
@@ -1674,7 +1674,7 @@ moon run src/cmd/miniapp_server
 
 The account bootstrap otherwise defaults to visitor access with no platform
 roles. Invalid `MOONTOWN_ACCOUNT_PLAN` or role values stop startup. Paid,
-enterprise, and administrator access must be granted explicitly; administrator
+enterprise, and administrator access must be granted explicitly, administrator
 authority is never inferred from an enterprise plan.
 
 The legacy JavaScript local backend remains a UI fixture for Bunnia's unfinished

@@ -5,6 +5,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_itinerary : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_end : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_rail_width : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_circumference : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_dwell : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_clearance : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_speed : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -14,6 +15,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_start_lots : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_tick_routes : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_route_view : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_remaining_transport_path : Ref[@bridge.V] = Ref(@bridge.missing)
   v_rail_position.val = @bridge.value((v_distance : @bridge.V) => {
     let v_d : @bridge.V = @bridge.invoke(v_mod.val, [v_distance])
     if @bridge.truth(
@@ -563,6 +565,122 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       object_3485
     }
   })
+  v_remaining_transport_path.val = @bridge.value((
+    v_visits : @bridge.V,
+    v_lot : @bridge.V,
+    v_state : @bridge.V,
+  ) => {
+    if @bridge.truth(
+        @bridge.alternative(
+          @bridge.value(!@bridge.truth(@bridge.get(v_state, "transfer"))),
+          () => {
+            @bridge.value(
+              @bridge.compare(
+                @bridge.get(v_lot, "remaining"),
+                @bridge.value(1.0e-7),
+                "<=",
+              ),
+            )
+          },
+        ),
+      ) {
+      return @bridge.list([])
+    }
+    if @bridge.truth(@bridge.get(v_state, "packages")) {
+      return @bridge.list([
+        @bridge.list([
+          @bridge.value(6.91),
+          @bridge.value(1.38),
+          @bridge.get(v_state, "packageZ"),
+        ]),
+        @bridge.list([
+          @bridge.value(6.91),
+          @bridge.value(1.38),
+          @bridge.value(20),
+        ]),
+      ])
+    }
+    let v_next : @bridge.V = @bridge.get(
+      v_visits,
+      @bridge.text(@bridge.get(v_state, "destinationIndex")),
+    )
+    let v_corners : @bridge.V = @bridge.call(
+      @bridge.call(
+        @bridge.call(
+          @bridge.list([
+            @bridge.value(40),
+            @bridge.add(@bridge.value(40), v_rail_width.val),
+            @bridge.add(@bridge.value(80), v_rail_width.val),
+            v_circumference.val,
+          ]),
+          "map",
+          [
+            @bridge.value((v_corner : @bridge.V) => {
+              @bridge.invoke(v_mod.val, [
+                @bridge.value(
+                  @bridge.number(v_corner) -
+                  @bridge.number(@bridge.get(v_lot, "distance")),
+                ),
+              ])
+            }),
+          ],
+        ),
+        "filter",
+        [
+          @bridge.value((v_distance : @bridge.V) => {
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.compare(v_distance, @bridge.value(1.0e-7), ">"),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    v_distance,
+                    @bridge.value(
+                      @bridge.number(@bridge.get(v_lot, "remaining")) -
+                      @bridge.number(@bridge.value(1.0e-7)),
+                    ),
+                    "<",
+                  ),
+                )
+              },
+            )
+          }),
+        ],
+      ),
+      "sort",
+      [
+        @bridge.value((v_a : @bridge.V, v_b : @bridge.V) => {
+          @bridge.value(@bridge.number(v_a) - @bridge.number(v_b))
+        }),
+      ],
+    )
+    let v_points : @bridge.V = @bridge.list(
+      @bridge.spread([
+        @bridge.list([v_state]),
+        @bridge.call(@bridge.global("Array"), "from", [
+          @bridge.call(v_corners, "map", [
+            @bridge.value((v_distance : @bridge.V) => {
+              @bridge.invoke(v_rail_position.val, [
+                @bridge.add(@bridge.get(v_lot, "distance"), v_distance),
+              ])
+            }),
+          ]),
+        ]),
+        @bridge.list([
+          @bridge.invoke(v_rail_position.val, [@bridge.get(v_next, "stop")]),
+        ]),
+      ]),
+    )
+    return @bridge.call(v_points, "map", [
+      @bridge.value((arg_0 : @bridge.V) => {
+        let group_4432 : @bridge.V = arg_0
+        let v_x : @bridge.V = @bridge.get(group_4432, "x")
+        let v_z : @bridge.V = @bridge.get(group_4432, "z")
+        @bridge.list([v_x, @bridge.value(4.42), v_z])
+      }),
+    ])
+  })
   v_itinerary.val = @bridge.list([
     @bridge.list([
       @bridge.value("晶圆准备"),
@@ -696,7 +814,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   ])
   v_end.val = @bridge.value(20)
   v_rail_width.val = @bridge.value(8.4)
-  let v_circumference : @bridge.V = @bridge.add(
+  v_circumference.val = @bridge.add(
     @bridge.value(80),
     @bridge.value(
       @bridge.number(v_rail_width.val) * @bridge.number(@bridge.value(2)),
@@ -710,12 +828,12 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       @bridge.number(
         @bridge.add(
           @bridge.value(
-            @bridge.number(v_value) % @bridge.number(v_circumference),
+            @bridge.number(v_value) % @bridge.number(v_circumference.val),
           ),
-          v_circumference,
+          v_circumference.val,
         ),
       ) %
-      @bridge.number(v_circumference),
+      @bridge.number(v_circumference.val),
     )
   })
   @bridge.object([
@@ -724,5 +842,6 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     ("startLots", v_start_lots.val),
     ("tickRoutes", v_tick_routes.val),
     ("routeView", v_route_view.val),
+    ("remainingTransportPath", v_remaining_transport_path.val),
   ])
 }

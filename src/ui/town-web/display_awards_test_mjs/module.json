@@ -38,7 +38,9 @@
     }
   ],
   "exports": [],
-  "deferred": [],
+  "deferred": [
+    "../rabbita-town/coffee-qr.js"
+  ],
   "workers": [],
   "dynamic": false,
   "reexports": [],

@@ -4,7 +4,7 @@
 
 Maintained entity surface revised against the MoonClaw-facing adapter,
 architecture docs, and durable source pages. This page intentionally scopes
-claims to the MoonClaw surfaces visible from the Moontown repo rather than
+claims to the MoonClaw surfaces visible from the Moontown repo instead of
 asserting undocumented upstream behavior.
 
 ## Role
@@ -49,8 +49,8 @@ The adapter exposes a three-part runtime topology:
 - `keeper_runtime(book)` for the domain planner-only role
 - `worker_runtime(worker)` for the execution role with full tool access
 
-This is important because it shows `moonclaw` is not just an opaque executor.
-It is the executable role substrate behind the semantic town/book topology.
+This matters because it shows `moonclaw` acts as the executable role substrate
+behind the semantic town/book topology, beyond an opaque executor.
 
 ## Relationship To Moontown
 

@@ -1,0 +1,14 @@
+{
+  "name": "equipment_cutaway_references_js",
+  "path": "src/ui/landmark-studio/web/equipment-cutaway-references.js",
+  "imports": [],
+  "exports": [
+    "machineReferences"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

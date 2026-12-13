@@ -1,0 +1,38 @@
+{
+  "name": "coffee_entry_js",
+  "path": "src/ui/rabbita-town/coffee-entry.js",
+  "imports": [],
+  "exports": [
+    "creationPhase",
+    "coffeeEntry",
+    "watchCoffee",
+    "visitLinks",
+    "watchVenue",
+    "showVisit",
+    "shopArtwork",
+    "connectShop",
+    "currentRound",
+    "shopScope",
+    "publicEndpoint",
+    "shopRound",
+    "resolveRound",
+    "shopCode",
+    "exhibitedWorks",
+    "showExhibit",
+    "previousActivity",
+    "recapSuggestion",
+    "launchAvailability",
+    "renewalSource",
+    "recapLines",
+    "archiveChoice",
+    "streetWindow"
+  ],
+  "deferred": [
+    "./coffee-qr.js"
+  ],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

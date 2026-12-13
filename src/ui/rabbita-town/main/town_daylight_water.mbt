@@ -1002,60 +1002,13 @@ fn town_water_ripples_draw_ffi(
           return @bridge.missing
         }
         v_z.val = @bridge.get(v_cam, "z")
-        @bridge.call(v_c, "save", []) |> ignore
-        @bridge.call(v_c, "transform", [
-          @bridge.value(
-            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
-          ),
-          @bridge.value(
-            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
-          ),
-          @bridge.value(
-            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
-            @bridge.number(v_z.val),
-          ),
-          @bridge.value(
-            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
-          ),
-          @bridge.value(
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
-              ),
-            ) -
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(@bridge.get(v_cam, "x")) *
-                @bridge.number(v_z.val),
-              ),
-            ),
-          ),
-          @bridge.value(
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
-              ),
-            ) -
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(@bridge.get(v_cam, "y")) *
-                @bridge.number(v_z.val),
-              ),
-            ),
-          ),
-        ])
-        |> ignore
-        @bridge.call(v_c, "clip", [@bridge.get(v_a, "mask")]) |> ignore
-        @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
-        @bridge.put(v_c, "lineWidth", @bridge.value(0.025)) |> ignore
-        @bridge.put(v_c, "strokeStyle", @bridge.value("rgba(235,255,247,.5)"))
-        |> ignore
-        for item_330 in @bridge.entries(@bridge.get(v_a, "ripples")) {
-          let group_340 : @bridge.V = item_330
-          let v_x : @bridge.V = @bridge.get(group_340, "0")
-          let v_y : @bridge.V = @bridge.get(group_340, "1")
-          let v_tx : @bridge.V = @bridge.get(group_340, "2")
-          let v_ty : @bridge.V = @bridge.get(group_340, "3")
+        let mut v_drawing : @bridge.V = @bridge.value(false)
+        for item_193 in @bridge.entries(@bridge.get(v_a, "ripples")) {
+          let group_203 : @bridge.V = item_193
+          let v_x : @bridge.V = @bridge.get(group_203, "0")
+          let v_y : @bridge.V = @bridge.get(group_203, "1")
+          let v_tx : @bridge.V = @bridge.get(group_203, "2")
+          let v_ty : @bridge.V = @bridge.get(group_203, "3")
           let v_sx : @bridge.V = @bridge.add(
             @bridge.value(
               @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
@@ -1171,6 +1124,67 @@ fn town_water_ripples_draw_ffi(
             ) {
             continue
           }
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_drawing))) {
+            ({
+              v_drawing = @bridge.value(true)
+              v_drawing
+            })
+            |> ignore
+            @bridge.call(v_c, "save", []) |> ignore
+            @bridge.call(v_c, "transform", [
+              @bridge.value(
+                @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+              ),
+              @bridge.value(
+                @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+              ),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(-@bridge.number(@bridge.value(32))),
+                ) *
+                @bridge.number(v_z.val),
+              ),
+              @bridge.value(
+                @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+              ),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+                  ),
+                ) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(@bridge.get(v_cam, "x")) *
+                    @bridge.number(v_z.val),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+                  ),
+                ) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(@bridge.get(v_cam, "y")) *
+                    @bridge.number(v_z.val),
+                  ),
+                ),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_c, "clip", [@bridge.get(v_a, "mask")]) |> ignore
+            @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
+            @bridge.put(v_c, "lineWidth", @bridge.value(0.025)) |> ignore
+            @bridge.put(
+              v_c,
+              "strokeStyle",
+              @bridge.value("rgba(235,255,247,.5)"),
+            )
+            |> ignore
+          }
           let v_phase : @bridge.V = if @bridge.truth(v_reduced) {
             @bridge.value(0.35)
           } else {
@@ -1281,7 +1295,9 @@ fn town_water_ripples_draw_ffi(
           |> ignore
           @bridge.call(v_c, "stroke", []) |> ignore
         }
-        @bridge.call(v_c, "restore", []) |> ignore
+        if @bridge.truth(v_drawing) {
+          @bridge.call(v_c, "restore", []) |> ignore
+        }
         @bridge.missing
       }),
       [

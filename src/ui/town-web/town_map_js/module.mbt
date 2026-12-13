@@ -1223,7 +1223,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         let v_return_target : @bridge.V = if @bridge.truth(v_fab) {
           @bridge.alternative(
             @bridge.call(@bridge.global("document"), "getElementById", [
-              @bridge.value("street-fab"),
+              @bridge.value("street-location"),
             ]),
             () => {
               @bridge.method_if(v_inspector.val, "querySelector", [
@@ -1599,8 +1599,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_nav : @bridge.V = @bridge.call(v_inspector.val, "querySelector", [
       @bridge.value("nav"),
     ])
-    for item_12508 in @bridge.entries(@bridge.get(v_api.val, "places")) {
-      let v_p : @bridge.V = item_12508
+    for item_12513 in @bridge.entries(@bridge.get(v_api.val, "places")) {
+      let v_p : @bridge.V = item_12513
       let v_b : @bridge.V = @bridge.call(
         @bridge.global("document"),
         "createElement",
@@ -1644,14 +1644,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       |> ignore
       @bridge.call(v_nav, "append", [v_b]) |> ignore
       for
-        item_12819 in @bridge.entries(
+        item_12824 in @bridge.entries(
           @bridge.call(v_inspector.val, "querySelectorAll", [
             @bridge.value(".landmark-journey select"),
           ]),
         ) {
-        let v_select : @bridge.V = item_12819
+        let v_select : @bridge.V = item_12824
         for
-          item_12902 in @bridge.entries(
+          item_12907 in @bridge.entries(
             @bridge.list(
               @bridge.spread([
                 @bridge.list([v_p]),
@@ -1661,7 +1661,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               ]),
             ),
           ) {
-          let v_destination : @bridge.V = item_12902
+          let v_destination : @bridge.V = item_12907
           @bridge.call(v_select, "add", [
             @bridge.construct(@bridge.global("Option"), [
               @bridge.get(v_destination, "title"),
@@ -1697,13 +1697,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.put(v_fab, "textContent", @bridge.value("晶圆厂")) |> ignore
     @bridge.call(v_directory, "after", [v_fab]) |> ignore
-    let group_13283 : @bridge.V = @bridge.call(
+    let group_13288 : @bridge.V = @bridge.call(
       v_inspector.val,
       "querySelectorAll",
       [@bridge.value(".landmark-journey select")],
     )
-    let v_from : @bridge.V = @bridge.get(group_13283, "0")
-    let v_to : @bridge.V = @bridge.get(group_13283, "1")
+    let v_from : @bridge.V = @bridge.get(group_13288, "0")
+    let v_to : @bridge.V = @bridge.get(group_13288, "1")
     @bridge.put(v_to, "value", @bridge.value("vision")) |> ignore
     let v_campus : @bridge.V = @bridge.call(
       @bridge.get(v_api.val, "places"),
@@ -1792,8 +1792,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ]),
     ])
     |> ignore
-    for item_13959 in @bridge.entries(@bridge.get(v_campus, "buildings")) {
-      let v_b : @bridge.V = item_13959
+    for item_13964 in @bridge.entries(@bridge.get(v_campus, "buildings")) {
+      let v_b : @bridge.V = item_13964
       @bridge.call(v_building_picker.val, "add", [
         @bridge.construct(@bridge.global("Option"), [
           @bridge.get(v_b, "title"),
@@ -1938,12 +1938,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     )
     |> ignore
     for
-      item_14899 in @bridge.entries(
+      item_14904 in @bridge.entries(
         @bridge.call(v_inspector.val, "querySelectorAll", [
           @bridge.value("[data-action]"),
         ]),
       ) {
-      let v_b : @bridge.V = item_14899
+      let v_b : @bridge.V = item_14904
       @bridge.put(
         v_b,
         "onclick",
@@ -2106,8 +2106,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.put(v_pins.val, "className", @bridge.value("town-landmark-pins"))
     |> ignore
-    for item_16138 in @bridge.entries(@bridge.get(v_api.val, "places")) {
-      let v_p : @bridge.V = item_16138
+    for item_16143 in @bridge.entries(@bridge.get(v_api.val, "places")) {
+      let v_p : @bridge.V = item_16143
       let v_b : @bridge.V = @bridge.call(
         @bridge.global("document"),
         "createElement",
@@ -2279,8 +2279,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               v_volumes.val,
             ]),
           )
-          for item_17085 in @bridge.entries(v_volumes.val) {
-            let v_p : @bridge.V = item_17085
+          for item_17090 in @bridge.entries(v_volumes.val) {
+            let v_p : @bridge.V = item_17090
             let v_front : Ref[@bridge.V] = Ref(@bridge.missing)
             let v_record : @bridge.V = @bridge.checked_call(v_records, "find", [
               @bridge.value((v_r : @bridge.V) => {
@@ -2311,14 +2311,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.checked_call(v_tiles.val, "set", [
               @bridge.get(v_p, "id"),
               {
-                let object_17318 = @bridge.object([])
+                let object_17323 = @bridge.object([])
                 @bridge.call(@bridge.global("Object"), "assign", [
-                  object_17318, v_tile,
+                  object_17323, v_tile,
                 ])
                 |> ignore
-                @bridge.put(object_17318, "front", v_front.val) |> ignore
-                @bridge.put(object_17318, "depth", v_depth) |> ignore
-                object_17318
+                @bridge.put(object_17323, "front", v_front.val) |> ignore
+                @bridge.put(object_17323, "depth", v_depth) |> ignore
+                object_17323
               },
             ])
             |> ignore
@@ -2343,16 +2343,34 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               [v_p],
             )
             |> ignore
-            @bridge.resolve(
-              @bridge.checked_construct(@bridge.global("Promise"), [
-                @bridge.value((v_resolve : @bridge.V) => {
-                  @bridge.invoke(@bridge.global("requestAnimationFrame"), [
-                    v_resolve,
-                  ])
-                }),
-              ]),
-            )
-            |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(
+                      @bridge.get(
+                        @bridge.get(
+                          @bridge.global("document"),
+                          "documentElement",
+                        ),
+                        "dataset",
+                      ),
+                      "landmarkTileSource",
+                    ),
+                    @bridge.value("baking"),
+                  ),
+                ),
+              ) {
+              @bridge.resolve(
+                @bridge.checked_construct(@bridge.global("Promise"), [
+                  @bridge.value((v_resolve : @bridge.V) => {
+                    @bridge.invoke(@bridge.global("requestAnimationFrame"), [
+                      v_resolve,
+                    ])
+                  }),
+                ]),
+              )
+              |> ignore
+            }
           }
           @bridge.checked_invoke(v_setup_u_i.val, []) |> ignore
           @bridge.checked_invoke(v_install_building_picking.val, []) |> ignore
@@ -2843,26 +2861,26 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.put(v_ctx, "strokeStyle", @bridge.value("#c64f3d")) |> ignore
     @bridge.call(v_ctx, "beginPath", []) |> ignore
     for
-      item_20989 in @bridge.entries(
+      item_21140 in @bridge.entries(
         @bridge.get(v_shore_geometry.val, "contacts"),
       ) {
-      let group_20999 : @bridge.V = item_20989
-      let v_ax : @bridge.V = @bridge.get(group_20999, "0")
-      let v_ay : @bridge.V = @bridge.get(group_20999, "1")
-      let v_bx : @bridge.V = @bridge.get(group_20999, "2")
-      let v_by : @bridge.V = @bridge.get(group_20999, "3")
-      let group_21051 : @bridge.V = @bridge.invoke(v_screen.val, [
+      let group_21150 : @bridge.V = item_21140
+      let v_ax : @bridge.V = @bridge.get(group_21150, "0")
+      let v_ay : @bridge.V = @bridge.get(group_21150, "1")
+      let v_bx : @bridge.V = @bridge.get(group_21150, "2")
+      let v_by : @bridge.V = @bridge.get(group_21150, "3")
+      let group_21202 : @bridge.V = @bridge.invoke(v_screen.val, [
         @bridge.list([v_ax, v_ay]),
         v_f,
       ])
-      let v_x : @bridge.V = @bridge.get(group_21051, "0")
-      let v_y : @bridge.V = @bridge.get(group_21051, "1")
-      let group_21075 : @bridge.V = @bridge.invoke(v_screen.val, [
+      let v_x : @bridge.V = @bridge.get(group_21202, "0")
+      let v_y : @bridge.V = @bridge.get(group_21202, "1")
+      let group_21226 : @bridge.V = @bridge.invoke(v_screen.val, [
         @bridge.list([v_bx, v_by]),
         v_f,
       ])
-      let v_u : @bridge.V = @bridge.get(group_21075, "0")
-      let v_v : @bridge.V = @bridge.get(group_21075, "1")
+      let v_u : @bridge.V = @bridge.get(group_21226, "0")
+      let v_v : @bridge.V = @bridge.get(group_21226, "1")
       if @bridge.truth(
           @bridge.alternative(
             @bridge.alternative(
@@ -2914,19 +2932,19 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.put(v_ctx, "lineWidth", @bridge.value(2)) |> ignore
     @bridge.put(v_ctx, "strokeStyle", @bridge.value("#673e72")) |> ignore
     for
-      item_21301 in @bridge.entries(
+      item_21452 in @bridge.entries(
         @bridge.get(v_shore_geometry.val, "crossings"),
       ) {
-      let group_21311 : @bridge.V = item_21301
-      let v_gx : @bridge.V = @bridge.get(group_21311, "0")
-      let v_gy : @bridge.V = @bridge.get(group_21311, "1")
-      let v_lost : @bridge.V = @bridge.get(group_21311, "2")
-      let group_21363 : @bridge.V = @bridge.invoke(v_screen.val, [
+      let group_21462 : @bridge.V = item_21452
+      let v_gx : @bridge.V = @bridge.get(group_21462, "0")
+      let v_gy : @bridge.V = @bridge.get(group_21462, "1")
+      let v_lost : @bridge.V = @bridge.get(group_21462, "2")
+      let group_21514 : @bridge.V = @bridge.invoke(v_screen.val, [
         @bridge.list([v_gx, v_gy]),
         v_f,
       ])
-      let v_x : @bridge.V = @bridge.get(group_21363, "0")
-      let v_y : @bridge.V = @bridge.get(group_21363, "1")
+      let v_x : @bridge.V = @bridge.get(group_21514, "0")
+      let v_y : @bridge.V = @bridge.get(group_21514, "1")
       if @bridge.truth(
           @bridge.value(!@bridge.truth(@bridge.invoke(v_visible, [v_x, v_y]))),
         ) {
@@ -3087,14 +3105,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     )
     |> ignore
     for
-      item_22577 in @bridge.entries(
+      item_22728 in @bridge.entries(
         @bridge.call(v_inspector.val, "querySelectorAll", [
           @bridge.value(
             "[data-action=\"indoor\"],[data-action=\"compute\"],.landmark-advanced",
           ),
         ]),
       ) {
-      let v_el : @bridge.V = item_22577
+      let v_el : @bridge.V = item_22728
       @bridge.put(v_el, "hidden", @bridge.value(true)) |> ignore
     }
     @bridge.put(
@@ -3263,7 +3281,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       |> ignore
     }
     for
-      item_23710 in @bridge.entries(
+      item_23861 in @bridge.entries(
         @bridge.list([
           @bridge.value("projects"),
           @bridge.value("district"),
@@ -3273,7 +3291,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.value("unit"),
         ]),
       ) {
-      let v_k : @bridge.V = item_23710
+      let v_k : @bridge.V = item_23861
       @bridge.call(@bridge.get(v_u, "searchParams"), "delete", [v_k]) |> ignore
     }
     if @bridge.truth(v_id) {
@@ -3333,21 +3351,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ])
         |> ignore
         for
-          item_24291 in @bridge.entries(
+          item_24442 in @bridge.entries(
             @bridge.checked_call(@bridge.global("Object"), "entries", [
               v_regional_landmarks.val,
             ]),
           ) {
-          let group_24301 : @bridge.V = item_24291
-          let v_id : @bridge.V = @bridge.get(group_24301, "0")
-          let v_name : @bridge.V = @bridge.get(group_24301, "1")
+          let group_24452 : @bridge.V = item_24442
+          let v_id : @bridge.V = @bridge.get(group_24452, "0")
+          let v_name : @bridge.V = @bridge.get(group_24452, "1")
           @bridge.checked_call(v_directory_picker.val, "add", [
             @bridge.checked_construct(@bridge.global("Option"), [v_name, v_id]),
           ])
           |> ignore
         }
-        for item_24394 in @bridge.entries(v_list) {
-          let v_p : @bridge.V = item_24394
+        for item_24545 in @bridge.entries(v_list) {
+          let v_p : @bridge.V = item_24545
           if @bridge.truth(
               @bridge.value(
                 !@bridge.truth(
@@ -3392,6 +3410,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         [@bridge.value(".street-walk-hud")],
       )
       if @bridge.truth(v_mount) {
+        let v_menu : @bridge.V = @bridge.checked_call(v_mount, "closest", [
+          @bridge.value(".street-menu"),
+        ])
+        if @bridge.truth(v_menu) {
+          @bridge.put(v_menu, "open", @bridge.value(true)) |> ignore
+        }
         @bridge.checked_call(v_mount, "append", [v_directory_picker.val])
         |> ignore
         @bridge.put(v_directory_picker.val, "hidden", @bridge.value(false))
@@ -3421,7 +3445,28 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       if @bridge.truth(v_directory_picker.val) {
         @bridge.put(v_directory_picker.val, "hidden", @bridge.value(true))
         |> ignore
+        let v_menu : @bridge.V = @bridge.checked_call(
+          v_directory_picker.val,
+          "closest",
+          [@bridge.value(".street-menu")],
+        )
+        if @bridge.truth(v_menu) {
+          @bridge.put(v_menu, "open", @bridge.value(false)) |> ignore
+          @bridge.checked_call(
+            @bridge.checked_call(v_menu, "querySelector", [
+              @bridge.value("summary"),
+            ]),
+            "focus",
+            [@bridge.object([("preventScroll", @bridge.value(true))])],
+          )
+          |> ignore
+        }
       }
+      @bridge.checked_method_if(v_inspector.val, "setAttribute", [
+        @bridge.value("data-district"),
+        @bridge.value(""),
+      ])
+      |> ignore
       @bridge.checked_invoke(v_focus_in_town.val, [v_key]) |> ignore
       @bridge.missing
     })
@@ -3508,24 +3553,28 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.put(v_directory_picker.val, "hidden", @bridge.value(true))
       |> ignore
     }
-    if @bridge.truth(
-        @bridge.and_then(
+    if @bridge.truth(v_inspector.val) {
+      @bridge.call(v_inspector.val, "toggleAttribute", [
+        @bridge.value("data-district"),
+        @bridge.call(v_q, "has", [@bridge.value("district")]),
+      ])
+      |> ignore
+      if @bridge.truth(
           @bridge.value(
             !@bridge.truth(
               @bridge.call(v_q, "has", [@bridge.value("district")]),
             ),
           ),
-          () => v_inspector.val,
-        ),
-      ) {
-      @bridge.put(
-        @bridge.call(v_inspector.val, "querySelector", [
-          @bridge.value("details"),
-        ]),
-        "open",
-        @bridge.value(false),
-      )
-      |> ignore
+        ) {
+        @bridge.put(
+          @bridge.call(v_inspector.val, "querySelector", [
+            @bridge.value("details"),
+          ]),
+          "open",
+          @bridge.value(false),
+        )
+        |> ignore
+      }
     }
     if @bridge.truth(
         @bridge.alternative(
@@ -3599,12 +3648,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.number(@bridge.get(v_pos, @bridge.text(@bridge.value(1)))) -
       @bridge.number(@bridge.get(v_p, "y")),
     )
-    let group_32765 : @bridge.V = @bridge.get(v_p, "east")
-    let v_a : @bridge.V = @bridge.get(group_32765, "0")
-    let v_b : @bridge.V = @bridge.get(group_32765, "1")
-    let group_32778 : @bridge.V = @bridge.get(v_p, "south")
-    let v_c : @bridge.V = @bridge.get(group_32778, "0")
-    let v_d : @bridge.V = @bridge.get(group_32778, "1")
+    let group_33289 : @bridge.V = @bridge.get(v_p, "east")
+    let v_a : @bridge.V = @bridge.get(group_33289, "0")
+    let v_b : @bridge.V = @bridge.get(group_33289, "1")
+    let group_33302 : @bridge.V = @bridge.get(v_p, "south")
+    let v_c : @bridge.V = @bridge.get(group_33302, "0")
+    let v_d : @bridge.V = @bridge.get(group_33302, "1")
     let v_det : @bridge.V = @bridge.value(
       @bridge.number(@bridge.value(@bridge.number(v_a) * @bridge.number(v_d))) -
       @bridge.number(@bridge.value(@bridge.number(v_b) * @bridge.number(v_c))),
@@ -4001,28 +4050,28 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.global("globalThis"),
     "__townLandmarkPainter",
     {
-      let object_26811 = @bridge.object([])
-      @bridge.put(object_26811, "ready", @bridge.value(false)) |> ignore
+      let object_27335 = @bridge.object([])
+      @bridge.put(object_27335, "ready", @bridge.value(false)) |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "districtReserved",
         @bridge.get(@bridge.get(bindings, "districts"), "reserved"),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "districtReady",
         @bridge.get(@bridge.get(bindings, "districts"), "ready"),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "warmGround",
         @bridge.get(@bridge.get(bindings, "surroundings"), "warmGround"),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "drawSurroundings",
         @bridge.value((
           v_ctx : @bridge.V,
@@ -4048,7 +4097,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "openXingkeTour",
         @bridge.value(() => {
           @bridge.invoke(v_open_study.val, [@bridge.value("wlxk")]) |> ignore
@@ -4057,7 +4106,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "visitDistrict",
         @bridge.value((v_key : @bridge.V) => {
           @bridge.call(@bridge.invoke(v_visit_district.val, [v_key]), "catch", [
@@ -4069,7 +4118,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "expandTrafficBand",
         @bridge.value((
           v_bounds : @bridge.V,
@@ -4079,10 +4128,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ) => {
           {
             let mut v_d : @bridge.V = v_first
-            let mut first_27173 = true
+            let mut first_27697 = true
             while true {
-              if first_27173 {
-                first_27173 = false
+              if first_27697 {
+                first_27697 = false
               } else {
                 ({
                   let prior = v_d
@@ -4101,13 +4150,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 break
               }
               for
-                item_27210 in @bridge.entries(
+                item_27734 in @bridge.entries(
                   @bridge.alternative(
                     @bridge.call(v_volumes_by_depth.val, "get", [v_d]),
                     () => @bridge.list([]),
                   ),
                 ) {
-                let v_p : @bridge.V = item_27210
+                let v_p : @bridge.V = item_27734
                 let v_y : Ref[@bridge.V] = Ref(@bridge.missing)
                 let v_tile : @bridge.V = @bridge.call(v_tiles.val, "get", [
                   @bridge.get(v_p, "id"),
@@ -4178,19 +4227,19 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "trafficStats",
         @bridge.get(@bridge.get(bindings, "traffic"), "stats"),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "trafficLayers",
         @bridge.get(@bridge.get(bindings, "traffic"), "layers"),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "canWalkDistrict",
         @bridge.value((v_key : @bridge.V) => {
           return @bridge.value(
@@ -4209,13 +4258,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "walkDistrict",
         @bridge.value((v_key : @bridge.V) => {
           if @bridge.truth(
               @bridge.value(
                 !@bridge.truth(
-                  @bridge.call(object_26811, "canWalkDistrict", [v_key]),
+                  @bridge.call(object_27335, "canWalkDistrict", [v_key]),
                 ),
               ),
             ) {
@@ -4241,7 +4290,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "draw",
         @bridge.value((
           v_ctx : @bridge.V,
@@ -4256,7 +4305,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           v_hour : @bridge.V,
         ) => {
           if @bridge.truth(
-              @bridge.value(!@bridge.truth(@bridge.get(object_26811, "ready"))),
+              @bridge.value(!@bridge.truth(@bridge.get(object_27335, "ready"))),
             ) {
             return @bridge.missing
           }
@@ -4312,17 +4361,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             ) => {
               @bridge.call(v_ctx, "beginPath", []) |> ignore
               for
-                item_28322 in @bridge.entries(
+                item_28846 in @bridge.entries(
                   @bridge.call(v_ring, "entries", []),
                 ) {
-                let group_28332 : @bridge.V = item_28322
-                let v_i : @bridge.V = @bridge.get(group_28332, "0")
-                let v_point : @bridge.V = @bridge.get(group_28332, "1")
-                let group_28367 : @bridge.V = @bridge.invoke(v_screen.val, [
+                let group_28856 : @bridge.V = item_28846
+                let v_i : @bridge.V = @bridge.get(group_28856, "0")
+                let v_point : @bridge.V = @bridge.get(group_28856, "1")
+                let group_28891 : @bridge.V = @bridge.invoke(v_screen.val, [
                   v_point, v_f,
                 ])
-                let v_x : @bridge.V = @bridge.get(group_28367, "0")
-                let v_y : @bridge.V = @bridge.get(group_28367, "1")
+                let v_x : @bridge.V = @bridge.get(group_28891, "0")
+                let v_y : @bridge.V = @bridge.get(group_28891, "1")
                 if @bridge.truth(v_i) {
                   @bridge.call(v_ctx, "lineTo", [v_x, v_y]) |> ignore
                 } else {
@@ -4348,8 +4397,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               ]),
             )
             |> ignore
-            for item_28631 in @bridge.entries(@bridge.get(v_campus, "blocks")) {
-              let v_block : @bridge.V = item_28631
+            for item_29155 in @bridge.entries(@bridge.get(v_campus, "blocks")) {
+              let v_block : @bridge.V = item_29155
               @bridge.invoke(v_polygon, [
                 @bridge.get(v_block, "ring"),
                 @bridge.get(v_colors, @bridge.text(@bridge.get(v_block, "id"))),
@@ -4358,8 +4407,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               |> ignore
             }
             for
-              item_28712 in @bridge.entries(@bridge.get(v_campus, "buildings")) {
-              let v_b : @bridge.V = item_28712
+              item_29236 in @bridge.entries(@bridge.get(v_campus, "buildings")) {
+              let v_b : @bridge.V = item_29236
               @bridge.invoke(v_polygon, [
                 @bridge.get(v_b, "footprint"),
                 @bridge.value("#163f42"),
@@ -4415,8 +4464,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             v_depth,
           ])
           if @bridge.truth(v_row) {
-            for item_29094 in @bridge.entries(v_row) {
-              let v_p : @bridge.V = item_29094
+            for item_29618 in @bridge.entries(v_row) {
+              let v_p : @bridge.V = item_29618
               if @bridge.truth(@bridge.invoke(v_bridge.val, [v_p])) {
                 @bridge.invoke(v_paint_approaches.val, [v_ctx, v_p, v_f])
                 |> ignore
@@ -4433,14 +4482,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           if @bridge.truth(
               @bridge.value(@bridge.equal(v_depth, @bridge.value(431))),
             ) {
-            @bridge.call(object_26811, "projectPins", [v_f]) |> ignore
+            @bridge.call(object_27335, "projectPins", [v_f]) |> ignore
           }
           @bridge.missing
         }),
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "wheelArtBlocked",
         @bridge.value(() => {
           return @bridge.alternative(
@@ -4465,7 +4514,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "projectPins",
         @bridge.value((v_f : @bridge.V) => {
           if @bridge.truth(
@@ -4475,10 +4524,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             ) {
             return @bridge.missing
           }
-          let group_29362 : @bridge.V = v_f
-          let v_w : @bridge.V = @bridge.get(group_29362, "w")
-          let v_h : @bridge.V = @bridge.get(group_29362, "h")
-          let v_z : @bridge.V = @bridge.get(group_29362, "z")
+          let group_29886 : @bridge.V = v_f
+          let v_w : @bridge.V = @bridge.get(group_29886, "w")
+          let v_h : @bridge.V = @bridge.get(group_29886, "h")
+          let v_z : @bridge.V = @bridge.get(group_29886, "z")
           let v_rect : @bridge.V = @bridge.method_if(
             @bridge.call(@bridge.global("document"), "getElementById", [
               @bridge.value("energy-valley-canvas"),
@@ -4489,8 +4538,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           if @bridge.truth(@bridge.value(!@bridge.truth(v_rect))) {
             return @bridge.missing
           }
-          for item_29493 in @bridge.entries(@bridge.get(v_pins.val, "children")) {
-            let v_b : @bridge.V = item_29493
+          for item_30017 in @bridge.entries(@bridge.get(v_pins.val, "children")) {
+            let v_b : @bridge.V = item_30017
             let v_p : Ref[@bridge.V] = Ref(@bridge.missing)
             let v_x : Ref[@bridge.V] = Ref(@bridge.missing)
             let v_y : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -4504,15 +4553,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 )
               }),
             ])
-            let group_29580 : @bridge.V = @bridge.invoke(v_screen.val, [
+            let group_30104 : @bridge.V = @bridge.invoke(v_screen.val, [
               @bridge.list([
                 @bridge.get(v_p.val, "x"),
                 @bridge.get(v_p.val, "y"),
               ]),
               v_f,
             ])
-            v_x.val = @bridge.get(group_29580, "0")
-            v_y.val = @bridge.get(group_29580, "1")
+            v_x.val = @bridge.get(group_30104, "0")
+            v_y.val = @bridge.get(group_30104, "1")
             @bridge.put(
               @bridge.get(v_b, "style"),
               "left",
@@ -4583,7 +4632,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "drawRoute",
         @bridge.value((
           v_ctx : @bridge.V,
@@ -4598,7 +4647,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           v_draw_agent : @bridge.V,
         ) => {
           if @bridge.truth(
-              @bridge.value(!@bridge.truth(@bridge.get(object_26811, "ready"))),
+              @bridge.value(!@bridge.truth(@bridge.get(object_27335, "ready"))),
             ) {
             return @bridge.missing
           }
@@ -4633,10 +4682,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.call(v_ctx, "beginPath", []) |> ignore
           {
             let mut v_i : @bridge.V = @bridge.value(0)
-            let mut first_30146 = true
+            let mut first_30670 = true
             while true {
-              if first_30146 {
-                first_30146 = false
+              if first_30670 {
+                first_30670 = false
               } else {
                 ({
                   let prior = v_i
@@ -4688,18 +4737,18 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           |> ignore
           @bridge.call(v_ctx, "stroke", []) |> ignore
           @bridge.call(v_ctx, "setLineDash", [@bridge.list([])]) |> ignore
-          let group_30349 : @bridge.V = @bridge.invoke(v_screen.val, [
+          let group_30873 : @bridge.V = @bridge.invoke(v_screen.val, [
             v_position, v_f, v_elevation,
           ])
-          let v_x : @bridge.V = @bridge.get(group_30349, "0")
-          let v_y : @bridge.V = @bridge.get(group_30349, "1")
+          let v_x : @bridge.V = @bridge.get(group_30873, "0")
+          let v_y : @bridge.V = @bridge.get(group_30873, "1")
           @bridge.invoke(v_draw_agent, [v_x, v_y]) |> ignore
           @bridge.call(@bridge.get(bindings, "districts"), "drawNearer", [
             v_ctx, v_position, v_f,
           ])
           |> ignore
-          for item_30605 in @bridge.entries(v_volumes.val) {
-            let v_p : @bridge.V = item_30605
+          for item_31129 in @bridge.entries(v_volumes.val) {
+            let v_p : @bridge.V = item_31129
             let v_t : @bridge.V = @bridge.call(v_tiles.val, "get", [
               @bridge.get(v_p, "id"),
             ])
@@ -4776,7 +4825,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "pick",
         @bridge.value((
           v_client_x : @bridge.V,
@@ -4786,7 +4835,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ) => {
           let mut v_client_y = v_client_y
           if @bridge.truth(
-              @bridge.value(!@bridge.truth(@bridge.get(object_26811, "ready"))),
+              @bridge.value(!@bridge.truth(@bridge.get(object_27335, "ready"))),
             ) {
             return @bridge.value(false)
           }
@@ -4828,10 +4877,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               @bridge.number(@bridge.get(v_volumes.val, "length")) -
               @bridge.number(@bridge.value(1)),
             )
-            let mut first_31470 = true
+            let mut first_31994 = true
             while true {
-              if first_31470 {
-                first_31470 = false
+              if first_31994 {
+                first_31994 = false
               } else {
                 ({
                   let prior = v_i
@@ -4865,12 +4914,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               let v_t : @bridge.V = @bridge.call(v_tiles.val, "get", [
                 @bridge.get(v_p, "id"),
               ])
-              let group_31589 : @bridge.V = @bridge.invoke(v_screen.val, [
+              let group_32113 : @bridge.V = @bridge.invoke(v_screen.val, [
                 @bridge.list([@bridge.get(v_p, "x"), @bridge.get(v_p, "y")]),
                 v_frame,
               ])
-              v_x.val = @bridge.get(group_31589, "0")
-              v_y.val = @bridge.get(group_31589, "1")
+              v_x.val = @bridge.get(group_32113, "0")
+              v_y.val = @bridge.get(group_32113, "1")
               let v_u : @bridge.V = @bridge.value(
                 @bridge.number(
                   @bridge.value(
@@ -5104,11 +5153,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
       @bridge.put(
-        object_26811,
+        object_27335,
         "inspect",
         @bridge.value(() => {
           return @bridge.object([
-            ("ready", @bridge.get(object_26811, "ready")),
+            ("ready", @bridge.get(object_27335, "ready")),
             ("places", @bridge.get(v_api.val, "places")),
             ("actor", v_frame_actor.val),
             (
@@ -5122,9 +5171,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 "map",
                 [
                   @bridge.value((arg_0 : @bridge.V) => {
-                    let group_32632 : @bridge.V = arg_0
-                    let v_id : @bridge.V = @bridge.get(group_32632, "0")
-                    let v_t : @bridge.V = @bridge.get(group_32632, "1")
+                    let group_33156 : @bridge.V = arg_0
+                    let v_id : @bridge.V = @bridge.get(group_33156, "0")
+                    let v_t : @bridge.V = @bridge.get(group_33156, "1")
                     @bridge.object([
                       ("id", v_id),
                       ("width", @bridge.get(v_t, "width")),
@@ -5139,7 +5188,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         }),
       )
       |> ignore
-      object_26811
+      object_27335
     },
   )
   |> ignore

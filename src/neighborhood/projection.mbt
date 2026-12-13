@@ -12,6 +12,7 @@ fn optional_timestamp(value : UInt64?) -> Json {
 fn public_story(story : Story) -> Json {
   {
     "id": story.id,
+    "event_id": story.event_id.unwrap_or(""),
     "author_name": story.author_name.unwrap_or(""),
     "content_revision": story.content_revision.unwrap_or(0),
     "title": story.title,
@@ -30,6 +31,8 @@ fn public_event(state : State, event : Event) -> Json {
     "content_revision": event.content_revision.unwrap_or(0),
     "title": event.title,
     "description": event.description,
+    "place_id": event.place_id.unwrap_or(""),
+    "equipment": event.equipment.unwrap_or(""),
     "location": event.location,
     "starts_ms": timestamp(event.starts_ms),
     "ends_ms": timestamp(event.ends_ms),
@@ -112,6 +115,8 @@ fn private_registration(registration : Registration) -> Json {
     "participant_id": registration.participant_id,
     "display_name": registration.display_name,
     "contact": registration.contact,
+    "question": registration.question.unwrap_or(""),
+    "answer": registration.answer.unwrap_or(""),
     "state": registration.state,
     "created_ms": timestamp(registration.created_ms),
     "updated_ms": timestamp(registration.updated_ms),

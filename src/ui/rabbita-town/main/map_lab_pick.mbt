@@ -133,7 +133,11 @@ fn map_lab_set_open(model : Model, open : Bool) -> Model {
       ..model,
       map_lab_open: open,
       energy_tool: InspectTool,
-      map_lab_draft: None,
+      map_lab_review: false,
+      map_lab_multi: false,
+      map_lab_moving: false,
+      map_lab_selected_buildings: [],
+      map_lab_blocked: None,
       map_lab_feedback: "",
     }
   }

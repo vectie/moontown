@@ -28,7 +28,7 @@ operation.
 The product-owned manifest declares semantics and schemas. The host-owned
 [`adapter-declaration.v1.json`](../adapters/moonflow/adapter-declaration.v1.json)
 binds the installed pack to the executable adapter. A short-lived health
-attestation is generated at the installation; health is never claimed by the
+attestation is generated at the installation, health is never claimed by the
 static manifest.
 
 ## Commands

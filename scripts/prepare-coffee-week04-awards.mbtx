@@ -1,0 +1,74 @@
+----
+import {
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn main {
+  let root = "output/coffee-quality-20261207"
+  guard @json.parse(@fs.read_file(root + "/generated.json").text())
+    is Array(rows) &&
+    rows.length() == 6 else {
+    fail("Six generated originals required")
+  }
+  let provenance : Array[Json] = []
+  for row in rows {
+    guard row
+      is {
+        "name": String(name),
+        "path": String(path),
+        "style": String(style),
+        "prompt": String(prompt),
+        ..
+      } &&
+      ["thaw", "bloom", "river", "knit", "glass", "tide"].contains(name) else {
+      fail("Invalid original")
+    }
+    let target = "src/ui/coffee-display/assets/week04-" + name
+    @fs.write_file(
+      target + ".png",
+      @fs.read_file(path).binary(),
+      create_mode=CreateNew,
+    )
+    let result = @shell.Cmd("cwebp", [
+      "-quiet",
+      "-resize",
+      "384",
+      "0",
+      "-q",
+      "82",
+      "-m",
+      "6",
+      target + ".png",
+      "-o",
+      target + "-thumb.webp",
+    ]).output()
+    result.check()
+    provenance.push({
+      "asset": "assets/week04-" + name + ".png",
+      "style": style,
+      "prompt": prompt,
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false,
+    })
+  }
+  @fs.write_file(
+    "docs/project/COFFEE_WEEK04_DISPLAY_PROVENANCE.json",
+    (
+      {
+        "confirmed_on": "2026-12-07",
+        "theme": "把冬天泡开",
+        "reason": "Owner authorized six AI display selections after confirmation of zero fourth-round submissions and votes.",
+        "works": provenance,
+      } : Json).stringify(indent=2),
+    create_mode=CreateNew,
+  )
+  let check = @shell.Cmd("node", ["scripts/prepare-coffee-week04-awards.mjs"]).output()
+  check.check()
+  println("Saved six originals, six bounded thumbnails, provenance and preview")
+}

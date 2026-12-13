@@ -2,7 +2,19 @@
 /// All furniture uses the landmark's east/south/elevation basis. The renderer
 /// consumes geometry; it cannot change routes, content permissions or models.
 let street_courtyard_props : Array[(String, Double, Double)] = [
-  ("tree", -112, 104),
+  ("canopy", -144, 49),
+  ("blossom", -100, 202),
+  ("canopy", 46, 52),
+  ("blossom", 126, 49),
+  ("canopy", 125, 198),
+  ("canopy", 153, 186),
+  ("bed", -91, 174),
+  ("bed", -100, 192),
+  ("bed", 42, 86),
+  ("bed", 104, 88),
+  ("bed", 100, 184),
+  ("bed", 133, 176),
+  ("bed", 35, 191),
   ("cafe", -75, 110),
   ("pot", -48, 104),
   ("table", -15, 120),
@@ -11,8 +23,7 @@ let street_courtyard_props : Array[(String, Double, Double)] = [
   ("board", 55, 118),
   ("events", 100, 118),
   ("pot", 120, 130),
-  ("tree", -105, 170),
-  ("tree", 154, 178),
+  ("bed", 101, 104),
   ("flowers", 45, 164),
   ("flowers", -93, 151),
   ("flowers", 132, 161),
@@ -73,22 +84,6 @@ fn street_courtyard_draw_depth(
   for (kind, x, z) in street_courtyard_props {
     let p = town_landmark_at(l, x, z)
     if (p.x + p.y).floor().to_int() == depth {
-      if kind == "tree" {
-        town_botanical_draw_tree(
-          c,
-          golden_screen_x(p.x, p.y, w),
-          golden_screen_y(p.x, p.y, h),
-          basis[6] * 0.72,
-          if x == -105 {
-            1
-          } else {
-            0
-          },
-          1.0,
-          x.abs() / 160.0,
-        )
-        continue
-      }
       street_paint_furniture(
         c,
         Json(basis).stringify(),
@@ -795,6 +790,161 @@ fn street_paint_furniture(
           @bridge.invoke(v_poly, [v_points, v_color]) |> ignore
           @bridge.missing
         })
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.list([
+                @bridge.value("blossom"),
+                @bridge.value("canopy"),
+                @bridge.value("bed"),
+                @bridge.value("seat"),
+              ]),
+              "includes",
+              [v_kind],
+            ),
+          ) {
+          if @bridge.truth(
+              @bridge.value(@bridge.compare(v_v, @bridge.value(0.26), "<")),
+            ) {
+            return @bridge.missing
+          }
+          let mut v_atlas : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "__moonTownGarden",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_atlas))) {
+            ({
+              v_atlas = @bridge.put(
+                @bridge.global("globalThis"),
+                "__moonTownGarden",
+                @bridge.construct(@bridge.global("Image"), []),
+              )
+              v_atlas
+            })
+            |> ignore
+            @bridge.put(
+              v_atlas,
+              "src",
+              @bridge.get(
+                @bridge.construct(@bridge.global("URL"), [
+                  @bridge.value("./street-garden.webp"),
+                  @bridge.get(@bridge.global("document"), "baseURI"),
+                ]),
+                "href",
+              ),
+            )
+            |> ignore
+          }
+          if @bridge.truth(@bridge.get(v_atlas, "naturalWidth")) {
+            let v_tree : @bridge.V = @bridge.alternative(
+              @bridge.value(@bridge.equal(v_kind, @bridge.value("canopy"))),
+              () => {
+                @bridge.value(@bridge.equal(v_kind, @bridge.value("blossom")))
+              },
+            )
+            let v_size : @bridge.V = @bridge.value(
+              @bridge.number(v_v) *
+              @bridge.number(
+                if @bridge.truth(v_tree) {
+                  @bridge.add(
+                    @bridge.value(105),
+                    @bridge.value(
+                      @bridge.number(
+                        @bridge.call(@bridge.global("Math"), "abs", [v_x]),
+                      ) %
+                      @bridge.number(@bridge.value(37)),
+                    ),
+                  )
+                } else if @bridge.truth(
+                    @bridge.value(@bridge.equal(v_kind, @bridge.value("seat"))),
+                  ) {
+                  @bridge.value(57)
+                } else {
+                  @bridge.value(46)
+                },
+              ),
+            )
+            let group_1763 : @bridge.V = @bridge.invoke(v_p, [
+              @bridge.value(0),
+              @bridge.value(0),
+            ])
+            let v_bx : @bridge.V = @bridge.get(group_1763, "0")
+            let v_by : @bridge.V = @bridge.get(group_1763, "1")
+            @bridge.call(v_c, "save", []) |> ignore
+            @bridge.invoke(v_shadow, [
+              if @bridge.truth(v_tree) {
+                @bridge.value(58)
+              } else {
+                @bridge.value(18)
+              },
+            ])
+            |> ignore
+            @bridge.call(v_c, "drawImage", [
+              v_atlas,
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(
+                      @bridge.equal(v_kind, @bridge.value("blossom")),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.equal(v_kind, @bridge.value("seat")),
+                      )
+                    },
+                  ),
+                ) {
+                @bridge.value(384)
+              } else {
+                @bridge.value(0)
+              },
+              if @bridge.truth(v_tree) {
+                @bridge.value(0)
+              } else {
+                @bridge.value(384)
+              },
+              @bridge.value(384),
+              @bridge.value(384),
+              @bridge.value(
+                @bridge.number(v_bx) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_size) * @bridge.number(@bridge.value(0.5)),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_by) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_size) *
+                    @bridge.number(
+                      if @bridge.truth(v_tree) {
+                        @bridge.value(0.92)
+                      } else if @bridge.truth(
+                          @bridge.value(
+                            @bridge.equal(v_kind, @bridge.value("bed")),
+                          ),
+                        ) {
+                        @bridge.value(0.74)
+                      } else {
+                        @bridge.value(0.84)
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              v_size,
+              v_size,
+            ])
+            |> ignore
+            @bridge.call(v_c, "restore", []) |> ignore
+            return @bridge.missing
+          }
+          if @bridge.truth(
+              @bridge.value(!@bridge.equal(v_kind, @bridge.value("seat"))),
+            ) {
+            return @bridge.missing
+          }
+        }
         @bridge.call(v_c, "save", []) |> ignore
         @bridge.put(v_c, "lineJoin", @bridge.value("round")) |> ignore
         @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
@@ -938,10 +1088,10 @@ fn street_paint_furniture(
             let mut v_a : @bridge.V = @bridge.value(
               -@bridge.number(@bridge.value(21)),
             )
-            let mut first_2026 = true
+            let mut first_2686 = true
             while true {
-              if first_2026 {
-                first_2026 = false
+              if first_2686 {
+                first_2686 = false
               } else {
                 ({
                   v_a = @bridge.add(v_a, @bridge.value(12))
@@ -983,13 +1133,13 @@ fn street_paint_furniture(
             }
           }
           for
-            item_2120 in @bridge.entries(
+            item_2780 in @bridge.entries(
               @bridge.list([
                 @bridge.value(-@bridge.number(@bridge.value(20))),
                 @bridge.value(20),
               ]),
             ) {
-            let v_a : @bridge.V = item_2120
+            let v_a : @bridge.V = item_2780
             @bridge.invoke(v_line, [
               @bridge.invoke(v_p, [v_a, @bridge.value(16)]),
               @bridge.invoke(v_p, [v_a, @bridge.value(16), @bridge.value(21)]),
@@ -999,13 +1149,13 @@ fn street_paint_furniture(
             |> ignore
           }
           for
-            item_2184 in @bridge.entries(
+            item_2844 in @bridge.entries(
               @bridge.list([
                 @bridge.value(-@bridge.number(@bridge.value(9))),
                 @bridge.value(3),
               ]),
             ) {
-            let v_a : @bridge.V = item_2184
+            let v_a : @bridge.V = item_2844
             @bridge.invoke(v_disc, [
               v_a,
               @bridge.value(12),
@@ -1107,10 +1257,10 @@ fn street_paint_furniture(
               @bridge.number(@bridge.value(1800)),
             )
             let mut v_i : @bridge.V = @bridge.value(0)
-            let mut first_2610 = true
+            let mut first_3270 = true
             while true {
-              if first_2610 {
-                first_2610 = false
+              if first_3270 {
+                first_3270 = false
               } else {
                 ({
                   let prior = v_i
@@ -1272,18 +1422,18 @@ fn street_paint_furniture(
             "map",
             [
               @bridge.value((arg_0 : @bridge.V) => {
-                let group_3080 : @bridge.V = arg_0
-                let v_a : @bridge.V = @bridge.get(group_3080, "0")
-                let v_b : @bridge.V = @bridge.get(group_3080, "1")
+                let group_3740 : @bridge.V = arg_0
+                let v_a : @bridge.V = @bridge.get(group_3740, "0")
+                let v_b : @bridge.V = @bridge.get(group_3740, "1")
                 @bridge.invoke(v_p, [v_a, v_b, @bridge.value(32)])
               }),
             ],
           )
           let mut v_i : @bridge.V = @bridge.value(0)
-          let mut first_3100 = true
+          let mut first_3760 = true
           while true {
-            if first_3100 {
-              first_3100 = false
+            if first_3760 {
+              first_3760 = false
             } else {
               ({
                 let prior = v_i
@@ -1338,13 +1488,13 @@ fn street_paint_furniture(
           ) {
           @bridge.invoke(v_shadow, [@bridge.value(19)]) |> ignore
           for
-            item_3262 in @bridge.entries(
+            item_3922 in @bridge.entries(
               @bridge.list([
                 @bridge.value(-@bridge.number(@bridge.value(12))),
                 @bridge.value(11),
               ]),
             ) {
-            let v_a : @bridge.V = item_3262
+            let v_a : @bridge.V = item_3922
             @bridge.invoke(v_box, [
               v_a,
               @bridge.value(-@bridge.number(@bridge.value(3))),
@@ -1372,10 +1522,10 @@ fn street_paint_furniture(
             let mut v_b : @bridge.V = @bridge.value(
               -@bridge.number(@bridge.value(4)),
             )
-            let mut first_3386 = true
+            let mut first_4046 = true
             while true {
-              if first_3386 {
-                first_3386 = false
+              if first_4046 {
+                first_4046 = false
               } else {
                 ({
                   v_b = @bridge.add(v_b, @bridge.value(3))
@@ -1452,13 +1602,13 @@ fn street_paint_furniture(
           ) {
           @bridge.invoke(v_shadow, [@bridge.value(18)]) |> ignore
           for
-            item_3620 in @bridge.entries(
+            item_4280 in @bridge.entries(
               @bridge.list([
                 @bridge.value(-@bridge.number(@bridge.value(10))),
                 @bridge.value(10),
               ]),
             ) {
-            let v_a : @bridge.V = item_3620
+            let v_a : @bridge.V = item_4280
             @bridge.invoke(v_line, [
               @bridge.invoke(v_p, [v_a, @bridge.value(4)]),
               @bridge.invoke(v_p, [
@@ -1584,18 +1734,18 @@ fn street_paint_furniture(
             |> ignore
           } else {
             for
-              item_3996 in @bridge.entries(
+              item_4656 in @bridge.entries(
                 @bridge.list([
                   @bridge.value(-@bridge.number(@bridge.value(6))),
                   @bridge.value(1),
                 ]),
               ) {
-              let v_a : @bridge.V = item_3996
+              let v_a : @bridge.V = item_4656
               for
-                item_4018 in @bridge.entries(
+                item_4678 in @bridge.entries(
                   @bridge.list([@bridge.value(14), @bridge.value(19)]),
                 ) {
-                let v_h : @bridge.V = item_4018
+                let v_h : @bridge.V = item_4678
                 @bridge.invoke(v_box, [
                   v_a,
                   @bridge.value(0),
@@ -1685,10 +1835,10 @@ fn street_paint_furniture(
           ])
           |> ignore
           let mut v_i : @bridge.V = @bridge.value(0)
-          let mut first_4366 = true
+          let mut first_5026 = true
           while true {
-            if first_4366 {
-              first_4366 = false
+            if first_5026 {
+              first_5026 = false
             } else {
               ({
                 let prior = v_i
@@ -1760,10 +1910,10 @@ fn street_paint_furniture(
         } else {
           {
             let mut v_i : @bridge.V = @bridge.value(0)
-            let mut first_4474 = true
+            let mut first_5134 = true
             while true {
-              if first_4474 {
-                first_4474 = false
+              if first_5134 {
+                first_5134 = false
               } else {
                 ({
                   let prior = v_i

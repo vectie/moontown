@@ -1,0 +1,9 @@
+*
+!web/
+!web/**
+!_build/
+!_build/native/
+!_build/native/release/
+!_build/native/release/build/
+!_build/native/release/build/main/
+!_build/native/release/build/main/main.exe

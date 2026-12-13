@@ -96,9 +96,12 @@ async fn PublicPlatform::activity_program(
     }
     _ => ()
   }
-  guard parts is ["api", "program", route] &&
-    ["public", "mine", "actions"].contains(route) else {
-    return reply_json(conn, 404, { "error": "not_found" })
+  let (route, id) = match parts {
+    ["api", "program", route] if ["public", "mine", "actions"].contains(route) =>
+      (route, "")
+    ["api", "program", route, id] if ["window", "returns"].contains(route) &&
+      @activity_program.valid_activity_id(id) => (route, id)
+    _ => return reply_json(conn, 404, { "error": "not_found" })
   }
   let write = route == "actions"
   if (write && request.meth != Post) || (!write && request.meth != Get) {
@@ -133,7 +136,7 @@ async fn PublicPlatform::activity_program(
       "message": "活动申请工具正在准备，请稍后再来。",
     })
   }
-  let session = if route == "public" {
+  let session = if route == "public" || route == "window" {
     None
   } else {
     let resolution = @async.with_timeout(5000, () => {
@@ -175,10 +178,11 @@ async fn PublicPlatform::activity_program(
   } else {
     ("snapshot", Json::object({}))
   }
-  let value = @activity_program.execute(
+  let value = self.visit_program(
+    route,
+    id,
     action,
     payload,
-    @async.now().reinterpret_as_uint64(),
     actor,
     self.program_owner(session),
     root,

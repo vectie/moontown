@@ -118,7 +118,7 @@ MoonClaw owns:
 - Role-specific civic module execution through bounded skill/output contracts.
 
 MoonClaw must not directly own durable town memory. It emits candidates and
-artifacts; MoonBook decides what is persisted.
+artifacts, MoonBook decides what is persisted.
 
 ## 3. Product Modules
 
@@ -144,7 +144,7 @@ MoonTown implementation:
 
 - Extend `TownState` projection with `TownRuntimeProjection`.
 - Add season, weather, day phase, and civic counters.
-- Render Rabbita UI from projection data rather than synthetic local state.
+- Render Rabbita UI from projection data instead of synthetic local state.
 
 MoonBook implementation:
 
@@ -180,7 +180,7 @@ Implementation note:
   editing belong in `../moondesk`.
 - MoonDesk should export portable artifacts back to MoonTown: MoonBook folders,
   projection fragments, skill packs, agent profiles, asset packs, and module
-  packs. MoonTown should import those artifacts as data/config rather than
+  packs. MoonTown should import those artifacts as data/config instead of
   duplicating MoonDesk's desktop/editor responsibilities.
 
 ### 3.2 Resident Digital Twins
@@ -668,7 +668,7 @@ Status:
 - The registry now distinguishes module mode, persistence mode, and MoonBook
   support role:
   `agent-workspace`, `exchange-place`, `projection-surface`, `gateway`, and
-  `hybrid`; plus `workspace-backed`, `ledger-backed`, `projection-backed`,
+  `hybrid`, plus `workspace-backed`, `ledger-backed`, `projection-backed`,
   `handoff-ledger-backed`, and `mixed-memory-backed`.
 
 Implemented civic protocol support workspaces:
@@ -693,7 +693,7 @@ Acceptance criteria:
 - MoonTown can bootstrap all civic support workspaces. Implemented with
   `moon run src/cmd/main -- civic bootstrap`.
 - MoonBook generated site exposes module pages. Implemented as seeded
-  `book/site/generated/index.html`; MoonBook-native templates are still the
+  `book/site/generated/index.html`, MoonBook-native templates are still the
   long-term target.
 
 ### Milestone 3: MoonClaw Execution Packs
@@ -720,10 +720,10 @@ Role-specialized packs:
 Acceptance criteria:
 
 - Each pack has `SKILL.md`. Implemented by civic bootstrap.
-- Each pack emits a strict result packet. Contract text exists; real MoonClaw
+- Each pack emits a strict result packet. Contract text exists, real MoonClaw
   contract parsing is still pending.
 - Each packet has evidence, summary, memory candidates, next actions, and
-  review flags. Required by skills; needs repeated live execution validation.
+  review flags. Required by skills, needs repeated live execution validation.
 
 ### Milestone 4: Resident Memory
 
@@ -817,7 +817,7 @@ Rules:
 - Route resident/operator/mayor/book/worker signals into building inboxes
   before dispatching MoonClaw reducers.
 - Keep only the protocol envelope, channels, safety gates, idempotency, and
-  distribution destinations hardcoded; let building `SKILL.md` files guide the
+  distribution destinations hardcoded, let building `SKILL.md` files guide the
   AI reducer behavior.
 - Keep projection JSON writer and Rabbita source mode stable.
 - Keep civic module book bootstrap aligned with MoonBook as templates migrate

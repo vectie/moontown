@@ -177,4 +177,4 @@ Missing during revision:
 - `raw/bootstrap/architecture-bootstrap-packet.md`
 
 Future updates should merge in the raw packet trail or upstream MoonBook README
-when available rather than replacing this page with a one-off summary.
+when available instead of replacing this page with a one-off summary.

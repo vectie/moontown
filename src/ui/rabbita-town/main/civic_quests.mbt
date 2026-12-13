@@ -69,11 +69,15 @@ fn render_quest_card(quest : CivicQuestSim) -> @rabbita.Html {
           class="quest-next",
           "半醒咖啡 · 每周创作 ↗",
         ),
-        a(
-          href="./hackathon.html",
-          class="quest-next",
-          "打开赛事工作台 ↗",
-        ),
+        if public_platform_enabled() {
+          a(href="./activity-program.html", class="quest-next", "主办活动")
+        } else {
+          a(
+            href="./hackathon.html",
+            class="quest-next",
+            "打开赛事工作台 ↗",
+          )
+        },
       ])
     } else {
       @html.nothing

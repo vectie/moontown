@@ -3,6 +3,20 @@
   "path": "src/ui/rabbita-town/coffee-contest.js",
   "imports": [
     {
+      "source": "./coffee-entry.js",
+      "items": {
+        "coffeeEntry": "coffeeEntry",
+        "creationPhase": "creationPhase",
+        "resolveRound": "resolveRound",
+        "recapLines": "recapLines",
+        "shopScope": "shopScope",
+        "previousActivity": "previousActivity",
+        "watchVenue": "watchVenue",
+        "showVisit": "showVisit",
+        "renewalSource": "renewalSource"
+      }
+    },
+    {
       "source": "./coffee-auth.js",
       "items": {
         "coffeeAuth": "coffeeAuth"

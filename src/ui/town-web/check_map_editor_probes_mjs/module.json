@@ -8,7 +8,11 @@
     "probe2",
     "probe3",
     "probe4",
-    "probe5"
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8",
+    "probe9"
   ],
   "deferred": [],
   "workers": [],

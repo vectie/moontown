@@ -1,0 +1,153 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/x@0.5.5/crypto",
+}
+----
+
+///|
+async fn digest(path : String) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(@fs.read_file(path).binary()))
+}
+
+///|
+async fn blob(root : String, name : String, value : Json) -> Json {
+  let path = root + "/" + name
+  @fs.write_file(path, value.stringify(), create_mode=CreateNew)
+  let hash = digest(path)
+  let size = @fs.read_file(path).binary().length()
+  @fs.rename(path, root + "/blobs/sha256/" + hash)
+  { "digest": "sha256:" + hash, "size": size }
+}
+
+///|
+async fn main {
+  // Build a single new layer over an exact deployed digest. No rollout or tag mutation.
+  guard @env.args() is [_, release, repository, previous] &&
+    ["moontown-account-gateway", "hosted-apps"].contains(repository) &&
+    previous.has_prefix("sha256:") &&
+    previous.length() == 71 &&
+    previous
+    .strip_prefix("sha256:")
+    .unwrap()
+    .to_owned()
+    .iter()
+    .all(c => c is ('0'..<='9' | 'a'..<='f')) else {
+    fail("Expected a release directory, repository and base digest")
+  }
+  let root = release + "/oci"
+  let base = "https://lunanexa-registry.lunanexa-registry.svc.cluster.local:5000/v2/moon/" +
+    repository
+  guard !@fs.exists(root) else { fail("Use a new immutable release") }
+  @fs.mkdir(root + "/blobs/sha256", recursive=true, permission=0o700)
+  let curl = [
+    "--noproxy", "*", "--cacert", "/etc/ssl/certs/ca-certificates.crt", "--fail",
+    "--silent", "--show-error",
+  ]
+  @shell.Cmd(
+    "curl",
+    [
+      ..curl,
+      "-H",
+      "Accept: application/vnd.oci.image.manifest.v1+json",
+      "-o",
+      root + "/base-manifest.json",
+      base + "/manifests/" + previous,
+    ],
+  ).run()
+  guard "sha256:" + digest(root + "/base-manifest.json") == previous else {
+    fail("Current base digest mismatch")
+  }
+  let manifest = @json.parse(@fs.read_file(root + "/base-manifest.json").text())
+  guard manifest is Object(fields) &&
+    manifest
+    is {
+      "config": { "digest": String(config_digest), .. },
+      "layers": Array(layers),
+      ..
+    } else {
+    fail("Invalid base manifest")
+  }
+  @shell.Cmd(
+    "curl",
+    [..curl, "-o", root + "/base-config.json", base + "/blobs/" + config_digest],
+  ).run()
+  guard "sha256:" + digest(root + "/base-config.json") == config_digest else {
+    fail("Base config mismatch")
+  }
+  let config = @json.parse(@fs.read_file(root + "/base-config.json").text())
+  guard config is Object(config_fields) &&
+    config
+    is {
+      "architecture": "amd64",
+      "os": "linux",
+      "rootfs": { "diff_ids": Array(diffs), .. },
+      ..
+    } else {
+    fail("Unexpected base platform")
+  }
+  let layer = release + "/layer"
+  let payload = if repository == "hosted-apps" {
+    "/opt/moontown/ui/index.html"
+  } else {
+    "/usr/local/bin/lunanexa-webide-gateway"
+  }
+  guard @fs.exists(layer + payload) else { fail("Missing release payload") }
+  let archive = root + "/payload.tar"
+  @shell.Cmd("tar", [
+    "--owner=0", "--group=0", "--mode=u+rwX,go+rX", "-C", layer, "-cf", archive,
+    ".",
+  ]).run()
+  let diff = digest(archive)
+  @shell.Cmd("gzip", ["-n", "-k", archive]).run()
+  let compressed = digest(archive + ".gz")
+  let bytes = @fs.read_file(archive + ".gz").binary().length()
+  @fs.rename(archive + ".gz", root + "/blobs/sha256/" + compressed)
+  diffs.push(Json("sha256:" + diff))
+  layers.push({
+    "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+    "digest": "sha256:" + compressed,
+    "size": bytes,
+  })
+  if config_fields.get("history") is Some(Array(history)) {
+    history.push({
+      "created_by": "MoonTown street release",
+      "empty_layer": false,
+    })
+  }
+  guard blob(root, "new-config.json", config) is Object(new_config) else {
+    fail("Config descriptor")
+  }
+  new_config["mediaType"] = Json("application/vnd.oci.image.config.v1+json")
+  fields["config"] = Json::object(new_config)
+  fields["mediaType"] = Json("application/vnd.oci.image.manifest.v1+json")
+  guard blob(root, "new-manifest.json", manifest) is Object(descriptor) else {
+    fail("Manifest descriptor")
+  }
+  descriptor["mediaType"] = Json("application/vnd.oci.image.manifest.v1+json")
+  descriptor["platform"] = { "architecture": "amd64", "os": "linux" }
+  @fs.write_file(
+    root + "/index.json",
+    ({ "schemaVersion": 2, "manifests": [Json::object(descriptor)] } : Json).stringify(),
+  )
+  @fs.write_file(
+    root + "/oci-layout",
+    ({ "imageLayoutVersion": "1.0.0" } : Json).stringify(),
+  )
+  @fs.write_file(
+    release + "/image.json",
+    (
+      {
+        "base": previous,
+        "image": descriptor.get("digest").unwrap(),
+        "overlay_bytes": bytes,
+      } : Json).stringify(),
+    permission=0o600,
+    create_mode=CreateNew,
+  )
+  println(@fs.read_file(release + "/image.json").text())
+}

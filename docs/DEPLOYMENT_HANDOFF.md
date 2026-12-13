@@ -2,8 +2,8 @@
 
 This handoff deploys the completed two-user MoonTown loop without adding a new
 agent runtime. MoonTown owns identity, marketplace, consent, and durable
-handoffs; MoonDesk owns the operator bridge; MoonClaw executes supervisors and
-workers; MoonGate verifies exact capabilities and routes models; MoonBook owns
+handoffs, MoonDesk owns the operator bridge, MoonClaw executes supervisors and
+workers, MoonGate verifies exact capabilities and routes models, MoonBook owns
 the installed book and Bookkeeper review.
 
 ## Release boundary
@@ -35,13 +35,13 @@ MoonDesk owner bridge --> MoonClaw runtime --> bounded worker
 Record these in the deployment ticket before promotion:
 
 - release commits for `moontown`, `bunnia`, `moondesk`, `moonclaw`,
-  `moongate`, and `moonbook`;
-- approved HTTPS host name and certificate owner;
-- WeChat AppID and the matching request-domain allowlist;
-- tenant ID and the initial publisher/reviewer identities;
+  `moongate`, and `moonbook`,
+- approved HTTPS host name and certificate owner,
+- WeChat AppID and the matching request-domain allowlist,
+- tenant ID and the initial publisher/reviewer identities,
 - secret-manager references for session signing, MoonGate control, provider
-  credentials, and backup encryption;
-- object-storage/CDN host, retention class, and data residency;
+  credentials, and backup encryption,
+- object-storage/CDN host, retention class, and data residency,
 - restore target, recovery owner, and rollback release.
 
 Never put session tokens, provider credentials, control tokens, AppID private
@@ -50,7 +50,7 @@ material, or user evidence in Git.
 ## Build artifacts
 
 Use release builds for runtime services. The MoonClaw debug build currently
-triggers a native compiler ICE in this workspace; production must use its
+triggers a native compiler ICE in this workspace, production must use its
 release artifact.
 
 ```sh
@@ -71,15 +71,15 @@ AppID and do not commit DevTools-local metadata.
 Choose one absolute `MOONSUITE_ROOT`. The service account needs read/write
 access to that root and no write access to source checkouts. At minimum back up:
 
-- `.moonsuite/products/moontown/marketplace`;
-- `.moonsuite/products/moontown/supervisor-setup`;
-- `.moonsuite/products/moonclaw/jobs`;
-- installed `books/` and their accepted assets;
+- `.moonsuite/products/moontown/marketplace`,
+- `.moonsuite/products/moontown/supervisor-setup`,
+- `.moonsuite/products/moonclaw/jobs`,
+- installed `books/` and their accepted assets,
 - MoonBook review receipts and evidence indexes.
 
 Use mode `0700` for secret directories and `0600` for secret files. Project the
 Codex credential into MoonClaw's tenant-local credential path through the
-secret manager; do not copy it into an image:
+secret manager, do not copy it into an image:
 
 ```text
 $MOONSUITE_ROOT/.moonsuite/products/moonclaw/credentials/codex-credentials.json
@@ -87,7 +87,7 @@ $MOONSUITE_ROOT/.moonsuite/products/moonclaw/credentials/codex-credentials.json
 
 MoonGate's control token is supplied to MoonClaw/MoonDesk as the
 `MOONGATE_CONTROL_TOKEN` environment secret. The runtime model policy remains
-`gpt-5.6-sol`; MoonClaw maps it to the provider-qualified
+`gpt-5.6-sol`, MoonClaw maps it to the provider-qualified
 `codex/gpt-5.6-sol` selector at the execution boundary.
 
 MoonDesk claims and reconciles the desktop owner outbox as the stable transport
@@ -116,17 +116,17 @@ maps each token to one tenant principal.
 
 Start order:
 
-1. mount the suite root and secret projections;
-2. start MoonBook and register the tenant's installed books;
-3. start MoonGate and verify its control-token-protected capability projection;
-4. start MoonTown owner and mini-app services;
-5. start MoonDesk with the MoonClaw service manifest and control token;
+1. mount the suite root and secret projections,
+2. start MoonBook and register the tenant's installed books,
+3. start MoonGate and verify its control-token-protected capability projection,
+4. start MoonTown owner and mini-app services,
+5. start MoonDesk with the MoonClaw service manifest and control token,
 6. verify MoonClaw health and exact `supervisor.activate` and
-   `supervisor.delegate` resolution;
+   `supervisor.delegate` resolution,
 7. enable external HTTPS traffic.
 
 Stop in reverse order. Drain new marketplace decisions before stopping the
-bridge; durable pending handoffs remain replayable after restart.
+bridge, durable pending handoffs remain replayable after restart.
 
 ## HTTPS edge
 
@@ -145,13 +145,13 @@ The current generated main package is 779,050 bytes (about 0.78 MB), below both 
 operating threshold and WeChat's 2 MB main-package limit. Do not introduce
 subpackage complexity yet.
 
-- keep the main package below 1.5 MB to preserve release headroom;
-- create lazy subpackages only when the main package crosses that threshold;
-- keep every main/subpackage below 2 MB and all subpackages below 30 MB total;
+- keep the main package below 1.5 MB to preserve release headroom,
+- create lazy subpackages only when the main package crosses that threshold,
+- keep every main/subpackage below 2 MB and all subpackages below 30 MB total,
 - place photos, video, audio, map tiles, generated artifacts, and large book
-  previews on the approved CDN/object store;
-- store immutable asset digests and rights metadata beside remote URLs;
-- use versioned, cacheable media URLs and short-cache API responses;
+  previews on the approved CDN/object store,
+- store immutable asset digests and rights metadata beside remote URLs,
+- use versioned, cacheable media URLs and short-cache API responses,
 - block a release if local media re-enters the code package without a budget
   exception.
 
@@ -187,7 +187,7 @@ header in production.
 2. Confirm the instruction, claim ceiling, cost, runtime, token, artifact,
    Web-search, and expiry bounds.
 3. Approve. If the supervisor was offline, activate it and choose **Retry
-   handoff**; do not recreate or silently alter the decision.
+   handoff**, do not recreate or silently alter the decision.
 4. Confirm the request advances from queued to runtime acknowledged to running.
 
 ### Completion and review
@@ -214,18 +214,18 @@ cd /srv/moonsuite/bunnia && ./scripts/ci.sh
 ```
 
 Then run `bunnia/scripts/two_user_ui_to_ui.mjs` on the self-hosted macOS runner
-with WeChat DevTools. CI must fail if DevTools is unavailable; an API-only test
+with WeChat DevTools. CI must fail if DevTools is unavailable, an API-only test
 must never be reported as UI-to-UI evidence.
 
 Promotion requires:
 
-- HTTPS and WeChat domain verification;
-- exact MoonGate capability resolution for activation and delegation;
-- publisher/requester authorization isolation;
-- queued to running to completed worker evidence;
-- Bookkeeper receipt or an explicit `pending human review` state;
-- restart replay;
-- package and remote-media budgets;
+- HTTPS and WeChat domain verification,
+- exact MoonGate capability resolution for activation and delegation,
+- publisher/requester authorization isolation,
+- queued to running to completed worker evidence,
+- Bookkeeper receipt or an explicit `pending human review` state,
+- restart replay,
+- package and remote-media budgets,
 - encrypted backup and a rehearsed restore.
 
 ## Qualification evidence from the 2026-08-01 staging run
@@ -265,13 +265,13 @@ the release owner must supply the approved domain, certificate policy, WeChat
 AppID/request-domain registration, secret-manager references, and CDN. Use
 [`deploy/Caddyfile.example`](../deploy/Caddyfile.example) and
 [`deploy/moontown.env.example`](../deploy/moontown.env.example) as the reviewed
-inputs; never promote the staging tokens or paths.
+inputs, never promote the staging tokens or paths.
 
 ## Rollback and recovery
 
 Disable new marketplace actions, snapshot the suite root, stop the public API,
 roll back binaries as a unit, and restart in normal order. Do not roll back or
-delete user evidence. Reconcile claimed handoffs from the durable outbox; release
+delete user evidence. Reconcile claimed handoffs from the durable outbox, release
 only a claim owned by the stopped transport. If the provider is unavailable,
 leave work visibly pending or failed and preserve the exact retry command.
 

@@ -10,21 +10,21 @@ or TSV, then use **Search in column**, **Exact match**, **Sort by column**, the
 ascending/descending button and **Included/Omitted** column buttons. Each header
 is numbered, so duplicate and blank labels remain unambiguous. Sorting and
 projection affect the preview as well as **Download matching rows (.csv)**.
-Rows on other pages are included in the download. All controls reset the page;
+Rows on other pages are included in the download. All controls reset the page,
 **Reset table view** restores the full source order and all columns. Refresh,
 close, changing Book/output or selecting a file again clears the entire view.
 
 ## Semantics and provenance
 
 - Contains and exact comparisons use ASCII-only case folding: `A/a` match, but
-  non-ASCII case variants such as `é/É` remain distinct. Whitespace is significant;
+  non-ASCII case variants such as `é/É` remain distinct. Whitespace is significant,
   `open` and ` open` are different exact matches. An empty contains query means
-  all rows; an empty exact query finds blank cells in the selected column (or any
+  all rows, an empty exact query finds blank cells in the selected column (or any
   column when All columns is chosen).
 - Sorting is lexicographic UTF-16 code-unit order after ASCII-only case folding.
   It is not numeric, date or locale-aware sorting. For example `10` precedes `2`.
   Equal keys retain their original row order in both directions. Blank values
-  sort first ascending and last descending. `E/e` are stable ties; `É` sorts
+  sort first ascending and last descending. `E/e` are stable ties, `É` sorts
   before `é` ascending regardless of their source order.
 - UI output columns retain source order. The CLI additionally accepts an explicit
   ordered projection such as `6,1,2`. Filtering can use an omitted column.
@@ -34,7 +34,7 @@ close, changing Book/output or selecting a file again clears the entire view.
   are the original source headers, even if one also says `source_data_row`.
 - Values stay strings. Derived CSV quotes every field, uses CRLF, doubles quotes
   and applies the existing apostrophe neutralization to formula-leading values.
-  Spreadsheet programs may infer types; import as text to retain leading zeros.
+  Spreadsheet programs may infer types, import as text to retain leading zeros.
   The exact file download and the verified original text remain unchanged.
 - No columns selected disables download with an explanation. No rows matching
   produces a valid header-only export, retaining selected column names.
@@ -54,7 +54,7 @@ The native package is `src/cmd/table_view`:
 table_view <input.csv|input.tsv> <all|filter-column> <contains|exact> <query> <source|sort-column> <asc|desc> <all|1,2,...>
 ```
 
-Columns use 1-based positions. Read-only local file input; stdout is CSV and
+Columns use 1-based positions. Read-only local file input, stdout is CSV and
 errors go to stderr with exit 1 before any CSV is written. Unsupported filename
 extensions, malformed input, invalid column positions, duplicate projections
 and invalid modes fail atomically.
@@ -67,8 +67,8 @@ table_view research-queue.csv 3 exact "" source asc all
 ```
 
 The first returns source data rows 3, 4, 6, 1 in that order. Row 2 is excluded
-despite its owner being `open`; equal budget topics retain source order. Unicode,
-multiline notes and leading-zero IDs survive; the formula note is neutralized.
+despite its owner being `open`, equal budget topics retain source order. Unicode,
+multiline notes and leading-zero IDs survive, the formula note is neutralized.
 The second isolates the blank-status row 5. Actual generated outputs ship beside
 the synthetic input. Nothing here is live customer data or a provider result.
 

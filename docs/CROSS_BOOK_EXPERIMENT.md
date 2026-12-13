@@ -1,7 +1,7 @@
 # Combine contributions into a peer-challenge experiment
 
 The Collaboration work panel can now build a new question out of multiple
-retained contributions. Rather than selecting one Book's proposal, connect each
+retained contributions. Instead of selecting one Book's proposal, connect each
 successful Book's evidence into a shared hypothesis and ask the source Books to
 try to disprove it in a fresh round.
 
@@ -15,7 +15,7 @@ try to disprove it in a fresh round.
 3. For every completed Book, paste an exact passage from its shown contribution,
    explain its connection to the proposal, and write a specific independent
    challenge for that Book. Excerpts are limited to 1,000 characters and checked
-   against the retained output; the server derives all output/source identities.
+   against the retained output, the server derives all output/source identities.
 4. Describe the smallest experiment, its observable falsifier, unresolved
    assumptions, and dissent. The original independently owned objection stays
    visible and is retained. Failed Books remain named failures, never evidence
@@ -24,7 +24,7 @@ try to disprove it in a fresh round.
 5. Choose **Save experiment as a new peer-challenge round**. Town verifies the
    original saved revision, immutable result, terminal receipts, output bytes,
    and current retained review history, then saves a fresh draft. The proposal
-   and its attributed historical excerpts are durable in the draft question;
+   and its attributed historical excerpts are durable in the draft question,
    each Book gets its authored independent challenge assignment.
 6. Inspect the reopened new draft and its captured sources. Prepare and
    explicitly run it through the existing one-off path when appropriate. The
@@ -38,7 +38,7 @@ review decisions, source snapshots, proposal/run IDs and exact output excerpts.
 These are historical observations. The new saved round captures current files
 at the original selected paths in the currently registered source Books. Its
 source snapshots may therefore differ from the original snapshots. Missing or
-unreadable current files block saving; no substitute source is invented.
+unreadable current files block saving, no substitute source is invented.
 
 This action reads existing retained work. It does not collect/poll old work,
 launch a runtime, edit any participating Book, execute the experiment, publish
@@ -49,14 +49,14 @@ JSON are marked as data, not authority.
 An identical fresh-ID request with unchanged current source bytes returns the
 same saved revision after an interrupted response. Reusing a conflicting ID,
 changing a request after saving, or changing current source bytes on retry
-blocks rather than replacing the existing draft. Reopen the saved draft to
+blocks instead of replacing the existing draft. Reopen the saved draft to
 continue, or choose another new ID for changed work. The old round is available
 in the saved draft list and retained outcome library.
 
 Form notes survive interrupted requests and same-result refresh. Changing the
 question, participants, source paths, opened revision or collected result clears
 them. Comparison and experiment forms can be discarded independently. A changed
-result-review version is revalidated by the server; refresh before retrying.
+result-review version is revalidated by the server, refresh before retrying.
 
 ## Product and evidence scope
 
@@ -65,7 +65,7 @@ that preserves named gaps and remains review pending. Its proposed F02 calls
 for explicit contradiction review without silently editing either Book.
 `DOCUMENT_PROTOCOL_PHILOSOPHY.md` describes returning new questions to source
 Books. This feature supplies a bounded composition and peer-challenge authoring
-loop toward those needs, rather than a new scheduler or synthetic vote system.
+loop toward those needs, instead of a new scheduler or synthetic vote system.
 
 The hypothesis, bridge explanations, challenges and experiment are
 operator-authored. Exact quote matching proves attribution, not semantic

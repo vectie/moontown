@@ -14,6 +14,105 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     ("id", @bridge.value("banxing-coffee-20261130")),
     ("topic", @bridge.value("把冬天泡开")),
   ])
+  let v_fifth : @bridge.V = @bridge.object([
+    ("id", @bridge.value("banxing-coffee-20261207")),
+    ("topic", @bridge.value("就让这大雪落下")),
+  ])
+  @bridge.invoke(@bridge.get(bindings, "test"), [
+    @bridge.value(
+      "fifth round has snowfall prompts, suggested names and an evergreen claim QR",
+    ),
+    @bridge.value(() => {
+      let v_guide : @bridge.V = @bridge.invoke(
+        @bridge.get(bindings, "creationGuide"),
+        [v_fifth],
+      )
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(v_guide, "key"),
+        @bridge.value("snowfall"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "match", [
+        @bridge.get(v_guide, "reference"),
+        @bridge.construct(@bridge.global("RegExp"), [
+          @bridge.value("snowfall-reference"),
+          @bridge.value(""),
+        ]),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "deepEqual", [
+        @bridge.call(@bridge.get(v_guide, "prompts"), "map", [
+          @bridge.value((v_x : @bridge.V) => {
+            @bridge.get(v_x, @bridge.text(@bridge.value(0)))
+          }),
+        ]),
+        @bridge.list([
+          @bridge.value("雪落未来中心"),
+          @bridge.value("把风雪留在窗外"),
+          @bridge.value("雪落成诗"),
+        ]),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "match", [
+        @bridge.invoke(@bridge.get(bindings, "generationPrompt"), [
+          @bridge.value(""),
+          v_fifth,
+        ]),
+        @bridge.construct(@bridge.global("RegExp"), [
+          @bridge.value("就让这大雪落下"),
+          @bridge.value(""),
+        ]),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.invoke(@bridge.get(bindings, "generationPrompt"), [
+          @bridge.value("  我自己的雪  "),
+          v_fifth,
+        ]),
+        @bridge.value("我自己的雪"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(
+          @bridge.invoke(@bridge.get(bindings, "creationGuide"), [
+            @bridge.object([
+              ("id", @bridge.value("banxing-coffee-week05-qa-20261207")),
+            ]),
+          ]),
+          "key",
+        ),
+        @bridge.value("snowfall"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.invoke(@bridge.get(bindings, "suggestedTitle"), [
+          @bridge.value("雪夜的灯窗"),
+          @bridge.value(0),
+          v_fifth,
+        ]),
+        @bridge.value("雪夜留灯"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(
+          @bridge.invoke(@bridge.get(bindings, "claimGroup"), [v_fifth]),
+          "kind",
+        ),
+        @bridge.value("community"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(
+          @bridge.invoke(@bridge.get(bindings, "claimGroup"), [v_fifth]),
+          "expired",
+        ),
+        @bridge.value(false),
+      ])
+      |> ignore
+      @bridge.missing
+    }),
+  ])
+  |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value(
       "fourth round uses winter prompts and evergreen claim QR without replacing custom work",
@@ -318,10 +417,25 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ])
       |> ignore
       @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(
+          @bridge.construct(@bridge.global("URL"), [
+            @bridge.invoke(@bridge.get(bindings, "archivedShareHref"), [
+              @bridge.add(
+                @bridge.add(v_base, @bridge.value("&campaign=")),
+                @bridge.get(v_fourth, "id"),
+              ),
+            ]),
+          ]),
+          "pathname",
+        ),
+        @bridge.value("/coffee-week04/coffee-contest.html"),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
         @bridge.invoke(@bridge.get(bindings, "archivedShareHref"), [
           @bridge.add(
             @bridge.add(v_base, @bridge.value("&campaign=")),
-            @bridge.get(v_fourth, "id"),
+            @bridge.get(v_fifth, "id"),
           ),
         ]),
         @bridge.null_value,
@@ -383,13 +497,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.invoke(@bridge.get(bindings, "staleSnapshot"), [
           v_old,
           {
-            let object_3447 = @bridge.object([])
+            let object_4267 = @bridge.object([])
             @bridge.call(@bridge.global("Object"), "assign", [
-              object_3447, v_old,
+              object_4267, v_old,
             ])
             |> ignore
-            @bridge.put(object_3447, "revision", @bridge.value(53)) |> ignore
-            object_3447
+            @bridge.put(object_4267, "revision", @bridge.value(53)) |> ignore
+            object_4267
           },
           @bridge.value("A"),
         ]),
@@ -400,13 +514,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.invoke(@bridge.get(bindings, "staleSnapshot"), [
           v_old,
           {
-            let object_3513 = @bridge.object([])
+            let object_4333 = @bridge.object([])
             @bridge.call(@bridge.global("Object"), "assign", [
-              object_3513, v_old,
+              object_4333, v_old,
             ])
             |> ignore
-            @bridge.put(object_3513, "revision", @bridge.value(54)) |> ignore
-            object_3513
+            @bridge.put(object_4333, "revision", @bridge.value(54)) |> ignore
+            object_4333
           },
           @bridge.value("A"),
         ]),
@@ -695,6 +809,73 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                 ),
               ),
               @bridge.null_value,
+            ])
+            |> ignore
+            @bridge.checked_call(
+              @bridge.checked_invoke(
+                @bridge.get(bindings, "scopedDraftStore"),
+                [v_scope, @bridge.get(v_fourth, "id")],
+              ),
+              "write",
+              [
+                @bridge.value("A"),
+                @bridge.object([
+                  ("prompt", @bridge.value("第四期尚未投稿的草稿")),
+                ]),
+              ],
+            )
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.resolve(
+                @bridge.checked_call(
+                  @bridge.checked_invoke(
+                    @bridge.get(bindings, "scopedDraftStore"),
+                    [v_scope, @bridge.get(v_fifth, "id")],
+                  ),
+                  "read",
+                  [@bridge.value("A")],
+                ),
+              ),
+              @bridge.null_value,
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.checked_invoke(
+                      @bridge.get(bindings, "scopedDraftStore"),
+                      [
+                        @bridge.value(
+                          "https://example.test/coffee-week04/api/creative/",
+                        ),
+                        @bridge.get(v_fourth, "id"),
+                      ],
+                    ),
+                    "read",
+                    [@bridge.value("A")],
+                  ),
+                ),
+                "prompt",
+              ),
+              @bridge.value("第四期尚未投稿的草稿"),
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.checked_invoke(
+                      @bridge.get(bindings, "scopedDraftStore"),
+                      [v_scope, @bridge.get(v_fourth, "id")],
+                    ),
+                    "read",
+                    [@bridge.value("A")],
+                  ),
+                ),
+                "prompt",
+              ),
+              @bridge.value("第四期尚未投稿的草稿"),
             ])
             |> ignore
             @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [

@@ -3126,10 +3126,10 @@ function _M0FP36vectie14moontown_2dweb13bootstrap__js10initializeN16_2aasync__dr
       case 0: {
         const _State_0 = _state$2;
         const _cont_param = _State_0._0;
-        const group_6293 = _M0FP36vectie14moontown_2dweb6bridge3get(_cont_param, "0");
-        const v_install_account_management = _M0FP36vectie14moontown_2dweb6bridge3get(group_6293, "installAccountManagement");
-        const group_6323 = _M0FP36vectie14moontown_2dweb6bridge3get(_cont_param, "1");
-        const v_install_pack_bridge_panel = _M0FP36vectie14moontown_2dweb6bridge3get(group_6323, "installPackBridgePanel");
+        const group_6120 = _M0FP36vectie14moontown_2dweb6bridge3get(_cont_param, "0");
+        const v_install_account_management = _M0FP36vectie14moontown_2dweb6bridge3get(group_6120, "installAccountManagement");
+        const group_6150 = _M0FP36vectie14moontown_2dweb6bridge3get(_cont_param, "1");
+        const v_install_pack_bridge_panel = _M0FP36vectie14moontown_2dweb6bridge3get(group_6150, "installPackBridgePanel");
         const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_install_account_management, []);
         if (_bind$3.$tag === 1) {
           const _ok = _bind$3;
@@ -3319,17 +3319,17 @@ function _M0FP36vectie14moontown_2dweb13bootstrap__js10initialize(bindings) {
   };
   v_account_demo_fixture.val = _p$2;
   const _p$3 = (v_account) => {
-    const object_1461 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_1461, v_account]);
-    const _p$4 = _M0FP36vectie14moontown_2dweb6bridge12loose__equal(_M0FP36vectie14moontown_2dweb6bridge3get(object_1461, "active_tenant_id"), _M0FP36vectie14moontown_2dweb6bridge11null__value);
+    const object_1525 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_1525, v_account]);
+    const _p$4 = _M0FP36vectie14moontown_2dweb6bridge12loose__equal(_M0FP36vectie14moontown_2dweb6bridge3get(object_1525, "active_tenant_id"), _M0FP36vectie14moontown_2dweb6bridge11null__value);
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$4)) {
-      _M0FP36vectie14moontown_2dweb6bridge6remove(object_1461, "active_tenant_id");
+      _M0FP36vectie14moontown_2dweb6bridge6remove(object_1525, "active_tenant_id");
     }
-    const _p$5 = _M0FP36vectie14moontown_2dweb6bridge12loose__equal(_M0FP36vectie14moontown_2dweb6bridge3get(object_1461, "active_tenant_name"), _M0FP36vectie14moontown_2dweb6bridge11null__value);
+    const _p$5 = _M0FP36vectie14moontown_2dweb6bridge12loose__equal(_M0FP36vectie14moontown_2dweb6bridge3get(object_1525, "active_tenant_name"), _M0FP36vectie14moontown_2dweb6bridge11null__value);
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$5)) {
-      _M0FP36vectie14moontown_2dweb6bridge6remove(object_1461, "active_tenant_name");
+      _M0FP36vectie14moontown_2dweb6bridge6remove(object_1525, "active_tenant_name");
     }
-    return object_1461;
+    return object_1525;
   };
   v_account_projection_for_moon.val = _p$3;
   const _p$4 = () => {
@@ -3879,67 +3879,70 @@ function _M0FP36vectie14moontown_2dweb13bootstrap__js10initialize(bindings) {
   });
   v_start_moontown.val = _p$12;
   const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-  const _p$13 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load:./pack_bridge_panel.js"), []);
-  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$2, "__moonTownLoadPanel", _p$13);
+  const _p$13 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load:./coffee-entry.js"), []);
+  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$2, "__moonTownLoadCoffee", _p$13);
   const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-  const _p$14 = (v_base) => {
-    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load");
-    const _p$15 = "/landmark-studio/town-space-loader.js";
-    return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_M0FP36vectie14moontown_2dweb6bridge3add(v_base, _p$15)]);
+  const _p$14 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load:./pack_bridge_panel.js"), []);
+  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$3, "__moonTownLoadPanel", _p$14);
+  const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
+  const _p$15 = (v_base) => {
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load");
+    const _p$16 = "/landmark-studio/town-space-loader.js";
+    return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_M0FP36vectie14moontown_2dweb6bridge3add(v_base, _p$16)]);
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$3, "__moonTownLoadScene", _p$14);
-  const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
-  const _p$15 = "app";
-  v_app.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "getElementById", [_p$15]);
-  const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6global("RegExp");
-  const _p$16 = "^\\/(?:town|moontown)\\/";
-  const _p$17 = "";
-  if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$5, [_p$16, _p$17]), "test", [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "location"), "pathname"), () => {
-    const _p$18 = "";
-    return _p$18;
+  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "__moonTownLoadScene", _p$15);
+  const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+  const _p$16 = "app";
+  v_app.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "getElementById", [_p$16]);
+  const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6global("RegExp");
+  const _p$17 = "^\\/(?:town|moontown)\\/";
+  const _p$18 = "";
+  if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$6, [_p$17, _p$18]), "test", [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "location"), "pathname"), () => {
+    const _p$19 = "";
+    return _p$19;
   })]), () => {
-    const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "__MOONTOWN_SCOPE_READY"), true);
-    return _p$18;
+    const _p$19 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "__MOONTOWN_SCOPE_READY"), true);
+    return _p$19;
   }))) {
-    const _tmp$6 = v_app.val;
-    const _p$18 = "账户连接暂时不可用，请刷新重试。";
-    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "textContent", _p$18);
-    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("Error");
-    const _p$19 = "Hosted MoonTown account scope is unavailable";
-    return _M0FP36vectie14moontown_2dweb6bridge12throw__error(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$7, [_p$19]));
+    const _tmp$7 = v_app.val;
+    const _p$19 = "账户连接暂时不可用，请刷新重试。";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$7, "textContent", _p$19);
+    const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("Error");
+    const _p$20 = "Hosted MoonTown account scope is unavailable";
+    return _M0FP36vectie14moontown_2dweb6bridge12throw__error(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$8, [_p$20]));
   }
-  const _p$18 = "moontown.account-session.v1";
-  v__a_c_c_o_u_n_t__s_e_s_s_i_o_n__k_e_y.val = _p$18;
+  const _p$19 = "moontown.account-session.v1";
+  v__a_c_c_o_u_n_t__s_e_s_s_i_o_n__k_e_y.val = _p$19;
   _M0FP36vectie14moontown_2dweb6bridge6invoke(v_install_browser_require_shim.val, []);
-  const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-  const _p$19 = "error";
-  const _p$20 = (v_event) => {
+  const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
+  const _p$20 = "error";
+  const _p$21 = (v_event) => {
     _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_boot_failure.val, [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "error"), "message"), () => _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "message"))]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$6, "addEventListener", [_p$19, _p$20]);
-  const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-  const _p$21 = "unhandledrejection";
-  const _p$22 = (v_event) => {
+  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "addEventListener", [_p$20, _p$21]);
+  const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
+  const _p$22 = "unhandledrejection";
+  const _p$23 = (v_event) => {
     _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_boot_failure.val, [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "reason"), "message"), () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "reason"), () => {
-      const _p$23 = "Startup promise rejected.";
-      return _p$23;
+      const _p$24 = "Startup promise rejected.";
+      return _p$24;
     })]))]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "addEventListener", [_p$21, _p$22]);
+  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "addEventListener", [_p$22, _p$23]);
   if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_app.val)) {
-    const _tmp$8 = v_app.val;
-    const _p$23 = "\n    <div class=\"boot-shell\">\n      <div class=\"boot-panel\">\n        <p class=\"boot-eyebrow\">MoonTown</p>\n        <h1 class=\"boot-headline\">Loading Rabbita Town</h1>\n        <p class=\"boot-copy\">Preparing city hall, moonbook houses, worker yard, and anomaly corner.</p>\n      </div>\n    </div>\n  ";
-    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$8, "innerHTML", _p$23);
+    const _tmp$9 = v_app.val;
+    const _p$24 = "\n    <div class=\"boot-shell\" role=\"status\">正在进入小镇…</div>\n  ";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$9, "innerHTML", _p$24);
   }
-  const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_start_moontown.val, []);
-  const _p$23 = (v_error) => {
+  const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_start_moontown.val, []);
+  const _p$24 = (v_error) => {
     _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_boot_failure.val, [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_error, "message"), () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_error]))]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "catch", [_p$23]);
+  _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "catch", [_p$24]);
   return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
 }
 
-_M0FP36vectie14moontown_2dweb13bootstrap__js10initialize({"loadEnergyValleyOsmBlockGraph": townImport0["loadEnergyValleyOsmBlockGraph"], "loadWenyuReferenceBuildings": townImport0["loadWenyuReferenceBuildings"], "loadWenyuReferenceIntersections": townImport0["loadWenyuReferenceIntersections"], "loadWenyuReferenceLabels": townImport0["loadWenyuReferenceLabels"], "loadWenyuReferenceRoads": townImport0["loadWenyuReferenceRoads"], "loadWenyuTownModules": townImport0["loadWenyuTownModules"], "loadKnowledgeDomainCatalog": townImport0["loadKnowledgeDomainCatalog"], "refreshRuntimeSnapshots": townImport0["refreshRuntimeSnapshots"], "startRuntimeSnapshotRefresh": townImport0["startRuntimeSnapshotRefresh"], "loadPublicWorld": townImport2["loadPublicWorld"], "ACCOUNT_DEMO_FIXTURES": townImport3["ACCOUNT_DEMO_FIXTURES"], "loadUnifiedAccount": townImport4["loadUnifiedAccount"], "load:./pack_bridge_panel.js": () => import("./pack_bridge_panel.js"), "load:./main.js?landmarks-v3": () => import("./main.js?landmarks-v3"), "load:./account_management.js": () => import("./account_management.js"), load: specifier => import(specifier)});
+_M0FP36vectie14moontown_2dweb13bootstrap__js10initialize({"loadEnergyValleyOsmBlockGraph": townImport0["loadEnergyValleyOsmBlockGraph"], "loadWenyuReferenceBuildings": townImport0["loadWenyuReferenceBuildings"], "loadWenyuReferenceIntersections": townImport0["loadWenyuReferenceIntersections"], "loadWenyuReferenceLabels": townImport0["loadWenyuReferenceLabels"], "loadWenyuReferenceRoads": townImport0["loadWenyuReferenceRoads"], "loadWenyuTownModules": townImport0["loadWenyuTownModules"], "loadKnowledgeDomainCatalog": townImport0["loadKnowledgeDomainCatalog"], "refreshRuntimeSnapshots": townImport0["refreshRuntimeSnapshots"], "startRuntimeSnapshotRefresh": townImport0["startRuntimeSnapshotRefresh"], "loadPublicWorld": townImport2["loadPublicWorld"], "ACCOUNT_DEMO_FIXTURES": townImport3["ACCOUNT_DEMO_FIXTURES"], "loadUnifiedAccount": townImport4["loadUnifiedAccount"], "load:./coffee-entry.js": () => import("./coffee-entry.js"), "load:./pack_bridge_panel.js": () => import("./pack_bridge_panel.js"), "load:./main.js?landmarks-v3": () => import("./main.js?landmarks-v3"), "load:./account_management.js": () => import("./account_management.js"), load: specifier => import(specifier)});

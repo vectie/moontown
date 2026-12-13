@@ -1308,7 +1308,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._9 = param9;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__69.prototype.$tag = 69;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1319,7 +1319,6 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._7 = param7;
   this._8 = param8;
   this._9 = param9;
-  this._10 = param10;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70.prototype.$tag = 70;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__71(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
@@ -1392,7 +1391,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._10 = param10;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__75.prototype.$tag = 75;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1404,7 +1403,6 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
-  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76.prototype.$tag = 76;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__77(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
@@ -1452,7 +1450,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__79.prototype.$tag = 79;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1464,6 +1462,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
+  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80.prototype.$tag = 80;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
@@ -1480,7 +1479,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._10 = param10;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81.prototype.$tag = 81;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1492,7 +1491,6 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
-  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82.prototype.$tag = 82;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
@@ -1510,7 +1508,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83.prototype.$tag = 83;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1522,6 +1520,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
+  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84.prototype.$tag = 84;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__85(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
@@ -1664,7 +1663,7 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._10 = param10;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__94.prototype.$tag = 94;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1676,10 +1675,9 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
-  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95.prototype.$tag = 95;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1691,11 +1689,9 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
   this._9 = param9;
   this._10 = param10;
-  this._11 = param11;
-  this._12 = param12;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96.prototype.$tag = 96;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__97(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__97(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1708,11 +1704,9 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._9 = param9;
   this._10 = param10;
   this._11 = param11;
-  this._12 = param12;
-  this._13 = param13;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__97.prototype.$tag = 97;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__97.prototype.$tag = 97;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1726,11 +1720,9 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._10 = param10;
   this._11 = param11;
   this._12 = param12;
-  this._13 = param13;
-  this._14 = param14;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98.prototype.$tag = 98;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__99(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__99(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1745,9 +1737,8 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._11 = param11;
   this._12 = param12;
   this._13 = param13;
-  this._14 = param14;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__99.prototype.$tag = 99;
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__99.prototype.$tag = 99;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__100(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
   this._0 = param0;
   this._1 = param1;
@@ -1784,7 +1775,43 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._14 = param14;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__101.prototype.$tag = 101;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__102(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__102(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+  this._14 = param14;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__102.prototype.$tag = 102;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+  this._14 = param14;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103.prototype.$tag = 103;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__104(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1802,8 +1829,8 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._14 = param14;
   this._15 = param15;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__102.prototype.$tag = 102;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16) {
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__104.prototype.$tag = 104;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1822,8 +1849,8 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._15 = param15;
   this._16 = param16;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103.prototype.$tag = 103;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__104(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105.prototype.$tag = 105;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1839,40 +1866,6 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._12 = param12;
   this._13 = param13;
   this._14 = param14;
-}
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__104.prototype.$tag = 104;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
-  this._8 = param8;
-  this._9 = param9;
-  this._10 = param10;
-  this._11 = param11;
-  this._12 = param12;
-  this._13 = param13;
-}
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105.prototype.$tag = 105;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
-  this._8 = param8;
-  this._9 = param9;
-  this._10 = param10;
-  this._11 = param11;
-  this._12 = param12;
-  this._13 = param13;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106.prototype.$tag = 106;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__107(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
@@ -1926,7 +1919,41 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._13 = param13;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__109.prototype.$tag = 109;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110.prototype.$tag = 110;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111.prototype.$tag = 111;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1941,38 +1968,8 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._11 = param11;
   this._12 = param12;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110.prototype.$tag = 110;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
-  this._8 = param8;
-  this._9 = param9;
-  this._10 = param10;
-  this._11 = param11;
-}
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111.prototype.$tag = 111;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
-  this._8 = param8;
-  this._9 = param9;
-  this._10 = param10;
-  this._11 = param11;
-}
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112.prototype.$tag = 112;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1982,9 +1979,12 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._6 = param6;
   this._7 = param7;
   this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113.prototype.$tag = 113;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -1994,6 +1994,9 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._6 = param6;
   this._7 = param7;
   this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114.prototype.$tag = 114;
 function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__115(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
@@ -2032,14 +2035,38 @@ function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24
   this._8 = param8;
 }
 _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__117.prototype.$tag = 117;
-function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(param0, param1, param2, param3, param4) {
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118.prototype.$tag = 118;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__119(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+}
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__119.prototype.$tag = 119;
+function _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__120(param0, param1, param2, param3, param4) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
   this._3 = param3;
   this._4 = param4;
 }
-_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118.prototype.$tag = 118;
+_M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__120.prototype.$tag = 120;
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
@@ -4879,7 +4906,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _$42$while_10 = _state$2;
         const _err_cont$10 = _$42$while_10._9;
         const _cont$10 = _$42$while_10._8;
-        const first_5991 = _$42$while_10._7;
+        const first_6085 = _$42$while_10._7;
         const v_i = _$42$while_10._6;
         const v_marker$9 = _$42$while_10._5;
         const v_cam$5 = _$42$while_10._4;
@@ -4887,8 +4914,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$10 = _$42$while_10._2;
         const v_assert$11 = _$42$while_10._1;
         const bindings$10 = _$42$while_10._0;
-        if (first_5991.val) {
-          first_5991.val = false;
+        if (first_6085.val) {
+          first_6085.val = false;
         } else {
           v_i.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i.val, 1);
           v_i.val;
@@ -4909,7 +4936,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _bind$24 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$35, (_cont_param$3) => {
           let _err;
           _L$2: {
-            const _bind$25 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__12(_cont_param$3, bindings$10, v_assert$11, v_p$10, v_errors$11, v_cam$5, v_marker$9, v_i, first_5991, _cont$10, _err_cont$10));
+            const _bind$25 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__12(_cont_param$3, bindings$10, v_assert$11, v_p$10, v_errors$11, v_cam$5, v_marker$9, v_i, first_6085, _cont$10, _err_cont$10));
             let _bind$26;
             if (_bind$25.$tag === 1) {
               const _ok = _bind$25;
@@ -4941,7 +4968,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         if (_tmp$37.$tag === 1) {
           const _Some = _tmp$37;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__12(_payload, bindings$10, v_assert$11, v_p$10, v_errors$11, v_cam$5, v_marker$9, v_i, first_5991, _cont$10, _err_cont$10);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__12(_payload, bindings$10, v_assert$11, v_p$10, v_errors$11, v_cam$5, v_marker$9, v_i, first_6085, _cont$10, _err_cont$10);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -4951,7 +4978,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_11 = _state$2;
         const _err_cont$11 = _State_11._10;
         const _cont$11 = _State_11._9;
-        const first_5991$2 = _State_11._8;
+        const first_6085$2 = _State_11._8;
         const v_i$2 = _State_11._7;
         const v_marker$10 = _State_11._6;
         const v_cam$6 = _State_11._5;
@@ -4959,14 +4986,14 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$11 = _State_11._3;
         const v_assert$12 = _State_11._2;
         const bindings$11 = _State_11._1;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__10(bindings$11, v_assert$12, v_p$11, v_errors$12, v_cam$6, v_marker$10, v_i$2, first_5991$2, _cont$11, _err_cont$11);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__10(bindings$11, v_assert$12, v_p$11, v_errors$12, v_cam$6, v_marker$10, v_i$2, first_6085$2, _cont$11, _err_cont$11);
         continue _L;
       }
       case 12: {
         const _State_12 = _state$2;
         const _err_cont$12 = _State_12._10;
         const _cont$12 = _State_12._9;
-        const first_5991$3 = _State_12._8;
+        const first_6085$3 = _State_12._8;
         const v_i$3 = _State_12._7;
         const v_marker$11 = _State_12._6;
         const v_cam$7 = _State_12._5;
@@ -4985,7 +5012,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _bind$26 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$38, (_cont_param$3) => {
           let _err;
           _L$2: {
-            const _bind$27 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__11(_cont_param$3, bindings$12, v_assert$13, v_p$12, v_errors$13, v_cam$7, v_marker$11, v_i$3, first_5991$3, _cont$12, _err_cont$12));
+            const _bind$27 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__11(_cont_param$3, bindings$12, v_assert$13, v_p$12, v_errors$13, v_cam$7, v_marker$11, v_i$3, first_6085$3, _cont$12, _err_cont$12));
             let _bind$28;
             if (_bind$27.$tag === 1) {
               const _ok = _bind$27;
@@ -5017,7 +5044,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         if (_tmp$40.$tag === 1) {
           const _Some = _tmp$40;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__11(_payload, bindings$12, v_assert$13, v_p$12, v_errors$13, v_cam$7, v_marker$11, v_i$3, first_5991$3, _cont$12, _err_cont$12);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__11(_payload, bindings$12, v_assert$13, v_p$12, v_errors$13, v_cam$7, v_marker$11, v_i$3, first_6085$3, _cont$12, _err_cont$12);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -5034,8 +5061,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_assert$14 = _State_13._2;
         const bindings$13 = _State_13._1;
         const v_i$4 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(0);
-        const first_5991$4 = new _M0TPB8MutLocalGbE(true);
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__10(bindings$13, v_assert$14, v_p$13, v_errors$14, v_cam$8, v_marker$12, v_i$4, first_5991$4, _cont$13, _err_cont$13);
+        const first_6085$4 = new _M0TPB8MutLocalGbE(true);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__10(bindings$13, v_assert$14, v_p$13, v_errors$14, v_cam$8, v_marker$12, v_i$4, first_6085$4, _cont$13, _err_cont$13);
         continue _L;
       }
       case 14: {
@@ -8160,7 +8187,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _$42$while_61 = _state$2;
         const _err_cont$61 = _$42$while_61._10;
         const _cont$61 = _$42$while_61._9;
-        const first_3667 = _$42$while_61._8;
+        const first_3761 = _$42$while_61._8;
         const v_i$5 = _$42$while_61._7;
         const v_cam$56 = _$42$while_61._6;
         const v_errors$62 = _$42$while_61._5;
@@ -8169,8 +8196,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$61 = _$42$while_61._2;
         const v_assert$62 = _$42$while_61._1;
         const bindings$61 = _$42$while_61._0;
-        if (first_3667.val) {
-          first_3667.val = false;
+        if (first_3761.val) {
+          first_3761.val = false;
         } else {
           v_i$5.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i$5.val, 1);
           v_i$5.val;
@@ -8191,7 +8218,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _bind$150 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$205, (_cont_param$12) => {
           let _err;
           _L$2: {
-            const _bind$151 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__62(_cont_param$12, bindings$61, v_assert$62, v_p$61, v_base$46, v_open$46, v_errors$62, v_cam$56, v_i$5, first_3667, _cont$61, _err_cont$61));
+            const _bind$151 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__62(_cont_param$12, bindings$61, v_assert$62, v_p$61, v_base$46, v_open$46, v_errors$62, v_cam$56, v_i$5, first_3761, _cont$61, _err_cont$61));
             let _bind$152;
             if (_bind$151.$tag === 1) {
               const _ok = _bind$151;
@@ -8223,7 +8250,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         if (_tmp$207.$tag === 1) {
           const _Some = _tmp$207;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__62(_payload, bindings$61, v_assert$62, v_p$61, v_base$46, v_open$46, v_errors$62, v_cam$56, v_i$5, first_3667, _cont$61, _err_cont$61);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__62(_payload, bindings$61, v_assert$62, v_p$61, v_base$46, v_open$46, v_errors$62, v_cam$56, v_i$5, first_3761, _cont$61, _err_cont$61);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -8233,7 +8260,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_62 = _state$2;
         const _err_cont$62 = _State_62._11;
         const _cont$62 = _State_62._10;
-        const first_3667$2 = _State_62._9;
+        const first_3761$2 = _State_62._9;
         const v_i$6 = _State_62._8;
         const v_cam$57 = _State_62._7;
         const v_errors$63 = _State_62._6;
@@ -8242,7 +8269,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$62 = _State_62._3;
         const v_assert$63 = _State_62._2;
         const bindings$62 = _State_62._1;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__61(bindings$62, v_assert$63, v_p$62, v_base$47, v_open$47, v_errors$63, v_cam$57, v_i$6, first_3667$2, _cont$62, _err_cont$62);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__61(bindings$62, v_assert$63, v_p$62, v_base$47, v_open$47, v_errors$63, v_cam$57, v_i$6, first_3761$2, _cont$62, _err_cont$62);
         continue _L;
       }
       case 63: {
@@ -8257,8 +8284,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_assert$64 = _State_63._2;
         const bindings$63 = _State_63._1;
         const v_i$7 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(0);
-        const first_3667$3 = new _M0TPB8MutLocalGbE(true);
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__61(bindings$63, v_assert$64, v_p$63, v_base$48, v_open$48, v_errors$64, v_cam$58, v_i$7, first_3667$3, _cont$63, _err_cont$63);
+        const first_3761$3 = new _M0TPB8MutLocalGbE(true);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__61(bindings$63, v_assert$64, v_p$63, v_base$48, v_open$48, v_errors$64, v_cam$58, v_i$7, first_3761$3, _cont$63, _err_cont$63);
         continue _L;
       }
       case 64: {
@@ -8461,7 +8488,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$67 = _State_67._3;
         const v_assert$68 = _State_67._2;
         const bindings$67 = _State_67._1;
-        const _p$30 = ".town-studio-dialog";
+        const _p$30 = "#street-location";
         const _bind$158 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$67, "locator", [_p$30]);
         let _tmp$218;
         if (_bind$158.$tag === 1) {
@@ -8470,17 +8497,15 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$158;
         }
-        const _tmp$219 = _tmp$218;
-        const _p$31 = "detached";
-        const _bind$159 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$219, "waitFor", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "state", _1: _p$31 }], 1))]);
-        let _tmp$220;
+        const _bind$159 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$218, "click", []);
+        let _tmp$219;
         if (_bind$159.$tag === 1) {
           const _ok = _bind$159;
-          _tmp$220 = _ok._0;
+          _tmp$219 = _ok._0;
         } else {
           return _bind$159;
         }
-        const _bind$160 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$220, (_cont_param$12) => {
+        const _bind$160 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$219, (_cont_param$12) => {
           let _err;
           _L$2: {
             const _bind$161 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__66(_cont_param$12, bindings$67, v_assert$68, v_p$67, v_base$52, v_open$52, v_errors$68, v_cam$62, _cont$67, _err_cont$67));
@@ -8504,16 +8529,16 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$67(_err);
         }, _err_cont$67);
-        let _tmp$221;
+        let _tmp$220;
         if (_bind$160.$tag === 1) {
           const _ok = _bind$160;
-          _tmp$221 = _ok._0;
+          _tmp$220 = _ok._0;
         } else {
           return _bind$160;
         }
-        const _tmp$222 = _tmp$221;
-        if (_tmp$222.$tag === 1) {
-          const _Some = _tmp$222;
+        const _tmp$221 = _tmp$220;
+        if (_tmp$221.$tag === 1) {
+          const _Some = _tmp$221;
           const _payload = _Some._0;
           _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__66(_payload, bindings$67, v_assert$68, v_p$67, v_base$52, v_open$52, v_errors$68, v_cam$62, _cont$67, _err_cont$67);
           continue _L;
@@ -8532,17 +8557,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$68 = _State_68._3;
         const v_assert$69 = _State_68._2;
         const bindings$68 = _State_68._1;
-        const _p$32 = "button";
-        const _p$33 = "返回小镇";
-        const _bind$161 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$68, "getByRole", [_p$32, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "name", _1: _p$33 }, { _0: "exact", _1: true }], 2))]);
-        let _tmp$223;
+        const _p$31 = ".town-studio-dialog";
+        const _bind$161 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$68, "locator", [_p$31]);
+        let _tmp$222;
         if (_bind$161.$tag === 1) {
           const _ok = _bind$161;
-          _tmp$223 = _ok._0;
+          _tmp$222 = _ok._0;
         } else {
           return _bind$161;
         }
-        const _bind$162 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$223, "click", []);
+        const _tmp$223 = _tmp$222;
+        const _p$32 = "detached";
+        const _bind$162 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$223, "waitFor", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "state", _1: _p$32 }], 1))]);
         let _tmp$224;
         if (_bind$162.$tag === 1) {
           const _ok = _bind$162;
@@ -8602,8 +8628,9 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$69 = _State_69._3;
         const v_assert$70 = _State_69._2;
         const bindings$69 = _State_69._1;
-        const _p$34 = ".town-studio-dialog[open]";
-        const _bind$164 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$69, "locator", [_p$34]);
+        const _p$33 = "button";
+        const _p$34 = "返回小镇";
+        const _bind$164 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$69, "getByRole", [_p$33, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "name", _1: _p$34 }, { _0: "exact", _1: true }], 2))]);
         let _tmp$227;
         if (_bind$164.$tag === 1) {
           const _ok = _bind$164;
@@ -8611,7 +8638,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$164;
         }
-        const _bind$165 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$227, "waitFor", []);
+        const _bind$165 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$227, "click", []);
         let _tmp$228;
         if (_bind$165.$tag === 1) {
           const _ok = _bind$165;
@@ -8662,9 +8689,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 70: {
         const _State_70 = _state$2;
-        const _err_cont$70 = _State_70._10;
-        const _cont$70 = _State_70._9;
-        const v_zoomed = _State_70._8;
+        const _err_cont$70 = _State_70._9;
+        const _cont$70 = _State_70._8;
         const v_cam$65 = _State_70._7;
         const v_errors$71 = _State_70._6;
         const v_open$55 = _State_70._5;
@@ -8672,26 +8698,27 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$70 = _State_70._3;
         const v_assert$71 = _State_70._2;
         const bindings$70 = _State_70._1;
-        const _cont_param$12 = _State_70._0;
-        const _bind$167 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$71, "deepEqual", [_cont_param$12, v_zoomed]);
+        const _p$35 = ".town-studio-dialog[open]";
+        const _bind$167 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$70, "locator", [_p$35]);
+        let _tmp$231;
         if (_bind$167.$tag === 1) {
           const _ok = _bind$167;
-          _ok._0;
+          _tmp$231 = _ok._0;
         } else {
           return _bind$167;
         }
-        const _bind$168 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$70, "goForward", []);
-        let _tmp$231;
+        const _bind$168 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$231, "waitFor", []);
+        let _tmp$232;
         if (_bind$168.$tag === 1) {
           const _ok = _bind$168;
-          _tmp$231 = _ok._0;
+          _tmp$232 = _ok._0;
         } else {
           return _bind$168;
         }
-        const _bind$169 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$231, (_cont_param$13) => {
+        const _bind$169 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$232, (_cont_param$12) => {
           let _err;
           _L$2: {
-            const _bind$170 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__69(_cont_param$13, bindings$70, v_assert$71, v_p$70, v_base$55, v_open$55, v_errors$71, v_cam$65, _cont$70, _err_cont$70));
+            const _bind$170 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__69(_cont_param$12, bindings$70, v_assert$71, v_p$70, v_base$55, v_open$55, v_errors$71, v_cam$65, _cont$70, _err_cont$70));
             let _bind$171;
             if (_bind$170.$tag === 1) {
               const _ok = _bind$170;
@@ -8712,16 +8739,16 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$70(_err);
         }, _err_cont$70);
-        let _tmp$232;
+        let _tmp$233;
         if (_bind$169.$tag === 1) {
           const _ok = _bind$169;
-          _tmp$232 = _ok._0;
+          _tmp$233 = _ok._0;
         } else {
           return _bind$169;
         }
-        const _tmp$233 = _tmp$232;
-        if (_tmp$233.$tag === 1) {
-          const _Some = _tmp$233;
+        const _tmp$234 = _tmp$233;
+        if (_tmp$234.$tag === 1) {
+          const _Some = _tmp$234;
           const _payload = _Some._0;
           _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__69(_payload, bindings$70, v_assert$71, v_p$70, v_base$55, v_open$55, v_errors$71, v_cam$65, _cont$70, _err_cont$70);
           continue _L;
@@ -8733,7 +8760,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_71 = _state$2;
         const _err_cont$71 = _State_71._10;
         const _cont$71 = _State_71._9;
-        const v_zoomed$2 = _State_71._8;
+        const v_zoomed = _State_71._8;
         const v_cam$66 = _State_71._7;
         const v_errors$72 = _State_71._6;
         const v_open$56 = _State_71._5;
@@ -8741,38 +8768,15 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$71 = _State_71._3;
         const v_assert$72 = _State_71._2;
         const bindings$71 = _State_71._1;
-        const _bind$170 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$66, []);
-        let _tmp$234;
+        const _cont_param$12 = _State_71._0;
+        const _bind$170 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$72, "deepEqual", [_cont_param$12, v_zoomed]);
         if (_bind$170.$tag === 1) {
           const _ok = _bind$170;
-          _tmp$234 = _ok._0;
+          _ok._0;
         } else {
           return _bind$170;
         }
-        const _bind$171 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$234, (_cont_param$13) => {
-          let _err;
-          _L$2: {
-            const _bind$172 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(_cont_param$13, bindings$71, v_assert$72, v_p$71, v_base$56, v_open$56, v_errors$72, v_cam$66, v_zoomed$2, _cont$71, _err_cont$71));
-            let _bind$173;
-            if (_bind$172.$tag === 1) {
-              const _ok = _bind$172;
-              _bind$173 = _ok._0;
-            } else {
-              const _err$2 = _bind$172;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$173 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$173;
-              const _payload = _Some;
-              _cont$71(_payload);
-              return;
-            }
-          }
-          _err_cont$71(_err);
-        }, _err_cont$71);
+        const _bind$171 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$71, "goForward", []);
         let _tmp$235;
         if (_bind$171.$tag === 1) {
           const _ok = _bind$171;
@@ -8780,11 +8784,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$171;
         }
-        const _tmp$236 = _tmp$235;
-        if (_tmp$236.$tag === 1) {
-          const _Some = _tmp$236;
+        const _bind$172 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$235, (_cont_param$13) => {
+          let _err;
+          _L$2: {
+            const _bind$173 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(_cont_param$13, bindings$71, v_assert$72, v_p$71, v_base$56, v_open$56, v_errors$72, v_cam$66, _cont$71, _err_cont$71));
+            let _bind$174;
+            if (_bind$173.$tag === 1) {
+              const _ok = _bind$173;
+              _bind$174 = _ok._0;
+            } else {
+              const _err$2 = _bind$173;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$174 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$174;
+              const _payload = _Some;
+              _cont$71(_payload);
+              return;
+            }
+          }
+          _err_cont$71(_err);
+        }, _err_cont$71);
+        let _tmp$236;
+        if (_bind$172.$tag === 1) {
+          const _ok = _bind$172;
+          _tmp$236 = _ok._0;
+        } else {
+          return _bind$172;
+        }
+        const _tmp$237 = _tmp$236;
+        if (_tmp$237.$tag === 1) {
+          const _Some = _tmp$237;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(_payload, bindings$71, v_assert$72, v_p$71, v_base$56, v_open$56, v_errors$72, v_cam$66, v_zoomed$2, _cont$71, _err_cont$71);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__70(_payload, bindings$71, v_assert$72, v_p$71, v_base$56, v_open$56, v_errors$72, v_cam$66, _cont$71, _err_cont$71);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -8794,7 +8829,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_72 = _state$2;
         const _err_cont$72 = _State_72._10;
         const _cont$72 = _State_72._9;
-        const v_zoomed$3 = _State_72._8;
+        const v_zoomed$2 = _State_72._8;
         const v_cam$67 = _State_72._7;
         const v_errors$73 = _State_72._6;
         const v_open$57 = _State_72._5;
@@ -8802,29 +8837,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$72 = _State_72._3;
         const v_assert$73 = _State_72._2;
         const bindings$72 = _State_72._1;
-        const _p$35 = ".town-studio-dialog";
-        const _bind$172 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$72, "locator", [_p$35]);
-        let _tmp$237;
-        if (_bind$172.$tag === 1) {
-          const _ok = _bind$172;
-          _tmp$237 = _ok._0;
-        } else {
-          return _bind$172;
-        }
-        const _tmp$238 = _tmp$237;
-        const _p$36 = "detached";
-        const _bind$173 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$238, "waitFor", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "state", _1: _p$36 }], 1))]);
-        let _tmp$239;
+        const _bind$173 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$67, []);
+        let _tmp$238;
         if (_bind$173.$tag === 1) {
           const _ok = _bind$173;
-          _tmp$239 = _ok._0;
+          _tmp$238 = _ok._0;
         } else {
           return _bind$173;
         }
-        const _bind$174 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$239, (_cont_param$13) => {
+        const _bind$174 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$238, (_cont_param$13) => {
           let _err;
           _L$2: {
-            const _bind$175 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__71(_cont_param$13, bindings$72, v_assert$73, v_p$72, v_base$57, v_open$57, v_errors$73, v_cam$67, v_zoomed$3, _cont$72, _err_cont$72));
+            const _bind$175 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__71(_cont_param$13, bindings$72, v_assert$73, v_p$72, v_base$57, v_open$57, v_errors$73, v_cam$67, v_zoomed$2, _cont$72, _err_cont$72));
             let _bind$176;
             if (_bind$175.$tag === 1) {
               const _ok = _bind$175;
@@ -8845,18 +8869,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$72(_err);
         }, _err_cont$72);
-        let _tmp$240;
+        let _tmp$239;
         if (_bind$174.$tag === 1) {
           const _ok = _bind$174;
-          _tmp$240 = _ok._0;
+          _tmp$239 = _ok._0;
         } else {
           return _bind$174;
         }
-        const _tmp$241 = _tmp$240;
-        if (_tmp$241.$tag === 1) {
-          const _Some = _tmp$241;
+        const _tmp$240 = _tmp$239;
+        if (_tmp$240.$tag === 1) {
+          const _Some = _tmp$240;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__71(_payload, bindings$72, v_assert$73, v_p$72, v_base$57, v_open$57, v_errors$73, v_cam$67, v_zoomed$3, _cont$72, _err_cont$72);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__71(_payload, bindings$72, v_assert$73, v_p$72, v_base$57, v_open$57, v_errors$73, v_cam$67, v_zoomed$2, _cont$72, _err_cont$72);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -8866,7 +8890,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_73 = _state$2;
         const _err_cont$73 = _State_73._10;
         const _cont$73 = _State_73._9;
-        const v_zoomed$4 = _State_73._8;
+        const v_zoomed$3 = _State_73._8;
         const v_cam$68 = _State_73._7;
         const v_errors$74 = _State_73._6;
         const v_open$58 = _State_73._5;
@@ -8874,38 +8898,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$73 = _State_73._3;
         const v_assert$74 = _State_73._2;
         const bindings$73 = _State_73._1;
-        const _bind$175 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$73, "goBack", []);
-        let _tmp$242;
+        const _p$36 = ".town-studio-dialog";
+        const _bind$175 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$73, "locator", [_p$36]);
+        let _tmp$241;
         if (_bind$175.$tag === 1) {
           const _ok = _bind$175;
-          _tmp$242 = _ok._0;
+          _tmp$241 = _ok._0;
         } else {
           return _bind$175;
         }
-        const _bind$176 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$242, (_cont_param$13) => {
-          let _err;
-          _L$2: {
-            const _bind$177 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__72(_cont_param$13, bindings$73, v_assert$74, v_p$73, v_base$58, v_open$58, v_errors$74, v_cam$68, v_zoomed$4, _cont$73, _err_cont$73));
-            let _bind$178;
-            if (_bind$177.$tag === 1) {
-              const _ok = _bind$177;
-              _bind$178 = _ok._0;
-            } else {
-              const _err$2 = _bind$177;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$178 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$178;
-              const _payload = _Some;
-              _cont$73(_payload);
-              return;
-            }
-          }
-          _err_cont$73(_err);
-        }, _err_cont$73);
+        const _tmp$242 = _tmp$241;
+        const _p$37 = "detached";
+        const _bind$176 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$242, "waitFor", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "state", _1: _p$37 }], 1))]);
         let _tmp$243;
         if (_bind$176.$tag === 1) {
           const _ok = _bind$176;
@@ -8913,11 +8917,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$176;
         }
-        const _tmp$244 = _tmp$243;
-        if (_tmp$244.$tag === 1) {
-          const _Some = _tmp$244;
+        const _bind$177 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$243, (_cont_param$13) => {
+          let _err;
+          _L$2: {
+            const _bind$178 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__72(_cont_param$13, bindings$73, v_assert$74, v_p$73, v_base$58, v_open$58, v_errors$74, v_cam$68, v_zoomed$3, _cont$73, _err_cont$73));
+            let _bind$179;
+            if (_bind$178.$tag === 1) {
+              const _ok = _bind$178;
+              _bind$179 = _ok._0;
+            } else {
+              const _err$2 = _bind$178;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$179 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$179;
+              const _payload = _Some;
+              _cont$73(_payload);
+              return;
+            }
+          }
+          _err_cont$73(_err);
+        }, _err_cont$73);
+        let _tmp$244;
+        if (_bind$177.$tag === 1) {
+          const _ok = _bind$177;
+          _tmp$244 = _ok._0;
+        } else {
+          return _bind$177;
+        }
+        const _tmp$245 = _tmp$244;
+        if (_tmp$245.$tag === 1) {
+          const _Some = _tmp$245;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__72(_payload, bindings$73, v_assert$74, v_p$73, v_base$58, v_open$58, v_errors$74, v_cam$68, v_zoomed$4, _cont$73, _err_cont$73);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__72(_payload, bindings$73, v_assert$74, v_p$73, v_base$58, v_open$58, v_errors$74, v_cam$68, v_zoomed$3, _cont$73, _err_cont$73);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -8927,7 +8962,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_74 = _state$2;
         const _err_cont$74 = _State_74._10;
         const _cont$74 = _State_74._9;
-        const v_zoomed$5 = _State_74._8;
+        const v_zoomed$4 = _State_74._8;
         const v_cam$69 = _State_74._7;
         const v_errors$75 = _State_74._6;
         const v_open$59 = _State_74._5;
@@ -8935,16 +8970,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$74 = _State_74._3;
         const v_assert$75 = _State_74._2;
         const bindings$74 = _State_74._1;
-        const _p$37 = ".town-studio-dialog[open]";
-        const _bind$177 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$74, "locator", [_p$37]);
-        let _tmp$245;
-        if (_bind$177.$tag === 1) {
-          const _ok = _bind$177;
-          _tmp$245 = _ok._0;
-        } else {
-          return _bind$177;
-        }
-        const _bind$178 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$245, "waitFor", []);
+        const _bind$178 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$74, "goBack", []);
         let _tmp$246;
         if (_bind$178.$tag === 1) {
           const _ok = _bind$178;
@@ -8955,7 +8981,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _bind$179 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$246, (_cont_param$13) => {
           let _err;
           _L$2: {
-            const _bind$180 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__73(_cont_param$13, bindings$74, v_assert$75, v_p$74, v_base$59, v_open$59, v_errors$75, v_cam$69, v_zoomed$5, _cont$74, _err_cont$74));
+            const _bind$180 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__73(_cont_param$13, bindings$74, v_assert$75, v_p$74, v_base$59, v_open$59, v_errors$75, v_cam$69, v_zoomed$4, _cont$74, _err_cont$74));
             let _bind$181;
             if (_bind$180.$tag === 1) {
               const _ok = _bind$180;
@@ -8987,7 +9013,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         if (_tmp$248.$tag === 1) {
           const _Some = _tmp$248;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__73(_payload, bindings$74, v_assert$75, v_p$74, v_base$59, v_open$59, v_errors$75, v_cam$69, v_zoomed$5, _cont$74, _err_cont$74);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__73(_payload, bindings$74, v_assert$75, v_p$74, v_base$59, v_open$59, v_errors$75, v_cam$69, v_zoomed$4, _cont$74, _err_cont$74);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -8997,7 +9023,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_75 = _state$2;
         const _err_cont$75 = _State_75._10;
         const _cont$75 = _State_75._9;
-        const v_zoomed$6 = _State_75._8;
+        const v_zoomed$5 = _State_75._8;
         const v_cam$70 = _State_75._7;
         const v_errors$76 = _State_75._6;
         const v_open$60 = _State_75._5;
@@ -9005,48 +9031,40 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$75 = _State_75._3;
         const v_assert$76 = _State_75._2;
         const bindings$75 = _State_75._1;
-        const _cont_param$13 = _State_75._0;
-        const _bind$180 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$76, "ok", [_cont_param$13]);
+        const _p$38 = ".town-studio-dialog[open]";
+        const _bind$180 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$75, "locator", [_p$38]);
+        let _tmp$249;
         if (_bind$180.$tag === 1) {
           const _ok = _bind$180;
-          _ok._0;
+          _tmp$249 = _ok._0;
         } else {
           return _bind$180;
         }
-        const _p$38 = "[data-action=\"study\"]";
-        const _bind$181 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$75, "locator", [_p$38]);
-        let _tmp$249;
+        const _bind$181 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$249, "waitFor", []);
+        let _tmp$250;
         if (_bind$181.$tag === 1) {
           const _ok = _bind$181;
-          _tmp$249 = _ok._0;
+          _tmp$250 = _ok._0;
         } else {
           return _bind$181;
         }
-        const _bind$182 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$249, "click", []);
-        let _tmp$250;
-        if (_bind$182.$tag === 1) {
-          const _ok = _bind$182;
-          _tmp$250 = _ok._0;
-        } else {
-          return _bind$182;
-        }
-        const _bind$183 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$250, (_cont_param$14) => {
+        const _bind$182 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$250, (_cont_param$13) => {
           let _err;
           _L$2: {
-            const _bind$184 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__74(_cont_param$14, bindings$75, v_assert$76, v_p$75, v_base$60, v_open$60, v_errors$76, v_cam$70, v_zoomed$6, _cont$75, _err_cont$75));
-            let _bind$185;
-            if (_bind$184.$tag === 1) {
-              const _ok = _bind$184;
-              _bind$185 = _ok._0;
+            const _bind$183 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__74(_cont_param$13, bindings$75, v_assert$76, v_p$75, v_base$60, v_open$60, v_errors$76, v_cam$70, v_zoomed$5, _cont$75, _err_cont$75));
+            let _bind$184;
+            if (_bind$183.$tag === 1) {
+              const _ok = _bind$183;
+              _bind$184 = _ok._0;
             } else {
-              const _err$2 = _bind$184;
+              const _err$2 = _bind$183;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$185 === undefined) {
+            if (_bind$184 === undefined) {
               return;
             } else {
-              const _Some = _bind$185;
+              const _Some = _bind$184;
               const _payload = _Some;
               _cont$75(_payload);
               return;
@@ -9055,17 +9073,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$75(_err);
         }, _err_cont$75);
         let _tmp$251;
-        if (_bind$183.$tag === 1) {
-          const _ok = _bind$183;
+        if (_bind$182.$tag === 1) {
+          const _ok = _bind$182;
           _tmp$251 = _ok._0;
         } else {
-          return _bind$183;
+          return _bind$182;
         }
         const _tmp$252 = _tmp$251;
         if (_tmp$252.$tag === 1) {
           const _Some = _tmp$252;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__74(_payload, bindings$75, v_assert$76, v_p$75, v_base$60, v_open$60, v_errors$76, v_cam$70, v_zoomed$6, _cont$75, _err_cont$75);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__74(_payload, bindings$75, v_assert$76, v_p$75, v_base$60, v_open$60, v_errors$76, v_cam$70, v_zoomed$5, _cont$75, _err_cont$75);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9073,10 +9091,9 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 76: {
         const _State_76 = _state$2;
-        const _err_cont$76 = _State_76._11;
-        const _cont$76 = _State_76._10;
-        const v_zoomed$7 = _State_76._9;
-        const v_surface = _State_76._8;
+        const _err_cont$76 = _State_76._10;
+        const _cont$76 = _State_76._9;
+        const v_zoomed$6 = _State_76._8;
         const v_cam$71 = _State_76._7;
         const v_errors$77 = _State_76._6;
         const v_open$61 = _State_76._5;
@@ -9084,7 +9101,16 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$76 = _State_76._3;
         const v_assert$77 = _State_76._2;
         const bindings$76 = _State_76._1;
-        const _bind$184 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_surface, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$76, "probes"), "probe11")]);
+        const _cont_param$13 = _State_76._0;
+        const _bind$183 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$77, "ok", [_cont_param$13]);
+        if (_bind$183.$tag === 1) {
+          const _ok = _bind$183;
+          _ok._0;
+        } else {
+          return _bind$183;
+        }
+        const _p$39 = "[data-action=\"study\"]";
+        const _bind$184 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$76, "locator", [_p$39]);
         let _tmp$253;
         if (_bind$184.$tag === 1) {
           const _ok = _bind$184;
@@ -9092,30 +9118,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$184;
         }
-        const _bind$185 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$253, (_cont_param$14) => {
-          let _err;
-          _L$2: {
-            const _bind$186 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__75(_cont_param$14, bindings$76, v_assert$77, v_p$76, v_base$61, v_open$61, v_errors$77, v_cam$71, v_zoomed$7, _cont$76, _err_cont$76));
-            let _bind$187;
-            if (_bind$186.$tag === 1) {
-              const _ok = _bind$186;
-              _bind$187 = _ok._0;
-            } else {
-              const _err$2 = _bind$186;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$187 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$187;
-              const _payload = _Some;
-              _cont$76(_payload);
-              return;
-            }
-          }
-          _err_cont$76(_err);
-        }, _err_cont$76);
+        const _bind$185 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$253, "click", []);
         let _tmp$254;
         if (_bind$185.$tag === 1) {
           const _ok = _bind$185;
@@ -9123,11 +9126,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$185;
         }
-        const _tmp$255 = _tmp$254;
-        if (_tmp$255.$tag === 1) {
-          const _Some = _tmp$255;
+        const _bind$186 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$254, (_cont_param$14) => {
+          let _err;
+          _L$2: {
+            const _bind$187 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__75(_cont_param$14, bindings$76, v_assert$77, v_p$76, v_base$61, v_open$61, v_errors$77, v_cam$71, v_zoomed$6, _cont$76, _err_cont$76));
+            let _bind$188;
+            if (_bind$187.$tag === 1) {
+              const _ok = _bind$187;
+              _bind$188 = _ok._0;
+            } else {
+              const _err$2 = _bind$187;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$188 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$188;
+              const _payload = _Some;
+              _cont$76(_payload);
+              return;
+            }
+          }
+          _err_cont$76(_err);
+        }, _err_cont$76);
+        let _tmp$255;
+        if (_bind$186.$tag === 1) {
+          const _ok = _bind$186;
+          _tmp$255 = _ok._0;
+        } else {
+          return _bind$186;
+        }
+        const _tmp$256 = _tmp$255;
+        if (_tmp$256.$tag === 1) {
+          const _Some = _tmp$256;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__75(_payload, bindings$76, v_assert$77, v_p$76, v_base$61, v_open$61, v_errors$77, v_cam$71, v_zoomed$7, _cont$76, _err_cont$76);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__75(_payload, bindings$76, v_assert$77, v_p$76, v_base$61, v_open$61, v_errors$77, v_cam$71, v_zoomed$6, _cont$76, _err_cont$76);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9137,8 +9171,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_77 = _state$2;
         const _err_cont$77 = _State_77._11;
         const _cont$77 = _State_77._10;
-        const v_zoomed$8 = _State_77._9;
-        const v_surface$2 = _State_77._8;
+        const v_zoomed$7 = _State_77._9;
+        const v_surface = _State_77._8;
         const v_cam$72 = _State_77._7;
         const v_errors$78 = _State_77._6;
         const v_open$62 = _State_77._5;
@@ -9146,38 +9180,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$77 = _State_77._3;
         const v_assert$78 = _State_77._2;
         const bindings$77 = _State_77._1;
-        const _bind$186 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$77, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$77, "probes"), "probe10"), v_zoomed$8]);
-        let _tmp$256;
-        if (_bind$186.$tag === 1) {
-          const _ok = _bind$186;
-          _tmp$256 = _ok._0;
-        } else {
-          return _bind$186;
-        }
-        const _bind$187 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$256, (_cont_param$14) => {
-          let _err;
-          _L$2: {
-            const _bind$188 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(_cont_param$14, bindings$77, v_assert$78, v_p$77, v_base$62, v_open$62, v_errors$78, v_cam$72, v_surface$2, v_zoomed$8, _cont$77, _err_cont$77));
-            let _bind$189;
-            if (_bind$188.$tag === 1) {
-              const _ok = _bind$188;
-              _bind$189 = _ok._0;
-            } else {
-              const _err$2 = _bind$188;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$189 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$189;
-              const _payload = _Some;
-              _cont$77(_payload);
-              return;
-            }
-          }
-          _err_cont$77(_err);
-        }, _err_cont$77);
+        const _bind$187 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_surface, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$77, "probes"), "probe11")]);
         let _tmp$257;
         if (_bind$187.$tag === 1) {
           const _ok = _bind$187;
@@ -9185,11 +9188,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$187;
         }
-        const _tmp$258 = _tmp$257;
-        if (_tmp$258.$tag === 1) {
-          const _Some = _tmp$258;
+        const _bind$188 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$257, (_cont_param$14) => {
+          let _err;
+          _L$2: {
+            const _bind$189 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(_cont_param$14, bindings$77, v_assert$78, v_p$77, v_base$62, v_open$62, v_errors$78, v_cam$72, v_zoomed$7, _cont$77, _err_cont$77));
+            let _bind$190;
+            if (_bind$189.$tag === 1) {
+              const _ok = _bind$189;
+              _bind$190 = _ok._0;
+            } else {
+              const _err$2 = _bind$189;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$190 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$190;
+              const _payload = _Some;
+              _cont$77(_payload);
+              return;
+            }
+          }
+          _err_cont$77(_err);
+        }, _err_cont$77);
+        let _tmp$258;
+        if (_bind$188.$tag === 1) {
+          const _ok = _bind$188;
+          _tmp$258 = _ok._0;
+        } else {
+          return _bind$188;
+        }
+        const _tmp$259 = _tmp$258;
+        if (_tmp$259.$tag === 1) {
+          const _Some = _tmp$259;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(_payload, bindings$77, v_assert$78, v_p$77, v_base$62, v_open$62, v_errors$78, v_cam$72, v_surface$2, v_zoomed$8, _cont$77, _err_cont$77);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__76(_payload, bindings$77, v_assert$78, v_p$77, v_base$62, v_open$62, v_errors$78, v_cam$72, v_zoomed$7, _cont$77, _err_cont$77);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9199,8 +9233,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_78 = _state$2;
         const _err_cont$78 = _State_78._11;
         const _cont$78 = _State_78._10;
-        const v_zoomed$9 = _State_78._9;
-        const v_surface$3 = _State_78._8;
+        const v_zoomed$8 = _State_78._9;
+        const v_surface$2 = _State_78._8;
         const v_cam$73 = _State_78._7;
         const v_errors$79 = _State_78._6;
         const v_open$63 = _State_78._5;
@@ -9208,38 +9242,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$78 = _State_78._3;
         const v_assert$79 = _State_78._2;
         const bindings$78 = _State_78._1;
-        const _bind$188 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$78, "goForward", []);
-        let _tmp$259;
-        if (_bind$188.$tag === 1) {
-          const _ok = _bind$188;
-          _tmp$259 = _ok._0;
-        } else {
-          return _bind$188;
-        }
-        const _bind$189 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$259, (_cont_param$14) => {
-          let _err;
-          _L$2: {
-            const _bind$190 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__77(_cont_param$14, bindings$78, v_assert$79, v_p$78, v_base$63, v_open$63, v_errors$79, v_cam$73, v_surface$3, v_zoomed$9, _cont$78, _err_cont$78));
-            let _bind$191;
-            if (_bind$190.$tag === 1) {
-              const _ok = _bind$190;
-              _bind$191 = _ok._0;
-            } else {
-              const _err$2 = _bind$190;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$191 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$191;
-              const _payload = _Some;
-              _cont$78(_payload);
-              return;
-            }
-          }
-          _err_cont$78(_err);
-        }, _err_cont$78);
+        const _bind$189 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$78, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$78, "probes"), "probe10"), v_zoomed$8]);
         let _tmp$260;
         if (_bind$189.$tag === 1) {
           const _ok = _bind$189;
@@ -9247,11 +9250,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$189;
         }
-        const _tmp$261 = _tmp$260;
-        if (_tmp$261.$tag === 1) {
-          const _Some = _tmp$261;
+        const _bind$190 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$260, (_cont_param$14) => {
+          let _err;
+          _L$2: {
+            const _bind$191 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__77(_cont_param$14, bindings$78, v_assert$79, v_p$78, v_base$63, v_open$63, v_errors$79, v_cam$73, v_surface$2, v_zoomed$8, _cont$78, _err_cont$78));
+            let _bind$192;
+            if (_bind$191.$tag === 1) {
+              const _ok = _bind$191;
+              _bind$192 = _ok._0;
+            } else {
+              const _err$2 = _bind$191;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$192 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$192;
+              const _payload = _Some;
+              _cont$78(_payload);
+              return;
+            }
+          }
+          _err_cont$78(_err);
+        }, _err_cont$78);
+        let _tmp$261;
+        if (_bind$190.$tag === 1) {
+          const _ok = _bind$190;
+          _tmp$261 = _ok._0;
+        } else {
+          return _bind$190;
+        }
+        const _tmp$262 = _tmp$261;
+        if (_tmp$262.$tag === 1) {
+          const _Some = _tmp$262;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__77(_payload, bindings$78, v_assert$79, v_p$78, v_base$63, v_open$63, v_errors$79, v_cam$73, v_surface$3, v_zoomed$9, _cont$78, _err_cont$78);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__77(_payload, bindings$78, v_assert$79, v_p$78, v_base$63, v_open$63, v_errors$79, v_cam$73, v_surface$2, v_zoomed$8, _cont$78, _err_cont$78);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9261,8 +9295,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_79 = _state$2;
         const _err_cont$79 = _State_79._11;
         const _cont$79 = _State_79._10;
-        const v_zoomed$10 = _State_79._9;
-        const v_surface$4 = _State_79._8;
+        const v_zoomed$9 = _State_79._9;
+        const v_surface$3 = _State_79._8;
         const v_cam$74 = _State_79._7;
         const v_errors$80 = _State_79._6;
         const v_open$64 = _State_79._5;
@@ -9270,38 +9304,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$79 = _State_79._3;
         const v_assert$80 = _State_79._2;
         const bindings$79 = _State_79._1;
-        const _bind$190 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$79, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$79, "probes"), "probe9")]);
-        let _tmp$262;
-        if (_bind$190.$tag === 1) {
-          const _ok = _bind$190;
-          _tmp$262 = _ok._0;
-        } else {
-          return _bind$190;
-        }
-        const _bind$191 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$262, (_cont_param$14) => {
-          let _err;
-          _L$2: {
-            const _bind$192 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__78(_cont_param$14, bindings$79, v_assert$80, v_p$79, v_base$64, v_open$64, v_errors$80, v_cam$74, v_surface$4, v_zoomed$10, _cont$79, _err_cont$79));
-            let _bind$193;
-            if (_bind$192.$tag === 1) {
-              const _ok = _bind$192;
-              _bind$193 = _ok._0;
-            } else {
-              const _err$2 = _bind$192;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$193 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$193;
-              const _payload = _Some;
-              _cont$79(_payload);
-              return;
-            }
-          }
-          _err_cont$79(_err);
-        }, _err_cont$79);
+        const _bind$191 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$79, "goForward", []);
         let _tmp$263;
         if (_bind$191.$tag === 1) {
           const _ok = _bind$191;
@@ -9309,11 +9312,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$191;
         }
-        const _tmp$264 = _tmp$263;
-        if (_tmp$264.$tag === 1) {
-          const _Some = _tmp$264;
+        const _bind$192 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$263, (_cont_param$14) => {
+          let _err;
+          _L$2: {
+            const _bind$193 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__78(_cont_param$14, bindings$79, v_assert$80, v_p$79, v_base$64, v_open$64, v_errors$80, v_cam$74, v_surface$3, v_zoomed$9, _cont$79, _err_cont$79));
+            let _bind$194;
+            if (_bind$193.$tag === 1) {
+              const _ok = _bind$193;
+              _bind$194 = _ok._0;
+            } else {
+              const _err$2 = _bind$193;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$194 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$194;
+              const _payload = _Some;
+              _cont$79(_payload);
+              return;
+            }
+          }
+          _err_cont$79(_err);
+        }, _err_cont$79);
+        let _tmp$264;
+        if (_bind$192.$tag === 1) {
+          const _ok = _bind$192;
+          _tmp$264 = _ok._0;
+        } else {
+          return _bind$192;
+        }
+        const _tmp$265 = _tmp$264;
+        if (_tmp$265.$tag === 1) {
+          const _Some = _tmp$265;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__78(_payload, bindings$79, v_assert$80, v_p$79, v_base$64, v_open$64, v_errors$80, v_cam$74, v_surface$4, v_zoomed$10, _cont$79, _err_cont$79);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__78(_payload, bindings$79, v_assert$80, v_p$79, v_base$64, v_open$64, v_errors$80, v_cam$74, v_surface$3, v_zoomed$9, _cont$79, _err_cont$79);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9321,9 +9355,10 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 80: {
         const _State_80 = _state$2;
-        const _err_cont$80 = _State_80._10;
-        const _cont$80 = _State_80._9;
-        const v_surface$5 = _State_80._8;
+        const _err_cont$80 = _State_80._11;
+        const _cont$80 = _State_80._10;
+        const v_zoomed$10 = _State_80._9;
+        const v_surface$4 = _State_80._8;
         const v_cam$75 = _State_80._7;
         const v_errors$81 = _State_80._6;
         const v_open$65 = _State_80._5;
@@ -9331,39 +9366,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$80 = _State_80._3;
         const v_assert$81 = _State_80._2;
         const bindings$80 = _State_80._1;
-        const _cont_param$14 = _State_80._0;
-        const _bind$192 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$80, "goBack", []);
-        let _tmp$265;
-        if (_bind$192.$tag === 1) {
-          const _ok = _bind$192;
-          _tmp$265 = _ok._0;
-        } else {
-          return _bind$192;
-        }
-        const _bind$193 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$265, (_cont_param$15) => {
-          let _err;
-          _L$2: {
-            const _bind$194 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__79(_cont_param$15, bindings$80, v_assert$81, v_p$80, v_base$65, v_open$65, v_errors$81, v_cam$75, v_surface$5, _cont_param$14, _cont$80, _err_cont$80));
-            let _bind$195;
-            if (_bind$194.$tag === 1) {
-              const _ok = _bind$194;
-              _bind$195 = _ok._0;
-            } else {
-              const _err$2 = _bind$194;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$195 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$195;
-              const _payload = _Some;
-              _cont$80(_payload);
-              return;
-            }
-          }
-          _err_cont$80(_err);
-        }, _err_cont$80);
+        const _bind$193 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$80, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$80, "probes"), "probe9")]);
         let _tmp$266;
         if (_bind$193.$tag === 1) {
           const _ok = _bind$193;
@@ -9371,11 +9374,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$193;
         }
-        const _tmp$267 = _tmp$266;
-        if (_tmp$267.$tag === 1) {
-          const _Some = _tmp$267;
+        const _bind$194 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$266, (_cont_param$14) => {
+          let _err;
+          _L$2: {
+            const _bind$195 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__79(_cont_param$14, bindings$80, v_assert$81, v_p$80, v_base$65, v_open$65, v_errors$81, v_cam$75, v_surface$4, v_zoomed$10, _cont$80, _err_cont$80));
+            let _bind$196;
+            if (_bind$195.$tag === 1) {
+              const _ok = _bind$195;
+              _bind$196 = _ok._0;
+            } else {
+              const _err$2 = _bind$195;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$196 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$196;
+              const _payload = _Some;
+              _cont$80(_payload);
+              return;
+            }
+          }
+          _err_cont$80(_err);
+        }, _err_cont$80);
+        let _tmp$267;
+        if (_bind$194.$tag === 1) {
+          const _ok = _bind$194;
+          _tmp$267 = _ok._0;
+        } else {
+          return _bind$194;
+        }
+        const _tmp$268 = _tmp$267;
+        if (_tmp$268.$tag === 1) {
+          const _Some = _tmp$268;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__79(_payload, bindings$80, v_assert$81, v_p$80, v_base$65, v_open$65, v_errors$81, v_cam$75, v_surface$5, _cont_param$14, _cont$80, _err_cont$80);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__79(_payload, bindings$80, v_assert$81, v_p$80, v_base$65, v_open$65, v_errors$81, v_cam$75, v_surface$4, v_zoomed$10, _cont$80, _err_cont$80);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9385,7 +9419,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_81 = _state$2;
         const _err_cont$81 = _State_81._10;
         const _cont$81 = _State_81._9;
-        const v_surface$6 = _State_81._8;
+        const v_surface$5 = _State_81._8;
         const v_cam$76 = _State_81._7;
         const v_errors$82 = _State_81._6;
         const v_open$66 = _State_81._5;
@@ -9393,38 +9427,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$81 = _State_81._3;
         const v_assert$82 = _State_81._2;
         const bindings$81 = _State_81._1;
-        const _bind$194 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$76, []);
-        let _tmp$268;
-        if (_bind$194.$tag === 1) {
-          const _ok = _bind$194;
-          _tmp$268 = _ok._0;
-        } else {
-          return _bind$194;
-        }
-        const _bind$195 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$268, (_cont_param$15) => {
-          let _err;
-          _L$2: {
-            const _bind$196 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(_cont_param$15, bindings$81, v_assert$82, v_p$81, v_base$66, v_open$66, v_errors$82, v_cam$76, v_surface$6, _cont$81, _err_cont$81));
-            let _bind$197;
-            if (_bind$196.$tag === 1) {
-              const _ok = _bind$196;
-              _bind$197 = _ok._0;
-            } else {
-              const _err$2 = _bind$196;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$197 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$197;
-              const _payload = _Some;
-              _cont$81(_payload);
-              return;
-            }
-          }
-          _err_cont$81(_err);
-        }, _err_cont$81);
+        const _cont_param$14 = _State_81._0;
+        const _bind$195 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$81, "goBack", []);
         let _tmp$269;
         if (_bind$195.$tag === 1) {
           const _ok = _bind$195;
@@ -9432,11 +9436,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$195;
         }
-        const _tmp$270 = _tmp$269;
-        if (_tmp$270.$tag === 1) {
-          const _Some = _tmp$270;
+        const _bind$196 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$269, (_cont_param$15) => {
+          let _err;
+          _L$2: {
+            const _bind$197 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(_cont_param$15, bindings$81, v_assert$82, v_p$81, v_base$66, v_open$66, v_errors$82, v_cam$76, v_surface$5, _cont_param$14, _cont$81, _err_cont$81));
+            let _bind$198;
+            if (_bind$197.$tag === 1) {
+              const _ok = _bind$197;
+              _bind$198 = _ok._0;
+            } else {
+              const _err$2 = _bind$197;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$198 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$198;
+              const _payload = _Some;
+              _cont$81(_payload);
+              return;
+            }
+          }
+          _err_cont$81(_err);
+        }, _err_cont$81);
+        let _tmp$270;
+        if (_bind$196.$tag === 1) {
+          const _ok = _bind$196;
+          _tmp$270 = _ok._0;
+        } else {
+          return _bind$196;
+        }
+        const _tmp$271 = _tmp$270;
+        if (_tmp$271.$tag === 1) {
+          const _Some = _tmp$271;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(_payload, bindings$81, v_assert$82, v_p$81, v_base$66, v_open$66, v_errors$82, v_cam$76, v_surface$6, _cont$81, _err_cont$81);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__80(_payload, bindings$81, v_assert$82, v_p$81, v_base$66, v_open$66, v_errors$82, v_cam$76, v_surface$5, _cont_param$14, _cont$81, _err_cont$81);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9444,10 +9479,9 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 82: {
         const _State_82 = _state$2;
-        const _err_cont$82 = _State_82._11;
-        const _cont$82 = _State_82._10;
-        const v_focused = _State_82._9;
-        const v_surface$7 = _State_82._8;
+        const _err_cont$82 = _State_82._10;
+        const _cont$82 = _State_82._9;
+        const v_surface$6 = _State_82._8;
         const v_cam$77 = _State_82._7;
         const v_errors$83 = _State_82._6;
         const v_open$67 = _State_82._5;
@@ -9455,38 +9489,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$82 = _State_82._3;
         const v_assert$83 = _State_82._2;
         const bindings$82 = _State_82._1;
-        const _bind$196 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$82, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$82, "probes"), "probe8"), _M0FP36vectie14moontown_2dweb6bridge3get(v_focused, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
-        let _tmp$271;
-        if (_bind$196.$tag === 1) {
-          const _ok = _bind$196;
-          _tmp$271 = _ok._0;
-        } else {
-          return _bind$196;
-        }
-        const _bind$197 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$271, (_cont_param$15) => {
-          let _err;
-          _L$2: {
-            const _bind$198 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81(_cont_param$15, bindings$82, v_assert$83, v_p$82, v_base$67, v_open$67, v_errors$83, v_cam$77, v_surface$7, _cont$82, _err_cont$82));
-            let _bind$199;
-            if (_bind$198.$tag === 1) {
-              const _ok = _bind$198;
-              _bind$199 = _ok._0;
-            } else {
-              const _err$2 = _bind$198;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$199 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$199;
-              const _payload = _Some;
-              _cont$82(_payload);
-              return;
-            }
-          }
-          _err_cont$82(_err);
-        }, _err_cont$82);
+        const _bind$197 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$77, []);
         let _tmp$272;
         if (_bind$197.$tag === 1) {
           const _ok = _bind$197;
@@ -9494,11 +9497,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$197;
         }
-        const _tmp$273 = _tmp$272;
-        if (_tmp$273.$tag === 1) {
-          const _Some = _tmp$273;
+        const _bind$198 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$272, (_cont_param$15) => {
+          let _err;
+          _L$2: {
+            const _bind$199 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81(_cont_param$15, bindings$82, v_assert$83, v_p$82, v_base$67, v_open$67, v_errors$83, v_cam$77, v_surface$6, _cont$82, _err_cont$82));
+            let _bind$200;
+            if (_bind$199.$tag === 1) {
+              const _ok = _bind$199;
+              _bind$200 = _ok._0;
+            } else {
+              const _err$2 = _bind$199;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$200 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$200;
+              const _payload = _Some;
+              _cont$82(_payload);
+              return;
+            }
+          }
+          _err_cont$82(_err);
+        }, _err_cont$82);
+        let _tmp$273;
+        if (_bind$198.$tag === 1) {
+          const _ok = _bind$198;
+          _tmp$273 = _ok._0;
+        } else {
+          return _bind$198;
+        }
+        const _tmp$274 = _tmp$273;
+        if (_tmp$274.$tag === 1) {
+          const _Some = _tmp$274;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81(_payload, bindings$82, v_assert$83, v_p$82, v_base$67, v_open$67, v_errors$83, v_cam$77, v_surface$7, _cont$82, _err_cont$82);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__81(_payload, bindings$82, v_assert$83, v_p$82, v_base$67, v_open$67, v_errors$83, v_cam$77, v_surface$6, _cont$82, _err_cont$82);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9508,8 +9542,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_83 = _state$2;
         const _err_cont$83 = _State_83._11;
         const _cont$83 = _State_83._10;
-        const v_focused$2 = _State_83._9;
-        const v_surface$8 = _State_83._8;
+        const v_focused = _State_83._9;
+        const v_surface$7 = _State_83._8;
         const v_cam$78 = _State_83._7;
         const v_errors$84 = _State_83._6;
         const v_open$68 = _State_83._5;
@@ -9517,38 +9551,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$83 = _State_83._3;
         const v_assert$84 = _State_83._2;
         const bindings$83 = _State_83._1;
-        const _bind$198 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$83, "mouse"), "wheel", [0, 180]);
-        let _tmp$274;
-        if (_bind$198.$tag === 1) {
-          const _ok = _bind$198;
-          _tmp$274 = _ok._0;
-        } else {
-          return _bind$198;
-        }
-        const _bind$199 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$274, (_cont_param$15) => {
-          let _err;
-          _L$2: {
-            const _bind$200 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(_cont_param$15, bindings$83, v_assert$84, v_p$83, v_base$68, v_open$68, v_errors$84, v_cam$78, v_surface$8, v_focused$2, _cont$83, _err_cont$83));
-            let _bind$201;
-            if (_bind$200.$tag === 1) {
-              const _ok = _bind$200;
-              _bind$201 = _ok._0;
-            } else {
-              const _err$2 = _bind$200;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$201 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$201;
-              const _payload = _Some;
-              _cont$83(_payload);
-              return;
-            }
-          }
-          _err_cont$83(_err);
-        }, _err_cont$83);
+        const _bind$199 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$83, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$83, "probes"), "probe8"), _M0FP36vectie14moontown_2dweb6bridge3get(v_focused, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
         let _tmp$275;
         if (_bind$199.$tag === 1) {
           const _ok = _bind$199;
@@ -9556,11 +9559,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$199;
         }
-        const _tmp$276 = _tmp$275;
-        if (_tmp$276.$tag === 1) {
-          const _Some = _tmp$276;
+        const _bind$200 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$275, (_cont_param$15) => {
+          let _err;
+          _L$2: {
+            const _bind$201 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(_cont_param$15, bindings$83, v_assert$84, v_p$83, v_base$68, v_open$68, v_errors$84, v_cam$78, v_surface$7, _cont$83, _err_cont$83));
+            let _bind$202;
+            if (_bind$201.$tag === 1) {
+              const _ok = _bind$201;
+              _bind$202 = _ok._0;
+            } else {
+              const _err$2 = _bind$201;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$202 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$202;
+              const _payload = _Some;
+              _cont$83(_payload);
+              return;
+            }
+          }
+          _err_cont$83(_err);
+        }, _err_cont$83);
+        let _tmp$276;
+        if (_bind$200.$tag === 1) {
+          const _ok = _bind$200;
+          _tmp$276 = _ok._0;
+        } else {
+          return _bind$200;
+        }
+        const _tmp$277 = _tmp$276;
+        if (_tmp$277.$tag === 1) {
+          const _Some = _tmp$277;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(_payload, bindings$83, v_assert$84, v_p$83, v_base$68, v_open$68, v_errors$84, v_cam$78, v_surface$8, v_focused$2, _cont$83, _err_cont$83);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__82(_payload, bindings$83, v_assert$84, v_p$83, v_base$68, v_open$68, v_errors$84, v_cam$78, v_surface$7, _cont$83, _err_cont$83);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9568,9 +9602,10 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 84: {
         const _State_84 = _state$2;
-        const _err_cont$84 = _State_84._10;
-        const _cont$84 = _State_84._9;
-        const v_surface$9 = _State_84._8;
+        const _err_cont$84 = _State_84._11;
+        const _cont$84 = _State_84._10;
+        const v_focused$2 = _State_84._9;
+        const v_surface$8 = _State_84._8;
         const v_cam$79 = _State_84._7;
         const v_errors$85 = _State_84._6;
         const v_open$69 = _State_84._5;
@@ -9578,39 +9613,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$84 = _State_84._3;
         const v_assert$85 = _State_84._2;
         const bindings$84 = _State_84._1;
-        const _cont_param$15 = _State_84._0;
-        const _bind$200 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$84, "mouse"), "move", [300, 330]);
-        let _tmp$277;
-        if (_bind$200.$tag === 1) {
-          const _ok = _bind$200;
-          _tmp$277 = _ok._0;
-        } else {
-          return _bind$200;
-        }
-        const _bind$201 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$277, (_cont_param$16) => {
-          let _err;
-          _L$2: {
-            const _bind$202 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83(_cont_param$16, bindings$84, v_assert$85, v_p$84, v_base$69, v_open$69, v_errors$85, v_cam$79, v_surface$9, _cont_param$15, _cont$84, _err_cont$84));
-            let _bind$203;
-            if (_bind$202.$tag === 1) {
-              const _ok = _bind$202;
-              _bind$203 = _ok._0;
-            } else {
-              const _err$2 = _bind$202;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$203 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$203;
-              const _payload = _Some;
-              _cont$84(_payload);
-              return;
-            }
-          }
-          _err_cont$84(_err);
-        }, _err_cont$84);
+        const _bind$201 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$84, "mouse"), "wheel", [0, 180]);
         let _tmp$278;
         if (_bind$201.$tag === 1) {
           const _ok = _bind$201;
@@ -9618,11 +9621,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$201;
         }
-        const _tmp$279 = _tmp$278;
-        if (_tmp$279.$tag === 1) {
-          const _Some = _tmp$279;
+        const _bind$202 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$278, (_cont_param$15) => {
+          let _err;
+          _L$2: {
+            const _bind$203 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83(_cont_param$15, bindings$84, v_assert$85, v_p$84, v_base$69, v_open$69, v_errors$85, v_cam$79, v_surface$8, v_focused$2, _cont$84, _err_cont$84));
+            let _bind$204;
+            if (_bind$203.$tag === 1) {
+              const _ok = _bind$203;
+              _bind$204 = _ok._0;
+            } else {
+              const _err$2 = _bind$203;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$204 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$204;
+              const _payload = _Some;
+              _cont$84(_payload);
+              return;
+            }
+          }
+          _err_cont$84(_err);
+        }, _err_cont$84);
+        let _tmp$279;
+        if (_bind$202.$tag === 1) {
+          const _ok = _bind$202;
+          _tmp$279 = _ok._0;
+        } else {
+          return _bind$202;
+        }
+        const _tmp$280 = _tmp$279;
+        if (_tmp$280.$tag === 1) {
+          const _Some = _tmp$280;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83(_payload, bindings$84, v_assert$85, v_p$84, v_base$69, v_open$69, v_errors$85, v_cam$79, v_surface$9, _cont_param$15, _cont$84, _err_cont$84);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__83(_payload, bindings$84, v_assert$85, v_p$84, v_base$69, v_open$69, v_errors$85, v_cam$79, v_surface$8, v_focused$2, _cont$84, _err_cont$84);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9632,7 +9666,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_85 = _state$2;
         const _err_cont$85 = _State_85._10;
         const _cont$85 = _State_85._9;
-        const v_surface$10 = _State_85._8;
+        const v_surface$9 = _State_85._8;
         const v_cam$80 = _State_85._7;
         const v_errors$86 = _State_85._6;
         const v_open$70 = _State_85._5;
@@ -9640,38 +9674,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$85 = _State_85._3;
         const v_assert$86 = _State_85._2;
         const bindings$85 = _State_85._1;
-        const _bind$202 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$80, []);
-        let _tmp$280;
-        if (_bind$202.$tag === 1) {
-          const _ok = _bind$202;
-          _tmp$280 = _ok._0;
-        } else {
-          return _bind$202;
-        }
-        const _bind$203 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$280, (_cont_param$16) => {
-          let _err;
-          _L$2: {
-            const _bind$204 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(_cont_param$16, bindings$85, v_assert$86, v_p$85, v_base$70, v_open$70, v_errors$86, v_cam$80, v_surface$10, _cont$85, _err_cont$85));
-            let _bind$205;
-            if (_bind$204.$tag === 1) {
-              const _ok = _bind$204;
-              _bind$205 = _ok._0;
-            } else {
-              const _err$2 = _bind$204;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$205 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$205;
-              const _payload = _Some;
-              _cont$85(_payload);
-              return;
-            }
-          }
-          _err_cont$85(_err);
-        }, _err_cont$85);
+        const _cont_param$15 = _State_85._0;
+        const _bind$203 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$85, "mouse"), "move", [300, 330]);
         let _tmp$281;
         if (_bind$203.$tag === 1) {
           const _ok = _bind$203;
@@ -9679,11 +9683,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$203;
         }
-        const _tmp$282 = _tmp$281;
-        if (_tmp$282.$tag === 1) {
-          const _Some = _tmp$282;
+        const _bind$204 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$281, (_cont_param$16) => {
+          let _err;
+          _L$2: {
+            const _bind$205 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(_cont_param$16, bindings$85, v_assert$86, v_p$85, v_base$70, v_open$70, v_errors$86, v_cam$80, v_surface$9, _cont_param$15, _cont$85, _err_cont$85));
+            let _bind$206;
+            if (_bind$205.$tag === 1) {
+              const _ok = _bind$205;
+              _bind$206 = _ok._0;
+            } else {
+              const _err$2 = _bind$205;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$206 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$206;
+              const _payload = _Some;
+              _cont$85(_payload);
+              return;
+            }
+          }
+          _err_cont$85(_err);
+        }, _err_cont$85);
+        let _tmp$282;
+        if (_bind$204.$tag === 1) {
+          const _ok = _bind$204;
+          _tmp$282 = _ok._0;
+        } else {
+          return _bind$204;
+        }
+        const _tmp$283 = _tmp$282;
+        if (_tmp$283.$tag === 1) {
+          const _Some = _tmp$283;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(_payload, bindings$85, v_assert$86, v_p$85, v_base$70, v_open$70, v_errors$86, v_cam$80, v_surface$10, _cont$85, _err_cont$85);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__84(_payload, bindings$85, v_assert$86, v_p$85, v_base$70, v_open$70, v_errors$86, v_cam$80, v_surface$9, _cont_param$15, _cont$85, _err_cont$85);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9693,7 +9728,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_86 = _state$2;
         const _err_cont$86 = _State_86._10;
         const _cont$86 = _State_86._9;
-        const v_surface$11 = _State_86._8;
+        const v_surface$10 = _State_86._8;
         const v_cam$81 = _State_86._7;
         const v_errors$87 = _State_86._6;
         const v_open$71 = _State_86._5;
@@ -9701,38 +9736,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$86 = _State_86._3;
         const v_assert$87 = _State_86._2;
         const bindings$86 = _State_86._1;
-        const _bind$204 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$86, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$86, "probes"), "probe7")]);
-        let _tmp$283;
-        if (_bind$204.$tag === 1) {
-          const _ok = _bind$204;
-          _tmp$283 = _ok._0;
-        } else {
-          return _bind$204;
-        }
-        const _bind$205 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$283, (_cont_param$16) => {
-          let _err;
-          _L$2: {
-            const _bind$206 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__85(_cont_param$16, bindings$86, v_assert$87, v_p$86, v_base$71, v_open$71, v_errors$87, v_cam$81, v_surface$11, _cont$86, _err_cont$86));
-            let _bind$207;
-            if (_bind$206.$tag === 1) {
-              const _ok = _bind$206;
-              _bind$207 = _ok._0;
-            } else {
-              const _err$2 = _bind$206;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$207 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$207;
-              const _payload = _Some;
-              _cont$86(_payload);
-              return;
-            }
-          }
-          _err_cont$86(_err);
-        }, _err_cont$86);
+        const _bind$205 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$81, []);
         let _tmp$284;
         if (_bind$205.$tag === 1) {
           const _ok = _bind$205;
@@ -9740,11 +9744,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$205;
         }
-        const _tmp$285 = _tmp$284;
-        if (_tmp$285.$tag === 1) {
-          const _Some = _tmp$285;
+        const _bind$206 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$284, (_cont_param$16) => {
+          let _err;
+          _L$2: {
+            const _bind$207 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__85(_cont_param$16, bindings$86, v_assert$87, v_p$86, v_base$71, v_open$71, v_errors$87, v_cam$81, v_surface$10, _cont$86, _err_cont$86));
+            let _bind$208;
+            if (_bind$207.$tag === 1) {
+              const _ok = _bind$207;
+              _bind$208 = _ok._0;
+            } else {
+              const _err$2 = _bind$207;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$208 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$208;
+              const _payload = _Some;
+              _cont$86(_payload);
+              return;
+            }
+          }
+          _err_cont$86(_err);
+        }, _err_cont$86);
+        let _tmp$285;
+        if (_bind$206.$tag === 1) {
+          const _ok = _bind$206;
+          _tmp$285 = _ok._0;
+        } else {
+          return _bind$206;
+        }
+        const _tmp$286 = _tmp$285;
+        if (_tmp$286.$tag === 1) {
+          const _Some = _tmp$286;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__85(_payload, bindings$86, v_assert$87, v_p$86, v_base$71, v_open$71, v_errors$87, v_cam$81, v_surface$11, _cont$86, _err_cont$86);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__85(_payload, bindings$86, v_assert$87, v_p$86, v_base$71, v_open$71, v_errors$87, v_cam$81, v_surface$10, _cont$86, _err_cont$86);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9754,7 +9789,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_87 = _state$2;
         const _err_cont$87 = _State_87._10;
         const _cont$87 = _State_87._9;
-        const v_surface$12 = _State_87._8;
+        const v_surface$11 = _State_87._8;
         const v_cam$82 = _State_87._7;
         const v_errors$88 = _State_87._6;
         const v_open$72 = _State_87._5;
@@ -9762,29 +9797,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$87 = _State_87._3;
         const v_assert$88 = _State_87._2;
         const bindings$87 = _State_87._1;
-        const _p$39 = "定位项目";
-        const _bind$206 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$87, "getByLabel", [_p$39]);
-        let _tmp$286;
-        if (_bind$206.$tag === 1) {
-          const _ok = _bind$206;
-          _tmp$286 = _ok._0;
-        } else {
-          return _bind$206;
-        }
-        const _tmp$287 = _tmp$286;
-        const _p$40 = "vision";
-        const _bind$207 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$287, "selectOption", [_p$40]);
-        let _tmp$288;
+        const _bind$207 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$87, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$87, "probes"), "probe7")]);
+        let _tmp$287;
         if (_bind$207.$tag === 1) {
           const _ok = _bind$207;
-          _tmp$288 = _ok._0;
+          _tmp$287 = _ok._0;
         } else {
           return _bind$207;
         }
-        const _bind$208 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$288, (_cont_param$16) => {
+        const _bind$208 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$287, (_cont_param$16) => {
           let _err;
           _L$2: {
-            const _bind$209 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__86(_cont_param$16, bindings$87, v_assert$88, v_p$87, v_base$72, v_open$72, v_errors$88, v_cam$82, v_surface$12, _cont$87, _err_cont$87));
+            const _bind$209 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__86(_cont_param$16, bindings$87, v_assert$88, v_p$87, v_base$72, v_open$72, v_errors$88, v_cam$82, v_surface$11, _cont$87, _err_cont$87));
             let _bind$210;
             if (_bind$209.$tag === 1) {
               const _ok = _bind$209;
@@ -9805,18 +9829,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$87(_err);
         }, _err_cont$87);
-        let _tmp$289;
+        let _tmp$288;
         if (_bind$208.$tag === 1) {
           const _ok = _bind$208;
-          _tmp$289 = _ok._0;
+          _tmp$288 = _ok._0;
         } else {
           return _bind$208;
         }
-        const _tmp$290 = _tmp$289;
-        if (_tmp$290.$tag === 1) {
-          const _Some = _tmp$290;
+        const _tmp$289 = _tmp$288;
+        if (_tmp$289.$tag === 1) {
+          const _Some = _tmp$289;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__86(_payload, bindings$87, v_assert$88, v_p$87, v_base$72, v_open$72, v_errors$88, v_cam$82, v_surface$12, _cont$87, _err_cont$87);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__86(_payload, bindings$87, v_assert$88, v_p$87, v_base$72, v_open$72, v_errors$88, v_cam$82, v_surface$11, _cont$87, _err_cont$87);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9826,7 +9850,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_88 = _state$2;
         const _err_cont$88 = _State_88._10;
         const _cont$88 = _State_88._9;
-        const v_surface$13 = _State_88._8;
+        const v_surface$12 = _State_88._8;
         const v_cam$83 = _State_88._7;
         const v_errors$89 = _State_88._6;
         const v_open$73 = _State_88._5;
@@ -9834,48 +9858,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$88 = _State_88._3;
         const v_assert$89 = _State_88._2;
         const bindings$88 = _State_88._1;
-        const _cont_param$16 = _State_88._0;
-        const _bind$209 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$89, "equal", [_cont_param$16, 0]);
+        const _p$40 = "定位项目";
+        const _bind$209 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$88, "getByLabel", [_p$40]);
+        let _tmp$290;
         if (_bind$209.$tag === 1) {
           const _ok = _bind$209;
-          _ok._0;
+          _tmp$290 = _ok._0;
         } else {
           return _bind$209;
         }
-        const _p$41 = "#street-project-distribution";
-        const _bind$210 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$88, "locator", [_p$41]);
-        let _tmp$291;
+        const _tmp$291 = _tmp$290;
+        const _p$41 = "vision";
+        const _bind$210 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$291, "selectOption", [_p$41]);
+        let _tmp$292;
         if (_bind$210.$tag === 1) {
           const _ok = _bind$210;
-          _tmp$291 = _ok._0;
+          _tmp$292 = _ok._0;
         } else {
           return _bind$210;
         }
-        const _bind$211 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$291, "click", []);
-        let _tmp$292;
-        if (_bind$211.$tag === 1) {
-          const _ok = _bind$211;
-          _tmp$292 = _ok._0;
-        } else {
-          return _bind$211;
-        }
-        const _bind$212 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$292, (_cont_param$17) => {
+        const _bind$211 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$292, (_cont_param$16) => {
           let _err;
           _L$2: {
-            const _bind$213 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__87(_cont_param$17, bindings$88, v_assert$89, v_p$88, v_base$73, v_open$73, v_errors$89, v_cam$83, v_surface$13, _cont$88, _err_cont$88));
-            let _bind$214;
-            if (_bind$213.$tag === 1) {
-              const _ok = _bind$213;
-              _bind$214 = _ok._0;
+            const _bind$212 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__87(_cont_param$16, bindings$88, v_assert$89, v_p$88, v_base$73, v_open$73, v_errors$89, v_cam$83, v_surface$12, _cont$88, _err_cont$88));
+            let _bind$213;
+            if (_bind$212.$tag === 1) {
+              const _ok = _bind$212;
+              _bind$213 = _ok._0;
             } else {
-              const _err$2 = _bind$213;
+              const _err$2 = _bind$212;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$214 === undefined) {
+            if (_bind$213 === undefined) {
               return;
             } else {
-              const _Some = _bind$214;
+              const _Some = _bind$213;
               const _payload = _Some;
               _cont$88(_payload);
               return;
@@ -9884,17 +9902,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$88(_err);
         }, _err_cont$88);
         let _tmp$293;
-        if (_bind$212.$tag === 1) {
-          const _ok = _bind$212;
+        if (_bind$211.$tag === 1) {
+          const _ok = _bind$211;
           _tmp$293 = _ok._0;
         } else {
-          return _bind$212;
+          return _bind$211;
         }
         const _tmp$294 = _tmp$293;
         if (_tmp$294.$tag === 1) {
           const _Some = _tmp$294;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__87(_payload, bindings$88, v_assert$89, v_p$88, v_base$73, v_open$73, v_errors$89, v_cam$83, v_surface$13, _cont$88, _err_cont$88);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__87(_payload, bindings$88, v_assert$89, v_p$88, v_base$73, v_open$73, v_errors$89, v_cam$83, v_surface$12, _cont$88, _err_cont$88);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9904,7 +9922,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_89 = _state$2;
         const _err_cont$89 = _State_89._10;
         const _cont$89 = _State_89._9;
-        const v_surface$14 = _State_89._8;
+        const v_surface$13 = _State_89._8;
         const v_cam$84 = _State_89._7;
         const v_errors$90 = _State_89._6;
         const v_open$74 = _State_89._5;
@@ -9912,49 +9930,40 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$89 = _State_89._3;
         const v_assert$90 = _State_89._2;
         const bindings$89 = _State_89._1;
-        const _cont_param$17 = _State_89._0;
-        const _p$42 = "Overview must use the same isometric projection";
-        const _bind$213 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$90, "ok", [_cont_param$17, _p$42]);
+        const _p$42 = "#street-project-distribution";
+        const _bind$212 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$89, "locator", [_p$42]);
+        let _tmp$295;
+        if (_bind$212.$tag === 1) {
+          const _ok = _bind$212;
+          _tmp$295 = _ok._0;
+        } else {
+          return _bind$212;
+        }
+        const _bind$213 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$295, "click", []);
+        let _tmp$296;
         if (_bind$213.$tag === 1) {
           const _ok = _bind$213;
-          _ok._0;
+          _tmp$296 = _ok._0;
         } else {
           return _bind$213;
         }
-        const _p$43 = ".region-map";
-        const _bind$214 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$89, "locator", [_p$43]);
-        let _tmp$295;
-        if (_bind$214.$tag === 1) {
-          const _ok = _bind$214;
-          _tmp$295 = _ok._0;
-        } else {
-          return _bind$214;
-        }
-        const _bind$215 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$295, "count", []);
-        let _tmp$296;
-        if (_bind$215.$tag === 1) {
-          const _ok = _bind$215;
-          _tmp$296 = _ok._0;
-        } else {
-          return _bind$215;
-        }
-        const _bind$216 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$296, (_cont_param$18) => {
+        const _bind$214 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$296, (_cont_param$16) => {
           let _err;
           _L$2: {
-            const _bind$217 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__88(_cont_param$18, bindings$89, v_assert$90, v_p$89, v_base$74, v_open$74, v_errors$90, v_cam$84, v_surface$14, _cont$89, _err_cont$89));
-            let _bind$218;
-            if (_bind$217.$tag === 1) {
-              const _ok = _bind$217;
-              _bind$218 = _ok._0;
+            const _bind$215 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__88(_cont_param$16, bindings$89, v_assert$90, v_p$89, v_base$74, v_open$74, v_errors$90, v_cam$84, v_surface$13, _cont$89, _err_cont$89));
+            let _bind$216;
+            if (_bind$215.$tag === 1) {
+              const _ok = _bind$215;
+              _bind$216 = _ok._0;
             } else {
-              const _err$2 = _bind$217;
+              const _err$2 = _bind$215;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$218 === undefined) {
+            if (_bind$216 === undefined) {
               return;
             } else {
-              const _Some = _bind$218;
+              const _Some = _bind$216;
               const _payload = _Some;
               _cont$89(_payload);
               return;
@@ -9963,17 +9972,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$89(_err);
         }, _err_cont$89);
         let _tmp$297;
-        if (_bind$216.$tag === 1) {
-          const _ok = _bind$216;
+        if (_bind$214.$tag === 1) {
+          const _ok = _bind$214;
           _tmp$297 = _ok._0;
         } else {
-          return _bind$216;
+          return _bind$214;
         }
         const _tmp$298 = _tmp$297;
         if (_tmp$298.$tag === 1) {
           const _Some = _tmp$298;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__88(_payload, bindings$89, v_assert$90, v_p$89, v_base$74, v_open$74, v_errors$90, v_cam$84, v_surface$14, _cont$89, _err_cont$89);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__88(_payload, bindings$89, v_assert$90, v_p$89, v_base$74, v_open$74, v_errors$90, v_cam$84, v_surface$13, _cont$89, _err_cont$89);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -9983,7 +9992,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_90 = _state$2;
         const _err_cont$90 = _State_90._10;
         const _cont$90 = _State_90._9;
-        const v_native_angle = _State_90._8;
+        const v_surface$14 = _State_90._8;
         const v_cam$85 = _State_90._7;
         const v_errors$91 = _State_90._6;
         const v_open$75 = _State_90._5;
@@ -9991,9 +10000,24 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$90 = _State_90._3;
         const v_assert$91 = _State_90._2;
         const bindings$90 = _State_90._1;
-        const _cont_param$18 = _State_90._0;
-        const _tmp$299 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
-        const _bind$217 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$90, "url", []);
+        const _cont_param$16 = _State_90._0;
+        const _bind$215 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$91, "equal", [_cont_param$16, 0]);
+        if (_bind$215.$tag === 1) {
+          const _ok = _bind$215;
+          _ok._0;
+        } else {
+          return _bind$215;
+        }
+        const _p$43 = "#street-location";
+        const _bind$216 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$90, "locator", [_p$43]);
+        let _tmp$299;
+        if (_bind$216.$tag === 1) {
+          const _ok = _bind$216;
+          _tmp$299 = _ok._0;
+        } else {
+          return _bind$216;
+        }
+        const _bind$217 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$299, "click", []);
         let _tmp$300;
         if (_bind$217.$tag === 1) {
           const _ok = _bind$217;
@@ -10001,7 +10025,30 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$217;
         }
-        const _bind$218 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$299, [_tmp$300]);
+        const _bind$218 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$300, (_cont_param$17) => {
+          let _err;
+          _L$2: {
+            const _bind$219 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__89(_cont_param$17, bindings$90, v_assert$91, v_p$90, v_base$75, v_open$75, v_errors$91, v_cam$85, v_surface$14, _cont$90, _err_cont$90));
+            let _bind$220;
+            if (_bind$219.$tag === 1) {
+              const _ok = _bind$219;
+              _bind$220 = _ok._0;
+            } else {
+              const _err$2 = _bind$219;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$220 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$220;
+              const _payload = _Some;
+              _cont$90(_payload);
+              return;
+            }
+          }
+          _err_cont$90(_err);
+        }, _err_cont$90);
         let _tmp$301;
         if (_bind$218.$tag === 1) {
           const _ok = _bind$218;
@@ -10009,37 +10056,58 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$218;
         }
-        const _tmp$302 = _M0FP36vectie14moontown_2dweb6bridge3get(_tmp$301, "searchParams");
-        const _p$44 = "view";
-        const _bind$219 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$302, "get", [_p$44]);
-        let _tmp$303;
+        const _tmp$302 = _tmp$301;
+        if (_tmp$302.$tag === 1) {
+          const _Some = _tmp$302;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__89(_payload, bindings$90, v_assert$91, v_p$90, v_base$75, v_open$75, v_errors$91, v_cam$85, v_surface$14, _cont$90, _err_cont$90);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 91: {
+        const _State_91 = _state$2;
+        const _err_cont$91 = _State_91._10;
+        const _cont$91 = _State_91._9;
+        const v_surface$15 = _State_91._8;
+        const v_cam$86 = _State_91._7;
+        const v_errors$92 = _State_91._6;
+        const v_open$76 = _State_91._5;
+        const v_base$76 = _State_91._4;
+        const v_p$91 = _State_91._3;
+        const v_assert$92 = _State_91._2;
+        const bindings$91 = _State_91._1;
+        const _cont_param$17 = _State_91._0;
+        const _p$44 = "Overview must use the same isometric projection";
+        const _bind$219 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$92, "ok", [_cont_param$17, _p$44]);
         if (_bind$219.$tag === 1) {
           const _ok = _bind$219;
-          _tmp$303 = _ok._0;
+          _ok._0;
         } else {
           return _bind$219;
         }
-        const _tmp$304 = _tmp$303;
-        const _p$45 = "overview";
-        const _bind$220 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$91, "equal", [_tmp$304, _p$45]);
+        const _p$45 = ".region-map";
+        const _bind$220 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$91, "locator", [_p$45]);
+        let _tmp$303;
         if (_bind$220.$tag === 1) {
           const _ok = _bind$220;
-          _ok._0;
+          _tmp$303 = _ok._0;
         } else {
           return _bind$220;
         }
-        const _bind$221 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_native_angle, []);
-        let _tmp$305;
+        const _bind$221 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$303, "count", []);
+        let _tmp$304;
         if (_bind$221.$tag === 1) {
           const _ok = _bind$221;
-          _tmp$305 = _ok._0;
+          _tmp$304 = _ok._0;
         } else {
           return _bind$221;
         }
-        const _bind$222 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$305, (_cont_param$19) => {
+        const _bind$222 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$304, (_cont_param$18) => {
           let _err;
           _L$2: {
-            const _bind$223 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__89(_cont_param$19, bindings$90, v_assert$91, v_p$90, v_base$75, v_open$75, v_errors$91, v_cam$85, _cont_param$18, _cont$90, _err_cont$90));
+            const _bind$223 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__90(_cont_param$18, bindings$91, v_assert$92, v_p$91, v_base$76, v_open$76, v_errors$92, v_cam$86, v_surface$15, _cont$91, _err_cont$91));
             let _bind$224;
             if (_bind$223.$tag === 1) {
               const _ok = _bind$223;
@@ -10054,94 +10122,24 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$224;
               const _payload = _Some;
-              _cont$90(_payload);
-              return;
-            }
-          }
-          _err_cont$90(_err);
-        }, _err_cont$90);
-        let _tmp$306;
-        if (_bind$222.$tag === 1) {
-          const _ok = _bind$222;
-          _tmp$306 = _ok._0;
-        } else {
-          return _bind$222;
-        }
-        const _tmp$307 = _tmp$306;
-        if (_tmp$307.$tag === 1) {
-          const _Some = _tmp$307;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__89(_payload, bindings$90, v_assert$91, v_p$90, v_base$75, v_open$75, v_errors$91, v_cam$85, _cont_param$18, _cont$90, _err_cont$90);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
-      }
-      case 91: {
-        const _State_91 = _state$2;
-        const _err_cont$91 = _State_91._10;
-        const _cont$91 = _State_91._9;
-        const v_native_angle$2 = _State_91._8;
-        const v_cam$86 = _State_91._7;
-        const v_errors$92 = _State_91._6;
-        const v_open$76 = _State_91._5;
-        const v_base$76 = _State_91._4;
-        const v_p$91 = _State_91._3;
-        const v_assert$92 = _State_91._2;
-        const bindings$91 = _State_91._1;
-        const _p$46 = "#energy-valley-canvas";
-        const _bind$223 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$91, "locator", [_p$46]);
-        let _tmp$308;
-        if (_bind$223.$tag === 1) {
-          const _ok = _bind$223;
-          _tmp$308 = _ok._0;
-        } else {
-          return _bind$223;
-        }
-        const _bind$224 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$308, "elementHandle", []);
-        let _tmp$309;
-        if (_bind$224.$tag === 1) {
-          const _ok = _bind$224;
-          _tmp$309 = _ok._0;
-        } else {
-          return _bind$224;
-        }
-        const _bind$225 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$309, (_cont_param$19) => {
-          let _err;
-          _L$2: {
-            const _bind$226 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__90(_cont_param$19, bindings$91, v_assert$92, v_p$91, v_base$76, v_open$76, v_errors$92, v_cam$86, v_native_angle$2, _cont$91, _err_cont$91));
-            let _bind$227;
-            if (_bind$226.$tag === 1) {
-              const _ok = _bind$226;
-              _bind$227 = _ok._0;
-            } else {
-              const _err$2 = _bind$226;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$227 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$227;
-              const _payload = _Some;
               _cont$91(_payload);
               return;
             }
           }
           _err_cont$91(_err);
         }, _err_cont$91);
-        let _tmp$310;
-        if (_bind$225.$tag === 1) {
-          const _ok = _bind$225;
-          _tmp$310 = _ok._0;
+        let _tmp$305;
+        if (_bind$222.$tag === 1) {
+          const _ok = _bind$222;
+          _tmp$305 = _ok._0;
         } else {
-          return _bind$225;
+          return _bind$222;
         }
-        const _tmp$311 = _tmp$310;
-        if (_tmp$311.$tag === 1) {
-          const _Some = _tmp$311;
+        const _tmp$306 = _tmp$305;
+        if (_tmp$306.$tag === 1) {
+          const _Some = _tmp$306;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__90(_payload, bindings$91, v_assert$92, v_p$91, v_base$76, v_open$76, v_errors$92, v_cam$86, v_native_angle$2, _cont$91, _err_cont$91);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__90(_payload, bindings$91, v_assert$92, v_p$91, v_base$76, v_open$76, v_errors$92, v_cam$86, v_surface$15, _cont$91, _err_cont$91);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10151,7 +10149,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_92 = _state$2;
         const _err_cont$92 = _State_92._10;
         const _cont$92 = _State_92._9;
-        const v_native_angle$3 = _State_92._8;
+        const v_native_angle = _State_92._8;
         const v_cam$87 = _State_92._7;
         const v_errors$93 = _State_92._6;
         const v_open$77 = _State_92._5;
@@ -10159,38 +10157,44 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$92 = _State_92._3;
         const v_assert$93 = _State_92._2;
         const bindings$92 = _State_92._1;
-        const _bind$226 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$92, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$92, "probes"), "probe6")]);
-        let _tmp$312;
+        const _cont_param$18 = _State_92._0;
+        const _tmp$307 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
+        const _bind$223 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$92, "url", []);
+        let _tmp$308;
+        if (_bind$223.$tag === 1) {
+          const _ok = _bind$223;
+          _tmp$308 = _ok._0;
+        } else {
+          return _bind$223;
+        }
+        const _bind$224 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$307, [_tmp$308]);
+        let _tmp$309;
+        if (_bind$224.$tag === 1) {
+          const _ok = _bind$224;
+          _tmp$309 = _ok._0;
+        } else {
+          return _bind$224;
+        }
+        const _tmp$310 = _M0FP36vectie14moontown_2dweb6bridge3get(_tmp$309, "searchParams");
+        const _p$46 = "view";
+        const _bind$225 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$310, "get", [_p$46]);
+        let _tmp$311;
+        if (_bind$225.$tag === 1) {
+          const _ok = _bind$225;
+          _tmp$311 = _ok._0;
+        } else {
+          return _bind$225;
+        }
+        const _tmp$312 = _tmp$311;
+        const _p$47 = "overview";
+        const _bind$226 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$93, "equal", [_tmp$312, _p$47]);
         if (_bind$226.$tag === 1) {
           const _ok = _bind$226;
-          _tmp$312 = _ok._0;
+          _ok._0;
         } else {
           return _bind$226;
         }
-        const _bind$227 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$312, (_cont_param$19) => {
-          let _err;
-          _L$2: {
-            const _bind$228 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__91(_cont_param$19, bindings$92, v_assert$93, v_p$92, v_base$77, v_open$77, v_errors$93, v_cam$87, v_native_angle$3, _cont$92, _err_cont$92));
-            let _bind$229;
-            if (_bind$228.$tag === 1) {
-              const _ok = _bind$228;
-              _bind$229 = _ok._0;
-            } else {
-              const _err$2 = _bind$228;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$229 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$229;
-              const _payload = _Some;
-              _cont$92(_payload);
-              return;
-            }
-          }
-          _err_cont$92(_err);
-        }, _err_cont$92);
+        const _bind$227 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_native_angle, []);
         let _tmp$313;
         if (_bind$227.$tag === 1) {
           const _ok = _bind$227;
@@ -10198,11 +10202,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$227;
         }
-        const _tmp$314 = _tmp$313;
-        if (_tmp$314.$tag === 1) {
-          const _Some = _tmp$314;
+        const _bind$228 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$313, (_cont_param$19) => {
+          let _err;
+          _L$2: {
+            const _bind$229 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__91(_cont_param$19, bindings$92, v_assert$93, v_p$92, v_base$77, v_open$77, v_errors$93, v_cam$87, _cont_param$18, _cont$92, _err_cont$92));
+            let _bind$230;
+            if (_bind$229.$tag === 1) {
+              const _ok = _bind$229;
+              _bind$230 = _ok._0;
+            } else {
+              const _err$2 = _bind$229;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$230 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$230;
+              const _payload = _Some;
+              _cont$92(_payload);
+              return;
+            }
+          }
+          _err_cont$92(_err);
+        }, _err_cont$92);
+        let _tmp$314;
+        if (_bind$228.$tag === 1) {
+          const _ok = _bind$228;
+          _tmp$314 = _ok._0;
+        } else {
+          return _bind$228;
+        }
+        const _tmp$315 = _tmp$314;
+        if (_tmp$315.$tag === 1) {
+          const _Some = _tmp$315;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__91(_payload, bindings$92, v_assert$93, v_p$92, v_base$77, v_open$77, v_errors$93, v_cam$87, v_native_angle$3, _cont$92, _err_cont$92);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__91(_payload, bindings$92, v_assert$93, v_p$92, v_base$77, v_open$77, v_errors$93, v_cam$87, _cont_param$18, _cont$92, _err_cont$92);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10212,7 +10247,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_93 = _state$2;
         const _err_cont$93 = _State_93._10;
         const _cont$93 = _State_93._9;
-        const v_native_angle$4 = _State_93._8;
+        const v_native_angle$2 = _State_93._8;
         const v_cam$88 = _State_93._7;
         const v_errors$94 = _State_93._6;
         const v_open$78 = _State_93._5;
@@ -10220,56 +10255,40 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$93 = _State_93._3;
         const v_assert$94 = _State_93._2;
         const bindings$93 = _State_93._1;
-        const _cont_param$19 = _State_93._0;
-        const _bind$228 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$94, "equal", [_cont_param$19, 0]);
-        if (_bind$228.$tag === 1) {
-          const _ok = _bind$228;
-          _ok._0;
-        } else {
-          return _bind$228;
-        }
-        const _bind$229 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$94, "deepEqual", [v_errors$94, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
+        const _p$48 = "#energy-valley-canvas";
+        const _bind$229 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$93, "locator", [_p$48]);
+        let _tmp$316;
         if (_bind$229.$tag === 1) {
           const _ok = _bind$229;
-          _ok._0;
+          _tmp$316 = _ok._0;
         } else {
           return _bind$229;
         }
-        const _tmp$315 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
-        const _p$47 = "viewport.html?view=region&district=robotics";
-        const _bind$230 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$315, [_p$47, v_base$78]);
-        let _tmp$316;
+        const _bind$230 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$316, "elementHandle", []);
+        let _tmp$317;
         if (_bind$230.$tag === 1) {
           const _ok = _bind$230;
-          _tmp$316 = _ok._0;
+          _tmp$317 = _ok._0;
         } else {
           return _bind$230;
         }
-        const _bind$231 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_open$78, [_M0FP36vectie14moontown_2dweb6bridge3get(_tmp$316, "href")]);
-        let _tmp$317;
-        if (_bind$231.$tag === 1) {
-          const _ok = _bind$231;
-          _tmp$317 = _ok._0;
-        } else {
-          return _bind$231;
-        }
-        const _bind$232 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$317, (_cont_param$20) => {
+        const _bind$231 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$317, (_cont_param$19) => {
           let _err;
           _L$2: {
-            const _bind$233 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__92(_cont_param$20, bindings$93, v_assert$94, v_p$93, v_base$78, v_open$78, v_errors$94, v_cam$88, v_native_angle$4, _cont$93, _err_cont$93));
-            let _bind$234;
-            if (_bind$233.$tag === 1) {
-              const _ok = _bind$233;
-              _bind$234 = _ok._0;
+            const _bind$232 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__92(_cont_param$19, bindings$93, v_assert$94, v_p$93, v_base$78, v_open$78, v_errors$94, v_cam$88, v_native_angle$2, _cont$93, _err_cont$93));
+            let _bind$233;
+            if (_bind$232.$tag === 1) {
+              const _ok = _bind$232;
+              _bind$233 = _ok._0;
             } else {
-              const _err$2 = _bind$233;
+              const _err$2 = _bind$232;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$234 === undefined) {
+            if (_bind$233 === undefined) {
               return;
             } else {
-              const _Some = _bind$234;
+              const _Some = _bind$233;
               const _payload = _Some;
               _cont$93(_payload);
               return;
@@ -10278,17 +10297,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$93(_err);
         }, _err_cont$93);
         let _tmp$318;
-        if (_bind$232.$tag === 1) {
-          const _ok = _bind$232;
+        if (_bind$231.$tag === 1) {
+          const _ok = _bind$231;
           _tmp$318 = _ok._0;
         } else {
-          return _bind$232;
+          return _bind$231;
         }
         const _tmp$319 = _tmp$318;
         if (_tmp$319.$tag === 1) {
           const _Some = _tmp$319;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__92(_payload, bindings$93, v_assert$94, v_p$93, v_base$78, v_open$78, v_errors$94, v_cam$88, v_native_angle$4, _cont$93, _err_cont$93);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__92(_payload, bindings$93, v_assert$94, v_p$93, v_base$78, v_open$78, v_errors$94, v_cam$88, v_native_angle$2, _cont$93, _err_cont$93);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10298,7 +10317,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const _State_94 = _state$2;
         const _err_cont$94 = _State_94._10;
         const _cont$94 = _State_94._9;
-        const v_native_angle$5 = _State_94._8;
+        const v_native_angle$3 = _State_94._8;
         const v_cam$89 = _State_94._7;
         const v_errors$95 = _State_94._6;
         const v_open$79 = _State_94._5;
@@ -10306,40 +10325,31 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$94 = _State_94._3;
         const v_assert$95 = _State_94._2;
         const bindings$94 = _State_94._1;
-        const _p$48 = "dialog[open]";
-        const _bind$233 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$94, "locator", [_p$48]);
+        const _bind$232 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$94, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$94, "probes"), "probe6")]);
         let _tmp$320;
-        if (_bind$233.$tag === 1) {
-          const _ok = _bind$233;
+        if (_bind$232.$tag === 1) {
+          const _ok = _bind$232;
           _tmp$320 = _ok._0;
         } else {
-          return _bind$233;
+          return _bind$232;
         }
-        const _bind$234 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$320, "count", []);
-        let _tmp$321;
-        if (_bind$234.$tag === 1) {
-          const _ok = _bind$234;
-          _tmp$321 = _ok._0;
-        } else {
-          return _bind$234;
-        }
-        const _bind$235 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$321, (_cont_param$20) => {
+        const _bind$233 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$320, (_cont_param$19) => {
           let _err;
           _L$2: {
-            const _bind$236 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__93(_cont_param$20, bindings$94, v_assert$95, v_p$94, v_base$79, v_open$79, v_errors$95, v_cam$89, v_native_angle$5, _cont$94, _err_cont$94));
-            let _bind$237;
-            if (_bind$236.$tag === 1) {
-              const _ok = _bind$236;
-              _bind$237 = _ok._0;
+            const _bind$234 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__93(_cont_param$19, bindings$94, v_assert$95, v_p$94, v_base$79, v_open$79, v_errors$95, v_cam$89, v_native_angle$3, _cont$94, _err_cont$94));
+            let _bind$235;
+            if (_bind$234.$tag === 1) {
+              const _ok = _bind$234;
+              _bind$235 = _ok._0;
             } else {
-              const _err$2 = _bind$236;
+              const _err$2 = _bind$234;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$237 === undefined) {
+            if (_bind$235 === undefined) {
               return;
             } else {
-              const _Some = _bind$237;
+              const _Some = _bind$235;
               const _payload = _Some;
               _cont$94(_payload);
               return;
@@ -10347,18 +10357,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$94(_err);
         }, _err_cont$94);
-        let _tmp$322;
-        if (_bind$235.$tag === 1) {
-          const _ok = _bind$235;
-          _tmp$322 = _ok._0;
+        let _tmp$321;
+        if (_bind$233.$tag === 1) {
+          const _ok = _bind$233;
+          _tmp$321 = _ok._0;
         } else {
-          return _bind$235;
+          return _bind$233;
         }
-        const _tmp$323 = _tmp$322;
-        if (_tmp$323.$tag === 1) {
-          const _Some = _tmp$323;
+        const _tmp$322 = _tmp$321;
+        if (_tmp$322.$tag === 1) {
+          const _Some = _tmp$322;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__93(_payload, bindings$94, v_assert$95, v_p$94, v_base$79, v_open$79, v_errors$95, v_cam$89, v_native_angle$5, _cont$94, _err_cont$94);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__93(_payload, bindings$94, v_assert$95, v_p$94, v_base$79, v_open$79, v_errors$95, v_cam$89, v_native_angle$3, _cont$94, _err_cont$94);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10366,10 +10376,9 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 95: {
         const _State_95 = _state$2;
-        const _err_cont$95 = _State_95._11;
-        const _cont$95 = _State_95._10;
-        const v_touch = _State_95._9;
-        const v_native_angle$6 = _State_95._8;
+        const _err_cont$95 = _State_95._10;
+        const _cont$95 = _State_95._9;
+        const v_native_angle$4 = _State_95._8;
         const v_cam$90 = _State_95._7;
         const v_errors$96 = _State_95._6;
         const v_open$80 = _State_95._5;
@@ -10377,8 +10386,24 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$95 = _State_95._3;
         const v_assert$96 = _State_95._2;
         const bindings$95 = _State_95._1;
-        const _p$49 = "touchEnd";
-        const _bind$236 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch, [_p$49, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
+        const _cont_param$19 = _State_95._0;
+        const _bind$234 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$96, "equal", [_cont_param$19, 0]);
+        if (_bind$234.$tag === 1) {
+          const _ok = _bind$234;
+          _ok._0;
+        } else {
+          return _bind$234;
+        }
+        const _bind$235 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$96, "deepEqual", [v_errors$96, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
+        if (_bind$235.$tag === 1) {
+          const _ok = _bind$235;
+          _ok._0;
+        } else {
+          return _bind$235;
+        }
+        const _tmp$323 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
+        const _p$49 = "viewport.html?view=region&district=robotics";
+        const _bind$236 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$323, [_p$49, v_base$80]);
         let _tmp$324;
         if (_bind$236.$tag === 1) {
           const _ok = _bind$236;
@@ -10386,30 +10411,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$236;
         }
-        const _bind$237 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$324, (_cont_param$20) => {
-          let _err;
-          _L$2: {
-            const _bind$238 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__94(_cont_param$20, bindings$95, v_assert$96, v_p$95, v_base$80, v_open$80, v_errors$96, v_cam$90, v_native_angle$6, _cont$95, _err_cont$95));
-            let _bind$239;
-            if (_bind$238.$tag === 1) {
-              const _ok = _bind$238;
-              _bind$239 = _ok._0;
-            } else {
-              const _err$2 = _bind$238;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$239 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$239;
-              const _payload = _Some;
-              _cont$95(_payload);
-              return;
-            }
-          }
-          _err_cont$95(_err);
-        }, _err_cont$95);
+        const _bind$237 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_open$80, [_M0FP36vectie14moontown_2dweb6bridge3get(_tmp$324, "href")]);
         let _tmp$325;
         if (_bind$237.$tag === 1) {
           const _ok = _bind$237;
@@ -10417,11 +10419,42 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$237;
         }
-        const _tmp$326 = _tmp$325;
-        if (_tmp$326.$tag === 1) {
-          const _Some = _tmp$326;
+        const _bind$238 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$325, (_cont_param$20) => {
+          let _err;
+          _L$2: {
+            const _bind$239 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__94(_cont_param$20, bindings$95, v_assert$96, v_p$95, v_base$80, v_open$80, v_errors$96, v_cam$90, v_native_angle$4, _cont$95, _err_cont$95));
+            let _bind$240;
+            if (_bind$239.$tag === 1) {
+              const _ok = _bind$239;
+              _bind$240 = _ok._0;
+            } else {
+              const _err$2 = _bind$239;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$240 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$240;
+              const _payload = _Some;
+              _cont$95(_payload);
+              return;
+            }
+          }
+          _err_cont$95(_err);
+        }, _err_cont$95);
+        let _tmp$326;
+        if (_bind$238.$tag === 1) {
+          const _ok = _bind$238;
+          _tmp$326 = _ok._0;
+        } else {
+          return _bind$238;
+        }
+        const _tmp$327 = _tmp$326;
+        if (_tmp$327.$tag === 1) {
+          const _Some = _tmp$327;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__94(_payload, bindings$95, v_assert$96, v_p$95, v_base$80, v_open$80, v_errors$96, v_cam$90, v_native_angle$6, _cont$95, _err_cont$95);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__94(_payload, bindings$95, v_assert$96, v_p$95, v_base$80, v_open$80, v_errors$96, v_cam$90, v_native_angle$4, _cont$95, _err_cont$95);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10429,11 +10462,9 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 96: {
         const _State_96 = _state$2;
-        const _err_cont$96 = _State_96._12;
-        const _cont$96 = _State_96._11;
-        const v_drag = _State_96._10;
-        const v_touch$2 = _State_96._9;
-        const v_native_angle$7 = _State_96._8;
+        const _err_cont$96 = _State_96._10;
+        const _cont$96 = _State_96._9;
+        const v_native_angle$5 = _State_96._8;
         const v_cam$91 = _State_96._7;
         const v_errors$97 = _State_96._6;
         const v_open$81 = _State_96._5;
@@ -10441,38 +10472,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$96 = _State_96._3;
         const v_assert$97 = _State_96._2;
         const bindings$96 = _State_96._1;
-        const _bind$238 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$96, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$96, "probes"), "probe5"), _M0FP36vectie14moontown_2dweb6bridge3get(v_drag, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
-        let _tmp$327;
-        if (_bind$238.$tag === 1) {
-          const _ok = _bind$238;
-          _tmp$327 = _ok._0;
-        } else {
-          return _bind$238;
-        }
-        const _bind$239 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$327, (_cont_param$20) => {
-          let _err;
-          _L$2: {
-            const _bind$240 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(_cont_param$20, bindings$96, v_assert$97, v_p$96, v_base$81, v_open$81, v_errors$97, v_cam$91, v_native_angle$7, v_touch$2, _cont$96, _err_cont$96));
-            let _bind$241;
-            if (_bind$240.$tag === 1) {
-              const _ok = _bind$240;
-              _bind$241 = _ok._0;
-            } else {
-              const _err$2 = _bind$240;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$241 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$241;
-              const _payload = _Some;
-              _cont$96(_payload);
-              return;
-            }
-          }
-          _err_cont$96(_err);
-        }, _err_cont$96);
+        const _p$50 = "dialog[open]";
+        const _bind$239 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$96, "locator", [_p$50]);
         let _tmp$328;
         if (_bind$239.$tag === 1) {
           const _ok = _bind$239;
@@ -10480,61 +10481,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$239;
         }
-        const _tmp$329 = _tmp$328;
-        if (_tmp$329.$tag === 1) {
-          const _Some = _tmp$329;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(_payload, bindings$96, v_assert$97, v_p$96, v_base$81, v_open$81, v_errors$97, v_cam$91, v_native_angle$7, v_touch$2, _cont$96, _err_cont$96);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
-      }
-      case 97: {
-        const _$42$while_97 = _state$2;
-        const _err_cont$97 = _$42$while_97._13;
-        const _cont$97 = _$42$while_97._12;
-        const first_1966 = _$42$while_97._11;
-        const v_i$8 = _$42$while_97._10;
-        const v_drag$2 = _$42$while_97._9;
-        const v_touch$3 = _$42$while_97._8;
-        const v_native_angle$8 = _$42$while_97._7;
-        const v_cam$92 = _$42$while_97._6;
-        const v_errors$98 = _$42$while_97._5;
-        const v_open$82 = _$42$while_97._4;
-        const v_base$82 = _$42$while_97._3;
-        const v_p$97 = _$42$while_97._2;
-        const v_assert$98 = _$42$while_97._1;
-        const bindings$97 = _$42$while_97._0;
-        if (first_1966.val) {
-          first_1966.val = false;
-        } else {
-          v_i$8.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i$8.val, 1);
-          v_i$8.val;
-        }
-        const _p$50 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i$8.val, 6, "<=");
-        if (!_M0FP36vectie14moontown_2dweb6bridge5truth(_p$50)) {
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96(undefined, bindings$97, v_assert$98, v_p$97, v_base$82, v_open$82, v_errors$98, v_cam$92, v_native_angle$8, v_touch$3, v_drag$2, _cont$97, _err_cont$97);
-          continue _L;
-        }
-        const _p$51 = "touchMove";
-        const _p$52 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$8.val) * _M0FP36vectie14moontown_2dweb6bridge6number(7);
-        const _tmp$330 = _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3add(400, _p$52), 385]);
-        const _tmp$331 = _M0FP36vectie14moontown_2dweb6bridge6number(560);
-        const _p$53 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$8.val) * _M0FP36vectie14moontown_2dweb6bridge6number(7);
-        const _p$54 = _tmp$331 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$53);
-        const _bind$240 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$3, [_p$51, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$330, _M0FP36vectie14moontown_2dweb6bridge4list([_p$54, 385])])]);
-        let _tmp$332;
+        const _bind$240 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$328, "count", []);
+        let _tmp$329;
         if (_bind$240.$tag === 1) {
           const _ok = _bind$240;
-          _tmp$332 = _ok._0;
+          _tmp$329 = _ok._0;
         } else {
           return _bind$240;
         }
-        const _bind$241 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$332, (_cont_param$20) => {
+        const _bind$241 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$329, (_cont_param$20) => {
           let _err;
           _L$2: {
-            const _bind$242 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98(_cont_param$20, bindings$97, v_assert$98, v_p$97, v_base$82, v_open$82, v_errors$98, v_cam$92, v_native_angle$8, v_touch$3, v_drag$2, v_i$8, first_1966, _cont$97, _err_cont$97));
+            const _bind$242 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(_cont_param$20, bindings$96, v_assert$97, v_p$96, v_base$81, v_open$81, v_errors$97, v_cam$91, v_native_angle$5, _cont$96, _err_cont$96));
             let _bind$243;
             if (_bind$242.$tag === 1) {
               const _ok = _bind$242;
@@ -10549,6 +10507,69 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$243;
               const _payload = _Some;
+              _cont$96(_payload);
+              return;
+            }
+          }
+          _err_cont$96(_err);
+        }, _err_cont$96);
+        let _tmp$330;
+        if (_bind$241.$tag === 1) {
+          const _ok = _bind$241;
+          _tmp$330 = _ok._0;
+        } else {
+          return _bind$241;
+        }
+        const _tmp$331 = _tmp$330;
+        if (_tmp$331.$tag === 1) {
+          const _Some = _tmp$331;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__95(_payload, bindings$96, v_assert$97, v_p$96, v_base$81, v_open$81, v_errors$97, v_cam$91, v_native_angle$5, _cont$96, _err_cont$96);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 97: {
+        const _State_97 = _state$2;
+        const _err_cont$97 = _State_97._11;
+        const _cont$97 = _State_97._10;
+        const v_touch = _State_97._9;
+        const v_native_angle$6 = _State_97._8;
+        const v_cam$92 = _State_97._7;
+        const v_errors$98 = _State_97._6;
+        const v_open$82 = _State_97._5;
+        const v_base$82 = _State_97._4;
+        const v_p$97 = _State_97._3;
+        const v_assert$98 = _State_97._2;
+        const bindings$97 = _State_97._1;
+        const _p$51 = "touchEnd";
+        const _bind$242 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch, [_p$51, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
+        let _tmp$332;
+        if (_bind$242.$tag === 1) {
+          const _ok = _bind$242;
+          _tmp$332 = _ok._0;
+        } else {
+          return _bind$242;
+        }
+        const _bind$243 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$332, (_cont_param$20) => {
+          let _err;
+          _L$2: {
+            const _bind$244 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96(_cont_param$20, bindings$97, v_assert$98, v_p$97, v_base$82, v_open$82, v_errors$98, v_cam$92, v_native_angle$6, _cont$97, _err_cont$97));
+            let _bind$245;
+            if (_bind$244.$tag === 1) {
+              const _ok = _bind$244;
+              _bind$245 = _ok._0;
+            } else {
+              const _err$2 = _bind$244;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$245 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$245;
+              const _payload = _Some;
               _cont$97(_payload);
               return;
             }
@@ -10556,17 +10577,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$97(_err);
         }, _err_cont$97);
         let _tmp$333;
-        if (_bind$241.$tag === 1) {
-          const _ok = _bind$241;
+        if (_bind$243.$tag === 1) {
+          const _ok = _bind$243;
           _tmp$333 = _ok._0;
         } else {
-          return _bind$241;
+          return _bind$243;
         }
         const _tmp$334 = _tmp$333;
         if (_tmp$334.$tag === 1) {
           const _Some = _tmp$334;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98(_payload, bindings$97, v_assert$98, v_p$97, v_base$82, v_open$82, v_errors$98, v_cam$92, v_native_angle$8, v_touch$3, v_drag$2, v_i$8, first_1966, _cont$97, _err_cont$97);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__96(_payload, bindings$97, v_assert$98, v_p$97, v_base$82, v_open$82, v_errors$98, v_cam$92, v_native_angle$6, _cont$97, _err_cont$97);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10574,13 +10595,11 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 98: {
         const _State_98 = _state$2;
-        const _err_cont$98 = _State_98._14;
-        const _cont$98 = _State_98._13;
-        const first_1966$2 = _State_98._12;
-        const v_i$9 = _State_98._11;
-        const v_drag$3 = _State_98._10;
-        const v_touch$4 = _State_98._9;
-        const v_native_angle$9 = _State_98._8;
+        const _err_cont$98 = _State_98._12;
+        const _cont$98 = _State_98._11;
+        const v_drag = _State_98._10;
+        const v_touch$2 = _State_98._9;
+        const v_native_angle$7 = _State_98._8;
         const v_cam$93 = _State_98._7;
         const v_errors$99 = _State_98._6;
         const v_open$83 = _State_98._5;
@@ -10588,67 +10607,146 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$98 = _State_98._3;
         const v_assert$99 = _State_98._2;
         const bindings$98 = _State_98._1;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__97(bindings$98, v_assert$99, v_p$98, v_base$83, v_open$83, v_errors$99, v_cam$93, v_native_angle$9, v_touch$4, v_drag$3, v_i$9, first_1966$2, _cont$98, _err_cont$98);
-        continue _L;
-      }
-      case 99: {
-        const _State_99 = _state$2;
-        const _err_cont$99 = _State_99._14;
-        const _cont$99 = _State_99._13;
-        const v_anchor = _State_99._12;
-        const v_drag$4 = _State_99._11;
-        const v_touch$5 = _State_99._10;
-        const v_world = _State_99._9;
-        const v_native_angle$10 = _State_99._8;
-        const v_cam$94 = _State_99._7;
-        const v_errors$100 = _State_99._6;
-        const v_open$84 = _State_99._5;
-        const v_base$84 = _State_99._4;
-        const v_p$99 = _State_99._3;
-        const v_assert$100 = _State_99._2;
-        const bindings$99 = _State_99._1;
-        const _cont_param$20 = _State_99._0;
-        const _bind$242 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_world, [_cont_param$20, 480, 385]);
-        let v_point;
-        if (_bind$242.$tag === 1) {
-          const _ok = _bind$242;
-          v_point = _ok._0;
-        } else {
-          return _bind$242;
-        }
-        const _tmp$335 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-        const _p$55 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, _M0FP36vectie14moontown_2dweb6bridge4text(0))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_anchor, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
-        const _p$56 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, _M0FP36vectie14moontown_2dweb6bridge4text(1))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_anchor, _M0FP36vectie14moontown_2dweb6bridge4text(1)));
-        const _bind$243 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$335, "hypot", [_p$55, _p$56]);
-        let _tmp$336;
-        if (_bind$243.$tag === 1) {
-          const _ok = _bind$243;
-          _tmp$336 = _ok._0;
-        } else {
-          return _bind$243;
-        }
-        const _p$57 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$336, 0.01, "<");
-        const _bind$244 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$100, "ok", [_p$57]);
+        const _bind$244 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$98, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$98, "probes"), "probe5"), _M0FP36vectie14moontown_2dweb6bridge3get(v_drag, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
+        let _tmp$335;
         if (_bind$244.$tag === 1) {
           const _ok = _bind$244;
-          _ok._0;
+          _tmp$335 = _ok._0;
         } else {
           return _bind$244;
         }
-        const v_i$10 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(1);
-        const first_1966$3 = new _M0TPB8MutLocalGbE(true);
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__97(bindings$99, v_assert$100, v_p$99, v_base$84, v_open$84, v_errors$100, v_cam$94, v_native_angle$10, v_touch$5, v_drag$4, v_i$10, first_1966$3, _cont$99, _err_cont$99);
-        continue _L;
+        const _bind$245 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$335, (_cont_param$20) => {
+          let _err;
+          _L$2: {
+            const _bind$246 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__97(_cont_param$20, bindings$98, v_assert$99, v_p$98, v_base$83, v_open$83, v_errors$99, v_cam$93, v_native_angle$7, v_touch$2, _cont$98, _err_cont$98));
+            let _bind$247;
+            if (_bind$246.$tag === 1) {
+              const _ok = _bind$246;
+              _bind$247 = _ok._0;
+            } else {
+              const _err$2 = _bind$246;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$247 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$247;
+              const _payload = _Some;
+              _cont$98(_payload);
+              return;
+            }
+          }
+          _err_cont$98(_err);
+        }, _err_cont$98);
+        let _tmp$336;
+        if (_bind$245.$tag === 1) {
+          const _ok = _bind$245;
+          _tmp$336 = _ok._0;
+        } else {
+          return _bind$245;
+        }
+        const _tmp$337 = _tmp$336;
+        if (_tmp$337.$tag === 1) {
+          const _Some = _tmp$337;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__97(_payload, bindings$98, v_assert$99, v_p$98, v_base$83, v_open$83, v_errors$99, v_cam$93, v_native_angle$7, v_touch$2, _cont$98, _err_cont$98);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 99: {
+        const _$42$while_99 = _state$2;
+        const _err_cont$99 = _$42$while_99._13;
+        const _cont$99 = _$42$while_99._12;
+        const first_1966 = _$42$while_99._11;
+        const v_i$8 = _$42$while_99._10;
+        const v_drag$2 = _$42$while_99._9;
+        const v_touch$3 = _$42$while_99._8;
+        const v_native_angle$8 = _$42$while_99._7;
+        const v_cam$94 = _$42$while_99._6;
+        const v_errors$100 = _$42$while_99._5;
+        const v_open$84 = _$42$while_99._4;
+        const v_base$84 = _$42$while_99._3;
+        const v_p$99 = _$42$while_99._2;
+        const v_assert$100 = _$42$while_99._1;
+        const bindings$99 = _$42$while_99._0;
+        if (first_1966.val) {
+          first_1966.val = false;
+        } else {
+          v_i$8.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i$8.val, 1);
+          v_i$8.val;
+        }
+        const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i$8.val, 6, "<=");
+        if (!_M0FP36vectie14moontown_2dweb6bridge5truth(_p$52)) {
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__98(undefined, bindings$99, v_assert$100, v_p$99, v_base$84, v_open$84, v_errors$100, v_cam$94, v_native_angle$8, v_touch$3, v_drag$2, _cont$99, _err_cont$99);
+          continue _L;
+        }
+        const _p$53 = "touchMove";
+        const _p$54 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$8.val) * _M0FP36vectie14moontown_2dweb6bridge6number(7);
+        const _tmp$338 = _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3add(400, _p$54), 385]);
+        const _tmp$339 = _M0FP36vectie14moontown_2dweb6bridge6number(560);
+        const _p$55 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$8.val) * _M0FP36vectie14moontown_2dweb6bridge6number(7);
+        const _p$56 = _tmp$339 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$55);
+        const _bind$246 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$3, [_p$53, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$338, _M0FP36vectie14moontown_2dweb6bridge4list([_p$56, 385])])]);
+        let _tmp$340;
+        if (_bind$246.$tag === 1) {
+          const _ok = _bind$246;
+          _tmp$340 = _ok._0;
+        } else {
+          return _bind$246;
+        }
+        const _bind$247 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$340, (_cont_param$20) => {
+          let _err;
+          _L$2: {
+            const _bind$248 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__100(_cont_param$20, bindings$99, v_assert$100, v_p$99, v_base$84, v_open$84, v_errors$100, v_cam$94, v_native_angle$8, v_touch$3, v_drag$2, v_i$8, first_1966, _cont$99, _err_cont$99));
+            let _bind$249;
+            if (_bind$248.$tag === 1) {
+              const _ok = _bind$248;
+              _bind$249 = _ok._0;
+            } else {
+              const _err$2 = _bind$248;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$249 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$249;
+              const _payload = _Some;
+              _cont$99(_payload);
+              return;
+            }
+          }
+          _err_cont$99(_err);
+        }, _err_cont$99);
+        let _tmp$341;
+        if (_bind$247.$tag === 1) {
+          const _ok = _bind$247;
+          _tmp$341 = _ok._0;
+        } else {
+          return _bind$247;
+        }
+        const _tmp$342 = _tmp$341;
+        if (_tmp$342.$tag === 1) {
+          const _Some = _tmp$342;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__100(_payload, bindings$99, v_assert$100, v_p$99, v_base$84, v_open$84, v_errors$100, v_cam$94, v_native_angle$8, v_touch$3, v_drag$2, v_i$8, first_1966, _cont$99, _err_cont$99);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
       }
       case 100: {
         const _State_100 = _state$2;
         const _err_cont$100 = _State_100._14;
         const _cont$100 = _State_100._13;
-        const v_anchor$2 = _State_100._12;
-        const v_drag$5 = _State_100._11;
-        const v_touch$6 = _State_100._10;
-        const v_world$2 = _State_100._9;
-        const v_native_angle$11 = _State_100._8;
+        const first_1966$2 = _State_100._12;
+        const v_i$9 = _State_100._11;
+        const v_drag$3 = _State_100._10;
+        const v_touch$4 = _State_100._9;
+        const v_native_angle$9 = _State_100._8;
         const v_cam$95 = _State_100._7;
         const v_errors$101 = _State_100._6;
         const v_open$85 = _State_100._5;
@@ -10656,64 +10754,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$100 = _State_100._3;
         const v_assert$101 = _State_100._2;
         const bindings$100 = _State_100._1;
-        const _bind$245 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$95, []);
-        let _tmp$337;
-        if (_bind$245.$tag === 1) {
-          const _ok = _bind$245;
-          _tmp$337 = _ok._0;
-        } else {
-          return _bind$245;
-        }
-        const _bind$246 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$337, (_cont_param$21) => {
-          let _err;
-          _L$2: {
-            const _bind$247 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__99(_cont_param$21, bindings$100, v_assert$101, v_p$100, v_base$85, v_open$85, v_errors$101, v_cam$95, v_native_angle$11, v_world$2, v_touch$6, v_drag$5, v_anchor$2, _cont$100, _err_cont$100));
-            let _bind$248;
-            if (_bind$247.$tag === 1) {
-              const _ok = _bind$247;
-              _bind$248 = _ok._0;
-            } else {
-              const _err$2 = _bind$247;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$248 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$248;
-              const _payload = _Some;
-              _cont$100(_payload);
-              return;
-            }
-          }
-          _err_cont$100(_err);
-        }, _err_cont$100);
-        let _tmp$338;
-        if (_bind$246.$tag === 1) {
-          const _ok = _bind$246;
-          _tmp$338 = _ok._0;
-        } else {
-          return _bind$246;
-        }
-        const _tmp$339 = _tmp$338;
-        if (_tmp$339.$tag === 1) {
-          const _Some = _tmp$339;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS809State__99(_payload, bindings$100, v_assert$101, v_p$100, v_base$85, v_open$85, v_errors$101, v_cam$95, v_native_angle$11, v_world$2, v_touch$6, v_drag$5, v_anchor$2, _cont$100, _err_cont$100);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__99(bindings$100, v_assert$101, v_p$100, v_base$85, v_open$85, v_errors$101, v_cam$95, v_native_angle$9, v_touch$4, v_drag$3, v_i$9, first_1966$2, _cont$100, _err_cont$100);
+        continue _L;
       }
       case 101: {
         const _State_101 = _state$2;
         const _err_cont$101 = _State_101._14;
         const _cont$101 = _State_101._13;
-        const v_anchor$3 = _State_101._12;
-        const v_drag$6 = _State_101._11;
-        const v_touch$7 = _State_101._10;
-        const v_world$3 = _State_101._9;
-        const v_native_angle$12 = _State_101._8;
+        const v_anchor = _State_101._12;
+        const v_drag$4 = _State_101._11;
+        const v_touch$5 = _State_101._10;
+        const v_world = _State_101._9;
+        const v_native_angle$10 = _State_101._8;
         const v_cam$96 = _State_101._7;
         const v_errors$102 = _State_101._6;
         const v_open$86 = _State_101._5;
@@ -10721,115 +10773,80 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$101 = _State_101._3;
         const v_assert$102 = _State_101._2;
         const bindings$101 = _State_101._1;
-        const _bind$247 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$101, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$101, "probes"), "probe4"), _M0FP36vectie14moontown_2dweb6bridge3get(v_drag$6, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
-        let _tmp$340;
-        if (_bind$247.$tag === 1) {
-          const _ok = _bind$247;
-          _tmp$340 = _ok._0;
-        } else {
-          return _bind$247;
-        }
-        const _bind$248 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$340, (_cont_param$21) => {
-          let _err;
-          _L$2: {
-            const _bind$249 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__100(_cont_param$21, bindings$101, v_assert$102, v_p$101, v_base$86, v_open$86, v_errors$102, v_cam$96, v_native_angle$12, v_world$3, v_touch$7, v_drag$6, v_anchor$3, _cont$101, _err_cont$101));
-            let _bind$250;
-            if (_bind$249.$tag === 1) {
-              const _ok = _bind$249;
-              _bind$250 = _ok._0;
-            } else {
-              const _err$2 = _bind$249;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$250 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$250;
-              const _payload = _Some;
-              _cont$101(_payload);
-              return;
-            }
-          }
-          _err_cont$101(_err);
-        }, _err_cont$101);
-        let _tmp$341;
+        const _cont_param$20 = _State_101._0;
+        const _bind$248 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_world, [_cont_param$20, 480, 385]);
+        let v_point;
         if (_bind$248.$tag === 1) {
           const _ok = _bind$248;
-          _tmp$341 = _ok._0;
+          v_point = _ok._0;
         } else {
           return _bind$248;
         }
-        const _tmp$342 = _tmp$341;
-        if (_tmp$342.$tag === 1) {
-          const _Some = _tmp$342;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__100(_payload, bindings$101, v_assert$102, v_p$101, v_base$86, v_open$86, v_errors$102, v_cam$96, v_native_angle$12, v_world$3, v_touch$7, v_drag$6, v_anchor$3, _cont$101, _err_cont$101);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
-      }
-      case 102: {
-        const _$42$while_102 = _state$2;
-        const _err_cont$102 = _$42$while_102._15;
-        const _cont$102 = _$42$while_102._14;
-        const first_1726 = _$42$while_102._13;
-        const v_i$11 = _$42$while_102._12;
-        const v_anchor$4 = _$42$while_102._11;
-        const v_drag$7 = _$42$while_102._10;
-        const v_touch$8 = _$42$while_102._9;
-        const v_world$4 = _$42$while_102._8;
-        const v_native_angle$13 = _$42$while_102._7;
-        const v_cam$97 = _$42$while_102._6;
-        const v_errors$103 = _$42$while_102._5;
-        const v_open$87 = _$42$while_102._4;
-        const v_base$87 = _$42$while_102._3;
-        const v_p$102 = _$42$while_102._2;
-        const v_assert$103 = _$42$while_102._1;
-        const bindings$102 = _$42$while_102._0;
-        if (first_1726.val) {
-          first_1726.val = false;
-        } else {
-          v_i$11.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i$11.val, 1);
-          v_i$11.val;
-        }
-        const _p$58 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i$11.val, 5, "<=");
-        if (!_M0FP36vectie14moontown_2dweb6bridge5truth(_p$58)) {
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__101(undefined, bindings$102, v_assert$103, v_p$102, v_base$87, v_open$87, v_errors$103, v_cam$97, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, _cont$102, _err_cont$102);
-          continue _L;
-        }
-        const _p$59 = "touchMove";
-        const _tmp$343 = _M0FP36vectie14moontown_2dweb6bridge6number(420);
-        const _p$60 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$11.val) * _M0FP36vectie14moontown_2dweb6bridge6number(4);
-        const _p$61 = _tmp$343 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$60);
-        const _tmp$344 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$61, _M0FP36vectie14moontown_2dweb6bridge3add(380, v_i$11.val)]);
-        const _p$62 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$11.val) * _M0FP36vectie14moontown_2dweb6bridge6number(4);
-        const _bind$249 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$8, [_p$59, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$344, _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3add(540, _p$62), _M0FP36vectie14moontown_2dweb6bridge3add(380, v_i$11.val)])])]);
-        let _tmp$345;
+        const _tmp$343 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _p$57 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, _M0FP36vectie14moontown_2dweb6bridge4text(0))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_anchor, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
+        const _p$58 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, _M0FP36vectie14moontown_2dweb6bridge4text(1))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_anchor, _M0FP36vectie14moontown_2dweb6bridge4text(1)));
+        const _bind$249 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$343, "hypot", [_p$57, _p$58]);
+        let _tmp$344;
         if (_bind$249.$tag === 1) {
           const _ok = _bind$249;
-          _tmp$345 = _ok._0;
+          _tmp$344 = _ok._0;
         } else {
           return _bind$249;
         }
-        const _bind$250 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$345, (_cont_param$21) => {
+        const _p$59 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$344, 0.01, "<");
+        const _bind$250 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$102, "ok", [_p$59]);
+        if (_bind$250.$tag === 1) {
+          const _ok = _bind$250;
+          _ok._0;
+        } else {
+          return _bind$250;
+        }
+        const v_i$10 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(1);
+        const first_1966$3 = new _M0TPB8MutLocalGbE(true);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8012_2awhile__99(bindings$101, v_assert$102, v_p$101, v_base$86, v_open$86, v_errors$102, v_cam$96, v_native_angle$10, v_touch$5, v_drag$4, v_i$10, first_1966$3, _cont$101, _err_cont$101);
+        continue _L;
+      }
+      case 102: {
+        const _State_102 = _state$2;
+        const _err_cont$102 = _State_102._14;
+        const _cont$102 = _State_102._13;
+        const v_anchor$2 = _State_102._12;
+        const v_drag$5 = _State_102._11;
+        const v_touch$6 = _State_102._10;
+        const v_world$2 = _State_102._9;
+        const v_native_angle$11 = _State_102._8;
+        const v_cam$97 = _State_102._7;
+        const v_errors$103 = _State_102._6;
+        const v_open$87 = _State_102._5;
+        const v_base$87 = _State_102._4;
+        const v_p$102 = _State_102._3;
+        const v_assert$103 = _State_102._2;
+        const bindings$102 = _State_102._1;
+        const _bind$251 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$97, []);
+        let _tmp$345;
+        if (_bind$251.$tag === 1) {
+          const _ok = _bind$251;
+          _tmp$345 = _ok._0;
+        } else {
+          return _bind$251;
+        }
+        const _bind$252 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$345, (_cont_param$21) => {
           let _err;
           _L$2: {
-            const _bind$251 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103(_cont_param$21, bindings$102, v_assert$103, v_p$102, v_base$87, v_open$87, v_errors$103, v_cam$97, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, v_i$11, first_1726, _cont$102, _err_cont$102));
-            let _bind$252;
-            if (_bind$251.$tag === 1) {
-              const _ok = _bind$251;
-              _bind$252 = _ok._0;
+            const _bind$253 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__101(_cont_param$21, bindings$102, v_assert$103, v_p$102, v_base$87, v_open$87, v_errors$103, v_cam$97, v_native_angle$11, v_world$2, v_touch$6, v_drag$5, v_anchor$2, _cont$102, _err_cont$102));
+            let _bind$254;
+            if (_bind$253.$tag === 1) {
+              const _ok = _bind$253;
+              _bind$254 = _ok._0;
             } else {
-              const _err$2 = _bind$251;
+              const _err$2 = _bind$253;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$252 === undefined) {
+            if (_bind$254 === undefined) {
               return;
             } else {
-              const _Some = _bind$252;
+              const _Some = _bind$254;
               const _payload = _Some;
               _cont$102(_payload);
               return;
@@ -10838,17 +10855,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$102(_err);
         }, _err_cont$102);
         let _tmp$346;
-        if (_bind$250.$tag === 1) {
-          const _ok = _bind$250;
+        if (_bind$252.$tag === 1) {
+          const _ok = _bind$252;
           _tmp$346 = _ok._0;
         } else {
-          return _bind$250;
+          return _bind$252;
         }
         const _tmp$347 = _tmp$346;
         if (_tmp$347.$tag === 1) {
           const _Some = _tmp$347;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103(_payload, bindings$102, v_assert$103, v_p$102, v_base$87, v_open$87, v_errors$103, v_cam$97, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, v_i$11, first_1726, _cont$102, _err_cont$102);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__101(_payload, bindings$102, v_assert$103, v_p$102, v_base$87, v_open$87, v_errors$103, v_cam$97, v_native_angle$11, v_world$2, v_touch$6, v_drag$5, v_anchor$2, _cont$102, _err_cont$102);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -10856,15 +10873,13 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 103: {
         const _State_103 = _state$2;
-        const _err_cont$103 = _State_103._16;
-        const _cont$103 = _State_103._15;
-        const first_1726$2 = _State_103._14;
-        const v_i$12 = _State_103._13;
-        const v_anchor$5 = _State_103._12;
-        const v_drag$8 = _State_103._11;
-        const v_touch$9 = _State_103._10;
-        const v_world$5 = _State_103._9;
-        const v_native_angle$14 = _State_103._8;
+        const _err_cont$103 = _State_103._14;
+        const _cont$103 = _State_103._13;
+        const v_anchor$3 = _State_103._12;
+        const v_drag$6 = _State_103._11;
+        const v_touch$7 = _State_103._10;
+        const v_world$3 = _State_103._9;
+        const v_native_angle$12 = _State_103._8;
         const v_cam$98 = _State_103._7;
         const v_errors$104 = _State_103._6;
         const v_open$88 = _State_103._5;
@@ -10872,38 +10887,150 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$103 = _State_103._3;
         const v_assert$104 = _State_103._2;
         const bindings$103 = _State_103._1;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__102(bindings$103, v_assert$104, v_p$103, v_base$88, v_open$88, v_errors$104, v_cam$98, v_native_angle$14, v_world$5, v_touch$9, v_drag$8, v_anchor$5, v_i$12, first_1726$2, _cont$103, _err_cont$103);
-        continue _L;
+        const _bind$253 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$103, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$103, "probes"), "probe4"), _M0FP36vectie14moontown_2dweb6bridge3get(v_drag$6, _M0FP36vectie14moontown_2dweb6bridge4text(2))]);
+        let _tmp$348;
+        if (_bind$253.$tag === 1) {
+          const _ok = _bind$253;
+          _tmp$348 = _ok._0;
+        } else {
+          return _bind$253;
+        }
+        const _bind$254 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$348, (_cont_param$21) => {
+          let _err;
+          _L$2: {
+            const _bind$255 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__102(_cont_param$21, bindings$103, v_assert$104, v_p$103, v_base$88, v_open$88, v_errors$104, v_cam$98, v_native_angle$12, v_world$3, v_touch$7, v_drag$6, v_anchor$3, _cont$103, _err_cont$103));
+            let _bind$256;
+            if (_bind$255.$tag === 1) {
+              const _ok = _bind$255;
+              _bind$256 = _ok._0;
+            } else {
+              const _err$2 = _bind$255;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$256 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$256;
+              const _payload = _Some;
+              _cont$103(_payload);
+              return;
+            }
+          }
+          _err_cont$103(_err);
+        }, _err_cont$103);
+        let _tmp$349;
+        if (_bind$254.$tag === 1) {
+          const _ok = _bind$254;
+          _tmp$349 = _ok._0;
+        } else {
+          return _bind$254;
+        }
+        const _tmp$350 = _tmp$349;
+        if (_tmp$350.$tag === 1) {
+          const _Some = _tmp$350;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__102(_payload, bindings$103, v_assert$104, v_p$103, v_base$88, v_open$88, v_errors$104, v_cam$98, v_native_angle$12, v_world$3, v_touch$7, v_drag$6, v_anchor$3, _cont$103, _err_cont$103);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
       }
       case 104: {
-        const _State_104 = _state$2;
-        const _err_cont$104 = _State_104._14;
-        const _cont$104 = _State_104._13;
-        const v_anchor$6 = _State_104._12;
-        const v_drag$9 = _State_104._11;
-        const v_touch$10 = _State_104._10;
-        const v_world$6 = _State_104._9;
-        const v_native_angle$15 = _State_104._8;
-        const v_cam$99 = _State_104._7;
-        const v_errors$105 = _State_104._6;
-        const v_open$89 = _State_104._5;
-        const v_base$89 = _State_104._4;
-        const v_p$104 = _State_104._3;
-        const v_assert$105 = _State_104._2;
-        const bindings$104 = _State_104._1;
-        const v_i$13 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(1);
-        const first_1726$3 = new _M0TPB8MutLocalGbE(true);
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__102(bindings$104, v_assert$105, v_p$104, v_base$89, v_open$89, v_errors$105, v_cam$99, v_native_angle$15, v_world$6, v_touch$10, v_drag$9, v_anchor$6, v_i$13, first_1726$3, _cont$104, _err_cont$104);
-        continue _L;
+        const _$42$while_104 = _state$2;
+        const _err_cont$104 = _$42$while_104._15;
+        const _cont$104 = _$42$while_104._14;
+        const first_1726 = _$42$while_104._13;
+        const v_i$11 = _$42$while_104._12;
+        const v_anchor$4 = _$42$while_104._11;
+        const v_drag$7 = _$42$while_104._10;
+        const v_touch$8 = _$42$while_104._9;
+        const v_world$4 = _$42$while_104._8;
+        const v_native_angle$13 = _$42$while_104._7;
+        const v_cam$99 = _$42$while_104._6;
+        const v_errors$105 = _$42$while_104._5;
+        const v_open$89 = _$42$while_104._4;
+        const v_base$89 = _$42$while_104._3;
+        const v_p$104 = _$42$while_104._2;
+        const v_assert$105 = _$42$while_104._1;
+        const bindings$104 = _$42$while_104._0;
+        if (first_1726.val) {
+          first_1726.val = false;
+        } else {
+          v_i$11.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_i$11.val, 1);
+          v_i$11.val;
+        }
+        const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i$11.val, 5, "<=");
+        if (!_M0FP36vectie14moontown_2dweb6bridge5truth(_p$60)) {
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__103(undefined, bindings$104, v_assert$105, v_p$104, v_base$89, v_open$89, v_errors$105, v_cam$99, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, _cont$104, _err_cont$104);
+          continue _L;
+        }
+        const _p$61 = "touchMove";
+        const _tmp$351 = _M0FP36vectie14moontown_2dweb6bridge6number(420);
+        const _p$62 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$11.val) * _M0FP36vectie14moontown_2dweb6bridge6number(4);
+        const _p$63 = _tmp$351 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$62);
+        const _tmp$352 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$63, _M0FP36vectie14moontown_2dweb6bridge3add(380, v_i$11.val)]);
+        const _p$64 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i$11.val) * _M0FP36vectie14moontown_2dweb6bridge6number(4);
+        const _bind$255 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$8, [_p$61, _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$352, _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3add(540, _p$64), _M0FP36vectie14moontown_2dweb6bridge3add(380, v_i$11.val)])])]);
+        let _tmp$353;
+        if (_bind$255.$tag === 1) {
+          const _ok = _bind$255;
+          _tmp$353 = _ok._0;
+        } else {
+          return _bind$255;
+        }
+        const _bind$256 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$353, (_cont_param$21) => {
+          let _err;
+          _L$2: {
+            const _bind$257 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(_cont_param$21, bindings$104, v_assert$105, v_p$104, v_base$89, v_open$89, v_errors$105, v_cam$99, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, v_i$11, first_1726, _cont$104, _err_cont$104));
+            let _bind$258;
+            if (_bind$257.$tag === 1) {
+              const _ok = _bind$257;
+              _bind$258 = _ok._0;
+            } else {
+              const _err$2 = _bind$257;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$258 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$258;
+              const _payload = _Some;
+              _cont$104(_payload);
+              return;
+            }
+          }
+          _err_cont$104(_err);
+        }, _err_cont$104);
+        let _tmp$354;
+        if (_bind$256.$tag === 1) {
+          const _ok = _bind$256;
+          _tmp$354 = _ok._0;
+        } else {
+          return _bind$256;
+        }
+        const _tmp$355 = _tmp$354;
+        if (_tmp$355.$tag === 1) {
+          const _Some = _tmp$355;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(_payload, bindings$104, v_assert$105, v_p$104, v_base$89, v_open$89, v_errors$105, v_cam$99, v_native_angle$13, v_world$4, v_touch$8, v_drag$7, v_anchor$4, v_i$11, first_1726, _cont$104, _err_cont$104);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
       }
       case 105: {
         const _State_105 = _state$2;
-        const _err_cont$105 = _State_105._13;
-        const _cont$105 = _State_105._12;
-        const v_before = _State_105._11;
-        const v_touch$11 = _State_105._10;
-        const v_world$7 = _State_105._9;
-        const v_native_angle$16 = _State_105._8;
+        const _err_cont$105 = _State_105._16;
+        const _cont$105 = _State_105._15;
+        const first_1726$2 = _State_105._14;
+        const v_i$12 = _State_105._13;
+        const v_anchor$5 = _State_105._12;
+        const v_drag$8 = _State_105._11;
+        const v_touch$9 = _State_105._10;
+        const v_world$5 = _State_105._9;
+        const v_native_angle$14 = _State_105._8;
         const v_cam$100 = _State_105._7;
         const v_errors$106 = _State_105._6;
         const v_open$90 = _State_105._5;
@@ -10911,93 +11038,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$105 = _State_105._3;
         const v_assert$106 = _State_105._2;
         const bindings$105 = _State_105._1;
-        const _cont_param$21 = _State_105._0;
-        const _tmp$348 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-        const _p$63 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_before, _M0FP36vectie14moontown_2dweb6bridge4text(0))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_cont_param$21, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
-        const _p$64 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$63) * _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_cont_param$21, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
-        const _p$65 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$64) - _M0FP36vectie14moontown_2dweb6bridge6number(24);
-        const _bind$251 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$348, "abs", [_p$65]);
-        let _tmp$349;
-        if (_bind$251.$tag === 1) {
-          const _ok = _bind$251;
-          _tmp$349 = _ok._0;
-        } else {
-          return _bind$251;
-        }
-        const _p$66 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$349, 0.01, "<");
-        const _bind$252 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$106, "ok", [_p$66]);
-        if (_bind$252.$tag === 1) {
-          const _ok = _bind$252;
-          _ok._0;
-        } else {
-          return _bind$252;
-        }
-        const _bind$253 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_world$7, [_cont_param$21, 480, 380]);
-        let v_anchor$7;
-        if (_bind$253.$tag === 1) {
-          const _ok = _bind$253;
-          v_anchor$7 = _ok._0;
-        } else {
-          return _bind$253;
-        }
-        const _p$67 = "touchStart";
-        const _bind$254 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$11, [_p$67, _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge4list([420, 380]), _M0FP36vectie14moontown_2dweb6bridge4list([540, 380])])]);
-        let _tmp$350;
-        if (_bind$254.$tag === 1) {
-          const _ok = _bind$254;
-          _tmp$350 = _ok._0;
-        } else {
-          return _bind$254;
-        }
-        const _bind$255 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$350, (_cont_param$22) => {
-          let _err;
-          _L$2: {
-            const _bind$256 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__104(_cont_param$22, bindings$105, v_assert$106, v_p$105, v_base$90, v_open$90, v_errors$106, v_cam$100, v_native_angle$16, v_world$7, v_touch$11, _cont_param$21, v_anchor$7, _cont$105, _err_cont$105));
-            let _bind$257;
-            if (_bind$256.$tag === 1) {
-              const _ok = _bind$256;
-              _bind$257 = _ok._0;
-            } else {
-              const _err$2 = _bind$256;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$257 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$257;
-              const _payload = _Some;
-              _cont$105(_payload);
-              return;
-            }
-          }
-          _err_cont$105(_err);
-        }, _err_cont$105);
-        let _tmp$351;
-        if (_bind$255.$tag === 1) {
-          const _ok = _bind$255;
-          _tmp$351 = _ok._0;
-        } else {
-          return _bind$255;
-        }
-        const _tmp$352 = _tmp$351;
-        if (_tmp$352.$tag === 1) {
-          const _Some = _tmp$352;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__104(_payload, bindings$105, v_assert$106, v_p$105, v_base$90, v_open$90, v_errors$106, v_cam$100, v_native_angle$16, v_world$7, v_touch$11, _cont_param$21, v_anchor$7, _cont$105, _err_cont$105);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__104(bindings$105, v_assert$106, v_p$105, v_base$90, v_open$90, v_errors$106, v_cam$100, v_native_angle$14, v_world$5, v_touch$9, v_drag$8, v_anchor$5, v_i$12, first_1726$2, _cont$105, _err_cont$105);
+        continue _L;
       }
       case 106: {
         const _State_106 = _state$2;
-        const _err_cont$106 = _State_106._13;
-        const _cont$106 = _State_106._12;
-        const v_before$2 = _State_106._11;
-        const v_touch$12 = _State_106._10;
-        const v_world$8 = _State_106._9;
-        const v_native_angle$17 = _State_106._8;
+        const _err_cont$106 = _State_106._14;
+        const _cont$106 = _State_106._13;
+        const v_anchor$6 = _State_106._12;
+        const v_drag$9 = _State_106._11;
+        const v_touch$10 = _State_106._10;
+        const v_world$6 = _State_106._9;
+        const v_native_angle$15 = _State_106._8;
         const v_cam$101 = _State_106._7;
         const v_errors$107 = _State_106._6;
         const v_open$91 = _State_106._5;
@@ -11005,63 +11057,19 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$106 = _State_106._3;
         const v_assert$107 = _State_106._2;
         const bindings$106 = _State_106._1;
-        const _bind$256 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$101, []);
-        let _tmp$353;
-        if (_bind$256.$tag === 1) {
-          const _ok = _bind$256;
-          _tmp$353 = _ok._0;
-        } else {
-          return _bind$256;
-        }
-        const _bind$257 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$353, (_cont_param$22) => {
-          let _err;
-          _L$2: {
-            const _bind$258 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(_cont_param$22, bindings$106, v_assert$107, v_p$106, v_base$91, v_open$91, v_errors$107, v_cam$101, v_native_angle$17, v_world$8, v_touch$12, v_before$2, _cont$106, _err_cont$106));
-            let _bind$259;
-            if (_bind$258.$tag === 1) {
-              const _ok = _bind$258;
-              _bind$259 = _ok._0;
-            } else {
-              const _err$2 = _bind$258;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$259 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$259;
-              const _payload = _Some;
-              _cont$106(_payload);
-              return;
-            }
-          }
-          _err_cont$106(_err);
-        }, _err_cont$106);
-        let _tmp$354;
-        if (_bind$257.$tag === 1) {
-          const _ok = _bind$257;
-          _tmp$354 = _ok._0;
-        } else {
-          return _bind$257;
-        }
-        const _tmp$355 = _tmp$354;
-        if (_tmp$355.$tag === 1) {
-          const _Some = _tmp$355;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__105(_payload, bindings$106, v_assert$107, v_p$106, v_base$91, v_open$91, v_errors$107, v_cam$101, v_native_angle$17, v_world$8, v_touch$12, v_before$2, _cont$106, _err_cont$106);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
+        const v_i$13 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(1);
+        const first_1726$3 = new _M0TPB8MutLocalGbE(true);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8013_2awhile__104(bindings$106, v_assert$107, v_p$106, v_base$91, v_open$91, v_errors$107, v_cam$101, v_native_angle$15, v_world$6, v_touch$10, v_drag$9, v_anchor$6, v_i$13, first_1726$3, _cont$106, _err_cont$106);
+        continue _L;
       }
       case 107: {
         const _State_107 = _state$2;
         const _err_cont$107 = _State_107._13;
         const _cont$107 = _State_107._12;
-        const v_before$3 = _State_107._11;
-        const v_touch$13 = _State_107._10;
-        const v_world$9 = _State_107._9;
-        const v_native_angle$18 = _State_107._8;
+        const v_before = _State_107._11;
+        const v_touch$11 = _State_107._10;
+        const v_world$7 = _State_107._9;
+        const v_native_angle$16 = _State_107._8;
         const v_cam$102 = _State_107._7;
         const v_errors$108 = _State_107._6;
         const v_open$92 = _State_107._5;
@@ -11069,82 +11077,48 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$107 = _State_107._3;
         const v_assert$108 = _State_107._2;
         const bindings$107 = _State_107._1;
-        const _bind$258 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$107, "mouse"), "up", []);
-        let _tmp$356;
+        const _cont_param$21 = _State_107._0;
+        const _tmp$356 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _p$65 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_before, _M0FP36vectie14moontown_2dweb6bridge4text(0))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_cont_param$21, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
+        const _p$66 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$65) * _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_cont_param$21, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
+        const _p$67 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$66) - _M0FP36vectie14moontown_2dweb6bridge6number(24);
+        const _bind$257 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$356, "abs", [_p$67]);
+        let _tmp$357;
+        if (_bind$257.$tag === 1) {
+          const _ok = _bind$257;
+          _tmp$357 = _ok._0;
+        } else {
+          return _bind$257;
+        }
+        const _p$68 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$357, 0.01, "<");
+        const _bind$258 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$108, "ok", [_p$68]);
         if (_bind$258.$tag === 1) {
           const _ok = _bind$258;
-          _tmp$356 = _ok._0;
+          _ok._0;
         } else {
           return _bind$258;
         }
-        const _bind$259 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$356, (_cont_param$22) => {
-          let _err;
-          _L$2: {
-            const _bind$260 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(_cont_param$22, bindings$107, v_assert$108, v_p$107, v_base$92, v_open$92, v_errors$108, v_cam$102, v_native_angle$18, v_world$9, v_touch$13, v_before$3, _cont$107, _err_cont$107));
-            let _bind$261;
-            if (_bind$260.$tag === 1) {
-              const _ok = _bind$260;
-              _bind$261 = _ok._0;
-            } else {
-              const _err$2 = _bind$260;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$261 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$261;
-              const _payload = _Some;
-              _cont$107(_payload);
-              return;
-            }
-          }
-          _err_cont$107(_err);
-        }, _err_cont$107);
-        let _tmp$357;
+        const _bind$259 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_world$7, [_cont_param$21, 480, 380]);
+        let v_anchor$7;
         if (_bind$259.$tag === 1) {
           const _ok = _bind$259;
-          _tmp$357 = _ok._0;
+          v_anchor$7 = _ok._0;
         } else {
           return _bind$259;
         }
-        const _tmp$358 = _tmp$357;
-        if (_tmp$358.$tag === 1) {
-          const _Some = _tmp$358;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(_payload, bindings$107, v_assert$108, v_p$107, v_base$92, v_open$92, v_errors$108, v_cam$102, v_native_angle$18, v_world$9, v_touch$13, v_before$3, _cont$107, _err_cont$107);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
-      }
-      case 108: {
-        const _State_108 = _state$2;
-        const _err_cont$108 = _State_108._13;
-        const _cont$108 = _State_108._12;
-        const v_before$4 = _State_108._11;
-        const v_touch$14 = _State_108._10;
-        const v_world$10 = _State_108._9;
-        const v_native_angle$19 = _State_108._8;
-        const v_cam$103 = _State_108._7;
-        const v_errors$109 = _State_108._6;
-        const v_open$93 = _State_108._5;
-        const v_base$93 = _State_108._4;
-        const v_p$108 = _State_108._3;
-        const v_assert$109 = _State_108._2;
-        const bindings$108 = _State_108._1;
-        const _bind$260 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$108, "mouse"), "move", [529, 427, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "steps", _1: 30 }], 1))]);
-        let _tmp$359;
+        const _p$69 = "touchStart";
+        const _bind$260 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_touch$11, [_p$69, _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge4list([420, 380]), _M0FP36vectie14moontown_2dweb6bridge4list([540, 380])])]);
+        let _tmp$358;
         if (_bind$260.$tag === 1) {
           const _ok = _bind$260;
-          _tmp$359 = _ok._0;
+          _tmp$358 = _ok._0;
         } else {
           return _bind$260;
         }
-        const _bind$261 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$359, (_cont_param$22) => {
+        const _bind$261 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$358, (_cont_param$22) => {
           let _err;
           _L$2: {
-            const _bind$262 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__107(_cont_param$22, bindings$108, v_assert$109, v_p$108, v_base$93, v_open$93, v_errors$109, v_cam$103, v_native_angle$19, v_world$10, v_touch$14, v_before$4, _cont$108, _err_cont$108));
+            const _bind$262 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(_cont_param$22, bindings$107, v_assert$108, v_p$107, v_base$92, v_open$92, v_errors$108, v_cam$102, v_native_angle$16, v_world$7, v_touch$11, _cont_param$21, v_anchor$7, _cont$107, _err_cont$107));
             let _bind$263;
             if (_bind$262.$tag === 1) {
               const _ok = _bind$262;
@@ -11159,56 +11133,56 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$263;
               const _payload = _Some;
-              _cont$108(_payload);
+              _cont$107(_payload);
               return;
             }
           }
-          _err_cont$108(_err);
-        }, _err_cont$108);
-        let _tmp$360;
+          _err_cont$107(_err);
+        }, _err_cont$107);
+        let _tmp$359;
         if (_bind$261.$tag === 1) {
           const _ok = _bind$261;
-          _tmp$360 = _ok._0;
+          _tmp$359 = _ok._0;
         } else {
           return _bind$261;
         }
-        const _tmp$361 = _tmp$360;
-        if (_tmp$361.$tag === 1) {
-          const _Some = _tmp$361;
+        const _tmp$360 = _tmp$359;
+        if (_tmp$360.$tag === 1) {
+          const _Some = _tmp$360;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__107(_payload, bindings$108, v_assert$109, v_p$108, v_base$93, v_open$93, v_errors$109, v_cam$103, v_native_angle$19, v_world$10, v_touch$14, v_before$4, _cont$108, _err_cont$108);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__106(_payload, bindings$107, v_assert$108, v_p$107, v_base$92, v_open$92, v_errors$108, v_cam$102, v_native_angle$16, v_world$7, v_touch$11, _cont_param$21, v_anchor$7, _cont$107, _err_cont$107);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }
-      case 109: {
-        const _State_109 = _state$2;
-        const _err_cont$109 = _State_109._13;
-        const _cont$109 = _State_109._12;
-        const v_before$5 = _State_109._11;
-        const v_touch$15 = _State_109._10;
-        const v_world$11 = _State_109._9;
-        const v_native_angle$20 = _State_109._8;
-        const v_cam$104 = _State_109._7;
-        const v_errors$110 = _State_109._6;
-        const v_open$94 = _State_109._5;
-        const v_base$94 = _State_109._4;
-        const v_p$109 = _State_109._3;
-        const v_assert$110 = _State_109._2;
-        const bindings$109 = _State_109._1;
-        const _bind$262 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$109, "mouse"), "down", []);
-        let _tmp$362;
+      case 108: {
+        const _State_108 = _state$2;
+        const _err_cont$108 = _State_108._13;
+        const _cont$108 = _State_108._12;
+        const v_before$2 = _State_108._11;
+        const v_touch$12 = _State_108._10;
+        const v_world$8 = _State_108._9;
+        const v_native_angle$17 = _State_108._8;
+        const v_cam$103 = _State_108._7;
+        const v_errors$109 = _State_108._6;
+        const v_open$93 = _State_108._5;
+        const v_base$93 = _State_108._4;
+        const v_p$108 = _State_108._3;
+        const v_assert$109 = _State_108._2;
+        const bindings$108 = _State_108._1;
+        const _bind$262 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$103, []);
+        let _tmp$361;
         if (_bind$262.$tag === 1) {
           const _ok = _bind$262;
-          _tmp$362 = _ok._0;
+          _tmp$361 = _ok._0;
         } else {
           return _bind$262;
         }
-        const _bind$263 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$362, (_cont_param$22) => {
+        const _bind$263 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$361, (_cont_param$22) => {
           let _err;
           _L$2: {
-            const _bind$264 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__108(_cont_param$22, bindings$109, v_assert$110, v_p$109, v_base$94, v_open$94, v_errors$110, v_cam$104, v_native_angle$20, v_world$11, v_touch$15, v_before$5, _cont$109, _err_cont$109));
+            const _bind$264 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__107(_cont_param$22, bindings$108, v_assert$109, v_p$108, v_base$93, v_open$93, v_errors$109, v_cam$103, v_native_angle$17, v_world$8, v_touch$12, v_before$2, _cont$108, _err_cont$108));
             let _bind$265;
             if (_bind$264.$tag === 1) {
               const _ok = _bind$264;
@@ -11223,56 +11197,56 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$265;
               const _payload = _Some;
-              _cont$109(_payload);
+              _cont$108(_payload);
               return;
             }
           }
-          _err_cont$109(_err);
-        }, _err_cont$109);
-        let _tmp$363;
+          _err_cont$108(_err);
+        }, _err_cont$108);
+        let _tmp$362;
         if (_bind$263.$tag === 1) {
           const _ok = _bind$263;
-          _tmp$363 = _ok._0;
+          _tmp$362 = _ok._0;
         } else {
           return _bind$263;
         }
-        const _tmp$364 = _tmp$363;
-        if (_tmp$364.$tag === 1) {
-          const _Some = _tmp$364;
+        const _tmp$363 = _tmp$362;
+        if (_tmp$363.$tag === 1) {
+          const _Some = _tmp$363;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__108(_payload, bindings$109, v_assert$110, v_p$109, v_base$94, v_open$94, v_errors$110, v_cam$104, v_native_angle$20, v_world$11, v_touch$15, v_before$5, _cont$109, _err_cont$109);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__107(_payload, bindings$108, v_assert$109, v_p$108, v_base$93, v_open$93, v_errors$109, v_cam$103, v_native_angle$17, v_world$8, v_touch$12, v_before$2, _cont$108, _err_cont$108);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }
-      case 110: {
-        const _State_110 = _state$2;
-        const _err_cont$110 = _State_110._12;
-        const _cont$110 = _State_110._11;
-        const v_touch$16 = _State_110._10;
-        const v_world$12 = _State_110._9;
-        const v_native_angle$21 = _State_110._8;
-        const v_cam$105 = _State_110._7;
-        const v_errors$111 = _State_110._6;
-        const v_open$95 = _State_110._5;
-        const v_base$95 = _State_110._4;
-        const v_p$110 = _State_110._3;
-        const v_assert$111 = _State_110._2;
-        const bindings$110 = _State_110._1;
-        const _cont_param$22 = _State_110._0;
-        const _bind$264 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$110, "mouse"), "move", [505, 401]);
-        let _tmp$365;
+      case 109: {
+        const _State_109 = _state$2;
+        const _err_cont$109 = _State_109._13;
+        const _cont$109 = _State_109._12;
+        const v_before$3 = _State_109._11;
+        const v_touch$13 = _State_109._10;
+        const v_world$9 = _State_109._9;
+        const v_native_angle$18 = _State_109._8;
+        const v_cam$104 = _State_109._7;
+        const v_errors$110 = _State_109._6;
+        const v_open$94 = _State_109._5;
+        const v_base$94 = _State_109._4;
+        const v_p$109 = _State_109._3;
+        const v_assert$110 = _State_109._2;
+        const bindings$109 = _State_109._1;
+        const _bind$264 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$109, "mouse"), "up", []);
+        let _tmp$364;
         if (_bind$264.$tag === 1) {
           const _ok = _bind$264;
-          _tmp$365 = _ok._0;
+          _tmp$364 = _ok._0;
         } else {
           return _bind$264;
         }
-        const _bind$265 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$365, (_cont_param$23) => {
+        const _bind$265 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$364, (_cont_param$22) => {
           let _err;
           _L$2: {
-            const _bind$266 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__109(_cont_param$23, bindings$110, v_assert$111, v_p$110, v_base$95, v_open$95, v_errors$111, v_cam$105, v_native_angle$21, v_world$12, v_touch$16, _cont_param$22, _cont$110, _err_cont$110));
+            const _bind$266 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__108(_cont_param$22, bindings$109, v_assert$110, v_p$109, v_base$94, v_open$94, v_errors$110, v_cam$104, v_native_angle$18, v_world$9, v_touch$13, v_before$3, _cont$109, _err_cont$109));
             let _bind$267;
             if (_bind$266.$tag === 1) {
               const _ok = _bind$266;
@@ -11287,66 +11261,56 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$267;
               const _payload = _Some;
-              _cont$110(_payload);
+              _cont$109(_payload);
               return;
             }
           }
-          _err_cont$110(_err);
-        }, _err_cont$110);
-        let _tmp$366;
+          _err_cont$109(_err);
+        }, _err_cont$109);
+        let _tmp$365;
         if (_bind$265.$tag === 1) {
           const _ok = _bind$265;
-          _tmp$366 = _ok._0;
+          _tmp$365 = _ok._0;
         } else {
           return _bind$265;
         }
-        const _tmp$367 = _tmp$366;
-        if (_tmp$367.$tag === 1) {
-          const _Some = _tmp$367;
+        const _tmp$366 = _tmp$365;
+        if (_tmp$366.$tag === 1) {
+          const _Some = _tmp$366;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__109(_payload, bindings$110, v_assert$111, v_p$110, v_base$95, v_open$95, v_errors$111, v_cam$105, v_native_angle$21, v_world$12, v_touch$16, _cont_param$22, _cont$110, _err_cont$110);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__108(_payload, bindings$109, v_assert$110, v_p$109, v_base$94, v_open$94, v_errors$110, v_cam$104, v_native_angle$18, v_world$9, v_touch$13, v_before$3, _cont$109, _err_cont$109);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }
-      case 111: {
-        const _State_111 = _state$2;
-        const _err_cont$111 = _State_111._11;
-        const _cont$111 = _State_111._10;
-        const v_world$13 = _State_111._9;
-        const v_native_angle$22 = _State_111._8;
-        const v_cam$106 = _State_111._7;
-        const v_errors$112 = _State_111._6;
-        const v_open$96 = _State_111._5;
-        const v_base$96 = _State_111._4;
-        const v_p$111 = _State_111._3;
-        const v_assert$112 = _State_111._2;
-        const bindings$111 = _State_111._1;
-        const _cont_param$23 = _State_111._0;
-        const _p$68 = (v_type, v_coords) => {
-          const _p$69 = "Input.dispatchTouchEvent";
-          const _tmp$368 = { _0: "type", _1: v_type };
-          const _p$70 = (arg_0, v_i$14) => {
-            const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "0");
-            const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "1");
-            return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "id", _1: _M0FP36vectie14moontown_2dweb6bridge3add(v_i$14, 1) }, { _0: "x", _1: v_x }, { _0: "y", _1: v_y }], 3));
-          };
-          return _M0FP36vectie14moontown_2dweb6bridge4call(_cont_param$23, "send", [_p$69, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$368, { _0: "touchPoints", _1: _M0FP36vectie14moontown_2dweb6bridge4call(v_coords, "map", [_p$70]) }], 2))]);
-        };
-        const v_touch$17 = _p$68;
-        const _bind$266 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$106, []);
-        let _tmp$368;
+      case 110: {
+        const _State_110 = _state$2;
+        const _err_cont$110 = _State_110._13;
+        const _cont$110 = _State_110._12;
+        const v_before$4 = _State_110._11;
+        const v_touch$14 = _State_110._10;
+        const v_world$10 = _State_110._9;
+        const v_native_angle$19 = _State_110._8;
+        const v_cam$105 = _State_110._7;
+        const v_errors$111 = _State_110._6;
+        const v_open$95 = _State_110._5;
+        const v_base$95 = _State_110._4;
+        const v_p$110 = _State_110._3;
+        const v_assert$111 = _State_110._2;
+        const bindings$110 = _State_110._1;
+        const _bind$266 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$110, "mouse"), "move", [529, 427, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "steps", _1: 30 }], 1))]);
+        let _tmp$367;
         if (_bind$266.$tag === 1) {
           const _ok = _bind$266;
-          _tmp$368 = _ok._0;
+          _tmp$367 = _ok._0;
         } else {
           return _bind$266;
         }
-        const _bind$267 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$368, (_cont_param$24) => {
+        const _bind$267 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$367, (_cont_param$22) => {
           let _err;
           _L$2: {
-            const _bind$268 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(_cont_param$24, bindings$111, v_assert$112, v_p$111, v_base$96, v_open$96, v_errors$112, v_cam$106, v_native_angle$22, v_world$13, v_touch$17, _cont$111, _err_cont$111));
+            const _bind$268 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__109(_cont_param$22, bindings$110, v_assert$111, v_p$110, v_base$95, v_open$95, v_errors$111, v_cam$105, v_native_angle$19, v_world$10, v_touch$14, v_before$4, _cont$110, _err_cont$110));
             let _bind$269;
             if (_bind$268.$tag === 1) {
               const _ok = _bind$268;
@@ -11361,69 +11325,76 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
             } else {
               const _Some = _bind$269;
               const _payload = _Some;
+              _cont$110(_payload);
+              return;
+            }
+          }
+          _err_cont$110(_err);
+        }, _err_cont$110);
+        let _tmp$368;
+        if (_bind$267.$tag === 1) {
+          const _ok = _bind$267;
+          _tmp$368 = _ok._0;
+        } else {
+          return _bind$267;
+        }
+        const _tmp$369 = _tmp$368;
+        if (_tmp$369.$tag === 1) {
+          const _Some = _tmp$369;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__109(_payload, bindings$110, v_assert$111, v_p$110, v_base$95, v_open$95, v_errors$111, v_cam$105, v_native_angle$19, v_world$10, v_touch$14, v_before$4, _cont$110, _err_cont$110);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 111: {
+        const _State_111 = _state$2;
+        const _err_cont$111 = _State_111._13;
+        const _cont$111 = _State_111._12;
+        const v_before$5 = _State_111._11;
+        const v_touch$15 = _State_111._10;
+        const v_world$11 = _State_111._9;
+        const v_native_angle$20 = _State_111._8;
+        const v_cam$106 = _State_111._7;
+        const v_errors$112 = _State_111._6;
+        const v_open$96 = _State_111._5;
+        const v_base$96 = _State_111._4;
+        const v_p$111 = _State_111._3;
+        const v_assert$112 = _State_111._2;
+        const bindings$111 = _State_111._1;
+        const _bind$268 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$111, "mouse"), "down", []);
+        let _tmp$370;
+        if (_bind$268.$tag === 1) {
+          const _ok = _bind$268;
+          _tmp$370 = _ok._0;
+        } else {
+          return _bind$268;
+        }
+        const _bind$269 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$370, (_cont_param$22) => {
+          let _err;
+          _L$2: {
+            const _bind$270 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(_cont_param$22, bindings$111, v_assert$112, v_p$111, v_base$96, v_open$96, v_errors$112, v_cam$106, v_native_angle$20, v_world$11, v_touch$15, v_before$5, _cont$111, _err_cont$111));
+            let _bind$271;
+            if (_bind$270.$tag === 1) {
+              const _ok = _bind$270;
+              _bind$271 = _ok._0;
+            } else {
+              const _err$2 = _bind$270;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$271 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$271;
+              const _payload = _Some;
               _cont$111(_payload);
               return;
             }
           }
           _err_cont$111(_err);
         }, _err_cont$111);
-        let _tmp$369;
-        if (_bind$267.$tag === 1) {
-          const _ok = _bind$267;
-          _tmp$369 = _ok._0;
-        } else {
-          return _bind$267;
-        }
-        const _tmp$370 = _tmp$369;
-        if (_tmp$370.$tag === 1) {
-          const _Some = _tmp$370;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(_payload, bindings$111, v_assert$112, v_p$111, v_base$96, v_open$96, v_errors$112, v_cam$106, v_native_angle$22, v_world$13, v_touch$17, _cont$111, _err_cont$111);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
-      }
-      case 112: {
-        const _State_112 = _state$2;
-        const _err_cont$112 = _State_112._11;
-        const _cont$112 = _State_112._10;
-        const v_native_angle$23 = _State_112._9;
-        const v_cam$107 = _State_112._8;
-        const v_rect = _State_112._7;
-        const v_errors$113 = _State_112._6;
-        const v_open$97 = _State_112._5;
-        const v_base$97 = _State_112._4;
-        const v_p$112 = _State_112._3;
-        const v_assert$113 = _State_112._2;
-        const bindings$112 = _State_112._1;
-        const _cont_param$24 = _State_112._0;
-        const _p$69 = "Street view must use the registered isometric projection";
-        const _bind$268 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$113, "ok", [_cont_param$24, _p$69]);
-        if (_bind$268.$tag === 1) {
-          const _ok = _bind$268;
-          _ok._0;
-        } else {
-          return _bind$268;
-        }
-        const _p$70 = (v_v, v_x, v_y) => {
-          const _tmp$371 = _M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(0));
-          const _p$71 = _M0FP36vectie14moontown_2dweb6bridge6number(v_x) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "x"));
-          const _tmp$372 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$71);
-          const _p$72 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "width")) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
-          const _p$73 = _tmp$372 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$72);
-          const _p$74 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$73) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
-          const _tmp$373 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$371, _p$74);
-          const _tmp$374 = _M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(1));
-          const _p$75 = _M0FP36vectie14moontown_2dweb6bridge6number(v_y) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "y"));
-          const _tmp$375 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$75);
-          const _p$76 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "height")) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
-          const _p$77 = _tmp$375 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$76);
-          const _p$78 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$77) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
-          return _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$373, _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$374, _p$78)]);
-        };
-        const v_world$14 = _p$70;
-        const _bind$269 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$112, "context", []);
         let _tmp$371;
         if (_bind$269.$tag === 1) {
           const _ok = _bind$269;
@@ -11431,18 +11402,43 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$269;
         }
-        const _bind$270 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$371, "newCDPSession", [v_p$112]);
-        let _tmp$372;
+        const _tmp$372 = _tmp$371;
+        if (_tmp$372.$tag === 1) {
+          const _Some = _tmp$372;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__110(_payload, bindings$111, v_assert$112, v_p$111, v_base$96, v_open$96, v_errors$112, v_cam$106, v_native_angle$20, v_world$11, v_touch$15, v_before$5, _cont$111, _err_cont$111);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 112: {
+        const _State_112 = _state$2;
+        const _err_cont$112 = _State_112._12;
+        const _cont$112 = _State_112._11;
+        const v_touch$16 = _State_112._10;
+        const v_world$12 = _State_112._9;
+        const v_native_angle$21 = _State_112._8;
+        const v_cam$107 = _State_112._7;
+        const v_errors$113 = _State_112._6;
+        const v_open$97 = _State_112._5;
+        const v_base$97 = _State_112._4;
+        const v_p$112 = _State_112._3;
+        const v_assert$113 = _State_112._2;
+        const bindings$112 = _State_112._1;
+        const _cont_param$22 = _State_112._0;
+        const _bind$270 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$112, "mouse"), "move", [505, 401]);
+        let _tmp$373;
         if (_bind$270.$tag === 1) {
           const _ok = _bind$270;
-          _tmp$372 = _ok._0;
+          _tmp$373 = _ok._0;
         } else {
           return _bind$270;
         }
-        const _bind$271 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$372, (_cont_param$25) => {
+        const _bind$271 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$373, (_cont_param$23) => {
           let _err;
           _L$2: {
-            const _bind$272 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(_cont_param$25, bindings$112, v_assert$113, v_p$112, v_base$97, v_open$97, v_errors$113, v_cam$107, v_native_angle$23, v_world$14, _cont$112, _err_cont$112));
+            const _bind$272 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(_cont_param$23, bindings$112, v_assert$113, v_p$112, v_base$97, v_open$97, v_errors$113, v_cam$107, v_native_angle$21, v_world$12, v_touch$16, _cont_param$22, _cont$112, _err_cont$112));
             let _bind$273;
             if (_bind$272.$tag === 1) {
               const _ok = _bind$272;
@@ -11463,18 +11459,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$112(_err);
         }, _err_cont$112);
-        let _tmp$373;
+        let _tmp$374;
         if (_bind$271.$tag === 1) {
           const _ok = _bind$271;
-          _tmp$373 = _ok._0;
+          _tmp$374 = _ok._0;
         } else {
           return _bind$271;
         }
-        const _tmp$374 = _tmp$373;
-        if (_tmp$374.$tag === 1) {
-          const _Some = _tmp$374;
+        const _tmp$375 = _tmp$374;
+        if (_tmp$375.$tag === 1) {
+          const _Some = _tmp$375;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(_payload, bindings$112, v_assert$113, v_p$112, v_base$97, v_open$97, v_errors$113, v_cam$107, v_native_angle$23, v_world$14, _cont$112, _err_cont$112);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__111(_payload, bindings$112, v_assert$113, v_p$112, v_base$97, v_open$97, v_errors$113, v_cam$107, v_native_angle$21, v_world$12, v_touch$16, _cont_param$22, _cont$112, _err_cont$112);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -11482,31 +11478,41 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 113: {
         const _State_113 = _state$2;
-        const _err_cont$113 = _State_113._8;
-        const _cont$113 = _State_113._7;
+        const _err_cont$113 = _State_113._11;
+        const _cont$113 = _State_113._10;
+        const v_world$13 = _State_113._9;
+        const v_native_angle$22 = _State_113._8;
+        const v_cam$108 = _State_113._7;
         const v_errors$114 = _State_113._6;
         const v_open$98 = _State_113._5;
         const v_base$98 = _State_113._4;
         const v_p$113 = _State_113._3;
         const v_assert$114 = _State_113._2;
         const bindings$113 = _State_113._1;
-        const _cont_param$25 = _State_113._0;
-        const _p$71 = () => _M0FP36vectie14moontown_2dweb6bridge4call(v_p$113, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$113, "probes"), "probe2")]);
-        const v_cam$108 = _p$71;
-        const _p$72 = () => _M0FP36vectie14moontown_2dweb6bridge4call(v_p$113, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$113, "probes"), "probe3")]);
-        const v_native_angle$24 = _p$72;
-        const _bind$272 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_native_angle$24, []);
-        let _tmp$375;
+        const _cont_param$23 = _State_113._0;
+        const _p$70 = (v_type, v_coords) => {
+          const _p$71 = "Input.dispatchTouchEvent";
+          const _tmp$376 = { _0: "type", _1: v_type };
+          const _p$72 = (arg_0, v_i$14) => {
+            const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "0");
+            const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "1");
+            return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "id", _1: _M0FP36vectie14moontown_2dweb6bridge3add(v_i$14, 1) }, { _0: "x", _1: v_x }, { _0: "y", _1: v_y }], 3));
+          };
+          return _M0FP36vectie14moontown_2dweb6bridge4call(_cont_param$23, "send", [_p$71, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$376, { _0: "touchPoints", _1: _M0FP36vectie14moontown_2dweb6bridge4call(v_coords, "map", [_p$72]) }], 2))]);
+        };
+        const v_touch$17 = _p$70;
+        const _bind$272 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_cam$108, []);
+        let _tmp$376;
         if (_bind$272.$tag === 1) {
           const _ok = _bind$272;
-          _tmp$375 = _ok._0;
+          _tmp$376 = _ok._0;
         } else {
           return _bind$272;
         }
-        const _bind$273 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$375, (_cont_param$26) => {
+        const _bind$273 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$376, (_cont_param$24) => {
           let _err;
           _L$2: {
-            const _bind$274 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(_cont_param$26, bindings$113, v_assert$114, v_p$113, v_base$98, v_open$98, v_errors$114, _cont_param$25, v_cam$108, v_native_angle$24, _cont$113, _err_cont$113));
+            const _bind$274 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(_cont_param$24, bindings$113, v_assert$114, v_p$113, v_base$98, v_open$98, v_errors$114, v_cam$108, v_native_angle$22, v_world$13, v_touch$17, _cont$113, _err_cont$113));
             let _bind$275;
             if (_bind$274.$tag === 1) {
               const _ok = _bind$274;
@@ -11527,18 +11533,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$113(_err);
         }, _err_cont$113);
-        let _tmp$376;
+        let _tmp$377;
         if (_bind$273.$tag === 1) {
           const _ok = _bind$273;
-          _tmp$376 = _ok._0;
+          _tmp$377 = _ok._0;
         } else {
           return _bind$273;
         }
-        const _tmp$377 = _tmp$376;
-        if (_tmp$377.$tag === 1) {
-          const _Some = _tmp$377;
+        const _tmp$378 = _tmp$377;
+        if (_tmp$378.$tag === 1) {
+          const _Some = _tmp$378;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(_payload, bindings$113, v_assert$114, v_p$113, v_base$98, v_open$98, v_errors$114, _cont_param$25, v_cam$108, v_native_angle$24, _cont$113, _err_cont$113);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__112(_payload, bindings$113, v_assert$114, v_p$113, v_base$98, v_open$98, v_errors$114, v_cam$108, v_native_angle$22, v_world$13, v_touch$17, _cont$113, _err_cont$113);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -11546,43 +11552,63 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
       }
       case 114: {
         const _State_114 = _state$2;
-        const _err_cont$114 = _State_114._8;
-        const _cont$114 = _State_114._7;
+        const _err_cont$114 = _State_114._11;
+        const _cont$114 = _State_114._10;
+        const v_native_angle$23 = _State_114._9;
+        const v_cam$109 = _State_114._8;
+        const v_rect = _State_114._7;
         const v_errors$115 = _State_114._6;
         const v_open$99 = _State_114._5;
         const v_base$99 = _State_114._4;
         const v_p$114 = _State_114._3;
         const v_assert$115 = _State_114._2;
         const bindings$114 = _State_114._1;
-        const _cont_param$26 = _State_114._0;
-        const _bind$274 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$115, "equal", [_cont_param$26, 0]);
+        const _cont_param$24 = _State_114._0;
+        const _p$71 = "Street view must use the registered isometric projection";
+        const _bind$274 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$115, "ok", [_cont_param$24, _p$71]);
         if (_bind$274.$tag === 1) {
           const _ok = _bind$274;
           _ok._0;
         } else {
           return _bind$274;
         }
-        const _p$73 = "#energy-valley-canvas";
-        const _bind$275 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$114, "locator", [_p$73]);
-        let _tmp$378;
+        const _p$72 = (v_v, v_x, v_y) => {
+          const _tmp$379 = _M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(0));
+          const _p$73 = _M0FP36vectie14moontown_2dweb6bridge6number(v_x) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "x"));
+          const _tmp$380 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$73);
+          const _p$74 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "width")) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+          const _p$75 = _tmp$380 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$74);
+          const _p$76 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$75) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
+          const _tmp$381 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$379, _p$76);
+          const _tmp$382 = _M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(1));
+          const _p$77 = _M0FP36vectie14moontown_2dweb6bridge6number(v_y) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "y"));
+          const _tmp$383 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$77);
+          const _p$78 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "height")) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+          const _p$79 = _tmp$383 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$78);
+          const _p$80 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$79) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_v, _M0FP36vectie14moontown_2dweb6bridge4text(2)));
+          return _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$381, _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$382, _p$80)]);
+        };
+        const v_world$14 = _p$72;
+        const _bind$275 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$114, "context", []);
+        let _tmp$379;
         if (_bind$275.$tag === 1) {
           const _ok = _bind$275;
-          _tmp$378 = _ok._0;
+          _tmp$379 = _ok._0;
         } else {
           return _bind$275;
         }
-        const _bind$276 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$378, "boundingBox", []);
-        let _tmp$379;
+        const _bind$276 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$379, "newCDPSession", [v_p$114]);
+        let _tmp$380;
         if (_bind$276.$tag === 1) {
           const _ok = _bind$276;
-          _tmp$379 = _ok._0;
+          _tmp$380 = _ok._0;
         } else {
           return _bind$276;
         }
-        const _bind$277 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$379, (_cont_param$27) => {
+        const _bind$277 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$380, (_cont_param$25) => {
           let _err;
           _L$2: {
-            const _bind$278 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(_cont_param$27, bindings$114, v_assert$115, v_p$114, v_base$99, v_open$99, v_errors$115, _cont$114, _err_cont$114));
+            const _bind$278 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(_cont_param$25, bindings$114, v_assert$115, v_p$114, v_base$99, v_open$99, v_errors$115, v_cam$109, v_native_angle$23, v_world$14, _cont$114, _err_cont$114));
             let _bind$279;
             if (_bind$278.$tag === 1) {
               const _ok = _bind$278;
@@ -11603,18 +11629,18 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           }
           _err_cont$114(_err);
         }, _err_cont$114);
-        let _tmp$380;
+        let _tmp$381;
         if (_bind$277.$tag === 1) {
           const _ok = _bind$277;
-          _tmp$380 = _ok._0;
+          _tmp$381 = _ok._0;
         } else {
           return _bind$277;
         }
-        const _tmp$381 = _tmp$380;
-        if (_tmp$381.$tag === 1) {
-          const _Some = _tmp$381;
+        const _tmp$382 = _tmp$381;
+        if (_tmp$382.$tag === 1) {
+          const _Some = _tmp$382;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(_payload, bindings$114, v_assert$115, v_p$114, v_base$99, v_open$99, v_errors$115, _cont$114, _err_cont$114);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__113(_payload, bindings$114, v_assert$115, v_p$114, v_base$99, v_open$99, v_errors$115, v_cam$109, v_native_angle$23, v_world$14, _cont$114, _err_cont$114);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -11630,40 +11656,36 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$115 = _State_115._3;
         const v_assert$116 = _State_115._2;
         const bindings$115 = _State_115._1;
-        const _p$74 = ".avatar-wizard";
-        const _bind$278 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$115, "locator", [_p$74]);
-        let _tmp$382;
+        const _cont_param$25 = _State_115._0;
+        const _p$73 = () => _M0FP36vectie14moontown_2dweb6bridge4call(v_p$115, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$115, "probes"), "probe2")]);
+        const v_cam$110 = _p$73;
+        const _p$74 = () => _M0FP36vectie14moontown_2dweb6bridge4call(v_p$115, "evaluate", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$115, "probes"), "probe3")]);
+        const v_native_angle$24 = _p$74;
+        const _bind$278 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_native_angle$24, []);
+        let _tmp$383;
         if (_bind$278.$tag === 1) {
           const _ok = _bind$278;
-          _tmp$382 = _ok._0;
+          _tmp$383 = _ok._0;
         } else {
           return _bind$278;
         }
-        const _bind$279 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$382, "count", []);
-        let _tmp$383;
-        if (_bind$279.$tag === 1) {
-          const _ok = _bind$279;
-          _tmp$383 = _ok._0;
-        } else {
-          return _bind$279;
-        }
-        const _bind$280 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$383, (_cont_param$27) => {
+        const _bind$279 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$383, (_cont_param$26) => {
           let _err;
           _L$2: {
-            const _bind$281 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(_cont_param$27, bindings$115, v_assert$116, v_p$115, v_base$100, v_open$100, v_errors$116, _cont$115, _err_cont$115));
-            let _bind$282;
-            if (_bind$281.$tag === 1) {
-              const _ok = _bind$281;
-              _bind$282 = _ok._0;
+            const _bind$280 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(_cont_param$26, bindings$115, v_assert$116, v_p$115, v_base$100, v_open$100, v_errors$116, _cont_param$25, v_cam$110, v_native_angle$24, _cont$115, _err_cont$115));
+            let _bind$281;
+            if (_bind$280.$tag === 1) {
+              const _ok = _bind$280;
+              _bind$281 = _ok._0;
             } else {
-              const _err$2 = _bind$281;
+              const _err$2 = _bind$280;
               _err = _err$2._0;
               break _L$2;
             }
-            if (_bind$282 === undefined) {
+            if (_bind$281 === undefined) {
               return;
             } else {
-              const _Some = _bind$282;
+              const _Some = _bind$281;
               const _payload = _Some;
               _cont$115(_payload);
               return;
@@ -11672,17 +11694,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           _err_cont$115(_err);
         }, _err_cont$115);
         let _tmp$384;
-        if (_bind$280.$tag === 1) {
-          const _ok = _bind$280;
+        if (_bind$279.$tag === 1) {
+          const _ok = _bind$279;
           _tmp$384 = _ok._0;
         } else {
-          return _bind$280;
+          return _bind$279;
         }
         const _tmp$385 = _tmp$384;
         if (_tmp$385.$tag === 1) {
           const _Some = _tmp$385;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(_payload, bindings$115, v_assert$116, v_p$115, v_base$100, v_open$100, v_errors$116, _cont$115, _err_cont$115);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__114(_payload, bindings$115, v_assert$116, v_p$115, v_base$100, v_open$100, v_errors$116, _cont_param$25, v_cam$110, v_native_angle$24, _cont$115, _err_cont$115);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -11698,7 +11720,16 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$116 = _State_116._3;
         const v_assert$117 = _State_116._2;
         const bindings$116 = _State_116._1;
-        const _bind$281 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$116, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$116, "probes"), "probe1")]);
+        const _cont_param$26 = _State_116._0;
+        const _bind$280 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_assert$117, "equal", [_cont_param$26, 0]);
+        if (_bind$280.$tag === 1) {
+          const _ok = _bind$280;
+          _ok._0;
+        } else {
+          return _bind$280;
+        }
+        const _p$75 = "#energy-valley-canvas";
+        const _bind$281 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$116, "locator", [_p$75]);
         let _tmp$386;
         if (_bind$281.$tag === 1) {
           const _ok = _bind$281;
@@ -11706,30 +11737,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$281;
         }
-        const _bind$282 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$386, (_cont_param$27) => {
-          let _err;
-          _L$2: {
-            const _bind$283 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__115(_cont_param$27, bindings$116, v_assert$117, v_p$116, v_base$101, v_open$101, v_errors$117, _cont$116, _err_cont$116));
-            let _bind$284;
-            if (_bind$283.$tag === 1) {
-              const _ok = _bind$283;
-              _bind$284 = _ok._0;
-            } else {
-              const _err$2 = _bind$283;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$284 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$284;
-              const _payload = _Some;
-              _cont$116(_payload);
-              return;
-            }
-          }
-          _err_cont$116(_err);
-        }, _err_cont$116);
+        const _bind$282 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$386, "boundingBox", []);
         let _tmp$387;
         if (_bind$282.$tag === 1) {
           const _ok = _bind$282;
@@ -11737,9 +11745,40 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$282;
         }
-        const _tmp$388 = _tmp$387;
-        if (_tmp$388.$tag === 1) {
-          const _Some = _tmp$388;
+        const _bind$283 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$387, (_cont_param$27) => {
+          let _err;
+          _L$2: {
+            const _bind$284 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__115(_cont_param$27, bindings$116, v_assert$117, v_p$116, v_base$101, v_open$101, v_errors$117, _cont$116, _err_cont$116));
+            let _bind$285;
+            if (_bind$284.$tag === 1) {
+              const _ok = _bind$284;
+              _bind$285 = _ok._0;
+            } else {
+              const _err$2 = _bind$284;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$285 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$285;
+              const _payload = _Some;
+              _cont$116(_payload);
+              return;
+            }
+          }
+          _err_cont$116(_err);
+        }, _err_cont$116);
+        let _tmp$388;
+        if (_bind$283.$tag === 1) {
+          const _ok = _bind$283;
+          _tmp$388 = _ok._0;
+        } else {
+          return _bind$283;
+        }
+        const _tmp$389 = _tmp$388;
+        if (_tmp$389.$tag === 1) {
+          const _Some = _tmp$389;
           const _payload = _Some._0;
           _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__115(_payload, bindings$116, v_assert$117, v_p$116, v_base$101, v_open$101, v_errors$117, _cont$116, _err_cont$116);
           continue _L;
@@ -11757,38 +11796,8 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         const v_p$117 = _State_117._3;
         const v_assert$118 = _State_117._2;
         const bindings$117 = _State_117._1;
-        const _bind$283 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$117, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$117, "probes"), "probe0")]);
-        let _tmp$389;
-        if (_bind$283.$tag === 1) {
-          const _ok = _bind$283;
-          _tmp$389 = _ok._0;
-        } else {
-          return _bind$283;
-        }
-        const _bind$284 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$389, (_cont_param$27) => {
-          let _err;
-          _L$2: {
-            const _bind$285 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__116(_cont_param$27, bindings$117, v_assert$118, v_p$117, v_base$102, v_open$102, v_errors$118, _cont$117, _err_cont$117));
-            let _bind$286;
-            if (_bind$285.$tag === 1) {
-              const _ok = _bind$285;
-              _bind$286 = _ok._0;
-            } else {
-              const _err$2 = _bind$285;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$286 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$286;
-              const _payload = _Some;
-              _cont$117(_payload);
-              return;
-            }
-          }
-          _err_cont$117(_err);
-        }, _err_cont$117);
+        const _p$76 = ".avatar-wizard";
+        const _bind$284 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$117, "locator", [_p$76]);
         let _tmp$390;
         if (_bind$284.$tag === 1) {
           const _ok = _bind$284;
@@ -11796,9 +11805,48 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$284;
         }
-        const _tmp$391 = _tmp$390;
-        if (_tmp$391.$tag === 1) {
-          const _Some = _tmp$391;
+        const _bind$285 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$390, "count", []);
+        let _tmp$391;
+        if (_bind$285.$tag === 1) {
+          const _ok = _bind$285;
+          _tmp$391 = _ok._0;
+        } else {
+          return _bind$285;
+        }
+        const _bind$286 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$391, (_cont_param$27) => {
+          let _err;
+          _L$2: {
+            const _bind$287 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__116(_cont_param$27, bindings$117, v_assert$118, v_p$117, v_base$102, v_open$102, v_errors$118, _cont$117, _err_cont$117));
+            let _bind$288;
+            if (_bind$287.$tag === 1) {
+              const _ok = _bind$287;
+              _bind$288 = _ok._0;
+            } else {
+              const _err$2 = _bind$287;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$288 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$288;
+              const _payload = _Some;
+              _cont$117(_payload);
+              return;
+            }
+          }
+          _err_cont$117(_err);
+        }, _err_cont$117);
+        let _tmp$392;
+        if (_bind$286.$tag === 1) {
+          const _ok = _bind$286;
+          _tmp$392 = _ok._0;
+        } else {
+          return _bind$286;
+        }
+        const _tmp$393 = _tmp$392;
+        if (_tmp$393.$tag === 1) {
+          const _Some = _tmp$393;
           const _payload = _Some._0;
           _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__116(_payload, bindings$117, v_assert$118, v_p$117, v_base$102, v_open$102, v_errors$118, _cont$117, _err_cont$117);
           continue _L;
@@ -11806,43 +11854,17 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }
-      default: {
+      case 118: {
         const _State_118 = _state$2;
-        const _err_cont$118 = _State_118._4;
-        const _cont$118 = _State_118._3;
+        const _err_cont$118 = _State_118._8;
+        const _cont$118 = _State_118._7;
+        const v_errors$119 = _State_118._6;
+        const v_open$103 = _State_118._5;
+        const v_base$103 = _State_118._4;
+        const v_p$118 = _State_118._3;
         const v_assert$119 = _State_118._2;
         const bindings$118 = _State_118._1;
-        const _cont_param$27 = _State_118._0;
-        const v_base$103 = _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("process"), "env"), "MOONTOWN_URL"), () => {
-          const _p$75 = "http://127.0.0.1:17881/";
-          return _p$75;
-        });
-        const _p$75 = (v_url) => {
-          const _p$76 = "commit";
-          return _M0FP36vectie14moontown_2dweb6bridge4call(_cont_param$27, "goto", [v_url, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "waitUntil", _1: _p$76 }, { _0: "timeout", _1: 60000 }], 2))]);
-        };
-        const v_open$103 = _p$75;
-        const v_errors$119 = _M0FP36vectie14moontown_2dweb6bridge4list([]);
-        const _p$76 = "pageerror";
-        const _p$77 = (v_e) => _M0FP36vectie14moontown_2dweb6bridge4call(v_errors$119, "push", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "message")]);
-        const _bind$285 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_cont_param$27, "on", [_p$76, _p$77]);
-        if (_bind$285.$tag === 1) {
-          const _ok = _bind$285;
-          _ok._0;
-        } else {
-          return _bind$285;
-        }
-        const _tmp$392 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
-        const _p$78 = "?landmarks=review&district=guoxian";
-        const _bind$286 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$392, [_p$78, v_base$103]);
-        let _tmp$393;
-        if (_bind$286.$tag === 1) {
-          const _ok = _bind$286;
-          _tmp$393 = _ok._0;
-        } else {
-          return _bind$286;
-        }
-        const _bind$287 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_open$103, [_M0FP36vectie14moontown_2dweb6bridge3get(_tmp$393, "href")]);
+        const _bind$287 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$118, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$118, "probes"), "probe1")]);
         let _tmp$394;
         if (_bind$287.$tag === 1) {
           const _ok = _bind$287;
@@ -11850,10 +11872,10 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         } else {
           return _bind$287;
         }
-        const _bind$288 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$394, (_cont_param$28) => {
+        const _bind$288 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$394, (_cont_param$27) => {
           let _err;
           _L$2: {
-            const _bind$289 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__117(_cont_param$28, bindings$118, v_assert$119, _cont_param$27, v_base$103, v_open$103, v_errors$119, _cont$118, _err_cont$118));
+            const _bind$289 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__117(_cont_param$27, bindings$118, v_assert$119, v_p$118, v_base$103, v_open$103, v_errors$119, _cont$118, _err_cont$118));
             let _bind$290;
             if (_bind$289.$tag === 1) {
               const _ok = _bind$289;
@@ -11885,7 +11907,151 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
         if (_tmp$396.$tag === 1) {
           const _Some = _tmp$396;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__117(_payload, bindings$118, v_assert$119, _cont_param$27, v_base$103, v_open$103, v_errors$119, _cont$118, _err_cont$118);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__117(_payload, bindings$118, v_assert$119, v_p$118, v_base$103, v_open$103, v_errors$119, _cont$118, _err_cont$118);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      case 119: {
+        const _State_119 = _state$2;
+        const _err_cont$119 = _State_119._8;
+        const _cont$119 = _State_119._7;
+        const v_errors$120 = _State_119._6;
+        const v_open$104 = _State_119._5;
+        const v_base$104 = _State_119._4;
+        const v_p$119 = _State_119._3;
+        const v_assert$120 = _State_119._2;
+        const bindings$119 = _State_119._1;
+        const _bind$289 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_p$119, "waitForFunction", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$119, "probes"), "probe0")]);
+        let _tmp$397;
+        if (_bind$289.$tag === 1) {
+          const _ok = _bind$289;
+          _tmp$397 = _ok._0;
+        } else {
+          return _bind$289;
+        }
+        const _bind$290 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$397, (_cont_param$27) => {
+          let _err;
+          _L$2: {
+            const _bind$291 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(_cont_param$27, bindings$119, v_assert$120, v_p$119, v_base$104, v_open$104, v_errors$120, _cont$119, _err_cont$119));
+            let _bind$292;
+            if (_bind$291.$tag === 1) {
+              const _ok = _bind$291;
+              _bind$292 = _ok._0;
+            } else {
+              const _err$2 = _bind$291;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$292 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$292;
+              const _payload = _Some;
+              _cont$119(_payload);
+              return;
+            }
+          }
+          _err_cont$119(_err);
+        }, _err_cont$119);
+        let _tmp$398;
+        if (_bind$290.$tag === 1) {
+          const _ok = _bind$290;
+          _tmp$398 = _ok._0;
+        } else {
+          return _bind$290;
+        }
+        const _tmp$399 = _tmp$398;
+        if (_tmp$399.$tag === 1) {
+          const _Some = _tmp$399;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(_payload, bindings$119, v_assert$120, v_p$119, v_base$104, v_open$104, v_errors$120, _cont$119, _err_cont$119);
+          continue _L;
+        } else {
+          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+        }
+      }
+      default: {
+        const _State_120 = _state$2;
+        const _err_cont$120 = _State_120._4;
+        const _cont$120 = _State_120._3;
+        const v_assert$121 = _State_120._2;
+        const bindings$120 = _State_120._1;
+        const _cont_param$27 = _State_120._0;
+        const v_base$105 = _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("process"), "env"), "MOONTOWN_URL"), () => {
+          const _p$77 = "http://127.0.0.1:17881/";
+          return _p$77;
+        });
+        const _p$77 = (v_url) => {
+          const _p$78 = "commit";
+          return _M0FP36vectie14moontown_2dweb6bridge4call(_cont_param$27, "goto", [v_url, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "waitUntil", _1: _p$78 }, { _0: "timeout", _1: 60000 }], 2))]);
+        };
+        const v_open$105 = _p$77;
+        const v_errors$121 = _M0FP36vectie14moontown_2dweb6bridge4list([]);
+        const _p$78 = "pageerror";
+        const _p$79 = (v_e) => _M0FP36vectie14moontown_2dweb6bridge4call(v_errors$121, "push", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "message")]);
+        const _bind$291 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_cont_param$27, "on", [_p$78, _p$79]);
+        if (_bind$291.$tag === 1) {
+          const _ok = _bind$291;
+          _ok._0;
+        } else {
+          return _bind$291;
+        }
+        const _tmp$400 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
+        const _p$80 = "?landmarks=review&district=guoxian";
+        const _bind$292 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$400, [_p$80, v_base$105]);
+        let _tmp$401;
+        if (_bind$292.$tag === 1) {
+          const _ok = _bind$292;
+          _tmp$401 = _ok._0;
+        } else {
+          return _bind$292;
+        }
+        const _bind$293 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_open$105, [_M0FP36vectie14moontown_2dweb6bridge3get(_tmp$401, "href")]);
+        let _tmp$402;
+        if (_bind$293.$tag === 1) {
+          const _ok = _bind$293;
+          _tmp$402 = _ok._0;
+        } else {
+          return _bind$293;
+        }
+        const _bind$294 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$402, (_cont_param$28) => {
+          let _err;
+          _L$2: {
+            const _bind$295 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__119(_cont_param$28, bindings$120, v_assert$121, _cont_param$27, v_base$105, v_open$105, v_errors$121, _cont$120, _err_cont$120));
+            let _bind$296;
+            if (_bind$295.$tag === 1) {
+              const _ok = _bind$295;
+              _bind$296 = _ok._0;
+            } else {
+              const _err$2 = _bind$295;
+              _err = _err$2._0;
+              break _L$2;
+            }
+            if (_bind$296 === undefined) {
+              return;
+            } else {
+              const _Some = _bind$296;
+              const _payload = _Some;
+              _cont$120(_payload);
+              return;
+            }
+          }
+          _err_cont$120(_err);
+        }, _err_cont$120);
+        let _tmp$403;
+        if (_bind$294.$tag === 1) {
+          const _ok = _bind$294;
+          _tmp$403 = _ok._0;
+        } else {
+          return _bind$294;
+        }
+        const _tmp$404 = _tmp$403;
+        if (_tmp$404.$tag === 1) {
+          const _Some = _tmp$404;
+          const _payload = _Some._0;
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__119(_payload, bindings$120, v_assert$121, _cont_param$27, v_base$105, v_open$105, v_errors$121, _cont$120, _err_cont$120);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -12000,7 +12166,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           const _bind$7 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$6, (_cont_param$3) => {
             let _err;
             _L$2: {
-              const _bind$8 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(_cont_param$3, bindings, v_assert, _cont$3, _err_cont$3));
+              const _bind$8 = _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__120(_cont_param$3, bindings, v_assert, _cont$3, _err_cont$3));
               let _bind$9;
               if (_bind$8.$tag === 1) {
                 const _ok = _bind$8;
@@ -12032,7 +12198,7 @@ function _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10init
           if (_tmp$8.$tag === 1) {
             const _Some = _tmp$8;
             const _payload = _Some._0;
-            return _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__118(_payload, bindings, v_assert, _cont$3, _err_cont$3));
+            return _M0FP36vectie14moontown_2dweb34check__town__camera__gestures__mjs10initializeN16_2aasync__driverS845(new _M0DTP36vectie14moontown_2dweb34check__town__camera__gestures__mjs76_24vectie_2fmoontown_2dweb_2fcheck__town__camera__gestures__mjs_2einitializeL5StateS8010State__120(_payload, bindings, v_assert, _cont$3, _err_cont$3));
           } else {
             return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
           }

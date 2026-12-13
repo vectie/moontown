@@ -384,12 +384,12 @@ function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, para
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
-function _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3358State__0(param0, param1, param2) {
+function _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3438State__0(param0, param1, param2) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
 }
-_M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3358State__0.prototype.$tag = 0;
+_M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3438State__0.prototype.$tag = 0;
 function _M0TPB5ArrayGsE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -3038,11 +3038,11 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$2;
         if (_ < _bind$4) {
-          const item_30265 = _bind$5[_];
-          const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(item_30265, "isConnected"));
+          const item_31280 = _bind$5[_];
+          const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(item_31280, "isConnected"));
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$6)) {
-            _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(item_30265, "__townSpace"), "dispose", []);
-            _M0FP36vectie14moontown_2dweb6bridge4call(v_active.val, "delete", [item_30265]);
+            _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(item_31280, "__townSpace"), "dispose", []);
+            _M0FP36vectie14moontown_2dweb6bridge4call(v_active.val, "delete", [item_31280]);
           }
           _tmp$2 = _ + 1 | 0;
           continue;
@@ -3059,10 +3059,10 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$4;
         if (_ < _bind$7) {
-          const item_30387 = _bind$8[_];
+          const item_31402 = _bind$8[_];
           _L: {
-            const v_raw = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_30387, "dataset"), "space");
-            const _p$7 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_30387, "__spaceRaw"), v_raw);
+            const v_raw = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_31402, "dataset"), "space");
+            const _p$7 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_31402, "__spaceRaw"), v_raw);
             if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$7)) {
               break _L;
             }
@@ -3083,15 +3083,15 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
             } else {
               break _L;
             }
-            const _p$8 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_30387, "__townSpace"), "key"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_payload.val, "context"), "key"));
+            const _p$8 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_31402, "__townSpace"), "key"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_payload.val, "context"), "key"));
             if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$8)) {
-              _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(item_30387, "__townSpace"), "dispose", []);
-              _M0FP36vectie14moontown_2dweb6bridge3put(item_30387, "__townSpace", _M0FP36vectie14moontown_2dweb6bridge9construct(v__town_space.val, [item_30387, v_payload.val, v_deliver]));
-              _M0FP36vectie14moontown_2dweb6bridge4call(v_active.val, "add", [item_30387]);
+              _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(item_31402, "__townSpace"), "dispose", []);
+              _M0FP36vectie14moontown_2dweb6bridge3put(item_31402, "__townSpace", _M0FP36vectie14moontown_2dweb6bridge9construct(v__town_space.val, [item_31402, v_payload.val, v_deliver]));
+              _M0FP36vectie14moontown_2dweb6bridge4call(v_active.val, "add", [item_31402]);
             } else {
-              _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(item_30387, "__townSpace"), "update", [v_payload.val]);
+              _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(item_31402, "__townSpace"), "update", [v_payload.val]);
             }
-            _M0FP36vectie14moontown_2dweb6bridge3put(item_30387, "__spaceRaw", v_raw);
+            _M0FP36vectie14moontown_2dweb6bridge3put(item_31402, "__spaceRaw", v_raw);
             break _L;
           }
           _tmp$4 = _ + 1 | 0;
@@ -3182,325 +3182,336 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       const _p$26 = "chart";
       const _p$27 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "showSpaceReport"), [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host"), _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "reportContext", [])]);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "report", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$25, _p$26, _p$27]));
-      const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "orbit");
-      const _tmp$15 = v_button.val;
-      const _p$28 = "复位";
-      const _p$29 = "reset";
-      const _p$30 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", []);
-      _M0FP36vectie14moontown_2dweb6bridge4call(v_tools, "append", [_tmp$14, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$28, _p$29, _p$30, true])]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "toolbar"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb"), v_tools]);
-      const _tmp$16 = v_node.val;
-      const _p$31 = "div";
-      const _p$32 = "space-viewport";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "viewport", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$31, _p$32]));
-      const _tmp$17 = v_node.val;
-      const _p$33 = "canvas";
-      const _p$34 = "space-canvas";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "canvas", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$17, [_p$33, _p$34]));
-      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas"), "tabIndex", 0);
-      const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas");
-      const _p$35 = "aria-label";
-      const _p$36 = "空间模型；方向键环视，加减键缩放，Home 复位；也可用下方对象列表选择";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "setAttribute", [_p$35, _p$36]);
-      const _tmp$19 = v_node.val;
-      const _p$37 = "div";
-      const _p$38 = "space-labels";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "labelLayer", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$19, [_p$37, _p$38]));
-      const _tmp$20 = v_node.val;
-      const _p$39 = "p";
-      const _p$40 = "space-loading";
-      const _p$41 = "正在载入空间…";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "loading", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$20, [_p$39, _p$40, _p$41]));
-      const _tmp$21 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "loading");
-      const _p$42 = "role";
-      const _p$43 = "status";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$21, "setAttribute", [_p$42, _p$43]);
-      const _tmp$22 = v_node.val;
-      const _p$44 = "span";
-      const _p$45 = "space-badge";
-      let _tmp$23;
-      const _tmp$24 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$46 = "indoor";
-      const _p$47 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$24, _p$46);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$47)) {
-        const _p$48 = "工作空间 · 示意布局";
-        _tmp$23 = _p$48;
-      } else {
-        const _p$48 = "设计模型";
-        _tmp$23 = _p$48;
+      const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _p$28 = "g3";
+      const _p$29 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$14, _p$28);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$29)) {
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb"), "hidden", true);
+        const _tmp$15 = v_button.val;
+        const _p$30 = "全层";
+        const _p$31 = "top";
+        const _p$32 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", [true]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_tools, "append", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$30, _p$31, _p$32])]);
       }
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "badge", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$22, [_p$44, _p$45, _tmp$23]));
+      const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "orbit");
+      const _tmp$16 = v_button.val;
+      const _p$30 = "复位";
+      const _p$31 = "reset";
+      const _p$32 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "homeCamera", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_tools, "append", [_tmp$15, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$30, _p$31, _p$32, true])]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "toolbar"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb"), v_tools]);
+      const _tmp$17 = v_node.val;
+      const _p$33 = "div";
+      const _p$34 = "space-viewport";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "viewport", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$17, [_p$33, _p$34]));
+      const _tmp$18 = v_node.val;
+      const _p$35 = "canvas";
+      const _p$36 = "space-canvas";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "canvas", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$18, [_p$35, _p$36]));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas"), "tabIndex", 0);
+      const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas");
+      const _p$37 = "aria-label";
+      const _p$38 = "空间模型；方向键环视，加减键缩放，Home 复位；也可用下方对象列表选择";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$19, "setAttribute", [_p$37, _p$38]);
+      const _tmp$20 = v_node.val;
+      const _p$39 = "div";
+      const _p$40 = "space-labels";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "labelLayer", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$20, [_p$39, _p$40]));
+      const _tmp$21 = v_node.val;
+      const _p$41 = "p";
+      const _p$42 = "space-loading";
+      const _p$43 = "正在载入空间…";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "loading", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$21, [_p$41, _p$42, _p$43]));
+      const _tmp$22 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "loading");
+      const _p$44 = "role";
+      const _p$45 = "status";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$22, "setAttribute", [_p$44, _p$45]);
+      const _tmp$23 = v_node.val;
+      const _p$46 = "span";
+      const _p$47 = "space-badge";
+      let _tmp$24;
+      const _tmp$25 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _p$48 = "indoor";
+      const _p$49 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$25, _p$48);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$49)) {
+        const _p$50 = "工作空间 · 示意布局";
+        _tmp$24 = _p$50;
+      } else {
+        const _p$50 = "设计模型";
+        _tmp$24 = _p$50;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "badge", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$23, [_p$46, _p$47, _tmp$24]));
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "viewport"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labelLayer"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "badge"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "loading")]);
-      const _tmp$25 = v_node.val;
-      const _p$48 = "div";
-      const _p$49 = "space-selection-bar";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectionBar", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$25, [_p$48, _p$49]));
-      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "selectionBar"), "hidden", true);
       const _tmp$26 = v_node.val;
-      const _p$50 = "span";
-      const _p$51 = "";
-      const _p$52 = "未选择";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectionName", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$26, [_p$50, _p$51, _p$52]));
-      const _tmp$27 = v_button.val;
-      const _p$53 = "定位";
-      const _p$54 = "fit";
-      const _p$55 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "focusSelected", []);
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "focus", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$27, [_p$53, _p$54, _p$55, true]));
-      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "focus"), "disabled", true);
+      const _p$50 = "div";
+      const _p$51 = "space-selection-bar";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectionBar", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$26, [_p$50, _p$51]));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "selectionBar"), "hidden", true);
+      const _tmp$27 = v_node.val;
+      const _p$52 = "span";
+      const _p$53 = "";
+      const _p$54 = "未选择";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectionName", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$27, [_p$52, _p$53, _p$54]));
       const _tmp$28 = v_button.val;
-      const _p$56 = "进入";
-      const _p$57 = "indoor";
-      const _p$58 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "enterSelected", []);
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "enter", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$28, [_p$56, _p$57, _p$58]));
+      const _p$55 = "定位";
+      const _p$56 = "fit";
+      const _p$57 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "focusSelected", []);
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "focus", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$28, [_p$55, _p$56, _p$57, true]));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "focus"), "disabled", true);
+      const _tmp$29 = v_button.val;
+      const _p$58 = "进入";
+      const _p$59 = "indoor";
+      const _p$60 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "enterSelected", []);
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "enter", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$29, [_p$58, _p$59, _p$60]));
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "enter"), "hidden", true);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "selectionBar"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "selectionName"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "focus"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "enter")]);
-      const _tmp$29 = v_node.val;
-      const _p$59 = "div";
-      const _p$60 = "space-runtime";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "runtime", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$29, [_p$59, _p$60]));
-      const _tmp$30 = v_disclosure.val;
-      const _p$61 = "对象列表";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "objectList", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$30, [_p$61]));
-      const _tmp$31 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectList");
-      const _p$62 = "space-objects";
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$31, "className", _p$62);
-      const _tmp$32 = v_node.val;
-      const _p$63 = "div";
-      const _p$64 = "space-object-buttons";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "objectButtons", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$32, [_p$63, _p$64]));
+      const _tmp$30 = v_node.val;
+      const _p$61 = "div";
+      const _p$62 = "space-runtime";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "runtime", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$30, [_p$61, _p$62]));
+      const _tmp$31 = v_disclosure.val;
+      const _p$63 = "对象列表";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "objectList", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$31, [_p$63]));
+      const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectList");
+      const _p$64 = "space-objects";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$32, "className", _p$64);
+      const _tmp$33 = v_node.val;
+      const _p$65 = "div";
+      const _p$66 = "space-object-buttons";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "objectButtons", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$33, [_p$65, _p$66]));
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectList"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectButtons")]);
-      const _tmp$33 = v_disclosure.val;
-      const _p$65 = "高级";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "advanced", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$33, [_p$65]));
-      const _tmp$34 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
-      const _p$66 = "space-advanced";
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$34, "className", _p$66);
+      const _tmp$34 = v_disclosure.val;
+      const _p$67 = "高级";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "advanced", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$34, [_p$67]));
       const _tmp$35 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
-      const _p$67 = "summary";
-      const _tmp$36 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$35, "querySelector", [_p$67]);
-      const _tmp$37 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
-      const _p$68 = "sliders";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$36, "prepend", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$37, [_p$68])]);
-      const _tmp$38 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
+      const _p$68 = "space-advanced";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$35, "className", _p$68);
+      const _tmp$36 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
       const _p$69 = "summary";
-      const _tmp$39 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$38, "querySelector", [_p$69]);
-      const _p$70 = "空间报告、显示选项与完整模型审阅";
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$39, "title", _p$70);
-      const _tmp$40 = v_node.val;
-      const _p$71 = "div";
-      const _p$72 = "space-options";
-      const v_options = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$40, [_p$71, _p$72]);
-      const _tmp$41 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "report");
-      const _tmp$42 = v_button.val;
-      const _p$73 = "俯视";
-      const _p$74 = "top";
-      const _p$75 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", [true]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(v_options, "append", [_tmp$41, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$42, [_p$73, _p$74, _p$75])]);
-      const _p$76 = "标签";
-      const _p$77 = (v_value) => {
+      const _tmp$37 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$36, "querySelector", [_p$69]);
+      const _tmp$38 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
+      const _p$70 = "sliders";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$37, "prepend", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$38, [_p$70])]);
+      const _tmp$39 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
+      const _p$71 = "summary";
+      const _tmp$40 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$39, "querySelector", [_p$71]);
+      const _p$72 = "空间报告、显示选项与完整模型审阅";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$40, "title", _p$72);
+      const _tmp$41 = v_node.val;
+      const _p$73 = "div";
+      const _p$74 = "space-options";
+      const v_options = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$41, [_p$73, _p$74]);
+      const _tmp$42 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "report");
+      const _tmp$43 = v_button.val;
+      const _p$75 = "俯视";
+      const _p$76 = "top";
+      const _p$77 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", [true]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_options, "append", [_tmp$42, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$43, [_p$75, _p$76, _p$77])]);
+      const _p$78 = "标签";
+      const _p$79 = (v_value) => {
         _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "showLabels", v_value);
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$76, false, _p$77]);
-      const _p$78 = "剖切";
-      const _p$79 = (v_value) => {
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$78, false, _p$79]);
+      const _p$80 = "剖切";
+      const _p$81 = (v_value) => {
         _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "cutaway", v_value);
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "applyLayers", []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$78, true, _p$79]);
-      const _p$80 = "暖光";
-      const _p$81 = (v_value) => {
-        const _p$82 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "sun"));
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$82)) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$80, true, _p$81]);
+      const _p$82 = "暖光";
+      const _p$83 = (v_value) => {
+        const _p$84 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "sun"));
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$84)) {
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
-        const _tmp$43 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "sun"), "color");
-        let _tmp$44;
+        const _tmp$44 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "sun"), "color");
+        let _tmp$45;
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_value)) {
-          const _p$83 = "#ffd2a0";
-          _tmp$44 = _p$83;
+          const _p$85 = "#ffd2a0";
+          _tmp$45 = _p$85;
         } else {
-          const _p$83 = "#fff0d5";
-          _tmp$44 = _p$83;
+          const _p$85 = "#fff0d5";
+          _tmp$45 = _p$85;
         }
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$43, "set", [_tmp$44]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$44, "set", [_tmp$45]);
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$80, false, _p$81]);
-      const _tmp$43 = v_node.val;
-      const _p$82 = "label";
-      const _p$83 = "";
-      const _p$84 = "拆解 ";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "explodeLabel", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$43, [_p$82, _p$83, _p$84]));
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "check", [v_options, _p$82, false, _p$83]);
       const _tmp$44 = v_node.val;
-      const _p$85 = "input";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "explode", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$44, [_p$85]));
-      const _tmp$45 = _M0FP36vectie14moontown_2dweb6bridge6global("Object");
-      const _tmp$46 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode");
-      const _p$86 = "range";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$45, "assign", [_tmp$46, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$86 }, { _0: "min", _1: 0 }, { _0: "max", _1: 100 }, { _0: "value", _1: 0 }], 4))]);
+      const _p$84 = "label";
+      const _p$85 = "";
+      const _p$86 = "拆解 ";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "explodeLabel", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$44, [_p$84, _p$85, _p$86]));
+      const _tmp$45 = v_node.val;
+      const _p$87 = "input";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "explode", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$45, [_p$87]));
+      const _tmp$46 = _M0FP36vectie14moontown_2dweb6bridge6global("Object");
       const _tmp$47 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode");
-      const _p$87 = "aria-label";
-      const _p$88 = "散热器拆解距离";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$47, "setAttribute", [_p$87, _p$88]);
+      const _p$88 = "range";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$46, "assign", [_tmp$47, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$88 }, { _0: "min", _1: 0 }, { _0: "max", _1: 100 }, { _0: "value", _1: 0 }], 4))]);
       const _tmp$48 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode");
-      const _p$89 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "applyLayers", []);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$48, "oninput", _p$89);
+      const _p$89 = "aria-label";
+      const _p$90 = "散热器拆解距离";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$48, "setAttribute", [_p$89, _p$90]);
+      const _tmp$49 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode");
+      const _p$91 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "applyLayers", []);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$49, "oninput", _p$91);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explodeLabel"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode")]);
       _M0FP36vectie14moontown_2dweb6bridge4call(v_options, "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explodeLabel")]);
-      const _tmp$49 = v_node.val;
-      const _p$90 = "div";
-      const _p$91 = "space-flow-panel";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowPanel", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$49, [_p$90, _p$91]));
       const _tmp$50 = v_node.val;
       const _p$92 = "div";
-      const _p$93 = "space-tools";
-      const v_families = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$50, [_p$92, _p$93]);
+      const _p$93 = "space-flow-panel";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowPanel", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$50, [_p$92, _p$93]));
+      const _tmp$51 = v_node.val;
+      const _p$94 = "div";
+      const _p$95 = "space-tools";
+      const v_families = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$51, [_p$94, _p$95]);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowButtons", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Map"), []));
-      const _p$94 = "none";
-      const _p$95 = "关闭";
-      const _p$96 = "close";
-      const _tmp$51 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$94, _p$95, _p$96]);
-      const _p$97 = "data";
-      const _p$98 = "信号";
-      const _p$99 = "network";
-      const _tmp$52 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$97, _p$98, _p$99]);
-      const _p$100 = "power";
-      const _p$101 = "供电";
+      const _p$96 = "none";
+      const _p$97 = "关闭";
+      const _p$98 = "close";
+      const _tmp$52 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$96, _p$97, _p$98]);
+      const _p$99 = "data";
+      const _p$100 = "信号";
+      const _p$101 = "network";
+      const _tmp$53 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$99, _p$100, _p$101]);
       const _p$102 = "power";
-      const _tmp$53 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$100, _p$101, _p$102]);
-      const _p$103 = "cooling";
-      const _p$104 = "冷却";
+      const _p$103 = "供电";
+      const _p$104 = "power";
+      const _tmp$54 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$102, _p$103, _p$104]);
       const _p$105 = "cooling";
-      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_tmp$51, _tmp$52, _tmp$53, _M0FP36vectie14moontown_2dweb6bridge4list([_p$103, _p$104, _p$105])]));
+      const _p$106 = "冷却";
+      const _p$107 = "cooling";
+      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_tmp$52, _tmp$53, _tmp$54, _M0FP36vectie14moontown_2dweb6bridge4list([_p$105, _p$106, _p$107])]));
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
-      let _tmp$54 = 0;
+      let _tmp$55 = 0;
       while (true) {
-        const _ = _tmp$54;
+        const _ = _tmp$55;
         if (_ < _bind$4) {
-          const item_5203 = _bind$5[_];
-          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_5203, "0");
-          const v_title = _M0FP36vectie14moontown_2dweb6bridge3get(item_5203, "1");
-          const v_icon = _M0FP36vectie14moontown_2dweb6bridge3get(item_5203, "2");
-          const _tmp$55 = v_button.val;
-          const _p$106 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "setFamily", [v_id]);
-          const v_b = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$55, [v_title, v_icon, _p$106]);
+          const item_5346 = _bind$5[_];
+          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_5346, "0");
+          const v_title = _M0FP36vectie14moontown_2dweb6bridge3get(item_5346, "1");
+          const v_icon = _M0FP36vectie14moontown_2dweb6bridge3get(item_5346, "2");
+          const _tmp$56 = v_button.val;
+          const _p$108 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "setFamily", [v_id]);
+          const v_b = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$56, [v_title, v_icon, _p$108]);
           _M0FP36vectie14moontown_2dweb6bridge4call(v_families, "append", [v_b]);
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowButtons"), "set", [v_id, v_b]);
-          _tmp$54 = _ + 1 | 0;
+          _tmp$55 = _ + 1 | 0;
           continue;
         } else {
           break;
         }
       }
-      const _tmp$55 = v_button.val;
-      const _p$106 = "播放流动示意";
-      const _p$107 = "play";
-      const _p$108 = () => {
+      const _tmp$56 = v_button.val;
+      const _p$108 = "播放流动示意";
+      const _p$109 = "play";
+      const _p$110 = () => {
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches"))) {
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
-        const _p$109 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"));
-        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "playing", _p$109);
+        const _p$111 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "playing", _p$111);
         let v_label;
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"))) {
-          const _p$110 = "暂停流动示意";
-          v_label = _p$110;
+          const _p$112 = "暂停流动示意";
+          v_label = _p$112;
         } else {
-          const _p$110 = "播放流动示意";
-          v_label = _p$110;
+          const _p$112 = "播放流动示意";
+          v_label = _p$112;
         }
-        const _tmp$56 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _tmp$57 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
-        let _tmp$58;
+        const _tmp$57 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
+        const _tmp$58 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
+        let _tmp$59;
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"))) {
-          const _p$110 = "pause";
-          _tmp$58 = _p$110;
+          const _p$112 = "pause";
+          _tmp$59 = _p$112;
         } else {
-          const _p$110 = "play";
-          _tmp$58 = _p$110;
+          const _p$112 = "play";
+          _tmp$59 = _p$112;
         }
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$56, "replaceChildren", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$57, [_tmp$58])]);
-        const _tmp$59 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _p$110 = "aria-label";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$59, "setAttribute", [_p$110, v_label]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play"), "title", v_label);
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$57, "replaceChildren", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$58, [_tmp$59])]);
         const _tmp$60 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _p$111 = "aria-pressed";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$60, "setAttribute", [_p$111, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing")])]);
+        const _p$112 = "aria-label";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$60, "setAttribute", [_p$112, v_label]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play"), "title", v_label);
+        const _tmp$61 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
+        const _p$113 = "aria-pressed";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$61, "setAttribute", [_p$113, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing")])]);
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "play", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$55, [_p$106, _p$107, _p$108, true]));
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "play", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$56, [_p$108, _p$109, _p$110, true]));
       _M0FP36vectie14moontown_2dweb6bridge4call(v_families, "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play")]);
-      const _tmp$56 = v_node.val;
-      const _p$109 = "select";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowSelect", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$56, [_p$109]));
-      const _tmp$57 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
-      const _p$110 = "aria-label";
-      const _p$111 = "流动路径";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$57, "setAttribute", [_p$110, _p$111]);
+      const _tmp$57 = v_node.val;
+      const _p$111 = "select";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowSelect", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$57, [_p$111]));
       const _tmp$58 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
-      const _p$112 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectFlow", []);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$58, "onchange", _p$112);
-      const _tmp$59 = v_node.val;
-      const _p$113 = "p";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowDetail", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$59, [_p$113]));
-      const _tmp$60 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowPanel");
-      const _tmp$61 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
-      const _tmp$62 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowDetail");
-      const _tmp$63 = v_node.val;
-      const _p$114 = "small";
-      const _p$115 = "";
-      const _p$116 = "路径与流动为原理示意，不是实时任务或传感器数据。";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$60, "append", [v_families, _tmp$61, _tmp$62, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$63, [_p$114, _p$115, _p$116])]);
+      const _p$112 = "aria-label";
+      const _p$113 = "流动路径";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$58, "setAttribute", [_p$112, _p$113]);
+      const _tmp$59 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
+      const _p$114 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectFlow", []);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$59, "onchange", _p$114);
+      const _tmp$60 = v_node.val;
+      const _p$115 = "p";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "flowDetail", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$60, [_p$115]));
+      const _tmp$61 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowPanel");
+      const _tmp$62 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
+      const _tmp$63 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowDetail");
       const _tmp$64 = v_node.val;
-      const _p$117 = "a";
-      const _p$118 = "";
-      const _p$119 = "完整模型审阅 ↗";
-      const v_review = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$64, [_p$117, _p$118, _p$119]);
-      const _tmp$65 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
-      let _tmp$66;
-      const _tmp$67 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$120 = "compute";
-      const _p$121 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$67, _p$120);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$121)) {
-        const _p$122 = "datacenter.html";
-        _tmp$66 = _p$122;
-      } else {
-        const _p$122 = "interior.html";
-        _tmp$66 = _p$122;
-      }
-      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "href", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$65, [_tmp$66, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "meta"), "url")]), "href"));
-      const _p$122 = "_blank";
-      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "target", _p$122);
-      const _p$123 = "noopener";
-      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "rel", _p$123);
+      const _p$116 = "small";
+      const _p$117 = "";
+      const _p$118 = "路径与流动为原理示意，不是实时任务或传感器数据。";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$61, "append", [v_families, _tmp$62, _tmp$63, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$64, [_p$116, _p$117, _p$118])]);
+      const _tmp$65 = v_node.val;
+      const _p$119 = "a";
+      const _p$120 = "";
+      const _p$121 = "完整模型审阅 ↗";
+      const v_review = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$65, [_p$119, _p$120, _p$121]);
+      const _tmp$66 = _M0FP36vectie14moontown_2dweb6bridge6global("URL");
+      let _tmp$67;
       const _tmp$68 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$124 = "indoor";
-      const _p$125 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$68, _p$124);
-      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "hidden", _p$125);
+      const _p$122 = "compute";
+      const _p$123 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$68, _p$122);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$123)) {
+        const _p$124 = "datacenter.html";
+        _tmp$67 = _p$124;
+      } else {
+        const _p$124 = "interior.html";
+        _tmp$67 = _p$124;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "href", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$66, [_tmp$67, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "meta"), "url")]), "href"));
+      const _p$124 = "_blank";
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "target", _p$124);
+      const _p$125 = "noopener";
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "rel", _p$125);
+      const _tmp$69 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _p$126 = "indoor";
+      const _p$127 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$69, _p$126);
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_review, "hidden", _p$127);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced"), "append", [v_options, _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowPanel"), v_review]);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host"), "append", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "toolbar"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "viewport"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "selectionBar"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "runtime"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectList"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced")]);
-      const _tmp$69 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
-      const _p$126 = "keydown";
-      const _p$127 = (v_event) => {
-        const _tmp$70 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
-        const _p$128 = "Escape";
-        const _p$129 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$70, _p$128);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$129)) {
+      const _tmp$70 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
+      const _p$128 = "keydown";
+      const _p$129 = (v_event) => {
+        const _tmp$71 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
+        const _p$130 = "Escape";
+        const _p$131 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$71, _p$130);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$131)) {
           _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced"), "open", false);
-          const _tmp$71 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
-          const _p$130 = "summary";
-          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$71, "querySelector", [_p$130]), "focus", []);
+          const _tmp$72 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "advanced");
+          const _p$132 = "summary";
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$72, "querySelector", [_p$132]), "focus", []);
         }
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$69, "addEventListener", [_p$126, _p$127]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$70, "addEventListener", [_p$128, _p$129]);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "updateRuntime", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
@@ -3529,7 +3540,7 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "load:./models.js"), []), (_cont_param) => {
         let _err;
         _L: {
-          const _bind$4 = _M0FP36vectie14moontown_2dweb15town__space__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3358State__0(_cont_param, bindings, instance_1422));
+          const _bind$4 = _M0FP36vectie14moontown_2dweb15town__space__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3438State__0(_cont_param, bindings, instance_1422));
           let _tmp$8;
           if (_bind$4.$tag === 1) {
             const _ok = _bind$4;
@@ -3562,7 +3573,7 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       if (_tmp$9.$tag === 1) {
         const _Some = _tmp$9;
         const _payload = _Some._0;
-        return _M0FP36vectie14moontown_2dweb15town__space__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3358State__0(_payload, bindings, instance_1422));
+        return _M0FP36vectie14moontown_2dweb15town__space__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moontown_2dweb15town__space__js57_24vectie_2fmoontown_2dweb_2ftown__space__js_2einitializeL5StateS3438State__0(_payload, bindings, instance_1422));
       } else {
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
       }
@@ -3743,7 +3754,7 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$25, "hidden", _p$42);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "applyLayers", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "setFamily", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "family")]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "homeCamera", []);
       const v_saved = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "cameras"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view")));
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_restore, () => v_saved))) {
         _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "position")]);
@@ -3760,73 +3771,85 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
     const _p$19 = () => {
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb"), "replaceChildren", []);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$20 = "compute";
-      const _p$21 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$20);
+      const _p$20 = "g3";
+      const _p$21 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$20);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$21)) {
-        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb");
-        const _tmp$10 = v_node.val;
-        const _p$22 = "span";
-        const _p$23 = "";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "append", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$22, _p$23, _M0FP36vectie14moontown_2dweb6bridge3get(v_names.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view")))])]);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
-      const _p$22 = "site";
-      const _p$23 = "园区";
-      const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$22, _p$23]);
-      const _p$24 = "hall";
-      const _p$25 = "机房";
+      const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _p$22 = "compute";
+      const _p$23 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$22);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$23)) {
+        const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb");
+        const _tmp$11 = v_node.val;
+        const _p$24 = "span";
+        const _p$25 = "";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "append", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$24, _p$25, _M0FP36vectie14moontown_2dweb6bridge3get(v_names.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view")))])]);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _p$24 = "site";
+      const _p$25 = "园区";
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$24, _p$25]);
-      const _p$26 = "rack";
-      const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$26, _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "rack"), () => {
-        const _p$27 = "机柜";
-        return _p$27;
+      const _p$26 = "hall";
+      const _p$27 = "机房";
+      const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$26, _p$27]);
+      const _p$28 = "rack";
+      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$28, _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "rack"), () => {
+        const _p$29 = "机柜";
+        return _p$29;
       })]);
-      const _p$27 = "server";
-      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$27, _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "slot"), () => {
-        const _p$28 = "服务器";
-        return _p$28;
+      const _p$29 = "server";
+      const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$29, _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "slot"), () => {
+        const _p$30 = "服务器";
+        return _p$30;
       })]);
-      const _p$28 = "board";
-      const _p$29 = "主板";
-      const v_path = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$9, _tmp$10, _tmp$11, _tmp$12, _M0FP36vectie14moontown_2dweb6bridge4list([_p$28, _p$29])]);
-      const _p$30 = (arg_0) => {
+      const _p$30 = "board";
+      const _p$31 = "主板";
+      const v_path = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$10, _tmp$11, _tmp$12, _tmp$13, _M0FP36vectie14moontown_2dweb6bridge4list([_p$30, _p$31])]);
+      const _p$32 = (arg_0) => {
         const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "0");
-        const _p$31 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view"));
-        return _p$31;
+        const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view"));
+        return _p$33;
       };
-      const v_depth = _M0FP36vectie14moontown_2dweb6bridge4call(v_path, "findIndex", [_p$30]);
+      const v_depth = _M0FP36vectie14moontown_2dweb6bridge4call(v_path, "findIndex", [_p$32]);
       const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(v_path, "entries", []));
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
-      let _tmp$13 = 0;
+      let _tmp$14 = 0;
       while (true) {
-        const _ = _tmp$13;
+        const _ = _tmp$14;
         if (_ < _bind$4) {
-          const item_12677 = _bind$5[_];
-          const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_12677, "0");
-          const group_12691 = _M0FP36vectie14moontown_2dweb6bridge3get(item_12677, "1");
-          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(group_12691, "0");
-          const v_title = _M0FP36vectie14moontown_2dweb6bridge3get(group_12691, "1");
-          const _p$31 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i, v_depth, ">");
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$31)) {
+          const item_12855 = _bind$5[_];
+          const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_12855, "0");
+          const group_12869 = _M0FP36vectie14moontown_2dweb6bridge3get(item_12855, "1");
+          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(group_12869, "0");
+          const v_title = _M0FP36vectie14moontown_2dweb6bridge3get(group_12869, "1");
+          const _p$33 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_i, v_depth, ">");
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$33)) {
             break;
           }
-          const _tmp$14 = v_button.val;
-          const _p$32 = "";
-          const _p$33 = () => {
+          const _tmp$15 = v_button.val;
+          const _p$34 = "";
+          const _p$35 = () => {
+            const _p$36 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view"));
+            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$36)) {
+              _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "homeCamera", []);
+              return _M0FP36vectie14moontown_2dweb6bridge7missing;
+            }
             _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "showView", [v_id, true]);
             _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "emitView", []);
+            _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas"), "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
             return _M0FP36vectie14moontown_2dweb6bridge7missing;
           };
-          const v_b = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [v_title, _p$32, _p$33]);
-          const _p$34 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_i, v_depth);
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$34)) {
-            const _p$35 = "aria-current";
-            const _p$36 = "location";
-            _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$35, _p$36]);
+          const v_b = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [v_title, _p$34, _p$35]);
+          const _p$36 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_i, v_depth);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$36)) {
+            const _p$37 = "aria-current";
+            const _p$38 = "location";
+            _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$37, _p$38]);
           }
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "breadcrumb"), "append", [v_b]);
-          _tmp$13 = _ + 1 | 0;
+          _tmp$14 = _ + 1 | 0;
           continue;
         } else {
           break;
@@ -3851,24 +3874,24 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$10;
         if (_ < _bind$4) {
-          const item_13170 = _bind$5[_];
-          const _p$23 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectEntity", [_M0FP36vectie14moontown_2dweb6bridge3get(item_13170, "id"), true]);
+          const item_13478 = _bind$5[_];
+          const _p$23 = () => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectEntity", [_M0FP36vectie14moontown_2dweb6bridge3get(item_13478, "id"), true]);
           const v_select = _p$23;
           const _tmp$11 = v_button.val;
-          const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(item_13170, "name");
+          const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(item_13478, "name");
           const _p$24 = "";
           const v_b = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_tmp$12, _p$24, v_select]);
-          _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "entity", _M0FP36vectie14moontown_2dweb6bridge3get(item_13170, "id"));
+          _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "entity", _M0FP36vectie14moontown_2dweb6bridge3get(item_13478, "id"));
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectButtons"), "append", [v_b]);
           const _tmp$13 = v_button.val;
-          const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(item_13170, "name");
+          const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(item_13478, "name");
           const _p$25 = "";
           const v_label = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_tmp$14, _p$25, v_select]);
           const _p$26 = "space-label";
           _M0FP36vectie14moontown_2dweb6bridge3put(v_label, "className", _p$26);
           _M0FP36vectie14moontown_2dweb6bridge3put(v_label, "hidden", true);
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labelLayer"), "append", [v_label]);
-          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labels"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(item_13170, "id"), v_label]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labels"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(item_13478, "id"), v_label]);
           _tmp$10 = _ + 1 | 0;
           continue;
         } else {
@@ -3911,11 +3934,11 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         while (true) {
           const _ = _tmp$14;
           if (_ < _bind$4) {
-            const item_14026 = _bind$5[_];
+            const item_14334 = _bind$5[_];
             const _tmp$15 = v_button.val;
-            const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14026, "name");
+            const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14334, "name");
             let _tmp$17;
-            const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14026, "kind");
+            const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14334, "kind");
             const _p$31 = "machine";
             const _p$32 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$18, _p$31);
             if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$32)) {
@@ -3929,7 +3952,7 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
             const _p$33 = () => {
               const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "nodes");
               const _p$34 = (v_n) => {
-                const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_n, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_14026, "id"));
+                const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_n, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_14334, "id"));
                 return _p$35;
               };
               const v_current = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$20, "find", [_p$34]);
@@ -3953,8 +3976,8 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
             const _p$34 = "small";
             const v_status = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$20, [_p$34]);
             _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "append", [v_status]);
-            _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "runtime", _M0FP36vectie14moontown_2dweb6bridge3get(item_14026, "id"));
-            _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "runtimeButtons"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(item_14026, "id"), _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "button", _1: v_b }, { _0: "status", _1: v_status }], 2))]);
+            _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "runtime", _M0FP36vectie14moontown_2dweb6bridge3get(item_14334, "id"));
+            _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "runtimeButtons"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(item_14334, "id"), _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "button", _1: v_b }, { _0: "status", _1: v_status }], 2))]);
             _M0FP36vectie14moontown_2dweb6bridge4call(v_group, "append", [v_b]);
             _tmp$14 = _ + 1 | 0;
             continue;
@@ -3971,24 +3994,24 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$11;
         if (_ < _bind$4) {
-          const item_14703 = _bind$5[_];
-          const group_14762 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "runtimeButtons"), "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "id")]);
-          const v_b = _M0FP36vectie14moontown_2dweb6bridge3get(group_14762, "button");
-          const v_status = _M0FP36vectie14moontown_2dweb6bridge3get(group_14762, "status");
+          const item_15011 = _bind$5[_];
+          const group_15070 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "runtimeButtons"), "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "id")]);
+          const v_b = _M0FP36vectie14moontown_2dweb6bridge3get(group_15070, "button");
+          const v_status = _M0FP36vectie14moontown_2dweb6bridge3get(group_15070, "status");
           const _p$26 = "span";
-          _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge4call(v_b, "querySelector", [_p$26]), "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "name"));
-          _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "title", _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "name"));
+          _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge4call(v_b, "querySelector", [_p$26]), "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "name"));
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "title", _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "name"));
           const _p$27 = "aria-label";
-          _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$27, _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "name")]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$27, _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "name")]);
           let _tmp$12;
-          const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "kind");
+          const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "kind");
           const _p$28 = "route";
           const _p$29 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$13, _p$28);
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$29)) {
             const _p$30 = "外部服务 · ";
-            _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3add(_p$30, _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "state"));
+            _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3add(_p$30, _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "state"));
           } else {
-            _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "state");
+            _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "state");
           }
           _M0FP36vectie14moontown_2dweb6bridge3put(v_status, "textContent", _tmp$12);
           const _p$30 = "aria-pressed";
@@ -3997,7 +4020,7 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
           const _p$31 = "design";
           const _p$32 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$15, _p$31);
           _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$30, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$32, () => {
-            const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_14703, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
+            const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_15011, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
             return _p$33;
           })])]);
           _tmp$11 = _ + 1 | 0;
@@ -4096,6 +4119,14 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "entity", v_entity);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "paintSelection", []);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_announce, () => {
+        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+        const _p$27 = "g3";
+        const _p$28 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$27);
+        return _p$28;
+      }))) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "focusSelected", []);
+      }
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_announce)) {
         let _tmp$9;
         const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
@@ -4198,9 +4229,9 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$13;
         if (_ < _bind$4) {
-          const item_17469 = _bind$5[_];
-          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_17469, "0");
-          const v_label = _M0FP36vectie14moontown_2dweb6bridge3get(item_17469, "1");
+          const item_17839 = _bind$5[_];
+          const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_17839, "0");
+          const v_label = _M0FP36vectie14moontown_2dweb6bridge3get(item_17839, "1");
           const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(v_label, "classList");
           const _p$34 = "selected";
           const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
@@ -4215,11 +4246,11 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         const v_group = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"), "layers"), "get", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id")]);
         const v_bounds = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge5truth(v_group) ? _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Box3"), []), "setFromObject", [v_group]) : _M0FP36vectie14moontown_2dweb6bridge11null__value);
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "bounds"))) {
-          const group_17781 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "bounds");
-          const v_x0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_17781, "0");
-          const v_z0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_17781, "1");
-          const v_x1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_17781, "2");
-          const v_z1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_17781, "3");
+          const group_18151 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "bounds");
+          const v_x0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_18151, "0");
+          const v_z0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_18151, "1");
+          const v_x1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_18151, "2");
+          const v_z1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_18151, "3");
           const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Box3");
           const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3");
           const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(v_x0) - _M0FP36vectie14moontown_2dweb6bridge6number(840);
@@ -4255,9 +4286,9 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$30)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
-      const group_18284 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity");
-      const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(group_18284, "id");
-      v_visit.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_18284, "visit");
+      const group_18654 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity");
+      const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(group_18654, "id");
+      v_visit.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_18654, "visit");
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view");
       const _p$31 = "hall";
       const _p$32 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$31);
@@ -4286,62 +4317,113 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$31)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
-      const v_direction = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "clone", []), "sub", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target"), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "position")]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]), "add", [v_direction]);
-      const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
-      let _tmp$9;
-      const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
       const _p$32 = "g3";
-      const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$32);
+      const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$32);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$33)) {
-        _tmp$9 = 2.5;
-      } else {
-        _tmp$9 = 1.8;
+        _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", []);
       }
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$8, "zoom", _tmp$9);
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "frame", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity")]);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "focusSelected", _p$30);
+    const _p$31 = () => {
+      _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", []);
+      const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+      const _p$32 = "g3";
+      const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$32);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$33)) {
+        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities");
+        const _p$34 = (v_e) => {
+          const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id");
+          const _p$35 = "social";
+          const _p$36 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$35);
+          return _p$36;
+        };
+        _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "frame", [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "find", [_p$34])]);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "homeCamera", _p$31);
+    const _p$32 = (v_entity) => {
+      const _p$33 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_entity);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$33, () => {
+        const _p$34 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"));
+        return _p$34;
+      }))) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const v_direction = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "clone", []), "sub", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target"), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "position")]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]), "add", [v_direction]);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "bounds"), () => {
+        const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
+        const _p$34 = "g3";
+        const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$34);
+        return _p$35;
+      }))) {
+        const group_19676 = _M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "bounds");
+        const v_x0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_19676, "0");
+        const v_z0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_19676, "1");
+        const v_x1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_19676, "2");
+        const v_z1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_19676, "3");
+        const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(v_x1) - _M0FP36vectie14moontown_2dweb6bridge6number(v_x0);
+        const _p$35 = _M0FP36vectie14moontown_2dweb6bridge6number(v_z1) - _M0FP36vectie14moontown_2dweb6bridge6number(v_z0);
+        const _p$36 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "hypot", [_p$34, _p$35])) * _M0FP36vectie14moontown_2dweb6bridge6number(0.071);
+        const v_width = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "max", [18, _p$36]);
+        const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
+        const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "maxZoom");
+        const _p$37 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "span")) * _M0FP36vectie14moontown_2dweb6bridge6number(0.86);
+        const _p$38 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$37) / _M0FP36vectie14moontown_2dweb6bridge6number(v_width);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "zoom", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "min", [_tmp$12, _p$38]));
+      } else {
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "zoom", 1.8);
+      }
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "updateProjectionMatrix", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "update", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "focusSelected", _p$30);
-    const _p$31 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "frame", _p$32);
+    const _p$33 = () => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"))) {
         _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "enableRotate", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit"));
         _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "mouseButtons"), "LEFT", _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit")) ? _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MOUSE"), "ROTATE") : _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MOUSE"), "PAN"));
         _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "touches"), "ONE", _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit")) ? _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "TOUCH"), "ROTATE") : _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "TOUCH"), "PAN"));
       }
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "orbit");
-      const _p$32 = "aria-pressed";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "setAttribute", [_p$32, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit")])]);
+      const _p$34 = "aria-pressed";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "setAttribute", [_p$34, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit")])]);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "orbit");
       let _tmp$10;
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "orbit"))) {
-        const _p$33 = "关闭自由环视";
-        _tmp$10 = _p$33;
+        const _p$35 = "关闭自由环视";
+        _tmp$10 = _p$35;
       } else {
-        const _p$33 = "开启自由环视";
-        _tmp$10 = _p$33;
+        const _p$35 = "开启自由环视";
+        _tmp$10 = _p$35;
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$9, "title", _tmp$10);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "syncOrbit", _p$31);
-    const _p$32 = (arg_0) => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "syncOrbit", _p$33);
+    const _p$34 = (arg_0) => {
       const v_top = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_0, () => false);
       const v_span = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
-      const _p$33 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$33)) {
+      const _p$35 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$35)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       v_span.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "span");
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target");
       let _tmp$9;
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$34 = "g3";
-      const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$34);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$35)) {
+      const _p$36 = "g3";
+      const _p$37 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$36);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$37)) {
         _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4list([0, 0, 0]);
       } else {
         _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "focus");
@@ -4350,13 +4432,13 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       let v_offset;
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_top)) {
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3");
-        const _p$36 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) * _M0FP36vectie14moontown_2dweb6bridge6number(1.5);
-        v_offset = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$11, [0, _p$36, 0.001]);
+        const _p$38 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) * _M0FP36vectie14moontown_2dweb6bridge6number(1.5);
+        v_offset = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$11, [0, _p$38, 0.001]);
       } else {
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-        const _p$36 = "g3";
-        const _p$37 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$36);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$37)) {
+        const _p$38 = "g3";
+        const _p$39 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$38);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$39)) {
           v_offset = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), [25, 76, 83]);
         } else {
           v_offset = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "detail_offset")]);
@@ -4365,107 +4447,107 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]), "add", [v_offset]);
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "zoom", 1);
       const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
-      const _p$36 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) / _M0FP36vectie14moontown_2dweb6bridge6number(10000);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "near", _p$36);
+      const _p$38 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) / _M0FP36vectie14moontown_2dweb6bridge6number(10000);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "near", _p$38);
       const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
-      const _p$37 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) * _M0FP36vectie14moontown_2dweb6bridge6number(50);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "far", _p$37);
+      const _p$39 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val) * _M0FP36vectie14moontown_2dweb6bridge6number(50);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "far", _p$39);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "updateProjectionMatrix", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "update", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "resetCamera", _p$32);
-    const _p$33 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "resetCamera", _p$34);
+    const _p$35 = () => {
       const v_span = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
-      const _p$34 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$34, () => {
-        const _p$35 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
-        return _p$35;
+      const _p$36 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$36, () => {
+        const _p$37 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
+        return _p$37;
       }), () => _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed")))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       const v_w = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "max", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "viewport"), "clientWidth"), 1]);
       const v_h = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "max", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "viewport"), "clientHeight"), 1]);
-      const _p$35 = _M0FP36vectie14moontown_2dweb6bridge6number(v_w) / _M0FP36vectie14moontown_2dweb6bridge6number(v_h);
-      const v_aspect = _p$35;
+      const _p$37 = _M0FP36vectie14moontown_2dweb6bridge6number(v_w) / _M0FP36vectie14moontown_2dweb6bridge6number(v_h);
+      const v_aspect = _p$37;
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "span"));
       let _tmp$9;
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$36 = "g3";
-      const _p$37 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$36);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$37)) {
+      const _p$38 = "g3";
+      const _p$39 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$38);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$39)) {
         _tmp$9 = 0.36;
       } else {
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view");
-        const _p$38 = "room";
-        const _p$39 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$38);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$39)) {
+        const _p$40 = "room";
+        const _p$41 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$40);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$41)) {
           _tmp$9 = 0.4;
         } else {
           _tmp$9 = 0.56;
         }
       }
-      const _p$38 = _tmp$8 * _M0FP36vectie14moontown_2dweb6bridge6number(_tmp$9);
-      v_span.val = _p$38;
+      const _p$40 = _tmp$8 * _M0FP36vectie14moontown_2dweb6bridge6number(_tmp$9);
+      v_span.val = _p$40;
       const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6number(v_span.val);
       const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-      const _p$39 = _M0FP36vectie14moontown_2dweb6bridge6number(1.3) / _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
-      const _p$40 = _tmp$11 * _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "max", [1, _p$39]));
-      const v_vertical = _p$40;
+      const _p$41 = _M0FP36vectie14moontown_2dweb6bridge6number(1.3) / _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
+      const _p$42 = _tmp$11 * _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "max", [1, _p$41]));
+      const v_vertical = _p$42;
       const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6global("Object");
       const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
-      const _p$41 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_vertical);
-      const _p$42 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$41) * _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
-      const _tmp$15 = { _0: "left", _1: _p$42 };
-      const _p$43 = _M0FP36vectie14moontown_2dweb6bridge6number(v_vertical) * _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
-      const _tmp$16 = { _0: "right", _1: _p$43 };
+      const _p$43 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_vertical);
+      const _p$44 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$43) * _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
+      const _tmp$15 = { _0: "left", _1: _p$44 };
+      const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(v_vertical) * _M0FP36vectie14moontown_2dweb6bridge6number(v_aspect);
+      const _tmp$16 = { _0: "right", _1: _p$45 };
       const _tmp$17 = { _0: "top", _1: v_vertical };
-      const _p$44 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_vertical);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "assign", [_tmp$14, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$15, _tmp$16, _tmp$17, { _0: "bottom", _1: _p$44 }], 4))]);
+      const _p$46 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_vertical);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "assign", [_tmp$14, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$15, _tmp$16, _tmp$17, { _0: "bottom", _1: _p$46 }], 4))]);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "updateProjectionMatrix", []);
       _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "resizeScene"), [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"), v_w, v_h, 1.5]);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "resize", _p$33);
-    const _p$34 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "resize", _p$35);
+    const _p$36 = () => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"))) {
         _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"), "shadowMap"), "needsUpdate", true);
       }
-      const _p$35 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$35)) {
+      const _p$37 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$37)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
-      const _p$36 = "shell";
-      const _p$37 = "walls";
-      const _p$38 = "lid";
-      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$36, _p$37, _p$38]));
+      const _p$38 = "shell";
+      const _p$39 = "walls";
+      const _p$40 = "lid";
+      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$38, _p$39, _p$40]));
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
       let _tmp$8 = 0;
       while (true) {
         const _ = _tmp$8;
         if (_ < _bind$4) {
-          const item_20663 = _bind$5[_];
+          const item_21678 = _bind$5[_];
           _L: {
-            const v_layer = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"), "layers"), "get", [item_20663]);
-            const _p$39 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_layer);
-            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$39)) {
+            const v_layer = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"), "layers"), "get", [item_21678]);
+            const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_layer);
+            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$41)) {
               break _L;
             }
-            const _p$40 = "walls";
-            const _p$41 = _M0FP36vectie14moontown_2dweb6bridge5equal(item_20663, _p$40);
-            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$41, () => {
+            const _p$42 = "walls";
+            const _p$43 = _M0FP36vectie14moontown_2dweb6bridge5equal(item_21678, _p$42);
+            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$43, () => {
               const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-              const _p$42 = "compute";
-              const _p$43 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$42);
-              return _p$43;
+              const _p$44 = "compute";
+              const _p$45 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$44);
+              return _p$45;
             }))) {
               _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_layer, "scale"), "y", _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "cutaway")) ? 0.4 : 1);
             } else {
-              const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "cutaway"));
-              _M0FP36vectie14moontown_2dweb6bridge3put(v_layer, "visible", _p$42);
+              const _p$44 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "cutaway"));
+              _M0FP36vectie14moontown_2dweb6bridge3put(v_layer, "visible", _p$44);
             }
             break _L;
           }
@@ -4476,59 +4558,59 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         }
       }
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"), "layers");
-      const _p$39 = "ceiling";
-      const v_ceiling = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "get", [_p$39]);
+      const _p$41 = "ceiling";
+      const v_ceiling = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "get", [_p$41]);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_ceiling)) {
-        const _p$40 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "cutaway"));
-        _M0FP36vectie14moontown_2dweb6bridge3put(v_ceiling, "visible", _p$40);
+        const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "cutaway"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_ceiling, "visible", _p$42);
       }
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"), "layers");
-      const _p$40 = "heatsink";
-      const v_sink = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "get", [_p$40]);
+      const _p$42 = "heatsink";
+      const v_sink = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "get", [_p$42]);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_sink)) {
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(v_sink, "position");
-        const _p$41 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("Number"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode"), "value")])) / _M0FP36vectie14moontown_2dweb6bridge6number(100);
-        const _p$42 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$41) * _M0FP36vectie14moontown_2dweb6bridge6number(0.12);
-        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "y", _p$42);
+        const _p$43 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("Number"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "explode"), "value")])) / _M0FP36vectie14moontown_2dweb6bridge6number(100);
+        const _p$44 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$43) * _M0FP36vectie14moontown_2dweb6bridge6number(0.12);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "y", _p$44);
       }
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "paintSelection", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "applyLayers", _p$34);
-    const _p$35 = (v_id) => {
-      const _p$36 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flows"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$36)) {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "applyLayers", _p$36);
+    const _p$37 = (v_id) => {
+      const _p$38 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flows"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$38)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "family", v_id);
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect"), "replaceChildren", []);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "flows");
-      const _p$37 = (v_f) => {
-        const _p$38 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_f, "family"), v_id);
-        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$38, () => {
-          const _p$39 = "cooling";
-          const _p$40 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$39);
-          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$40, () => {
+      const _p$39 = (v_f) => {
+        const _p$40 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_f, "family"), v_id);
+        return _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$40, () => {
+          const _p$41 = "cooling";
+          const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$41);
+          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$42, () => {
             const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(v_f, "family");
-            const _p$41 = "heat";
-            const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$41);
-            return _p$42;
+            const _p$43 = "heat";
+            const _p$44 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$43);
+            return _p$44;
           });
         });
       };
-      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "filter", [_p$37]));
+      const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "filter", [_p$39]));
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
       let _tmp$9 = 0;
       while (true) {
         const _ = _tmp$9;
         if (_ < _bind$4) {
-          const item_21271 = _bind$5[_];
+          const item_22286 = _bind$5[_];
           const _tmp$10 = v_node.val;
-          const _p$38 = "option";
-          const _p$39 = "";
-          const v_option = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$38, _p$39, _M0FP36vectie14moontown_2dweb6bridge3get(item_21271, "title")]);
-          _M0FP36vectie14moontown_2dweb6bridge3put(v_option, "value", _M0FP36vectie14moontown_2dweb6bridge3get(item_21271, "id"));
+          const _p$40 = "option";
+          const _p$41 = "";
+          const v_option = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$40, _p$41, _M0FP36vectie14moontown_2dweb6bridge3get(item_22286, "title")]);
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_option, "value", _M0FP36vectie14moontown_2dweb6bridge3get(item_22286, "id"));
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect"), "append", [v_option]);
           _tmp$9 = _ + 1 | 0;
           continue;
@@ -4537,85 +4619,85 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         }
       }
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowButtons");
-      const _p$38 = (v_b, v_key) => {
-        const _p$39 = "aria-pressed";
+      const _p$40 = (v_b, v_key) => {
+        const _p$41 = "aria-pressed";
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("String");
-        const _p$40 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_key, v_id);
-        return _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$39, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$40])]);
+        const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_key, v_id);
+        return _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$41, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$42])]);
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "forEach", [_p$38]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "forEach", [_p$40]);
       const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect");
-      const _p$39 = "none";
-      const _p$40 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$39);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "hidden", _p$40);
-      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
       const _p$41 = "none";
       const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$41);
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "disabled", _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$42, () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches")));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$11, "hidden", _p$42);
+      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
       const _p$43 = "none";
       const _p$44 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$43);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$44)) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "disabled", _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$44, () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches")));
+      const _p$45 = "none";
+      const _p$46 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_id, _p$45);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$46)) {
         _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "playing", false);
         const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _p$45 = "aria-pressed";
-        const _p$46 = "false";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "setAttribute", [_p$45, _p$46]);
+        const _p$47 = "aria-pressed";
+        const _p$48 = "false";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "setAttribute", [_p$47, _p$48]);
         const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
         const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
-        const _p$47 = "play";
-        const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$47]);
+        const _p$49 = "play";
+        const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$49]);
         const _tmp$17 = v_node.val;
-        const _p$48 = "span";
-        const _p$49 = "";
-        const _p$50 = "播放流动示意";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "replaceChildren", [_tmp$16, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$17, [_p$48, _p$49, _p$50])]);
-        const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _p$51 = "aria-label";
+        const _p$50 = "span";
+        const _p$51 = "";
         const _p$52 = "播放流动示意";
-        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "setAttribute", [_p$51, _p$52]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "replaceChildren", [_tmp$16, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$17, [_p$50, _p$51, _p$52])]);
+        const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
+        const _p$53 = "aria-label";
+        const _p$54 = "播放流动示意";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "setAttribute", [_p$53, _p$54]);
         const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "play");
-        const _p$53 = "播放流动示意";
-        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$19, "title", _p$53);
+        const _p$55 = "播放流动示意";
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$19, "title", _p$55);
       }
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectFlow", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "setFamily", _p$35);
-    const _p$36 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "setFamily", _p$37);
+    const _p$38 = () => {
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "flows");
-      const _p$37 = (v_f) => {
-        const _p$38 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_f, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect"), "value"));
-        return _p$38;
+      const _p$39 = (v_f) => {
+        const _p$40 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_f, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowSelect"), "value"));
+        return _p$40;
       };
-      const v_flow = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "find", [_p$37]);
+      const v_flow = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "find", [_p$39]);
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flowDetail"), "textContent", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_flow, "detail"), () => {
-        const _p$38 = "";
-        return _p$38;
+        const _p$40 = "";
+        return _p$40;
       }));
       _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "flows"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "family"), _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_flow, "id"), () => {
-        const _p$38 = "";
-        return _p$38;
+        const _p$40 = "";
+        return _p$40;
       })]);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectFlow", _p$36);
-    const _p$37 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "selectFlow", _p$38);
+    const _p$39 = () => {
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$38 = "indoor";
-      const _p$39 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$38);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$39, () => {
-        const _p$40 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"));
-        return _p$40;
+      const _p$40 = "indoor";
+      const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$40);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$41, () => {
+        const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "model"));
+        return _p$42;
       }))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6global("JSON");
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "slots");
-      const _p$40 = (v_s) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "actors")]);
-      const v_key = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "stringify", [_M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$10, "map", [_p$40])]);
-      const _p$41 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_key, _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actorKey"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$41)) {
+      const _p$42 = (v_s) => _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "actors")]);
+      const v_key = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "stringify", [_M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$10, "map", [_p$42])]);
+      const _p$43 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_key, _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actorKey"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$43)) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "actorKey", v_key);
@@ -4629,39 +4711,39 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$11;
         if (_ < _bind$4) {
-          const item_22506 = _bind$5[_];
+          const item_23521 = _bind$5[_];
           _L: {
             const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities");
-            const _p$42 = (v_e) => {
-              const _p$43 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_22506, "id"));
-              return _p$43;
+            const _p$44 = (v_e) => {
+              const _p$45 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_23521, "id"));
+              return _p$45;
             };
-            const v_entity = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "find", [_p$42]);
-            const _p$43 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_entity);
-            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$43)) {
+            const v_entity = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "find", [_p$44]);
+            const _p$45 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_entity);
+            if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$45)) {
               break _L;
             }
-            const _bind$6 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(item_22506, "actors"), () => _M0FP36vectie14moontown_2dweb6bridge4list([])), "slice", [0, 8]), "entries", []));
+            const _bind$6 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(item_23521, "actors"), () => _M0FP36vectie14moontown_2dweb6bridge4list([])), "slice", [0, 8]), "entries", []));
             const _bind$7 = _bind$6.len;
             const _bind$8 = _bind$6.buf;
             let _tmp$13 = 0;
             while (true) {
               const _$2 = _tmp$13;
               if (_$2 < _bind$7) {
-                const item_22654 = _bind$8[_$2];
-                const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_22654, "0");
-                const v_actor = _M0FP36vectie14moontown_2dweb6bridge3get(item_22654, "1");
+                const item_23669 = _bind$8[_$2];
+                const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_23669, "0");
+                const v_actor = _M0FP36vectie14moontown_2dweb6bridge3get(item_23669, "1");
                 const v_sprite = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
                 const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "TextureLoader"), []);
                 const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_actor, "sprite");
-                const _p$44 = () => {
-                  const _p$45 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"));
-                  if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$45)) {
+                const _p$46 = () => {
+                  const _p$47 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"));
+                  if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$47)) {
                     _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
                   }
                   return _M0FP36vectie14moontown_2dweb6bridge7missing;
                 };
-                const v_texture = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "load", [_tmp$15, _p$44]);
+                const v_texture = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "load", [_tmp$15, _p$46]);
                 _M0FP36vectie14moontown_2dweb6bridge3put(v_texture, "colorSpace", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "SRGBColorSpace"));
                 _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "textures"), "push", [v_texture]);
                 const v_material = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "SpriteMaterial"), [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "map", _1: v_texture }, { _0: "transparent", _1: true }, { _0: "depthTest", _1: true }], 3))]);
@@ -4670,16 +4752,16 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
                 _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_sprite.val, "scale"), "set", [1.3, 1.65, 1]);
                 const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3get(v_sprite.val, "position");
                 const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "position"), _M0FP36vectie14moontown_2dweb6bridge4text(0));
-                const _p$45 = _M0IPC16double6DoublePB3Mod3mod(_M0FP36vectie14moontown_2dweb6bridge6number(v_i), _M0FP36vectie14moontown_2dweb6bridge6number(4));
-                const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$45) - _M0FP36vectie14moontown_2dweb6bridge6number(1.5);
-                const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$46) * _M0FP36vectie14moontown_2dweb6bridge6number(0.65);
-                const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$17, _p$47);
+                const _p$47 = _M0IPC16double6DoublePB3Mod3mod(_M0FP36vectie14moontown_2dweb6bridge6number(v_i), _M0FP36vectie14moontown_2dweb6bridge6number(4));
+                const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$47) - _M0FP36vectie14moontown_2dweb6bridge6number(1.5);
+                const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$48) * _M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+                const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$17, _p$49);
                 const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "position"), _M0FP36vectie14moontown_2dweb6bridge4text(2)), 1.2);
                 const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-                const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i) / _M0FP36vectie14moontown_2dweb6bridge6number(4);
-                const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$20, "floor", [_p$48])) * _M0FP36vectie14moontown_2dweb6bridge6number(0.55);
-                _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$16, "set", [_tmp$18, 0.85, _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$19, _p$49)]);
-                _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_sprite.val, "userData"), "slot", _M0FP36vectie14moontown_2dweb6bridge3get(item_22506, "id"));
+                const _p$50 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i) / _M0FP36vectie14moontown_2dweb6bridge6number(4);
+                const _p$51 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$20, "floor", [_p$50])) * _M0FP36vectie14moontown_2dweb6bridge6number(0.55);
+                _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$16, "set", [_tmp$18, 0.85, _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$19, _p$51)]);
+                _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_sprite.val, "userData"), "slot", _M0FP36vectie14moontown_2dweb6bridge3get(item_23521, "id"));
                 _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actors"), "add", [v_sprite.val]);
                 _tmp$13 = _$2 + 1 | 0;
                 continue;
@@ -4697,97 +4779,97 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       }
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "addActors", _p$37);
-    const _p$38 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "addActors", _p$39);
+    const _p$40 = () => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actors"))) {
         _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "scene"), "remove", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actors")]);
       }
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "textures");
-      const _p$39 = (v_t) => _M0FP36vectie14moontown_2dweb6bridge4call(v_t, "dispose", []);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "forEach", [_p$39]);
+      const _p$41 = (v_t) => _M0FP36vectie14moontown_2dweb6bridge4call(v_t, "dispose", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "forEach", [_p$41]);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "actorMaterials");
-      const _p$40 = (v_m) => _M0FP36vectie14moontown_2dweb6bridge4call(v_m, "dispose", []);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "forEach", [_p$40]);
+      const _p$42 = (v_m) => _M0FP36vectie14moontown_2dweb6bridge4call(v_m, "dispose", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "forEach", [_p$42]);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "textures", _M0FP36vectie14moontown_2dweb6bridge4list([]));
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "actorMaterials", _M0FP36vectie14moontown_2dweb6bridge4list([]));
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "clearActors", _p$38);
-    const _p$39 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "clearActors", _p$40);
+    const _p$41 = () => {
       const v_signal = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
       v_signal.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "events"), "signal");
       const v_start = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas");
-      const _p$40 = "pointerdown";
-      const _p$41 = (v_event) => {
+      const _p$42 = "pointerdown";
+      const _p$43 = (v_event) => {
         v_start.val = _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientX"), _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientY")]);
         v_start.val;
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "addEventListener", [_p$40, _p$41, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "addEventListener", [_p$42, _p$43, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas");
-      const _p$42 = "pointerup";
-      const _p$43 = (v_event) => {
-        const _p$44 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_start.val);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$44, () => {
-          const _p$45 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "button"), 0);
-          return _p$45;
+      const _p$44 = "pointerup";
+      const _p$45 = (v_event) => {
+        const _p$46 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_start.val);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$46, () => {
+          const _p$47 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "button"), 0);
+          return _p$47;
         }), () => {
           const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-          const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_start.val, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
-          const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_start.val, _M0FP36vectie14moontown_2dweb6bridge4text(1)));
-          const _p$47 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "hypot", [_p$45, _p$46]), 5, ">");
-          return _p$47;
+          const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_start.val, _M0FP36vectie14moontown_2dweb6bridge4text(0)));
+          const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_start.val, _M0FP36vectie14moontown_2dweb6bridge4text(1)));
+          const _p$49 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "hypot", [_p$47, _p$48]), 5, ">");
+          return _p$49;
         }))) {
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
         const v_bounds = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas"), "getBoundingClientRect", []);
         const v_ray = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Raycaster"), []);
         const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector2");
-        const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "left"));
-        const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$45) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "width"));
-        const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$46) * _M0FP36vectie14moontown_2dweb6bridge6number(2);
-        const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$47) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
-        const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "top"));
-        const _p$50 = -_M0FP36vectie14moontown_2dweb6bridge6number(_p$49);
-        const _p$51 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$50) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "height"));
-        const _p$52 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$51) * _M0FP36vectie14moontown_2dweb6bridge6number(2);
-        _M0FP36vectie14moontown_2dweb6bridge4call(v_ray, "setFromCamera", [_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$10, [_p$48, _M0FP36vectie14moontown_2dweb6bridge3add(_p$52, 1)]), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera")]);
+        const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "left"));
+        const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$47) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "width"));
+        const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$48) * _M0FP36vectie14moontown_2dweb6bridge6number(2);
+        const _p$50 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$49) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
+        const _p$51 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "top"));
+        const _p$52 = -_M0FP36vectie14moontown_2dweb6bridge6number(_p$51);
+        const _p$53 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$52) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "height"));
+        const _p$54 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$53) * _M0FP36vectie14moontown_2dweb6bridge6number(2);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_ray, "setFromCamera", [_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$10, [_p$50, _M0FP36vectie14moontown_2dweb6bridge3add(_p$54, 1)]), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera")]);
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-        const _p$53 = "g3";
-        const _p$54 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$53);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$54)) {
+        const _p$55 = "g3";
+        const _p$56 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$55);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$56)) {
           const v_point = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_ray, "ray"), "intersectPlane", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Plane"), [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), [0, 1, 0]), 0]), _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), [])]);
-          const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_point);
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$55)) {
+          const _p$57 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_point);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$57)) {
             return _M0FP36vectie14moontown_2dweb6bridge7missing;
           }
           const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities");
-          const _p$56 = (v_e) => {
+          const _p$58 = (v_e) => {
             const v_x = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
             const v_z = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
-            const group_24365 = _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "bounds");
-            const v_x0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_24365, "0");
-            const v_z0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_24365, "1");
-            const v_x1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_24365, "2");
-            const v_z1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_24365, "3");
-            const _p$57 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "x")) / _M0FP36vectie14moontown_2dweb6bridge6number(0.06);
-            v_x.val = _M0FP36vectie14moontown_2dweb6bridge3add(_p$57, 840);
-            const _p$58 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "z")) / _M0FP36vectie14moontown_2dweb6bridge6number(0.06);
-            v_z.val = _M0FP36vectie14moontown_2dweb6bridge3add(_p$58, 710);
-            const _p$59 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, v_x0, ">=");
-            return _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$59, () => {
-              const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, v_x1, "<=");
-              return _p$60;
+            const group_25380 = _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "bounds");
+            const v_x0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_25380, "0");
+            const v_z0 = _M0FP36vectie14moontown_2dweb6bridge3get(group_25380, "1");
+            const v_x1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_25380, "2");
+            const v_z1 = _M0FP36vectie14moontown_2dweb6bridge3get(group_25380, "3");
+            const _p$59 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "x")) / _M0FP36vectie14moontown_2dweb6bridge6number(0.06);
+            v_x.val = _M0FP36vectie14moontown_2dweb6bridge3add(_p$59, 840);
+            const _p$60 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "z")) / _M0FP36vectie14moontown_2dweb6bridge6number(0.06);
+            v_z.val = _M0FP36vectie14moontown_2dweb6bridge3add(_p$60, 710);
+            const _p$61 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, v_x0, ">=");
+            return _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$61, () => {
+              const _p$62 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, v_x1, "<=");
+              return _p$62;
             }), () => {
-              const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z.val, v_z0, ">=");
-              return _p$60;
+              const _p$62 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z.val, v_z0, ">=");
+              return _p$62;
             }), () => {
-              const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z.val, v_z1, "<=");
-              return _p$60;
+              const _p$62 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z.val, v_z1, "<=");
+              return _p$62;
             });
           };
-          const v_entity = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "find", [_p$56]);
+          const v_entity = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "find", [_p$58]);
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_entity)) {
             _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectEntity", [_M0FP36vectie14moontown_2dweb6bridge3get(v_entity, "id"), true]);
           }
@@ -4800,14 +4882,14 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         while (true) {
           const _ = _tmp$12;
           if (_ < _bind$4) {
-            const item_24573 = _bind$5[_];
-            const v_id = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_24573, "object"), "userData"), "entities"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_24573, "instanceId"))));
+            const item_25588 = _bind$5[_];
+            const v_id = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_25588, "object"), "userData"), "entities"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_25588, "instanceId"))));
             let v_visible = true;
-            const v_object = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge3get(item_24573, "object"));
-            let first_24725 = true;
+            const v_object = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge3get(item_25588, "object"));
+            let first_25740 = true;
             while (true) {
-              if (first_24725) {
-                first_24725 = false;
+              if (first_25740) {
+                first_25740 = false;
               } else {
                 v_object.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "parent");
                 v_object.val;
@@ -4815,17 +4897,17 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
               if (!_M0FP36vectie14moontown_2dweb6bridge5truth(v_object.val)) {
                 break;
               }
-              const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "visible"));
-              if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$55)) {
+              const _p$57 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "visible"));
+              if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$57)) {
                 v_visible = false;
                 v_visible;
               }
               const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities");
-              const _p$56 = (v_e) => {
-                const _p$57 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "name"));
-                return _p$57;
+              const _p$58 = (v_e) => {
+                const _p$59 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "name"));
+                return _p$59;
               };
-              if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "some", [_p$56]))) {
+              if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "some", [_p$58]))) {
                 v_id.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_object.val, "name");
                 v_id.val;
               }
@@ -4833,11 +4915,11 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
             }
             if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_visible, () => {
               const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities");
-              const _p$55 = (v_e) => {
-                const _p$56 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), v_id.val);
-                return _p$56;
+              const _p$57 = (v_e) => {
+                const _p$58 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "id"), v_id.val);
+                return _p$58;
               };
-              return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "some", [_p$55]);
+              return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "some", [_p$57]);
             }))) {
               _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "selectEntity", [v_id.val, true]);
               break;
@@ -4850,110 +4932,110 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         }
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "addEventListener", [_p$42, _p$43, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "addEventListener", [_p$44, _p$45, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "canvas");
-      const _p$44 = "keydown";
-      const _p$45 = (v_event) => {
+      const _p$46 = "keydown";
+      const _p$47 = (v_event) => {
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
-        const _p$46 = "Home";
-        const _p$47 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$46);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$47)) {
+        const _p$48 = "Home";
+        const _p$49 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$11, _p$48);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$49)) {
           _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
           _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "resetCamera", []);
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
         const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
-        const _p$48 = "Enter";
-        const _p$49 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$12, _p$48);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$49)) {
+        const _p$50 = "Enter";
+        const _p$51 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$12, _p$50);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$51)) {
           _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
           _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "enterSelected", []);
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
-        const _p$50 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.12);
-        const _tmp$13 = { _0: "ArrowLeft", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_p$50, 0]) };
+        const _p$52 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.12);
+        const _tmp$13 = { _0: "ArrowLeft", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_p$52, 0]) };
         const _tmp$14 = { _0: "ArrowRight", _1: _M0FP36vectie14moontown_2dweb6bridge4list([0.12, 0]) };
-        const _p$51 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.1);
-        const v_directions = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$13, _tmp$14, { _0: "ArrowUp", _1: _M0FP36vectie14moontown_2dweb6bridge4list([0, _p$51]) }, { _0: "ArrowDown", _1: _M0FP36vectie14moontown_2dweb6bridge4list([0, 0.1]) }], 4));
+        const _p$53 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.1);
+        const v_directions = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$13, _tmp$14, { _0: "ArrowUp", _1: _M0FP36vectie14moontown_2dweb6bridge4list([0, _p$53]) }, { _0: "ArrowDown", _1: _M0FP36vectie14moontown_2dweb6bridge4list([0, 0.1]) }], 4));
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_directions, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key"))))) {
           _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
           const v_spherical = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Spherical"), []), "setFromVector3", [_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "clone", []), "sub", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")])]);
           _M0FP36vectie14moontown_2dweb6bridge3put(v_spherical, "theta", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_spherical, "theta"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_directions, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key"))), _M0FP36vectie14moontown_2dweb6bridge4text(0))));
           const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MathUtils");
           const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_spherical, "phi"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_directions, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key"))), _M0FP36vectie14moontown_2dweb6bridge4text(1)));
-          const _p$52 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI")) - _M0FP36vectie14moontown_2dweb6bridge6number(0.02);
-          _M0FP36vectie14moontown_2dweb6bridge3put(v_spherical, "phi", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$15, "clamp", [_tmp$16, 0.02, _p$52]));
+          const _p$54 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI")) - _M0FP36vectie14moontown_2dweb6bridge6number(0.02);
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_spherical, "phi", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$15, "clamp", [_tmp$16, 0.02, _p$54]));
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "target")]), "add", [_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []), "setFromSpherical", [v_spherical])]);
         }
-        const _p$52 = "+";
-        const _p$53 = "=";
-        const _p$54 = "-";
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$52, _p$53, _p$54]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key")]))) {
+        const _p$54 = "+";
+        const _p$55 = "=";
+        const _p$56 = "-";
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list([_p$54, _p$55, _p$56]), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key")]))) {
           _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
           const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera");
           const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MathUtils");
           const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "zoom"));
           let _tmp$18;
           const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
-          const _p$55 = "-";
-          const _p$56 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$19, _p$55);
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$56)) {
+          const _p$57 = "-";
+          const _p$58 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$19, _p$57);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$58)) {
             _tmp$18 = 0.87;
           } else {
             _tmp$18 = 1.15;
           }
-          const _p$57 = _tmp$17 * _M0FP36vectie14moontown_2dweb6bridge6number(_tmp$18);
-          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "zoom", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$16, "clamp", [_p$57, 0.4, 12]));
+          const _p$59 = _tmp$17 * _M0FP36vectie14moontown_2dweb6bridge6number(_tmp$18);
+          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "zoom", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$16, "clamp", [_p$59, 0.4, 12]));
           _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "updateProjectionMatrix", []);
         }
         _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "update", []);
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "invalidate", []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "addEventListener", [_p$44, _p$45, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "addEventListener", [_p$46, _p$47, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "signal", _1: v_signal.val }], 1))]);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "bindPicking", _p$39);
-    const _p$40 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "bindPicking", _p$41);
+    const _p$42 = () => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"), () => {
-        const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"));
-        return _p$41;
+        const _p$43 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"));
+        return _p$43;
       }), () => {
-        const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
-        return _p$41;
+        const _p$43 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
+        return _p$43;
       }))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dirty", 2);
-      const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "raf"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$41, () => {
-        const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden"));
-        return _p$42;
+      const _p$43 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "raf"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$43, () => {
+        const _p$44 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden"));
+        return _p$44;
       }))) {
         const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("requestAnimationFrame");
-        const _p$42 = (v_time) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "render", [v_time]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$42]));
+        const _p$44 = (v_time) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "render", [v_time]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$44]));
       }
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "invalidate", _p$40);
-    const _p$41 = (v_time) => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "invalidate", _p$42);
+    const _p$43 = (v_time) => {
       const v_entities = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", 0);
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"), () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden")))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"), () => {
-        const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches"));
-        return _p$42;
+        const _p$44 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches"));
+        return _p$44;
       }))) {
         const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "time");
         let _tmp$9;
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "frameTime"))) {
           const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-          const _p$42 = _M0FP36vectie14moontown_2dweb6bridge6number(v_time) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "frameTime"));
-          const _p$43 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$42) / _M0FP36vectie14moontown_2dweb6bridge6number(1000);
-          _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "min", [_p$43, 0.05]);
+          const _p$44 = _M0FP36vectie14moontown_2dweb6bridge6number(v_time) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "frameTime"));
+          const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$44) / _M0FP36vectie14moontown_2dweb6bridge6number(1000);
+          _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "min", [_p$45, 0.05]);
         } else {
           _tmp$9 = 0;
         }
@@ -4967,16 +5049,16 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       const v_h = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "viewport"), "clientHeight");
       const v_boxes = _M0FP36vectie14moontown_2dweb6bridge4list([]);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "entities")])]));
-      const _p$42 = (v_a, v_b) => {
+      const _p$44 = (v_a, v_b) => {
         const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
-        const _p$43 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
-        const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_p$43]));
+        const _p$45 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
+        const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_p$45]));
         const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
-        const _p$44 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_a, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
-        const _p$45 = _tmp$10 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$44]));
-        return _p$45;
+        const _p$46 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_a, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
+        const _p$47 = _tmp$10 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$46]));
+        return _p$47;
       };
-      v_entities.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "sort", [_p$42]);
+      v_entities.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "sort", [_p$44]);
       const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(v_entities.val);
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
@@ -4984,72 +5066,72 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$9;
         if (_ < _bind$4) {
-          const item_26888 = _bind$5[_];
+          const item_27903 = _bind$5[_];
           const v_x = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
           const v_y = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
-          const v_label = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labels"), "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_26888, "id")]);
-          const v_point = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(item_26888, "position")]), "project", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera")]);
-          const _p$43 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "x")) * _M0FP36vectie14moontown_2dweb6bridge6number(0.5);
-          const _p$44 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_p$43, 0.5)) * _M0FP36vectie14moontown_2dweb6bridge6number(v_w);
-          v_x.val = _p$44;
-          const _p$45 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "y"));
-          const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$45) * _M0FP36vectie14moontown_2dweb6bridge6number(0.5);
-          const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_p$46, 0.5)) * _M0FP36vectie14moontown_2dweb6bridge6number(v_h);
-          v_y.val = _p$47;
+          const v_label = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "labels"), "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_27903, "id")]);
+          const v_point = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(item_27903, "position")]), "project", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera")]);
+          const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "x")) * _M0FP36vectie14moontown_2dweb6bridge6number(0.5);
+          const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_p$45, 0.5)) * _M0FP36vectie14moontown_2dweb6bridge6number(v_w);
+          v_x.val = _p$46;
+          const _p$47 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "y"));
+          const _p$48 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$47) * _M0FP36vectie14moontown_2dweb6bridge6number(0.5);
+          const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_p$48, 0.5)) * _M0FP36vectie14moontown_2dweb6bridge6number(v_h);
+          v_y.val = _p$49;
           const v_box = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "x", _1: v_x.val }, { _0: "y", _1: v_y.val }], 2));
-          const _p$48 = (v_b) => {
+          const _p$50 = (v_b) => {
             const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-            const _p$49 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "x")) - _M0FP36vectie14moontown_2dweb6bridge6number(v_x.val);
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "abs", [_p$49]), 125, "<");
-            return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$50, () => {
+            const _p$51 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "x")) - _M0FP36vectie14moontown_2dweb6bridge6number(v_x.val);
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "abs", [_p$51]), 125, "<");
+            return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$52, () => {
               const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
-              const _p$51 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "y")) - _M0FP36vectie14moontown_2dweb6bridge6number(v_y.val);
-              const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "abs", [_p$51]), 40, "<");
-              return _p$52;
+              const _p$53 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "y")) - _M0FP36vectie14moontown_2dweb6bridge6number(v_y.val);
+              const _p$54 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "abs", [_p$53]), 40, "<");
+              return _p$54;
             });
           };
-          const v_overlaps = _M0FP36vectie14moontown_2dweb6bridge4call(v_boxes, "some", [_p$48]);
-          const _p$49 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "showLabels"), () => {
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_26888, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
-            return _p$50;
+          const v_overlaps = _M0FP36vectie14moontown_2dweb6bridge4call(v_boxes, "some", [_p$50]);
+          const _p$51 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "showLabels"), () => {
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(item_27903, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "entity"), "id"));
+            return _p$52;
           }));
-          _M0FP36vectie14moontown_2dweb6bridge3put(v_label, "hidden", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$49, () => {
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "z"), 1, ">");
-            return _p$50;
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_label, "hidden", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$51, () => {
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_point, "z"), 1, ">");
+            return _p$52;
           }), () => {
             const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(v_point, "z");
-            const _p$50 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
-            const _p$51 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$50, "<");
-            return _p$51;
+            const _p$52 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+            const _p$53 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$52, "<");
+            return _p$53;
           }), () => {
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, 65, "<");
-            return _p$50;
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, 65, "<");
+            return _p$52;
           }), () => {
             const _tmp$10 = v_x.val;
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge6number(v_w) - _M0FP36vectie14moontown_2dweb6bridge6number(65);
-            const _p$51 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$50, ">");
-            return _p$51;
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge6number(v_w) - _M0FP36vectie14moontown_2dweb6bridge6number(65);
+            const _p$53 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$52, ">");
+            return _p$53;
           }), () => {
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_y.val, 60, "<");
-            return _p$50;
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_y.val, 60, "<");
+            return _p$52;
           }), () => {
             const _tmp$10 = v_y.val;
-            const _p$50 = _M0FP36vectie14moontown_2dweb6bridge6number(v_h) - _M0FP36vectie14moontown_2dweb6bridge6number(30);
-            const _p$51 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$50, ">");
-            return _p$51;
+            const _p$52 = _M0FP36vectie14moontown_2dweb6bridge6number(v_h) - _M0FP36vectie14moontown_2dweb6bridge6number(30);
+            const _p$53 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$10, _p$52, ">");
+            return _p$53;
           }), () => v_overlaps));
-          const _p$50 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_label, "hidden"));
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$50)) {
+          const _p$52 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_label, "hidden"));
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$52)) {
             _M0FP36vectie14moontown_2dweb6bridge4call(v_boxes, "push", [v_box]);
           }
           const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(v_label, "style");
           const _tmp$11 = v_x.val;
-          const _p$51 = "px";
-          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "left", _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$11, _p$51));
+          const _p$53 = "px";
+          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "left", _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$11, _p$53));
           const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(v_label, "style");
           const _tmp$13 = v_y.val;
-          const _p$52 = "px";
-          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "top", _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$13, _p$52));
+          const _p$54 = "px";
+          _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "top", _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$13, _p$54));
           _tmp$9 = _ + 1 | 0;
           continue;
         } else {
@@ -5060,101 +5142,101 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host"), "dataset"), "parts", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"), "study"), "parts"), "length"));
       const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host"), "dataset");
       const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "camera"), "position"), "toArray", []);
-      const _p$43 = (v_n) => _M0FP36vectie14moontown_2dweb6bridge4call(v_n, "toFixed", [3]);
-      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "map", [_p$43]);
-      const _p$44 = ",";
-      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "camera", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "join", [_p$44]));
-      const _p$45 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "dirty")) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
-      const _p$46 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dirty", _p$45), 0, ">");
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$46, () => _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"), () => {
+      const _p$45 = (v_n) => _M0FP36vectie14moontown_2dweb6bridge4call(v_n, "toFixed", [3]);
+      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "map", [_p$45]);
+      const _p$46 = ",";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "camera", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "join", [_p$46]));
+      const _p$47 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "dirty")) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
+      const _p$48 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dirty", _p$47), 0, ">");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$48, () => _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "playing"), () => {
         const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "family");
-        const _p$47 = "none";
-        const _p$48 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$13, _p$47);
-        return _p$48;
+        const _p$49 = "none";
+        const _p$50 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$13, _p$49);
+        return _p$50;
       }), () => {
-        const _p$47 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches"));
-        return _p$47;
+        const _p$49 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "reduced"), "matches"));
+        return _p$49;
       })), () => {
-        const _p$47 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "raf"));
-        return _p$47;
+        const _p$49 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "raf"));
+        return _p$49;
       }))) {
         const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6global("requestAnimationFrame");
-        const _p$47 = (v_t) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "render", [v_t]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$47]));
+        const _p$49 = (v_t) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "render", [v_t]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$49]));
       }
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "render", _p$41);
-    const _p$42 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "render", _p$43);
+    const _p$44 = () => {
       const v_selected = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "nodes");
-      const _p$43 = (v_item) => {
-        const _p$44 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
-        return _p$44;
+      const _p$45 = (v_item) => {
+        const _p$46 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
+        return _p$46;
       };
-      const v_runtime_selection = _M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$8, "find", [_p$43]);
+      const v_runtime_selection = _M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$8, "find", [_p$45]);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "slots");
-      const _p$44 = (v_item) => {
-        const _p$45 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
-        return _p$45;
+      const _p$46 = (v_item) => {
+        const _p$47 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "selected"));
+        return _p$47;
       };
-      const v_slot_selection = _M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$9, "find", [_p$44]);
+      const v_slot_selection = _M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$9, "find", [_p$46]);
       v_selected.val = _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "context"), "selection"), () => {
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_runtime_selection, () => v_slot_selection))) {
           const _tmp$10 = { _0: "id", _1: _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_runtime_selection, () => v_slot_selection), "id") };
           const _tmp$11 = { _0: "title", _1: _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_runtime_selection, () => v_slot_selection), "name") };
-          const _p$45 = "runtime";
-          return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$11, { _0: "scope", _1: _p$45 }], 3));
+          const _p$47 = "runtime";
+          return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$11, { _0: "scope", _1: _p$47 }], 3));
         } else {
           return _M0FP36vectie14moontown_2dweb6bridge11null__value;
         }
       });
-      const _p$45 = "moontown.space-report.v1";
-      const _tmp$10 = { _0: "schema", _1: _p$45 };
+      const _p$47 = "moontown.space-report.v1";
+      const _tmp$10 = { _0: "schema", _1: _p$47 };
       let _tmp$11;
       const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-      const _p$46 = "indoor";
-      const _p$47 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$12, _p$46);
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$47)) {
-        const _p$48 = "semantic-layout";
-        _tmp$11 = _p$48;
+      const _p$48 = "indoor";
+      const _p$49 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$12, _p$48);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$49)) {
+        const _p$50 = "semantic-layout";
+        _tmp$11 = _p$50;
       } else {
-        const _p$48 = "design";
-        _tmp$11 = _p$48;
+        const _p$50 = "design";
+        _tmp$11 = _p$50;
       }
       const _tmp$13 = { _0: "scope", _1: _tmp$11 };
-      const object_28392 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_28392, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_28392, "payload"), "context")]);
-      _M0FP36vectie14moontown_2dweb6bridge3put(object_28392, "selection", v_selected.val);
-      _M0FP36vectie14moontown_2dweb6bridge3put(object_28392, "view", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_28392, "state"), "view"));
-      _M0FP36vectie14moontown_2dweb6bridge3put(object_28392, "design_rack", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_28392, "state"), "rack"), () => _M0FP36vectie14moontown_2dweb6bridge11null__value));
-      _M0FP36vectie14moontown_2dweb6bridge3put(object_28392, "design_slot", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_28392, "state"), "slot"), () => _M0FP36vectie14moontown_2dweb6bridge11null__value));
-      const _tmp$14 = { _0: "context", _1: object_28392 };
+      const object_29407 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_29407, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_29407, "payload"), "context")]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(object_29407, "selection", v_selected.val);
+      _M0FP36vectie14moontown_2dweb6bridge3put(object_29407, "view", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_29407, "state"), "view"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(object_29407, "design_rack", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_29407, "state"), "rack"), () => _M0FP36vectie14moontown_2dweb6bridge11null__value));
+      _M0FP36vectie14moontown_2dweb6bridge3put(object_29407, "design_slot", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(object_29407, "state"), "slot"), () => _M0FP36vectie14moontown_2dweb6bridge11null__value));
+      const _tmp$14 = { _0: "context", _1: object_29407 };
       const _tmp$15 = { _0: "observed_at", _1: _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "observed_at"), () => _M0FP36vectie14moontown_2dweb6bridge11null__value) };
       const _tmp$16 = { _0: "nodes", _1: _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "nodes"), () => _M0FP36vectie14moontown_2dweb6bridge4list([])) };
       const _tmp$17 = { _0: "slots", _1: _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload"), "slots"), () => _M0FP36vectie14moontown_2dweb6bridge4list([])) };
-      const _p$48 = "unassigned";
-      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$13, _tmp$14, _tmp$15, _tmp$16, _tmp$17, { _0: "physical_mapping", _1: _p$48 }], 7));
+      const _p$50 = "unassigned";
+      return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$13, _tmp$14, _tmp$15, _tmp$16, _tmp$17, { _0: "physical_mapping", _1: _p$50 }], 7));
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "reportContext", _p$42);
-    const _p$43 = (v_error) => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "reportContext", _p$44);
+    const _p$45 = (v_error) => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("console");
-      const _p$44 = "Town space";
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "error", [_p$44, v_error]);
+      const _p$46 = "Town space";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "error", [_p$46, v_error]);
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "loading"), "hidden", false);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "loading");
       const _tmp$10 = v_node.val;
-      const _p$45 = "span";
-      const _p$46 = "";
-      const _p$47 = "3D 暂不可用；对象列表与右侧工作仍可使用。";
-      const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$45, _p$46, _p$47]);
+      const _p$47 = "span";
+      const _p$48 = "";
+      const _p$49 = "3D 暂不可用；对象列表与右侧工作仍可使用。";
+      const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$47, _p$48, _p$49]);
       const _tmp$12 = v_button.val;
-      const _p$48 = "重试";
-      const _p$49 = "";
-      const _p$50 = () => {
+      const _p$50 = "重试";
+      const _p$51 = "";
+      const _p$52 = () => {
         const v_host = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host");
         const v_payload = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "payload");
         const v_deliver = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "deliver");
@@ -5162,17 +5244,17 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
         _M0FP36vectie14moontown_2dweb6bridge3put(v_host, "__townSpace", _M0FP36vectie14moontown_2dweb6bridge9construct(v__town_space.val, [v_host, v_payload, v_deliver]));
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "replaceChildren", [_tmp$11, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$48, _p$49, _p$50])]);
-      const _p$51 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$51, () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "moonDataCenter")))) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "replaceChildren", [_tmp$11, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$50, _p$51, _p$52])]);
+      const _p$53 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "current"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$53, () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("globalThis"), "moonDataCenter")))) {
         _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "current", _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "dataFor", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state"), "view")]));
         _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "buildObjects", []);
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "objectList"), "open", true);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "fail", _p$43);
-    const _p$44 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "fail", _p$45);
+    const _p$46 = () => {
       _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "streetClock"), "dispose", []);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "streetClock", _M0FP36vectie14moontown_2dweb6bridge11null__value);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "clearHighlight", []);
@@ -5188,15 +5270,15 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       }
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "clearModel", _p$44);
-    const _p$45 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "clearModel", _p$46);
+    const _p$47 = () => {
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "disposed"))) {
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       }
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "saveCamera", []);
       _M0FP36vectie14moontown_2dweb6bridge4call(v_memories.val, "set", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "key"), _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "state")]);
-      const _p$46 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_memories.val, "size"), 16, ">");
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$46)) {
+      const _p$48 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_memories.val, "size"), 16, ">");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$48)) {
         _M0FP36vectie14moontown_2dweb6bridge4call(v_memories.val, "delete", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(v_memories.val, "keys", []), "next", []), "value")]);
       }
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "disposed", true);
@@ -5207,19 +5289,19 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "controls"), "dispose", []);
       _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "sun"), "shadow"), "map"), "dispose", []);
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "values", [_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "materials"), () => _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0)))]);
-      const _p$47 = (v_m) => _M0FP36vectie14moontown_2dweb6bridge4call(v_m, "dispose", []);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "forEach", [_p$47]);
+      const _p$49 = (v_m) => _M0FP36vectie14moontown_2dweb6bridge4call(v_m, "dispose", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "forEach", [_p$49]);
       _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"), "dispose", []);
       _M0FP36vectie14moontown_2dweb6bridge10method__if(_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "renderer"), "forceContextLoss", []);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "host");
-      const _p$48 = "dialog";
-      const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "querySelectorAll", [_p$48]);
-      const _p$49 = (v_dialog) => _M0FP36vectie14moontown_2dweb6bridge4call(v_dialog, "close", []);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "forEach", [_p$49]);
+      const _p$50 = "dialog";
+      const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "querySelectorAll", [_p$50]);
+      const _p$51 = (v_dialog) => _M0FP36vectie14moontown_2dweb6bridge4call(v_dialog, "close", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "forEach", [_p$51]);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dispose", _p$45);
-    const _p$46 = (v_host, v_payload, v_deliver) => {
+    _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dispose", _p$47);
+    const _p$48 = (v_host, v_payload, v_deliver) => {
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "host", v_host);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "payload", v_payload);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "deliver", v_deliver);
@@ -5229,37 +5311,37 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "state", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge4call(v_memories.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "key")]), () => {
         let _tmp$8;
         const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-        const _p$47 = "compute";
-        const _p$48 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$47);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$48)) {
-          const _p$49 = "hall";
-          _tmp$8 = _p$49;
+        const _p$49 = "compute";
+        const _p$50 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$49);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$50)) {
+          const _p$51 = "hall";
+          _tmp$8 = _p$51;
         } else {
           const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(instance_1422, "kind");
-          const _p$49 = "g3";
-          const _p$50 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$49);
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$50)) {
-            const _p$51 = "g3";
-            _tmp$8 = _p$51;
+          const _p$51 = "g3";
+          const _p$52 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$10, _p$51);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$52)) {
+            const _p$53 = "g3";
+            _tmp$8 = _p$53;
           } else {
-            const _p$51 = "room";
-            _tmp$8 = _p$51;
+            const _p$53 = "room";
+            _tmp$8 = _p$53;
           }
         }
         const _tmp$10 = { _0: "view", _1: _tmp$8 };
-        const _p$49 = "";
-        const _tmp$11 = { _0: "rack", _1: _p$49 };
-        const _p$50 = "";
-        return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$11, { _0: "slot", _1: _p$50 }, { _0: "cameras", _1: _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0)) }, { _0: "orbit", _1: true }], 5));
+        const _p$51 = "";
+        const _tmp$11 = { _0: "rack", _1: _p$51 };
+        const _p$52 = "";
+        return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$10, _tmp$11, { _0: "slot", _1: _p$52 }, { _0: "cameras", _1: _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0)) }, { _0: "orbit", _1: true }], 5));
       }));
       const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("matchMedia");
-      const _p$47 = "(prefers-reduced-motion: reduce)";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "reduced", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$47]));
+      const _p$49 = "(prefers-reduced-motion: reduce)";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "reduced", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$49]));
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "labels", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Map"), []));
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "textures", _M0FP36vectie14moontown_2dweb6bridge4list([]));
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "actorMaterials", _M0FP36vectie14moontown_2dweb6bridge4list([]));
-      const _p$48 = "none";
-      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "family", _p$48);
+      const _p$50 = "none";
+      _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "family", _p$50);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "playing", false);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "raf", 0);
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "dirty", 0);
@@ -5268,11 +5350,11 @@ function _M0FP36vectie14moontown_2dweb15town__space__js10initialize(bindings) {
       _M0FP36vectie14moontown_2dweb6bridge3put(instance_1422, "cutaway", true);
       _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "buildUI", []);
       const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "start", []);
-      const _p$49 = (v_error) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "fail", [v_error]);
-      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "catch", [_p$49]);
+      const _p$51 = (v_error) => _M0FP36vectie14moontown_2dweb6bridge4call(instance_1422, "fail", [v_error]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "catch", [_p$51]);
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moontown_2dweb6bridge6invoke(_p$46, arguments$$);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_p$48, arguments$$);
     return instance_1422;
   }, _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
   return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "installTownSpaces", _1: v_install_town_spaces.val }], 1));

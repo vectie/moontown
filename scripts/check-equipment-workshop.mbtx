@@ -1,0 +1,12 @@
+----
+import {
+  "moonbitlang/async@0.22.4",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+// Serve the production artifact, then run this script with EQUIPMENT_URL.
+async fn main {
+  @shell.Cmd("node", ["scripts/check-equipment-workshop.mjs"]).run()
+}

@@ -10,7 +10,7 @@ attendance, room-booking, personal-availability or scheduling decision.
 3. Select the occurrences you intend to compare. Under Selected itinerary,
    inspect Selected occurrence overlap review and download its Markdown report.
 4. Change the selection to compare alternatives. The review updates immediately.
-   Search/location/date filters retain selection, including hidden selections;
+   Search/location/date filters retain selection, including hidden selections,
    the report uses the selected set, not only the visible cards.
 5. Clear, regenerate, return to sources, change the expansion window, close,
    refresh or open another file to leave that review. It is never reused for
@@ -34,7 +34,7 @@ Positions are 1-based in this expansion, not durable cross-import identifiers.
 - The window selects occurrence start dates. Events starting before the window
   are absent even if their durations extend into it. Unselected events are absent.
 - No-overlap results explicitly do not establish availability.
-- Existing recurrence limitations remain: UTC/all-day DAILY/WEEKLY only;
+- Existing recurrence limitations remain: UTC/all-day DAILY/WEEKLY only,
   no floating/named-zone/DST interpretation, BYDAY, revisions or overrides.
 - Maximum 2,000 occurrences and 2,000 overlap pairs. A conservative 4 MiB report
   budget includes escaping and duplicated pair labels. Exceeding a limit returns
@@ -57,5 +57,5 @@ calendar_itinerary team-review.ics 2026-10-09 2026-10-10 overlaps all workshop
 
 The last query filters the expanded selection. The second command intentionally
 reviews only the workshop and cannot detect overlap with the excluded night
-review. Output is Markdown to stdout; errors have nonzero exit and empty stdout.
+review. Output is Markdown to stdout, errors have nonzero exit and empty stdout.
 The source calendar remains unchanged. Real outputs accompany the sample.

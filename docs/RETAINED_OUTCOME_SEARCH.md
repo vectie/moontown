@@ -35,9 +35,9 @@ outcome_search /absolute/existing/collaboration-store query.json json > matches.
 
 All five query fields are required. The phrase is literal, not a regular expression,
 query language or semantic search. It can contain spaces, newlines and Unicode.
-Case-insensitive matching folds ASCII letters only; non-ASCII letters remain exact.
+Case-insensitive matching folds ASCII letters only, non-ASCII letters remain exact.
 `case_sensitive: true` matches all characters exactly. A query must contain
-non-whitespace text and be at most 128 UTF-16 code units; leading/trailing spaces
+non-whitespace text and be at most 128 UTF-16 code units, leading/trailing spaces
 are significant and are not trimmed.
 
 - Empty `book_id` searches every field. An exact Book ID restricts matching to
@@ -55,7 +55,7 @@ are significant and are not trimmed.
   contains `draft_id`, `revision`, `result_digest`, `review_version` and
   `review_digest`. Obtain these from the retained library's exact review selection
   or a prior search result. `outcome_compare <root> list` also lists latest retained
-  review keys. Duplicate complete keys are rejected; distinct historical reviews
+  review keys. Duplicate complete keys are rejected, distinct historical reviews
   of the same source revision may be searched together.
 
 For example, save a hit's `key` into the selections array to reproduce its search
@@ -68,7 +68,7 @@ Each hit carries the exact OutcomeKey, title, recording date, outcome and select
 review status, and verified dossier archive digest. Each matched field has its
 Book ID when attributable, identity (source path, contribution reference, run or
 decision ID), applicable source/output digest, and a literal excerpt. A contribution
-is Book-attributed; this does not claim every sentence is sourced to every captured
+is Book-attributed, this does not claim every sentence is sourced to every captured
 file. Source metadata matches preserve the specific captured file digest.
 
 One excerpt is emitted per matching field, centered on that field's first match.
@@ -76,22 +76,22 @@ One excerpt is emitted per matching field, centered on that field's first match.
 in UTF-16 code units. Excerpts include up to 64 units before and after the entire
 phrase, extending by one unit if needed to keep a Unicode surrogate pair intact.
 The maximum excerpt is 258 units. Repeated occurrences in one field are not
-separate results. Excerpts are previews, not the full contribution; inspect the
+separate results. Excerpts are previews, not the full contribution, inspect the
 exact pinned outcome for context.
 
 The candidate count equals searched + excluded + coverage gaps. `not_retained`
-means there is no terminal dossier; it does not infer runtime state. `unavailable`
+means there is no terminal dossier, it does not infer runtime state. `unavailable`
 means verification or exact selection failed. Such gaps remain visible even when
 their Book/review membership cannot be verified. Hits alongside gaps are useful
 partial coverage, not a claim that no other relevant evidence exists. Missing
-stores return an empty library without creating files; missing explicit keys
+stores return an empty library without creating files, missing explicit keys
 remain unavailable gaps. A store-level enumeration/lock error fails the request.
 
 The existing index bounds are 128 draft directories, 64 revisions per draft and
 512 rows. Additional search bounds: 128 explicit keys, 128 matching outcomes,
 256 matching fields per outcome, 4096 total matching fields, 128 MiB of inspected
 archive bytes, and 4 Mi UTF-16 output units. These bounds fail explicitly and emit
-no partial stdout; narrow the phrase, Book filter or exact selections. No silent
+no partial stdout, narrow the phrase, Book filter or exact selections. No silent
 result cap or ranking hides matches. Ordering follows the sorted retained index,
 or the caller's explicit key order, followed by stable field order.
 
@@ -101,7 +101,7 @@ store-level errors and output bounds exit nonzero with a diagnostic on stderr.
 Shell redirection itself may create an empty output file on failure.
 
 Markdown renders retained values as indented literal blocks and normalizes CR
-line endings for display; JSON preserves exact strings. Search output may contain
+line endings for display, JSON preserves exact strings. Search output may contain
 private contribution or reviewer text. Inspect it before sharing.
 
 ## Qualification

@@ -1,14 +1,18 @@
-# 咖啡转圈展示站
+# 咖啡亭作品展
 
-入口：`https://suanli.kechuangfuwu.com/disp/`；当前外网浏览器验收入口使用
-`https://suanli.kechuangfuwu.com:8443/disp/`。
+当前版与[创作页](../rabbita-town/coffee-entry.js)共用服务端赛程和公开作品。部署顺序为先上线小镇的 `coffee-entry.js` 和创作页，再切换 [8443 大屏](https://suanli.kechuangfuwu.com:8443/disp/)。大屏目录需包含 index.html、display.js、display-awards.js、display.css 以及 assets。发布时用干净目录，排除测试、说明和原始设计文件。活动服务失联时本地轮播和暂停仍可用。
 
-原版视频、活动标题、联名区与参赛二维码作为独立图层，保留原始 17 杯排版与旋转。手机显示 HD 视频、二维码与
-48px 的直接参赛按钮；桌面显示原版 4K 视频和右上留白处的二维码。所有依赖均在站内。
+[常驻码](assets/participate-current.svg)仅带 `source=display-qr`。屏幕直达使用 `source=display-direct`。旧印刷码继续进入当前活动，带作品号的分享保留原期。换期不用修改二维码。复验时应独立扫码并核对跳转、标题、按钮与可执行阶段。主办 AI 选展无名次和奖品，单独保留历史来源。
 
-当前正式参赛地址统一写入 HTML、SVG 及包清单。更换活动时要同时更新 HTML 的两条链接并重新
-生成 `assets/participate-v6.svg`，保持 M 级纠错和四模块留白。当前链接带 `source=display-qr&campaign=banxing-01`，直接参赛按钮使用 `display-direct`。二维码必须经过独立核对，不应交给
-图像生成模型绘制。
+## 店铺和系列
+
+新版店码的[完整交付记录](../../../docs/project/town-everyday-delivery.md)包含网关、小镇和大屏的部署顺序。通用入口沿用上面的全街区活动。店铺在「举办活动 → 现场入口」生成店码，现场大屏使用同一面板提供的 `/disp/?venue=…`。切换企划需原主办在新企划下手动确认。固定系列继续用 `?series=…`，两种地址不要混用。换期后等待下一次同步，点击已分享的单件作品仍回原期。
+
+屏幕上的「街区往期选展」和本期单独授权的橱窗作品有各自的来源。改选展时先核对展示授权，更新 `display-awards.js` 与相关资源，重新制作小镇和大屏两份产物。现场同时核对大屏直达链接和扫码结果。
+
+## 旧版发布记录
+
+以下为历史脚本及旧版基线。不要用固定文件清单覆盖当期入口。
 
 `scripts/package-coffee-display.mbtx` 导出十三个公开文件与散列清单，原稿说明不会公开到站点。
 `scripts/publish-coffee-display-runtime.mbtx` 镜像经校验的官方运行时到内网仓库。

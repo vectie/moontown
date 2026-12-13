@@ -85,7 +85,7 @@ The mapping from policy-owned canonical labels such as `research-book`,
 `course-book`, and `civic-protocol-support` into composed `BookPolicy` values
 belongs in `policy/book_policy_profiles.mbt`. The book-quality migration
 adapter lives in the dedicated
-[book_quality](/Users/kq/Workspace/moontown/src/book_quality) package; it may
+[book_quality](/Users/kq/Workspace/moontown/src/book_quality) package, it may
 attach repair actions to those profiles for scoring/review workflows, but it
 must not rebuild the profile map or duplicate source-policy fields outside
 `@policy.PolicyProfile`. Catalog string/tag classification rules such as
@@ -94,12 +94,12 @@ classification belong in `policy/book_policy_catalog.mbt`, not book-quality.
 Book-quality may expose facade helpers for its scoring callers, but future
 plans should change classification in `policy/` first. When catalog metadata is
 available, plans should require code to call policy classification instead of
-branching directly on storage prefixes like `research-` or `wenyu-`; those
+branching directly on storage prefixes like `research-` or `wenyu-`, those
 prefixes are catalog hints and slug conventions, not the architecture. It also owns
 book-quality path contract helpers such as
 workspace path composition, wiki index path, projection state path, generated
 site path, and review result path. It owns base workspace, per-path, and typed
-path-set score calculation and strength/gap wording too; root may observe which
+path-set score calculation and strength/gap wording too, root may observe which
 files exist or are missing, but it should pass that observation into
 `book_quality` assessment helpers instead of redefining scoring math. It also
 owns research word-count thresholds, course identity scoring, civic latest-result
@@ -108,14 +108,14 @@ contracts. Skill templates should call `@book_quality.skill_quality_*` helpers
 for depth, breadth, curiosity, judgment, long-horizon memory, and auditable
 progress requirements instead of defining root-local MoonBook skill predicates.
 Book-quality plans may judge observed document shape, but id/type
-interpretation must use `policy.catalog_entry_type(...)` rather than direct
+interpretation must use `policy.catalog_entry_type(...)` instead of direct
 storage-prefix checks.
 MoonBook adapter plans must preserve catalog-first lookup, then use goal-derived
 topic policy for explicit research requests that name a non-canonical book id.
-They must not require the requested id itself to start with `research-`; the
+They must not require the requested id itself to start with `research-`, the
 stable `research-*` slug is a storage target, not an eligibility rule.
 Catalog-level research topic hints from `topic:` tags or canonical
-`research-*` storage slugs belong in `policy/`; detailed research topic
+`research-*` storage slugs belong in `policy/`, detailed research topic
 mechanics belong in `research_policy/`. Adapters and quality packages should
 consume policy hints, then call `research_policy` for attempt-suffix stripping,
 topic normalization/display, local-vs-external routing, query/reference/local
@@ -128,18 +128,18 @@ research context table, bootstrap output-contract table, or research skill-path
 table. They also must not add adapter-local `research_*_path` facade helpers or
 adapter-local `research_policy_*` wrapper layers for thresholds, source-depth
 constants, command-fallback vocabulary, source-class vocabulary, or
-reference-report length rules; prompt builders should call `@research_policy`
+reference-report length rules, prompt builders should call `@research_policy`
 directly for those values.
 Bootstrap reference/native-web/command-fallback/harvest/source-depth prompt
 policy text and bootstrap stage artifact groups also belong in
-`research_policy`; `adapters/moonbook` may assemble profile-specific prompts
+`research_policy`, `adapters/moonbook` may assemble profile-specific prompts
 around them, but must not own those reusable research policy paragraphs or
 artifact-group lists.
 Research-report reference input lists, reference-length rules, no-reference
 deep-research rules, non-negotiable output requirements, required-input
 sections, and report threshold aliases belong in `research_policy`, not in
 `adapters/moonbook`.
-Wenyu/civic plans must keep module identity predicates in `civic/`; town
+Wenyu/civic plans must keep module identity predicates in `civic/`, town
 runtime may ask whether an entry is a Wenyu build book, but it must not branch
 directly on `wenyu-*` slugs. Build-pipeline and quality plans should follow the
 same rule: call civic identity helpers, then compose their own task contracts or
@@ -150,7 +150,7 @@ route policy, generated UI state, and generated HTML, while
 `course_book_runtime/` owns MoonBook catalog mutation, source artifact reads,
 workspace writes, and readiness status from filesystem observations. Future
 plans must not add file IO, catalog load/save, or source-workspace harvesting
-back into `course_book/`; those are runtime duties.
+back into `course_book/`, those are runtime duties.
 Root may pass observed facts, but it
 should not own thresholds, point values, or note wording. Root may adapt MoonBook catalog entries into those classifier
 inputs, but it should not redefine the labels. It also owns the public
@@ -167,9 +167,9 @@ Root book-quality files may still orchestrate audits, write files, dispatch
 MoonClaw, and run repair bridges, but they should operate on
 `@book_quality.*` contracts instead of defining their own domain records or
 packet semantics. Review-run ledger paths, parsing, serialization, and append
-semantics are package-owned storage contracts; root code should only decide
+semantics are package-owned storage contracts, root code should only decide
 when to dispatch or reconcile. Accepted review result storage is package-owned
-too; root should not define the result path or accepted-result write helper.
+too, root should not define the result path or accepted-result write helper.
 Review lifecycle vocabulary is also package
 owned: queued/dispatched/running/written/orphaned/blocked status names,
 bucket classification, terminal correction, stale-window math, accepted review
@@ -177,15 +177,15 @@ transformations, review result paths, review-run construction, review
 reconciliation result DTOs, review ledger views, and Markdown rendering
 contracts belong to `book_quality/`, not root orchestration. Reconciliation
 record construction for unchanged runs and existing result files also belongs
-there; `book_quality_runtime/` should observe files, fetch MoonClaw content,
+there, `book_quality_runtime/` should observe files, fetch MoonClaw content,
 poll process state, and ask the package to build the durable reconcile result.
 Repair bridge ledger/item schemas
-also belong to `book_quality/`; root code may translate those items into Mayor
+also belong to `book_quality/`, root code may translate those items into Mayor
 standing goals, but the durable book-quality repair record format should have
 one package owner. Structural and semantic
 assessment rules also belong there, so root scoring can assemble a score from
 workspace files without redefining what "strong", "ready", or "needs repair"
-means. AI review result parsing belongs there too; root code may read result
+means. AI review result parsing belongs there too, root code may read result
 files, but `book_quality/` defines how `ai_quality_score`, `repair_owner`, and
 `next_repair_task` are interpreted. Audit aggregation and Markdown rendering
 also belong there, so root commands write audit files without owning the report
@@ -196,7 +196,7 @@ book-quality score is weaker and should be reviewed first. Root orchestration
 should pass the audit and result directory, not construct completed-id lists.
 Review-status summary rendering, active-review counting/status policy,
 stale/orphan review reconciliation policy, and result-state wording also belong
-there; root may pass observed filesystem/process facts, but should not own the
+there, root may pass observed filesystem/process facts, but should not own the
 ledger summary language, duplicate-dispatch active count, orphaning rules, or
 the pending/written display decision. Semantic review profile policy
 also belongs there: profile id, execution-target metadata contract, preferred
@@ -224,7 +224,7 @@ passes the catalog entry, task, and hydrated context, while
 `moonclaw_policy` keeper-profile overrides. PlanBook tasks should not copy
 policy context fields or profile ids into root orchestration.
 MoonClaw runtime metadata flags such as no-input/best-effort and non-adaptive
-execution controls also belong in `moonclaw_policy`; MoonBook adapters may
+execution controls also belong in `moonclaw_policy`, MoonBook adapters may
 attach them to profiles, but must not redefine the flag map.
 Root must resolve Codex ACP defaults through the `adapters/codex` boundary:
 `model()`, `command()`, `args()`, `moontown_args()`, reusable `codex-main`
@@ -236,7 +236,7 @@ does not automatically rewrite Codex CLI arguments.
 Book-quality's semantic-review ACP config builder enforces this by normalizing
 caller-provided args: if `--model` is missing it is appended, and if the flag is
 present with a stale value it is rewritten to the configured model. Future
-repair profiles should follow the same adapter-first model boundary rather than
+repair profiles should follow the same adapter-first model boundary instead of
 treating metadata-only model fields as executable proof.
 PlanBook source repair now uses the adapter-owned `codex-main` target builder,
 so future repair work should not reconstruct backend/label/cwd/workspace/
@@ -326,17 +326,17 @@ installer availability failure
 wording, install-success marker/classification, request-status construction/
 readiness/summary wording, empty request-status shape, request inbox Markdown
 rendering, request-event identity/DTO construction, request-event summary
-wording, and process-summary wording; request-event JSONL text normalization/
+wording, and process-summary wording, request-event JSONL text normalization/
 append format, line parsing, latest-event fallback, and unique request-id
 extraction are package-owned too.
 Post-install request-state transitions and terminal-event reconcile gates are
 also package-owned. Per-request process-result records and processed/
-reconciled outcome aggregation are package-owned; root may execute each
+reconciled outcome aggregation are package-owned, root may execute each
 request and pass those result records back to `book_templates`.
 Canonical registry, request inbox, and request-event filenames are also
-package-owned; root may pass the current snapshot path into the package path
+package-owned, root may pass the current snapshot path into the package path
 deriver. Root should not reintroduce local default path wrappers for
-book-template registry, request inbox, or request-event paths; PlanBook repair
+book-template registry, request inbox, or request-event paths, PlanBook repair
 work should call `@book_templates` path helpers directly.
 Root adapters may perform filesystem IO and call template-specific installers.
 Do not recreate registry readiness pages,
@@ -396,10 +396,10 @@ Future plans should route provider infrastructure, temporary resource, storage
 abort, and `{bad request}` classification through that package instead of
 copying string predicates into root recovery, standing-watch, or PlanBook code.
 External review packet request text, notes, tags, and metadata are
-package-owned too; root may materialize MoonClaw profile/config files, resolve
+package-owned too, root may materialize MoonClaw profile/config files, resolve
 paths, and instantiate external packets, but should not define the reviewer
 persona, job shape, or semantic packet contract. Active review lifecycle
-policy also belongs there; root may observe result-file/process state, but
+policy also belongs there, root may observe result-file/process state, but
 `book_quality/` decides how those observations combine with statuses and stale
 windows. Book-quality repair standing-goal semantics also belong there: repair
 goal id, cadence, source policy, base prompt language, `StandingGoal`
@@ -410,34 +410,34 @@ the registry, append the package-provided mode text to the watcher prompt, and
 combine package classifiers with execution state, but it should not define the
 repair loop's intent, recurrence, standing-goal shape, id filtering, disable
 transition, or generic-completion accounting.
-Review dispatch status messages also belong there; root may observe active runs
+Review dispatch status messages also belong there, root may observe active runs
 and pending candidates, but it should not define the operator-facing
 semantic-review message contract.
-Review status section and table rendering also belong there; root may observe
+Review status section and table rendering also belong there, root may observe
 whether result files exist and pass display rows into the package, but headings,
 historical-attempt explanation, table headers, and row formatting are
 book-quality presentation policy.
-Stale-run reconciliation vocabulary also belongs there; root may check process
+Stale-run reconciliation vocabulary also belongs there, root may check process
 liveness and poll MoonClaw for a summary, but the transition to `orphaned`,
 retry-facing summary text, and timestamped review-run record are book-quality
 domain policy.
-Accepted-result reconciliation records also belong there; root may harvest
+Accepted-result reconciliation records also belong there, root may harvest
 MoonClaw content and write accepted result files, but the transition to
 `written`, harvested summary text, written-count flag, and changed flag are
 book-quality domain policy. Ledger-level reconciliation aggregation also
 belongs there: root may supply per-run reconcile results, but order
 preservation, written-count accumulation, and changed-state folding are
 book-quality accounting rules.
-Repair-goal retirement policy also belongs there; root may observe standing
+Repair-goal retirement policy also belongs there, root may observe standing
 goal state, result files, repairable book ids, and parsed semantic scores, but
 `book_quality/` owns score-table existence checks, the decision vocabulary, and
 the "should retire" rule. Repair
-bridge summary wording also belongs there; root may apply candidates and
+bridge summary wording also belongs there, root may apply candidates and
 persist ledgers, but it should not define what queued/refreshed/retired means
-to the operator. The repair review page Markdown also belongs there; root may
+to the operator. The repair review page Markdown also belongs there, root may
 write `wiki/reviews/book-quality-repair.md`, but the sections, accounting rule,
 and embedded review-contract presentation are book-quality contracts. Repair
-bridge item construction also belongs there; root may pass observed score,
+bridge item construction also belongs there, root may pass observed score,
 result, and clock inputs, but `book_quality/` owns the durable item schema
 mapping from AI review fields and the decision that weak review text should
 become a repair candidate. Repair-goal identity also belongs there:
@@ -490,13 +490,13 @@ Do not re-infer capabilities from tags, prefixes, storage paths, or duplicated
 skill-name tables outside `policy/`.
 
 Every implementation plan should say which policy it changes or creates. If
-the work cannot name a policy, it is probably still a loose task rather than a
+the work cannot name a policy, it is probably still a loose task instead of a
 stable product capability.
 
 When a plan invokes book-quality repair or semantic review, the generated packet
 must include the composed `BookPolicy`. The reviewer should judge the book
 against execute-lane skills, tend-lane skills, required files, quality criteria,
-and output contract, not merely against a label such as `research-book`.
+and output contract, not only against a label such as `research-book`.
 
 ## Operating Architecture To Preserve
 
@@ -590,10 +590,10 @@ copying files:
 ```
 
 PlanBook acceptance rule: if a plan asks for a book-backed usable tool, it must
-create or update an App ToolBook request rather than hardcoding a one-off page
-inside MoonTown. MoonTown presents the building and route; MoonBook owns the
-tool source and generated page; MoonClaw performs bounded watch/analyze/build
-work; MoonDesk edits the method/spec and approves durable changes.
+create or update an App ToolBook request instead of hardcoding a one-off page
+inside MoonTown. MoonTown presents the building and route, MoonBook owns the
+tool source and generated page, MoonClaw performs bounded watch/analyze/build
+work, MoonDesk edits the method/spec and approves durable changes.
 
 ## Mayor, Bookkeeper, And Worker Roles
 
@@ -625,7 +625,7 @@ communication-pattern taxonomy lives in the `civic/` package, while root
 MoonTown only adapts those patterns into scenario files, ledgers, runtime
 packets, CLI output, and UI projection. A future plan that adds a civic
 building should compose or add a `civic/` pattern/service definition first,
-then bind it through configuration; it should not encode a new building's
+then bind it through configuration, it should not encode a new building's
 social logic directly in the daemon or viewport.
 
 The same rule applies to scenario data. `CivicCommunicationScenario`,
@@ -644,7 +644,7 @@ Civic skill contracts are civic-owned too. Generic Wenyu civic service skills,
 module-specific skills, communication-pattern participant skills, and
 communication-pattern reducer skill/input/contract text belong in
 `civic/skill_text.mbt`. Public helper names should use generic
-communication-pattern vocabulary; `research-salon` is one configured pattern,
+communication-pattern vocabulary, `research-salon` is one configured pattern,
 not the reusable API. Root may write generated `SKILL.md` and reducer contract
 files to workspaces, but future plans should not add root-local skill text
 helpers for civic service behavior.
@@ -674,7 +674,7 @@ root-local page or ledger template helpers for civic service behavior.
 
 Metric semantics are also civic-owned. If a plan changes how a building
 measures exchange yield, returned-home coverage, or structural effectiveness,
-the implementation belongs in `civic/communication_metrics.mbt`; root may only
+the implementation belongs in `civic/communication_metrics.mbt`, root may only
 display or persist those metrics.
 
 Schedule vocabulary is civic-owned too. `CivicCommunicationSchedule`,
@@ -709,7 +709,7 @@ may write that text into protocol ledger directories, but future plans should
 not add root-local building protocol contract renderers.
 
 Building-protocol snapshot construction is civic-owned too. Root may observe
-ledger counts and latest summaries; `civic/protocol_snapshot.mbt` owns how those
+ledger counts and latest summaries, `civic/protocol_snapshot.mbt` owns how those
 observations become `BuildingProtocolSnapshot`, including status labels and
 readiness. Plans should not build protocol snapshots manually in runtime code.
 
@@ -739,7 +739,7 @@ A mature town is not always busy. The desired stable state is:
 - transient infrastructure debt visible as its own live-spine metric, separate
   from unresolved failures and no-change cycles
 - civic protocol schedules enabled for the next real-world interval
-- civic service reconciliation current for protocol-active buildings; review
+- civic service reconciliation current for protocol-active buildings, review
   gated exchanges should appear as `needs_review`, not accepted facts
 
 Visible review queues do not block the live loop by themselves. They mean the
@@ -757,10 +757,10 @@ latest status text. The authoritative evidence is the live autonomy spine:
 
 `stable_waiting_blockers` must be empty before the town can claim it is waiting
 cleanly. The streak proves that the condition survived repeated daemon
-observations rather than one lucky tick.
+observations instead of one lucky tick.
 
 Weak live books are not allowed to disappear just because they were created by
-standing watches rather than hand-registered in the MoonBook catalog. The
+standing watches instead of hand-registered in the MoonBook catalog. The
 book-quality audit merges the saved runtime snapshot into the catalog view, so
 research books such as OPC, LLM training, robotics, agents, and hardware are
 judged by the same structural and semantic review loop as canonical books.
@@ -903,7 +903,7 @@ Stop conditions are explicit:
 
 - Stop when completion evidence exists for the selected item.
 - Stop when the item is `done`, `blocked`, or `paused`.
-- Stop when the worker discovers the requested feature is already complete; it
+- Stop when the worker discovers the requested feature is already complete, it
   should update progress/backlog evidence, not create code churn.
 - Stop when validation fails or the focused diff would cross ownership
   boundaries.
@@ -916,7 +916,7 @@ code-building visit decays to a 30-minute check interval.
 ## Overnight Monitoring Expectations
 
 When the daemon is left running, the next morning review should be able to
-answer these questions from durable artifacts rather than chat memory:
+answer these questions from durable artifacts instead of chat memory:
 
 - Did the daemon remain healthy, with success count increasing and failure
   count stable?
@@ -927,7 +927,7 @@ answer these questions from durable artifacts rather than chat memory:
   blocker/no-change decision?
 - Did code/test state change only when a PlanBook repair had validation
   evidence and commit readiness?
-- Did UI projections read the live state rather than static demo content?
+- Did UI projections read the live state instead of static demo content?
 
 If the answer is no, the correct repair is usually a wiring fix: connect the
 existing daemon, schedule, building protocol, MoonBook bookkeeper, MoonClaw
@@ -1011,11 +1011,11 @@ Without `--dispatch`, MoonTown only queues the repair packet and records the
 active repair. With `--dispatch`, the packet is imported into MoonClaw using the
 PlanBook repair skill and the `planbook.repair.result.v1` output contract.
 For MoonTown-owned source repairs, the repair profile uses
-`execution_mode: acp` and `execution_target: codex-main`; the configured ACP
+`execution_mode: acp` and `execution_target: codex-main`, the configured ACP
 target runs from the repository source root, not only the PlanBook workspace.
 The target model is not a book policy decision. It is a MoonTown ACP adapter
 default, currently `gpt-5.6-sol` unless `MOONTOWN_CODEX_ACP_MODEL` overrides it.
-Daemon-created repair dispatches are detached; operator `--dispatch` may still
+Daemon-created repair dispatches are detached, operator `--dispatch` may still
 use inline execution when the environment explicitly enables it for debugging.
 That is the intended self-patching path: Mayor/PlanBook choose and bound the
 gap, MoonClaw launches Codex ACP as the code executor, Codex patches the repo,

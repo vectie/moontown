@@ -1,0 +1,116 @@
+# Render the image, portal origin, content suffix and TLS secret for the target edge.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: site-publisher, namespace: aigc-acceptance-20260915}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: site-publisher, namespace: aigc-acceptance-20260915}
+spec:
+  # The writer and preview grants are local to one process.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: site-publisher}}
+  template:
+    metadata: {labels: {app: site-publisher}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: publisher
+          image: SITE_PUBLISHER_IMAGE_DIGEST
+          ports: [{containerPort: 8086}]
+          env:
+            - {name: SITE_BIND, value: '0.0.0.0:8086'}
+            - {name: SITE_PORTAL_ORIGIN, value: 'https://suanli.kechuangfuwu.com:8443'}
+            - {name: SITE_CONTENT_SCHEME, value: https}
+            - {name: SITE_CONTENT_SUFFIX, value: sites.example.net}
+            - {name: SITE_IDENTITY_URL, value: 'http://moontown-platform:8082/moontown/account/self.json'}
+            - {name: SITE_STATE_DIR, value: /state}
+            - {name: SITE_UI_DIR, value: /opt/site-publisher/web}
+          readinessProbe:
+            httpGet: {path: /health, port: 8086}
+          livenessProbe:
+            httpGet: {path: /health, port: 8086}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: '1', memory: 256Mi}
+          volumeMounts: [{name: state, mountPath: /state}]
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: site-publisher}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: site-publisher, namespace: aigc-acceptance-20260915}
+spec:
+  selector: {app: site-publisher}
+  ports: [{port: 8086, targetPort: 8086}]
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata: {name: site-publisher-portal, namespace: aigc-acceptance-20260915}
+spec:
+  entryPoints: [websecure]
+  tls: {secretName: lunanexa-public-suanli-tls}
+  routes:
+    - kind: Rule
+      match: 'Host(`suanli.kechuangfuwu.com`) && (Path(`/user/services`) || PathPrefix(`/user/services/`))'
+      priority: 130
+      services: [{name: site-publisher, port: 8086}]
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata: {name: site-publisher-content, namespace: aigc-acceptance-20260915}
+spec:
+  entryPoints: [websecure]
+  tls: {secretName: SITE_CONTENT_WILDCARD_TLS_SECRET}
+  routes:
+    - kind: Rule
+      match: 'HostRegexp(`^[sp]-[0-9a-f]{48}\.sites\.example\.net$`)'
+      priority: 130
+      services: [{name: site-publisher, port: 8086}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: site-publisher, namespace: aigc-acceptance-20260915}
+spec:
+  podSelector: {matchLabels: {app: site-publisher}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+          podSelector: {matchLabels: {app.kubernetes.io/name: traefik}}
+      ports: [{port: 8086, protocol: TCP}]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: moontown-platform}}
+      ports: [{port: 8082, protocol: TCP}]
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+          podSelector: {matchLabels: {k8s-app: kube-dns}}
+      ports: [{port: 53, protocol: TCP}, {port: 53, protocol: UDP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: moontown-site-publisher-identity, namespace: aigc-acceptance-20260915}
+spec:
+  podSelector: {matchLabels: {app: moontown-platform}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: site-publisher}}
+      ports: [{port: 8082, protocol: TCP}]

@@ -38,7 +38,7 @@ geo_export assets/samples/imported-zones/district-places.geojson csv "" Polygon 
 
 `1` means source feature number 1, the North reception zone. It is not a GeoJSON
 ID and does not change with filters. Invalid or non-Polygon feature numbers
-fail. `--within` accepts Point or all kinds; routes and other polygons are not
+fail. `--within` accepts Point or all kinds, routes and other polygons are not
 point locations. Search and zone membership are intersected.
 
 The synthetic input has a district with one courtyard hole, two reception
@@ -59,7 +59,7 @@ to the input path: the shell would truncate that file before the command reads i
   vertex is retained. These two cells are blank for non-Polygon features.
   Point/LineString-only exports retain the existing six-column schema.
 - CSV fields remain formula-neutralized. CSV is a spreadsheet view, not a
-  lossless geometry format; use GeoJSON to preserve properties and altitude.
+  lossless geometry format, use GeoJSON to preserve properties and altitude.
 - No source file, Book catalog, or Town memory is changed.
 
 ## Supported geometry and interpretation
@@ -68,15 +68,15 @@ Supply a valid simple Polygon: exterior first, zero or more disjoint interior
 holes, each fully inside the exterior. Rings need at least four positions,
 identical first/last coordinates (including altitude if given), nonzero signed
 area and valid WGS84 coordinates. Either winding direction works. A ring edge
-jumping more than 180° longitude is rejected; split dateline-crossing zones
+jumping more than 180° longitude is rejected, split dateline-crossing zones
 before importing. MultiPolygon/GeometryCollection remain unsupported.
 
 Membership uses straight segments in longitude/latitude coordinates and a
-ray-crossing query. Exterior edges/vertices belong to the zone; a hole and its
+ray-crossing query. Exterior edges/vertices belong to the zone, a hole and its
 edges/vertices are excluded. Altitude does not affect membership. There is no
 geodesic projection, area/distance measurement or fuzzy boundary tolerance.
 Numerically near an edge, floating-point precision applies. Use suitable local
-zones; this is not cadastral, regulatory, safety or navigation authority.
+zones, this is not cadastral, regulatory, safety or navigation authority.
 
 The importer checks the stated structural bounds, closure, coordinate range,
 zero area and dateline jumps. It does not repair or fully validate polygon

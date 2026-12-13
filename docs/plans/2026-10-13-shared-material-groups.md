@@ -23,7 +23,7 @@ pack-owned review boundary.
 
 Shared evidence is reuse of a material reference, not independent corroboration,
 verified file identity, semantic clustering, accepted knowledge or autonomous
-emergence. Grouping is a local view; only the submitted candidate is durable.
+emergence. Grouping is a local view, only the submitted candidate is durable.
 
 ## Verification plan
 

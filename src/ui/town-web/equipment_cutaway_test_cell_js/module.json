@@ -1,0 +1,47 @@
+{
+  "name": "equipment_cutaway_test_cell_js",
+  "path": "src/ui/landmark-studio/web/equipment-cutaway-test-cell.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./equipment-cutaway-package-rig.js",
+      "items": {
+        "geometry": "geometry",
+        "materials": "materials",
+        "point": "point",
+        "ease": "ease",
+        "lerp": "lerp",
+        "group": "group",
+        "block": "block",
+        "moving": "moving",
+        "drum": "drum",
+        "rim": "rim",
+        "conduit": "conduit",
+        "railPair": "railPair",
+        "motor": "motor",
+        "bench": "bench",
+        "glazing": "glazing",
+        "signalTower": "signalTower",
+        "emergencyStop": "emergencyStop",
+        "operatorScreen": "operatorScreen",
+        "vents": "vents",
+        "part": "part",
+        "makeInspection": "makeInspection"
+      }
+    }
+  ],
+  "exports": [
+    "buildCutaway"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

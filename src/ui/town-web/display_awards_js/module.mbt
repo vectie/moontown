@@ -6,16 +6,39 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_work_caption : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_ticker_duration : Ref[@bridge.V] = Ref(@bridge.missing)
   v_work_caption.val = @bridge.value((v_group : @bridge.V, v_work : @bridge.V) => {
-    return @bridge.value(
-      "第" +
-      @bridge.text(@bridge.get(v_group, "issue")) +
-      "期 · " +
-      @bridge.text(@bridge.get(v_group, "theme")) +
-      " · " +
-      @bridge.text(@bridge.get(v_group, "rank")) +
-      " · 主办方确认获奖 · " +
-      @bridge.text(@bridge.get(v_work, "author")) +
-      "",
+    let v_source : @bridge.V = if @bridge.truth(
+        @bridge.value(
+          @bridge.equal(
+            @bridge.get(v_work, "selection"),
+            @bridge.value("organizer-display"),
+          ),
+        ),
+      ) {
+      @bridge.value("主办选展 · AI 创作")
+    } else {
+      @bridge.add(
+        @bridge.get(v_group, "rank"),
+        @bridge.value(" · 主办方确认获奖"),
+      )
+    }
+    return @bridge.add(
+      @bridge.add(
+        @bridge.add(
+          @bridge.add(
+            @bridge.add(
+              @bridge.add(
+                @bridge.add(@bridge.value("第"), @bridge.get(v_group, "issue")),
+                @bridge.value("期 · "),
+              ),
+              @bridge.get(v_group, "theme"),
+            ),
+            @bridge.value(" · "),
+          ),
+          v_source,
+        ),
+        @bridge.value(" · "),
+      ),
+      @bridge.get(v_work, "author"),
     )
   })
   v_ticker_duration.val = @bridge.value((
@@ -91,27 +114,27 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     arg_3 : @bridge.V,
   ) => {
     let v_extra : @bridge.V = @bridge.defaulted(arg_3, () => @bridge.object([]))
-    let object_623 = @bridge.object([])
-    @bridge.put(object_623, "kind", @bridge.value("work")) |> ignore
-    @bridge.put(object_623, "title", v_title) |> ignore
-    @bridge.put(object_623, "author", v_author) |> ignore
+    let object_539 = @bridge.object([])
+    @bridge.put(object_539, "kind", @bridge.value("work")) |> ignore
+    @bridge.put(object_539, "title", v_title) |> ignore
+    @bridge.put(object_539, "author", v_author) |> ignore
     @bridge.put(
-      object_623,
+      object_539,
       "thumb",
       @bridge.value("assets/" + @bridge.text(v_asset) + "-thumb.webp"),
     )
     |> ignore
     @bridge.put(
-      object_623,
+      object_539,
       "full",
       @bridge.value("assets/" + @bridge.text(v_asset) + ".png"),
     )
     |> ignore
-    @bridge.put(object_623, "ai", @bridge.value(false)) |> ignore
-    @bridge.put(object_623, "selection", @bridge.value("organizer")) |> ignore
-    @bridge.call(@bridge.global("Object"), "assign", [object_623, v_extra])
+    @bridge.put(object_539, "ai", @bridge.value(false)) |> ignore
+    @bridge.put(object_539, "selection", @bridge.value("organizer")) |> ignore
+    @bridge.call(@bridge.global("Object"), "assign", [object_539, v_extra])
     |> ignore
-    object_623
+    object_539
   })
   v_ai.val = @bridge.value((
     v_title : @bridge.V,
@@ -131,7 +154,70 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ("selection", @bridge.value("organizer-display")),
     ])
   })
-  let v_award_groups : @bridge.V = @bridge.list([
+  let v_archive : @bridge.V = @bridge.list([
+    @bridge.object([
+      ("issue", @bridge.value(4)),
+      ("theme", @bridge.value("把冬天泡开")),
+      ("rank", @bridge.value("一等奖")),
+      ("prize", @bridge.value("warmFigure")),
+      (
+        "works",
+        @bridge.list([
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("冬天沿着热气醒来"),
+            @bridge.value("云间"),
+            @bridge.value("week04-thaw"),
+          ]),
+        ]),
+      ),
+    ]),
+    @bridge.object([
+      ("issue", @bridge.value(4)),
+      ("theme", @bridge.value("把冬天泡开")),
+      ("rank", @bridge.value("二等奖")),
+      ("prize", @bridge.value("tote")),
+      (
+        "works",
+        @bridge.list([
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("窗上春信"),
+            @bridge.value("南枝"),
+            @bridge.value("week04-bloom"),
+          ]),
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("融冰航线"),
+            @bridge.value("岸芷"),
+            @bridge.value("week04-river"),
+          ]),
+        ]),
+      ),
+    ]),
+    @bridge.object([
+      ("issue", @bridge.value(4)),
+      ("theme", @bridge.value("把冬天泡开")),
+      ("rank", @bridge.value("三等奖")),
+      ("prize", @bridge.value("coffee")),
+      (
+        "works",
+        @bridge.list([
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("掌心有暖"),
+            @bridge.value("晚禾"),
+            @bridge.value("week04-knit"),
+          ]),
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("琥珀里的冬日"),
+            @bridge.value("小岛"),
+            @bridge.value("week04-glass"),
+          ]),
+          @bridge.invoke(v_ai.val, [
+            @bridge.value("海风回暖"),
+            @bridge.value("汀白"),
+            @bridge.value("week04-tide"),
+          ]),
+        ]),
+      ),
+    ]),
     @bridge.object([
       ("issue", @bridge.value(3)),
       ("theme", @bridge.value("暖暖")),
@@ -340,6 +426,90 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ),
     ]),
   ])
+  let v_award_groups : @bridge.V = @bridge.list([])
+  for item_2751 in @bridge.entries(v_archive) {
+    let v_group : @bridge.V = item_2751
+    let v_winners : @bridge.V = @bridge.call(
+      @bridge.get(v_group, "works"),
+      "filter",
+      [
+        @bridge.value((v_work : @bridge.V) => {
+          @bridge.and_then(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(v_work, "selection"),
+                @bridge.value("organizer"),
+              ),
+            ),
+            () => @bridge.value(!@bridge.truth(@bridge.get(v_work, "ai"))),
+          )
+        }),
+      ],
+    )
+    if @bridge.truth(@bridge.get(v_winners, "length")) {
+      @bridge.call(v_award_groups, "push", [
+        {
+          let object_2903 = @bridge.object([])
+          @bridge.call(@bridge.global("Object"), "assign", [
+            object_2903, v_group,
+          ])
+          |> ignore
+          @bridge.put(object_2903, "works", v_winners) |> ignore
+          object_2903
+        },
+      ])
+      |> ignore
+    }
+    let v_selected : @bridge.V = @bridge.call(
+      @bridge.get(v_group, "works"),
+      "filter",
+      [
+        @bridge.value((v_work : @bridge.V) => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.get(v_work, "selection"),
+              @bridge.value("organizer-display"),
+            ),
+          )
+        }),
+      ],
+    )
+    if @bridge.truth(@bridge.get(v_selected, "length")) {
+      let mut v_exhibit : @bridge.V = @bridge.call(v_award_groups, "find", [
+        @bridge.value((v_item : @bridge.V) => {
+          @bridge.and_then(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(v_item, "issue"),
+                @bridge.get(v_group, "issue"),
+              ),
+            ),
+            () => @bridge.value(!@bridge.truth(@bridge.get(v_item, "rank"))),
+          )
+        }),
+      ])
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_exhibit))) {
+        ({
+          v_exhibit = @bridge.object([
+            ("issue", @bridge.get(v_group, "issue")),
+            ("theme", @bridge.get(v_group, "theme")),
+            ("works", @bridge.list([])),
+          ])
+          v_exhibit
+        })
+        |> ignore
+        @bridge.call(v_award_groups, "push", [v_exhibit]) |> ignore
+      }
+      @bridge.call(
+        @bridge.get(v_exhibit, "works"),
+        "push",
+        @bridge.spread([
+          @bridge.call(@bridge.global("Array"), "from", [v_selected]),
+        ]),
+      )
+      |> ignore
+    }
+  }
   @bridge.object([
     ("prizeItems", v_prize_items),
     ("awardGroups", v_award_groups),

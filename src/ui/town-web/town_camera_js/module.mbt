@@ -79,6 +79,30 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
             ),
           ),
         ),
+        (
+          "presetWidth",
+          if @bridge.truth(
+              @bridge.and_then(
+                @bridge.and_then(@bridge.get(v_c, "streetFollow"), () => {
+                  @bridge.value(
+                    !@bridge.truth(@bridge.get(v_c, "streetOverview")),
+                  )
+                }),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_c, "z"),
+                      @bridge.get(v_c, "streetInitialZoom"),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            @bridge.get(v_c, "streetInitialWidth")
+          } else {
+            @bridge.missing
+          },
+        ),
       ])
     } else {
       @bridge.null_value
@@ -109,14 +133,14 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     @bridge.call(v_snapshots.val, "set", [v_entry.val, v_c]) |> ignore
     @bridge.call(@bridge.global("history"), "replaceState", [
       {
-        let object_2276 = @bridge.object([])
+        let object_2576 = @bridge.object([])
         @bridge.call(@bridge.global("Object"), "assign", [
-          object_2276,
+          object_2576,
           @bridge.get(@bridge.global("history"), "state"),
         ])
         |> ignore
-        @bridge.put(object_2276, "townCamera", v_c) |> ignore
-        object_2276
+        @bridge.put(object_2576, "townCamera", v_c) |> ignore
+        object_2576
       },
       @bridge.value(""),
     ])
@@ -155,17 +179,17 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.call(@bridge.global("history"), "pushState", [
       {
-        let object_2535 = @bridge.object([])
+        let object_2835 = @bridge.object([])
         @bridge.call(@bridge.global("Object"), "assign", [
-          object_2535,
+          object_2835,
           @bridge.get(@bridge.global("history"), "state"),
         ])
         |> ignore
-        @bridge.put(object_2535, "townEntry", v_entry.val) |> ignore
-        @bridge.put(object_2535, "townCamera", @bridge.null_value) |> ignore
-        @bridge.put(object_2535, "townViewerFrom", @bridge.value(false))
+        @bridge.put(object_2835, "townEntry", v_entry.val) |> ignore
+        @bridge.put(object_2835, "townCamera", @bridge.null_value) |> ignore
+        @bridge.put(object_2835, "townViewerFrom", @bridge.value(false))
         |> ignore
-        object_2535
+        object_2835
       },
       @bridge.value(""),
       v_url,
@@ -191,6 +215,23 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         @bridge.alternative(
           @bridge.value(!@bridge.truth(@bridge.invoke(v_valid.val, [v_saved]))),
           () => @bridge.value(!@bridge.truth(@bridge.get(v_c, "livingRoom"))),
+        ),
+      ) {
+      return @bridge.value(false)
+    }
+    if @bridge.truth(
+        @bridge.and_then(
+          @bridge.and_then(@bridge.get(v_saved, "presetWidth"), () => {
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(v_saved, "presetWidth"),
+                @bridge.get(v_c, "streetInitialWidth"),
+              ),
+            )
+          }),
+          () => {
+            @bridge.value(!@bridge.truth(@bridge.get(v_c, "streetOverview")))
+          },
         ),
       ) {
       return @bridge.value(false)
@@ -228,7 +269,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               !@bridge.truth(
                 @bridge.method_if(@bridge.get(v_event, "target"), "closest", [
                   @bridge.value(
-                    ".street-world-entry, .town-landmark-pins button",
+                    ".street-world-entry, .street-art-preview, .town-landmark-pins button",
                   ),
                 ]),
               ),
@@ -553,14 +594,14 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         if @bridge.truth(v_camera) {
           @bridge.call(@bridge.global("history"), "replaceState", [
             {
-              let object_3305 = @bridge.object([])
+              let object_3605 = @bridge.object([])
               @bridge.call(@bridge.global("Object"), "assign", [
-                object_3305,
+                object_3605,
                 @bridge.get(@bridge.global("history"), "state"),
               ])
               |> ignore
-              @bridge.put(object_3305, "townCamera", v_camera) |> ignore
-              object_3305
+              @bridge.put(object_3605, "townCamera", v_camera) |> ignore
+              object_3605
             },
             @bridge.value(""),
             v_target,
@@ -670,7 +711,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ])
       |> ignore
       for
-        item_4828 in @bridge.entries(
+        item_5258 in @bridge.entries(
           @bridge.list([
             @bridge.value("road"),
             @bridge.value("district"),
@@ -678,7 +719,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
             @bridge.value("landmarks"),
           ]),
         ) {
-        let v_key : @bridge.V = item_4828
+        let v_key : @bridge.V = item_5258
         @bridge.call(@bridge.get(v_u, "searchParams"), "delete", [v_key])
         |> ignore
       }

@@ -11,6 +11,8 @@ fn public_entry(entry : Entry, state : State) -> Json {
     "display_name": entry.display_name,
     "sha256": job.sha256,
     "submitted_ms": entry.submitted_ms,
+    "showcase": entry.showcase == Some(true),
+    "retain": entry.may_retain(),
   }
 }
 
@@ -56,6 +58,11 @@ fn snapshot(
     state.generations.filter(job => !external_image(job)).length()).max(0),
     "viewer": { "account_id": actor.unwrap_or(""), "operator": operator },
     "gallery": approved.map(entry => public_entry(entry, state)),
+    "recap": if operator {
+      creative_recap(state)
+    } else {
+      Json::null()
+    },
     "generations": own.map(job => {
       (
         {
@@ -247,6 +254,7 @@ fn transition(
             id,
             actor,
             intent,
+            origin: creative_origin(payload),
             prompt,
             state: "queued",
             created_ms: now,
@@ -304,6 +312,8 @@ fn transition(
         title,
         state: "pending",
         submitted_ms: now,
+        showcase: Some(payload is { "showcase": True, .. }),
+        retain: Some(payload is { "showcase": True, "retain": True, .. }),
         reviewed_ms: 0UL,
         reviewer: "",
         reason: "",
@@ -444,6 +454,18 @@ fn transition(
 }
 
 ///|
+/// Printed links may follow the active round, but an in-flight edit belongs
+/// to the round that was shown. Keep older archived clients compatible.
+fn check_round(payload : Json, config : Config) -> Unit raise {
+  if payload is { "expected_event_id": expected, .. } &&
+    expected != Json::string(config.brief.id) {
+    raise Conflict(
+      "活动已换期，未提交本次操作。请刷新查看新一期。",
+    )
+  }
+}
+
+///|
 pub async fn execute(
   action : String,
   payload : Json,
@@ -456,6 +478,7 @@ pub async fn execute(
 ) -> Json {
   let started = @async.now()
   let config = load_config(config_path)
+  check_round(payload, config)
   let operator = event_manager(config, actor, operator)
   let file = lock(path)
   defer file.close()

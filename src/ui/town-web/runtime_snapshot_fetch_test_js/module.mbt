@@ -692,5 +692,327 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     }),
   ])
   |> ignore
+  @bridge.invoke(@bridge.get(bindings, "test"), [
+    @bridge.value(
+      "public town refreshes compute without polling workspace files",
+    ),
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let group_5328 : @bridge.V = @bridge.resolve(
+          @bridge.invoke(
+            @bridge.get(bindings, "load:./runtime_snapshot_manifest.js"),
+            [],
+          ),
+        )
+        let v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s : @bridge.V = @bridge.get(
+          group_5328, "RUNTIME_TEXT_SNAPSHOTS",
+        )
+        let v_requested : @bridge.V = @bridge.list([])
+        let v_saved_fetch : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "fetch",
+        )
+        let v_saved_scope : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__MOONTOWN_PUBLIC_PLATFORM",
+        )
+        {
+          let outcome = @bridge.attempt_async(() => {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "fetch",
+              @bridge.value((v_url : @bridge.V) => {
+                @bridge.promise(() => {
+                  @bridge.checked_call(v_requested, "push", [
+                    @bridge.get(
+                      @bridge.checked_call(v_url, "split", [@bridge.value("?")]),
+                      @bridge.text(@bridge.value(0)),
+                    ),
+                  ])
+                  |> ignore
+                  return @bridge.checked_construct(@bridge.global("Response"), [
+                    @bridge.value("{}"),
+                  ])
+                })
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+              @bridge.value(true),
+            )
+            |> ignore
+            let v_private_data : @bridge.V = @bridge.checked_call(
+              v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s,
+              "find",
+              [
+                @bridge.value((v_item : @bridge.V) => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_item, "url"),
+                      @bridge.value("./town.json"),
+                    ),
+                  )
+                }),
+              ],
+            )
+            @bridge.put(
+              @bridge.global("globalThis"),
+              @bridge.text(@bridge.get(v_private_data, "jsonGlobal")),
+              @bridge.value("old workspace"),
+            )
+            |> ignore
+            {
+              let mut v_i : @bridge.V = @bridge.value(0)
+              let mut first_5846 = true
+              while true {
+                if first_5846 {
+                  first_5846 = false
+                } else {
+                  ({
+                    let prior = v_i
+                    ({
+                      v_i = @bridge.add(v_i, @bridge.value(1))
+                      v_i
+                    })
+                    |> ignore
+                    prior
+                  })
+                  |> ignore
+                }
+                if !@bridge.truth(
+                    @bridge.value(@bridge.compare(v_i, @bridge.value(2), "<")),
+                  ) {
+                  break
+                }
+                @bridge.resolve(
+                  @bridge.checked_call(@bridge.global("Promise"), "all", [
+                    @bridge.checked_call(
+                      v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s,
+                      "map",
+                      [@bridge.get(bindings, "refreshTextSnapshot")],
+                    ),
+                  ]),
+                )
+                |> ignore
+              }
+            }
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "deepEqual", [
+              v_requested,
+              @bridge.list([
+                @bridge.value("./secret-compute-room.json"),
+                @bridge.value("./secret-compute-room.json"),
+              ]),
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.global("globalThis"),
+                @bridge.text(@bridge.get(v_private_data, "jsonGlobal")),
+              ),
+              @bridge.get(v_private_data, "fallback"),
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.global("globalThis"),
+                @bridge.text(@bridge.get(v_private_data, "versionGlobal")),
+              ),
+              @bridge.value(1),
+            ])
+            |> ignore
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+              @bridge.value(false),
+            )
+            |> ignore
+            @bridge.resolve(
+              @bridge.checked_invoke(
+                @bridge.get(bindings, "refreshTextSnapshot"),
+                [v_private_data],
+              ),
+            )
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.checked_call(v_requested, "at", [
+                @bridge.value(-@bridge.number(@bridge.value(1))),
+              ]),
+              @bridge.value("./town.json"),
+            ])
+            |> ignore
+            None
+          })
+          @bridge.put(@bridge.global("globalThis"), "fetch", v_saved_fetch)
+          |> ignore
+          if @bridge.truth(
+              @bridge.value(@bridge.equal(v_saved_scope, @bridge.missing)),
+            ) {
+            @bridge.remove(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+            )
+            |> ignore
+          } else {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+              v_saved_scope,
+            )
+            |> ignore
+          }
+          @bridge.checked_call(
+            v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s,
+            "forEach",
+            [v_clear_snapshot.val],
+          )
+          |> ignore
+          match outcome {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(failure) => return @bridge.invalid(failure)
+          }
+        }
+        @bridge.missing
+      })
+    }),
+  ])
+  |> ignore
+  @bridge.invoke(@bridge.get(bindings, "test"), [
+    @bridge.value(
+      "the public street uses the packaged geometry while private module handoff stays local",
+    ),
+    @bridge.value((v_t : @bridge.V) => {
+      @bridge.promise(() => {
+        let group_6686 : @bridge.V = @bridge.resolve(
+          @bridge.invoke(
+            @bridge.get(bindings, "load:./runtime_snapshot_manifest.js"),
+            [],
+          ),
+        )
+        let v_geometry : @bridge.V = @bridge.get(
+          group_6686, "WENYU_TOWN_MODULES_SNAPSHOT",
+        )
+        let v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s : @bridge.V = @bridge.get(
+          group_6686, "RUNTIME_TEXT_SNAPSHOTS",
+        )
+        let v_handoff : @bridge.V = @bridge.checked_call(
+          v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s,
+          "find",
+          [
+            @bridge.value((v_row : @bridge.V) => {
+              @bridge.call(@bridge.get(v_row, "url"), "endsWith", [
+                @bridge.value("/moondesk-handoff.json"),
+              ])
+            }),
+          ],
+        )
+        let v_saved : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__MOONTOWN_PUBLIC_PLATFORM",
+        )
+        let v_body : @bridge.V = @bridge.value(
+          "{\"modules\":[{\"id\":\"town-shell\"}]}",
+        )
+        let v_requests : @bridge.V = @bridge.list([])
+        @bridge.checked_call(@bridge.get(v_t, "mock"), "method", [
+          @bridge.global("globalThis"),
+          @bridge.value("fetch"),
+          @bridge.value((v_url : @bridge.V) => {
+            @bridge.promise(() => {
+              @bridge.checked_call(v_requests, "push", [v_url]) |> ignore
+              return @bridge.checked_construct(@bridge.global("Response"), [
+                v_body,
+              ])
+            })
+          }),
+        ])
+        |> ignore
+        {
+          let outcome = @bridge.attempt_async(() => {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+              @bridge.value(true),
+            )
+            |> ignore
+            @bridge.resolve(
+              @bridge.checked_invoke(
+                @bridge.get(bindings, "refreshTextSnapshot"),
+                [v_geometry],
+              ),
+            )
+            |> ignore
+            @bridge.resolve(
+              @bridge.checked_invoke(
+                @bridge.get(bindings, "refreshTextSnapshot"),
+                [v_handoff],
+              ),
+            )
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "deepEqual", [
+              v_requests,
+              @bridge.list([@bridge.get(v_geometry, "url")]),
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.global("globalThis"),
+                @bridge.text(@bridge.get(v_geometry, "jsonGlobal")),
+              ),
+              v_body,
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+              @bridge.get(
+                @bridge.global("globalThis"),
+                @bridge.text(@bridge.get(v_handoff, "jsonGlobal")),
+              ),
+              @bridge.get(v_handoff, "fallback"),
+            ])
+            |> ignore
+            @bridge.checked_call(@bridge.get(bindings, "assert"), "ok", [
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.checked_call(
+                    v__r_u_n_t_i_m_e__t_e_x_t__s_n_a_p_s_h_o_t_s,
+                    "includes",
+                    [v_geometry],
+                  ),
+                ),
+              ),
+            ])
+            |> ignore
+            None
+          })
+          if @bridge.truth(
+              @bridge.value(@bridge.equal(v_saved, @bridge.missing)),
+            ) {
+            @bridge.remove(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+            )
+            |> ignore
+          } else {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__MOONTOWN_PUBLIC_PLATFORM",
+              v_saved,
+            )
+            |> ignore
+          }
+          @bridge.checked_invoke(v_clear_snapshot.val, [v_geometry]) |> ignore
+          @bridge.checked_invoke(v_clear_snapshot.val, [v_handoff]) |> ignore
+          match outcome {
+            Ok(_) => ()
+            Err(cause) => @bridge.throw_error(cause) |> ignore
+          }
+        }
+        @bridge.missing
+      })
+    }),
+  ])
+  |> ignore
   @bridge.object([])
 }

@@ -8,7 +8,7 @@ but owns port 5007. Port 5006 remains the identity service. The public instance
 shares the configured MoonSuite workspace and is currently **PlatformOperator
 only**, not a tenant-isolated ordinary-user deployment.
 
-Build the browser product with `zsh scripts/build-rabbita-ui.sh`; this reuses
+Build the browser product with `zsh scripts/build-rabbita-ui.sh`, this reuses
 the existing assembler and artifact verifier. Build the Linux executable with
 `moon build src/cmd/desktop_server --target native --release` on Linux. Copy
 that executable as `moontown`, `src/ui/rabbita-town/dist` as `ui`, and the
@@ -34,7 +34,7 @@ addition to the existing bounded JSON write checks.
 The login form forwards credentials to `/auth/password` on the platform
 identity gateway and returns only its HttpOnly cookies, never its bearer
 response. Passwords are not saved. A successful login returns to the same `/`
-on port 5007; there is no caller-selected redirect URL. HTTP transport matches
+on port 5007, there is no caller-selected redirect URL. HTTP transport matches
 the current explicit no-outer-TLS deployment choice, and must not be described
 as encrypted transit. Do not expose this HTTP profile to an untrusted network.
 
@@ -45,29 +45,29 @@ browser UI before calling a release live. A build alone is not acceptance.
 ## 2026-09-22 acceptance
 
 - Management release: `moon-public/releases/moontown-20260922-r3`, supervised
-  by `moontown.service`; public URL `http://198.51.100.7:5007/`.
+  by `moontown.service`, public URL `http://198.51.100.7:5007/`.
 - The user opened the outer TCP 5007 mapping. Identity on 5006 was untouched.
-- Public health 200; anonymous UI/API and forged cookie 401; incorrect Host
+- Public health 200, anonymous UI/API and forged cookie 401, incorrect Host
   and cross-origin login 403. An actual EnterpriseUser login was denied 403.
 - A temporary Active PlatformOperator completed the real identity password
   flow, received HttpOnly cookies, and opened the fully rendered map through
   the public URL. The browser reported no error/warning logs at that checkpoint.
 - Native desktop tests: 40/40. Browser MoonBit tests: 709/709. Production
   static artifact verifier: 277 files, 68.4 MiB. Existing deprecation warnings
-  remain; this is not a deny-warnings-clean repository.
+  remain, this is not a deny-warnings-clean repository.
 - This deployment intentionally packages the current mixed working tree,
   including the user's existing uncommitted scene/UI work. The deployment
   adaptation commit does **not** claim those unrelated changes as its own.
 - The outer gate authenticates platform operators. The inner town's visitor
-  and resident/avatar creation model is separate; account/role federation into
+  and resident/avatar creation model is separate, account/role federation into
   that model is not part of this deployment claim.
 - A real Guide answer passed after restoring the missing distributed model
-  rank; see the initial failure and successful retest below. Multi-day soak
+  rank, see the initial failure and successful retest below. Multi-day soak
   remains unproven. Persistent product data stays under
   a dedicated data directory outside the release directory.
 
 The service environment selects the installed MoonClaw binary and MoonBook
-launcher explicitly; it does not rely on an interactive shell PATH or source
+launcher explicitly, it does not rely on an interactive shell PATH or source
 checkout fallback. The town guide is a separate integration: it calls the
 MoonClaw **gateway** `/v1/agent` and `/v1/rpc` on loopback 18123, not the
 daemon's port 8090.
@@ -107,8 +107,8 @@ generic onboarding question, not workspace files or private content.
 ### Live Guide result (2026-09-22, 18:42 CST)
 
 - The final private gateway runs the HTTP-bearer, standalone-argument and
-  queued-user-input fixes. Loopback health returns 200; anonymous API calls
-  return 401; the authenticated gateway CLI health succeeds. The existing
+  queued-user-input fixes. Loopback health returns 200, anonymous API calls
+  return 401, the authenticated gateway CLI health succeeds. The existing
   MoonClaw daemon on 8090 and MoonGate on 5883 remain active and unchanged.
 - The authenticated route probe identifies `GLM-5.3-Flash-EXL3`. One direct
   non-streaming `/openclaw/v1/chat/completions` request with `max_tokens: 32`
@@ -117,9 +117,9 @@ generic onboarding question, not workspace files or private content.
   the gateway and selected that configured model, but produced no answer
   before the 55-second bound. The UI showed a truthful unavailable/timeout
   state and re-enabled the input. This is **not** a successful inference
-  acceptance; no GPU or model-serving configuration was changed to mask it.
+  acceptance, no GPU or model-serving configuration was changed to mask it.
 - Temporary identity cleanup is coordinated with the concurrent platform
-  authority/renderer acceptance tests; do not revoke that shared smoke account
+  authority/renderer acceptance tests, do not revoke that shared smoke account
   until those tests finish. The operator-only service does not depend on the
   continued existence of the smoke account.
 
@@ -128,20 +128,20 @@ generic onboarding question, not workspace files or private content.
 The timeout must **not** be attributed specifically to MoonGate. A minimal
 eight-token request sent directly to `192.0.2.18:8888` also timed out after
 45 seconds with zero response bytes. That endpoint's `/health` and `/v1/models`
-returned 200; those checks prove HTTP liveness/catalog access, not successful
+returned 200, those checks prove HTTP liveness/catalog access, not successful
 inference. Zero running/waiting counters likewise do not prove that the
 distributed engine can execute a request.
 
 The serving process is a two-node, tensor-parallel-size-2 vLLM deployment:
 
 - Head: `192.0.2.18`, fabric address `198.51.100.1`.
-- Worker: `192.0.2.19`, fabric address `198.51.100.2`; fabric SSH hostname and
+- Worker: `192.0.2.19`, fabric address `198.51.100.2`, fabric SSH hostname and
   worker logs independently identify rank 1 with NCCL world size 2.
 - Worker logs show shutdown at 17:45:49 and exit at 17:46:00, exit code 0,
   `OOMKilled=false`. The head subsequently logged a shared-memory broadcast
   block unavailable for 60 seconds, repeatedly.
 - A **separate benchmark** container ran from
-  18:10:29 to 18:44:31 and exited 137 with `OOMKilled=true`; kernel logs show
+  18:10:29 to 18:44:31 and exited 137 with `OOMKilled=true`, kernel logs show
   global OOM. The fourth node later recovered to Kubernetes Ready, but the
   GLM worker remained exited. Do not conflate the later benchmark OOM with
   the earlier clean exit of the serving rank.
@@ -161,7 +161,7 @@ direct model endpoint HTTP 200 in 0.490 seconds and MoonGate HTTP 200 in
 1.088 seconds. These probe timings are not the full Guide response latency.
 
 The dedicated 18123 gateway still held one old pending request from the outage.
-Only `moontown-guide.service` was restarted; the existing 8090 daemon, MoonGate,
+Only `moontown-guide.service` was restarted, the existing 8090 daemon, MoonGate,
 and GPU services were not changed by this MoonTown retest.
 
 A fresh Safari tab opened the public `http://198.51.100.7:5007/` page,

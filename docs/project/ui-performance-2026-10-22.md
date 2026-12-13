@@ -15,11 +15,11 @@ push was requested for this change.
 
 Same in-app browser, 1105 × 1043 CSS pixels, DPR 2, same local town/save and
 whole-map camera. The baseline was rebuilt from the current source with the
-same compiler and the same opt-in probe; the older deployed 7.3 MB bundle was
+same compiler and the same opt-in probe, the older deployed 7.3 MB bundle was
 **not** used as the comparison baseline. The rebuilt baseline entry was
 8,691,598 bytes. Raw observations: `ui-performance-2026-10-22.json`.
 
-Three page openings per version; idle rendering sampled for 10 seconds starting
+Three page openings per version, idle rendering sampled for 10 seconds starting
 one second after both the road overlay and all landmarks report ready.
 
 | Metric | Baseline | Optimized |
@@ -40,12 +40,12 @@ one second after both the road overlay and all landmarks report ready.
 
 This is about 38% less ready-time, 82% less idle paint work, and 94% less main
 bundle transfer. Idle animation intentionally retains the existing 30 fps energy
-budget; interaction painting is not limited to that cadence.
+budget, interaction painting is not limited to that cadence.
 
 ### Limits of the comparison
 
 - These are local repeat-navigation measurements, not a throttled Internet or
-  guaranteed cold-cache benchmark. Baseline responses used `no-store`; optimized
+  guaranteed cold-cache benchmark. Baseline responses used `no-store`, optimized
   repeated resources revalidate with ETags. The first final optimized main bundle
   observation was a full 557,433-byte transfer, subsequent openings reused it.
 - Same viewport and application data, but this was a shared development Mac,
@@ -60,7 +60,7 @@ budget; interaction painting is not limited to that cadence.
   camera movement with 180 world-pixel amplitude. It is not a mouse-latency or
   every-possible-zoom benchmark. Native drag and close-up navigation were also
   checked visually, without claiming a separate measured speedup.
-- Original 3D studios were functionally rechecked; no before/after standalone
+- Original 3D studios were functionally rechecked, no before/after standalone
   3D GPU-performance claim is made.
 
 ## What changed
@@ -75,15 +75,15 @@ budget; interaction painting is not limited to that cadence.
    WebGL bakes at each visit. Same original geometry, full affine camera,
    lighting, transparent edges, resolution and 2:1 mip filtering. A model/vendor/
    material/baker hash and exact registration matrices prevent stale reuse.
-   Missing/stale/corrupt packs lazily invoke the original Three.js baker; its
+   Missing/stale/corrupt packs lazily invoke the original Three.js baker, its
    result is cached best-effort in browser storage. Full model sources remain
    unchanged under `src/ui/landmark-studio/src`.
 3. **Startup critical path.** Preload the compiled MoonBit module while identity
    and map-reference inputs are prepared. Operational reports no longer block
-   mount; the normal versioned MoonBit tick consumes their later updates.
+   mount, the normal versioned MoonBit tick consumes their later updates.
    Account/pack UI adapters import after mount. Identity and workspace scope
    checks remain mandatory. Account requests now have bounded deadlines.
-4. **Polling and fetch discipline.** Static reference URLs can revalidate;
+4. **Polling and fetch discipline.** Static reference URLs can revalidate,
    operational data stays `no-store`. Snapshot deadlines include response-body
    download. Concurrent polling batches coalesce and hidden tabs skip polling.
 5. **Delivery.** Minify generated MoonBit as ESM, bundle CSS without changing
@@ -93,34 +93,34 @@ budget; interaction painting is not limited to that cadence.
    73 MiB release ceiling remains intact.
 6. **Animation scheduling.** Use start-to-start/rAF timestamps so render work
    does not inadvertently extend every 30 fps interval. Suppress background
-   map animation while a 3D studio dialog is open; closing restores it. Existing
+   map animation while a 3D studio dialog is open, closing restores it. Existing
    reduced-motion and hidden-tab behavior remains.
 
 ## Verification and reproduction
 
 - `moon check`/release builds for the UI and desktop server succeeded.
-- Public interfaces regenerated with `moon info`; no `.mbti` API changes.
-- Relevant source/scripts formatted; unrelated formatter churn was excluded.
+- Public interfaces regenerated with `moon info`, no `.mbti` API changes.
+- Relevant source/scripts formatted, unrelated formatter churn was excluded.
 - Ground cache regression: 1 test (pan bounds, world/key changes, resize,
   close-up animation and memory cap).
 - Desktop delivery: 3 tests (encoding negotiation, private-data cache boundary,
   weak/list ETag matching).
 - Browser runtime/asset boundary: 15 tests, including stalled-body cancellation
   and presence of every projection layer.
-- Landmark registration: 3 tests; original studio/model suite: 17 tests.
+- Landmark registration: 3 tests, original studio/model suite: 17 tests.
 - Canvas lifecycle: 3 tests. Total focused checks above: **42 passed**.
 - The complete UI package suite was also attempted but did not finish during
-  this session. Its last progress output was `WORLD_HISTORICAL_REPLAY pairs=20`;
+  this session. Its last progress output was `WORLD_HISTORICAL_REPLAY pairs=20`,
   the test process continued consuming CPU after resuming. It was stopped,
-  rather than left running. No claim of full-suite success or attribution of
+  instead of left running. No claim of full-suite success or attribution of
   that stall to a particular change is made. Log retained at
   `/tmp/moontown-performance.5tzMbO/ui-tests.log`.
 - HTTP checked live: gzip `200`, matching ETag `304`, `gzip;q=0` identity
   response, and `secret-compute-room.json` still `Cache-Control: no-store`.
 - Production manifest verifier passed: all hashes, assets and private-reference
-  exclusions; 739 files, 70.2 MiB.
-- Browser: packaged tile source confirmed; no Three.js/models requests in town
-  startup. Architecture opens and drag-orbits; interior displays rooms/furniture;
+  exclusions, 739 files, 70.2 MiB.
+- Browser: packaged tile source confirmed, no Three.js/models requests in town
+  startup. Architecture opens and drag-orbits, interior displays rooms/furniture,
   datacenter reaches PCB, plays network flows and opens capacity reports.
 - Agent bridge journey completed (`landmarkRoute=arrived`, progress 1). Close
   zoom selected the animated-water path, and the packaged bridge-front layer
@@ -133,7 +133,7 @@ Normal visits do not run the probe or send telemetry.
 
 Build prerequisites: `npm ci --prefix src/ui/rabbita-town` installs the pinned
 esbuild dependency. The existing assembly entry invokes
-`scripts/optimize-town-ui.mbtx`; standalone studios and their models remain
+`scripts/optimize-town-ui.mbtx`, standalone studios and their models remain
 separately buildable.
 
 Projection regeneration: build/package the original studio, open the local town

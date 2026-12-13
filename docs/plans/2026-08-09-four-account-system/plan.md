@@ -15,7 +15,7 @@ Expose four experiences while keeping billing and authority orthogonal:
 - `Visitor`, `Paid`, and `Enterprise` are plans.
 - member/editor/publisher/organization-admin/platform-admin are scoped roles.
 - an administrator is never inferred from payment.
-- the server derives identity from an opaque session; request bodies and user
+- the server derives identity from an opaque session, request bodies and user
   headers cannot select the acting principal.
 - UI visibility follows server entitlements but never replaces authorization.
 
@@ -82,6 +82,6 @@ moon fmt
 ## Document protocol fit
 
 This plan owns the account-system change. Durable identity and authorization
-remain server/account-package concerns; marketplace, town projections, and UI
-consume the resulting principal context rather than inventing identity. Test
+remain server/account-package concerns, marketplace, town projections, and UI
+consume the resulting principal context instead of inventing identity. Test
 receipts and generated interfaces are the restart and review evidence.

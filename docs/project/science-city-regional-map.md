@@ -69,7 +69,7 @@
 
 ## 数据与复现
 
-底图来自本地北京 OSM PBF，包含土地利用、水域、道路、桥梁和背景建筑。浏览器使用离线矢量包，地图请求不会把浏览的项目或坐标传给第三方。区域画面使用东、南米制坐标和同一正交相机。植栽、模型灯光和车流是场景表达。[Geofabrik 北京数据](https://download.geofabrik.de/asia/china/beijing.html) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Overture 建筑与归属](https://docs.overturemaps.org/attribution/) · [土沟部分轮廓的东亚建筑数据](https://doi.org/10.5281/zenodo.8174931)
+底图来自本地北京 OSM PBF，包含土地利用、水域、道路、桥梁和背景建筑。浏览器使用离线矢量包，地图请求不会将浏览的项目或坐标传给第三方。区域画面使用东、南米制坐标和同一正交相机。植栽、模型灯光和车流是场景表达。[Geofabrik 北京数据](https://download.geofabrik.de/asia/china/beijing.html) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Overture 建筑与归属](https://docs.overturemaps.org/attribution/) · [土沟部分轮廓的东亚建筑数据](https://doi.org/10.5281/zenodo.8174931)
 
 1. 从仓库根目录运行 `moon run scripts/import-science-city-region.mbtx output/science-city/beijing.osm.pbf` 生成区域底图，随后运行 `moon run scripts/compile-science-city-sites.mbtx`。项目与每栋证据有稳定 ID。
 2. 模型或相机发生变化时，先更新可访问的本地建筑预览，再运行 `moon run scripts/bake-science-city-landmarks.mbtx <预览地址> <Playwright 的 index.mjs 绝对路径>`。版本校验覆盖几何、材质、相机轴和烘焙器。

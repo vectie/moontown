@@ -2,6 +2,7 @@
   "name": "assemble_production_build_mjs",
   "path": "src/ui/rabbita-town/scripts/assemble-production-build.mjs",
   "imports": [
+    { "source": "@gfx/zopfli", "items": { "gzipAsync": "gzipAsync" } },
     { "source": "node:zlib", "items": { "zlib": "*" } },
     {
       "source": "./compact-web.mjs",

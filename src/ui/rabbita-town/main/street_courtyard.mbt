@@ -62,6 +62,7 @@ fn street_visit_allowed(model : Model) -> Bool {
   model.town_spatial_layer is Outdoor &&
   !model.neighborhood.open &&
   !model.energy_request_open &&
+  !model.energy_intro_open &&
   model.dashboard_section is None &&
   !model.imported_outputs.open
 }
@@ -71,8 +72,11 @@ fn street_visit_begin(
   dispatch : Dispatch[Msg],
   model : Model,
   place : String,
+  target~ : String = "",
 ) -> (Cmd, Model) {
   guard street_visit_allowed(model) else { return model_only_update(model) }
+  // Keep exactly the advertised target, even across a live reordering.
+  let model = { ..model, street_target_id: target, }
   if place == "seat" && model.street_seated {
     return model_only_update({
       ..model,
@@ -83,7 +87,9 @@ fn street_visit_begin(
   }
   guard street_courtyard_point(place) is Some(goal) &&
     street_position(model) is Some(start) else {
-    return model_only_update(model)
+    // The place list works before the first road graph arrives. Open
+    // content without recording a walk or a visit that did not take place.
+    return street_open_destination(dispatch, model, place)
   }
   let near = (start.0 - goal.0).abs() + (start.1 - goal.1).abs() < 0.08
   let next = if near { model } else { street_walk_to(model, goal) }
@@ -140,15 +146,22 @@ fn street_visit_arrive(
     street_seated: place == "seat",
     street_memories: memories,
   }
+  street_open_destination(dispatch, next, place)
+}
+
+///|
+fn street_open_destination(
+  dispatch : Dispatch[Msg],
+  next : Model,
+  place : String,
+) -> (Cmd, Model) {
   if place == "stories" || place == "events" {
-    let id = street_featured_item(
-        next.neighborhood,
-        place == "stories",
-        browser_now_ms(),
-      )
-      .map(item => neighborhood_text(item, "id"))
-      .unwrap_or("")
-    update(dispatch, OpenStreetContent(place, id), next)
+    update(dispatch, OpenStreetContent(place, next.street_target_id), {
+      ..next,
+      street_target_id: "",
+    })
+  } else if place == "cafe" {
+    (@cmd.custom_cmd(_ => street_cafe_open(), kind=@cmd.after_render), next)
   } else if place == "interior" {
     update(dispatch, OpenReferenceInterior, next)
   } else {
@@ -176,6 +189,7 @@ fn street_courtyard_state(
   seated : Bool,
   visit : String,
   memories : String,
+  archive : Bool,
 ) -> Unit {
   ignore(
     @bridge.invoke(
@@ -183,6 +197,7 @@ fn street_courtyard_state(
         v_seated : @bridge.V,
         v_visit : @bridge.V,
         v_memories : @bridge.V,
+        v_archive : @bridge.V,
       ) => {
         let v_root : @bridge.V = @bridge.get(
           @bridge.get(@bridge.global("globalThis"), "document"),
@@ -190,6 +205,120 @@ fn street_courtyard_state(
         )
         if @bridge.truth(@bridge.value(!@bridge.truth(v_root))) {
           return @bridge.missing
+        }
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.get(@bridge.get(v_root, "dataset"), "streetMenus"),
+              ),
+            ),
+          ) {
+          @bridge.put(
+            @bridge.get(v_root, "dataset"),
+            "streetMenus",
+            @bridge.value("1"),
+          )
+          |> ignore
+          let v_dismiss : @bridge.V = @bridge.value((v_e : @bridge.V) => {
+            let v_menu : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value(".street-menu[open]")],
+            )
+            if @bridge.truth(@bridge.value(!@bridge.truth(v_menu))) {
+              return @bridge.missing
+            }
+            let v_escape : @bridge.V = @bridge.value(
+              @bridge.equal(@bridge.get(v_e, "key"), @bridge.value("Escape")),
+            )
+            if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_e, "type"),
+                      @bridge.value("keydown"),
+                    ),
+                  ),
+                  () => @bridge.value(!@bridge.truth(v_escape)),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_select : @bridge.V = @bridge.and_then(
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_e, "type"),
+                    @bridge.value("click"),
+                  ),
+                ),
+                () => {
+                  @bridge.method_if(@bridge.get(v_e, "target"), "closest", [
+                    @bridge.value("button,a"),
+                  ])
+                },
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.method_if(@bridge.get(v_e, "target"), "closest", [
+                      @bridge.value(".street-dpad,#street-project-distribution"),
+                    ]),
+                  ),
+                )
+              },
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(v_escape, () => v_select),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(v_menu, "contains", [
+                          @bridge.get(v_e, "target"),
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              @bridge.put(v_menu, "open", @bridge.value(false)) |> ignore
+              if @bridge.truth(
+                  @bridge.alternative(v_escape, () => {
+                    @bridge.and_then(v_select, () => {
+                      @bridge.call(v_menu, "contains", [
+                        @bridge.get(@bridge.global("document"), "activeElement"),
+                      ])
+                    })
+                  }),
+                ) {
+                @bridge.call(
+                  @bridge.call(v_menu, "querySelector", [
+                    @bridge.value("summary"),
+                  ]),
+                  "focus",
+                  [@bridge.object([("preventScroll", @bridge.value(true))])],
+                )
+                |> ignore
+              }
+            }
+            @bridge.missing
+          })
+          @bridge.call(@bridge.global("document"), "addEventListener", [
+            @bridge.value("click"),
+            v_dismiss,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("document"), "addEventListener", [
+            @bridge.value("keydown"),
+            v_dismiss,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("document"), "addEventListener", [
+            @bridge.value("focusin"),
+            v_dismiss,
+          ])
+          |> ignore
         }
         @bridge.put(
           @bridge.get(v_root, "dataset"),
@@ -205,9 +334,60 @@ fn street_courtyard_state(
           v_memories,
         )
         |> ignore
+        if @bridge.truth(v_archive) {
+          @bridge.invoke(@bridge.global("queueMicrotask"), [
+            @bridge.value(() => {
+              let v_frame : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "getElementById",
+                [@bridge.value("street-window")],
+              )
+              if @bridge.truth(
+                  @bridge.alternative(@bridge.value(!@bridge.truth(v_frame)), () => {
+                    @bridge.get(@bridge.get(v_frame, "dataset"), "loaded")
+                  }),
+                ) {
+                return @bridge.missing
+              }
+              @bridge.put(
+                @bridge.get(v_frame, "dataset"),
+                "loaded",
+                @bridge.value("1"),
+              )
+              |> ignore
+              @bridge.call(
+                @bridge.call(
+                  @bridge.invoke(@bridge.global("__moonTownLoadCoffee"), []),
+                  "then",
+                  [
+                    @bridge.value((v_m : @bridge.V) => {
+                      @bridge.call(v_m, "streetWindow", [v_frame])
+                    }),
+                  ],
+                ),
+                "catch",
+                [
+                  @bridge.value(() => {
+                    @bridge.remove(@bridge.get(v_frame, "dataset"), "loaded")
+                    |> ignore
+                    @bridge.missing
+                  }),
+                ],
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          ])
+          |> ignore
+        }
         @bridge.missing
       }),
-      [@bridge.value(seated), @bridge.value(visit), @bridge.value(memories)],
+      [
+        @bridge.value(seated),
+        @bridge.value(visit),
+        @bridge.value(memories),
+        @bridge.value(archive),
+      ],
     ),
   )
 }

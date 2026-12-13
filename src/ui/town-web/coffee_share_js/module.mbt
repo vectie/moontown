@@ -24,6 +24,87 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               @bridge.invoke(@bridge.get(bindings, "creationGuide"), [v_event]),
               "key",
             ),
+            @bridge.value("snowfall"),
+          ),
+        ),
+      ) {
+      let v_names : @bridge.V = if @bridge.truth(
+          @bridge.call(
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("未来|中心|园区"),
+              @bridge.value(""),
+            ]),
+            "test",
+            [v_prompt],
+          ),
+        ) {
+        @bridge.list([
+          @bridge.value("雪落未来中心"),
+          @bridge.value("留在未来的温度"),
+          @bridge.value("风雪中相逢"),
+        ])
+      } else if @bridge.truth(
+          @bridge.call(
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("窗|灯|街|夜"),
+              @bridge.value(""),
+            ]),
+            "test",
+            [v_prompt],
+          ),
+        ) {
+        @bridge.list([
+          @bridge.value("雪夜留灯"),
+          @bridge.value("风雪中的一盏暖"),
+          @bridge.value("等雪，也等你"),
+        ])
+      } else if @bridge.truth(
+          @bridge.call(
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("手|陪伴|相聚"),
+              @bridge.value(""),
+            ]),
+            "test",
+            [v_prompt],
+          ),
+        ) {
+        @bridge.list([
+          @bridge.value("把风雪留在窗外"),
+          @bridge.value("这一杯，有人陪"),
+          @bridge.value("雪落时的温度"),
+        ])
+      } else {
+        @bridge.list([
+          @bridge.value("就让这大雪落下"),
+          @bridge.value("雪落成诗"),
+          @bridge.value("一杯安静的冬天"),
+        ])
+      }
+      return @bridge.get(
+        v_names,
+        @bridge.text(
+          @bridge.value(
+            @bridge.number(
+              @bridge.add(
+                @bridge.value(
+                  @bridge.number(v_variant) %
+                  @bridge.number(@bridge.get(v_names, "length")),
+                ),
+                @bridge.get(v_names, "length"),
+              ),
+            ) %
+            @bridge.number(@bridge.get(v_names, "length")),
+          ),
+        ),
+      )
+    }
+    if @bridge.truth(
+        @bridge.value(
+          @bridge.equal(
+            @bridge.get(
+              @bridge.invoke(@bridge.get(bindings, "creationGuide"), [v_event]),
+              "key",
+            ),
             @bridge.value("winter"),
           ),
         ),
@@ -287,8 +368,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.get(
         @bridge.call(v_themes, "find", [
           @bridge.value((arg_0 : @bridge.V) => {
-            let group_1366 : @bridge.V = arg_0
-            let v_pattern : @bridge.V = @bridge.get(group_1366, "0")
+            let group_1689 : @bridge.V = arg_0
+            let v_pattern : @bridge.V = @bridge.get(group_1689, "0")
             @bridge.call(v_pattern, "test", [v_prompt])
           }),
         ]),
@@ -335,6 +416,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         (
           "banxing-coffee-20261123",
           @bridge.value("/coffee-week03/coffee-contest.html"),
+        ),
+        (
+          "banxing-coffee-20261130",
+          @bridge.value("/coffee-week04/coffee-contest.html"),
         ),
       ]),
       @bridge.text(
@@ -517,10 +602,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_result : @bridge.V = @bridge.list([])
     let mut v_line : @bridge.V = @bridge.value("")
     for
-      item_2979 in @bridge.entries(
+      item_3365 in @bridge.entries(
         @bridge.call(@bridge.global("Array"), "from", [v_text]),
       ) {
-      let v_char : @bridge.V = item_2979
+      let v_char : @bridge.V = item_3365
       if @bridge.truth(
           @bridge.and_then(
             @bridge.value(
@@ -613,13 +698,13 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     return v_result
   })
   v_coffee_share.val = @bridge.value((arg_0 : @bridge.V) => {
-    let group_3373 : @bridge.V = arg_0
-    let v_get_state : @bridge.V = @bridge.get(group_3373, "getState")
-    let v_image_url : @bridge.V = @bridge.get(group_3373, "imageUrl")
-    let v_load_image : @bridge.V = @bridge.get(group_3373, "loadImage")
-    let v_label_png : @bridge.V = @bridge.get(group_3373, "labelPng")
-    let v_fit_dialog : @bridge.V = @bridge.get(group_3373, "fitDialog")
-    let v_now : @bridge.V = @bridge.get(group_3373, "now")
+    let group_3759 : @bridge.V = arg_0
+    let v_get_state : @bridge.V = @bridge.get(group_3759, "getState")
+    let v_image_url : @bridge.V = @bridge.get(group_3759, "imageUrl")
+    let v_load_image : @bridge.V = @bridge.get(group_3759, "loadImage")
+    let v_label_png : @bridge.V = @bridge.get(group_3759, "labelPng")
+    let v_fit_dialog : @bridge.V = @bridge.get(group_3759, "fitDialog")
+    let v_now : @bridge.V = @bridge.get(group_3759, "now")
     let v__dollar : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_dialog : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_entry_id : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -774,7 +859,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           })
           match
             @bridge.attempt_async(() => {
-              let group_4618 : @bridge.V = @bridge.resolve(
+              let group_5004 : @bridge.V = @bridge.resolve(
                 @bridge.checked_call(@bridge.global("Promise"), "all", [
                   @bridge.list([
                     @bridge.checked_invoke(v_load_image, [
@@ -790,9 +875,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                   ]),
                 ]),
               )
-              let v_blob : @bridge.V = @bridge.get(group_4618, "0")
-              let group_4624 : @bridge.V = @bridge.get(group_4618, "1")
-              let v_matrix : @bridge.V = @bridge.get(group_4624, "matrix")
+              let v_blob : @bridge.V = @bridge.get(group_5004, "0")
+              let group_5010 : @bridge.V = @bridge.get(group_5004, "1")
+              let v_matrix : @bridge.V = @bridge.get(group_5010, "matrix")
               if @bridge.truth(
                   @bridge.value(
                     !@bridge.truth(@bridge.checked_invoke(v_valid, [])),
@@ -1088,10 +1173,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               |> ignore
               {
                 let mut v_row : @bridge.V = @bridge.value(0)
-                let mut first_6413 = true
+                let mut first_6799 = true
                 while true {
-                  if first_6413 {
-                    first_6413 = false
+                  if first_6799 {
+                    first_6799 = false
                   } else {
                     ({
                       let prior = v_row
@@ -1110,10 +1195,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
                     break
                   }
                   let mut v_col : @bridge.V = @bridge.value(0)
-                  let mut first_6442 = true
+                  let mut first_6828 = true
                   while true {
-                    if first_6442 {
-                      first_6442 = false
+                    if first_6828 {
+                      first_6828 = false
                     } else {
                       ({
                         let prior = v_col

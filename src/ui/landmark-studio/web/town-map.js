@@ -381,7 +381,7 @@ function _M0DTP36vectie14moontown_2dweb6bridge52_24vectie_2fmoontown_2dweb_2fbri
   this._0 = param0;
 }
 _M0DTP36vectie14moontown_2dweb6bridge52_24vectie_2fmoontown_2dweb_2fbridge_2eattempt__asyncL5StateS26512_2atry_2f222.prototype.$tag = 1;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__0(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__0(param0, param1, param2, param3, param4, param5, param6, param7, param8) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -392,8 +392,8 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._7 = param7;
   this._8 = param8;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5609_2afor__1(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5629_2afor__1(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -410,8 +410,27 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._13 = param13;
   this._14 = param14;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5609_2afor__1.prototype.$tag = 1;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__2(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5629_2afor__1.prototype.$tag = 1;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__2(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+  this._14 = param14;
+  this._15 = param15;
+}
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__2.prototype.$tag = 2;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__3(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -429,31 +448,8 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._14 = param14;
   this._15 = param15;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__2.prototype.$tag = 2;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__3(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
-  this._8 = param8;
-  this._9 = param9;
-  this._10 = param10;
-  this._11 = param11;
-  this._12 = param12;
-  this._13 = param13;
-  this._14 = param14;
-  this._15 = param15;
-  this._16 = param16;
-  this._17 = param17;
-  this._18 = param18;
-  this._19 = param19;
-}
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__3.prototype.$tag = 3;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__4(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__3.prototype.$tag = 3;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__4(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -475,8 +471,31 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._18 = param18;
   this._19 = param19;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__4.prototype.$tag = 4;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__5(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__4.prototype.$tag = 4;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__5(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+  this._8 = param8;
+  this._9 = param9;
+  this._10 = param10;
+  this._11 = param11;
+  this._12 = param12;
+  this._13 = param13;
+  this._14 = param14;
+  this._15 = param15;
+  this._16 = param16;
+  this._17 = param17;
+  this._18 = param18;
+  this._19 = param19;
+}
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__5.prototype.$tag = 5;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__6(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -491,7 +510,7 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._11 = param11;
   this._12 = param12;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__5.prototype.$tag = 5;
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__6.prototype.$tag = 6;
 function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -499,24 +518,24 @@ function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, para
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5568State__0(param0) {
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5588State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5568State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7018State__0(param0, param1) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5588State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7208State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7018State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7168State__0(param0, param1, param2, param3, param4) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7208State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7358State__0(param0, param1, param2, param3, param4) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
   this._3 = param3;
   this._4 = param4;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7168State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7348State__0(param0, param1, param2, param3, param4, param5, param6) {
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7358State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7538State__0(param0, param1, param2, param3, param4, param5, param6, param7) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -524,8 +543,9 @@ function _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dw
   this._4 = param4;
   this._5 = param5;
   this._6 = param6;
+  this._7 = param7;
 }
-_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7348State__0.prototype.$tag = 0;
+_M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7538State__0.prototype.$tag = 0;
 var _M0FP052String_24as_24_40moonbitlang_2fcore_2fbuiltin_2eShow = { method_0: _M0IP016_24default__implPB4Show6outputGsE, method_1: _M0IPC16string6StringPB4Show10to__string };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 function _M0FP15Error22_2ato__string__default(_e) {
@@ -3091,10 +3111,10 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
         const bindings$2 = _$42$for_1._1;
         const _ = _$42$for_1._0;
         if (_ < _bind$16) {
-          const item_17085 = _bind$15[_];
+          const item_17090 = _bind$15[_];
           const v_front = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
           const _p$8 = (v_r) => {
-            const _p$9 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_r, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_17085, "id"));
+            const _p$9 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_r, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_17090, "id"));
             return _p$9;
           };
           const _bind$17 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_records, "find", [_p$8]);
@@ -3116,7 +3136,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
           const _bind$19 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$14, (_cont_param) => {
             let _err;
             _L$2: {
-              const _bind$20 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__4(_cont_param, bindings$2, v_tiles, v_api$2, v_volumes_by_depth, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2, v_records, item_17085, v_front, v_record, _, _bind$16, _bind$15, _cont, _err_cont));
+              const _bind$20 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__5(_cont_param, bindings$2, v_tiles, v_api$2, v_volumes_by_depth, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2, v_records, item_17090, v_front, v_record, _, _bind$16, _bind$15, _cont, _err_cont));
               let _bind$21;
               if (_bind$20.$tag === 1) {
                 const _ok = _bind$20;
@@ -3148,13 +3168,13 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
           if (_tmp$16.$tag === 1) {
             const _Some = _tmp$16;
             const _payload = _Some._0;
-            _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__4(_payload, bindings$2, v_tiles, v_api$2, v_volumes_by_depth, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2, v_records, item_17085, v_front, v_record, _, _bind$16, _bind$15, _cont, _err_cont);
+            _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__5(_payload, bindings$2, v_tiles, v_api$2, v_volumes_by_depth, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2, v_records, item_17090, v_front, v_record, _, _bind$16, _bind$15, _cont, _err_cont);
             continue _L;
           } else {
             return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
           }
         } else {
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__0(undefined, bindings$2, v_api$2, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__0(undefined, bindings$2, v_api$2, v_render$2, v_focus$2, v_install_building_picking$2, v_setup_u_i$2, v_directory_ready$2, v_apply_map_route$2);
           continue _L;
         }
       }
@@ -3175,19 +3195,15 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
         const v_api$3 = _State_2._3;
         const v_tiles$2 = _State_2._2;
         const bindings$3 = _State_2._1;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5609_2afor__1(_$2 + 1 | 0, bindings$3, v_tiles$2, v_api$3, v_volumes_by_depth$2, v_render$3, v_focus$3, v_install_building_picking$3, v_setup_u_i$3, v_directory_ready$3, v_apply_map_route$3, v_records$2, _bind$18, _bind$17, _err_cont$2);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5629_2afor__1(_$2 + 1 | 0, bindings$3, v_tiles$2, v_api$3, v_volumes_by_depth$2, v_render$3, v_focus$3, v_install_building_picking$3, v_setup_u_i$3, v_directory_ready$3, v_apply_map_route$3, v_records$2, _bind$18, _bind$17, _err_cont$2);
         continue _L;
       }
       case 3: {
         const _State_3 = _state$2;
-        const _err_cont$3 = _State_3._19;
-        const _cont$2 = _State_3._18;
-        const _bind$19 = _State_3._17;
-        const _bind$20 = _State_3._16;
-        const _$3 = _State_3._15;
-        const v_tile = _State_3._14;
-        const v_front = _State_3._13;
-        const v_p = _State_3._12;
+        const _err_cont$3 = _State_3._15;
+        const _bind$19 = _State_3._14;
+        const _bind$20 = _State_3._13;
+        const _$3 = _State_3._12;
         const v_records$3 = _State_3._11;
         const v_apply_map_route$4 = _State_3._10;
         const v_directory_ready$4 = _State_3._9;
@@ -3199,123 +3215,19 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
         const v_api$4 = _State_3._3;
         const v_tiles$3 = _State_3._2;
         const bindings$4 = _State_3._1;
-        const _cont_param = _State_3._0;
-        v_front.val = _cont_param;
-        const _bind$21 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "floor", [_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "y"))]);
-        let v_depth;
-        if (_bind$21.$tag === 1) {
-          const _ok = _bind$21;
-          v_depth = _ok._0;
-        } else {
-          return _bind$21;
-        }
-        const _tmp$14 = v_tiles$3.val;
-        const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "id");
-        const object_17318 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_17318, v_tile]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(object_17318, "front", v_front.val);
-        _M0FP36vectie14moontown_2dweb6bridge3put(object_17318, "depth", v_depth);
-        const _bind$22 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$14, "set", [_tmp$15, object_17318]);
-        if (_bind$22.$tag === 1) {
-          const _ok = _bind$22;
-          _ok._0;
-        } else {
-          return _bind$22;
-        }
-        const _bind$23 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$3.val, "has", [v_depth]);
-        let _tmp$16;
-        if (_bind$23.$tag === 1) {
-          const _ok = _bind$23;
-          _tmp$16 = _ok._0;
-        } else {
-          return _bind$23;
-        }
-        const _p$8 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_tmp$16);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$8)) {
-          const _bind$24 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$3.val, "set", [v_depth, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
-          if (_bind$24.$tag === 1) {
-            const _ok = _bind$24;
-            _ok._0;
-          } else {
-            return _bind$24;
-          }
-        }
-        const _bind$24 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$3.val, "get", [v_depth]);
-        let _tmp$17;
-        if (_bind$24.$tag === 1) {
-          const _ok = _bind$24;
-          _tmp$17 = _ok._0;
-        } else {
-          return _bind$24;
-        }
-        const _bind$25 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$17, "push", [v_p]);
-        if (_bind$25.$tag === 1) {
-          const _ok = _bind$25;
-          _ok._0;
-        } else {
-          return _bind$25;
-        }
-        const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge6global("Promise");
-        const _p$9 = (v_resolve) => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("requestAnimationFrame"), [v_resolve]);
-        const _bind$26 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$18, [_p$9]);
-        let _tmp$19;
-        if (_bind$26.$tag === 1) {
-          const _ok = _bind$26;
-          _tmp$19 = _ok._0;
-        } else {
-          return _bind$26;
-        }
-        const _bind$27 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$19, (_cont_param$2) => {
-          let _err;
-          _L$2: {
-            const _bind$28 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__2(_cont_param$2, bindings$4, v_tiles$3, v_api$4, v_volumes_by_depth$3, v_render$4, v_focus$4, v_install_building_picking$4, v_setup_u_i$4, v_directory_ready$4, v_apply_map_route$4, v_records$3, _$3, _bind$20, _bind$19, _err_cont$3));
-            let _bind$29;
-            if (_bind$28.$tag === 1) {
-              const _ok = _bind$28;
-              _bind$29 = _ok._0;
-            } else {
-              const _err$2 = _bind$28;
-              _err = _err$2._0;
-              break _L$2;
-            }
-            if (_bind$29 === undefined) {
-              return;
-            } else {
-              const _Some = _bind$29;
-              const _payload = _Some;
-              _cont$2(_payload);
-              return;
-            }
-          }
-          _err_cont$3(_err);
-        }, _err_cont$3);
-        let _tmp$20;
-        if (_bind$27.$tag === 1) {
-          const _ok = _bind$27;
-          _tmp$20 = _ok._0;
-        } else {
-          return _bind$27;
-        }
-        const _tmp$21 = _tmp$20;
-        if (_tmp$21.$tag === 1) {
-          const _Some = _tmp$21;
-          const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__2(_payload, bindings$4, v_tiles$3, v_api$4, v_volumes_by_depth$3, v_render$4, v_focus$4, v_install_building_picking$4, v_setup_u_i$4, v_directory_ready$4, v_apply_map_route$4, v_records$3, _$3, _bind$20, _bind$19, _err_cont$3);
-          continue _L;
-        } else {
-          return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
-        }
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__2(undefined, bindings$4, v_tiles$3, v_api$4, v_volumes_by_depth$3, v_render$4, v_focus$4, v_install_building_picking$4, v_setup_u_i$4, v_directory_ready$4, v_apply_map_route$4, v_records$3, _$3, _bind$20, _bind$19, _err_cont$3);
+        continue _L;
       }
       case 4: {
         const _State_4 = _state$2;
         const _err_cont$4 = _State_4._19;
-        const _cont$3 = _State_4._18;
-        const _bind$28 = _State_4._17;
-        const _bind$29 = _State_4._16;
+        const _cont$2 = _State_4._18;
+        const _bind$21 = _State_4._17;
+        const _bind$22 = _State_4._16;
         const _$4 = _State_4._15;
-        const v_record = _State_4._14;
-        const v_front$2 = _State_4._13;
-        const v_p$2 = _State_4._12;
+        const v_tile = _State_4._14;
+        const v_front = _State_4._13;
+        const v_p = _State_4._12;
         const v_records$4 = _State_4._11;
         const v_apply_map_route$5 = _State_4._10;
         const v_directory_ready$5 = _State_4._9;
@@ -3327,20 +3239,156 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
         const v_api$5 = _State_4._3;
         const v_tiles$4 = _State_4._2;
         const bindings$5 = _State_4._1;
-        const _cont_param$2 = _State_4._0;
+        const _cont_param = _State_4._0;
+        v_front.val = _cont_param;
+        const _bind$23 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "floor", [_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "y"))]);
+        let v_depth;
+        if (_bind$23.$tag === 1) {
+          const _ok = _bind$23;
+          v_depth = _ok._0;
+        } else {
+          return _bind$23;
+        }
+        const _tmp$14 = v_tiles$4.val;
+        const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "id");
+        const object_17323 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "assign", [object_17323, v_tile]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(object_17323, "front", v_front.val);
+        _M0FP36vectie14moontown_2dweb6bridge3put(object_17323, "depth", v_depth);
+        const _bind$24 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$14, "set", [_tmp$15, object_17323]);
+        if (_bind$24.$tag === 1) {
+          const _ok = _bind$24;
+          _ok._0;
+        } else {
+          return _bind$24;
+        }
+        const _bind$25 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$4.val, "has", [v_depth]);
+        let _tmp$16;
+        if (_bind$25.$tag === 1) {
+          const _ok = _bind$25;
+          _tmp$16 = _ok._0;
+        } else {
+          return _bind$25;
+        }
+        const _p$8 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_tmp$16);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$8)) {
+          const _bind$26 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$4.val, "set", [v_depth, _M0FP36vectie14moontown_2dweb6bridge4list([])]);
+          if (_bind$26.$tag === 1) {
+            const _ok = _bind$26;
+            _ok._0;
+          } else {
+            return _bind$26;
+          }
+        }
+        const _bind$26 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_volumes_by_depth$4.val, "get", [v_depth]);
+        let _tmp$17;
+        if (_bind$26.$tag === 1) {
+          const _ok = _bind$26;
+          _tmp$17 = _ok._0;
+        } else {
+          return _bind$26;
+        }
+        const _bind$27 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$17, "push", [v_p]);
+        if (_bind$27.$tag === 1) {
+          const _ok = _bind$27;
+          _ok._0;
+        } else {
+          return _bind$27;
+        }
+        const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "documentElement"), "dataset"), "landmarkTileSource");
+        const _p$9 = "baking";
+        const _p$10 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$18, _p$9);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$10)) {
+          const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge6global("Promise");
+          const _p$11 = (v_resolve) => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("requestAnimationFrame"), [v_resolve]);
+          const _bind$28 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_tmp$19, [_p$11]);
+          let _tmp$20;
+          if (_bind$28.$tag === 1) {
+            const _ok = _bind$28;
+            _tmp$20 = _ok._0;
+          } else {
+            return _bind$28;
+          }
+          const _bind$29 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$20, (_cont_param$2) => {
+            let _err;
+            _L$2: {
+              const _bind$30 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__3(_cont_param$2, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, _$4, _bind$22, _bind$21, _err_cont$4));
+              let _bind$31;
+              if (_bind$30.$tag === 1) {
+                const _ok = _bind$30;
+                _bind$31 = _ok._0;
+              } else {
+                const _err$2 = _bind$30;
+                _err = _err$2._0;
+                break _L$2;
+              }
+              if (_bind$31 === undefined) {
+                return;
+              } else {
+                const _Some = _bind$31;
+                const _payload = _Some;
+                _cont$2(_payload);
+                return;
+              }
+            }
+            _err_cont$4(_err);
+          }, _err_cont$4);
+          let _tmp$21;
+          if (_bind$29.$tag === 1) {
+            const _ok = _bind$29;
+            _tmp$21 = _ok._0;
+          } else {
+            return _bind$29;
+          }
+          const _tmp$22 = _tmp$21;
+          if (_tmp$22.$tag === 1) {
+            const _Some = _tmp$22;
+            const _payload = _Some._0;
+            _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__3(_payload, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, _$4, _bind$22, _bind$21, _err_cont$4);
+            continue _L;
+          } else {
+            return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
+          }
+        } else {
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__2(undefined, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, _$4, _bind$22, _bind$21, _err_cont$4);
+          continue _L;
+        }
+      }
+      case 5: {
+        const _State_5 = _state$2;
+        const _err_cont$5 = _State_5._19;
+        const _cont$3 = _State_5._18;
+        const _bind$28 = _State_5._17;
+        const _bind$29 = _State_5._16;
+        const _$5 = _State_5._15;
+        const v_record = _State_5._14;
+        const v_front$2 = _State_5._13;
+        const v_p$2 = _State_5._12;
+        const v_records$5 = _State_5._11;
+        const v_apply_map_route$6 = _State_5._10;
+        const v_directory_ready$6 = _State_5._9;
+        const v_setup_u_i$6 = _State_5._8;
+        const v_install_building_picking$6 = _State_5._7;
+        const v_focus$6 = _State_5._6;
+        const v_render$6 = _State_5._5;
+        const v_volumes_by_depth$5 = _State_5._4;
+        const v_api$6 = _State_5._3;
+        const v_tiles$5 = _State_5._2;
+        const bindings$6 = _State_5._1;
+        const _cont_param$2 = _State_5._0;
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_record, "front"))) {
-          const _bind$30 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$5, "decodeTile"), [_M0FP36vectie14moontown_2dweb6bridge3get(v_record, "front")]);
-          let _tmp$22;
+          const _bind$30 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings$6, "decodeTile"), [_M0FP36vectie14moontown_2dweb6bridge3get(v_record, "front")]);
+          let _tmp$19;
           if (_bind$30.$tag === 1) {
             const _ok = _bind$30;
-            _tmp$22 = _ok._0;
+            _tmp$19 = _ok._0;
           } else {
             return _bind$30;
           }
-          const _bind$31 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$22, (_cont_param$3) => {
+          const _bind$31 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$19, (_cont_param$3) => {
             let _err;
             _L$2: {
-              const _bind$32 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__3(_cont_param$3, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, v_p$2, v_front$2, _cont_param$2, _$4, _bind$29, _bind$28, _cont$3, _err_cont$4));
+              const _bind$32 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__4(_cont_param$3, bindings$6, v_tiles$5, v_api$6, v_volumes_by_depth$5, v_render$6, v_focus$6, v_install_building_picking$6, v_setup_u_i$6, v_directory_ready$6, v_apply_map_route$6, v_records$5, v_p$2, v_front$2, _cont_param$2, _$5, _bind$29, _bind$28, _cont$3, _err_cont$5));
               let _bind$33;
               if (_bind$32.$tag === 1) {
                 const _ok = _bind$32;
@@ -3359,48 +3407,48 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
                 return;
               }
             }
-            _err_cont$4(_err);
-          }, _err_cont$4);
-          let _tmp$23;
+            _err_cont$5(_err);
+          }, _err_cont$5);
+          let _tmp$20;
           if (_bind$31.$tag === 1) {
             const _ok = _bind$31;
-            _tmp$23 = _ok._0;
+            _tmp$20 = _ok._0;
           } else {
             return _bind$31;
           }
-          const _tmp$24 = _tmp$23;
-          if (_tmp$24.$tag === 1) {
-            const _Some = _tmp$24;
+          const _tmp$21 = _tmp$20;
+          if (_tmp$21.$tag === 1) {
+            const _Some = _tmp$21;
             const _payload = _Some._0;
-            _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__3(_payload, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, v_p$2, v_front$2, _cont_param$2, _$4, _bind$29, _bind$28, _cont$3, _err_cont$4);
+            _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__4(_payload, bindings$6, v_tiles$5, v_api$6, v_volumes_by_depth$5, v_render$6, v_focus$6, v_install_building_picking$6, v_setup_u_i$6, v_directory_ready$6, v_apply_map_route$6, v_records$5, v_p$2, v_front$2, _cont_param$2, _$5, _bind$29, _bind$28, _cont$3, _err_cont$5);
             continue _L;
           } else {
             return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
           }
         } else {
-          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__3(_M0FP36vectie14moontown_2dweb6bridge11null__value, bindings$5, v_tiles$4, v_api$5, v_volumes_by_depth$4, v_render$5, v_focus$5, v_install_building_picking$5, v_setup_u_i$5, v_directory_ready$5, v_apply_map_route$5, v_records$4, v_p$2, v_front$2, _cont_param$2, _$4, _bind$29, _bind$28, _cont$3, _err_cont$4);
+          _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__4(_M0FP36vectie14moontown_2dweb6bridge11null__value, bindings$6, v_tiles$5, v_api$6, v_volumes_by_depth$5, v_render$6, v_focus$6, v_install_building_picking$6, v_setup_u_i$6, v_directory_ready$6, v_apply_map_route$6, v_records$5, v_p$2, v_front$2, _cont_param$2, _$5, _bind$29, _bind$28, _cont$3, _err_cont$5);
           continue _L;
         }
       }
       default: {
-        const _State_5 = _state$2;
-        const _err_cont$5 = _State_5._12;
-        const v_apply_map_route$6 = _State_5._11;
-        const v_directory_ready$6 = _State_5._10;
-        const v_setup_u_i$6 = _State_5._9;
-        const v_install_building_picking$6 = _State_5._8;
-        const v_focus$6 = _State_5._7;
-        const v_render$6 = _State_5._6;
-        const v_volumes_by_depth$5 = _State_5._5;
-        const v_volumes = _State_5._4;
-        const v_api$6 = _State_5._3;
-        const v_tiles$5 = _State_5._2;
-        const bindings$6 = _State_5._1;
-        const _cont_param$3 = _State_5._0;
+        const _State_6 = _state$2;
+        const _err_cont$6 = _State_6._12;
+        const v_apply_map_route$7 = _State_6._11;
+        const v_directory_ready$7 = _State_6._10;
+        const v_setup_u_i$7 = _State_6._9;
+        const v_install_building_picking$7 = _State_6._8;
+        const v_focus$7 = _State_6._7;
+        const v_render$7 = _State_6._6;
+        const v_volumes_by_depth$6 = _State_6._5;
+        const v_volumes = _State_6._4;
+        const v_api$7 = _State_6._3;
+        const v_tiles$6 = _State_6._2;
+        const bindings$7 = _State_6._1;
+        const _cont_param$3 = _State_6._0;
         const _bind$30 = _M0FP36vectie14moontown_2dweb6bridge7entries(v_volumes.val);
         const _bind$31 = _bind$30.len;
         const _bind$32 = _bind$30.buf;
-        _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5609_2afor__1(0, bindings$6, v_tiles$5, v_api$6, v_volumes_by_depth$5, v_render$6, v_focus$6, v_install_building_picking$6, v_setup_u_i$6, v_directory_ready$6, v_apply_map_route$6, _cont_param$3, _bind$31, _bind$32, _err_cont$5);
+        _tmp$2 = new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5629_2afor__1(0, bindings$7, v_tiles$6, v_api$7, v_volumes_by_depth$6, v_render$7, v_focus$7, v_install_building_picking$7, v_setup_u_i$7, v_directory_ready$7, v_apply_map_route$7, _cont_param$3, _bind$31, _bind$32, _err_cont$6);
         continue _L;
       }
     }
@@ -3481,9 +3529,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
     while (true) {
       const _ = _tmp$10;
       if (_ < _bind$9) {
-        const item_24291 = _bind$10[_];
-        const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_24291, "0");
-        const v_name = _M0FP36vectie14moontown_2dweb6bridge3get(item_24291, "1");
+        const item_24442 = _bind$10[_];
+        const v_id = _M0FP36vectie14moontown_2dweb6bridge3get(item_24442, "0");
+        const v_name = _M0FP36vectie14moontown_2dweb6bridge3get(item_24442, "1");
         const _tmp$11 = v_directory_picker.val;
         const _bind$11 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [v_name, v_id]);
         let _tmp$12;
@@ -3513,11 +3561,11 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
     while (true) {
       const _ = _tmp$11;
       if (_ < _bind$12) {
-        const item_24394 = _bind$13[_];
-        const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_regional_landmarks.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_24394, "id"))));
+        const item_24545 = _bind$13[_];
+        const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_regional_landmarks.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_24545, "id"))));
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$9)) {
           const _tmp$12 = v_directory_picker.val;
-          const _bind$14 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_24394, "name"), _M0FP36vectie14moontown_2dweb6bridge3get(item_24394, "id")]);
+          const _bind$14 = _M0FP36vectie14moontown_2dweb6bridge18checked__construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_24545, "name"), _M0FP36vectie14moontown_2dweb6bridge3get(item_24545, "id")]);
           let _tmp$13;
           if (_bind$14.$tag === 1) {
             const _ok = _bind$14;
@@ -3559,32 +3607,45 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
     return _bind$3;
   }
   if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_mount)) {
-    const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_mount, "append", [v_directory_picker.val]);
+    const _p$4 = ".street-menu";
+    const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_mount, "closest", [_p$4]);
+    let v_menu;
     if (_bind$4.$tag === 1) {
       const _ok = _bind$4;
-      _ok._0;
+      v_menu = _ok._0;
     } else {
       return _bind$4;
     }
-    _M0FP36vectie14moontown_2dweb6bridge3put(v_directory_picker.val, "hidden", false);
-    const _bind$5 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_directory_picker.val, "focus", []);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_menu)) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_menu, "open", true);
+    }
+    const _bind$5 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_mount, "append", [v_directory_picker.val]);
     if (_bind$5.$tag === 1) {
       const _ok = _bind$5;
       _ok._0;
     } else {
       return _bind$5;
     }
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_directory_picker.val, "hidden", false);
+    const _bind$6 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_directory_picker.val, "focus", []);
+    if (_bind$6.$tag === 1) {
+      const _ok = _bind$6;
+      _ok._0;
+    } else {
+      return _bind$6;
+    }
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moontown_2dweb6bridge7missing));
 }
 function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS891(_state) {
   const _State_0 = _state;
-  const v_n = _State_0._6;
-  const v_key = _State_0._5;
-  const v_set_map_destination = _State_0._4;
-  const v_focus_in_town = _State_0._3;
-  const v_route_generation = _State_0._2;
-  const v_directory_picker = _State_0._1;
+  const v_n = _State_0._7;
+  const v_key = _State_0._6;
+  const v_set_map_destination = _State_0._5;
+  const v_focus_in_town = _State_0._4;
+  const v_route_generation = _State_0._3;
+  const v_directory_picker = _State_0._2;
+  const v_inspector = _State_0._1;
   const _p$2 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_n, v_route_generation.val);
   if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$2)) {
     return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moontown_2dweb6bridge7missing));
@@ -3598,13 +3659,52 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__dr
   }
   if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_directory_picker.val)) {
     _M0FP36vectie14moontown_2dweb6bridge3put(v_directory_picker.val, "hidden", true);
+    const _tmp$2 = v_directory_picker.val;
+    const _p$3 = ".street-menu";
+    const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$2, "closest", [_p$3]);
+    let v_menu;
+    if (_bind$4.$tag === 1) {
+      const _ok = _bind$4;
+      v_menu = _ok._0;
+    } else {
+      return _bind$4;
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_menu)) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_menu, "open", false);
+      const _p$4 = "summary";
+      const _bind$5 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(v_menu, "querySelector", [_p$4]);
+      let _tmp$3;
+      if (_bind$5.$tag === 1) {
+        const _ok = _bind$5;
+        _tmp$3 = _ok._0;
+      } else {
+        return _bind$5;
+      }
+      const _bind$6 = _M0FP36vectie14moontown_2dweb6bridge13checked__call(_tmp$3, "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+      if (_bind$6.$tag === 1) {
+        const _ok = _bind$6;
+        _ok._0;
+      } else {
+        return _bind$6;
+      }
+    }
   }
-  const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_focus_in_town.val, [v_key]);
+  const _tmp$2 = v_inspector.val;
+  const _p$3 = "data-district";
+  const _p$4 = "";
+  const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge19checked__method__if(_tmp$2, "setAttribute", [_p$3, _p$4]);
   if (_bind$4.$tag === 1) {
     const _ok = _bind$4;
     _ok._0;
   } else {
     return _bind$4;
+  }
+  const _bind$5 = _M0FP36vectie14moontown_2dweb6bridge15checked__invoke(v_focus_in_town.val, [v_key]);
+  if (_bind$5.$tag === 1) {
+    const _ok = _bind$5;
+    _ok._0;
+  } else {
+    return _bind$5;
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moontown_2dweb6bridge7missing));
 }
@@ -4261,7 +4361,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       let v_return_target;
       if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_fab)) {
         const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
-        const _p$33 = "street-fab";
+        const _p$33 = "street-location";
         v_return_target = _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "getElementById", [_p$33]), () => {
           const _tmp$14 = v_inspector.val;
           const _p$34 = "[data-action=\"fab\"]";
@@ -4494,11 +4594,11 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$23;
       if (_ < _bind$4) {
-        const item_12508 = _bind$5[_];
+        const item_12513 = _bind$5[_];
         const _tmp$24 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
         const _p$28 = "button";
         const v_b = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$24, "createElement", [_p$28]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "place", _M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "id"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "place", _M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "id"));
         const _p$29 = "中心";
         const _tmp$25 = { _0: "center", _1: _p$29 };
         const _p$30 = "视界";
@@ -4506,13 +4606,13 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
         const _p$31 = "东路桥";
         const _tmp$27 = { _0: "east-bridge", _1: _p$31 };
         const _p$32 = "路桥";
-        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "textContent", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$25, _tmp$26, _tmp$27, { _0: "arch-bridge", _1: _p$32 }], 4)), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "id"))), () => _M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "title")));
-        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "title", _M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "title"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "textContent", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$25, _tmp$26, _tmp$27, { _0: "arch-bridge", _1: _p$32 }], 4)), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "id"))), () => _M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "title")));
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "title", _M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "title"));
         const _p$33 = "aria-label";
-        _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$33, _M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "title")]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_b, "setAttribute", [_p$33, _M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "title")]);
         const _p$34 = () => {
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_map_destination.val, [_M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "id")]);
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_focus.val, [item_12508]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_map_destination.val, [_M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "id")]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_focus.val, [item_12513]);
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         };
         _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "onclick", _p$34);
@@ -4526,16 +4626,16 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
         while (true) {
           const _$2 = _tmp$29;
           if (_$2 < _bind$7) {
-            const item_12819 = _bind$8[_$2];
-            const _bind$9 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4list([item_12508]), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [_M0FP36vectie14moontown_2dweb6bridge3get(item_12508, "buildings")])])));
+            const item_12824 = _bind$8[_$2];
+            const _bind$9 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4list([item_12513]), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [_M0FP36vectie14moontown_2dweb6bridge3get(item_12513, "buildings")])])));
             const _bind$10 = _bind$9.len;
             const _bind$11 = _bind$9.buf;
             let _tmp$30 = 0;
             while (true) {
               const _$3 = _tmp$30;
               if (_$3 < _bind$10) {
-                const item_12902 = _bind$11[_$3];
-                _M0FP36vectie14moontown_2dweb6bridge4call(item_12819, "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_12902, "title"), _M0FP36vectie14moontown_2dweb6bridge3get(item_12902, "id")])]);
+                const item_12907 = _bind$11[_$3];
+                _M0FP36vectie14moontown_2dweb6bridge4call(item_12824, "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_12907, "title"), _M0FP36vectie14moontown_2dweb6bridge3get(item_12907, "id")])]);
                 _tmp$30 = _$3 + 1 | 0;
                 continue;
               } else {
@@ -4577,9 +4677,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     _M0FP36vectie14moontown_2dweb6bridge4call(v_directory, "after", [v_fab]);
     const _tmp$27 = v_inspector.val;
     const _p$34 = ".landmark-journey select";
-    const group_13283 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$27, "querySelectorAll", [_p$34]);
-    const v_from = _M0FP36vectie14moontown_2dweb6bridge3get(group_13283, "0");
-    const v_to = _M0FP36vectie14moontown_2dweb6bridge3get(group_13283, "1");
+    const group_13288 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$27, "querySelectorAll", [_p$34]);
+    const v_from = _M0FP36vectie14moontown_2dweb6bridge3get(group_13288, "0");
+    const v_to = _M0FP36vectie14moontown_2dweb6bridge3get(group_13288, "1");
     const _p$35 = "vision";
     _M0FP36vectie14moontown_2dweb6bridge3put(v_to, "value", _p$35);
     const _tmp$28 = _M0FP36vectie14moontown_2dweb6bridge3get(v_api.val, "places");
@@ -4638,8 +4738,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$39;
       if (_ < _bind$7) {
-        const item_13959 = _bind$8[_];
-        _M0FP36vectie14moontown_2dweb6bridge4call(v_building_picker.val, "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_13959, "title"), _M0FP36vectie14moontown_2dweb6bridge3get(item_13959, "id")])]);
+        const item_13964 = _bind$8[_];
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_building_picker.val, "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_13964, "title"), _M0FP36vectie14moontown_2dweb6bridge3get(item_13964, "id")])]);
         _tmp$39 = _ + 1 | 0;
         continue;
       } else {
@@ -4741,9 +4841,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$50;
       if (_ < _bind$10) {
-        const item_14899 = _bind$11[_];
+        const item_14904 = _bind$11[_];
         const _p$58 = () => {
-          const v_a = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_14899, "dataset"), "action");
+          const v_a = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_14904, "dataset"), "action");
           const _p$59 = "wlxk";
           const _p$60 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_a, _p$59);
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$60, () => {
@@ -4814,7 +4914,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
           }
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         };
-        _M0FP36vectie14moontown_2dweb6bridge3put(item_14899, "onclick", _p$58);
+        _M0FP36vectie14moontown_2dweb6bridge3put(item_14904, "onclick", _p$58);
         _tmp$50 = _ + 1 | 0;
         continue;
       } else {
@@ -4854,15 +4954,15 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$58;
       if (_ < _bind$13) {
-        const item_16138 = _bind$14[_];
+        const item_16143 = _bind$14[_];
         const _tmp$59 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
         const _p$66 = "button";
         const v_b = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$59, "createElement", [_p$66]);
-        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(item_16138, "title"));
-        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "place", _M0FP36vectie14moontown_2dweb6bridge3get(item_16138, "id"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(item_16143, "title"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "dataset"), "place", _M0FP36vectie14moontown_2dweb6bridge3get(item_16143, "id"));
         const _p$67 = () => {
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_map_destination.val, [_M0FP36vectie14moontown_2dweb6bridge3get(item_16138, "id")]);
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_focus.val, [item_16138]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_map_destination.val, [_M0FP36vectie14moontown_2dweb6bridge3get(item_16143, "id")]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_focus.val, [item_16143]);
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         };
         _M0FP36vectie14moontown_2dweb6bridge3put(v_b, "onclick", _p$67);
@@ -4959,7 +5059,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       const _bind$7 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$6, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$8 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont$2, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__5(_cont_param, bindings, v_tiles, v_api, v_volumes, v_volumes_by_depth, v_render, v_focus, v_install_building_picking, v_setup_u_i, v_directory_ready, v_apply_map_route, _err_cont$2));
+          const _bind$8 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont$2, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__6(_cont_param, bindings, v_tiles, v_api, v_volumes, v_volumes_by_depth, v_render, v_focus, v_install_building_picking, v_setup_u_i, v_directory_ready, v_apply_map_route, _err_cont$2));
           let _bind$9;
           if (_bind$8.$tag === 1) {
             const _ok = _bind$8;
@@ -4991,14 +5091,14 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       if (_tmp$8.$tag === 1) {
         const _Some = _tmp$8;
         const _payload = _Some._0;
-        return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont$2, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5608State__5(_payload, bindings, v_tiles, v_api, v_volumes, v_volumes_by_depth, v_render, v_focus, v_install_building_picking, v_setup_u_i, v_directory_ready, v_apply_map_route, _err_cont$2));
+        return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS888(_cont$2, new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5628State__6(_payload, bindings, v_tiles, v_api, v_volumes, v_volumes_by_depth, v_render, v_focus, v_install_building_picking, v_setup_u_i, v_directory_ready, v_apply_map_route, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$4 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5568State__0(_cont_param));
+        const _bind$4 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5588State__0(_cont_param));
         let _tmp$2;
         if (_bind$4.$tag === 1) {
           const _ok = _bind$4;
@@ -5032,7 +5132,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     } else {
       const _Some = _bind$4;
       const _payload = _Some;
-      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5568State__0(_payload));
+      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS5588State__0(_payload));
     }
   });
   v_install.val = _p$9;
@@ -5186,18 +5286,18 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$3;
       if (_ < _bind$4) {
-        const item_20989 = _bind$5[_];
+        const item_21140 = _bind$5[_];
         _L: {
-          const v_ax = _M0FP36vectie14moontown_2dweb6bridge3get(item_20989, "0");
-          const v_ay = _M0FP36vectie14moontown_2dweb6bridge3get(item_20989, "1");
-          const v_bx = _M0FP36vectie14moontown_2dweb6bridge3get(item_20989, "2");
-          const v_by = _M0FP36vectie14moontown_2dweb6bridge3get(item_20989, "3");
-          const group_21051 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_ax, v_ay]), v_f]);
-          const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_21051, "0");
-          const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_21051, "1");
-          const group_21075 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_bx, v_by]), v_f]);
-          const v_u = _M0FP36vectie14moontown_2dweb6bridge3get(group_21075, "0");
-          const v_v = _M0FP36vectie14moontown_2dweb6bridge3get(group_21075, "1");
+          const v_ax = _M0FP36vectie14moontown_2dweb6bridge3get(item_21140, "0");
+          const v_ay = _M0FP36vectie14moontown_2dweb6bridge3get(item_21140, "1");
+          const v_bx = _M0FP36vectie14moontown_2dweb6bridge3get(item_21140, "2");
+          const v_by = _M0FP36vectie14moontown_2dweb6bridge3get(item_21140, "3");
+          const group_21202 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_ax, v_ay]), v_f]);
+          const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_21202, "0");
+          const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_21202, "1");
+          const group_21226 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_bx, v_by]), v_f]);
+          const v_u = _M0FP36vectie14moontown_2dweb6bridge3get(group_21226, "0");
+          const v_v = _M0FP36vectie14moontown_2dweb6bridge3get(group_21226, "1");
           const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "max", [v_x, v_u]);
           const _p$17 = -_M0FP36vectie14moontown_2dweb6bridge6number(8);
           const _p$18 = _M0FP36vectie14moontown_2dweb6bridge7compare(_tmp$4, _p$17, "<");
@@ -5236,14 +5336,14 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$4;
       if (_ < _bind$7) {
-        const item_21301 = _bind$8[_];
+        const item_21452 = _bind$8[_];
         _L: {
-          const v_gx = _M0FP36vectie14moontown_2dweb6bridge3get(item_21301, "0");
-          const v_gy = _M0FP36vectie14moontown_2dweb6bridge3get(item_21301, "1");
-          const v_lost = _M0FP36vectie14moontown_2dweb6bridge3get(item_21301, "2");
-          const group_21363 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_gx, v_gy]), v_f]);
-          const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_21363, "0");
-          const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_21363, "1");
+          const v_gx = _M0FP36vectie14moontown_2dweb6bridge3get(item_21452, "0");
+          const v_gy = _M0FP36vectie14moontown_2dweb6bridge3get(item_21452, "1");
+          const v_lost = _M0FP36vectie14moontown_2dweb6bridge3get(item_21452, "2");
+          const group_21514 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([v_gx, v_gy]), v_f]);
+          const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_21514, "0");
+          const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_21514, "1");
           const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_visible, [v_x, v_y]));
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$18)) {
             break _L;
@@ -5359,8 +5459,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$14;
       if (_ < _bind$4) {
-        const item_22577 = _bind$5[_];
-        _M0FP36vectie14moontown_2dweb6bridge3put(item_22577, "hidden", true);
+        const item_22728 = _bind$5[_];
+        _M0FP36vectie14moontown_2dweb6bridge3put(item_22728, "hidden", true);
         _tmp$14 = _ + 1 | 0;
         continue;
       } else {
@@ -5434,7 +5534,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$2, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$5 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7018State__0(_cont_param, v_project_list));
+        const _bind$5 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7208State__0(_cont_param, v_project_list));
         let _tmp$3;
         if (_bind$5.$tag === 1) {
           const _ok = _bind$5;
@@ -5467,7 +5567,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     if (_tmp$4.$tag === 1) {
       const _Some = _tmp$4;
       const _payload = _Some._0;
-      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7018State__0(_payload, v_project_list));
+      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7208State__0(_payload, v_project_list));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -5514,8 +5614,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$3;
       if (_ < _bind$4) {
-        const item_23710 = _bind$5[_];
-        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_u, "searchParams"), "delete", [item_23710]);
+        const item_23861 = _bind$5[_];
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_u, "searchParams"), "delete", [item_23861]);
         _tmp$3 = _ + 1 | 0;
         continue;
       } else {
@@ -5555,7 +5655,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$2, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$5 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7168State__0(_cont_param, v_directory_picker, v_regional_landmarks, v_visit_district, v_project_error));
+        const _bind$5 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7358State__0(_cont_param, v_directory_picker, v_regional_landmarks, v_visit_district, v_project_error));
         let _tmp$3;
         if (_bind$5.$tag === 1) {
           const _ok = _bind$5;
@@ -5588,7 +5688,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     if (_tmp$4.$tag === 1) {
       const _Some = _tmp$4;
       const _payload = _Some._0;
-      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7168State__0(_payload, v_directory_picker, v_regional_landmarks, v_visit_district, v_project_error));
+      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7358State__0(_payload, v_directory_picker, v_regional_landmarks, v_visit_district, v_project_error));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -5615,7 +5715,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const _bind$5 = _M0FP36vectie14moontown_2dweb6bridge7resolve(_tmp$2, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$6 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7348State__0(_cont_param, v_directory_picker, v_route_generation, v_focus_in_town, v_set_map_destination, v_key, v_n));
+        const _bind$6 = _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7538State__0(_cont_param, v_inspector, v_directory_picker, v_route_generation, v_focus_in_town, v_set_map_destination, v_key, v_n));
         let _tmp$3;
         if (_bind$6.$tag === 1) {
           const _ok = _bind$6;
@@ -5648,7 +5748,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     if (_tmp$4.$tag === 1) {
       const _Some = _tmp$4;
       const _payload = _Some._0;
-      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7348State__0(_payload, v_directory_picker, v_route_generation, v_focus_in_town, v_set_map_destination, v_key, v_n));
+      return _M0FP36vectie14moontown_2dweb13town__map__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moontown_2dweb13town__map__js55_24vectie_2fmoontown_2dweb_2ftown__map__js_2einitializeL5StateS7538State__0(_payload, v_inspector, v_directory_picker, v_route_generation, v_focus_in_town, v_set_map_destination, v_key, v_n));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -5723,44 +5823,50 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_directory_picker.val)) {
       _M0FP36vectie14moontown_2dweb6bridge3put(v_directory_picker.val, "hidden", true);
     }
-    const _p$24 = "district";
-    const _p$25 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$24]));
-    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$25, () => v_inspector.val))) {
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspector.val)) {
       const _tmp$2 = v_inspector.val;
-      const _p$26 = "details";
-      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "querySelector", [_p$26]), "open", false);
+      const _p$24 = "data-district";
+      const _p$25 = "district";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "toggleAttribute", [_p$24, _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$25])]);
+      const _p$26 = "district";
+      const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$26]));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$27)) {
+        const _tmp$3 = v_inspector.val;
+        const _p$28 = "details";
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "querySelector", [_p$28]), "open", false);
+      }
     }
-    const _p$26 = "district";
-    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$26]), () => {
-      const _p$27 = "projects";
-      return _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$27]);
+    const _p$24 = "district";
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$24]), () => {
+      const _p$25 = "projects";
+      return _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$25]);
     }))) {
       const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_projects.val, []);
-      const _p$27 = () => {
-        const _p$28 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_n, v_route_generation.val);
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$28)) {
+      const _p$25 = () => {
+        const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_n, v_route_generation.val);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$26)) {
           return _M0FP36vectie14moontown_2dweb6bridge7missing;
         }
-        const _p$29 = "district";
-        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$29]))) {
+        const _p$27 = "district";
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "has", [_p$27]))) {
           const _tmp$3 = v_focus_in_town.val;
-          const _p$30 = "district";
-          const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$30]);
-          const _p$31 = "landmarks";
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_tmp$4, _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$31])]);
+          const _p$28 = "district";
+          const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$28]);
+          const _p$29 = "landmarks";
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_tmp$4, _M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$29])]);
         } else {
           _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_projects.val, []);
         }
         _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "restoreCamera"), []);
         return _M0FP36vectie14moontown_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "then", [_p$27]), "catch", [v_project_error.val]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "then", [_p$25]), "catch", [v_project_error.val]);
     } else {
-      const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "restoreCamera"), []));
-      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$27)) {
+      const _p$25 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "restoreCamera"), []));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$25)) {
         const _tmp$2 = v_review_roads.val;
-        const _p$28 = "road";
-        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$28])]);
+        const _p$26 = "road";
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_M0FP36vectie14moontown_2dweb6bridge4call(v_q, "get", [_p$26])]);
       }
     }
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
@@ -5782,12 +5888,12 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const v_dx = _p$21;
     const _p$22 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_pos, _M0FP36vectie14moontown_2dweb6bridge4text(1))) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "y"));
     const v_dy = _p$22;
-    const group_32765 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "east");
-    const v_a = _M0FP36vectie14moontown_2dweb6bridge3get(group_32765, "0");
-    const v_b = _M0FP36vectie14moontown_2dweb6bridge3get(group_32765, "1");
-    const group_32778 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "south");
-    const v_c = _M0FP36vectie14moontown_2dweb6bridge3get(group_32778, "0");
-    const v_d = _M0FP36vectie14moontown_2dweb6bridge3get(group_32778, "1");
+    const group_33289 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "east");
+    const v_a = _M0FP36vectie14moontown_2dweb6bridge3get(group_33289, "0");
+    const v_b = _M0FP36vectie14moontown_2dweb6bridge3get(group_33289, "1");
+    const group_33302 = _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "south");
+    const v_c = _M0FP36vectie14moontown_2dweb6bridge3get(group_33302, "0");
+    const v_d = _M0FP36vectie14moontown_2dweb6bridge3get(group_33302, "1");
     const _p$23 = _M0FP36vectie14moontown_2dweb6bridge6number(v_a) * _M0FP36vectie14moontown_2dweb6bridge6number(v_d);
     const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$23);
     const _p$24 = _M0FP36vectie14moontown_2dweb6bridge6number(v_b) * _M0FP36vectie14moontown_2dweb6bridge6number(v_c);
@@ -6007,34 +6113,34 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
   };
   _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "addEventListener", [_p$44, _p$45]);
   const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge6global("globalThis");
-  const object_26811 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "ready", false);
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "districtReserved", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "districts"), "reserved"));
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "districtReady", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "districts"), "ready"));
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "warmGround", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "surroundings"), "warmGround"));
+  const object_27335 = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "ready", false);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "districtReserved", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "districts"), "reserved"));
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "districtReady", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "districts"), "ready"));
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "warmGround", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "surroundings"), "warmGround"));
   const _p$46 = (v_ctx, v_cx, v_cy, v_z, v_w, v_h) => {
     _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "surroundings"), "ground", [v_ctx, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "cx", _1: v_cx }, { _0: "cy", _1: v_cy }, { _0: "z", _1: v_z }, { _0: "w", _1: v_w }, { _0: "h", _1: v_h }], 5))]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "drawSurroundings", _p$46);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "drawSurroundings", _p$46);
   const _p$47 = () => {
     const _tmp$16 = v_open_study.val;
     const _p$48 = "wlxk";
     _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$48]);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "openXingkeTour", _p$47);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "openXingkeTour", _p$47);
   const _p$48 = (v_key) => {
     _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_visit_district.val, [v_key]), "catch", [v_project_error.val]);
     return true;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "visitDistrict", _p$48);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "visitDistrict", _p$48);
   const _p$49 = (v_bounds, v_first, v_last, v_f) => {
     let v_d = v_first;
-    let first_27173 = true;
+    let first_27697 = true;
     while (true) {
-      if (first_27173) {
-        first_27173 = false;
+      if (first_27697) {
+        first_27697 = false;
       } else {
         v_d = _M0FP36vectie14moontown_2dweb6bridge3add(v_d, 1);
         v_d;
@@ -6050,10 +6156,10 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$16;
         if (_ < _bind$4) {
-          const item_27210 = _bind$5[_];
+          const item_27734 = _bind$5[_];
           const v_y = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
-          const v_tile = _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_27210, "id")]);
-          v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(item_27210, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(item_27210, "y")]), v_f]), _M0FP36vectie14moontown_2dweb6bridge4text(1));
+          const v_tile = _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_27734, "id")]);
+          v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(item_27734, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(item_27734, "y")]), v_f]), _M0FP36vectie14moontown_2dweb6bridge4text(1));
           const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
           const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "top");
           const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge6number(v_y.val);
@@ -6077,9 +6183,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     }
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "expandTrafficBand", _p$49);
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "trafficStats", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "traffic"), "stats"));
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "trafficLayers", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "traffic"), "layers"));
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "expandTrafficBand", _p$49);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "trafficStats", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "traffic"), "stats"));
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "trafficLayers", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "traffic"), "layers"));
   const _p$50 = (v_key) => {
     const _tmp$16 = v_api.val;
     const _p$51 = "center";
@@ -6087,9 +6193,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const _p$53 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$16, "route", [_p$51, _M0FP36vectie14moontown_2dweb6bridge3add(_p$52, v_key)]), "ok"), true);
     return _p$53;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "canWalkDistrict", _p$50);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "canWalkDistrict", _p$50);
   const _p$51 = (v_key) => {
-    const _p$52 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(object_26811, "canWalkDistrict", [v_key]));
+    const _p$52 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(object_27335, "canWalkDistrict", [v_key]));
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$52)) {
       return false;
     }
@@ -6104,9 +6210,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$17, "querySelector", [_p$55]), "open", true);
     return true;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "walkDistrict", _p$51);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "walkDistrict", _p$51);
   const _p$52 = (v_ctx, v_depth, v_cx, v_cy, v_z, v_w, v_h, v_seconds, v_reduced, v_hour) => {
-    const _p$53 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_26811, "ready"));
+    const _p$53 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_27335, "ready"));
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$53)) {
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     }
@@ -6144,12 +6250,12 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
         while (true) {
           const _ = _tmp$21;
           if (_ < _bind$4) {
-            const item_28322 = _bind$5[_];
-            const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_28322, "0");
-            const v_point = _M0FP36vectie14moontown_2dweb6bridge3get(item_28322, "1");
-            const group_28367 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [v_point, v_f]);
-            const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_28367, "0");
-            const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_28367, "1");
+            const item_28846 = _bind$5[_];
+            const v_i = _M0FP36vectie14moontown_2dweb6bridge3get(item_28846, "0");
+            const v_point = _M0FP36vectie14moontown_2dweb6bridge3get(item_28846, "1");
+            const group_28891 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [v_point, v_f]);
+            const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_28891, "0");
+            const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_28891, "1");
             if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_i)) {
               _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "lineTo", [v_x, v_y]);
             } else {
@@ -6180,8 +6286,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$21;
         if (_ < _bind$4) {
-          const item_28631 = _bind$5[_];
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_polygon, [_M0FP36vectie14moontown_2dweb6bridge3get(item_28631, "ring"), _M0FP36vectie14moontown_2dweb6bridge3get(v_colors, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_28631, "id"))), 0.18]);
+          const item_29155 = _bind$5[_];
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_polygon, [_M0FP36vectie14moontown_2dweb6bridge3get(item_29155, "ring"), _M0FP36vectie14moontown_2dweb6bridge3get(v_colors, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(item_29155, "id"))), 0.18]);
           _tmp$21 = _ + 1 | 0;
           continue;
         } else {
@@ -6195,8 +6301,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$22;
         if (_ < _bind$7) {
-          const item_28712 = _bind$8[_];
-          const _tmp$23 = _M0FP36vectie14moontown_2dweb6bridge3get(item_28712, "footprint");
+          const item_29236 = _bind$8[_];
+          const _tmp$23 = _M0FP36vectie14moontown_2dweb6bridge3get(item_29236, "footprint");
           const _p$63 = "#163f42";
           _M0FP36vectie14moontown_2dweb6bridge6invoke(v_polygon, [_tmp$23, _p$63, 0.24]);
           _tmp$22 = _ + 1 | 0;
@@ -6230,11 +6336,11 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
       while (true) {
         const _ = _tmp$16;
         if (_ < _bind$4) {
-          const item_29094 = _bind$5[_];
-          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_bridge.val, [item_29094]))) {
-            _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint_approaches.val, [v_ctx, item_29094, v_f]);
+          const item_29618 = _bind$5[_];
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_bridge.val, [item_29618]))) {
+            _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint_approaches.val, [v_ctx, item_29618, v_f]);
           }
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_29094, _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_29094, "id")]), v_f]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_29618, _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_29618, "id")]), v_f]);
           _tmp$16 = _ + 1 | 0;
           continue;
         } else {
@@ -6244,11 +6350,11 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     }
     const _p$57 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_depth, 431);
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$57)) {
-      _M0FP36vectie14moontown_2dweb6bridge4call(object_26811, "projectPins", [v_f]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(object_27335, "projectPins", [v_f]);
     }
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "draw", _p$52);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "draw", _p$52);
   const _p$53 = () => _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_reviewing_site.val, () => {
     const _p$54 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_shore_review.val);
     const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_p$54);
@@ -6258,7 +6364,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_p$54);
     return _p$55;
   });
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "wheelArtBlocked", _p$53);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "wheelArtBlocked", _p$53);
   const _p$54 = (v_f) => {
     const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_pins.val);
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$55, () => {
@@ -6284,23 +6390,23 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$17;
       if (_ < _bind$4) {
-        const item_29493 = _bind$5[_];
+        const item_30017 = _bind$5[_];
         const v_p = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
         const v_x = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
         const v_y = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
         const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(v_api.val, "places");
         const _p$58 = (v_p$2) => {
-          const _p$59 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$2, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_29493, "dataset"), "place"));
+          const _p$59 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_p$2, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_30017, "dataset"), "place"));
           return _p$59;
         };
         v_p.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "find", [_p$58]);
-        const group_29580 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_p.val, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p.val, "y")]), v_f]);
-        v_x.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_29580, "0");
-        v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_29580, "1");
-        const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(item_29493, "style");
+        const group_30104 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_p.val, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p.val, "y")]), v_f]);
+        v_x.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_30104, "0");
+        v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_30104, "1");
+        const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(item_30017, "style");
         const _p$59 = `${_M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "left"), v_x.val))}px`;
         _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$19, "left", _p$59);
-        const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge3get(item_29493, "style");
+        const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge3get(item_30017, "style");
         const _tmp$21 = _M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "top");
         const _tmp$22 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "forCanvas");
         const _tmp$23 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
@@ -6308,7 +6414,7 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
         const _p$61 = `${_M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$21, _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$22, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$23, "getElementById", [_p$60])]), "screenY", [v_x.val, v_y.val])), 18))}px`;
         _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$20, "top", _p$61);
         const _p$62 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, 0, "<");
-        _M0FP36vectie14moontown_2dweb6bridge3put(item_29493, "hidden", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$62, () => {
+        _M0FP36vectie14moontown_2dweb6bridge3put(item_30017, "hidden", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$62, () => {
           const _p$63 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x.val, v_w, ">");
           return _p$63;
         }), () => {
@@ -6329,9 +6435,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     }
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "projectPins", _p$54);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "projectPins", _p$54);
   const _p$55 = (v_ctx, v_path, v_position, v_done, v_cx, v_cy, v_z, v_w, v_h, v_draw_agent) => {
-    const _p$56 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_26811, "ready"));
+    const _p$56 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_27335, "ready"));
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$56)) {
       return _M0FP36vectie14moontown_2dweb6bridge7missing;
     }
@@ -6345,10 +6451,10 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "save", []);
     _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "beginPath", []);
     let v_i = 0;
-    let first_30146 = true;
+    let first_30670 = true;
     while (true) {
-      if (first_30146) {
-        first_30146 = false;
+      if (first_30670) {
+        first_30670 = false;
       } else {
         v_i = _M0FP36vectie14moontown_2dweb6bridge3add(v_i, 1);
         v_i;
@@ -6367,9 +6473,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "setLineDash", [_M0FP36vectie14moontown_2dweb6bridge4list([4, 5])]);
     _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "stroke", []);
     _M0FP36vectie14moontown_2dweb6bridge4call(v_ctx, "setLineDash", [_M0FP36vectie14moontown_2dweb6bridge4list([])]);
-    const group_30349 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [v_position, v_f, v_elevation]);
-    const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_30349, "0");
-    const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_30349, "1");
+    const group_30873 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [v_position, v_f, v_elevation]);
+    const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_30873, "0");
+    const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_30873, "1");
     _M0FP36vectie14moontown_2dweb6bridge6invoke(v_draw_agent, [v_x, v_y]);
     _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "districts"), "drawNearer", [v_ctx, v_position, v_f]);
     const _bind$3 = _M0FP36vectie14moontown_2dweb6bridge7entries(v_volumes.val);
@@ -6379,15 +6485,15 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     while (true) {
       const _ = _tmp$17;
       if (_ < _bind$4) {
-        const item_30605 = _bind$5[_];
-        const v_t = _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_30605, "id")]);
-        const _p$59 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_selected_bridge, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_30605, "id"));
+        const item_31129 = _bind$5[_];
+        const v_t = _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(item_31129, "id")]);
+        const _p$59 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_selected_bridge, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(item_31129, "id"));
         if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$59)) {
-          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_30605, _M0FP36vectie14moontown_2dweb6bridge3get(v_t, "front"), v_f]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_31129, _M0FP36vectie14moontown_2dweb6bridge3get(v_t, "front"), v_f]);
         } else {
-          const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(item_30605, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(item_30605, "y")), _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_position, _M0FP36vectie14moontown_2dweb6bridge4text(0)), _M0FP36vectie14moontown_2dweb6bridge3get(v_position, _M0FP36vectie14moontown_2dweb6bridge4text(1))), ">");
+          const _p$60 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(item_31129, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(item_31129, "y")), _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_position, _M0FP36vectie14moontown_2dweb6bridge4text(0)), _M0FP36vectie14moontown_2dweb6bridge3get(v_position, _M0FP36vectie14moontown_2dweb6bridge4text(1))), ">");
           if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$60)) {
-            _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_30605, v_t, v_f]);
+            _M0FP36vectie14moontown_2dweb6bridge6invoke(v_paint.val, [v_ctx, item_31129, v_t, v_f]);
           }
         }
         _tmp$17 = _ + 1 | 0;
@@ -6434,10 +6540,10 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$18, "landmarkRoute", _tmp$19);
     return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "drawRoute", _p$55);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "drawRoute", _p$55);
   const _p$56 = (v_client_x, v_client_y, v_canvas, v_camera) => {
     const v_client_y$2 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(v_client_y);
-    const _p$57 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_26811, "ready"));
+    const _p$57 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(object_27335, "ready"));
     if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$57)) {
       return false;
     }
@@ -6451,10 +6557,10 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     const v_frame = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "w", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_v, "w") }, { _0: "h", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_v, "h") }, { _0: "cx", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_camera, "x") }, { _0: "cy", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_camera, "y") }, { _0: "z", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_camera, "z") }], 5));
     const _p$60 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_volumes.val, "length")) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
     let v_i = _p$60;
-    let first_31470 = true;
+    let first_31994 = true;
     while (true) {
-      if (first_31470) {
-        first_31470 = false;
+      if (first_31994) {
+        first_31994 = false;
       } else {
         const _p$61 = _M0FP36vectie14moontown_2dweb6bridge6number(v_i) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
         v_i = _p$61;
@@ -6472,9 +6578,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
         continue;
       }
       const v_t = _M0FP36vectie14moontown_2dweb6bridge4call(v_tiles.val, "get", [_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "id")]);
-      const group_31589 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "y")]), v_frame]);
-      v_x.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_31589, "0");
-      v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_31589, "1");
+      const group_32113 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_screen.val, [_M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "y")]), v_frame]);
+      v_x.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_32113, "0");
+      v_y.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_32113, "1");
       const _p$63 = _M0FP36vectie14moontown_2dweb6bridge6number(v_client_x) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_rect, "left"));
       const _p$64 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$63) - _M0FP36vectie14moontown_2dweb6bridge6number(v_x.val);
       const _p$65 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$64) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_frame, "z"));
@@ -6556,9 +6662,9 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     }
     return false;
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "pick", _p$56);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "pick", _p$56);
   const _p$57 = () => {
-    const _tmp$16 = { _0: "ready", _1: _M0FP36vectie14moontown_2dweb6bridge3get(object_26811, "ready") };
+    const _tmp$16 = { _0: "ready", _1: _M0FP36vectie14moontown_2dweb6bridge3get(object_27335, "ready") };
     const _tmp$17 = { _0: "places", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_api.val, "places") };
     const _tmp$18 = { _0: "actor", _1: v_frame_actor.val };
     const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [v_tiles.val])]));
@@ -6569,8 +6675,8 @@ function _M0FP36vectie14moontown_2dweb13town__map__js10initialize(bindings) {
     };
     return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$16, _tmp$17, _tmp$18, { _0: "tiles", _1: _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$19, "map", [_p$58]) }], 4));
   };
-  _M0FP36vectie14moontown_2dweb6bridge3put(object_26811, "inspect", _p$57);
-  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "__townLandmarkPainter", object_26811);
+  _M0FP36vectie14moontown_2dweb6bridge3put(object_27335, "inspect", _p$57);
+  _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "__townLandmarkPainter", object_27335);
   const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6global("addEventListener");
   const _p$58 = "town-landmarks-ready";
   _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$58, v_install.val]);

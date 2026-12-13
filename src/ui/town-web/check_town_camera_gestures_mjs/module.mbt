@@ -568,6 +568,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               @bridge.resolve(
                 @bridge.checked_call(
                   @bridge.checked_call(v_p, "locator", [
+                    @bridge.value("#street-location"),
+                  ]),
+                  "click",
+                  [],
+                ),
+              )
+              |> ignore
+              @bridge.resolve(
+                @bridge.checked_call(
+                  @bridge.checked_call(v_p, "locator", [
                     @bridge.value("#street-project-distribution"),
                   ]),
                   "click",
@@ -717,6 +727,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               @bridge.resolve(
                 @bridge.checked_call(
                   @bridge.checked_call(v_p, "locator", [
+                    @bridge.value("#street-location"),
+                  ]),
+                  "click",
+                  [],
+                ),
+              )
+              |> ignore
+              @bridge.resolve(
+                @bridge.checked_call(
+                  @bridge.checked_call(v_p, "locator", [
                     @bridge.value("#street-overview"),
                   ]),
                   "click",
@@ -737,10 +757,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               |> ignore
               {
                 let mut v_i : @bridge.V = @bridge.value(0)
-                let mut first_3667 = true
+                let mut first_3761 = true
                 while true {
-                  if first_3667 {
-                    first_3667 = false
+                  if first_3761 {
+                    first_3761 = false
                   } else {
                     ({
                       let prior = v_i
@@ -1120,10 +1140,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               |> ignore
               {
                 let mut v_i : @bridge.V = @bridge.value(0)
-                let mut first_5991 = true
+                let mut first_6085 = true
                 while true {
-                  if first_5991 {
-                    first_5991 = false
+                  if first_6085 {
+                    first_6085 = false
                   } else {
                     ({
                       let prior = v_i

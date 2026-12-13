@@ -1,0 +1,12 @@
+{
+  "name": "services_js",
+  "path": "src/site_publisher/web/services.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

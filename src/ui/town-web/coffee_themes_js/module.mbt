@@ -7,6 +7,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_warm_prompts : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_is_warm_event : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_winter_prompts : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_snowfall_prompts : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_creation_guide : Ref[@bridge.V] = Ref(@bridge.missing)
   v_is_warm_event.val = @bridge.value((arg_0 : @bridge.V) => {
     let v_event : @bridge.V = @bridge.defaulted(arg_0, () => @bridge.object([]))
@@ -41,6 +42,62 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   })
   v_creation_guide.val = @bridge.value((arg_0 : @bridge.V) => {
     let v_event : @bridge.V = @bridge.defaulted(arg_0, () => @bridge.object([]))
+    if @bridge.truth(
+        @bridge.alternative(
+          @bridge.call(
+            @bridge.construct(@bridge.global("RegExp"), [
+              @bridge.value("就让这大雪落下"),
+              @bridge.value(""),
+            ]),
+            "test",
+            [
+              @bridge.alternative(@bridge.get(v_event, "topic"), () => {
+                @bridge.value("")
+              }),
+            ],
+          ),
+          () => {
+            @bridge.call(
+              @bridge.construct(@bridge.global("RegExp"), [
+                @bridge.value("^banxing-coffee-(?:20261207|week05-qa)"),
+                @bridge.value(""),
+              ]),
+              "test",
+              [
+                @bridge.alternative(@bridge.get(v_event, "id"), () => {
+                  @bridge.value("")
+                }),
+              ],
+            )
+          },
+        ),
+      ) {
+      return @bridge.object([
+        ("key", @bridge.value("snowfall")),
+        ("label", @bridge.value("描述你的风雪灵感")),
+        (
+          "placeholder",
+          @bridge.value(
+            "不填也可以：雪落未来中心，一杯咖啡留住冬日的温度。",
+          ),
+        ),
+        ("prompts", v_snowfall_prompts.val),
+        ("reference", @bridge.value("coffee/snowfall-reference.webp")),
+        (
+          "referenceAlt",
+          @bridge.value(
+            "第五期就让这大雪落下，未来中心雪景艺术示意，非参赛作品",
+          ),
+        ),
+        ("shareTitle", @bridge.value("分享我的风雪作品")),
+        (
+          "inspirationCopy",
+          @bridge.value(
+            "可以从未来中心的雪景、风雪中的相聚、咖啡与雪花开始。自由发挥，不必照着示例画；本期提交静态图片。",
+          ),
+        ),
+      ])
+    }
     if @bridge.truth(
         @bridge.alternative(
           @bridge.call(
@@ -260,6 +317,26 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       @bridge.value("心事回暖"),
       @bridge.value(
         "把冬天泡开主题，一双成年人的手捧住咖啡，胸前冰封的抽象形状被热气缓缓融成金色河流，表达心情回暖与重新出发。成熟的纸张拼贴与版画风格，克制构图、冷蓝与暖金，不要文字、水印和商标",
+      ),
+    ]),
+  ])
+  v_snowfall_prompts.val = @bridge.list([
+    @bridge.list([
+      @bridge.value("雪落未来中心"),
+      @bridge.value(
+        "就让这大雪落下主题，未来中心园区的浅色竖向建筑框架与深灰玻璃在雪中若隐若现，两侧办公楼围合出通向远处双塔的庭院轴线，雪覆前景矮墙上放着一只小小朱红色咖啡杯，蒸汽与雪花相遇。成熟的现代建筑石版画与平面艺术，霜白、雾灰、石墨色和一点朱红，疏朗留白，安定而有力量，不要卡通、文字、水印和商标",
+      ),
+    ]),
+    @bridge.list([
+      @bridge.value("把风雪留在窗外"),
+      @bridge.value(
+        "就让这大雪落下主题，窗外是铺天盖地的白雪，室内一双成年人的手捧着热咖啡，杯沿暖光与玻璃上的雪花相映。成熟的平面艺术插画，用简洁色块与细腻笔触表达寒冷中的安定和陪伴，不要卡通、文字、水印和商标",
+      ),
+    ]),
+    @bridge.list([
+      @bridge.value("雪落成诗"),
+      @bridge.value(
+        "就让这大雪落下主题，俯视一张深蓝色的咖啡桌，飘落的雪花在一杯咖啡周围形成流动的留白，咖啡蒸汽与雪的轨迹轻轻交织。现代版画与诗意平面设计，冷蓝与少量铜金，克制、疏朗、有艺术感，不要文字、水印和商标",
       ),
     ]),
   ])

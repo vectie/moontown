@@ -199,6 +199,7 @@ async fn main {
           name == "public_scope_js" &&
           path == "src/account_gateway/src/main/public-scope.js"
         ) ||
+        (name == "services_js" && path == "src/site_publisher/web/services.js") ||
         path.has_prefix("src/ui/") ||
         path.has_prefix("scripts/")
       ) &&

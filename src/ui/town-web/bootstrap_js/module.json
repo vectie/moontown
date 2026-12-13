@@ -41,6 +41,7 @@
   ],
   "exports": [],
   "deferred": [
+    "./coffee-entry.js",
     "./pack_bridge_panel.js",
     "./main.js?landmarks-v3",
     "./account_management.js"

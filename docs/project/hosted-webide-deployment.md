@@ -1,7 +1,7 @@
 # Hosted MoonTown WebIDE
 
 This is a portable, account-bound MoonTown profile. The desktop, miniapp and
-browser UI live in a per-user workspace; MoonClaw and MoonGate are companion
+browser UI live in a per-user workspace, MoonClaw and MoonGate are companion
 processes in the same private Pod. The model stays in the model-serving tier.
 Never package model weights or application credentials into these images.
 
@@ -25,6 +25,6 @@ Never package model weights or application credentials into these images.
 
 The browser scripts leave standalone root-mounted development unchanged. A
 hosted session fails closed until the authenticated gateway supplies its
-workspace scope; a public URL alone cannot select another user's workspace.
+workspace scope, a public URL alone cannot select another user's workspace.
 Cluster addresses, subject IDs, pinned deployment digests and secrets belong
 only in the deployment environment, not this repository.

@@ -1,7 +1,7 @@
 # Package Map
 
 This repo is organized as multiple MoonBit packages under one module. Source
-packages live under [src](/Users/kq/Workspace/moontown/src); the repository root
+packages live under [src](/Users/kq/Workspace/moontown/src), the repository root
 is intentionally kept thin.
 
 ## Root Module
@@ -20,18 +20,18 @@ Source tree hygiene:
 
 - repository root should stay limited to metadata, docs, scripts, assets,
   templates, and runtime state directories
-- `src/` is for source packages only; its root package is a facade and
+- `src/` is for source packages only, its root package is a facade and
   implementation code belongs in named package directories
 - the only intended `src/` root source file is
-  [src/facade.mbt](/Users/kq/Workspace/moontown/src/facade.mbt); if a change
+  [src/facade.mbt](/Users/kq/Workspace/moontown/src/facade.mbt), if a change
   needs real behavior, create or use a cohesive package under `src/` instead
   of adding more root-package implementation files
 - local runtime/cache directories such as `.moonsuite`, `.tmp`, `_build`, and
-  `.mooncakes` are not package homes; source ownership is still decided by the
+  `.mooncakes` are not package homes, source ownership is still decided by the
   `src/` package tree
 - ignored generated/dependency directories such as `node_modules`, `_build`,
   `.mooncakes`, and `dist` must not be left under `src/` during architecture
-  review; run `git clean -fdX src/ui/rabbita-town` after frontend builds if
+  review, run `git clean -fdX src/ui/rabbita-town` after frontend builds if
   those artifacts need to be removed from the visible source tree
 - `scripts/audit-source-layout.sh` enforces both the thin repository root and
   the source-tree hygiene rule
@@ -129,7 +129,7 @@ Boundary:
   filesystem state, or clocks. If code needs cwd-aware path resolution, use
   `src/support.absolute_path_from_cwd(...)` from a runtime/adapter package.
 - `StandingGoal.source_policy` is an uninterpreted string in `src/core`.
-  `src/core` must not choose defaults such as `web-first` or `book-first`;
+  `src/core` must not choose defaults such as `web-first` or `book-first`,
   policy-aware packages must supply values from `src/policy`.
 - `src/town_runtime` may apply those pure helpers while polling and
   supervising runs, but it should not maintain a second execution-to-task
@@ -345,7 +345,7 @@ Boundary:
   discovery, harvest-to-inspection, source-depth, and plain-Markdown/no-JSON
   worker behavior.
 - `src/adapters/moonbook` should call those `src/research_policy` constants
-  directly when assembling research prompts; it should not keep adapter-local
+  directly when assembling research prompts, it should not keep adapter-local
   `research_policy_*` wrapper functions, source-class mirror helpers,
   bootstrap policy prompt helpers, or threshold mirror tests.
 - `src/research_policy` owns topic policy such as attempt-suffix stripping,
@@ -358,44 +358,44 @@ Boundary:
 - `src/research_policy` owns canonical bootstrap stage artifact groups such as
   report-stage input artifacts, report-stage output targets, and quality-repair
   input artifacts.
-- `src/adapters/moonbook` should call those path helpers directly; it should
+- `src/adapters/moonbook` should call those path helpers directly, it should
   not keep adapter-local `research_*_path` facade helpers or duplicate
   artifact-path mirror tests.
 - `src/research_policy` owns reusable bootstrap report-stage policy text such
   as repair-mode handling, evidence boundaries, no-reference quality authority,
   quality targets, and self-review expectations.
 - `src/adapters/moonbook` should call those report-stage policy helpers
-  directly while assembling provider prompts; it should not keep adapter-local
+  directly while assembling provider prompts, it should not keep adapter-local
   report policy prompt helpers that duplicate policy-owned wording.
 - `src/research_policy` owns reusable bootstrap source-stage policy text such
   as missing-source handling and source-expansion harvested-candidate fetching.
 - `src/adapters/moonbook` should call those source-stage policy helpers
-  directly while assembling provider prompts; it should not keep adapter-local
+  directly while assembling provider prompts, it should not keep adapter-local
   source policy prompt helpers that duplicate policy-owned wording.
 - `src/research_policy` owns reusable bootstrap quality-repair policy text such
   as depth targets, length floors, evidence-bounded expansion axes, and
   no-churn repair standards.
 - `src/adapters/moonbook` should call those quality-repair policy helpers
-  directly while assembling provider prompts; it should not keep adapter-local
+  directly while assembling provider prompts, it should not keep adapter-local
   quality policy prompt helpers that duplicate policy-owned wording.
 - `src/research_policy` owns reusable generated-request source-screen policy
   text such as screened-source row fields, included-source depth targets,
   discovery-artifact exclusion, and source-depth blocker wording.
 - `src/adapters/moonbook` should call those request policy helpers directly
-  while assembling generated request pages; it should not keep adapter-local
+  while assembling generated request pages, it should not keep adapter-local
   request policy helpers that duplicate policy-owned wording.
 - `src/research_policy` owns reusable generated-request discovery/fallback
   policy text such as native-search fallback, search-result fetch,
   front-door discovery, command-fallback logging, candidate-page fetch, and
   source-class exhaustion wording.
 - `src/adapters/moonbook` should call those discovery policy helpers directly
-  while assembling generated request pages; it should not keep adapter-local
+  while assembling generated request pages, it should not keep adapter-local
   discovery policy helpers that duplicate policy-owned wording.
 - `src/research_policy` owns reusable generated-request output policy text such
   as claim traceability quality bars, deep-report depth targets, and
   reference-style use bullets.
 - `src/adapters/moonbook` should call those request-output policy helpers
-  directly while assembling generated request pages; it should not keep
+  directly while assembling generated request pages, it should not keep
   adapter-local output policy helpers that duplicate policy-owned wording.
 - `src/research_policy` owns research skill path contracts such as
   `skills/web-first-research/SKILL.md`,
@@ -409,7 +409,7 @@ Boundary:
   style/output files are craft guidance, and reference source hints are
   candidate leads, not evidence.
 - `src/adapters/moonbook` should call those reference-context policy helpers
-  directly while assembling worker prompts; it should not keep adapter-local
+  directly while assembling worker prompts, it should not keep adapter-local
   context policy prompt helpers that duplicate policy-owned wording.
 - `src/research_policy` owns research-report policy helpers such as reference
   input lists, reference-length rules, no-reference deep-research rules, and
@@ -467,7 +467,7 @@ Boundary:
   reimplementing `dirname(snapshot_path)` fallback logic.
 - Feature packages such as `book_templates`, `book_quality`,
   `final_integration_runtime`, `visual_projection_runtime`, and `town_runtime`
-  should append their local filenames to this storage-owned base rather than
+  should append their local filenames to this storage-owned base instead of
   owning a second relative-snapshot fallback.
 - `scripts/audit-source-layout.sh` enforces that direct
   `Path::dirname(snapshot_path)` snapshot-base derivation appears only inside
@@ -494,7 +494,7 @@ Boundary:
 - `src/final_integration_runtime` owns the IO path: manifest loading,
   daemon-tick inspection, standing-goal persistence, civic bootstrap and
   scenario installation, and durable status JSON writes.
-- CLI commands should call `final_integration_runtime`; tests for pure merge
+- CLI commands should call `final_integration_runtime`, tests for pure merge
   policy stay in `final_integration`, while filesystem/runtime tests stay in
   `final_integration_runtime`.
 
@@ -553,7 +553,7 @@ Boundary:
 - `src/roles` should consume `src/policy` goal-text vocabulary and
   `src/dispatch` routing helpers instead of redefining research/Wenyu trigger
   words or task-domain tables.
-- `src/town_runtime` must not construct production worker personas directly;
+- `src/town_runtime` must not construct production worker personas directly,
   `scripts/audit-source-layout.sh` enforces this for non-test runtime files.
 
 ## Moonbook Adapter
@@ -592,7 +592,7 @@ Boundary:
 
 - adapter fallback discovery may recognize MoonBook's historical generated-site
   layouts after a build.
-- MoonTown's canonical generated-site index path is still policy-owned; adapter
+- MoonTown's canonical generated-site index path is still policy-owned, adapter
   canonical path helpers delegate to
   `policy.default_generated_site_projection_path()`.
 
@@ -661,7 +661,7 @@ Boundary:
   no-input/best-effort behavior and standard execution/step metadata fields.
 - `src/moonclaw_policy` owns non-adaptive/no-input profile metadata used by
   direct worker profiles such as research bootstrap. MoonBook adapters should
-  call this helper rather than defining `disable_adaptive` or no-input flags
+  call this helper instead of defining `disable_adaptive` or no-input flags
   locally.
 - `src/moonclaw_policy` owns BookPolicy-shape to MoonClaw keeper-profile
   overrides. Book-type/catalog-entry adapters delegate to policy composition
@@ -700,7 +700,7 @@ Boundary:
 
 - `src/ui` owns product-agnostic non-spatial dashboard and view-policy helpers.
 - Interactive map geometry belongs to `energy_valley_contract` and is projected
-  through `CompiledTownWorld` and `TownSnapshot`; `src/ui` must not define a
+  through `CompiledTownWorld` and `TownSnapshot`, `src/ui` must not define a
   second coordinate or background contract.
 - UI applications should consume shared helpers such as
   `execution_view_stage_for_status(...)` and
@@ -749,7 +749,7 @@ Boundary:
   Downstream packages may consume these constants, but should not duplicate
   literal labels such as `research-book`, `civic-protocol-support`,
   `web-first`, or `book-first`.
-- `src/policy/book_policy_catalog.mbt` owns only catalog classification; it
+- `src/policy/book_policy_catalog.mbt` owns only catalog classification, it
   should not accumulate output, lane, label, or source-policy definitions.
 - Downstream packages should call policy classification helpers through
   catalog metadata instead of treating storage prefixes such as `research-` or
@@ -766,7 +766,7 @@ Boundary:
   `catalog_entry_runs_civic_protocol(...)`. It should not re-run catalog
   classification and compare book-type labels locally.
 - MoonBook adapter routing follows the same rule: existing catalog metadata is
-  authoritative first; when an explicit research request names a non-canonical
+  authoritative first, when an explicit research request names a non-canonical
   book id, the research topic should be derived from the goal/request text and
   stored under the stable research slug. Do not reject such requests solely
   because the requested id lacks a `research-` prefix.
@@ -782,7 +782,7 @@ Boundary:
   Dynamic MoonBook research-book lookup is included in this rule: it asks
   policy for a topic hint, then only normalizes the returned topic before
   creating the stable storage entry.
-- `src/policy` owns the internal-distance growth-vector view; downstream
+- `src/policy` owns the internal-distance growth-vector view, downstream
   packages may render it but should not redefine how execute/tend/quality
   map to information, recognition, and decisiveness.
 - `src/policy` owns the JSON field shape for policy context metadata. Packet
@@ -841,11 +841,11 @@ Boundary:
   profiles/capabilities before deciding required output surfaces or
   content-specific signal gates.
 - `src/book_quality` must not re-export policy vocabulary such as
-  `research_type`, `civic_type`, `web_first_policy`, or `book_first_policy`;
+  `research_type`, `civic_type`, `web_first_policy`, or `book_first_policy`,
   downstream packages should import `src/policy` directly when they need those
   values.
 - `src/book_quality` must also not expose pass-through policy lookup or catalog
-  classification APIs; runtime packages should call `src/policy` for
+  classification APIs, runtime packages should call `src/policy` for
   `policy_for_type`, `source_policy_for_type`, and catalog classification.
 - `src/book_quality_runtime` owns snapshot-relative review-result directory
   derivation, semantic-review file reads, required-path existence checks, and
@@ -868,7 +868,7 @@ Boundary:
   text parse/serialize, and append/update semantics. It should not load or
   write the ledger file.
 - `src/book_quality` owns first-pending semantic-review candidate selection
-  from an audit plus an observed completed-review book-id list; it should not
+  from an audit plus an observed completed-review book-id list, it should not
   inspect result files to decide which candidates are completed.
 - `src/book_quality` owns path-explicit semantic-review proposal contracts:
   request text, notes, tags, metadata, result-path contract, context-page
@@ -888,7 +888,7 @@ Boundary:
   aggregation: load the ledger, observe filesystem/process/MoonClaw output,
   call package-owned per-run transitions, write accepted results, fold counts,
   and persist changed ledgers.
-- `src/book_quality_runtime` owns accepted semantic-review result file writes;
+- `src/book_quality_runtime` owns accepted semantic-review result file writes,
   `src/book_quality` owns the result path contract and review-result parsing.
 - `src/book_quality_runtime` owns structural and content observation for scoring:
   workspace existence checks, required-relative-path existence checks, civic
@@ -900,10 +900,10 @@ Boundary:
 - `src/book_quality_runtime` owns review-run ledger storage APIs used by
   dispatch, reconciliation, and status rendering: load, append, and write.
 - `src/book_quality/scoring_engine.mbt` owns the generic policy-type scoring
-  flow. It should not branch into one full scorer per book archetype; it should
+  flow. It should not branch into one full scorer per book archetype, it should
   classify through `src/policy`, score `required_paths_for_book_type(...)`,
   apply `scoring_signals.mbt`, and finalize through policy health. Reusable
-  draft/finalization/path-scoring internals belong in `scoring_primitives.mbt`;
+  draft/finalization/path-scoring internals belong in `scoring_primitives.mbt`,
   civic-service scoring details belong in `civic_service_scoring.mbt`.
 
 ## Build Pipeline
@@ -946,12 +946,12 @@ Boundary:
   supply the current repo root, and ask `src/build_pipeline_runtime` to
   preseed or build a Wenyu workspace.
 - `src/town_runtime` should ask `src/civic` whether an entry is a Wenyu build
-  book instead of inspecting `wenyu-*` storage slugs directly; civic owns Wenyu
+  book instead of inspecting `wenyu-*` storage slugs directly, civic owns Wenyu
   module identity and registered-service exclusion rules.
 - `src/build_pipeline` owns the Wenyu bootstrap/build task contracts and may
   compose target pages through `src/policy`, `src/research_quality`, and civic
   service definitions. It should consume `src/civic` Wenyu identity helpers
-  rather than branching on Wenyu storage prefixes itself.
+  instead of branching on Wenyu storage prefixes itself.
 - `src/build_pipeline_runtime` consumes those contracts and performs the
   workspace/profile/source/artifact side effects.
 - `src/town_runtime` should not own Wenyu build output-contract ids, MoonClaw
@@ -1012,7 +1012,7 @@ Boundary:
 - PlanBook runtime may load/write `raw/backlog/...`, progress pages, completion
   evidence, and the live change log, but backlog schema/path/default/cadence/
   rendering/criterion wording belongs in `src/planbook_policy`.
-- default generated-site path semantics belong to `src/policy`; PlanBook
+- default generated-site path semantics belong to `src/policy`, PlanBook
   runtime consumes `policy.default_generated_site_projection_path()` rather
   than redefining the projection path.
 - town runtime may call the PlanBook daemon phase and record its summaries, but
@@ -1029,20 +1029,20 @@ Key files:
 Purpose:
 
 - bootstrap the Wenyu beginner course MoonBook workspace
-- keep course output course-shaped rather than research-shaped
+- keep course output course-shaped instead of research-shaped
 - write generated course projection content
 - classify course-book task intent for adapter routing
 
 Boundary:
 
 - course-specific content and course workspace files belong here.
-- course-book identity and positive course prompt signals belong here; adapters
+- course-book identity and positive course prompt signals belong here, adapters
   may consume the classifier but should keep only adapter-specific packet
   prompts and target-page lists locally.
 - course projection content may render the course type, but the label itself
-  comes from `src/policy`; CourseBook should not redefine `course-book`.
-- default generated-site path semantics belong to `src/policy`; CourseBook
-  consumes `policy.default_generated_site_projection_path()` rather than
+  comes from `src/policy`, CourseBook should not redefine `course-book`.
+- default generated-site path semantics belong to `src/policy`, CourseBook
+  consumes `policy.default_generated_site_projection_path()` instead of
   redefining the projection path.
 
 ## Book Templates
@@ -1080,7 +1080,7 @@ Boundary:
 - Higher-level runtime packages and CLI code should call
   `src/book_templates_runtime` for side effects and `src/book_templates` for
   pure path/status/policy helpers.
-- Wenyu build skill file materialization belongs to `src/build_pipeline_runtime`;
+- Wenyu build skill file materialization belongs to `src/build_pipeline_runtime`,
   `src/book_templates` only owns the reusable skill text.
 
 ## Cookbook
@@ -1106,8 +1106,8 @@ Boundary:
 - catalog registration, filesystem artifact observation, manifest writes,
   workspace writes, generated-site writes, and command entrypoints belong in
   `src/cookbook_runtime`.
-- default generated-site path semantics belong to `src/policy`; Cookbook
-  consumes `policy.default_generated_site_projection_path()` rather than
+- default generated-site path semantics belong to `src/policy`, Cookbook
+  consumes `policy.default_generated_site_projection_path()` instead of
   redefining the projection path.
 
 ## App ToolBook
@@ -1134,7 +1134,7 @@ Boundary:
   `web-tool-surface`, and `template:app-tool-book`.
 - App ToolBook owns the generated tool page path and generated-tool workspace
   contract because those are tool-specific.
-- default generated-site index path semantics belong to `src/policy`; App
+- default generated-site index path semantics belong to `src/policy`, App
   ToolBook consumes `policy.default_generated_site_projection_path()` rather
   than redefining the projection path.
 
@@ -1177,8 +1177,8 @@ Boundary:
 - PDF archive runtime mutation belongs in `src/pdf_archive_runtime`: catalog
   persistence, standing-goal persistence, request-event journaling, status
   inspection, and the command entrypoint.
-- default generated-site path semantics belong to `src/policy`; PDF Evidence
-  Watch consumes `policy.default_generated_site_projection_path()` rather than
+- default generated-site path semantics belong to `src/policy`, PDF Evidence
+  Watch consumes `policy.default_generated_site_projection_path()` instead of
   redefining the projection path.
 
 ## Research Quality
@@ -1231,7 +1231,7 @@ Boundary:
   town executions and workers, but should not own research bootstrap
   prompt/target pages, the trigger path/prose, research persistence payload
   semantics, or quality-gate/recovery wording.
-- default generated-site path semantics belong to `src/policy`; Research
+- default generated-site path semantics belong to `src/policy`, Research
   Quality consumes `policy.default_generated_site_projection_path()` rather
   than redefining the projection path.
 
@@ -1260,10 +1260,10 @@ Purpose:
   participant, output, blocker, step-kind, output-contract id/type, and
   MoonClaw profile-family names.
 - `src/civic` exposes generic civic communication skill text and protocol note
-  helpers. Public helper names should use communication-pattern vocabulary;
+  helpers. Public helper names should use communication-pattern vocabulary,
   `research-salon` remains one pattern constructor, not the skill API.
 - `src/civic` owns communication schedule and round-record DTOs. Public records
-  identify the scheduled scenario with `scenario_id`; they should not encode
+  identify the scheduled scenario with `scenario_id`, they should not encode
   `salon` as the generic record vocabulary.
 - `src/civic_contracts` owns adapter-safe Wenyu worker contracts: Wenyu build
   and civic-service skill path sets, Wenyu context page sets, bootstrap artifact
@@ -1281,16 +1281,16 @@ Boundary:
 
 - civic runtime writes generated pages through `@civic` path helpers.
 - civic runtime public APIs should use communication-pattern vocabulary.
-  `research-salon` is one configured pattern; runtime helper names should use
-  `civic_communication_*` vocabulary rather than treating salon as the generic
+  `research-salon` is one configured pattern, runtime helper names should use
+  `civic_communication_*` vocabulary instead of treating salon as the generic
   abstraction.
 - civic runtime writes reducer workspaces through `@civic` reducer-contract
-  helpers; it should not hardcode reducer filenames or profile family ids.
+  helpers, it should not hardcode reducer filenames or profile family ids.
 - civic runtime reducer helpers use `civic_communication_reducer_*` names.
 - civic runtime schedule/path helpers use `civic_communication_*` names and
   should preserve persisted `pattern-*` file locations.
 - civic runtime owns civic-specific filenames under `civic/`, but
-  snapshot-relative base directory fallback belongs to `src/storage`; do not
+  snapshot-relative base directory fallback belongs to `src/storage`, do not
   reimplement `dirname(snapshot_path)` for civic communication schedule,
   scenario, run-ledger, or projection paths.
 - persisted scenario ids and template filenames may still contain
@@ -1303,7 +1303,7 @@ Boundary:
 - `src/book_quality` and `src/civic_runtime` must consume
   `@civic.civic_service_result_path(...)` instead of keeping separate result
   path derivation rules.
-- `src/civic` delegates default generated-site semantics to `src/policy`;
+- `src/civic` delegates default generated-site semantics to `src/policy`,
   civic modules should not redefine the generated-site path locally.
 - `src/adapters/moonbook` may consume `src/civic_contracts` to enrich Wenyu
   worker bundles, but it must not hardcode Wenyu skill paths, Wenyu context
@@ -1340,7 +1340,7 @@ Boundary:
 - town runtime may spawn or stop processes, but should not compare raw daemon
   status strings such as `missing`, `stopped`, `running`, or `ticking`.
 - daemon-state and standing-goal paths derived from a town snapshot path must
-  come from `daemon_runtime_policy`; live-autonomy and book-quality runtime code
+  come from `daemon_runtime_policy`, live-autonomy and book-quality runtime code
   may read those files, but should not reimplement `dirname(snapshot)` path
   logic locally.
 - town runtime may call the scheduled-job phase during a tick, but should not
@@ -1380,7 +1380,7 @@ Boundary:
   while durable projection writes belong in `src/visual_projection_runtime`,
   not in the browser main package.
 - `src/ui/rabbita-town/main` should not maintain app-local task-priority
-  substring tables; it should call `src/ui` view-policy helpers when selecting
+  substring tables, it should call `src/ui` view-policy helpers when selecting
   which runtime task or execution to show first.
 
 ## Support

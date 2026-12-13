@@ -13,6 +13,12 @@
       "items": {
         "transformSync": "transformSync"
       }
+    },
+    {
+      "source": "terser",
+      "items": {
+        "minify_sync": "minify_sync"
+      }
     }
   ],
   "exports": [

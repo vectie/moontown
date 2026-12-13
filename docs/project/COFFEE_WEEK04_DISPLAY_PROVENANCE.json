@@ -1,0 +1,61 @@
+{
+  "confirmed_on": "2026-12-07",
+  "theme": "把冬天泡开",
+  "reason": "Owner authorized six AI display selections after confirmation of zero fourth-round submissions and votes.",
+  "works": [
+    {
+      "asset": "assets/week04-thaw.png",
+      "style": "木刻版画",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A Japanese contemporary woodblock print with rich carved textures. An amber coffee cup in foreground, its single golden ribbon of steam becomes a winding path through a deep Prussian-blue snowy town, thawed terracotta paving and three tiny flowering branches along its route. Strong asymmetrical composition, indigo, ivory and amber, quiet delicate snow, sophisticated art print.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    },
+    {
+      "asset": "assets/week04-bloom.png",
+      "style": "水墨矿物色",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A minimalist Chinese ink and mineral-pigment painting on warm rice paper. A dark stoneware coffee cup beside an iced-over window, steam melts the frost into one real apricot blossom branch sweeping diagonally across pale grey-blue negative space. Sumi ink bleeding, restrained red cinnabar buds, understated still life, no architecture.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    },
+    {
+      "asset": "assets/week04-river.png",
+      "style": "撕纸拼贴",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A tactile European modernist torn-paper collage. Overhead composition, a cream ceramic coffee cup partly overlaps a frozen ultramarine lake made of ripped layered paper. Coffee pours visually into a sinuous ochre river that splits the lake ice and frees a tiny red paper boat. Visible handmade paper fibres, geometric bold masses, clever visual metaphor, no photographic rendering.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    },
+    {
+      "asset": "assets/week04-knit.png",
+      "style": "油画棒",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A luminous oil-pastel drawing on charcoal paper. Close-up of two adult hands in thick cream knitted sleeves cupping hot coffee, fingertips warmed terracotta pink, outside a circular window an abstract teal snowstorm. Pastel strokes are unmistakably physical, large expressive simple shapes, warm intimate scene, faces absent.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    },
+    {
+      "asset": "assets/week04-glass.png",
+      "style": "彩色玻璃",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A refined Art Deco stained-glass art composition, not a photograph. Central translucent amber coffee cup and ascending geometric steam motifs, icy cobalt winter fragments radiate outward and transform into jade and golden leaves. Elegant strong black leading lines, jewel colours, modern architectural decorative panel, limited shapes and controlled brilliance.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    },
+    {
+      "asset": "assets/week04-tide.png",
+      "style": "铜版蚀刻",
+      "prompt": "Create ONE finished artwork, not a montage or contact sheet. For a community coffee art exhibition themed 把冬天泡开 (brew winter open). Mature art direction, refined and poetic, no cartoon characters, no text, no lettering, no logos, no mockup, no frame. Landscape 16:9 composition, visually legible at small thumbnail and detailed when enlarged. A sophisticated copperplate etching with delicate aquatint and restrained watercolor wash. A lone coffee cup on a snow-covered rocky coast, its steam merges seamlessly with the ocean horizon and gently parts blue snowclouds to reveal a thin band of apricot sunrise. Intricate etched crosshatching, airy wide composition, maritime atmosphere, warm restrained highlights, no town.",
+      "tool": "built-in image_gen",
+      "source": "generated",
+      "selection": "organizer-display",
+      "participant_record": false
+    }
+  ]
+}

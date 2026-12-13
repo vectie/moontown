@@ -1,0 +1,43 @@
+{
+  "name": "equipment_cutaway_package_rig_js",
+  "path": "src/ui/landmark-studio/web/equipment-cutaway-package-rig.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    }
+  ],
+  "exports": [
+    "geometry",
+    "materials",
+    "point",
+    "ease",
+    "lerp",
+    "group",
+    "mesh",
+    "block",
+    "moving",
+    "batchRigidParts",
+    "drum",
+    "rim",
+    "conduit",
+    "railPair",
+    "motor",
+    "bench",
+    "glazing",
+    "signalTower",
+    "emergencyStop",
+    "operatorScreen",
+    "vents",
+    "part",
+    "makeInspection"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

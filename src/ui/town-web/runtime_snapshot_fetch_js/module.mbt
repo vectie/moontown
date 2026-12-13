@@ -372,6 +372,45 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   })
   v_refresh_text_snapshot.val = @bridge.value((v_snapshot : @bridge.V) => {
     @bridge.promise(() => {
+      let v_hosted : @bridge.V = @bridge.value(
+        @bridge.equal(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__MOONTOWN_PUBLIC_PLATFORM",
+          ),
+          @bridge.value(true),
+        ),
+      )
+      let v_geometry : @bridge.V = @bridge.and_then(v_hosted, () => {
+        @bridge.value(
+          @bridge.equal(
+            @bridge.get(v_snapshot, "url"),
+            @bridge.value("./tilemap/modules/wenyu-town-modules.json"),
+          ),
+        )
+      })
+      if @bridge.truth(
+          @bridge.and_then(
+            @bridge.and_then(v_hosted, () => {
+              @bridge.value(!@bridge.truth(v_geometry))
+            }),
+            () => {
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.get(v_snapshot, "url"),
+                  @bridge.value("./secret-compute-room.json"),
+                ),
+              )
+            },
+          ),
+        ) {
+        @bridge.checked_invoke(v_set_snapshot_fallback.val, [
+          v_snapshot,
+          @bridge.object([("bumpVersion", @bridge.value(true))]),
+        ])
+        |> ignore
+        return @bridge.missing
+      }
       @bridge.resolve(
         @bridge.checked_invoke(v_load_snapshot_value.val, [
           v_snapshot,
@@ -388,7 +427,10 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               }
             })
           }),
-          @bridge.object([("bumpVersion", @bridge.value(true))]),
+          @bridge.object([
+            ("bumpVersion", @bridge.value(true)),
+            ("cacheable", v_geometry),
+          ]),
         ]),
       )
       |> ignore

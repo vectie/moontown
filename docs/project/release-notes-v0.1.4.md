@@ -56,4 +56,4 @@ Minimum system: macOS 11.0 on Apple silicon (`arm64`).
   release is not notarized or stapled.
 - Real-work execution requires a compatible MoonSuite runtime. When no live
   runtime is available, the UI keeps the last durable observation and marks it
-  stale rather than inventing work.
+  stale instead of inventing work.

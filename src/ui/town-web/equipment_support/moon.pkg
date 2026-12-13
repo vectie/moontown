@@ -1,0 +1,6 @@
+import {
+  "vectie/moontown-web/bridge",
+  "moonbit-community/rabbita/js",
+}
+
+supported_targets = "js"

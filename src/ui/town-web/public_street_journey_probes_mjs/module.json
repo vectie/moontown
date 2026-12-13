@@ -1,0 +1,15 @@
+{
+  "name": "public_street_journey_probes_mjs",
+  "path": "src/ui/rabbita-town/scripts/public-street-journey-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

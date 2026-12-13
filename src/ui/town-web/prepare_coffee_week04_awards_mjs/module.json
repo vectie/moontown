@@ -1,0 +1,19 @@
+{
+  "name": "prepare_coffee_week04_awards_mjs",
+  "path": "scripts/prepare-coffee-week04-awards.mjs",
+  "imports": [
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -1,6 +1,6 @@
 # One identity, account-owned compute
 
-MoonTown reuses LunaNexa's existing identity gateway; it does not register a
+MoonTown reuses LunaNexa's existing identity gateway, it does not register a
 second account, copy a password database, or infer ownership from the desktop
 host. MoonGate remains the execution boundary, not an identity provider.
 
@@ -38,12 +38,12 @@ Private execution moves to `/moontown/workspace/`. The old portal's
 single-use fragment without the public service reading it. LunaNexa's generic
 bridge permits a product's own `/workspace` subpath, never a sibling product.
 The existing private BFF additionally pins account and organization to the
-workspace grant. The public service has no Kubernetes token or operator secret;
+workspace grant. The public service has no Kubernetes token or operator secret,
 admin reads forward only the current human bearer to the fixed TLS controller
 endpoint, which independently checks the live role.
 
 Browser storage separates `public`, hashed `account-*` and `webide-*` namespaces.
-The identity bootstrap checks that its storage scope still matches; account
+The identity bootstrap checks that its storage scope still matches, account
 changes and logout clear stale compute and reload before another principal is
 displayed. Account responses are no-store, Cookie-varying and same-origin-only.
 Identity failures do not fall back to a local account or global machine list.
@@ -57,7 +57,7 @@ and CSS sprite URLs now respect the product base path.
 Implementation: `account_gateway/src/main/public_platform.mbt`,
 `account_compute/platform.mbt`, and `scripts/prepare-public-town.mbtx`.
 The preparation script saves private before-state and renders drift-checked
-gateway/profile/ingress patches; it does not apply them. Deployment and real
+gateway/profile/ingress patches, it does not apply them. Deployment and real
 account evidence must be recorded separately below before claiming acceptance.
 
 ### Public-shell validation and deployment hold — 2026-10-23
@@ -65,7 +65,7 @@ account evidence must be recorded separately below before claiming acceptance.
 Targeted verification passed: 26 account/compute tests, 5 gateway tests (also
 passed on Linux), 25 spatial/account UI tests, 16 browser-transport tests and
 21 generic WebIDE bridge tests: **93 distinct targeted tests**. Targeted
-`moon info`, formatter checks/builds and `git diff --check` were run; the existing
+`moon info`, formatter checks/builds and `git diff --check` were run, the existing
 workspace emits deprecation warnings. This is not a claim that the entire
 multi-repository test matrix was run.
 
@@ -86,7 +86,7 @@ Private r1 release artifacts were published:
 unknown-health fixes came afterwards. Rebuild/publish both reviewed source
 artifacts and render a fresh release directory after resolving capacity.
 Their private preparation directory is
-`/home/HwHiAiUser/moon-public/work/moontown-public-stage-20261023-r1/rollout-r1`;
+`/home/HwHiAiUser/moon-public/work/moontown-public-stage-20261023-r1/rollout-r1`,
 it contains gateway/profile/ingress before-state and drift-checked patches.
 
 Only the new inactive `moontown-platform` Deployment/Service, its narrow network
@@ -94,17 +94,17 @@ policies and `moontown-workspace-strip` middleware were created. Kubernetes
 refused to schedule the Pod because `ubuntu` has `DiskPressure=True` and the
 `node.kubernetes.io/disk-pressure:NoSchedule` taint (transition 14:47:18 UTC).
 The management filesystem reported 457 GiB total / 401 GiB used / 33 GiB available
-(93% used). The two task-owned build directories together are about 2.9 GiB;
+(93% used). The two task-owned build directories together are about 2.9 GiB,
 deleting them alone cannot establish sufficient scheduling headroom.
 
 The new Deployment was scaled back to **zero**, preventing automatic activation
 of the superseded candidate. No disk taint was removed/tolerated, no model data,
 database, customer volume or unrelated build was deleted, and no application was
 moved onto a managed GPU node. **Production ingress still points to the original
-`moontown-webide-gateway`, running `paas-scope-20261018-r4`; its workspace profile
+`moontown-webide-gateway`, running `paas-scope-20261018-r4`, its workspace profile
 and image were not switched.** Account A/B/admin production acceptance remains
 pending at this checkpoint. The user subsequently approved the old-build cleanup
-recorded below. Both repositories remain on `main`; these changes have not been
+recorded below. Both repositories remain on `main`, these changes have not been
 committed or pushed.
 
 ### Approved management-node cleanup — 2026-10-23
@@ -116,23 +116,23 @@ was byte-compared against its retained OCI directory with `tar --compare` before
 deletion. Two H3 archive paths were hard links to one inode, counted only once
 for reclaimed capacity. The retained OCI layouts, source trees, toolchains,
 rollout backups, registry storage, model data, databases and user workspaces were
-not removed. Archives can be repacked from the retained layouts; the compiler
+not removed. Archives can be repacked from the retained layouts, the compiler
 cache can be rebuilt. These were permanent cache/archive deletions, not trash.
 
 Four old caches with root-owned/non-writable contents were skipped. An initial
-attempt on `r54/linux-source/_build` failed with permission errors; there was no
+attempt on `r54/linux-source/_build` failed with permission errors, there was no
 privilege escalation or permission change. The removed cache was exactly
 `/home/HwHiAiUser/control-build/src/_build`.
 
 After cleanup and rebuilding the candidate, the filesystem was **84% used**, with
 76,218,736,640 bytes available (about **71 GiB**, up from about 33 GiB).
-**DiskPressure cleared naturally at 15:27:36 UTC**; no taint/eviction threshold was
+**DiskPressure cleared naturally at 15:27:36 UTC**, no taint/eviction threshold was
 overridden. Read-only kubelet checks confirmed 5% hard thresholds, 10% minimum
-reclaim and a five-minute transition period. The registry had also been evicted;
+reclaim and a five-minute transition period. The registry had also been evicted,
 it recovered automatically at 15:29:28 UTC after transient pull-QPS limiting.
 No registry Deployment, PVC, image cache or bootstrap configuration was changed.
 After the evicted workloads repulled their runtime images and recovered, free
-space settled at about **61 GiB / 86% used**; DiskPressure remained false. The
+space settled at about **61 GiB / 86% used**, DiskPressure remained false. The
 71 GiB reading above is the post-cleanup checkpoint, not the final steady-state
 space after workload recovery.
 
@@ -141,12 +141,12 @@ retained on the management node under `/home/HwHiAiUser/moon-public/evidence/`:
 `moontown-cleanup-20261023-r2-apply.json` and
 `moontown-cleanup-20261023-r2-bases-apply.json`, with local copies under `output/`.
 The one-off `output/cleanup-reviewed-builds.mbtx` uses an explicit allowlist and
-fails before deletion if verification does not pass; it is not a recurring
+fails before deletion if verification does not pass, it is not a recurring
 pruning policy.
 
 Fresh candidate r2 Linux release tests: **5 passed**. UI artifact verification:
 **769 files / 70.4 MiB**, preserving the full models. An overly broad debug test
-invocation failed at native linking; the targeted release-mode gateway tests and
+invocation failed at native linking, the targeted release-mode gateway tests and
 release build passed. This does not claim full-workspace test coverage.
 
 Candidate r2 artifacts were then successfully published, with a fresh
@@ -167,31 +167,31 @@ isolated `/moontown/workspace/`. No 443 changes were made.
 
 Verified from the workstation over the real public 8443 endpoint:
 
-- `/moontown/`: 200; town visibly loads without account/model provisioning.
+- `/moontown/`: 200, town visibly loads without account/model provisioning.
 - `/moontown/account/self.json`: signed-out public scope, no-store, Vary Cookie.
 - `/moontown/connect`: 307 to `/moontown/workspace/connect`.
-- `/moontown/workspace/connect`: 200; private account endpoint without login: 401.
+- `/moontown/workspace/connect`: 200, private account endpoint without login: 401.
 - Public compute: exactly two curated Trial entries, no claimed live telemetry.
-- New service probes: full 3D loader 200; private `town.json` 404; writes 405;
-  cross-site account reads 403; unrelated product cookies remain signed out.
+- New service probes: full 3D loader 200, private `town.json` 404, writes 405,
+  cross-site account reads 403, unrelated product cookies remain signed out.
 
 Browser verification on the production URL confirmed the town and complete
-underground 3D model, Trial selection, and unknown—not failed/healthy—incomplete
+underground 3D model, Trial selection, and unknown - not failed/healthy - incomplete
 telemetry labels. Screenshot: `output/moontown-public-live-20261023.png`.
 The 16 browser identity/scope/snapshot tests were rerun and passed. Source UI and
 uploaded UI matched with checksum-based dry-run comparison before packaging.
 
-**Real-user acceptance is still pending.** The portal is signed out; the owner
+**Real-user acceptance is still pending.** The portal is signed out, the owner
 has been asked to log in an authorized administrator, then a normal account for
 resource-scope and cross-account isolation checks. The 5 live-candidate gateway
 tests include simulated A/B/admin/revocation cases, but do not substitute for
 this human-login acceptance. No ownership lease, paid grant, or operator role
-was created. Both repositories remain on `main`; no commit/push in this turn.
+was created. Both repositories remain on `main`, no commit/push in this turn.
 
 ## Initial domain and product entry decision — 2026-10-23 (historical)
 
 The owner confirmed `suanli.kechuangfuwu.com` as the project domain. Reuse the
-existing customer portal as the shared account entry; do not create a second
+existing customer portal as the shared account entry, do not create a second
 password form, a new account subdomain, or an unimplemented `/account/` site.
 The account system is a platform capability, not a second MoonTown feature.
 
@@ -204,18 +204,18 @@ The account system is a platform capability, not a second MoonTown feature.
 | `/docs/` | Product help |
 
 Use `https://suanli.kechuangfuwu.com:8443` as the current external origin. A
-credential-free GET to `/user/` returned HTTP 200 on 2026-10-23; the same request
+credential-free GET to `/user/` returned HTTP 200 on 2026-10-23, the same request
 on 443 failed its TLS connection from this workstation. This checks reachability,
 not authenticated acceptance. Do not silently remove `:8443`. An approved 443
 deployment may use the same paths, but must migrate gateway Host/Origin,
 OIDC callbacks, workspace public origin and port-specific session cookies
-together. Existing 443-hosted UI links stay on 443; local preview links use the
+together. Existing 443-hosted UI links stay on 443, local preview links use the
 verified 8443 entry. The initial domain selection changed no public DNS, TLS,
 ingress or live account settings. The subsequent private connectivity resources
-and their verification are recorded below; they add no public listener.
+and their verification are recorded below, they add no public listener.
 
 One account does not mean copying one bearer into every product. Reuse the
-existing identity issuer/account ID and derive scoped product sessions; preserve
+existing identity issuer/account ID and derive scoped product sessions, preserve
 the enterprise/operator audience split. LunaNexa owns machine/lease access,
 MoonGate owns model execution permissions, and MoonTown owns its product
 entitlements. Login alone grants neither an admin role nor a paid subscription.
@@ -227,7 +227,7 @@ MoonTown process. `lunanexa/deploy/cluster/moontown-public.yaml` routes the town
 through the WebIDE gateway to a per-user Pod/PVC. Its
 `workspace/webide/bridge.mbt::proxy_http` deliberately strips browser cookies,
 Authorization and forwarded identity. `moontown_scope_script` supplies a scoped
-storage namespace; that namespace is not an identity credential.
+storage namespace, that namespace is not an identity credential.
 
 Consequently, configuring the cookie-based adapter inside those Pods is not a
 working hosted integration. Do not fix that by forwarding the platform cookie
@@ -251,7 +251,7 @@ This edge placement is now implemented as the independently deployable native
 `src/account_gateway` module. It is a **release candidate, not a live route**:
 production traffic has not been switched. Hosted federation must not be enabled
 until the candidate passes its in-cluster preflight and real-user acceptance.
-LunaNexa stays product-neutral; any platform-grant introspection contract belongs
+LunaNexa stays product-neutral, any platform-grant introspection contract belongs
 there, while MoonTown UI/projection translation stays in MoonTown/MoonGate.
 
 On every account/compute read, compare the authenticated identity against the
@@ -264,18 +264,18 @@ invalidate product grants too, including long-lived connections. Organization
 changes must preserve or explicitly change the active workspace context.
 
 Existing client handoffs are client/model/workspace delivery grants, not a
-general-purpose local account login. Reuse them for portal-launched workspaces;
+general-purpose local account login. Reuse them for portal-launched workspaces,
 do not treat a redeemed model API key as a user session. For now, localhost
 offers an “在线账户” link only. Local browser-to-app identity handoff needs a
-separate approved scoped login flow; opening the online portal does not bind
+separate approved scoped login flow, opening the online portal does not bind
 the local preview.
 
 ### User-facing journey
 
 1. Sign in once at `/user/`, then open MoonTown from the existing portal entry.
 2. “我的算力” shows account name, authorized machines and observed status. Select
-   an organization only when needed; do not ask for tenant IDs, tokens or URLs.
-3. A single “账户中心” action opens the same portal. Missing binding says so;
+   an organization only when needed, do not ask for tenant IDs, tokens or URLs.
+3. A single “账户中心” action opens the same portal. Missing binding says so,
    unknown telemetry stays unknown. Detailed diagnostics remain in Advanced.
 
 The UI entry is implemented using the existing town button style, including a
@@ -298,7 +298,7 @@ callback, replace the town with a login form, or mark a portal click as binding.
   verified user's session. LunaNexa authorizes the subject, lease and selected
   organization. The former `/v1/nodes` operator-token inventory path is removed.
 - A multi-organization response exposes only the user's active memberships
-  from `/v1/portal/self/organizations`; the UI offers organization names, not
+  from `/v1/portal/self/organizations`, the UI offers organization names, not
   editable tenant/subject identifiers. Every selection is reauthorized upstream.
 - Stable lease-scoped machine references drive 3D selection. No proximity-based
   association with a physical rack is fabricated. Ended leases are omitted.
@@ -306,7 +306,7 @@ callback, replace the town with a login form, or mark a portal click as binding.
   The current customer API exposes machine reachability, not node telemetry.
 - Host-wide MoonGate routes are not the user's model permissions. The account
   projection leaves remote routes empty until an authenticated account-scoped
-  MoonGate adapter is available; it does not infer access from provider names.
+  MoonGate adapter is available, it does not infer access from provider names.
 - Reads are bounded, timeout-protected and `no-store`. Account change/sign-out
   discards the compute snapshot and reloads the account context. Older unscoped
   compute payloads are not rendered as owned resources.
@@ -331,9 +331,9 @@ direct-service mode. The hosted gateway explicitly requires `/user`. Only
 HTTPS or a loopback HTTP upstream is allowed. Endpoint authority and configured
 Host must agree: the HTTP library owns Host and does not support overriding it
 with a second header. No operator token is needed. Public TLS uses system roots,
-or an explicit `MOONTOWN_IDENTITY_CA_FILE`; controller `SSL_CERT_FILE` remains
+or an explicit `MOONTOWN_IDENTITY_CA_FILE`, controller `SSL_CERT_FILE` remains
 separate. Certificate verification is never disabled.
-The gateway must see its actual configured Host/Origin and audience; do not
+The gateway must see its actual configured Host/Origin and audience, do not
 forward arbitrary client identity headers or expose `/auth/session`'s bearer
 response through MoonTown. The two new customer reads do not broaden the
 desktop service's existing operator gate for other routes.
@@ -344,13 +344,13 @@ Do not copy browser cookies, use an administrator token, or treat a public
 portal link as an SSO callback. A local desktop login needs an approved broker
 handoff/session mechanism, or the town must be served behind the shared origin.
 The production domain and entry are now selected above. This change does **not**
-activate federation or deploy to production; the hosted edge bridge is still
+activate federation or deploy to production, the hosted edge bridge is still
 required. Do not relax the existing operator-only routes to admit ordinary
 customer sessions.
 
 When the provider variable is absent, existing local account mode is preserved.
 Its host-wide compute inventory is still no longer presented as owned compute.
-Unsupported/misconfigured nonempty providers fail closed, rather than restoring
+Unsupported/misconfigured nonempty providers fail closed, instead of restoring
 local-token authority.
 
 ## Explicitly unfinished product integration
@@ -364,31 +364,31 @@ Before enabling federation on a deployment with existing paid/enterprise users,
 define and implement the authoritative MoonTown entitlement mapping/migration.
 Do not match existing accounts by display name/email. Legacy portable package
 transfer is denied in federated mode until its account/entitlement adapter is
-implemented; a local transfer token cannot become a backdoor second login.
+implemented, a local transfer token cannot become a backdoor second login.
 Legacy local billing, tenant/admin management and logout endpoints are also
 denied in this mode because they independently resolve local tokens. Sign out
 through the existing identity portal until a shared logout adapter is added.
 
-Still needed: production activation and real two-account acceptance;
-MoonTown product entitlement migration; account-scoped MoonGate routes/usage;
-customer-authorized telemetry, dedicated endpoint/container projections; explicit
+Still needed: production activation and real two-account acceptance,
+MoonTown product entitlement migration, account-scoped MoonGate routes/usage,
+customer-authorized telemetry, dedicated endpoint/container projections, explicit
 physical site/rack/slot assignment. The full 3D design models are preserved and
 do not depend on these feeds being available.
 
 ### Ordered delivery and acceptance
 
 1. Keep the existing 8443 origin and account portal. Add the trusted edge
-   adapter with server-validated workspace-owner binding; do not alter the
+   adapter with server-validated workspace-owner binding, do not alter the
    WebIDE cookie stripping or MoonTown operator gate.
 2. Map MoonTown entitlements and shared sign-out without migrating users by
-   email/name; preserve existing workspaces and paid grants.
-3. Run real accounts A/B: A sees only A's machines; B sees only B's; forged
-   organization IDs fail; switching accounts, organization, logout, expiry and
+   email/name, preserve existing workspaces and paid grants.
+3. Run real accounts A/B: A sees only A's machines, B sees only B's, forged
+   organization IDs fail, switching accounts, organization, logout, expiry and
    lease revocation remove stale resources. Check the workspace-A/portal-B case.
 4. Verify the served bundle against the tested release, portal launch, return
    navigation and complete 3D models. Keep prior immutable images for rollback.
 5. Add authorized telemetry and MoonGate model permissions separately. Only
-   then bind physical rack/slot IDs; design racks are not discovered inventory.
+   then bind physical rack/slot IDs, design racks are not discovered inventory.
 
 ## Local verification
 
@@ -398,7 +398,7 @@ transport/cache transitions. Fixtures are tests, not real account binding proof.
 
 ## Gateway candidate — 2026-10-23
 
-Both MoonTown and the sibling LunaNexa checkout remain on `main`; no commit or
+Both MoonTown and the sibling LunaNexa checkout remain on `main`, no commit or
 push was requested for this phase. Existing unrelated edits are preserved.
 
 The gateway composes LunaNexa's provider-neutral WebIDE host with two optional
@@ -411,7 +411,7 @@ a platform CPU process, never a tenant container or managed GPU-node component.
   removes only that workspace browser session, without deleting its PVC.
 - Failed identity availability denies the request but does not revoke a valid
   workspace or interpret an outage as logout. Only concurrent identical-cookie
-  checks share work; successful decisions are not cached between requests.
+  checks share work, successful decisions are not cached between requests.
 - The account and compute adapters run before workspace proxying. Cookies and
   browser authorization remain stripped from the workspace request.
 - Organization is pinned to the workspace grant. A different client selector
@@ -420,8 +420,8 @@ a platform CPU process, never a tenant container or managed GPU-node component.
   unified-account entitlement adapter exists. `/miniapp/me` retains its existing
   `{account: ...}` response envelope.
 - A plain-text 401 from the gateway clears old browser identity and compute
-  data, not just JSON-shaped scope-change responses. Existing WebSockets check
-  the opening session; a new HTTP request detects a changed browser cookie and
+  data, not only JSON-shaped scope-change responses. Existing WebSockets check
+  the opening session, a new HTTP request detects a changed browser cookie and
   removes the old workspace token. Upstream logout/revocation is also rechecked.
 
 ### Reproducible release inputs
@@ -434,7 +434,7 @@ with `moon -C moontown/src/account_gateway build src/main --target native --rele
 
 The gateway and companion static UI are separate immutable candidate images.
 `fetch-hosted-ui-base.mbtx` verifies the currently deployed workspace image by
-digest; `package-account-ui.mbtx` replaces only image-owned `/opt/moontown/ui`
+digest, `package-account-ui.mbtx` replaces only image-owned `/opt/moontown/ui`
 with the verified current bundle. The existing native workspace executables,
 runtime libraries, entrypoint and `/workspace` data remain untouched. New native
 identity/account logic lives in the gateway, not inside the workspace. The UI
@@ -456,7 +456,7 @@ The first pod preflights exposed a container-network path problem despite
 successful host-native HTTPS probes. A private ClusterIP Service aliases the
 existing Traefik HTTPS listener on port 8443, with gateway-only host mapping to
 preserve the public hostname, SNI, Host, Origin and audience. Its NetworkPolicy
-permits only DNS and that existing ingress; no general LAN/Internet egress or
+permits only DNS and that existing ingress, no general LAN/Internet egress or
 new public listener is opened. Re-read the Service ClusterIP before rendering
 hostAliases/NetworkPolicy for a different deployment. Do not switch production
 while the in-pod probe or paired UI verification is failing.
@@ -476,9 +476,9 @@ invalid cookie. This is transport/denial evidence, not successful account bindin
 Two base-image permission defects were identified: its public CA bundle and
 `/etc/nsswitch.conf` were root-readable only (0640). The gateway runs as UID 1000.
 The existing non-root policy was preserved. A read-only 0444 ConfigMap supplies
-the host's public CA bundle and `hosts: files dns` lookup configuration; the latter
+the host's public CA bundle and `hosts: files dns` lookup configuration, the latter
 is mounted at `/etc/nsswitch.conf`. Before that repair, the r8 probe succeeded but
-resolved to the public address; it was not accepted as private-route evidence.
+resolved to the public address, it was not accepted as private-route evidence.
 No private key was copied, and TLS verification was not disabled.
 
 The applied supporting resources are the private Service, narrowly scoped egress
@@ -505,7 +505,7 @@ Verified targeted suites: 21 LunaNexa WebIDE tests, 23 account/compute tests,
 2 gateway HTTP isolation tests, 25 UI MoonBit tests, and 14 browser-state tests
 (85 total). These include A/B fixtures, foreign organization denial, cookie
 stripping, expiry, and stale browser-state clearing. The full miniapp native
-test compilation ran out of local disk space; it is not counted as passing.
+test compilation ran out of local disk space, it is not counted as passing.
 The production UI verifier passed for 769 files / 70.4 MiB, preserving full models.
 Do not describe either these fixtures or the portal's empty state as completed
 real two-account acceptance.
@@ -515,7 +515,7 @@ real two-account acceptance.
 The user completed the second login and identified `.178` and `.179` as expected
 resources. The signed-in B portal loaded enterprise access, but showed zero
 machine-access records and no managed machine applications. Unlike A, B has a
-configured MoonTown client; its launch is disabled because no supported model is
+configured MoonTown client, its launch is disabled because no supported model is
 currently callable. These are distinct blockers, not a failed password/login.
 
 A management-side diagnostic read of the controller's exclusive-lease API found
@@ -528,10 +528,10 @@ node agents independently confirmed these mappings:
 | `192.168.2.179` | `spark-368c-0f2ee8b2` | 0 |
 
 The diagnostic observed timestamp was `1792764226807` Unix milliseconds. It used
-existing management authorization only to inspect these records; that authority
+existing management authorization only to inspect these records, that authority
 was not forwarded to a customer, workspace, browser or MoonTown feed, and is not
 evidence of customer access. No credentials were logged or copied into this repo.
-The normal controller GET also runs its existing expiry reconciliation; no lease
+The normal controller GET also runs its existing expiry reconciliation, no lease
 creation, renewal, reassignment or explicit termination was requested.
 
 `event-qwen-178` and `event-qwen-179` Deployment definitions target these nodes,
@@ -549,7 +549,7 @@ LunaNexa. Machine use/manage permissions and model invocation remain separate.
 This proposal is not applied: the owner must confirm the intended resource
 relationship before new access is granted.
 
-The later browser session no longer retained the portal login; the local town
+The later browser session no longer retained the portal login, the local town
 tab was left untouched and a fresh portal was opened for the next handoff.
 Real A/B binding/isolation remains unverified, and production gateway/profile
 activation remains pending. Both repositories remain on `main`.

@@ -272,6 +272,114 @@ fn neighborhood_api_path(pathname : String, route : String) -> String {
 }
 
 ///|
+fn neighborhood_focus(target : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_target : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.global("document"))),
+                @bridge.value("undefined"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_el : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [v_target],
+        )
+        @bridge.method_if(
+          if @bridge.truth(
+              @bridge.and_then(v_el, () => {
+                @bridge.value(!@bridge.truth(@bridge.get(v_el, "hidden")))
+              }),
+            ) {
+            v_el
+          } else {
+            @bridge.call(@bridge.global("document"), "getElementById", [
+              @bridge.value("street-location"),
+            ])
+          },
+          "focus",
+          [@bridge.object([("preventScroll", @bridge.value(true))])],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(target)],
+    ),
+  )
+}
+
+///|
+fn neighborhood_open_id(section : String, id : String) -> String {
+  "nh-open-" + section + "-" + id
+}
+
+///|
+fn neighborhood_sheet_focus(target : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_target : @bridge.V) => {
+        let v_panel : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("neighborhood-panel")],
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_panel))) {
+          return @bridge.missing
+        }
+        let v_button : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [v_target],
+        )
+        let v_body : @bridge.V = @bridge.call(v_panel, "querySelector", [
+          @bridge.value(".nh-body"),
+        ])
+        if @bridge.truth(
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.equal(v_target, @bridge.value("neighborhood-back")),
+              ),
+              () => v_body,
+            ),
+          ) {
+          @bridge.put(v_body, "scrollTop", @bridge.value(0)) |> ignore
+        }
+        let v_action : @bridge.V = if @bridge.truth(
+            @bridge.get(
+              @bridge.method_if(v_button, "getClientRects", []),
+              "length",
+            ),
+          ) {
+          v_button
+        } else {
+          @bridge.call(v_panel, "querySelector", [
+            @bridge.value(".nh-tab.is-active"),
+          ])
+        }
+        @bridge.method_if(v_action, "focus", [
+          @bridge.object([("preventScroll", @bridge.value(true))]),
+        ])
+        |> ignore
+        if @bridge.truth(@bridge.method_if(v_body, "contains", [v_action])) {
+          @bridge.call(v_action, "scrollIntoView", [
+            @bridge.object([("block", @bridge.value("nearest"))]),
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(target)],
+    ),
+  )
+}
+
+///|
 fn update_neighborhood(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -281,6 +389,10 @@ fn update_neighborhood(
   let base = if event is Open {
     {
       ..close_town_transient_surfaces(model),
+      town_spatial_layer: match model.town_spatial_layer {
+        Indoor(_) | ReferenceInterior => model.town_spatial_layer
+        _ => Outdoor
+      },
       selection: Overview,
       map_lab_open: false,
       energy_intro_open: false,
@@ -307,14 +419,65 @@ fn update_neighborhood(
   let next = { ..base, neighborhood: state, neighborhood_manage: managed, }
   let route_cmd = match event {
     Open =>
-      @cmd.custom_cmd(_ => {
-        replace_browser_query_param("layer", "")
-        replace_browser_query_param("request", "")
-        replace_browser_query_param("area", "")
-        replace_browser_query_param("panel", "")
-        replace_browser_query_param("community", "1")
-      })
-    Close => @cmd.custom_cmd(_ => replace_browser_query_param("community", "0"))
+      @cmd.custom_cmd(
+        _ => {
+          if model.town_spatial_layer is Outdoor ||
+            model.town_spatial_layer is Underground(_) {
+            replace_browser_query_param("layer", "")
+          }
+          replace_browser_query_param("request", "")
+          replace_browser_query_param("area", "")
+          replace_browser_query_param("panel", "")
+          replace_browser_query_param("community", "1")
+          neighborhood_focus("neighborhood-close")
+        },
+        kind=@cmd.after_render,
+      )
+    Close =>
+      @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param("community", "0")
+          replace_browser_query_param("street-content", "")
+          neighborhood_focus(
+            if model.town_spatial_layer is ReferenceInterior {
+              "g3-events"
+            } else if model.town_spatial_layer is Indoor(_) {
+              "indoor-community"
+            } else if model.neighborhood.section == "mine" {
+              "street-me"
+            } else if model.neighborhood.section == "stories" {
+              "street-stories"
+            } else {
+              "street-events"
+            },
+          )
+        },
+        kind=@cmd.after_render,
+      )
+    SelectSection(_) | SelectStory(_) | SelectEvent(_) | Back =>
+      @cmd.custom_cmd(
+        _ => {
+          replace_browser_query_param(
+            "street-content",
+            neighborhood_content_key(state),
+          )
+          // Switching sections and detail pages replaces the action that had
+          // focus. Keep keyboard navigation and the sheet's scroll position local.
+          if event is SelectStory(_) || event is SelectEvent(_) || event is Back {
+            neighborhood_sheet_focus(
+              if event is Back {
+                neighborhood_open_id(
+                  model.neighborhood.section,
+                  model.neighborhood.selected_id,
+                )
+              } else {
+                "neighborhood-back"
+              },
+            )
+          }
+        },
+        kind=@cmd.after_render,
+      )
     _ => @rabbita.none
   }
   (@rabbita.batch([route_cmd, neighborhood_cmd(dispatch, request)]), next)
