@@ -60,7 +60,7 @@ which lists the MoonBook adapter's real pieces as:
 catalog to book task batch and worker context bundle.
 
 Caveat: only part of this flow is visible in the lines reviewed from
-`adapters/moonbook/client.mbt`; the docs are the strongest concise source for the
+`adapters/moonbook/client.mbt`. The docs are the strongest concise source for the
 full adapter contract.
 
 ### 3. Worker context bundle is the keeper handoff payload source
@@ -183,8 +183,8 @@ chain.
 - `analysis` and `synthesis` -> `wiki_query_controller`
 - fallback -> `wiki_query_controller`
 
-That mapping is important because it shows the keeper chain is not just generic
-packet export; the mayor selects role/profile metadata based on task shape.
+That mapping matters because it shows the keeper chain goes beyond generic
+packet export. The mayor selects role/profile metadata based on task shape.
 
 ## Caveats
 

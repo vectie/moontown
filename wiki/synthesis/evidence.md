@@ -80,7 +80,7 @@ not present in this worktree:
 - `raw/bootstrap/consolidated-lane-evidence.packet.json`
 
 Because of that gap, the synthesis explicitly treats packet-backed bootstrap and
-registry-level claims as bounded uncertainty rather than hidden assumptions.
+registry-level claims as bounded uncertainty instead of hidden assumptions.
 
 ## Cross-links
 

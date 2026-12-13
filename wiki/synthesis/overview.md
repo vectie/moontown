@@ -25,7 +25,7 @@ stack-only page by separating layer topology from the keeper call chain and the
 MoonBook-facing README surface.
 
 The repo is clearest when read as a control-plane-first system that prepares,
-hands off, records, and renders execution rather than directly owning execution
+hands off, records, and renders execution instead of directly owning execution
 itself.
 
 ## Topology
@@ -59,7 +59,7 @@ actual run execution belongs to MoonClaw.
 
 See `wiki/concepts/provider-backed-execution.md`.
 
-The split is also now claim-linked instead of implied only through prose; see
+The split is also now claim-linked instead of implied only through prose. See
 claim 2 and claim 5 in `wiki/synthesis/claims.md`.
 
 ## Bootstrap And Process Evidence

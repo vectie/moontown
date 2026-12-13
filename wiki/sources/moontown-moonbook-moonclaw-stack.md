@@ -3,7 +3,7 @@
 ## Status
 
 - Durable source page derived from repository-local documentation and code.
-- This page does not replace raw bootstrap packet provenance; the packet files named in the approved revision plan were not present in this worktree during this step.
+- This page does not replace raw bootstrap packet provenance. The packet files named in the approved revision plan were not present in this worktree during this step.
 - Claims here stay at the seam and contract level and avoid provider-target diagnosis or unverified cross-repo internals.
 
 ## Core claim
@@ -24,7 +24,7 @@ Observed responsibilities in repo docs:
 
 - global orchestration, routing, scheduling, health monitoring, operator UI, and town-wide persistence (`docs/ARCHITECTURE.md:15`)
 - packet, proposal, and run lifecycle tracking in town state (`README.md:131`)
-- a control-plane-first prototype rather than a fully live 24/7 runtime (`README.md:60`)
+- a control-plane-first prototype instead of a fully live 24/7 runtime (`README.md:60`)
 
 ### MoonBook
 

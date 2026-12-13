@@ -1,5 +1,7 @@
 # MoonTown
 
+[中文文档](README_CN.md)
+
 > **Domain platform · experimental local alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for civic ownership, runtime
 > boundaries, capability status and release gates.

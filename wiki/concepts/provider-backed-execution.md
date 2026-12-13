@@ -85,7 +85,7 @@ Maintained conclusion:
 - the repo definitely has runtime-visible tool/provider names
 - whether those names are backed by a distinct registry contract across projects
   is uncertain in this worktree
-- synthesis pages should preserve that uncertainty rather than invent a larger
+- synthesis pages should preserve that uncertainty instead of inventing a larger
   registry topology
 
 ## Cross-links
