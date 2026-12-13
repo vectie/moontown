@@ -1,0 +1,72 @@
+{
+  "name": "assemble_production_build_mjs",
+  "path": "src/ui/rabbita-town/scripts/assemble-production-build.mjs",
+  "imports": [
+    { "source": "node:zlib", "items": { "zlib": "*" } },
+    {
+      "source": "./compact-web.mjs",
+      "items": {
+        "compact": "compact"
+      }
+    },
+    {
+      "source": "esbuild",
+      "items": {
+        "transformSync": "transformSync"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "./derive-wlxk.mjs",
+      "items": {
+        "reviewedTour": "reviewedTour"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "copyFile": "copyFile",
+        "mkdir": "mkdir",
+        "readFile": "readFile",
+        "readdir": "readdir",
+        "rename": "rename",
+        "rm": "rm",
+        "stat": "stat",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "execFileSync": "execFileSync"
+      }
+    },
+    {
+      "source": "../runtime_asset_manifest.js",
+      "items": {
+        "KNOWLEDGE_DOMAIN_CATALOG_SOURCE": "KNOWLEDGE_DOMAIN_CATALOG_SOURCE",
+        "KNOWLEDGE_DOMAIN_CATALOG_TARGET": "KNOWLEDGE_DOMAIN_CATALOG_TARGET",
+        "resolveRuntimeAssetPath": "resolveRuntimeAssetPath",
+        "runtimeAssetPaths": "runtimeAssetPaths"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

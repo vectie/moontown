@@ -1,0 +1,22 @@
+{
+  "name": "miniapp_run_inbox_mjs",
+  "path": "scripts/miniapp-run-inbox.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    }
+  ],
+  "exports": [
+    "runInbox",
+    "inspectRun"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

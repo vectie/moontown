@@ -1,0 +1,53 @@
+{
+  "name": "bootstrap_js",
+  "path": "src/ui/rabbita-town/bootstrap.js",
+  "imports": [
+    {
+      "source": "./runtime_snapshots.js",
+      "items": {
+        "loadEnergyValleyOsmBlockGraph": "loadEnergyValleyOsmBlockGraph",
+        "loadWenyuReferenceBuildings": "loadWenyuReferenceBuildings",
+        "loadWenyuReferenceIntersections": "loadWenyuReferenceIntersections",
+        "loadWenyuReferenceLabels": "loadWenyuReferenceLabels",
+        "loadWenyuReferenceRoads": "loadWenyuReferenceRoads",
+        "loadWenyuTownModules": "loadWenyuTownModules",
+        "loadKnowledgeDomainCatalog": "loadKnowledgeDomainCatalog",
+        "refreshRuntimeSnapshots": "refreshRuntimeSnapshots",
+        "startRuntimeSnapshotRefresh": "startRuntimeSnapshotRefresh"
+      }
+    },
+    {
+      "source": "./viewport_drag_pan.js",
+      "items": {}
+    },
+    {
+      "source": "./public-world.js",
+      "items": {
+        "loadPublicWorld": "loadPublicWorld"
+      }
+    },
+    {
+      "source": "./account_demo_fixtures.js",
+      "items": {
+        "ACCOUNT_DEMO_FIXTURES": "ACCOUNT_DEMO_FIXTURES"
+      }
+    },
+    {
+      "source": "./account_identity.js",
+      "items": {
+        "loadUnifiedAccount": "loadUnifiedAccount"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./pack_bridge_panel.js",
+    "./main.js?landmarks-v3",
+    "./account_management.js"
+  ],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

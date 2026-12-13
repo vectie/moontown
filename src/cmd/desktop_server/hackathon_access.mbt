@@ -146,6 +146,7 @@ fn hackathon_action_allowed(
     | "revise-benchmark"
     | "save-program"
     | "publish-program"
+    | "publish-book-revision"
     | "transition-program"
     | "announce"
     | "resolve-appeal"
@@ -420,6 +421,11 @@ fn hackathon_competition_projection(
   fields["challenges"] = Json::array(challenges)
   fields["challenge_history"] = Json::array([])
   fields["program_history"] = Json::array([])
+  fields["book_publications"] = Json::array(
+    contest_array(raw, "book_publications").filter(publication => {
+      visible_challenges.contains(contest_string(publication, "challenge_id"))
+    }),
+  )
   fields["programs"] = Json::array(
     contest_array(raw, "programs").filter_map(program => {
       if !visible_challenges.contains(contest_string(program, "challenge_id")) {
@@ -669,7 +675,7 @@ fn public_hackathon_login_page() -> String {
   (
     #|<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 Contest Express</title>
     #|<style>body{font:17px system-ui;background:#f4f6f8;color:#172330;margin:0}main{max-width:420px;margin:10vh auto;padding:24px}label{display:block;margin-top:18px}input,button{font:inherit;box-sizing:border-box;width:100%;min-height:48px;margin-top:8px;padding:10px;border:1px solid #8795a5;border-radius:8px}button{background:#173c65;color:white}#status{min-height:3em}</style>
-    #|<main><h1>登录 Contest Express</h1><p>使用 LunaNexa 企业账号参与 MoonTown 挑战。</p><form id="login"><label for="username">用户名</label><input id="username" name="username" autocomplete="username" required><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required><button id="submit">登录并进入</button></form><p id="status" role="status" aria-live="polite"></p><a href="/contest-express/hackathons">浏览公开竞赛</a></main>
-    #|<script>document.querySelector('#login').addEventListener('submit',async e=>{e.preventDefault();const b=document.querySelector('#submit'),s=document.querySelector('#status');b.disabled=true;s.textContent='正在登录…';try{const r=await fetch('/auth/hackathon-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.querySelector('#username').value,password:document.querySelector('#password').value})});document.querySelector('#password').value='';if(r.ok){location.replace('/contest-express/hackathons')}else{s.textContent=r.status===403?'账号已验证，但没有有效的参与权限。':r.status===401?'用户名或密码不正确，请重新输入。':'身份服务暂时不可用，请稍后重试。'}}catch{s.textContent='身份服务暂时不可用，请稍后重试。'}finally{b.disabled=false}});</script></html>
-  )
+    #|<main><h1>登录 Contest Express</h1><p>使用 LunaNexa 企业账号参与 MoonTown 挑战。</p><form id="login" data-contest><label for="username">用户名</label><input id="username" name="username" autocomplete="username" required><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required><button id="submit">登录并进入</button></form><p id="status" role="status" aria-live="polite"></p><a href="/contest-express/hackathons">浏览公开竞赛</a></main>
+    #|<script>
+  ) + compiled_login_page + "</script></html>"
 }

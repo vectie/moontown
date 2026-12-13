@@ -1,0 +1,55 @@
+{
+  "name": "pack_observation_changes_test_js",
+  "path": "src/ui/rabbita-town/pack_observation_changes.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "./pack_observation_changes.js",
+      "items": {
+        "captureObservationBaseline": "captureObservationBaseline",
+        "serializeObservationBaseline": "serializeObservationBaseline",
+        "parseObservationBaseline": "parseObservationBaseline",
+        "compareObservationBaseline": "compareObservationBaseline",
+        "prepareObservationChanges": "prepareObservationChanges",
+        "attachObservationChanges": "attachObservationChanges"
+      }
+    },
+    {
+      "source": "./pack_observation_review.js",
+      "items": {
+        "createObservationChanges": "createObservationChanges"
+      }
+    },
+    {
+      "source": "./pack_bridge_panel.js",
+      "items": {
+        "installPackBridgePanel": "installPackBridgePanel"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

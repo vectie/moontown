@@ -308,6 +308,41 @@ async test "workspace reconciliation status is available only to Mayor responses
 }
 
 ///|
+async test "competition Book receipts follow the visibility of their event" {
+  let state = competition_access_fixture()
+  let fields = contest_fields(ToJson::to_json(state))
+  fields["book_publications"] = Json::array([
+    {
+      "challenge_id": "public-event",
+      "book_id": "contest-event-public-event",
+      "version": "1.0.0",
+      "sha256": "d".repeat(64),
+      "published_ms": "400",
+      "ledger_revision": 2,
+    },
+    {
+      "challenge_id": "draft-event",
+      "book_id": "contest-event-draft-event",
+      "version": "2.0.0",
+      "sha256": "e".repeat(64),
+      "published_ms": "500",
+      "ledger_revision": 3,
+    },
+  ])
+  let public_value = hackathon_response(
+    @hackathon.decode_hackathon_state(Json::object(fields)),
+    None,
+  )
+  assert_eq(
+    contest_array(public_value, "book_publications").map(item => {
+      contest_string(item, "book_id")
+    }),
+    ["contest-event-public-event"],
+  )
+  assert_false(public_value.stringify().contains("private-review-guidance"))
+}
+
+///|
 test "local competition response declares trusted Mayor mode with the same board envelopes" {
   let value = local_hackathon_projection(competition_access_fixture())
   assert_true(

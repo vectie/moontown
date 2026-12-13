@@ -1,0 +1,24 @@
+{
+  "name": "check_town_wheel_presentation_probes_mjs",
+  "path": "scripts/check-town-wheel-presentation-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8",
+    "probe9",
+    "probe10"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,4 +1,5 @@
 import {
+  "vectie/moontown-web/bridge",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/math",
   "vectie/moontown-rabbita/landmark_routes",

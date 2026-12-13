@@ -2,34 +2,195 @@
 /// Transport only. Identity is supplied by the verified same-origin server
 /// session. The expected actor is only a stale-form fence, never an identity
 /// credential; this browser cannot assign the server actor or hosting role.
-extern "js" fn fetch_neighborhood_json(
+fn fetch_neighborhood_json(
   endpoint : String,
   http_method : String,
   body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (endpoint, method, body) => {
-  #|   try {
-  #|     const response = await fetch(endpoint, {
-  #|       method, credentials: "same-origin", cache: "no-store",
-  #|       headers: { Accept: "application/json", ...(method === "POST" ? { "Content-Type": "application/json" } : {}) },
-  #|       ...(method === "POST" ? { body } : {}),
-  #|       signal: AbortSignal.timeout(15000)
-  #|     });
-  #|     if (!response.body) return JSON.stringify({ status: response.status, body: "" });
-  #|     const reader = response.body.getReader(), chunks = [];
-  #|     let size = 0;
-  #|     while (true) {
-  #|       const { value, done } = await reader.read();
-  #|       if (done) break;
-  #|       size += value.byteLength;
-  #|       if (size > 2097152) { await reader.cancel(); return JSON.stringify({ status: 0, body: "" }); }
-  #|       chunks.push(value);
-  #|     }
-  #|     const bytes = new Uint8Array(size); let offset = 0;
-  #|     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  #|     return JSON.stringify({ status: response.status, body: new TextDecoder("utf-8", { fatal: true }).decode(bytes) });
-  #|   } catch (_) { return JSON.stringify({ status: 0, body: "" }); }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_endpoint : @bridge.V,
+      v_method : @bridge.V,
+      v_body : @bridge.V,
+    ) => {
+      @bridge.promise(() => {
+        match
+          @bridge.attempt_async(() => {
+            let v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.global("fetch"), [
+                v_endpoint,
+                {
+                  let object_87 = @bridge.object([])
+                  @bridge.put(object_87, "method", v_method) |> ignore
+                  @bridge.put(
+                    object_87,
+                    "credentials",
+                    @bridge.value("same-origin"),
+                  )
+                  |> ignore
+                  @bridge.put(object_87, "cache", @bridge.value("no-store"))
+                  |> ignore
+                  @bridge.put(
+                    object_87,
+                    "headers",
+                    {
+                      let object_165 = @bridge.object([])
+                      @bridge.put(
+                        object_165,
+                        "Accept",
+                        @bridge.value("application/json"),
+                      )
+                      |> ignore
+                      @bridge.call(@bridge.global("Object"), "assign", [
+                        object_165,
+                        if @bridge.truth(
+                            @bridge.value(
+                              @bridge.equal(v_method, @bridge.value("POST")),
+                            ),
+                          ) {
+                          @bridge.object([
+                            ("Content-Type", @bridge.value("application/json")),
+                          ])
+                        } else {
+                          @bridge.object([])
+                        },
+                      ])
+                      |> ignore
+                      object_165
+                    },
+                  )
+                  |> ignore
+                  @bridge.call(@bridge.global("Object"), "assign", [
+                    object_87,
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(v_method, @bridge.value("POST")),
+                        ),
+                      ) {
+                      @bridge.object([("body", v_body)])
+                    } else {
+                      @bridge.object([])
+                    },
+                  ])
+                  |> ignore
+                  @bridge.put(
+                    object_87,
+                    "signal",
+                    @bridge.checked_call(
+                      @bridge.global("AbortSignal"),
+                      "timeout",
+                      [@bridge.value(15000)],
+                    ),
+                  )
+                  |> ignore
+                  object_87
+                },
+              ]),
+            )
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_response, "body"))),
+              ) {
+              return Some(
+                @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                  @bridge.object([
+                    ("status", @bridge.get(v_response, "status")),
+                    ("body", @bridge.value("")),
+                  ]),
+                ]),
+              )
+            }
+            let v_reader : @bridge.V = @bridge.checked_call(
+              @bridge.get(v_response, "body"),
+              "getReader",
+              [],
+            )
+            let v_chunks : @bridge.V = @bridge.list([])
+            let mut v_size : @bridge.V = @bridge.value(0)
+            while @bridge.truth(@bridge.value(true)) {
+              let group_556 : @bridge.V = @bridge.resolve(
+                @bridge.checked_call(v_reader, "read", []),
+              )
+              let v_value : @bridge.V = @bridge.get(group_556, "value")
+              let v_done : @bridge.V = @bridge.get(group_556, "done")
+              if @bridge.truth(v_done) {
+                break
+              }
+              ({
+                v_size = @bridge.add(v_size, @bridge.get(v_value, "byteLength"))
+                v_size
+              })
+              |> ignore
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(v_size, @bridge.value(2097152), ">"),
+                  ),
+                ) {
+                @bridge.resolve(@bridge.checked_call(v_reader, "cancel", []))
+                |> ignore
+                return Some(
+                  @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                    @bridge.object([
+                      ("status", @bridge.value(0)),
+                      ("body", @bridge.value("")),
+                    ]),
+                  ]),
+                )
+              }
+              @bridge.checked_call(v_chunks, "push", [v_value]) |> ignore
+            }
+            let v_bytes : @bridge.V = @bridge.checked_construct(
+              @bridge.global("Uint8Array"),
+              [v_size],
+            )
+            let mut v_offset : @bridge.V = @bridge.value(0)
+            for item_843 in @bridge.entries(v_chunks) {
+              let v_chunk : @bridge.V = item_843
+              @bridge.checked_call(v_bytes, "set", [v_chunk, v_offset])
+              |> ignore
+              ({
+                v_offset = @bridge.add(
+                  v_offset,
+                  @bridge.get(v_chunk, "byteLength"),
+                )
+                v_offset
+              })
+              |> ignore
+            }
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("status", @bridge.get(v_response, "status")),
+                  (
+                    "body",
+                    @bridge.checked_call(
+                      @bridge.checked_construct(@bridge.global("TextDecoder"), [
+                        @bridge.value("utf-8"),
+                        @bridge.object([("fatal", @bridge.value(true))]),
+                      ]),
+                      "decode",
+                      [v_bytes],
+                    ),
+                  ),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) =>
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("status", @bridge.value(0)),
+                ("body", @bridge.value("")),
+              ]),
+            ])
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(endpoint), @bridge.value(http_method), @bridge.value(body)],
+  ).cast()
+}
 
 ///|
 async fn wait_neighborhood_json(
@@ -160,16 +321,70 @@ fn update_neighborhood(
 }
 
 ///|
-extern "js" fn neighborhood_date_label(raw : String) -> String =
-  #| raw => {
-  #|   try {
-  #|     const value = JSON.parse(raw);
-  #|     if (typeof value !== "number" || value <= 0) return "时间待确认";
-  #|     const date = new Date(value);
-  #|     if (!Number.isFinite(date.getTime())) return "时间待确认";
-  #|     return date.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-  #|   } catch (_) { return "时间待确认"; }
-  #| }
+fn neighborhood_date_label(raw : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_raw : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_value : @bridge.V = @bridge.call(
+            @bridge.global("JSON"),
+            "parse",
+            [v_raw],
+          )
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.value(@bridge.kind(v_value)),
+                    @bridge.value("number"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(v_value, @bridge.value(0), "<="),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value("时间待确认"))
+          }
+          let v_date : @bridge.V = @bridge.construct(@bridge.global("Date"), [
+            v_value,
+          ])
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.call(@bridge.global("Number"), "isFinite", [
+                    @bridge.call(v_date, "getTime", []),
+                  ]),
+                ),
+              ),
+            ) {
+            return Some(@bridge.value("时间待确认"))
+          }
+          return Some(
+            @bridge.call(v_date, "toLocaleString", [
+              @bridge.value("zh-CN"),
+              @bridge.object([
+                ("timeZone", @bridge.value("Asia/Shanghai")),
+                ("month", @bridge.value("numeric")),
+                ("day", @bridge.value("numeric")),
+                ("hour", @bridge.value("2-digit")),
+                ("minute", @bridge.value("2-digit")),
+                ("hour12", @bridge.value(false)),
+              ]),
+            ]),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("时间待确认")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(raw)],
+  ).cast()
+}
 
 ///|
 fn neighborhood_event_time(event : Json) -> String {

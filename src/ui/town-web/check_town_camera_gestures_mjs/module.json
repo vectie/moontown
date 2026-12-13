@@ -1,0 +1,25 @@
+{
+  "name": "check_town_camera_gestures_mjs",
+  "path": "scripts/check-town-camera-gestures.mjs",
+  "imports": [
+    {
+      "source": "./check-town-camera-gestures-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

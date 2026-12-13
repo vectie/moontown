@@ -56,14 +56,71 @@ fn town_street_clip(segment : TownStreetSegment) -> TownStreetSegment? {
 ///|
 /// Read the same shipped SVG used by the renderer. No second calibration,
 /// invented streets or new asset: transport only at the browser boundary.
-extern "js" fn town_street_svg_input() -> String =
-  #| () => {
-  #|   let s=globalThis.__townStreetSvgTransport;
-  #|   if(!s){s={text:''};globalThis.__townStreetSvgTransport=s;
-  #|     fetch('tilemap/wenyu-bank-road-v2.svg').then(r=>{if(!r.ok)throw Error('Street frontage unavailable');return r.text();})
-  #|       .then(t=>{s.text=t;globalThis.__moontownGoldenValleyRender?.('street-frontage');}).catch(()=>{});}
-  #|   return s.text;
-  #| }
+fn town_street_svg_input() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let mut v_s : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__townStreetSvgTransport",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_s))) {
+        ({
+          v_s = @bridge.object([("text", @bridge.value(""))])
+          v_s
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__townStreetSvgTransport",
+          v_s,
+        )
+        |> ignore
+        @bridge.call(
+          @bridge.call(
+            @bridge.call(
+              @bridge.invoke(@bridge.global("fetch"), [
+                @bridge.value("tilemap/wenyu-bank-road-v2.svg"),
+              ]),
+              "then",
+              [
+                @bridge.value((v_r : @bridge.V) => {
+                  if @bridge.truth(
+                      @bridge.value(!@bridge.truth(@bridge.get(v_r, "ok"))),
+                    ) {
+                    return @bridge.throw_error(
+                      @bridge.invoke(@bridge.global("Error"), [
+                        @bridge.value("Street frontage unavailable"),
+                      ]),
+                    )
+                  }
+                  return @bridge.call(v_r, "text", [])
+                }),
+              ],
+            ),
+            "then",
+            [
+              @bridge.value((v_t : @bridge.V) => {
+                @bridge.put(v_s, "text", v_t) |> ignore
+                @bridge.method_if(
+                  @bridge.global("globalThis"),
+                  "__moontownGoldenValleyRender",
+                  [@bridge.value("street-frontage")],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [@bridge.value(() => @bridge.missing)],
+        )
+        |> ignore
+      }
+      return @bridge.get(v_s, "text")
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// The generated overlay has a deliberately restricted M/L path grammar.
@@ -295,12 +352,48 @@ fn town_street_draw_entry(
 }
 
 ///|
-extern "js" fn town_street_entry_paint(
+fn town_street_entry_paint(
   c : @dom.CanvasRenderingContext2D,
   ax : Double,
   ay : Double,
   bx : Double,
   by : Double,
   zoom : Double,
-) -> Unit =
-  #| (c,ax,ay,bx,by,z)=>{c.save();c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.strokeStyle='#d7c5a3';c.lineWidth=5*z;c.lineCap='round';c.stroke();c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_ax : @bridge.V,
+        v_ay : @bridge.V,
+        v_bx : @bridge.V,
+        v_by : @bridge.V,
+        v_z : @bridge.V,
+      ) => {
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "moveTo", [v_ax, v_ay]) |> ignore
+        @bridge.call(v_c, "lineTo", [v_bx, v_by]) |> ignore
+        @bridge.put(v_c, "strokeStyle", @bridge.value("#d7c5a3")) |> ignore
+        @bridge.put(
+          v_c,
+          "lineWidth",
+          @bridge.value(@bridge.number(@bridge.value(5)) * @bridge.number(v_z)),
+        )
+        |> ignore
+        @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.call(v_c, "stroke", []) |> ignore
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(ax),
+        @bridge.value(ay),
+        @bridge.value(bx),
+        @bridge.value(by),
+        @bridge.value(zoom),
+      ],
+    ),
+  )
+}

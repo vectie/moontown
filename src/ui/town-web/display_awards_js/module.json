@@ -1,0 +1,17 @@
+{
+  "name": "display_awards_js",
+  "path": "src/ui/coffee-display/display-awards.js",
+  "imports": [],
+  "exports": [
+    "prizeItems",
+    "awardGroups",
+    "workCaption",
+    "tickerDuration"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

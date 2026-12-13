@@ -1,0 +1,20 @@
+{
+  "name": "region_geometry_js",
+  "path": "src/ui/landmark-studio/web/region-geometry.js",
+  "imports": [],
+  "exports": [
+    "camera",
+    "project",
+    "geo",
+    "register",
+    "bounds",
+    "centre",
+    "bakeAxes"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

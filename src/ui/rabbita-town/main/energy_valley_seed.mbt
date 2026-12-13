@@ -88,21 +88,53 @@ fn energy_valley_signed_variation(
 }
 
 ///|
-extern "js" fn browser_energy_valley_seed_value() -> Int32 =
-  #| () => {
-  #|   const fallback = 20260727;
-  #|   try {
-  #|     const url = new URL(globalThis.location?.href || "http://local/");
-  #|     const querySeed = url.searchParams.get("seed");
-  #|     if (querySeed) {
-  #|       const parsed = Number.parseInt(querySeed, 10);
-  #|       return Number.isFinite(parsed) ? parsed : fallback;
-  #|     }
-  #|     return fallback;
-  #|   } catch (_) {
-  #|     return fallback;
-  #|   }
-  #| }
+fn browser_energy_valley_seed_value() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_fallback : @bridge.V = @bridge.value(20260727)
+      match
+        @bridge.attempt(() => {
+          let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            @bridge.alternative(
+              @bridge.get(
+                @bridge.get(@bridge.global("globalThis"), "location"),
+                "href",
+              ),
+              () => @bridge.value("http://local/"),
+            ),
+          ])
+          let v_query_seed : @bridge.V = @bridge.call(
+            @bridge.get(v_url, "searchParams"),
+            "get",
+            [@bridge.value("seed")],
+          )
+          if @bridge.truth(v_query_seed) {
+            let v_parsed : @bridge.V = @bridge.call(
+              @bridge.global("Number"),
+              "parseInt",
+              [v_query_seed, @bridge.value(10)],
+            )
+            return Some(
+              if @bridge.truth(
+                  @bridge.call(@bridge.global("Number"), "isFinite", [v_parsed]),
+                ) {
+                v_parsed
+              } else {
+                v_fallback
+              },
+            )
+          }
+          return Some(v_fallback)
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return v_fallback
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn active_energy_valley_seed() -> Int32 {

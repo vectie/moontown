@@ -1,0 +1,15 @@
+{
+  "name": "coffee_themes_js",
+  "path": "src/ui/rabbita-town/coffee-themes.js",
+  "imports": [],
+  "exports": [
+    "isWarmEvent",
+    "creationGuide"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

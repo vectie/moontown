@@ -4,8 +4,25 @@ struct ImportedSurfaceScheduler {
 }
 
 ///|
-extern "js" fn imported_surface_verified_download() -> ImportedOutputDownload =
-  #| () => ({ ok: true, message: "", bytes: new TextEncoder().encode("x".repeat(42)) })
+fn imported_surface_verified_download() -> ImportedOutputDownload {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.object([
+        ("ok", @bridge.value(true)),
+        ("message", @bridge.value("")),
+        (
+          "bytes",
+          @bridge.call(
+            @bridge.construct(@bridge.global("TextEncoder"), []),
+            "encode",
+            [@bridge.call(@bridge.value("x"), "repeat", [@bridge.value(42)])],
+          ),
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn imported_surface_pending_model() -> Model {

@@ -229,69 +229,200 @@ test "Line 17 exit detail starts only at close zoom" {
 }
 
 ///|
-extern "js" fn native_schematic_test_install_asset() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__moontownEnergyValleyTransport",
-  #|   ];
-  #|   globalThis.__moontownNativeSchematicTestDescriptors = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   const semanticRow = ".".repeat(256);
-  #|   const presentationRows = Array(144).fill(semanticRow);
-  #|   presentationRows[7] =
-  #|     semanticRow.slice(0, 4) + "PSA" + semanticRow.slice(7);
-  #|   globalThis.__wenyuReferenceRoadGraph = {
-  #|     schema: "moontown.wenyu_road_graph.v1",
-  #|     rows: Array(144).fill(semanticRow),
-  #|     presentationRows,
-  #|     line17: {
-  #|       path: [[203000, 57000], [192000, 76000], [181000, 97000]],
-  #|       stations: [
-  #|         {
-  #|           name: "未来科学城北站",
-  #|           xMillis: 203000,
-  #|           yMillis: 57000,
-  #|           exits: [{
-  #|             label: "A",
-  #|             destination: "英才北一街",
-  #|             xMillis: 202200,
-  #|             yMillis: 56700,
-  #|           }],
-  #|         },
-  #|         {
-  #|           name: "未来科学城站",
-  #|           xMillis: 181000,
-  #|           yMillis: 97000,
-  #|           exits: [{
-  #|             label: "B",
-  #|             destination: "能源谷核心区",
-  #|             xMillis: 181800,
-  #|             yMillis: 97400,
-  #|           }],
-  #|         },
-  #|       ],
-  #|     },
-  #|   };
-  #|   delete globalThis.__moontownEnergyValleyTransport;
-  #| }
+fn native_schematic_test_install_asset() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__moontownEnergyValleyTransport"),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownNativeSchematicTestDescriptors",
+          @bridge.construct(@bridge.global("Map"), [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ]),
+        )
+        |> ignore
+        let v_semantic_row : @bridge.V = @bridge.call(
+          @bridge.value("."),
+          "repeat",
+          [@bridge.value(256)],
+        )
+        let v_presentation_rows : @bridge.V = @bridge.call(
+          @bridge.invoke(@bridge.global("Array"), [@bridge.value(144)]),
+          "fill",
+          [v_semantic_row],
+        )
+        @bridge.put(
+          v_presentation_rows,
+          @bridge.text(@bridge.value(7)),
+          @bridge.add(
+            @bridge.add(
+              @bridge.call(v_semantic_row, "slice", [
+                @bridge.value(0),
+                @bridge.value(4),
+              ]),
+              @bridge.value("PSA"),
+            ),
+            @bridge.call(v_semantic_row, "slice", [@bridge.value(7)]),
+          ),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+          @bridge.object([
+            ("schema", @bridge.value("moontown.wenyu_road_graph.v1")),
+            (
+              "rows",
+              @bridge.call(
+                @bridge.invoke(@bridge.global("Array"), [@bridge.value(144)]),
+                "fill",
+                [v_semantic_row],
+              ),
+            ),
+            ("presentationRows", v_presentation_rows),
+            (
+              "line17",
+              @bridge.object([
+                (
+                  "path",
+                  @bridge.list([
+                    @bridge.list([@bridge.value(203000), @bridge.value(57000)]),
+                    @bridge.list([@bridge.value(192000), @bridge.value(76000)]),
+                    @bridge.list([@bridge.value(181000), @bridge.value(97000)]),
+                  ]),
+                ),
+                (
+                  "stations",
+                  @bridge.list([
+                    @bridge.object([
+                      ("name", @bridge.value("未来科学城北站")),
+                      ("xMillis", @bridge.value(203000)),
+                      ("yMillis", @bridge.value(57000)),
+                      (
+                        "exits",
+                        @bridge.list([
+                          @bridge.object([
+                            ("label", @bridge.value("A")),
+                            ("destination", @bridge.value("英才北一街")),
+                            ("xMillis", @bridge.value(202200)),
+                            ("yMillis", @bridge.value(56700)),
+                          ]),
+                        ]),
+                      ),
+                    ]),
+                    @bridge.object([
+                      ("name", @bridge.value("未来科学城站")),
+                      ("xMillis", @bridge.value(181000)),
+                      ("yMillis", @bridge.value(97000)),
+                      (
+                        "exits",
+                        @bridge.list([
+                          @bridge.object([
+                            ("label", @bridge.value("B")),
+                            ("destination", @bridge.value("能源谷核心区")),
+                            ("xMillis", @bridge.value(181800)),
+                            ("yMillis", @bridge.value(97400)),
+                          ]),
+                        ]),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ]),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyTransport",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn native_schematic_test_invalidate_presentation_rows() -> Unit =
-  #| () => { globalThis.__wenyuReferenceRoadGraph.presentationRows[0] = "."; }
+fn native_schematic_test_invalidate_presentation_rows() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__wenyuReferenceRoadGraph",
+            ),
+            "presentationRows",
+          ),
+          @bridge.text(@bridge.value(0)),
+          @bridge.value("."),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn native_schematic_test_restore_asset() -> Unit =
-  #| () => {
-  #|   const saved = globalThis.__moontownNativeSchematicTestDescriptors;
-  #|   if (!saved) return;
-  #|   for (const [name, descriptor] of saved) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownNativeSchematicTestDescriptors;
-  #| }
+fn native_schematic_test_restore_asset() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_saved : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownNativeSchematicTestDescriptors",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_saved))) {
+          return @bridge.missing
+        }
+        for item_101 in @bridge.entries(v_saved) {
+          let group_112 : @bridge.V = item_101
+          let v_name : @bridge.V = @bridge.get(group_112, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_112, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownNativeSchematicTestDescriptors",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "native schematic bridge accepts ranked roads and two Line 17 stations" {

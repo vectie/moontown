@@ -1,0 +1,16 @@
+{
+  "name": "miniapp_session_retention_mjs",
+  "path": "scripts/miniapp-session-retention.mjs",
+  "imports": [],
+  "exports": [
+    "MAX_MINIAPP_SESSIONS",
+    "pruneMiniappSessions",
+    "authorizeMiniappRequest"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

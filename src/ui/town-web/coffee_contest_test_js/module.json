@@ -1,0 +1,74 @@
+{
+  "name": "coffee_contest_test_js",
+  "path": "src/ui/rabbita-town/coffee-contest.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./coffee-contest.js",
+      "items": {
+        "labelPng": "labelPng",
+        "csvCell": "csvCell",
+        "creativeEndpoint": "creativeEndpoint",
+        "votingRows": "votingRows",
+        "creationPhase": "creationPhase",
+        "generationCredits": "generationCredits",
+        "generationStatus": "generationStatus",
+        "originalImage": "originalImage"
+      }
+    },
+    {
+      "source": "./coffee-contest.js",
+      "items": {
+        "generationPrompt": "generationPrompt",
+        "DEFAULT_PROMPT": "DEFAULT_PROMPT",
+        "personalWorks": "personalWorks"
+      }
+    },
+    {
+      "source": "./coffee-claim.js",
+      "items": {
+        "claimGroup": "claimGroup"
+      }
+    },
+    {
+      "source": "./coffee-share.js",
+      "items": {
+        "suggestedTitle": "suggestedTitle",
+        "publicShareLink": "publicShareLink",
+        "shareableEntry": "shareableEntry",
+        "shareCaption": "shareCaption"
+      }
+    },
+    {
+      "source": "./coffee-drafts.js",
+      "items": {
+        "draftStore": "draftStore",
+        "nicknameKey": "nicknameKey"
+      }
+    },
+    {
+      "source": "./coffee-qr.js",
+      "items": {
+        "matrix": "matrix"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,12 @@
+{
+  "name": "login_js",
+  "path": "src/ui/town-web/pages/login.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

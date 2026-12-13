@@ -1,25 +1,114 @@
 ///|
-extern "js" fn ground_cache_test_context() -> @dom.CanvasRenderingContext2D =
-  #| () => {
-  #|   globalThis.__groundTestSaved={document:globalThis.document,location:globalThis.location,cache:globalThis.__wenyuGroundCache,active:globalThis.__wenyuGroundCacheActive};
-  #|   const ctx={getTransform:()=>({a:2,b:0}),setTransform(){},drawImage(){},clearRect(){}};
-  #|   globalThis.document={documentElement:{dataset:{}},createElement:()=>({getContext:()=>ctx})};
-  #|   globalThis.location={search:''};delete globalThis.__wenyuGroundCache;
-  #|   return ctx;
-  #| }
+fn ground_cache_test_context() -> @dom.CanvasRenderingContext2D {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__groundTestSaved",
+        @bridge.object([
+          ("document", @bridge.get(@bridge.global("globalThis"), "document")),
+          ("location", @bridge.get(@bridge.global("globalThis"), "location")),
+          (
+            "cache",
+            @bridge.get(@bridge.global("globalThis"), "__wenyuGroundCache"),
+          ),
+          (
+            "active",
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__wenyuGroundCacheActive",
+            ),
+          ),
+        ]),
+      )
+      |> ignore
+      let v_ctx : @bridge.V = @bridge.object([
+        (
+          "getTransform",
+          @bridge.value(() => {
+            @bridge.object([("a", @bridge.value(2)), ("b", @bridge.value(0))])
+          }),
+        ),
+        ("setTransform", @bridge.value(() => @bridge.missing)),
+        ("drawImage", @bridge.value(() => @bridge.missing)),
+        ("clearRect", @bridge.value(() => @bridge.missing)),
+      ])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "document",
+        @bridge.object([
+          ("documentElement", @bridge.object([("dataset", @bridge.object([]))])),
+          (
+            "createElement",
+            @bridge.value(() => {
+              @bridge.object([
+                ("getContext", @bridge.value(() => { return v_ctx })),
+              ])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "location",
+        @bridge.object([("search", @bridge.value(""))]),
+      )
+      |> ignore
+      @bridge.remove(@bridge.global("globalThis"), "__wenyuGroundCache")
+      |> ignore
+      return v_ctx
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn ground_cache_test_world() -> @energy_valley_contract.CompiledTownWorld =
-  #| () => ({})
+fn ground_cache_test_world() -> @energy_valley_contract.CompiledTownWorld {
+  @bridge.invoke(@bridge.value(() => @bridge.object([])), []).cast()
+}
 
 ///|
-extern "js" fn ground_cache_test_restore() -> Unit =
-  #| () => {
-  #|   const saved=globalThis.__groundTestSaved;
-  #|   globalThis.document=saved.document;globalThis.location=saved.location;
-  #|   globalThis.__wenyuGroundCache=saved.cache;globalThis.__wenyuGroundCacheActive=saved.active;
-  #|   delete globalThis.__groundTestSaved;
-  #| }
+fn ground_cache_test_restore() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_saved : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__groundTestSaved",
+        )
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "document",
+          @bridge.get(v_saved, "document"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "location",
+          @bridge.get(v_saved, "location"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuGroundCache",
+          @bridge.get(v_saved, "cache"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuGroundCacheActive",
+          @bridge.get(v_saved, "active"),
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__groundTestSaved")
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "ground cache preserves pan overscan and invalidates visual inputs" {

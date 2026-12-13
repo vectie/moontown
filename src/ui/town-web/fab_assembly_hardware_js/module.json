@@ -1,0 +1,21 @@
+{
+  "name": "fab_assembly_hardware_js",
+  "path": "src/ui/landmark-studio/web/fab-assembly-hardware.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    }
+  ],
+  "exports": [
+    "addAssembly"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "town_space_loader_js",
+  "path": "src/ui/landmark-studio/web/town-space-loader.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [
+    "./town-space.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -1,0 +1,33 @@
+{
+  "name": "communication_hall_replay_test_mjs",
+  "path": "src/ui/rabbita-town/communication-hall-replay.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./communication-hall-replay.js",
+      "items": {
+        "assignDesks": "assignDesks",
+        "participants": "participants",
+        "replayFrames": "replayFrames"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

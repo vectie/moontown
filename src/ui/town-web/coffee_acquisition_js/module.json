@@ -1,0 +1,16 @@
+{
+  "name": "coffee_acquisition_js",
+  "path": "src/ui/rabbita-town/coffee-acquisition.js",
+  "imports": [],
+  "exports": [
+    "acquisitionFrom",
+    "firstAcquisition",
+    "loginContact"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

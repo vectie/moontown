@@ -1,0 +1,53 @@
+{
+  "name": "pack_material_groups_test_js",
+  "path": "src/ui/rabbita-town/pack_material_groups.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "subjectKey": "subjectKey"
+      }
+    },
+    {
+      "source": "./pack_material_groups.js",
+      "items": {
+        "discoverMaterialGroups": "discoverMaterialGroups",
+        "materialGroupSignature": "materialGroupSignature",
+        "reviewMaterialGroup": "reviewMaterialGroup",
+        "assertCurrentMaterialReview": "assertCurrentMaterialReview",
+        "attachMaterialReview": "attachMaterialReview"
+      }
+    },
+    {
+      "source": "./pack_bridge_panel.js",
+      "items": {
+        "installPackBridgePanel": "installPackBridgePanel"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

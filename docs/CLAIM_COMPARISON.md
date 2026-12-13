@@ -122,13 +122,13 @@ moon -C /absolute/moontown --target-dir /absolute/external-build \
   build src/cmd/claim_compare --target native --frozen --strip -j 1
 moon -C /absolute/moontown --target-dir /absolute/external-build \
   test src/claim_comparison --target native --frozen --strip -j 1
-python scripts/verify-claim-comparison.py /absolute/claim_compare.exe /absolute/new-test-output
+moon run scripts/verify-claim-comparison.mbtx -- /absolute/claim_compare.exe /absolute/new-test-output
 ```
 
 The delivery BUILD.md gives the exact environment, lock, space check, dependencies
 and executable path. The black-box tests exercise grouping, literal identities,
 source changes, quoting/UTF-8, output escaping, malformed and bounded inputs. The
-Python verifier invokes the actual native executable, checks fixture output and
+MoonBit verifier invokes the actual native executable, checks fixture output and
 hashes, failure exit/stdout behavior, source boundaries and unchanged sample files.
 No graphical UI, live Book/provider/daemon, full-root suite or production service
 is qualified by these focused checks.

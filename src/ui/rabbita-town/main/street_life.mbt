@@ -303,15 +303,109 @@ fn street_life_frame(
 }
 
 ///|
-extern "js" fn street_life_visible() -> Bool =
-  #| ()=> !document.hidden && !globalThis.__moontownStudioOpen &&
-  #| !globalThis.__moontownGoldenValleyCamera?.streetOverview &&
-  #| !document.querySelector('[role="dialog"][aria-modal="true"],.neighborhood-panel')
+fn street_life_visible() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.and_then(
+          @bridge.and_then(
+            @bridge.value(
+              !@bridge.truth(@bridge.get(@bridge.global("document"), "hidden")),
+            ),
+            () => {
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownStudioOpen",
+                  ),
+                ),
+              )
+            },
+          ),
+          () => {
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownGoldenValleyCamera",
+                  ),
+                  "streetOverview",
+                ),
+              ),
+            )
+          },
+        ),
+        () => {
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.call(@bridge.global("document"), "querySelector", [
+                @bridge.value(
+                  "[role=\"dialog\"][aria-modal=\"true\"],.neighborhood-panel",
+                ),
+              ]),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn street_life_scene_visible() -> Bool =
-  #| ()=> !globalThis.__moontownStudioOpen && !globalThis.__moontownGoldenValleyCamera?.streetOverview
+fn street_life_scene_visible() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.value(
+          !@bridge.truth(
+            @bridge.get(@bridge.global("globalThis"), "__moontownStudioOpen"),
+          ),
+        ),
+        () => {
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moontownGoldenValleyCamera",
+                ),
+                "streetOverview",
+              ),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn street_life_readout(raw : String) -> Unit =
-  #| raw=>{const c=document.getElementById('energy-valley-canvas');if(c){c.dataset.streetLife=raw;c.dataset.streetLifeSource='decorative-local';}}
+fn street_life_readout(raw : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_raw : @bridge.V) => {
+        let v_c : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("energy-valley-canvas")],
+        )
+        if @bridge.truth(v_c) {
+          @bridge.put(@bridge.get(v_c, "dataset"), "streetLife", v_raw)
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_c, "dataset"),
+            "streetLifeSource",
+            @bridge.value("decorative-local"),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(raw)],
+    ),
+  )
+}

@@ -1,0 +1,33 @@
+{
+  "name": "coffee_acquisition_test_js",
+  "path": "src/ui/rabbita-town/coffee-acquisition.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./coffee-acquisition.js",
+      "items": {
+        "acquisitionFrom": "acquisitionFrom",
+        "firstAcquisition": "firstAcquisition",
+        "loginContact": "loginContact"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

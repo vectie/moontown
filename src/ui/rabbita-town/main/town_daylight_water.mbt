@@ -72,33 +72,792 @@ fn town_daylight_draw_water(
 }
 
 ///|
-extern "js" fn town_water_texture_ready() -> Bool =
-  #| ()=>Boolean(globalThis.__townSunnyWater && globalThis.__townSunnyWater.source===globalThis.__wenyuReferenceLabels?.rows)
+fn town_water_texture_ready() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.invoke(@bridge.global("Boolean"), [
+        @bridge.and_then(
+          @bridge.get(@bridge.global("globalThis"), "__townSunnyWater"),
+          () => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(
+                  @bridge.get(@bridge.global("globalThis"), "__townSunnyWater"),
+                  "source",
+                ),
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__wenyuReferenceLabels",
+                  ),
+                  "rows",
+                ),
+              ),
+            )
+          },
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// One bounded 1024×576 color texture and one exact native-grid clip, shared by
 /// every camera. Only this paint transport touches pixels, never source assets.
-extern "js" fn town_water_texture_prepare_ffi(
-  distance : FixedArray[Double],
-) -> Unit =
-  #| d=>{
-  #| const w=256,h=144,s=4,canvas=document.createElement('canvas');canvas.width=w*s;canvas.height=h*s;
-  #| const c=canvas.getContext('2d'),data=c.createImageData(w*s,h*s),mask=new Path2D(),ripples=[];
-  #| const at=(x,y)=>d[Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x))];
-  #| const stops=[[0,[238,221,184]],[.28,[145,214,189]],[.6,[103,207,206]],[1.3,[49,159,200]],[4,[34,111,158]]];
-  #| for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  #| if(d[y*w+x]===0)continue;if(x===0||d[y*w+x-1]===0){let end=x+1;while(end<w&&d[y*w+end]>0)end++;mask.rect(x,y,end-x,1);}
-  #| if(d[y*w+x]>2&&(x*37+y*19)%71===0){const gx=at(x+1,y)-at(x-1,y),gy=at(x,y+1)-at(x,y-1),n=Math.hypot(gx,gy);let tx=n>0?gy/n:.3,ty=n>0?-gx/n:.95;if(ty<0){tx=-tx;ty=-ty;}ripples.push([x+.5,y+.5,tx,ty]);}
-  #| for(let py=0;py<s;py++)for(let px=0;px<s;px++){
-  #| const wx=x+(px+.5)/s,wy=y+(py+.5)/s,fx=wx-.5,fy=wy-.5,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy;
-  #| const depth=Math.max(0,(at(ix,iy)*(1-u)+at(ix+1,iy)*u)*(1-v)+(at(ix,iy+1)*(1-u)+at(ix+1,iy+1)*u)*v-.5);
-  #| let k=1;while(k<stops.length-1&&depth>stops[k][0])k++;
-  #| const [lo,a]=stops[k-1],[hi,b]=stops[k],t=Math.min(1,Math.max(0,(depth-lo)/(hi-lo))),f=t*t*(3-2*t);
-  #| const offset=((y*s+py)*w*s+x*s+px)*4,light=Math.sin(wx*.32+wy*.14)*1.3;
-  #| for(let ch=0;ch<3;ch++)data.data[offset+ch]=Math.round(a[ch]+(b[ch]-a[ch])*f+light);data.data[offset+3]=255;
-  #| }}
-  #| c.putImageData(data,0,0);globalThis.__townSunnyWater={source:globalThis.__wenyuReferenceLabels?.rows,canvas,mask,ripples,d};
-  #| }
+fn town_water_texture_prepare_ffi(distance : FixedArray[Double]) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_d : @bridge.V) => {
+        let v_w : @bridge.V = @bridge.value(256)
+        let v_h : @bridge.V = @bridge.value(144)
+        let v_s : @bridge.V = @bridge.value(4)
+        let v_canvas : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "createElement",
+          [@bridge.value("canvas")],
+        )
+        @bridge.put(
+          v_canvas,
+          "width",
+          @bridge.value(@bridge.number(v_w) * @bridge.number(v_s)),
+        )
+        |> ignore
+        @bridge.put(
+          v_canvas,
+          "height",
+          @bridge.value(@bridge.number(v_h) * @bridge.number(v_s)),
+        )
+        |> ignore
+        let v_c : @bridge.V = @bridge.call(v_canvas, "getContext", [
+          @bridge.value("2d"),
+        ])
+        let v_data : @bridge.V = @bridge.call(v_c, "createImageData", [
+          @bridge.value(@bridge.number(v_w) * @bridge.number(v_s)),
+          @bridge.value(@bridge.number(v_h) * @bridge.number(v_s)),
+        ])
+        let v_mask : @bridge.V = @bridge.construct(@bridge.global("Path2D"), [])
+        let v_ripples : @bridge.V = @bridge.list([])
+        let v_at : @bridge.V = @bridge.value((v_x : @bridge.V, v_y : @bridge.V) => {
+          @bridge.get(
+            v_d,
+            @bridge.text(
+              @bridge.add(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.call(@bridge.global("Math"), "max", [
+                      @bridge.value(0),
+                      @bridge.call(@bridge.global("Math"), "min", [
+                        @bridge.value(
+                          @bridge.number(v_h) - @bridge.number(@bridge.value(1)),
+                        ),
+                        v_y,
+                      ]),
+                    ]),
+                  ) *
+                  @bridge.number(v_w),
+                ),
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(0),
+                  @bridge.call(@bridge.global("Math"), "min", [
+                    @bridge.value(
+                      @bridge.number(v_w) - @bridge.number(@bridge.value(1)),
+                    ),
+                    v_x,
+                  ]),
+                ]),
+              ),
+            ),
+          )
+        })
+        let v_stops : @bridge.V = @bridge.list([
+          @bridge.list([
+            @bridge.value(0),
+            @bridge.list([
+              @bridge.value(238),
+              @bridge.value(221),
+              @bridge.value(184),
+            ]),
+          ]),
+          @bridge.list([
+            @bridge.value(0.28),
+            @bridge.list([
+              @bridge.value(145),
+              @bridge.value(214),
+              @bridge.value(189),
+            ]),
+          ]),
+          @bridge.list([
+            @bridge.value(0.6),
+            @bridge.list([
+              @bridge.value(103),
+              @bridge.value(207),
+              @bridge.value(206),
+            ]),
+          ]),
+          @bridge.list([
+            @bridge.value(1.3),
+            @bridge.list([
+              @bridge.value(49),
+              @bridge.value(159),
+              @bridge.value(200),
+            ]),
+          ]),
+          @bridge.list([
+            @bridge.value(4),
+            @bridge.list([
+              @bridge.value(34),
+              @bridge.value(111),
+              @bridge.value(158),
+            ]),
+          ]),
+        ])
+        {
+          let mut v_y : @bridge.V = @bridge.value(0)
+          let mut first_383 = true
+          while true {
+            if first_383 {
+              first_383 = false
+            } else {
+              ({
+                let prior = v_y
+                ({
+                  v_y = @bridge.add(v_y, @bridge.value(1))
+                  v_y
+                })
+                |> ignore
+                prior
+              })
+              |> ignore
+            }
+            if !@bridge.truth(@bridge.value(@bridge.compare(v_y, v_h, "<"))) {
+              break
+            }
+            let mut v_x : @bridge.V = @bridge.value(0)
+            let mut first_403 = true
+            while true {
+              if first_403 {
+                first_403 = false
+              } else {
+                ({
+                  let prior = v_x
+                  ({
+                    v_x = @bridge.add(v_x, @bridge.value(1))
+                    v_x
+                  })
+                  |> ignore
+                  prior
+                })
+                |> ignore
+              }
+              if !@bridge.truth(@bridge.value(@bridge.compare(v_x, v_w, "<"))) {
+                break
+              }
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(
+                        v_d,
+                        @bridge.text(
+                          @bridge.add(
+                            @bridge.value(
+                              @bridge.number(v_y) * @bridge.number(v_w),
+                            ),
+                            v_x,
+                          ),
+                        ),
+                      ),
+                      @bridge.value(0),
+                    ),
+                  ),
+                ) {
+                continue
+              }
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(@bridge.equal(v_x, @bridge.value(0))),
+                    () => {
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(
+                            v_d,
+                            @bridge.text(
+                              @bridge.value(
+                                @bridge.number(
+                                  @bridge.add(
+                                    @bridge.value(
+                                      @bridge.number(v_y) * @bridge.number(v_w),
+                                    ),
+                                    v_x,
+                                  ),
+                                ) -
+                                @bridge.number(@bridge.value(1)),
+                              ),
+                            ),
+                          ),
+                          @bridge.value(0),
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                let mut v_end : @bridge.V = @bridge.add(v_x, @bridge.value(1))
+                while @bridge.truth(
+                        @bridge.and_then(
+                          @bridge.value(@bridge.compare(v_end, v_w, "<")),
+                          () => {
+                            @bridge.value(
+                              @bridge.compare(
+                                @bridge.get(
+                                  v_d,
+                                  @bridge.text(
+                                    @bridge.add(
+                                      @bridge.value(
+                                        @bridge.number(v_y) *
+                                        @bridge.number(v_w),
+                                      ),
+                                      v_end,
+                                    ),
+                                  ),
+                                ),
+                                @bridge.value(0),
+                                ">",
+                              ),
+                            )
+                          },
+                        ),
+                      ) {
+                  ({
+                    let prior = v_end
+                    ({
+                      v_end = @bridge.add(v_end, @bridge.value(1))
+                      v_end
+                    })
+                    |> ignore
+                    prior
+                  })
+                  |> ignore
+                }
+                @bridge.call(v_mask, "rect", [
+                  v_x,
+                  v_y,
+                  @bridge.value(@bridge.number(v_end) - @bridge.number(v_x)),
+                  @bridge.value(1),
+                ])
+                |> ignore
+              }
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(
+                          v_d,
+                          @bridge.text(
+                            @bridge.add(
+                              @bridge.value(
+                                @bridge.number(v_y) * @bridge.number(v_w),
+                              ),
+                              v_x,
+                            ),
+                          ),
+                        ),
+                        @bridge.value(2),
+                        ">",
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.value(
+                            @bridge.number(
+                              @bridge.add(
+                                @bridge.value(
+                                  @bridge.number(v_x) *
+                                  @bridge.number(@bridge.value(37)),
+                                ),
+                                @bridge.value(
+                                  @bridge.number(v_y) *
+                                  @bridge.number(@bridge.value(19)),
+                                ),
+                              ),
+                            ) %
+                            @bridge.number(@bridge.value(71)),
+                          ),
+                          @bridge.value(0),
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                let v_gx : @bridge.V = @bridge.value(
+                  @bridge.number(
+                    @bridge.invoke(v_at, [
+                      @bridge.add(v_x, @bridge.value(1)),
+                      v_y,
+                    ]),
+                  ) -
+                  @bridge.number(
+                    @bridge.invoke(v_at, [
+                      @bridge.value(
+                        @bridge.number(v_x) - @bridge.number(@bridge.value(1)),
+                      ),
+                      v_y,
+                    ]),
+                  ),
+                )
+                let v_gy : @bridge.V = @bridge.value(
+                  @bridge.number(
+                    @bridge.invoke(v_at, [
+                      v_x,
+                      @bridge.add(v_y, @bridge.value(1)),
+                    ]),
+                  ) -
+                  @bridge.number(
+                    @bridge.invoke(v_at, [
+                      v_x,
+                      @bridge.value(
+                        @bridge.number(v_y) - @bridge.number(@bridge.value(1)),
+                      ),
+                    ]),
+                  ),
+                )
+                let v_n : @bridge.V = @bridge.call(
+                  @bridge.global("Math"),
+                  "hypot",
+                  [v_gx, v_gy],
+                )
+                let mut v_tx : @bridge.V = if @bridge.truth(
+                    @bridge.value(@bridge.compare(v_n, @bridge.value(0), ">")),
+                  ) {
+                  @bridge.value(@bridge.number(v_gy) / @bridge.number(v_n))
+                } else {
+                  @bridge.value(0.3)
+                }
+                let mut v_ty : @bridge.V = if @bridge.truth(
+                    @bridge.value(@bridge.compare(v_n, @bridge.value(0), ">")),
+                  ) {
+                  @bridge.value(
+                    @bridge.number(@bridge.value(-@bridge.number(v_gx))) /
+                    @bridge.number(v_n),
+                  )
+                } else {
+                  @bridge.value(0.95)
+                }
+                if @bridge.truth(
+                    @bridge.value(@bridge.compare(v_ty, @bridge.value(0), "<")),
+                  ) {
+                  ({
+                    v_tx = @bridge.value(-@bridge.number(v_tx))
+                    v_tx
+                  })
+                  |> ignore
+                  ({
+                    v_ty = @bridge.value(-@bridge.number(v_ty))
+                    v_ty
+                  })
+                  |> ignore
+                }
+                @bridge.call(v_ripples, "push", [
+                  @bridge.list([
+                    @bridge.add(v_x, @bridge.value(0.5)),
+                    @bridge.add(v_y, @bridge.value(0.5)),
+                    v_tx,
+                    v_ty,
+                  ]),
+                ])
+                |> ignore
+              }
+              let mut v_py : @bridge.V = @bridge.value(0)
+              let mut first_746 = true
+              while true {
+                if first_746 {
+                  first_746 = false
+                } else {
+                  ({
+                    let prior = v_py
+                    ({
+                      v_py = @bridge.add(v_py, @bridge.value(1))
+                      v_py
+                    })
+                    |> ignore
+                    prior
+                  })
+                  |> ignore
+                }
+                if !@bridge.truth(
+                    @bridge.value(@bridge.compare(v_py, v_s, "<")),
+                  ) {
+                  break
+                }
+                let mut v_px : @bridge.V = @bridge.value(0)
+                let mut first_769 = true
+                while true {
+                  if first_769 {
+                    first_769 = false
+                  } else {
+                    ({
+                      let prior = v_px
+                      ({
+                        v_px = @bridge.add(v_px, @bridge.value(1))
+                        v_px
+                      })
+                      |> ignore
+                      prior
+                    })
+                    |> ignore
+                  }
+                  if !@bridge.truth(
+                      @bridge.value(@bridge.compare(v_px, v_s, "<")),
+                    ) {
+                    break
+                  }
+                  let v_wx : @bridge.V = @bridge.add(
+                    v_x,
+                    @bridge.value(
+                      @bridge.number(@bridge.add(v_px, @bridge.value(0.5))) /
+                      @bridge.number(v_s),
+                    ),
+                  )
+                  let v_wy : @bridge.V = @bridge.add(
+                    v_y,
+                    @bridge.value(
+                      @bridge.number(@bridge.add(v_py, @bridge.value(0.5))) /
+                      @bridge.number(v_s),
+                    ),
+                  )
+                  let v_fx : @bridge.V = @bridge.value(
+                    @bridge.number(v_wx) - @bridge.number(@bridge.value(0.5)),
+                  )
+                  let v_fy : @bridge.V = @bridge.value(
+                    @bridge.number(v_wy) - @bridge.number(@bridge.value(0.5)),
+                  )
+                  let v_ix : @bridge.V = @bridge.call(
+                    @bridge.global("Math"),
+                    "floor",
+                    [v_fx],
+                  )
+                  let v_iy : @bridge.V = @bridge.call(
+                    @bridge.global("Math"),
+                    "floor",
+                    [v_fy],
+                  )
+                  let v_u : @bridge.V = @bridge.value(
+                    @bridge.number(v_fx) - @bridge.number(v_ix),
+                  )
+                  let v_v : @bridge.V = @bridge.value(
+                    @bridge.number(v_fy) - @bridge.number(v_iy),
+                  )
+                  let v_depth : @bridge.V = @bridge.call(
+                    @bridge.global("Math"),
+                    "max",
+                    [
+                      @bridge.value(0),
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.add(
+                            @bridge.value(
+                              @bridge.number(
+                                @bridge.add(
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.invoke(v_at, [v_ix, v_iy]),
+                                    ) *
+                                    @bridge.number(
+                                      @bridge.value(
+                                        @bridge.number(@bridge.value(1)) -
+                                        @bridge.number(v_u),
+                                      ),
+                                    ),
+                                  ),
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.invoke(v_at, [
+                                        @bridge.add(v_ix, @bridge.value(1)),
+                                        v_iy,
+                                      ]),
+                                    ) *
+                                    @bridge.number(v_u),
+                                  ),
+                                ),
+                              ) *
+                              @bridge.number(
+                                @bridge.value(
+                                  @bridge.number(@bridge.value(1)) -
+                                  @bridge.number(v_v),
+                                ),
+                              ),
+                            ),
+                            @bridge.value(
+                              @bridge.number(
+                                @bridge.add(
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.invoke(v_at, [
+                                        v_ix,
+                                        @bridge.add(v_iy, @bridge.value(1)),
+                                      ]),
+                                    ) *
+                                    @bridge.number(
+                                      @bridge.value(
+                                        @bridge.number(@bridge.value(1)) -
+                                        @bridge.number(v_u),
+                                      ),
+                                    ),
+                                  ),
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.invoke(v_at, [
+                                        @bridge.add(v_ix, @bridge.value(1)),
+                                        @bridge.add(v_iy, @bridge.value(1)),
+                                      ]),
+                                    ) *
+                                    @bridge.number(v_u),
+                                  ),
+                                ),
+                              ) *
+                              @bridge.number(v_v),
+                            ),
+                          ),
+                        ) -
+                        @bridge.number(@bridge.value(0.5)),
+                      ),
+                    ],
+                  )
+                  let mut v_k : @bridge.V = @bridge.value(1)
+                  while @bridge.truth(
+                          @bridge.and_then(
+                            @bridge.value(
+                              @bridge.compare(
+                                v_k,
+                                @bridge.value(
+                                  @bridge.number(@bridge.get(v_stops, "length")) -
+                                  @bridge.number(@bridge.value(1)),
+                                ),
+                                "<",
+                              ),
+                            ),
+                            () => {
+                              @bridge.value(
+                                @bridge.compare(
+                                  v_depth,
+                                  @bridge.get(
+                                    @bridge.get(v_stops, @bridge.text(v_k)),
+                                    @bridge.text(@bridge.value(0)),
+                                  ),
+                                  ">",
+                                ),
+                              )
+                            },
+                          ),
+                        ) {
+                    ({
+                      let prior = v_k
+                      ({
+                        v_k = @bridge.add(v_k, @bridge.value(1))
+                        v_k
+                      })
+                      |> ignore
+                      prior
+                    })
+                    |> ignore
+                  }
+                  let group_1066 : @bridge.V = @bridge.get(
+                    v_stops,
+                    @bridge.text(
+                      @bridge.value(
+                        @bridge.number(v_k) - @bridge.number(@bridge.value(1)),
+                      ),
+                    ),
+                  )
+                  let v_lo : @bridge.V = @bridge.get(group_1066, "0")
+                  let v_a : @bridge.V = @bridge.get(group_1066, "1")
+                  let group_1084 : @bridge.V = @bridge.get(
+                    v_stops,
+                    @bridge.text(v_k),
+                  )
+                  let v_hi : @bridge.V = @bridge.get(group_1084, "0")
+                  let v_b : @bridge.V = @bridge.get(group_1084, "1")
+                  let v_t : @bridge.V = @bridge.call(
+                    @bridge.global("Math"),
+                    "min",
+                    [
+                      @bridge.value(1),
+                      @bridge.call(@bridge.global("Math"), "max", [
+                        @bridge.value(0),
+                        @bridge.value(
+                          @bridge.number(
+                            @bridge.value(
+                              @bridge.number(v_depth) - @bridge.number(v_lo),
+                            ),
+                          ) /
+                          @bridge.number(
+                            @bridge.value(
+                              @bridge.number(v_hi) - @bridge.number(v_lo),
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ],
+                  )
+                  let v_f : @bridge.V = @bridge.value(
+                    @bridge.number(
+                      @bridge.value(@bridge.number(v_t) * @bridge.number(v_t)),
+                    ) *
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(@bridge.value(3)) -
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(2)) *
+                            @bridge.number(v_t),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                  let v_offset : @bridge.V = @bridge.value(
+                    @bridge.number(
+                      @bridge.add(
+                        @bridge.add(
+                          @bridge.value(
+                            @bridge.number(
+                              @bridge.value(
+                                @bridge.number(
+                                  @bridge.add(
+                                    @bridge.value(
+                                      @bridge.number(v_y) * @bridge.number(v_s),
+                                    ),
+                                    v_py,
+                                  ),
+                                ) *
+                                @bridge.number(v_w),
+                              ),
+                            ) *
+                            @bridge.number(v_s),
+                          ),
+                          @bridge.value(
+                            @bridge.number(v_x) * @bridge.number(v_s),
+                          ),
+                        ),
+                        v_px,
+                      ),
+                    ) *
+                    @bridge.number(@bridge.value(4)),
+                  )
+                  let v_light : @bridge.V = @bridge.value(
+                    @bridge.number(
+                      @bridge.call(@bridge.global("Math"), "sin", [
+                        @bridge.add(
+                          @bridge.value(
+                            @bridge.number(v_wx) *
+                            @bridge.number(@bridge.value(0.32)),
+                          ),
+                          @bridge.value(
+                            @bridge.number(v_wy) *
+                            @bridge.number(@bridge.value(0.14)),
+                          ),
+                        ),
+                      ]),
+                    ) *
+                    @bridge.number(@bridge.value(1.3)),
+                  )
+                  {
+                    let mut v_ch : @bridge.V = @bridge.value(0)
+                    let mut first_1232 = true
+                    while true {
+                      if first_1232 {
+                        first_1232 = false
+                      } else {
+                        ({
+                          let prior = v_ch
+                          ({
+                            v_ch = @bridge.add(v_ch, @bridge.value(1))
+                            v_ch
+                          })
+                          |> ignore
+                          prior
+                        })
+                        |> ignore
+                      }
+                      if !@bridge.truth(
+                          @bridge.value(
+                            @bridge.compare(v_ch, @bridge.value(3), "<"),
+                          ),
+                        ) {
+                        break
+                      }
+                      @bridge.put(
+                        @bridge.get(v_data, "data"),
+                        @bridge.text(@bridge.add(v_offset, v_ch)),
+                        @bridge.call(@bridge.global("Math"), "round", [
+                          @bridge.add(
+                            @bridge.add(
+                              @bridge.get(v_a, @bridge.text(v_ch)),
+                              @bridge.value(
+                                @bridge.number(
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.get(v_b, @bridge.text(v_ch)),
+                                    ) -
+                                    @bridge.number(
+                                      @bridge.get(v_a, @bridge.text(v_ch)),
+                                    ),
+                                  ),
+                                ) *
+                                @bridge.number(v_f),
+                              ),
+                            ),
+                            v_light,
+                          ),
+                        ]),
+                      )
+                      |> ignore
+                    }
+                  }
+                  @bridge.put(
+                    @bridge.get(v_data, "data"),
+                    @bridge.text(@bridge.add(v_offset, @bridge.value(3))),
+                    @bridge.value(255),
+                  )
+                  |> ignore
+                }
+              }
+            }
+          }
+        }
+        @bridge.call(v_c, "putImageData", [
+          v_data,
+          @bridge.value(0),
+          @bridge.value(0),
+        ])
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__townSunnyWater",
+          @bridge.object([
+            (
+              "source",
+              @bridge.get(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__wenyuReferenceLabels",
+                ),
+                "rows",
+              ),
+            ),
+            ("canvas", v_canvas),
+            ("mask", v_mask),
+            ("ripples", v_ripples),
+            ("d", v_d),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(distance)],
+    ),
+  )
+}
 
 ///|
 // Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
@@ -108,39 +867,434 @@ fn town_water_texture_prepare(distance : Array[Double]) -> Unit {
 }
 
 ///|
-extern "js" fn town_water_texture_draw(
+fn town_water_texture_draw(
   c : @dom.CanvasRenderingContext2D,
   width : Int32,
   height : Int32,
-) -> Unit =
-  #| (c,w,h)=>{
-  #| const a=globalThis.__townSunnyWater,cam=globalThis.__moontownGoldenValleyCamera;if(!a||!cam?.livingRoom)return;
-  #| const z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
-  #| c.imageSmoothingEnabled=true;c.drawImage(a.canvas,0,0,256,144);c.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_c : @bridge.V, v_w : @bridge.V, v_h : @bridge.V) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_a : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__townSunnyWater",
+        )
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_a)), () => {
+              @bridge.value(!@bridge.truth(@bridge.get(v_cam, "livingRoom")))
+            }),
+          ) {
+          return @bridge.missing
+        }
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "clip", [@bridge.get(v_a, "mask")]) |> ignore
+        @bridge.put(v_c, "imageSmoothingEnabled", @bridge.value(true)) |> ignore
+        @bridge.call(v_c, "drawImage", [
+          @bridge.get(v_a, "canvas"),
+          @bridge.value(0),
+          @bridge.value(0),
+          @bridge.value(256),
+          @bridge.value(144),
+        ])
+        |> ignore
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(c), @bridge.value(width), @bridge.value(height)],
+    ),
+  )
+}
 
 ///|
 /// Separate from the cached ground: water keeps moving while the camera rests.
 /// The conservative road occupancy excludes bridge decks and road crossings.
-extern "js" fn town_water_ripples_draw_ffi(
+fn town_water_ripples_draw_ffi(
   c : @dom.CanvasRenderingContext2D,
   width : Int32,
   height : Int32,
   time : Double,
   reduced : Bool,
   road_occupied : (Int32, Int32, Int32, Int32) -> Bool,
-) -> Unit =
-  #| (c,w,h,time,reduced,roadOccupied)=>{
-  #| const a=globalThis.__townSunnyWater,cam=globalThis.__moontownGoldenValleyCamera;if(!a||!cam?.livingRoom||cam.z<.55)return;
-  #| const z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.clip(a.mask);
-  #| c.lineCap='round';c.lineWidth=.025;c.strokeStyle='rgba(235,255,247,.5)';
-  #| for(const [x,y,tx,ty] of a.ripples){const sx=w/2+(32*(x-y)-cam.x)*z,sy=h/2+(16*(x+y)-cam.y)*z;if(sx< -80||sx>w+80||sy< -80||sy>h+80)continue;
-  #| const x0=Math.max(0,Math.floor(x)-1),y0=Math.max(0,Math.floor(y)-1),x1=Math.min(256,x0+3),y1=Math.min(144,y0+3);
-  #| if(roadOccupied(x0,y0,x1,y1))continue;
-  #| const phase=reduced?.35:(time*.1+x*.31+y*.17)%1,shift=(phase-.5)*.8,px=x+tx*shift,py=y+ty*shift;
-  #| c.globalAlpha=reduced?.65:Math.sin(phase*Math.PI)*.7;c.beginPath();c.moveTo(px-tx*.33,py-ty*.33);c.quadraticCurveTo(px-ty*.09,py+tx*.09,px+tx*.33,py+ty*.33);c.stroke();}
-  #| c.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+        v_time : @bridge.V,
+        v_reduced : @bridge.V,
+        v_road_occupied : @bridge.V,
+      ) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_a : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__townSunnyWater",
+        )
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_a)), () => {
+                @bridge.value(!@bridge.truth(@bridge.get(v_cam, "livingRoom")))
+              }),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_cam, "z"),
+                    @bridge.value(0.55),
+                    "<",
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "clip", [@bridge.get(v_a, "mask")]) |> ignore
+        @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_c, "lineWidth", @bridge.value(0.025)) |> ignore
+        @bridge.put(v_c, "strokeStyle", @bridge.value("rgba(235,255,247,.5)"))
+        |> ignore
+        for item_330 in @bridge.entries(@bridge.get(v_a, "ripples")) {
+          let group_340 : @bridge.V = item_330
+          let v_x : @bridge.V = @bridge.get(group_340, "0")
+          let v_y : @bridge.V = @bridge.get(group_340, "1")
+          let v_tx : @bridge.V = @bridge.get(group_340, "2")
+          let v_ty : @bridge.V = @bridge.get(group_340, "3")
+          let v_sx : @bridge.V = @bridge.add(
+            @bridge.value(
+              @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+            ),
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.value(32)) *
+                      @bridge.number(
+                        @bridge.value(@bridge.number(v_x) - @bridge.number(v_y)),
+                      ),
+                    ),
+                  ) -
+                  @bridge.number(@bridge.get(v_cam, "x")),
+                ),
+              ) *
+              @bridge.number(v_z.val),
+            ),
+          )
+          let v_sy : @bridge.V = @bridge.add(
+            @bridge.value(
+              @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+            ),
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.value(16)) *
+                      @bridge.number(@bridge.add(v_x, v_y)),
+                    ),
+                  ) -
+                  @bridge.number(@bridge.get(v_cam, "y")),
+                ),
+              ) *
+              @bridge.number(v_z.val),
+            ),
+          )
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      @bridge.compare(
+                        v_sx,
+                        @bridge.value(-@bridge.number(@bridge.value(80))),
+                        "<",
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          v_sx,
+                          @bridge.add(v_w, @bridge.value(80)),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        v_sy,
+                        @bridge.value(-@bridge.number(@bridge.value(80))),
+                        "<",
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      v_sy,
+                      @bridge.add(v_h, @bridge.value(80)),
+                      ">",
+                    ),
+                  )
+                },
+              ),
+            ) {
+            continue
+          }
+          let v_x0 : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "floor", [v_x]),
+              ) -
+              @bridge.number(@bridge.value(1)),
+            ),
+          ])
+          let v_y0 : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "floor", [v_y]),
+              ) -
+              @bridge.number(@bridge.value(1)),
+            ),
+          ])
+          let v_x1 : @bridge.V = @bridge.call(@bridge.global("Math"), "min", [
+            @bridge.value(256),
+            @bridge.add(v_x0, @bridge.value(3)),
+          ])
+          let v_y1 : @bridge.V = @bridge.call(@bridge.global("Math"), "min", [
+            @bridge.value(144),
+            @bridge.add(v_y0, @bridge.value(3)),
+          ])
+          if @bridge.truth(
+              @bridge.invoke(v_road_occupied, [v_x0, v_y0, v_x1, v_y1]),
+            ) {
+            continue
+          }
+          let v_phase : @bridge.V = if @bridge.truth(v_reduced) {
+            @bridge.value(0.35)
+          } else {
+            @bridge.value(
+              @bridge.number(
+                @bridge.add(
+                  @bridge.add(
+                    @bridge.value(
+                      @bridge.number(v_time) *
+                      @bridge.number(@bridge.value(0.1)),
+                    ),
+                    @bridge.value(
+                      @bridge.number(v_x) * @bridge.number(@bridge.value(0.31)),
+                    ),
+                  ),
+                  @bridge.value(
+                    @bridge.number(v_y) * @bridge.number(@bridge.value(0.17)),
+                  ),
+                ),
+              ) %
+              @bridge.number(@bridge.value(1)),
+            )
+          }
+          let v_shift : @bridge.V = @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_phase) - @bridge.number(@bridge.value(0.5)),
+              ),
+            ) *
+            @bridge.number(@bridge.value(0.8)),
+          )
+          let v_px : @bridge.V = @bridge.add(
+            v_x,
+            @bridge.value(@bridge.number(v_tx) * @bridge.number(v_shift)),
+          )
+          let v_py : @bridge.V = @bridge.add(
+            v_y,
+            @bridge.value(@bridge.number(v_ty) * @bridge.number(v_shift)),
+          )
+          @bridge.put(
+            v_c,
+            "globalAlpha",
+            if @bridge.truth(v_reduced) {
+              @bridge.value(0.65)
+            } else {
+              @bridge.value(
+                @bridge.number(
+                  @bridge.call(@bridge.global("Math"), "sin", [
+                    @bridge.value(
+                      @bridge.number(v_phase) *
+                      @bridge.number(@bridge.get(@bridge.global("Math"), "PI")),
+                    ),
+                  ]),
+                ) *
+                @bridge.number(@bridge.value(0.7)),
+              )
+            },
+          )
+          |> ignore
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_c, "moveTo", [
+            @bridge.value(
+              @bridge.number(v_px) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_tx) * @bridge.number(@bridge.value(0.33)),
+                ),
+              ),
+            ),
+            @bridge.value(
+              @bridge.number(v_py) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_ty) * @bridge.number(@bridge.value(0.33)),
+                ),
+              ),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "quadraticCurveTo", [
+            @bridge.value(
+              @bridge.number(v_px) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_ty) * @bridge.number(@bridge.value(0.09)),
+                ),
+              ),
+            ),
+            @bridge.add(
+              v_py,
+              @bridge.value(
+                @bridge.number(v_tx) * @bridge.number(@bridge.value(0.09)),
+              ),
+            ),
+            @bridge.add(
+              v_px,
+              @bridge.value(
+                @bridge.number(v_tx) * @bridge.number(@bridge.value(0.33)),
+              ),
+            ),
+            @bridge.add(
+              v_py,
+              @bridge.value(
+                @bridge.number(v_ty) * @bridge.number(@bridge.value(0.33)),
+              ),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "stroke", []) |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(width),
+        @bridge.value(height),
+        @bridge.value(time),
+        @bridge.value(reduced),
+        @bridge.value(road_occupied),
+      ],
+    ),
+  )
+}
 
 ///|
 // Read the live occupancy prefix through a narrow callback rather than copying

@@ -1,0 +1,62 @@
+{
+  "name": "pack_cross_pack_question_test_js",
+  "path": "src/ui/rabbita-town/pack_cross_pack_question.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject"
+      }
+    },
+    {
+      "source": "./pack_cross_pack_question.js",
+      "items": {
+        "newQuestionDraft": "newQuestionDraft",
+        "appendQuestionSources": "appendQuestionSources",
+        "serializeQuestionDraft": "serializeQuestionDraft",
+        "parseQuestionDraft": "parseQuestionDraft",
+        "questionSourceGaps": "questionSourceGaps",
+        "refreshQuestionSource": "refreshQuestionSource",
+        "prepareCrossPackQuestion": "prepareCrossPackQuestion",
+        "attachCrossPackQuestion": "attachCrossPackQuestion"
+      }
+    },
+    {
+      "source": "./pack_question_composer.js",
+      "items": {
+        "createCrossPackQuestion": "createCrossPackQuestion"
+      }
+    },
+    {
+      "source": "./pack_bridge_panel.js",
+      "items": {
+        "installPackBridgePanel": "installPackBridgePanel"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

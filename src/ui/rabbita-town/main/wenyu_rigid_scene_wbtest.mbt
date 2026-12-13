@@ -1,18 +1,62 @@
 ///|
-extern "js" fn wenyu_scene_test_location(
-  search : String,
-  restore : Bool,
-) -> Unit =
-  #| (search,restore) => {
-  #|   if (restore) {
-  #|     if (globalThis.__wenyuTestLocation === undefined) delete globalThis.location;
-  #|     else globalThis.location=globalThis.__wenyuTestLocation;
-  #|     delete globalThis.__wenyuTestLocation;
-  #|   } else {
-  #|     if (!('__wenyuTestLocation' in globalThis)) globalThis.__wenyuTestLocation=globalThis.location;
-  #|     globalThis.location={search};
-  #|   }
-  #| }
+fn wenyu_scene_test_location(search : String, restore : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_search : @bridge.V, v_restore : @bridge.V) => {
+        if @bridge.truth(v_restore) {
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__wenyuTestLocation",
+                  ),
+                  @bridge.missing,
+                ),
+              ),
+            ) {
+            @bridge.remove(@bridge.global("globalThis"), "location") |> ignore
+          } else {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "location",
+              @bridge.get(@bridge.global("globalThis"), "__wenyuTestLocation"),
+            )
+            |> ignore
+          }
+          @bridge.remove(@bridge.global("globalThis"), "__wenyuTestLocation")
+          |> ignore
+        } else {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.call(@bridge.global("Reflect"), "has", [
+                    @bridge.global("globalThis"),
+                    @bridge.value("__wenyuTestLocation"),
+                  ]),
+                ),
+              ),
+            ) {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__wenyuTestLocation",
+              @bridge.get(@bridge.global("globalThis"), "location"),
+            )
+            |> ignore
+          }
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "location",
+            @bridge.object([("search", v_search)]),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(search), @bridge.value(restore)],
+    ),
+  )
+}
 
 ///|
 test "production uses restored scene without a trial query and keeps comparisons explicit" {
@@ -146,8 +190,26 @@ test "the calibrated right-dike stays dry and park trail has only the reviewed s
 }
 
 ///|
-extern "js" fn wenyu_shore_source_fixture(name : String) -> String =
-  #| name => process.getBuiltinModule('fs').readFileSync('../../../docs/project/'+name+'.json','utf8')
+fn wenyu_shore_source_fixture(name : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_name : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [
+          @bridge.add(
+            @bridge.add(@bridge.value("../../../docs/project/"), v_name),
+            @bridge.value(".json"),
+          ),
+          @bridge.value("utf8"),
+        ],
+      )
+    }),
+    [@bridge.value(name)],
+  ).cast()
+}
 
 ///|
 test "left dike and connected walking streets preserve every registered OSM vertex in order" {

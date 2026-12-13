@@ -69,6 +69,7 @@ pub struct HackathonState {
   benchmark_runs : Array[BenchmarkRun]
   appeals : Array[CompetitionAppeal]
   program_history : Array[CompetitionProgram]
+  book_publications : Array[CompetitionBookPublication]
 }
 
 ///|
@@ -88,5 +89,6 @@ pub fn empty_hackathon_state() -> HackathonState {
     benchmark_runs: [],
     appeals: [],
     program_history: [],
+    book_publications: [],
   }
 }

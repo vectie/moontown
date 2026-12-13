@@ -1,0 +1,25 @@
+{
+  "name": "test_moonrend_probes_mjs",
+  "path": "src/ui/rabbita-town/scripts/test-moonrend-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8"
+  ],
+  "deferred": [
+    "./town-bake.js",
+    "./town-space.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,31 +1,130 @@
 ///|
-extern "js" fn calibration_test_context() -> @dom.CanvasRenderingContext2D =
-  #| () => new Proxy({ matrix: [] }, {
-  #|   get(target, key) {
-  #|     if (key === 'transform') return (...matrix) => { target.matrix = matrix; };
-  #|     if (key in target) return target[key];
-  #|     return () => {};
-  #|   },
-  #|   set(target, key, value) { target[key] = value; return true; },
-  #| })
+fn calibration_test_context() -> @dom.CanvasRenderingContext2D {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.construct(@bridge.global("Proxy"), [
+        @bridge.object([("matrix", @bridge.list([]))]),
+        @bridge.object([
+          (
+            "get",
+            @bridge.value((v_target : @bridge.V, v_key : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(v_key, @bridge.value("transform")),
+                  ),
+                ) {
+                return @bridge.variadic(
+                  @bridge.value((v_matrix : @bridge.V) => {
+                    @bridge.put(v_target, "matrix", v_matrix) |> ignore
+                    @bridge.missing
+                  }),
+                )
+              }
+              if @bridge.truth(
+                  @bridge.call(@bridge.global("Reflect"), "has", [
+                    v_target, v_key,
+                  ]),
+                ) {
+                return @bridge.get(v_target, @bridge.text(v_key))
+              }
+              return @bridge.value(() => @bridge.missing)
+            }),
+          ),
+          (
+            "set",
+            @bridge.value((
+              v_target : @bridge.V,
+              v_key : @bridge.V,
+              v_value : @bridge.V,
+            ) => {
+              @bridge.put(v_target, @bridge.text(v_key), v_value) |> ignore
+              return @bridge.value(true)
+            }),
+          ),
+        ]),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn calibration_test_matrix(
+fn calibration_test_matrix(
   context : @dom.CanvasRenderingContext2D,
   index : Int32,
-) -> Double =
-  #| (context, index) => context.matrix[index] ?? NaN
+) -> Double {
+  @bridge.invoke(
+    @bridge.value((v_context : @bridge.V, v_index : @bridge.V) => {
+      @bridge.or_else(
+        @bridge.get(@bridge.get(v_context, "matrix"), @bridge.text(v_index)),
+        () => @bridge.global("NaN"),
+      )
+    }),
+    [@bridge.value(context), @bridge.value(index)],
+  ).cast()
+}
 
 ///|
-extern "js" fn calibration_test_zoom(zoom : Double) -> Unit =
-  #| zoom => { globalThis.__moontownGoldenValleyCamera.z = zoom; }
+fn calibration_test_zoom(zoom : Double) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_zoom : @bridge.V) => {
+        @bridge.put(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownGoldenValleyCamera",
+          ),
+          "z",
+          v_zoom,
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(zoom)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn calibration_test_gentle_asset(install : Bool) -> Unit =
-  #| install => {
-  #|   if (install) globalThis.__wenyuGentleGroundOverlay = { state: 'ready', image: {}, daylight: Boolean(globalThis.__moontownGoldenValleyCamera?.livingRoom) };
-  #|   else delete globalThis.__wenyuGentleGroundOverlay;
-  #| }
+fn calibration_test_gentle_asset(install : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_install : @bridge.V) => {
+        if @bridge.truth(v_install) {
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__wenyuGentleGroundOverlay",
+            @bridge.object([
+              ("state", @bridge.value("ready")),
+              ("image", @bridge.object([])),
+              (
+                "daylight",
+                @bridge.invoke(@bridge.global("Boolean"), [
+                  @bridge.get(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__moontownGoldenValleyCamera",
+                    ),
+                    "livingRoom",
+                  ),
+                ]),
+              ),
+            ]),
+          )
+          |> ignore
+        } else {
+          @bridge.remove(
+            @bridge.global("globalThis"),
+            "__wenyuGentleGroundOverlay",
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(install)],
+    ),
+  )
+}
 
 ///|
 test "gentle trial uses the terrain camera without a second calibration" {

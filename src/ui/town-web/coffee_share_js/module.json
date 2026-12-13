@@ -1,0 +1,28 @@
+{
+  "name": "coffee_share_js",
+  "path": "src/ui/rabbita-town/coffee-share.js",
+  "imports": [
+    {
+      "source": "./coffee-themes.js",
+      "items": {
+        "creationGuide": "creationGuide"
+      }
+    }
+  ],
+  "exports": [
+    "suggestedTitle",
+    "archivedShareHref",
+    "publicShareLink",
+    "shareableEntry",
+    "shareCaption",
+    "coffeeShare"
+  ],
+  "deferred": [
+    "./coffee-qr.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

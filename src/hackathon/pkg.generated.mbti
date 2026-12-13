@@ -141,6 +141,19 @@ pub struct CompetitionBoardEntry {
 }
 
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
+pub struct CompetitionBookPublication {
+  challenge_id : String
+  book_id : String
+  version : String
+  sha256 : String
+  published_ms : UInt64
+  ledger_revision : Int32
+}
+
+#derive(@json.FromJson)
+type CompetitionBookRelease
+
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub struct CompetitionFAQ {
   category : String
   question : String
@@ -238,6 +251,7 @@ pub struct HackathonState {
   benchmark_runs : Array[BenchmarkRun]
   appeals : Array[CompetitionAppeal]
   program_history : Array[CompetitionProgram]
+  book_publications : Array[CompetitionBookPublication]
 }
 
 #derive(@json.FromJson)
@@ -280,6 +294,9 @@ type ProgramIdentityRequest
 
 #derive(@json.FromJson)
 type ProgramTransitionRequest
+
+#derive(@json.FromJson)
+type PublishBookRequest
 
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub struct QualificationRule {

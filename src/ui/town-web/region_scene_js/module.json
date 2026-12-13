@@ -1,0 +1,50 @@
+{
+  "name": "region_scene_js",
+  "path": "src/ui/landmark-studio/web/region-scene.js",
+  "imports": [
+    {
+      "source": "./district-facades.js",
+      "items": {
+        "decodeStudyRing": "decodeStudyRing",
+        "facadePlan": "facadePlan",
+        "buildingBands": "buildingBands"
+      }
+    },
+    {
+      "source": "./district-ground.js",
+      "items": {
+        "drawVolume": "drawVolume"
+      }
+    },
+    {
+      "source": "./street-motion.js",
+      "items": {
+        "lane": "lane",
+        "sample": "sample"
+      }
+    },
+    {
+      "source": "./region-geometry.js",
+      "items": {
+        "bounds": "bounds",
+        "camera": "camera",
+        "centre": "centre",
+        "geo": "geo",
+        "project": "project",
+        "register": "register"
+      }
+    }
+  ],
+  "exports": [
+    "loadScene",
+    "paintScene",
+    "hitProject",
+    "paintTraffic"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

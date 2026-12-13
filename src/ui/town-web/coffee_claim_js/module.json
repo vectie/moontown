@@ -1,0 +1,15 @@
+{
+  "name": "coffee_claim_js",
+  "path": "src/ui/rabbita-town/coffee-claim.js",
+  "imports": [],
+  "exports": [
+    "claimGroup",
+    "coffeeClaim"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

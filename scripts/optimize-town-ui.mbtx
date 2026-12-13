@@ -33,6 +33,7 @@ async fn main {
     root + "/main.js",
     "--minify",
     "--format=esm",
+    "--charset=utf8",
     "--target=es2022",
     "--outfile=" + root + "/main.js",
     "--allow-overwrite",
@@ -40,13 +41,14 @@ async fn main {
   // The offline projection signature uses the canonical compiler output below.
   // Minify only the shipped ES module; retain all geometry and public exports.
   for name in ["models.js", "fab.js", "fab-model.js"] {
-    let module = root + "/landmark-studio/" + name
+    let studio_file = root + "/landmark-studio/" + name
     @shell.Cmd(esbuild, [
-      module,
+      studio_file,
       "--minify",
       "--format=esm",
+      "--charset=utf8",
       "--target=es2022",
-      "--outfile=" + module,
+      "--outfile=" + studio_file,
       "--allow-overwrite",
     ]).run()
   }
@@ -57,6 +59,7 @@ async fn main {
     "--minify-whitespace",
     "--legal-comments=inline",
     "--format=esm",
+    "--charset=utf8",
     "--target=es2022",
     "--outfile=" + renderer,
     "--allow-overwrite",

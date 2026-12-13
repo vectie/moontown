@@ -85,8 +85,14 @@ test "daylight keeps distinct water path and canopy materials" {
 }
 
 ///|
-extern "js" fn daylight_test_fill(c : @dom.CanvasRenderingContext2D) -> String =
-  #| c=>String(c.fillStyle)
+fn daylight_test_fill(c : @dom.CanvasRenderingContext2D) -> String {
+  @bridge.invoke(
+    @bridge.value((v_c : @bridge.V) => {
+      @bridge.invoke(@bridge.global("String"), [@bridge.get(v_c, "fillStyle")])
+    }),
+    [@bridge.value(c)],
+  ).cast()
+}
 
 ///|
 test "daylight ground is world-stable and never recolors water or the calibration view" {

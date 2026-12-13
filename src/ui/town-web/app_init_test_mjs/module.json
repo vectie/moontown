@@ -1,0 +1,37 @@
+{
+  "name": "app_init_test_mjs",
+  "path": "src/ui/coffee-display-app/app-init.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:vm",
+      "items": {
+        "vm": "default"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

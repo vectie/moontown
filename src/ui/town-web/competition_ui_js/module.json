@@ -1,0 +1,21 @@
+{
+  "name": "competition_ui_js",
+  "path": "src/ui/rabbita-town/competition-ui.js",
+  "imports": [],
+  "exports": [
+    "safeExternalURL",
+    "filterFAQ",
+    "validateTracks",
+    "validateCompetitionCalendar",
+    "parseCompetitionRubric",
+    "createEditorControl",
+    "submissionStatus",
+    "createCompetitionUI"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

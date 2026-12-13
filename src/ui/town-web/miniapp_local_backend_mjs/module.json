@@ -1,0 +1,85 @@
+{
+  "name": "miniapp_local_backend_mjs",
+  "path": "scripts/miniapp-local-backend.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:http",
+      "items": {
+        "http": "default"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "os": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "URL": "URL",
+        "pathToFileURL": "pathToFileURL"
+      }
+    },
+    {
+      "source": "./miniapp-session-retention.mjs",
+      "items": {
+        "MAX_MINIAPP_SESSIONS": "MAX_MINIAPP_SESSIONS",
+        "authorizeMiniappRequest": "authorizeMiniappRequest",
+        "pruneMiniappSessions": "pruneMiniappSessions"
+      }
+    },
+    {
+      "source": "./miniapp-review-packet.mjs",
+      "items": {
+        "buildingReviewPacket": "buildingReviewPacket",
+        "reviewPacketAction": "reviewPacketAction"
+      }
+    },
+    {
+      "source": "./miniapp-conversation-search.mjs",
+      "items": {
+        "conversationSearch": "conversationSearch"
+      }
+    },
+    {
+      "source": "./miniapp-run-inbox.mjs",
+      "items": {
+        "runInbox": "runInbox",
+        "inspectRun": "inspectRun"
+      }
+    },
+    {
+      "source": "./miniapp-building-profile.mjs",
+      "items": {
+        "buildingProfile": "buildingProfile",
+        "profileEditAction": "profileEditAction"
+      }
+    }
+  ],
+  "exports": [
+    "initialState",
+    "createServer",
+    "routeRequest",
+    "loadState",
+    "saveState"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

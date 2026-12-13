@@ -1,0 +1,43 @@
+{
+  "name": "bake_science_city_landmarks_mjs",
+  "path": "scripts/bake-science-city-landmarks.mjs",
+  "imports": [
+    {
+      "source": "./bake-science-city-landmarks-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "pathToFileURL": "pathToFileURL"
+      }
+    },
+    {
+      "source": "../src/ui/landmark-studio/web/region-geometry.js",
+      "items": {
+        "bakeAxes": "bakeAxes"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

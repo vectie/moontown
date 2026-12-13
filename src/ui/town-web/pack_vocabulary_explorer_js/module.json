@@ -1,0 +1,29 @@
+{
+  "name": "pack_vocabulary_explorer_js",
+  "path": "src/ui/rabbita-town/pack_vocabulary_explorer.js",
+  "imports": [
+    {
+      "source": "./pack_vocabulary.js",
+      "items": {
+        "VOCABULARY_LIMITS": "VOCABULARY_LIMITS",
+        "VOCABULARY_METHOD": "VOCABULARY_METHOD",
+        "VOCABULARY_INTERPRETATION": "VOCABULARY_INTERPRETATION",
+        "normalizeVocabularyLens": "normalizeVocabularyLens",
+        "discoverVocabulary": "discoverVocabulary",
+        "serializeVocabularyLens": "serializeVocabularyLens",
+        "parseVocabularyLens": "parseVocabularyLens",
+        "serializeVocabularyDiscovery": "serializeVocabularyDiscovery",
+        "prepareVocabularyReview": "prepareVocabularyReview"
+      }
+    }
+  ],
+  "exports": [
+    "createVocabularyExplorer"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

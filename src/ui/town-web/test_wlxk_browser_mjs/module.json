@@ -1,0 +1,25 @@
+{
+  "name": "test_wlxk_browser_mjs",
+  "path": "scripts/test-wlxk-browser.mjs",
+  "imports": [
+    {
+      "source": "./test-wlxk-browser-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

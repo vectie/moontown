@@ -1,0 +1,63 @@
+{
+  "name": "studio_js",
+  "path": "src/ui/landmark-studio/web/studio.js",
+  "imports": [
+    {
+      "source": "./scene-resolution.js",
+      "items": {
+        "compactGraphics": "compactGraphics",
+        "resizeScene": "resizeScene",
+        "shadowSize": "shadowSize"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    },
+    {
+      "source": "./scene-adapter.js",
+      "items": {
+        "createMaterials": "createMaterials",
+        "buildStudy": "buildStudy"
+      }
+    },
+    {
+      "source": "./scene-life.js",
+      "items": {
+        "mobileStudy": "mobileStudy",
+        "modelRoads": "modelRoads",
+        "streetLife": "streetLife",
+        "runStreet": "runStreet"
+      }
+    },
+    {
+      "source": "./references.js?v=2",
+      "items": {
+        "references": "references"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "initViewerUI": "initViewerUI"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./models.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

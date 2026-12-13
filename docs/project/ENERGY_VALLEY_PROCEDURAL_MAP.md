@@ -170,7 +170,7 @@ read immediately as river-led Energy Valley rather than a generic grid town.
 
 1. Preserve the new source and provenance outside the runtime bundle.
 2. Rebuild or update the semantic terrain labels.
-3. Run `python3 scripts/derive-wenyu-road-graph.py` and require one
+3. Run `moon run scripts/derive-wenyu-road-graph.mbtx` and require one
    four-neighbor road component, stable enclosed-block count, and a
    `degreeTwoTurnPermille` no greater than 200 before accepting the output.
 4. Re-extract building footprints and review the class coverage summary.

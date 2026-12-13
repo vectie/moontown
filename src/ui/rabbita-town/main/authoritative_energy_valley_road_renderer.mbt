@@ -77,7 +77,7 @@ fn authoritative_energy_valley_transport_building_masks_json(
 /// corridor bed visually joins divided carriageways without deleting their
 /// exact OSM geometry. Link ramps arrive only at close zoom. Bridge ways use
 /// a pale grounded deck without any floating shadow or elevation transform.
-extern "js" fn golden_draw_authoritative_energy_valley_transport(
+fn golden_draw_authoritative_energy_valley_transport(
   context : @dom.CanvasRenderingContext2D,
   road_indices_json : String,
   bridge_indices_json : String,
@@ -87,153 +87,785 @@ extern "js" fn golden_draw_authoritative_energy_valley_transport(
   zoom : Double,
   viewport_width : Int32,
   viewport_height : Int32,
-) -> Unit =
-  #| (
-  #|   context, roadIndicesJson, bridgeIndicesJson, buildingMasksJson,
-  #|   cameraX, cameraY, zoom, viewportWidth, viewportHeight,
-  #| ) => {
-  #|   const transport = globalThis.__moontownEnergyValleyTransport;
-  #|   if (transport?.schema !== "moontown.energy-valley.transport.v1") return;
-  #|   let roadIndices;
-  #|   let bridgeIndices;
-  #|   let buildingMasks;
-  #|   try {
-  #|     roadIndices = JSON.parse(roadIndicesJson);
-  #|     bridgeIndices = JSON.parse(bridgeIndicesJson);
-  #|     buildingMasks = JSON.parse(buildingMasksJson);
-  #|   } catch (_) {
-  #|     return;
-  #|   }
-  #|   const toScreen = point => {
-  #|     const x = point[0] / 1000;
-  #|     const y = point[1] / 1000;
-  #|     return [
-  #|       ((x - y) * 32 - cameraX) * zoom + viewportWidth / 2,
-  #|       ((x + y) * 16 - cameraY) * zoom + viewportHeight / 2,
-  #|     ];
-  #|   };
-  #|   const trace = record => {
-  #|     const points = record?.points;
-  #|     if (!Array.isArray(points) || points.length < 2) return false;
-  #|     const first = toScreen(points[0]);
-  #|     context.beginPath();
-  #|     context.moveTo(first[0], first[1]);
-  #|     if (points.length === 2) {
-  #|       const last = toScreen(points[1]);
-  #|       context.lineTo(last[0], last[1]);
-  #|       return true;
-  #|     }
-  #|     for (let index = 1; index < points.length - 1; index += 1) {
-  #|       const current = toScreen(points[index]);
-  #|       const next = toScreen(points[index + 1]);
-  #|       context.quadraticCurveTo(
-  #|         current[0], current[1],
-  #|         (current[0] + next[0]) / 2,
-  #|         (current[1] + next[1]) / 2,
-  #|       );
-  #|     }
-  #|     const last = toScreen(points[points.length - 1]);
-  #|     context.lineTo(last[0], last[1]);
-  #|     return true;
-  #|   };
-  #|   const visibleAtZoom = record => {
-  #|     if (record?.detail === "ramp" && zoom < 0.72) return false;
-  #|     return record?.class === "arterial" ||
-  #|       (record?.class === "collector" && zoom >= 0.60) ||
-  #|       (record?.class === "local" && zoom >= 0.78);
-  #|   };
-  #|   const styles = {
-  #|     local: {
-  #|       casing: "rgba(242,240,232,0.88)", asphalt: "#879198",
-  #|       casingWidth: Math.max(1.8, 3.8 * zoom),
-  #|       asphaltWidth: Math.max(1.2, 2.4 * zoom),
-  #|     },
-  #|     collector: {
-  #|       casing: "rgba(246,243,234,0.94)", asphalt: "#77848d",
-  #|       casingWidth: Math.max(2.4, 5.0 * zoom),
-  #|       asphaltWidth: Math.max(1.6, 3.4 * zoom),
-  #|     },
-  #|     arterial: {
-  #|       casing: "#f5f1e7", asphalt: "#5d6f7a",
-  #|       casingWidth: Math.max(4.4, 8.2 * zoom),
-  #|       asphaltWidth: Math.max(2.5, 5.2 * zoom),
-  #|     },
-  #|   };
-  #|   const regularRoads = roadIndices
-  #|     .map(index => transport.displayRoads?.[index])
-  #|     .filter(record => record && visibleAtZoom(record));
-  #|   const bridgeRoads = bridgeIndices
-  #|     .map(index => transport.bridges?.[index])
-  #|     .filter(record => record && visibleAtZoom(record));
-  #|   const roads = regularRoads
-  #|     .concat(bridgeRoads)
-  #|     .filter(record => record && visibleAtZoom(record));
-  #|   context.save();
-  #|   context.lineCap = "round";
-  #|   context.lineJoin = "round";
-  #|   // The town buildings keep their original placement. Cut their exact
-  #|   // isometric footprints out of the display-only road overlay so an OSM
-  #|   // stroke never shines through a transparent sprite apron.
-  #|   context.beginPath();
-  #|   context.rect(0, 0, viewportWidth, viewportHeight);
-  #|   for (const mask of buildingMasks) {
-  #|     if (!Array.isArray(mask) || mask.length !== 4) continue;
-  #|     const [x, y, width, depth] = mask;
-  #|     const corners = [
-  #|       toScreen([x * 1000, y * 1000]),
-  #|       toScreen([(x + width) * 1000, y * 1000]),
-  #|       toScreen([(x + width) * 1000, (y + depth) * 1000]),
-  #|       toScreen([x * 1000, (y + depth) * 1000]),
-  #|     ];
-  #|     context.moveTo(corners[0][0], corners[0][1]);
-  #|     for (let index = 1; index < corners.length; index += 1) {
-  #|       context.lineTo(corners[index][0], corners[index][1]);
-  #|     }
-  #|     context.closePath();
-  #|   }
-  #|   context.clip("evenodd");
-  #|   // At overview scale, paired OSM carriageways share one calm corridor
-  #|   // bed instead of reading as separate cables. Their exact centerlines
-  #|   // remain visible in the asphalt pass and at closer zoom.
-  #|   const overviewMainlines = regularRoads.filter(record =>
-  #|     record.class === "arterial" && record.detail === "mainline"
-  #|   );
-  #|   if (zoom < 0.65 && overviewMainlines.length > 0) {
-  #|     context.setLineDash([]);
-  #|     context.strokeStyle = "rgba(247,244,235,0.96)";
-  #|     context.lineWidth = Math.max(7.0, 13.5 * zoom);
-  #|     for (const record of overviewMainlines) {
-  #|       if (trace(record)) context.stroke();
-  #|     }
-  #|   }
-  #|   // Bridge spans get a slightly wider pale deck, but never a translated
-  #|   // shadow: the unchanged Wenyu terrain has no cadastral registration.
-  #|   context.setLineDash([]);
-  #|   context.strokeStyle = "rgba(252,249,240,0.98)";
-  #|   for (const record of bridgeRoads) {
-  #|     const style = styles[record.class] || styles.collector;
-  #|     context.lineWidth = style.casingWidth + Math.max(1.4, 2.5 * zoom);
-  #|     if (trace(record)) context.stroke();
-  #|   }
-  #|   for (const roadClass of ["local", "collector", "arterial"]) {
-  #|     const style = styles[roadClass];
-  #|     const records = roads.filter(record => record.class === roadClass);
-  #|     context.setLineDash([]);
-  #|     context.strokeStyle = style.casing;
-  #|     context.lineWidth = style.casingWidth;
-  #|     for (const record of records) if (trace(record)) context.stroke();
-  #|     context.strokeStyle = style.asphalt;
-  #|     context.lineWidth = style.asphaltWidth;
-  #|     for (const record of records) if (trace(record)) context.stroke();
-  #|     if (roadClass !== "local" && zoom >= 0.65) {
-  #|       context.strokeStyle = "rgba(248,245,233,0.72)";
-  #|       context.lineWidth = Math.max(0.55, 0.9 * zoom);
-  #|       context.setLineDash([Math.max(3, 7 * zoom), Math.max(3, 7 * zoom)]);
-  #|       for (const record of records) if (trace(record)) context.stroke();
-  #|     }
-  #|   }
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_road_indices_json : @bridge.V,
+        v_bridge_indices_json : @bridge.V,
+        v_building_masks_json : @bridge.V,
+        v_camera_x : @bridge.V,
+        v_camera_y : @bridge.V,
+        v_zoom : @bridge.V,
+        v_viewport_width : @bridge.V,
+        v_viewport_height : @bridge.V,
+      ) => {
+        let v_transport : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyTransport",
+        )
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(v_transport, "schema"),
+                @bridge.value("moontown.energy-valley.transport.v1"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let mut v_road_indices : @bridge.V = @bridge.missing
+        let mut v_bridge_indices : @bridge.V = @bridge.missing
+        let mut v_building_masks : @bridge.V = @bridge.missing
+        match
+          @bridge.attempt(() => {
+            ({
+              v_road_indices = @bridge.call(@bridge.global("JSON"), "parse", [
+                v_road_indices_json,
+              ])
+              v_road_indices
+            })
+            |> ignore
+            ({
+              v_bridge_indices = @bridge.call(@bridge.global("JSON"), "parse", [
+                v_bridge_indices_json,
+              ])
+              v_bridge_indices
+            })
+            |> ignore
+            ({
+              v_building_masks = @bridge.call(@bridge.global("JSON"), "parse", [
+                v_building_masks_json,
+              ])
+              v_building_masks
+            })
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => return @bridge.missing
+        }
+        let v_to_screen : @bridge.V = @bridge.value((v_point : @bridge.V) => {
+          let v_x : @bridge.V = @bridge.value(
+            @bridge.number(@bridge.get(v_point, @bridge.text(@bridge.value(0)))) /
+            @bridge.number(@bridge.value(1000)),
+          )
+          let v_y : @bridge.V = @bridge.value(
+            @bridge.number(@bridge.get(v_point, @bridge.text(@bridge.value(1)))) /
+            @bridge.number(@bridge.value(1000)),
+          )
+          return @bridge.list([
+            @bridge.add(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(v_x) - @bridge.number(v_y),
+                          ),
+                        ) *
+                        @bridge.number(@bridge.value(32)),
+                      ),
+                    ) -
+                    @bridge.number(v_camera_x),
+                  ),
+                ) *
+                @bridge.number(v_zoom),
+              ),
+              @bridge.value(
+                @bridge.number(v_viewport_width) /
+                @bridge.number(@bridge.value(2)),
+              ),
+            ),
+            @bridge.add(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(@bridge.add(v_x, v_y)) *
+                        @bridge.number(@bridge.value(16)),
+                      ),
+                    ) -
+                    @bridge.number(v_camera_y),
+                  ),
+                ) *
+                @bridge.number(v_zoom),
+              ),
+              @bridge.value(
+                @bridge.number(v_viewport_height) /
+                @bridge.number(@bridge.value(2)),
+              ),
+            ),
+          ])
+        })
+        let v_trace : @bridge.V = @bridge.value((v_record : @bridge.V) => {
+          let v_points : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_last : Ref[@bridge.V] = Ref(@bridge.missing)
+          v_points.val = @bridge.get(v_record, "points")
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(@bridge.global("Array"), "isArray", [
+                      v_points.val,
+                    ]),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_points.val, "length"),
+                      @bridge.value(2),
+                      "<",
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return @bridge.value(false)
+          }
+          let v_first : @bridge.V = @bridge.invoke(v_to_screen, [
+            @bridge.get(v_points.val, @bridge.text(@bridge.value(0))),
+          ])
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "moveTo", [
+            @bridge.get(v_first, @bridge.text(@bridge.value(0))),
+            @bridge.get(v_first, @bridge.text(@bridge.value(1))),
+          ])
+          |> ignore
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_points.val, "length"),
+                  @bridge.value(2),
+                ),
+              ),
+            ) {
+            let v_last : @bridge.V = @bridge.invoke(v_to_screen, [
+              @bridge.get(v_points.val, @bridge.text(@bridge.value(1))),
+            ])
+            @bridge.call(v_context, "lineTo", [
+              @bridge.get(v_last, @bridge.text(@bridge.value(0))),
+              @bridge.get(v_last, @bridge.text(@bridge.value(1))),
+            ])
+            |> ignore
+            return @bridge.value(true)
+          }
+          {
+            let mut v_index : @bridge.V = @bridge.value(1)
+            let mut first_1131 = true
+            while true {
+              if first_1131 {
+                first_1131 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_index,
+                      @bridge.value(
+                        @bridge.number(@bridge.get(v_points.val, "length")) -
+                        @bridge.number(@bridge.value(1)),
+                      ),
+                      "<",
+                    ),
+                  ),
+                ) {
+                break
+              }
+              let v_current : @bridge.V = @bridge.invoke(v_to_screen, [
+                @bridge.get(v_points.val, @bridge.text(v_index)),
+              ])
+              let v_next : @bridge.V = @bridge.invoke(v_to_screen, [
+                @bridge.get(
+                  v_points.val,
+                  @bridge.text(@bridge.add(v_index, @bridge.value(1))),
+                ),
+              ])
+              @bridge.call(v_context, "quadraticCurveTo", [
+                @bridge.get(v_current, @bridge.text(@bridge.value(0))),
+                @bridge.get(v_current, @bridge.text(@bridge.value(1))),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.add(
+                      @bridge.get(v_current, @bridge.text(@bridge.value(0))),
+                      @bridge.get(v_next, @bridge.text(@bridge.value(0))),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.value(2)),
+                ),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.add(
+                      @bridge.get(v_current, @bridge.text(@bridge.value(1))),
+                      @bridge.get(v_next, @bridge.text(@bridge.value(1))),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.value(2)),
+                ),
+              ])
+              |> ignore
+            }
+          }
+          v_last.val = @bridge.invoke(v_to_screen, [
+            @bridge.get(
+              v_points.val,
+              @bridge.text(
+                @bridge.value(
+                  @bridge.number(@bridge.get(v_points.val, "length")) -
+                  @bridge.number(@bridge.value(1)),
+                ),
+              ),
+            ),
+          ])
+          @bridge.call(v_context, "lineTo", [
+            @bridge.get(v_last.val, @bridge.text(@bridge.value(0))),
+            @bridge.get(v_last.val, @bridge.text(@bridge.value(1))),
+          ])
+          |> ignore
+          return @bridge.value(true)
+        })
+        let v_visible_at_zoom : @bridge.V = @bridge.value((v_record : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_record, "detail"),
+                    @bridge.value("ramp"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(v_zoom, @bridge.value(0.72), "<"),
+                  )
+                },
+              ),
+            ) {
+            return @bridge.value(false)
+          }
+          return @bridge.alternative(
+            @bridge.alternative(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_record, "class"),
+                  @bridge.value("arterial"),
+                ),
+              ),
+              () => {
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_record, "class"),
+                      @bridge.value("collector"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(v_zoom, @bridge.value(0.6), ">="),
+                    )
+                  },
+                )
+              },
+            ),
+            () => {
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_record, "class"),
+                    @bridge.value("local"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(v_zoom, @bridge.value(0.78), ">="),
+                  )
+                },
+              )
+            },
+          )
+        })
+        let v_styles : @bridge.V = @bridge.object([
+          (
+            "local",
+            @bridge.object([
+              ("casing", @bridge.value("rgba(242,240,232,0.88)")),
+              ("asphalt", @bridge.value("#879198")),
+              (
+                "casingWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(1.8),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(3.8)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+              (
+                "asphaltWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(1.2),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(2.4)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+          (
+            "collector",
+            @bridge.object([
+              ("casing", @bridge.value("rgba(246,243,234,0.94)")),
+              ("asphalt", @bridge.value("#77848d")),
+              (
+                "casingWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(2.4),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(5)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+              (
+                "asphaltWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(1.6),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(3.4)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+          (
+            "arterial",
+            @bridge.object([
+              ("casing", @bridge.value("#f5f1e7")),
+              ("asphalt", @bridge.value("#5d6f7a")),
+              (
+                "casingWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(4.4),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(8.2)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+              (
+                "asphaltWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(2.5),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(5.2)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ])
+        let v_regular_roads : @bridge.V = @bridge.call(
+          @bridge.call(v_road_indices, "map", [
+            @bridge.value((v_index : @bridge.V) => {
+              @bridge.get(
+                @bridge.get(v_transport, "displayRoads"),
+                @bridge.text(v_index),
+              )
+            }),
+          ]),
+          "filter",
+          [
+            @bridge.value((v_record : @bridge.V) => {
+              @bridge.and_then(v_record, () => {
+                @bridge.invoke(v_visible_at_zoom, [v_record])
+              })
+            }),
+          ],
+        )
+        let v_bridge_roads : @bridge.V = @bridge.call(
+          @bridge.call(v_bridge_indices, "map", [
+            @bridge.value((v_index : @bridge.V) => {
+              @bridge.get(
+                @bridge.get(v_transport, "bridges"),
+                @bridge.text(v_index),
+              )
+            }),
+          ]),
+          "filter",
+          [
+            @bridge.value((v_record : @bridge.V) => {
+              @bridge.and_then(v_record, () => {
+                @bridge.invoke(v_visible_at_zoom, [v_record])
+              })
+            }),
+          ],
+        )
+        let v_roads : @bridge.V = @bridge.call(
+          @bridge.call(v_regular_roads, "concat", [v_bridge_roads]),
+          "filter",
+          [
+            @bridge.value((v_record : @bridge.V) => {
+              @bridge.and_then(v_record, () => {
+                @bridge.invoke(v_visible_at_zoom, [v_record])
+              })
+            }),
+          ],
+        )
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(v_context, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_context, "lineJoin", @bridge.value("round")) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "rect", [
+          @bridge.value(0),
+          @bridge.value(0),
+          v_viewport_width,
+          v_viewport_height,
+        ])
+        |> ignore
+        for item_3093 in @bridge.entries(v_building_masks) {
+          let v_mask : @bridge.V = item_3093
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(@bridge.global("Array"), "isArray", [v_mask]),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(v_mask, "length"),
+                      @bridge.value(4),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            continue
+          }
+          let group_3200 : @bridge.V = v_mask
+          let v_x : @bridge.V = @bridge.get(group_3200, "0")
+          let v_y : @bridge.V = @bridge.get(group_3200, "1")
+          let v_width : @bridge.V = @bridge.get(group_3200, "2")
+          let v_depth : @bridge.V = @bridge.get(group_3200, "3")
+          let v_corners : @bridge.V = @bridge.list([
+            @bridge.invoke(v_to_screen, [
+              @bridge.list([
+                @bridge.value(
+                  @bridge.number(v_x) * @bridge.number(@bridge.value(1000)),
+                ),
+                @bridge.value(
+                  @bridge.number(v_y) * @bridge.number(@bridge.value(1000)),
+                ),
+              ]),
+            ]),
+            @bridge.invoke(v_to_screen, [
+              @bridge.list([
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_x, v_width)) *
+                  @bridge.number(@bridge.value(1000)),
+                ),
+                @bridge.value(
+                  @bridge.number(v_y) * @bridge.number(@bridge.value(1000)),
+                ),
+              ]),
+            ]),
+            @bridge.invoke(v_to_screen, [
+              @bridge.list([
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_x, v_width)) *
+                  @bridge.number(@bridge.value(1000)),
+                ),
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_y, v_depth)) *
+                  @bridge.number(@bridge.value(1000)),
+                ),
+              ]),
+            ]),
+            @bridge.invoke(v_to_screen, [
+              @bridge.list([
+                @bridge.value(
+                  @bridge.number(v_x) * @bridge.number(@bridge.value(1000)),
+                ),
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_y, v_depth)) *
+                  @bridge.number(@bridge.value(1000)),
+                ),
+              ]),
+            ]),
+          ])
+          @bridge.call(v_context, "moveTo", [
+            @bridge.get(
+              @bridge.get(v_corners, @bridge.text(@bridge.value(0))),
+              @bridge.text(@bridge.value(0)),
+            ),
+            @bridge.get(
+              @bridge.get(v_corners, @bridge.text(@bridge.value(0))),
+              @bridge.text(@bridge.value(1)),
+            ),
+          ])
+          |> ignore
+          {
+            let mut v_index : @bridge.V = @bridge.value(1)
+            let mut first_3504 = true
+            while true {
+              if first_3504 {
+                first_3504 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_index,
+                      @bridge.get(v_corners, "length"),
+                      "<",
+                    ),
+                  ),
+                ) {
+                break
+              }
+              @bridge.call(v_context, "lineTo", [
+                @bridge.get(
+                  @bridge.get(v_corners, @bridge.text(v_index)),
+                  @bridge.text(@bridge.value(0)),
+                ),
+                @bridge.get(
+                  @bridge.get(v_corners, @bridge.text(v_index)),
+                  @bridge.text(@bridge.value(1)),
+                ),
+              ])
+              |> ignore
+            }
+          }
+          @bridge.call(v_context, "closePath", []) |> ignore
+        }
+        @bridge.call(v_context, "clip", [@bridge.value("evenodd")]) |> ignore
+        let v_overview_mainlines : @bridge.V = @bridge.call(
+          v_regular_roads,
+          "filter",
+          [
+            @bridge.value((v_record : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_record, "class"),
+                    @bridge.value("arterial"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_record, "detail"),
+                      @bridge.value("mainline"),
+                    ),
+                  )
+                },
+              )
+            }),
+          ],
+        )
+        if @bridge.truth(
+            @bridge.and_then(
+              @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.65), "<")),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_overview_mainlines, "length"),
+                    @bridge.value(0),
+                    ">",
+                  ),
+                )
+              },
+            ),
+          ) {
+          @bridge.call(v_context, "setLineDash", [@bridge.list([])]) |> ignore
+          @bridge.put(
+            v_context,
+            "strokeStyle",
+            @bridge.value("rgba(247,244,235,0.96)"),
+          )
+          |> ignore
+          @bridge.put(
+            v_context,
+            "lineWidth",
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(7),
+              @bridge.value(
+                @bridge.number(@bridge.value(13.5)) * @bridge.number(v_zoom),
+              ),
+            ]),
+          )
+          |> ignore
+          for item_4205 in @bridge.entries(v_overview_mainlines) {
+            let v_record : @bridge.V = item_4205
+            if @bridge.truth(@bridge.invoke(v_trace, [v_record])) {
+              @bridge.call(v_context, "stroke", []) |> ignore
+            }
+          }
+        }
+        @bridge.call(v_context, "setLineDash", [@bridge.list([])]) |> ignore
+        @bridge.put(
+          v_context,
+          "strokeStyle",
+          @bridge.value("rgba(252,249,240,0.98)"),
+        )
+        |> ignore
+        for item_4524 in @bridge.entries(v_bridge_roads) {
+          let v_record : @bridge.V = item_4524
+          let v_style : @bridge.V = @bridge.alternative(
+            @bridge.get(v_styles, @bridge.text(@bridge.get(v_record, "class"))),
+            () => @bridge.get(v_styles, "collector"),
+          )
+          @bridge.put(
+            v_context,
+            "lineWidth",
+            @bridge.add(
+              @bridge.get(v_style, "casingWidth"),
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(1.4),
+                @bridge.value(
+                  @bridge.number(@bridge.value(2.5)) * @bridge.number(v_zoom),
+                ),
+              ]),
+            ),
+          )
+          |> ignore
+          if @bridge.truth(@bridge.invoke(v_trace, [v_record])) {
+            @bridge.call(v_context, "stroke", []) |> ignore
+          }
+        }
+        for
+          item_4738 in @bridge.entries(
+            @bridge.list([
+              @bridge.value("local"),
+              @bridge.value("collector"),
+              @bridge.value("arterial"),
+            ]),
+          ) {
+          let v_road_class : @bridge.V = item_4738
+          let v_style : @bridge.V = @bridge.get(
+            v_styles,
+            @bridge.text(v_road_class),
+          )
+          let v_records : @bridge.V = @bridge.call(v_roads, "filter", [
+            @bridge.value((v_record : @bridge.V) => {
+              @bridge.value(
+                @bridge.equal(@bridge.get(v_record, "class"), v_road_class),
+              )
+            }),
+          ])
+          @bridge.call(v_context, "setLineDash", [@bridge.list([])]) |> ignore
+          @bridge.put(v_context, "strokeStyle", @bridge.get(v_style, "casing"))
+          |> ignore
+          @bridge.put(
+            v_context,
+            "lineWidth",
+            @bridge.get(v_style, "casingWidth"),
+          )
+          |> ignore
+          for item_5025 in @bridge.entries(v_records) {
+            let v_record : @bridge.V = item_5025
+            if @bridge.truth(@bridge.invoke(v_trace, [v_record])) {
+              @bridge.call(v_context, "stroke", []) |> ignore
+            }
+          }
+          @bridge.put(v_context, "strokeStyle", @bridge.get(v_style, "asphalt"))
+          |> ignore
+          @bridge.put(
+            v_context,
+            "lineWidth",
+            @bridge.get(v_style, "asphaltWidth"),
+          )
+          |> ignore
+          for item_5181 in @bridge.entries(v_records) {
+            let v_record : @bridge.V = item_5181
+            if @bridge.truth(@bridge.invoke(v_trace, [v_record])) {
+              @bridge.call(v_context, "stroke", []) |> ignore
+            }
+          }
+          if @bridge.truth(
+              @bridge.and_then(
+                @bridge.value(
+                  !@bridge.equal(v_road_class, @bridge.value("local")),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(v_zoom, @bridge.value(0.65), ">="),
+                  )
+                },
+              ),
+            ) {
+            @bridge.put(
+              v_context,
+              "strokeStyle",
+              @bridge.value("rgba(248,245,233,0.72)"),
+            )
+            |> ignore
+            @bridge.put(
+              v_context,
+              "lineWidth",
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(0.55),
+                @bridge.value(
+                  @bridge.number(@bridge.value(0.9)) * @bridge.number(v_zoom),
+                ),
+              ]),
+            )
+            |> ignore
+            @bridge.call(v_context, "setLineDash", [
+              @bridge.list([
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(3),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(7)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(3),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(7)) * @bridge.number(v_zoom),
+                  ),
+                ]),
+              ]),
+            ])
+            |> ignore
+            for item_5486 in @bridge.entries(v_records) {
+              let v_record : @bridge.V = item_5486
+              if @bridge.truth(@bridge.invoke(v_trace, [v_record])) {
+                @bridge.call(v_context, "stroke", []) |> ignore
+              }
+            }
+          }
+        }
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(road_indices_json),
+        @bridge.value(bridge_indices_json),
+        @bridge.value(building_masks_json),
+        @bridge.value(camera_x),
+        @bridge.value(camera_y),
+        @bridge.value(zoom),
+        @bridge.value(viewport_width),
+        @bridge.value(viewport_height),
+      ],
+    ),
+  )
+}
 
 ///|
 fn golden_draw_authoritative_energy_valley_transport_overlay(

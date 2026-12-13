@@ -1,685 +1,3001 @@
-import * as Rend from './vendor/moonrend-v1.js';
-import {OrbitControls} from './vendor/moonrend-v1.js';
-import {compactGraphics,resizeScene} from './scene-resolution.js';
-import {initViewerUI,viewerIcon} from './viewer-ui.js';
-import {buildFab,floorLimit,poseTool,stations,toolReferences,processReferences} from './fab-model.js?v=13';
-import {decks,systems} from './fab-facilities.js';
-import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js?v=2';
-
-const lotNames=['WY-0241','WY-0242','WY-0243'];
-const route=makeRoute(stations),runs=startLots(route);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const $=id=>document.getElementById('fab-'+id);
-const canvas=$('canvas'),stage=$('stage');
-const pressed=new Set(),touches=new Map();
-const point=new Rend.Vector3(),target=new Rend.Vector3(),movement=new Rend.Vector3();
-const viewEuler=new Rend.Euler(0,0,0,'YXZ'),ray=new Rend.Raycaster();
-const mouse=new Rend.Vector2();
-const clamp=Rend.MathUtils.clamp;
-const lerp=Rend.MathUtils.lerp;
-const ease=t=>t*t*(3-2*t);
-const chapterDuration=2.6, chapterHold=.55;
-// Model-space targets and distances keep the active mechanism legible.
-const chapterViews={
-  'ST-01':[[-.63,1.37,-.66,5.9],[-.41,1.99,-.76,6.5],[.24,2.30,-.76,5.9]],
-  'DP-02':[[-.34,1.37,-.70,5.2],[.53,1.60,-.80,5.3],[.02,1.35,-.71,5.1]],
-  'ET-04':[[.18,1.44,-.70,5.0],[.64,1.69,-.67,5.2],[-.81,1.53,.06,3.7]],
-  'IN-05':[[.51,1.44,-.67,5.1],[.66,1.61,-.65,3.8],[.93,1.56,-.13,4.4]],
-  'TE-06':[[.62,1.36,-.67,4.8],[.67,1.51,-.66,3.8],[-.15,1.66,-.68,5.6]],
-  'WC-07':[[.16,1.31,-.68,5.2],[.66,1.45,-.65,4.3],[.71,1.36,-.64,4.2]],
-  'CT-08':[[-.67,1.39,-.59,4.3],[.13,1.51,-.80,5.3],[.84,1.38,-.64,4.3]],
-  'IM-09':[[-1.16,1.83,-.84,4.4],[-.28,1.70,-.79,5.0],[.47,1.41,-.70,4.7]],
-  'CP-10':[[.63,1.43,-.65,4.5],[.58,1.40,-.67,4.6],[-.70,1.33,-.68,4.3]],
-  'PK-11':[[-.69,1.36,-.65,4.6],[-.70,1.48,-.65,4.4],[.12,1.47,-.64,5.8]],
-  'FT-12':[[-.58,1.43,-.69,5.0],[.06,1.43,-.74,4.7],[.47,1.43,-.70,5.1]],
-};
-let frame=0,lastFrame=0,elapsed=0,lastText=-1;
-let mode='walk',playing=!reduced.matches,following=false,focused=-1,lot=0;
-const itineraryRows=[];
-let activeVisit=-1;
-let inspection=null,detailScene;
-let facilityDeck='stack',facilitySystem='';
-let yaw=0,pitch=0,pointer=null;
-let scene,renderer,camera,orbit,model;
-let stationButtons=[],lotStates=[],toolStates=[];
-let disposed=false,contextLost=false;
-let resizeObserver;
-
-function setPressed(element,value){
-  element.setAttribute('aria-pressed',String(value));
+// Generated from src/ui/town-web/fab_js/module.mbt by scripts/build-web.mbtx
+import * as townImport0 from "./vendor/moonrend-v1.js"
+import * as townImport1 from "./vendor/moonrend-v1.js"
+import * as townImport2 from "./scene-resolution.js"
+import * as townImport3 from "./viewer-ui.js"
+import * as townImport4 from "./fab-model.js?v=13"
+import * as townImport5 from "./fab-facilities.js"
+import * as townImport6 from "./fab-route.js?v=2"
+function $compare_int(a, b) {
+  return (a >= b) - (a <= b);
 }
-function setText(element,text){
-  if(element.textContent!==text)element.textContent=text;
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
 }
-function invalidate(){
-  if(!frame&&!document.hidden&&!disposed&&!contextLost)frame=requestAnimationFrame(draw);
+function _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
 }
-function updateProjection(){
-  // Fit the wide utility floors without hitting OrbitControls' distance cap.
-  camera.zoom=mode==='facility'?Math.min(1,camera.aspect/1.18):1;
-  camera.updateProjectionMatrix();
+var _M0MPC16double6Double8mod__ffi = (a, b) => (a % b);
+function _M0TPC13ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
+  this.val = param0;
 }
-function reset(){
-  if(inspection){
-    const fit=Math.max(1,1.04/camera.aspect);
-    const {index,step,machine}=inspection;
-    const assembly=machine.assemblies.find(item=>item.id===machine.assemblyFocus);
-    if(assembly){
-      orbit.target.fromArray(assembly.aim);
-      point.fromArray(assembly.direction);
-    }else if(index===2){
-      const targets=[[1.66,1.19,-.56],[.05,1.93,-.69],[-.87,2.02,-.74]];
-      const offsets=[[.52,1.30,2.76],[1.05,1.25,7.9],[.68,1.44,4.20]];
-      orbit.target.fromArray(targets[step]);
-      point.fromArray(offsets[step]);
-    }else if(inspection.assemblyOverview){
-      orbit.target.set(-.12,1.80,-.73);
-      point.set(3.2,2.24,5.92);
-    }else{
-      const [x,y,z,distance]=chapterViews[stations[index].id][step];
-      orbit.target.set(x,y,z);
-      point.set(.44,.45,.77).setLength(distance);
+var _M0FP319moonbit_2dcommunity7rabbita2js15get__globalThis = () => globalThis;
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi = (obj, key) => obj[key];
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi = (obj, key, value) => { obj[key] = value };
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi = (self, args) => self(...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi = (self, key, args) => self[key](...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi = (self, args) => new self(...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js6Object3new = () => new Object();
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value4null = () => null;
+var _M0MP319moonbit_2dcommunity7rabbita2js7Error__9wrap__ffi = (op, on_ok, on_error) => { try { on_ok(op()); } catch (e) { on_error(e); } };
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value9undefined = () => undefined;
+function _M0TPB8MutLocalGRPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__EE(param0) {
+  this.val = param0;
+}
+function _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok.prototype.$tag = 1;
+function _M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__(param0) {
+  this._0 = param0;
+}
+_M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__.prototype.$tag = 0;
+function _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok.prototype.$tag = 1;
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool = (value) => Object.is(typeof value, 'boolean');
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__null = (n) => Object.is(n, null);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined = (n) => Object.is(n, undefined);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number = (n) => Object.is(typeof n, "number");
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string = (n) => Object.is(typeof n, "string");
+function _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok.prototype.$tag = 1;
+function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None() {}
+_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None.prototype.$tag = 0;
+var _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__ = new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None();
+function _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(param0) {
+  this._0 = param0;
+}
+_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some.prototype.$tag = 1;
+var _M0FP319moonbit_2dcommunity7rabbita2js10globalThis = _M0FP319moonbit_2dcommunity7rabbita2js15get__globalThis();
+var _M0FP36vectie14moontown_2dweb6bridge7missing = _M0FP36vectie14moontown_2dweb6bridge6global("undefined");
+const _p = _M0MP319moonbit_2dcommunity7rabbita2js8Nullable4nullGRP319moonbit_2dcommunity7rabbita2js5ValueE();
+var _M0FP36vectie14moontown_2dweb6bridge11null__value = _p;
+function _M0MPC16string10StringView16lexical__compare(self, other) {
+  const self_len = self.end - self.start | 0;
+  const other_len = other.end - other.start | 0;
+  const min_len = self_len < other_len ? self_len : other_len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < min_len) {
+      const x = self.str.charCodeAt(self.start + i | 0);
+      const y = other.str.charCodeAt(other.start + i | 0);
+      if (x !== y) {
+        return x < y ? -1 : 1;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
     }
-    camera.position.copy(orbit.target).add(point.multiplyScalar(fit));
-    orbit.update();
-  }else if(mode==='walk'){
-    yaw=.085;pitch=-.025;
-    camera.position.set(.15,1.68,24.9);
-    orientation();
-  }else if(mode==='facility'){
-    const deck=decks.find(item=>item.id===facilityDeck);
-    orbit.target.set(0,deck.id==='stack'?-2.1:deck.y+.75,0);
-    point.fromArray(deck.id==='stack'?[68,12,29]:[39,30,43]);
-    camera.position.copy(orbit.target).add(point);
-    orbit.update();
-  }else{
-    const fit=Math.max(1,1.18/camera.aspect);
-    camera.position.set(36*fit,35*fit,43*fit);
-    orbit.target.set(0,.2,0);
-    orbit.update();
   }
-  invalidate();
+  return $compare_int(self_len, other_len);
 }
-function selectMode(next){
-  mode=next;following=false;
-  pressed.clear();touches.clear();
-  stage.dataset.mode=mode;
-  const facilities=mode==='facility';
-  orbit.enabled=mode!=='walk';
-  model.ceiling.visible=mode==='walk';
-  model.yard.visible=!facilities;
-  model.hall.visible=!facilities||facilityDeck==='stack'||facilityDeck==='clean';
-  model.facilities.root.visible=facilities;
-  $('facilities').hidden=!facilities;
-  $('stations').hidden=facilities;
-  $('lot-panel').hidden=facilities;
-  $('selection').hidden=facilities||focused<0;
-  $('motion').hidden=mode!=='walk';
-  $('reticle').hidden=mode!=='walk';
-  $('hint').textContent=mode==='walk'?'WASD 移动 · 拖动环视':'拖动旋转 · 滚轮缩放';
-  setPressed($('walk'),mode==='walk');
-  setPressed($('overview'),mode==='overview');
-  setPressed($('facility'),facilities);
-  setPressed($('follow'),false);
-  camera.fov=mode==='walk'?64:43;
-  updateProjection();
-  reset();
+function _M0MPC16string6String16lexical__compare(self, other) {
+  return _M0MPC16string10StringView16lexical__compare(new _M0TPC16string10StringView(self, 0, self.length), new _M0TPC16string10StringView(other, 0, other.length));
 }
-function selectFacility(deck,system=''){
-  const changedDeck=facilityDeck!==deck;
-  facilityDeck=deck;
-  facilitySystem=system;
-  $('deck').value=deck;
-  [...$('systems').children].forEach(button=>setPressed(button,button.dataset.system===system));
-  $('system-detail').textContent=systems.find(item=>item.id===system)?.detail||'';
-  model.facilities.show(deck,system);
-  if(mode!=='facility'||!system||changedDeck)selectMode('facility');
-  else {
-    model.hall.visible=true;
-    invalidate();
-  }
+function _M0MPC15array5Array20unsafe__make__uninitGRP319moonbit_2dcommunity7rabbita2js5ValueE(len) {
+  return new _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE(new Array(len), len);
 }
-function pause(next){
-  playing=!next;
-  if(playing&&inspection)inspection.still=false;
-  const button=$('pause'),label=playing?'暂停模拟':'播放模拟';
-  button.replaceChildren(viewerIcon(playing?'pause':'play'));
-  button.setAttribute('aria-label',label);button.title=label;
-  setPressed(button,!playing);
-  stage.dataset.playing=String(playing);
-  invalidate();
+function _M0IPC16double6DoublePB3Mod3mod(self, other) {
+  return _M0MPC16double6Double8mod__ffi(self, other);
 }
-function orientation(){
-  viewEuler.set(pitch,yaw,0);
-  camera.quaternion.setFromEuler(viewEuler);
+function _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x) {
+  return new _M0TPC13ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x);
 }
-function lookAt(x,y,z){
-  point.set(x,y,z).sub(camera.position);
-  yaw=Math.atan2(-point.x,-point.z);
-  pitch=Math.atan2(point.y,Math.hypot(point.x,point.z));
-  orientation();
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommunity7rabbita2js5ValueE(self) {
+  return self;
 }
-function walk(dt){
-  const active=key=>pressed.has(key)||[...touches.values()].includes(key);
-  const forward=Number(active('KeyW'))-Number(active('KeyS'));
-  const sideways=Number(active('KeyD'))-Number(active('KeyA'));
-  const turn=Number(active('ArrowLeft'))-Number(active('ArrowRight'));
-  const tilt=Number(active('ArrowUp'))-Number(active('ArrowDown'));
-  if(turn||tilt){
-    yaw+=turn*dt*1.7;pitch=clamp(pitch+tilt*dt*1.45,-1.23,1.23);
-    orientation();
-  }
-  if(!forward&&!sideways)return;
-  movement.set(sideways,0,-forward).normalize().applyAxisAngle(Rend.Object3D.DEFAULT_UP,yaw).multiplyScalar(dt*3.2);
-  const canStand=(x,z)=>Math.abs(x)<=floorLimit.x&&Math.abs(z)<=floorLimit.z&&
-    !model.blocks.some(b=>x>b.minX-.27&&x<b.maxX+.27&&z>b.minZ-.27&&z<b.maxZ+.27);
-  const p=camera.position;
-  if(canStand(p.x+movement.x,p.z))p.x+=movement.x;
-  if(canStand(p.x,p.z+movement.z))p.z+=movement.z;
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGiE(self, key) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
 }
-function animateFab(){
-  lotStates=runs.map(run=>routeView(route,run));
-  toolStates=stations.map((_,i)=>lotStates.findIndex(s=>s.step===i&&!s.transfer));
-  lotStates.forEach((s,index)=>{
-    const pod=model.pods[index];
-    pod.trolley.position.set(s.x,4.07,s.z);
-    pod.trolley.rotation.y=s.heading;
-    pod.carrier.visible=!s.empty;
-    pod.carrier.position.y=-s.lowering;
-    const length=s.lowering-.59;
-    pod.hoist.visible=!s.empty&&length>0;
-    pod.hoist.position.y=-.28-length/2;
-    pod.hoist.scale.y=Math.max(.01,length);
-    model.trays[index].visible=s.packages;
-    model.trays[index].position.z=s.packageZ;
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, index) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, index);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuesE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuedE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuebE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi(self, key, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValuebE(self, key, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi(self, key, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js7Error__12wrap_2einnerGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok) {
+  const res = new _M0TPB8MutLocalGRPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__EE(new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(_M0MP319moonbit_2dcommunity7rabbita2js5Value9undefined()));
+  _M0MP319moonbit_2dcommunity7rabbita2js7Error__9wrap__ffi(op, (v) => {
+    res.val = new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(v);
+  }, (e) => {
+    res.val = new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(new _M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__(e));
   });
-  model.machines.forEach((machine,i)=>{
-    const busy=toolStates[i]>=0;
-    const state=lotStates[toolStates[i]];
-    const local=state?.local||0;
-    const handling=busy&&local>=1.15&&local<4.85;
-    if(inspection?.machine!==machine){
-      const step=local<2.25?0:local<3.75?1:2;
-      const t=step===0?(local-1.15)/1.10:step===1?(local-2.25)/1.5:(local-3.75)/1.10;
-      poseTool(machine,step,ease(clamp(t,0,1)),handling,false,state?.operation);
+  const _bind = res.val;
+  if (_bind.$tag === 1) {
+    const _Ok = _bind;
+    const _v = _Ok._0;
+    return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(map_ok(_v));
+  } else {
+    const _Err = _bind;
+    const _e = _Err._0;
+    return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(_e);
+  }
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js7Error__4wrapGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok$46$opt) {
+  let map_ok;
+  if (map_ok$46$opt === undefined) {
+    map_ok = _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommunity7rabbita2js5ValueE;
+  } else {
+    const _Some = map_ok$46$opt;
+    map_ok = _Some;
+  }
+  return _M0MP319moonbit_2dcommunity7rabbita2js7Error__12wrap_2einnerGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js6Object3setGsRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js8Nullable4nullGRP319moonbit_2dcommunity7rabbita2js5ValueE() {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value4null();
+}
+function _M0FP36vectie14moontown_2dweb6bridge4call(target, name, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, name, args);
+}
+function _M0FP36vectie14moontown_2dweb6bridge9construct(target, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, args);
+}
+function _M0FP36vectie14moontown_2dweb6bridge6global(name) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP319moonbit_2dcommunity7rabbita2js10globalThis, name);
+}
+function _M0FP36vectie14moontown_2dweb6bridge7entries(item) {
+  const items = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [item]);
+  const _p$2 = _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGiE(items, "length");
+  if (_p$2 <= 0) {
+    return new _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE([], 0);
+  } else {
+    const _p$3 = _M0MPC15array5Array20unsafe__make__uninitGRP319moonbit_2dcommunity7rabbita2js5ValueE(_p$2);
+    let _tmp = 0;
+    while (true) {
+      const _p$4 = _tmp;
+      if (_p$4 < _p$2) {
+        const _p$5 = _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(items, _p$4);
+        _p$3.buf[_p$4] = _p$5;
+        _tmp = _p$4 + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
     }
-    machine.lamp.color.setHex(busy?0x62d9a2:0x527a85);
-    machine.lamp.emissive.copy(machine.lamp.color);
-  });
-  model.agents.forEach((agent,index)=>{
-    const legs=[20,12,4,-4,-12,-20,-12,-4,4,12,20];
-    const clock=(elapsed+index*29)%90;
-    const leg=Math.floor(clock/9),local=clock%9;
-    const side=Math.sign(agent.x);
-    const z=lerp(legs[leg],legs[leg+1],ease(Math.min(local/6,1)))+side*1.45;
-    const moving=local<6;
-    const atConsole=local<6?0:ease(clamp(Math.min(local-6,9-local)/.72,0,1));
-    const x=agent.x+side*atConsole*1.45;
-    agent.person.position.set(x,0,z);
-    agent.shadow.position.set(x,.008,z);
-    agent.person.rotation.y=moving?(legs[leg+1]<legs[leg]?Math.PI:0):(index?Math.PI/2:-Math.PI/2);
-    const swing=moving?Math.sin(elapsed*11)*.51:0;
-    agent.legs.forEach((part,i)=>{part.rotation.x=i?swing:-swing;});
-    agent.arms.forEach((part,i)=>{part.rotation.x=moving?(i?-swing:swing):-atConsole*(.75+Math.sin(elapsed*5+i)*.13);});
-  });
-}
-function updateText(){
-  const s=lotStates[lot];
-  const status=s.queued?'等待通行':s.transfer?(s.packages?'料盘转运':'晶圆盒转运'):
-    s.local<1.15?'正在装载':s.local>=4.85?'正在出站':'加工中';
-  setText($('lot-status'),status+' · '+s.destination);
-  $('progress').value=s.phase;
-  if(activeVisit!==s.destinationIndex){
-    itineraryRows[activeVisit]?.removeAttribute('aria-current');
-    activeVisit=s.destinationIndex;
-    itineraryRows[activeVisit].setAttribute('aria-current','step');
-  }
-  setText($('completed'),String(runs.reduce((sum,run)=>sum+run.completed,0)));
-  setText($('active'),String(lotNames.length));
-  stationButtons.forEach((button,i)=>{
-    setText(button.lastChild,toolStates[i]>=0?'运行':'待机');
-  });
-  if(focused>=0){
-    const busy=toolStates[focused];
-    setText($('tool-status'),busy>=0?'正在处理 '+lotNames[busy]:'等待批次');
+    return _p$3;
   }
 }
-function selectStation(index){
-  focused=index;
-  const station=stations[index];
-  $('selection').hidden=!station;
-  $('tool-name').textContent=station?station.name+' · '+station.id:'';
-  stationButtons.forEach((button,i)=>setPressed(button,i===index));
+function _M0FP36vectie14moontown_2dweb6bridge6number(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuedE(_M0FP36vectie14moontown_2dweb6bridge6global("Number"), [item]);
 }
-function chooseStation(index,move){
-  if(inspection?.index===index)return;
-  const switching=inspection!==null;
-  if(switching)closeInspection(false);
-  selectStation(index);
-  if(switching){
-    openInspection();
-  }else if(move){
-    const station=stations[index];
-    selectMode('walk');
-    camera.position.set(Math.sign(station.x)*1.15,1.81,station.z+.74);
-    lookAt(station.x,1.55,station.z);
-    canvas.focus();
-  }
-  if(move&&matchMedia('(max-width: 700px)').matches){
-    $('selection').scrollIntoView({block:'nearest'});
-  }
-  if(lotStates.length)updateText();
-  invalidate();
+function _M0FP36vectie14moontown_2dweb6bridge5equal(a, b) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(a) && _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(b) ? _M0FP36vectie14moontown_2dweb6bridge6number(a) === _M0FP36vectie14moontown_2dweb6bridge6number(b) : _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValuebE(_M0FP36vectie14moontown_2dweb6bridge6global("Object"), "is", [a, b]);
 }
-function pick(x,y){
-  if(inspection||mode==='facility')return;
-  mouse.set(x,y);
-  ray.setFromCamera(mouse,camera);
-  const hit=ray.intersectObjects(model.machines.flatMap(machine=>machine.pick),false)[0];
-  if(hit)chooseStation(model.machines.findIndex(machine=>machine.pick.includes(hit.object)),false);
+function _M0FP36vectie14moontown_2dweb6bridge7present(item) {
+  return !_M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined(item) && !_M0MP319moonbit_2dcommunity7rabbita2js5Value8is__null(item);
 }
-function setInspectionControls(open){
-  for(const id of ['walk','overview','facility','reticle','motion','lot-panel','open-tool','tool-status']){
-    $(id).hidden=open;
-  }
-  for(const id of ['close-tool','process','play-cycle'])$(id).hidden=!open;
-  if(!open){
-    $('motion').hidden=mode!=='walk';
-    $('reticle').hidden=mode!=='walk';
-  }
-  const hint=open?'拖动旋转 · 滚轮缩放 · Esc 返回':'';
-  if(hint)$('hint').textContent=hint;
-  canvas.setAttribute('aria-label',open?'设备剖视，拖动旋转，滚轮缩放，Esc 返回洁净室':
-    '洁净室，拖动环视，WASD 移动，方向键转向，回车查看设备');
+function _M0FP36vectie14moontown_2dweb6bridge3get(target, key) {
+  return _M0FP36vectie14moontown_2dweb6bridge7present(target) ? _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(target, key) : _M0FP36vectie14moontown_2dweb6bridge7missing;
 }
-function showStep(index,assemblyOverview=false){
-  if(!inspection)return;
-  inspection.step=index;
-  inspection.assemblyOverview=assemblyOverview;
-  inspection.time=0;
-  inspection.still=!playing;
-  stage.dataset.processStep=String(index);
-  [...$('steps').children].forEach((button,i)=>setPressed(button,i===index));
-  $('step-detail').textContent=stations[inspection.index].steps[index][1];
-  reset();
-  invalidate();
+function _M0FP36vectie14moontown_2dweb6bridge3put(target, key, item) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(target, key, item);
+  return item;
 }
-function selectAssembly(id){
-  const {machine}=inspection;
-  const part=machine.assemblies.find(item=>item.id===id);
-  machine.assemblyFocus=part?.id||'';
-  $('assembly').value=machine.assemblyFocus;
-  const count=part?.count??machine.assemblies.reduce((sum,item)=>sum+item.count,0);
-  $('assembly-detail').textContent=part?part.description+' '+count+' 个建模部件':count+' 个建模部件';
-  if(part){
-    inspection.sequence=false;
-    showStep(part.step);
+function _M0FP36vectie14moontown_2dweb6bridge4text(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuesE(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [item]);
+}
+function _M0FP36vectie14moontown_2dweb6bridge5truth(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuebE(_M0FP36vectie14moontown_2dweb6bridge6global("Boolean"), [item]);
+}
+function _M0FP36vectie14moontown_2dweb6bridge6invoke(target, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, args);
+}
+function _M0FP36vectie14moontown_2dweb6bridge10method__if(target, name, args) {
+  return _M0FP36vectie14moontown_2dweb6bridge7present(_M0FP36vectie14moontown_2dweb6bridge3get(target, name)) ? _M0FP36vectie14moontown_2dweb6bridge4call(target, name, args) : _M0FP36vectie14moontown_2dweb6bridge7missing;
+}
+function _M0FP36vectie14moontown_2dweb6bridge3add(a, b) {
+  if (_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(a) || _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(b)) {
+    const _p$2 = `${_M0FP36vectie14moontown_2dweb6bridge4text(a)}${_M0FP36vectie14moontown_2dweb6bridge4text(b)}`;
+    return _p$2;
+  } else {
+    const _p$2 = _M0FP36vectie14moontown_2dweb6bridge6number(a) + _M0FP36vectie14moontown_2dweb6bridge6number(b);
+    return _p$2;
   }
 }
-function returnInspectedMachine(machine){
-  machine.cover.position.set(0,0,0);
-  machine.cover.rotation.set(0,0,0);
-  machine.cover.visible=true;
-  machine.label.visible=true;
-  machine.mount.add(machine.root);
+function _M0FP36vectie14moontown_2dweb6bridge11alternative(item, f) {
+  return _M0FP36vectie14moontown_2dweb6bridge5truth(item) ? item : f();
 }
-function showInspectedMachine(stationIndex,routeIndex){
-  const visit=route[routeIndex],machine=model.machines[stationIndex];
-  machine.loadAssemblies();
-  if(inspection.machine)returnInspectedMachine(inspection.machine);
-  Object.assign(inspection,{machine,index:stationIndex,routeIndex,opening:0,sequence:!visit});
-  selectStation(stationIndex);
-  machine.label.visible=false;
-  detailScene.add(machine.root);
-  const station=stations[stationIndex];
-  stage.dataset.machine=station.id;
-  $('route-nav').hidden=!visit;
-  if(visit){
-    $('tool-name').textContent=visit.label+' · '+station.id;
-    setText($('route-position'),(routeIndex+1)+' / '+route.length);
-    $('route-prev').disabled=routeIndex===0;
-    $('route-next').disabled=routeIndex===route.length-1;
+function _M0FP36vectie14moontown_2dweb6bridge8or__else(item, f) {
+  return _M0FP36vectie14moontown_2dweb6bridge7present(item) ? item : f();
+}
+function _M0FP36vectie14moontown_2dweb6bridge9and__then(item, f) {
+  return _M0FP36vectie14moontown_2dweb6bridge5truth(item) ? f() : item;
+}
+function _M0FP36vectie14moontown_2dweb6bridge9defaulted(item, f) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined(item) ? f() : item;
+}
+function _M0FP36vectie14moontown_2dweb6bridge6object(items) {
+  const obj = _M0MP319moonbit_2dcommunity7rabbita2js6Object3new();
+  const _bind = items.len;
+  const _bind$2 = items.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const _foreach_element = _bind$2[_];
+      const _k = _foreach_element._0;
+      const _v = _foreach_element._1;
+      _M0MP319moonbit_2dcommunity7rabbita2js6Object3setGsRP319moonbit_2dcommunity7rabbita2js5ValueE(obj, _k, _v);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
   }
-  $('stations').hidden=!!visit;
-  $('assemblies').hidden=machine.assemblies.length===0;
-  $('assemblies').open=false;
-  if(machine.assemblies.length){
-    $('assembly').replaceChildren(new Option('整机',''),...machine.assemblies.map(part=>new Option(part.label,part.id)));
-    selectAssembly('');
+  return obj;
+}
+function _M0FP36vectie14moontown_2dweb6bridge4list(items) {
+  return items;
+}
+function _M0FP36vectie14moontown_2dweb6bridge6spread(items) {
+  return _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list(items), "flat", []);
+}
+function _M0FP36vectie14moontown_2dweb6bridge7attempt(action) {
+  let result;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0MP319moonbit_2dcommunity7rabbita2js7Error__4wrapGORP319moonbit_2dcommunity7rabbita2js5ValueE(() => {
+        const _p$2 = action();
+        return _p$2;
+      }, undefined);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        result = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    const _Error_ = _try_err;
+    const _cause = _Error_._0;
+    return new _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err(_cause);
   }
-  $('references').open=false;
-  for(const [link,[label,url]] of [['tool-reference',toolReferences[station.id]],['process-reference',processReferences[station.id]]]){
-    $(link).textContent=label;
-    $(link).href=url;
+  return new _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok(result);
+}
+function _M0FP36vectie14moontown_2dweb6bridge7compare(a, b, op) {
+  if (_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(a) && _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(b)) {
+    const order = _M0MPC16string6String16lexical__compare(_M0FP36vectie14moontown_2dweb6bridge4text(a), _M0FP36vectie14moontown_2dweb6bridge4text(b));
+    switch (op) {
+      case "<": {
+        return order < 0;
+      }
+      case ">": {
+        return order > 0;
+      }
+      case "<=": {
+        return order <= 0;
+      }
+      default: {
+        return order >= 0;
+      }
+    }
+  } else {
+    const x = _M0FP36vectie14moontown_2dweb6bridge6number(a);
+    const y = _M0FP36vectie14moontown_2dweb6bridge6number(b);
+    switch (op) {
+      case "<": {
+        return x < y;
+      }
+      case ">": {
+        return x > y;
+      }
+      case "<=": {
+        return x <= y;
+      }
+      default: {
+        return x >= y;
+      }
+    }
   }
-  const buttons=station.steps.map(([title],index)=>{
-    const button=document.createElement('button');
-    button.textContent=title;
-    button.onclick=()=>{
-      inspection.sequence=false;
-      if(machine.assemblyFocus)selectAssembly('');
-      showStep(index);
+}
+function _M0FP36vectie14moontown_2dweb6bridge6remove(target, key) {
+  return _M0FP36vectie14moontown_2dweb6bridge7present(target) ? _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Reflect"), "deleteProperty", [target, key]) : true;
+}
+function _M0FP36vectie14moontown_2dweb7fab__js10initialize(bindings) {
+  const v_lot_names = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_route = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_runs = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_reduced = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v__dollar = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_canvas = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_stage = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_pressed = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_touches = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_point = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_target = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_movement = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_view_euler = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_ray = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_mouse = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_clamp = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_lerp = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_ease = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_chapter_duration = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_chapter_hold = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_chapter_views = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_frame = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_last_frame = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_elapsed = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_last_text = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_mode = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_playing = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_following = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_focused = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_lot = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_itinerary_rows = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_active_visit = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_inspection = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_detail_scene = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_facility_deck = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_facility_system = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_yaw = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_pitch = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_pointer = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_scene = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_renderer = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_camera = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_orbit = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_model = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_station_buttons = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_lot_states = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_tool_states = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_disposed = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_context_lost = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_resize_observer = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_set_pressed = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_set_text = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_invalidate = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_update_projection = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_reset = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_select_mode = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_select_facility = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_pause = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_orientation = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_look_at = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_walk = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_animate_fab = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_update_text = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_select_station = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_choose_station = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_pick = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_set_inspection_controls = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_show_step = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_select_assembly = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_return_inspected_machine = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_show_inspected_machine = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_open_inspection = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_advance_inspection_visit = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_close_inspection = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_draw_inspection = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_frame_lot = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_follow = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_draw = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_bind = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const v_start = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+  const _p$2 = (v_element, v_value) => {
+    const _p$3 = "aria-pressed";
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_element, "setAttribute", [_p$3, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_value])]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_set_pressed.val = _p$2;
+  const _p$3 = (v_element, v_text) => {
+    const _p$4 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_element, "textContent"), v_text);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$4)) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_element, "textContent", v_text);
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_set_text.val = _p$3;
+  const _p$4 = () => {
+    const _p$5 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_frame.val);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$5, () => {
+      const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden"));
+      return _p$6;
+    }), () => {
+      const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_disposed.val);
+      return _p$6;
+    }), () => {
+      const _p$6 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_context_lost.val);
+      return _p$6;
+    }))) {
+      v_frame.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("requestAnimationFrame"), [v_draw.val]);
+      v_frame.val;
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_invalidate.val = _p$4;
+  const _p$5 = () => {
+    const _tmp = v_camera.val;
+    let _tmp$2;
+    const _tmp$3 = v_mode.val;
+    const _p$6 = "facility";
+    const _p$7 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$3, _p$6);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$7)) {
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$8 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "aspect")) / _M0FP36vectie14moontown_2dweb6bridge6number(1.18);
+      _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "min", [1, _p$8]);
+    } else {
+      _tmp$2 = 1;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp, "zoom", _tmp$2);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_camera.val, "updateProjectionMatrix", []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_update_projection.val = _p$5;
+  const _p$6 = () => {
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val)) {
+      const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$7 = _M0FP36vectie14moontown_2dweb6bridge6number(1.04) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "aspect"));
+      const v_fit = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "max", [1, _p$7]);
+      const group_3023 = v_inspection.val;
+      const v_index = _M0FP36vectie14moontown_2dweb6bridge3get(group_3023, "index");
+      const v_step = _M0FP36vectie14moontown_2dweb6bridge3get(group_3023, "step");
+      const v_machine = _M0FP36vectie14moontown_2dweb6bridge3get(group_3023, "machine");
+      const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies");
+      const _p$8 = (v_item) => {
+        const _p$9 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblyFocus"));
+        return _p$9;
+      };
+      const v_assembly = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "find", [_p$8]);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_assembly)) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_assembly, "aim")]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_assembly, "direction")]);
+      } else {
+        const _p$9 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_index, 2);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$9)) {
+          const _p$10 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.56);
+          const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge4list([1.66, 1.19, _p$10]);
+          const _p$11 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.69);
+          const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4list([0.05, 1.93, _p$11]);
+          const _p$12 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.87);
+          const _p$13 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.74);
+          const v_targets = _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$3, _tmp$4, _M0FP36vectie14moontown_2dweb6bridge4list([_p$12, 2.02, _p$13])]);
+          const v_offsets = _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge4list([0.52, 1.3, 2.76]), _M0FP36vectie14moontown_2dweb6bridge4list([1.05, 1.25, 7.9]), _M0FP36vectie14moontown_2dweb6bridge4list([0.68, 1.44, 4.2])]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_targets, _M0FP36vectie14moontown_2dweb6bridge4text(v_step))]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "fromArray", [_M0FP36vectie14moontown_2dweb6bridge3get(v_offsets, _M0FP36vectie14moontown_2dweb6bridge4text(v_step))]);
+        } else {
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "assemblyOverview"))) {
+            const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target");
+            const _p$10 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.12);
+            const _p$11 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.73);
+            _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "set", [_p$10, 1.8, _p$11]);
+            _M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "set", [3.2, 2.24, 5.92]);
+          } else {
+            const group_3634 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_chapter_views.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index)), "id"))), _M0FP36vectie14moontown_2dweb6bridge4text(v_step));
+            const v_x = _M0FP36vectie14moontown_2dweb6bridge3get(group_3634, "0");
+            const v_y = _M0FP36vectie14moontown_2dweb6bridge3get(group_3634, "1");
+            const v_z = _M0FP36vectie14moontown_2dweb6bridge3get(group_3634, "2");
+            const v_distance = _M0FP36vectie14moontown_2dweb6bridge3get(group_3634, "3");
+            _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "set", [v_x, v_y, v_z]);
+            _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "set", [0.44, 0.45, 0.77]), "setLength", [v_distance]);
+          }
+        }
+      }
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target")]), "add", [_M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "multiplyScalar", [v_fit])]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+    } else {
+      const _tmp = v_mode.val;
+      const _p$7 = "walk";
+      const _p$8 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$7);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$8)) {
+        v_yaw.val = 0.085;
+        v_yaw.val;
+        const _p$9 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.025);
+        v_pitch.val = _p$9;
+        v_pitch.val;
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "set", [0.15, 1.68, 24.9]);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_orientation.val, []);
+      } else {
+        const _tmp$2 = v_mode.val;
+        const _p$9 = "facility";
+        const _p$10 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$2, _p$9);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$10)) {
+          const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "decks");
+          const _p$11 = (v_item) => {
+            const _p$12 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), v_facility_deck.val);
+            return _p$12;
+          };
+          const v_deck = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "find", [_p$11]);
+          const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target");
+          let _tmp$5;
+          const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_deck, "id");
+          const _p$12 = "stack";
+          const _p$13 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$6, _p$12);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$13)) {
+            const _p$14 = -_M0FP36vectie14moontown_2dweb6bridge6number(2.1);
+            _tmp$5 = _p$14;
+          } else {
+            _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_deck, "y"), 0.75);
+          }
+          _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "set", [0, _tmp$5, 0]);
+          const _tmp$7 = v_point.val;
+          let _tmp$8;
+          const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(v_deck, "id");
+          const _p$14 = "stack";
+          const _p$15 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$9, _p$14);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$15)) {
+            _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4list([68, 12, 29]);
+          } else {
+            _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4list([39, 30, 43]);
+          }
+          _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "fromArray", [_tmp$8]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target")]), "add", [v_point.val]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+        } else {
+          const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+          const _p$11 = _M0FP36vectie14moontown_2dweb6bridge6number(1.18) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "aspect"));
+          const v_fit = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "max", [1, _p$11]);
+          const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position");
+          const _p$12 = _M0FP36vectie14moontown_2dweb6bridge6number(36) * _M0FP36vectie14moontown_2dweb6bridge6number(v_fit);
+          const _p$13 = _M0FP36vectie14moontown_2dweb6bridge6number(35) * _M0FP36vectie14moontown_2dweb6bridge6number(v_fit);
+          const _p$14 = _M0FP36vectie14moontown_2dweb6bridge6number(43) * _M0FP36vectie14moontown_2dweb6bridge6number(v_fit);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "set", [_p$12, _p$13, _p$14]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "set", [0, 0.2, 0]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+        }
+      }
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_reset.val = _p$6;
+  const _p$7 = (v_next) => {
+    v_mode.val = v_next;
+    v_mode.val;
+    v_following.val = false;
+    v_following.val;
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "clear", []);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "clear", []);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "mode", v_mode.val);
+    const _tmp = v_mode.val;
+    const _p$8 = "facility";
+    const _p$9 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$8);
+    const v_facilities = _p$9;
+    const _tmp$2 = v_orbit.val;
+    const _tmp$3 = v_mode.val;
+    const _p$10 = "walk";
+    const _p$11 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$3, _p$10);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$2, "enabled", _p$11);
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "ceiling");
+    const _tmp$5 = v_mode.val;
+    const _p$12 = "walk";
+    const _p$13 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$12);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "visible", _p$13);
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "yard");
+    const _p$14 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_facilities);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "visible", _p$14);
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "hall");
+    const _p$15 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_facilities);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$7, "visible", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$15, () => {
+      const _tmp$8 = v_facility_deck.val;
+      const _p$16 = "stack";
+      const _p$17 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$16);
+      return _p$17;
+    }), () => {
+      const _tmp$8 = v_facility_deck.val;
+      const _p$16 = "clean";
+      const _p$17 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$16);
+      return _p$17;
+    }));
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "facilities"), "root"), "visible", v_facilities);
+    const _tmp$8 = v__dollar.val;
+    const _p$16 = "facilities";
+    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$16]);
+    const _p$17 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_facilities);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$9, "hidden", _p$17);
+    const _tmp$10 = v__dollar.val;
+    const _p$18 = "stations";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$18]), "hidden", v_facilities);
+    const _tmp$11 = v__dollar.val;
+    const _p$19 = "lot-panel";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$19]), "hidden", v_facilities);
+    const _tmp$12 = v__dollar.val;
+    const _p$20 = "selection";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$20]), "hidden", _M0FP36vectie14moontown_2dweb6bridge11alternative(v_facilities, () => {
+      const _p$21 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_focused.val, 0, "<");
+      return _p$21;
+    }));
+    const _tmp$13 = v__dollar.val;
+    const _p$21 = "motion";
+    const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$21]);
+    const _tmp$15 = v_mode.val;
+    const _p$22 = "walk";
+    const _p$23 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$15, _p$22);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$14, "hidden", _p$23);
+    const _tmp$16 = v__dollar.val;
+    const _p$24 = "reticle";
+    const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$24]);
+    const _tmp$18 = v_mode.val;
+    const _p$25 = "walk";
+    const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$18, _p$25);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$17, "hidden", _p$26);
+    const _tmp$19 = v__dollar.val;
+    const _p$27 = "hint";
+    const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$19, [_p$27]);
+    let _tmp$21;
+    const _tmp$22 = v_mode.val;
+    const _p$28 = "walk";
+    const _p$29 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$22, _p$28);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$29)) {
+      const _p$30 = "WASD 移动 · 拖动环视";
+      _tmp$21 = _p$30;
+    } else {
+      const _p$30 = "拖动旋转 · 滚轮缩放";
+      _tmp$21 = _p$30;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$20, "textContent", _tmp$21);
+    const _tmp$23 = v_set_pressed.val;
+    const _tmp$24 = v__dollar.val;
+    const _p$30 = "walk";
+    const _tmp$25 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$24, [_p$30]);
+    const _tmp$26 = v_mode.val;
+    const _p$31 = "walk";
+    const _p$32 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$26, _p$31);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$23, [_tmp$25, _p$32]);
+    const _tmp$27 = v_set_pressed.val;
+    const _tmp$28 = v__dollar.val;
+    const _p$33 = "overview";
+    const _tmp$29 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$28, [_p$33]);
+    const _tmp$30 = v_mode.val;
+    const _p$34 = "overview";
+    const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$30, _p$34);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$27, [_tmp$29, _p$35]);
+    const _tmp$31 = v_set_pressed.val;
+    const _tmp$32 = v__dollar.val;
+    const _p$36 = "facility";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$31, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$32, [_p$36]), v_facilities]);
+    const _tmp$33 = v_set_pressed.val;
+    const _tmp$34 = v__dollar.val;
+    const _p$37 = "follow";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$33, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$34, [_p$37]), false]);
+    const _tmp$35 = v_camera.val;
+    let _tmp$36;
+    const _tmp$37 = v_mode.val;
+    const _p$38 = "walk";
+    const _p$39 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$37, _p$38);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$39)) {
+      _tmp$36 = 64;
+    } else {
+      _tmp$36 = 43;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$35, "fov", _tmp$36);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_projection.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_reset.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_select_mode.val = _p$7;
+  const _p$8 = (v_deck, arg_1) => {
+    const v_system = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_1, () => {
+      const _p$9 = "";
+      return _p$9;
+    });
+    const _p$9 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_facility_deck.val, v_deck);
+    const v_changed_deck = _p$9;
+    v_facility_deck.val = v_deck;
+    v_facility_deck.val;
+    v_facility_system.val = v_system;
+    v_facility_system.val;
+    const _tmp = v__dollar.val;
+    const _p$10 = "deck";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$10]), "value", v_deck);
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Array");
+    const _tmp$3 = v__dollar.val;
+    const _p$11 = "systems";
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "from", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$11]), "children")])]));
+    const _p$12 = (v_button) => {
+      const _tmp$5 = v_set_pressed.val;
+      const _p$13 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_button, "dataset"), "system"), v_system);
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [v_button, _p$13]);
     };
-    return button;
-  });
-  $('steps').replaceChildren(...buttons);
-  showStep(visit?.chapter??0);
-}
-function openInspection(routeIndex=-1){
-  if(inspection||(routeIndex<0&&focused<0))return;
-  const visit=route[routeIndex];
-  const panel=$('lot-panel').closest('aside');
-  const routeReturn=visit?{
-    control:itineraryRows[routeIndex].firstElementChild,focused,panel,
-    scrollTop:panel.scrollTop,itineraryTop:$('itinerary').scrollTop,
-  }:null;
-  inspection={mode,routeReturn,position:camera.position.clone(),rotation:camera.quaternion.clone(),
-    orbitTarget:orbit.target.clone(),yaw,pitch,following};
-  mode='inspect';following=false;pressed.clear();touches.clear();
-  stage.dataset.mode=mode;
-  orbit.enabled=true;
-  orbit.enablePan=false;
-  orbit.minDistance=2.2;orbit.maxDistance=24;
-  camera.fov=43;camera.updateProjectionMatrix();
-  setInspectionControls(true);
-  showInspectedMachine(visit?.station??focused,routeIndex);
-  if(matchMedia('(max-width: 700px)').matches)$('selection').scrollIntoView({block:'start'});
-  $('close-tool').focus({preventScroll:true});
-}
-function advanceInspectionVisit(direction,control,alternate){
-  if(!inspection?.routeReturn)return;
-  const index=inspection.routeIndex+direction;
-  const visit=route[index];
-  if(!visit)return;
-  showInspectedMachine(visit.station,index);
-  if(control.disabled)alternate.focus({preventScroll:true});
-}
-function closeInspection(restoreFocus=true){
-  if(!inspection)return;
-  const saved=inspection;
-  inspection=null;
-  returnInspectedMachine(saved.machine);
-  orbit.enablePan=true;
-  orbit.minDistance=3;orbit.maxDistance=95;
-  if(saved.routeReturn)selectStation(saved.routeReturn.focused);
-  selectMode(saved.mode);
-  camera.position.copy(saved.position);
-  orbit.target.copy(saved.orbitTarget);
-  yaw=saved.yaw;pitch=saved.pitch;
-  if(mode==='overview')orbit.update();
-  camera.quaternion.copy(saved.rotation);
-  following=saved.following;
-  setPressed($('follow'),following);
-  setInspectionControls(false);
-  $('route-nav').hidden=true;
-  delete stage.dataset.machine;
-  delete stage.dataset.processStep;
-  delete stage.dataset.coverLift;
-  delete stage.dataset.processMotion;
-  animateFab();
-  updateText();
-  if(restoreFocus){
-    if(saved.routeReturn){
-      const {control,panel,scrollTop,itineraryTop}=saved.routeReturn;
-      panel.scrollTop=scrollTop;
-      $('itinerary').scrollTop=itineraryTop;
-      control.focus({preventScroll:true});
-    }else $('open-tool').focus({preventScroll:true});
-  }
-  invalidate();
-}
-function drawInspection(dt){
-  const {machine}=inspection;
-  inspection.opening=reduced.matches?1:Math.min(1,inspection.opening+dt*2.3);
-  const lift=ease(inspection.opening);
-  const nx=inspection.index===2;
-  machine.cover.position.set(-1.28*lift,(nx?2.4:1.03)*lift,-1.04*lift);
-  machine.cover.rotation.z=.11*lift;
-  machine.cover.visible=!nx||lift<.9;
-  if(playing&&inspection.opening===1)inspection.time+=dt;
-  if(inspection.time>=chapterDuration+chapterHold){
-    if(inspection.sequence){
-      const next=(inspection.step+1)%stations[inspection.index].steps.length;
-      showStep(next);
-    }else{
-      inspection.time=0;
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "forEach", [_p$12]);
+    const _tmp$5 = v__dollar.val;
+    const _p$13 = "system-detail";
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$13]);
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "systems");
+    const _p$14 = (v_item) => {
+      const _p$15 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), v_system);
+      return _p$15;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "textContent", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "find", [_p$14]), "detail"), () => {
+      const _p$15 = "";
+      return _p$15;
+    }));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "facilities"), "show", [v_deck, v_system]);
+    const _tmp$8 = v_mode.val;
+    const _p$15 = "facility";
+    const _p$16 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$15);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$16, () => {
+      const _p$17 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_system);
+      return _p$17;
+    }), () => v_changed_deck))) {
+      const _tmp$9 = v_select_mode.val;
+      const _p$17 = "facility";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_p$17]);
+    } else {
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "hall"), "visible", true);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
     }
-  }
-  const {step}=inspection;
-  const motion=inspection.still?(nx&&step===0?.69:1):ease(Math.min(1,inspection.time/chapterDuration));
-  poseTool(machine,step,motion,true,true);
-  stage.dataset.coverLift=lift.toFixed(3);
-  stage.dataset.processMotion=motion.toFixed(3);
-}
-function frameLot(){
-  const s=lotStates[lot];
-  orbit.target.set(s.packages?6.91:s.x,s.packages?1.4:2.5,s.packages?s.packageZ:s.z);
-  camera.position.copy(orbit.target).add(point.set(9,9,11).multiplyScalar(Math.max(1,.9/camera.aspect)));
-  orbit.update();
-}
-function follow(){
-  const next=!following;
-  if(next)selectMode('overview');
-  following=next;
-  setPressed($('follow'),following);
-  if(following)frameLot();
-  invalidate();
-}
-function draw(now){
-  frame=0;
-  if(disposed||contextLost||document.hidden)return;
-  const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;
-  lastFrame=now;
-  if(mode==='walk')walk(dt);
-  if(inspection){
-    drawInspection(dt);
-  }else{
-    if(playing){
-      elapsed+=dt;
-      tickRoutes(route,runs,dt);
-    }
-    animateFab();
-  }
-  if(mode==='facility')model.facilities.tick(elapsed,facilitySystem);
-  if(following){
-    const s=lotStates[lot];
-    target.copy(orbit.target).lerp(point.set(s.packages?6.91:s.x,s.packages?1.4:2.5,s.packages?s.packageZ:s.z),1-Math.exp(-dt*5));
-    camera.position.add(point.copy(target).sub(orbit.target));
-    orbit.target.copy(target);orbit.update();
-  }
-  renderer.render(inspection?detailScene:scene,camera);
-  stage.dataset.camera=camera.position.toArray().map(value=>value.toFixed(3)).join(',');
-  stage.dataset.pods=lotStates.map(s=>s.x.toFixed(2)+','+s.z.toFixed(2)+','+s.lowering.toFixed(2)).join(';');
-  stage.dataset.agentPositions=model.agents.map(a=>a.person.position.z.toFixed(2)).join(',');
-  stage.dataset.workingWafers=String(model.machines.filter(machine=>machine.wafer.visible).length);
-  stage.dataset.facility=mode==='facility'?facilityDeck:'';
-  stage.dataset.system=mode==='facility'?facilitySystem:'';
-  stage.dataset.drawCalls=String(renderer.info.render.calls);
-  stage.dataset.triangles=String(renderer.info.render.triangles);
-  stage.dataset.buffer=renderer.domElement.width+'x'+renderer.domElement.height;
-  if(now-lastText>220){updateText();lastText=now;}
-  if(playing||pressed.size||touches.size||inspection&&inspection.opening<1)invalidate();
-  if(!frame)lastFrame=0;
-}
-function bind(){
-  $('walk').onclick=()=>{selectMode('walk');canvas.focus();};
-  $('overview').onclick=()=>selectMode('overview');
-  $('facility').onclick=()=>selectFacility('stack');
-  for(const deck of decks)$('deck').add(new Option(deck.name,deck.id));
-  $('deck').onchange=()=>selectFacility($('deck').value);
-  for(const system of systems){
-    const button=document.createElement('button');
-    button.dataset.system=system.id;button.textContent=system.name;
-    button.onclick=()=>selectFacility('stack',facilitySystem===system.id?'':system.id);
-    $('systems').append(button);
-  }
-  $('reset').onclick=()=>{following=false;setPressed($('follow'),false);reset();};
-  $('pause').onclick=()=>pause(playing);
-  $('open-tool').onclick=()=>openInspection();
-  $('close-tool').onclick=()=>closeInspection();
-  const previous=$('route-prev'),next=$('route-next');
-  previous.onclick=()=>advanceInspectionVisit(-1,previous,next);
-  next.onclick=()=>advanceInspectionVisit(1,next,previous);
-  $('play-cycle').onclick=()=>{
-    if(!inspection)return;
-    if(inspection.machine.assemblyFocus)selectAssembly('');
-    inspection.sequence=true;
-    showStep(0);
-    if(!playing)pause(false);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  $('assembly').onchange=()=>{
-    if(!inspection)return;
-    selectAssembly($('assembly').value);
-    if(!$('assembly').value){
-      inspection.sequence=false;
-      showStep(1,true);
+  v_select_facility.val = _p$8;
+  const _p$9 = (v_next) => {
+    const _p$10 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_next);
+    v_playing.val = _p$10;
+    v_playing.val;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_playing.val, () => v_inspection.val))) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "still", false);
     }
+    const _tmp = v__dollar.val;
+    const _p$11 = "pause";
+    const v_button = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$11]);
+    let v_label;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val)) {
+      const _p$12 = "暂停模拟";
+      v_label = _p$12;
+    } else {
+      const _p$12 = "播放模拟";
+      v_label = _p$12;
+    }
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "viewerIcon");
+    let _tmp$3;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val)) {
+      const _p$12 = "pause";
+      _tmp$3 = _p$12;
+    } else {
+      const _p$12 = "play";
+      _tmp$3 = _p$12;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_button, "replaceChildren", [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_tmp$3])]);
+    const _p$12 = "aria-label";
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_button, "setAttribute", [_p$12, v_label]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "title", v_label);
+    const _tmp$4 = v_set_pressed.val;
+    const _p$13 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [v_button, _p$13]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "playing", _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_playing.val]));
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  $('follow').onclick=follow;
-  $('lot').onchange=()=>{
-    lot=Number($('lot').value);
-    if(following)frameLot();
-    updateText();invalidate();
+  v_pause.val = _p$9;
+  const _p$10 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_view_euler.val, "set", [v_pitch.val, v_yaw.val, 0]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "quaternion"), "setFromEuler", [v_view_euler.val]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&inspection){
-      event.preventDefault();
-      closeInspection();
+  v_orientation.val = _p$10;
+  const _p$11 = (v_x, v_y, v_z) => {
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "set", [v_x, v_y, v_z]), "sub", [_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position")]);
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+    const _p$12 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point.val, "x"));
+    const _p$13 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_point.val, "z"));
+    v_yaw.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "atan2", [_p$12, _p$13]);
+    v_yaw.val;
+    v_pitch.val = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "atan2", [_M0FP36vectie14moontown_2dweb6bridge3get(v_point.val, "y"), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "hypot", [_M0FP36vectie14moontown_2dweb6bridge3get(v_point.val, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_point.val, "z")])]);
+    v_pitch.val;
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_orientation.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_look_at.val = _p$11;
+  const _p$12 = (v_dt) => {
+    const _p$13 = (v_key) => _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "has", [v_key]), () => _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [_M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "values", [])])])), "includes", [v_key]));
+    const v_active = _p$13;
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$14 = "KeyW";
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$14])]));
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$15 = "KeyS";
+    const _p$16 = _tmp$2 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$15])]));
+    const v_forward = _p$16;
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$17 = "KeyD";
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$17])]));
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$18 = "KeyA";
+    const _p$19 = _tmp$5 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$6, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$18])]));
+    const v_sideways = _p$19;
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$20 = "ArrowLeft";
+    const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$7, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$20])]));
+    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$21 = "ArrowRight";
+    const _p$22 = _tmp$8 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$21])]));
+    const v_turn = _p$22;
+    const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$23 = "ArrowUp";
+    const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$23])]));
+    const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+    const _p$24 = "ArrowDown";
+    const _p$25 = _tmp$11 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_active, [_p$24])]));
+    const v_tilt = _p$25;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_turn, () => v_tilt))) {
+      const _tmp$13 = v_yaw.val;
+      const _p$26 = _M0FP36vectie14moontown_2dweb6bridge6number(v_turn) * _M0FP36vectie14moontown_2dweb6bridge6number(v_dt);
+      const _p$27 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$26) * _M0FP36vectie14moontown_2dweb6bridge6number(1.7);
+      v_yaw.val = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$13, _p$27);
+      v_yaw.val;
+      const _tmp$14 = v_clamp.val;
+      const _tmp$15 = v_pitch.val;
+      const _p$28 = _M0FP36vectie14moontown_2dweb6bridge6number(v_tilt) * _M0FP36vectie14moontown_2dweb6bridge6number(v_dt);
+      const _p$29 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$28) * _M0FP36vectie14moontown_2dweb6bridge6number(1.45);
+      const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$15, _p$29);
+      const _p$30 = -_M0FP36vectie14moontown_2dweb6bridge6number(1.23);
+      v_pitch.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_tmp$16, _p$30, 1.23]);
+      v_pitch.val;
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_orientation.val, []);
     }
-  });
-  for(const [index,name] of lotNames.entries())$('lot').add(new Option(name,String(index)));
-  let section='',list;
-  for(const [index,visit] of route.entries()){
-    if(visit.section!==section){
-      section=visit.section;
-      const title=document.createElement('h3');title.textContent=section;
-      list=document.createElement('ol');list.start=index+1;
-      $('itinerary').append(title,list);
+    const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_forward);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$26, () => {
+      const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_sideways);
+      return _p$27;
+    }))) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
     }
-    const step=document.createElement('li');
-    const button=document.createElement('button');
-    button.type='button';
-    button.textContent=visit.label;
-    button.onclick=()=>openInspection(index);
-    step.append(button);
-    list.append(step);itineraryRows.push(step);
-  }
-  stationButtons=stations.map((s,index)=>{
-    const button=document.createElement('button'),status=document.createElement('small');
-    button.append(s.name,status);setPressed(button,false);
-    button.onclick=()=>chooseStation(index,true);
-    $('stations').append(button);
-    return button;
-  });
-  const keys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
-  canvas.addEventListener('keydown',event=>{
-    if(event.ctrlKey||event.metaKey||event.altKey)return;
-    if(event.code==='Home'){event.preventDefault();$('reset').click();return;}
-    if(event.code==='Enter'){event.preventDefault();pick(0,0);return;}
-    if(mode==='walk'&&keys.has(event.code)){
-      event.preventDefault();pressed.add(event.code);invalidate();
+    const _tmp$13 = v_movement.val;
+    const _p$27 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_forward);
+    const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$13, "set", [v_sideways, 0, _p$27]), "normalize", []), "applyAxisAngle", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Object3D"), "DEFAULT_UP"), v_yaw.val]);
+    const _p$28 = _M0FP36vectie14moontown_2dweb6bridge6number(v_dt) * _M0FP36vectie14moontown_2dweb6bridge6number(3.2);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "multiplyScalar", [_p$28]);
+    const _p$29 = (v_x, v_z) => {
+      const _p$30 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "abs", [v_x]), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "floorLimit"), "x"), "<=");
+      return _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$30, () => {
+        const _p$31 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "abs", [v_z]), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "floorLimit"), "z"), "<=");
+        return _p$31;
+      }), () => {
+        const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "blocks");
+        const _p$31 = (v_b) => {
+          const _p$32 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "minX")) - _M0FP36vectie14moontown_2dweb6bridge6number(0.27);
+          const _p$33 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x, _p$32, ">");
+          return _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$33, () => {
+            const _p$34 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_x, _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "maxX"), 0.27), "<");
+            return _p$34;
+          }), () => {
+            const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "minZ")) - _M0FP36vectie14moontown_2dweb6bridge6number(0.27);
+            const _p$35 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z, _p$34, ">");
+            return _p$35;
+          }), () => {
+            const _p$34 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_z, _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_b, "maxZ"), 0.27), "<");
+            return _p$34;
+          });
+        };
+        const _p$32 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$15, "some", [_p$31]));
+        return _p$32;
+      });
+    };
+    const v_can_stand = _p$29;
+    const v_p = _M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position");
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_can_stand, [_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_movement.val, "x")), _M0FP36vectie14moontown_2dweb6bridge3get(v_p, "z")]))) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_p, "x", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3get(v_movement.val, "x")));
     }
-  });
-  addEventListener('keyup',event=>pressed.delete(event.code));
-  canvas.addEventListener('blur',()=>pressed.clear());
-  addEventListener('blur',()=>{pressed.clear();touches.clear();});
-  canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0||!e.isPrimary)return;
-    canvas.focus({preventScroll:true});
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0};
-    if(mode==='walk')canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove',e=>{
-    if(pointer?.id!==e.pointerId)return;
-    const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-    pointer.x=e.clientX;pointer.y=e.clientY;pointer.distance+=Math.hypot(dx,dy);
-    if(mode==='walk'){
-      yaw-=dx*.0042;pitch=clamp(pitch-dy*.0042,-1.23,1.23);
-      orientation();invalidate();
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge6invoke(v_can_stand, [_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "x"), _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "z"), _M0FP36vectie14moontown_2dweb6bridge3get(v_movement.val, "z"))]))) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_p, "z", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_p, "z"), _M0FP36vectie14moontown_2dweb6bridge3get(v_movement.val, "z")));
     }
-  });
-  canvas.addEventListener('pointerup',e=>{
-    if(pointer?.id!==e.pointerId)return;
-    if(pointer.distance<6){
-      const bounds=canvas.getBoundingClientRect();
-      pick(2*(e.clientX-bounds.left)/bounds.width-1,1-2*(e.clientY-bounds.top)/bounds.height);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_walk.val = _p$12;
+  const _p$13 = () => {
+    const _tmp = v_runs.val;
+    const _p$14 = (v_run) => _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "routeView"), [v_route.val, v_run]);
+    v_lot_states.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "map", [_p$14]);
+    v_lot_states.val;
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations");
+    const _p$15 = (_v__, v_i) => {
+      const _tmp$3 = v_lot_states.val;
+      const _p$16 = (v_s) => {
+        const _p$17 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "step"), v_i);
+        return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$17, () => {
+          const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "transfer"));
+          return _p$18;
+        });
+      };
+      return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "findIndex", [_p$16]);
+    };
+    v_tool_states.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "map", [_p$15]);
+    v_tool_states.val;
+    const _tmp$3 = v_lot_states.val;
+    const _p$16 = (v_s, v_index) => {
+      const v_pod = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "pods"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index));
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "trolley"), "position"), "set", [_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "x"), 4.07, _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "z")]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "trolley"), "rotation"), "y", _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "heading"));
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "carrier");
+      const _p$17 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "empty"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "visible", _p$17);
+      const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "carrier"), "position");
+      const _p$18 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "lowering"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "y", _p$18);
+      const _p$19 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "lowering")) - _M0FP36vectie14moontown_2dweb6bridge6number(0.59);
+      const v_length = _p$19;
+      const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "hoist");
+      const _p$20 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "empty"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "visible", _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$20, () => {
+        const _p$21 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_length, 0, ">");
+        return _p$21;
+      }));
+      const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "hoist"), "position");
+      const _p$21 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.28);
+      const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$21);
+      const _p$22 = _M0FP36vectie14moontown_2dweb6bridge6number(v_length) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+      const _p$23 = _tmp$8 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$22);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$7, "y", _p$23);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_pod, "hoist"), "scale"), "y", _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "max", [0.01, v_length]));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "trays"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index)), "visible", _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "trays"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index)), "position"), "z", _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packageZ"));
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "forEach", [_p$16]);
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "machines");
+    const _p$17 = (v_machine, v_i) => {
+      const v_local = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+      const _p$18 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_tool_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_i)), 0, ">=");
+      const v_busy = _p$18;
+      const v_state = _M0FP36vectie14moontown_2dweb6bridge3get(v_lot_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_tool_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_i))));
+      v_local.val = _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_state, "local"), () => 0);
+      const v_handling = _M0FP36vectie14moontown_2dweb6bridge9and__then(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_busy, () => {
+        const _p$19 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local.val, 1.15, ">=");
+        return _p$19;
+      }), () => {
+        const _p$19 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local.val, 4.85, "<");
+        return _p$19;
+      });
+      const _p$19 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "machine"), v_machine);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$19)) {
+        let v_step;
+        const _p$20 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local.val, 2.25, "<");
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$20)) {
+          v_step = 0;
+        } else {
+          const _p$21 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local.val, 3.75, "<");
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$21)) {
+            v_step = 1;
+          } else {
+            v_step = 2;
+          }
+        }
+        let v_t;
+        const _p$21 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_step, 0);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$21)) {
+          const _p$22 = _M0FP36vectie14moontown_2dweb6bridge6number(v_local.val) - _M0FP36vectie14moontown_2dweb6bridge6number(1.15);
+          const _p$23 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$22) / _M0FP36vectie14moontown_2dweb6bridge6number(1.1);
+          v_t = _p$23;
+        } else {
+          const _p$22 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_step, 1);
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$22)) {
+            const _p$23 = _M0FP36vectie14moontown_2dweb6bridge6number(v_local.val) - _M0FP36vectie14moontown_2dweb6bridge6number(2.25);
+            const _p$24 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$23) / _M0FP36vectie14moontown_2dweb6bridge6number(1.5);
+            v_t = _p$24;
+          } else {
+            const _p$23 = _M0FP36vectie14moontown_2dweb6bridge6number(v_local.val) - _M0FP36vectie14moontown_2dweb6bridge6number(3.75);
+            const _p$24 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$23) / _M0FP36vectie14moontown_2dweb6bridge6number(1.1);
+            v_t = _p$24;
+          }
+        }
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "poseTool"), [v_machine, v_step, _M0FP36vectie14moontown_2dweb6bridge6invoke(v_ease.val, [_M0FP36vectie14moontown_2dweb6bridge6invoke(v_clamp.val, [v_t, 0, 1])]), v_handling, false, _M0FP36vectie14moontown_2dweb6bridge3get(v_state, "operation")]);
+      }
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "lamp"), "color"), "setHex", [_M0FP36vectie14moontown_2dweb6bridge5truth(v_busy) ? 6478242 : 5405317]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "lamp"), "emissive"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "lamp"), "color")]);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "forEach", [_p$17]);
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "agents");
+    const _p$18 = (v_agent, v_index) => {
+      const v_x = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+      const _p$19 = -_M0FP36vectie14moontown_2dweb6bridge6number(4);
+      const _p$20 = -_M0FP36vectie14moontown_2dweb6bridge6number(12);
+      const _p$21 = -_M0FP36vectie14moontown_2dweb6bridge6number(20);
+      const _p$22 = -_M0FP36vectie14moontown_2dweb6bridge6number(12);
+      const _p$23 = -_M0FP36vectie14moontown_2dweb6bridge6number(4);
+      const v_legs = _M0FP36vectie14moontown_2dweb6bridge4list([20, 12, 4, _p$19, _p$20, _p$21, _p$22, _p$23, 4, 12, 20]);
+      const _tmp$6 = v_elapsed.val;
+      const _p$24 = _M0FP36vectie14moontown_2dweb6bridge6number(v_index) * _M0FP36vectie14moontown_2dweb6bridge6number(29);
+      const _p$25 = _M0IPC16double6DoublePB3Mod3mod(_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$6, _p$24)), _M0FP36vectie14moontown_2dweb6bridge6number(90));
+      const v_clock = _p$25;
+      const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$26 = _M0FP36vectie14moontown_2dweb6bridge6number(v_clock) / _M0FP36vectie14moontown_2dweb6bridge6number(9);
+      const v_leg = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "floor", [_p$26]);
+      const _p$27 = _M0IPC16double6DoublePB3Mod3mod(_M0FP36vectie14moontown_2dweb6bridge6number(v_clock), _M0FP36vectie14moontown_2dweb6bridge6number(9));
+      const v_local = _p$27;
+      const v_side = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "sign", [_M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "x")]);
+      const _tmp$8 = v_lerp.val;
+      const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(v_legs, _M0FP36vectie14moontown_2dweb6bridge4text(v_leg));
+      const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(v_legs, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3add(v_leg, 1)));
+      const _tmp$11 = v_ease.val;
+      const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$28 = _M0FP36vectie14moontown_2dweb6bridge6number(v_local) / _M0FP36vectie14moontown_2dweb6bridge6number(6);
+      const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_tmp$9, _tmp$10, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "min", [_p$28, 1])])]);
+      const _p$29 = _M0FP36vectie14moontown_2dweb6bridge6number(v_side) * _M0FP36vectie14moontown_2dweb6bridge6number(1.45);
+      const v_z = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$13, _p$29);
+      const _p$30 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local, 6, "<");
+      const v_moving = _p$30;
+      let v_at_console;
+      const _p$31 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_local, 6, "<");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$31)) {
+        v_at_console = 0;
+      } else {
+        const _tmp$14 = v_ease.val;
+        const _tmp$15 = v_clamp.val;
+        const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _p$32 = _M0FP36vectie14moontown_2dweb6bridge6number(v_local) - _M0FP36vectie14moontown_2dweb6bridge6number(6);
+        const _p$33 = _M0FP36vectie14moontown_2dweb6bridge6number(9) - _M0FP36vectie14moontown_2dweb6bridge6number(v_local);
+        const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$16, "min", [_p$32, _p$33])) / _M0FP36vectie14moontown_2dweb6bridge6number(0.72);
+        v_at_console = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$34, 0, 1])]);
+      }
+      const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "x");
+      const _p$32 = _M0FP36vectie14moontown_2dweb6bridge6number(v_side) * _M0FP36vectie14moontown_2dweb6bridge6number(v_at_console);
+      const _p$33 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$32) * _M0FP36vectie14moontown_2dweb6bridge6number(1.45);
+      v_x.val = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$14, _p$33);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "person"), "position"), "set", [v_x.val, 0, v_z]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "shadow"), "position"), "set", [v_x.val, 0.008, v_z]);
+      const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "person"), "rotation");
+      let _tmp$16;
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_moving)) {
+        const _p$34 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_legs, _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3add(v_leg, 1))), _M0FP36vectie14moontown_2dweb6bridge3get(v_legs, _M0FP36vectie14moontown_2dweb6bridge4text(v_leg)), "<");
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$34)) {
+          _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI");
+        } else {
+          _tmp$16 = 0;
+        }
+      } else {
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_index)) {
+          const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI")) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+          _tmp$16 = _p$34;
+        } else {
+          const _p$34 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI"));
+          const _p$35 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$34) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+          _tmp$16 = _p$35;
+        }
+      }
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "y", _tmp$16);
+      let v_swing;
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_moving)) {
+        const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+        const _p$34 = _M0FP36vectie14moontown_2dweb6bridge6number(v_elapsed.val) * _M0FP36vectie14moontown_2dweb6bridge6number(11);
+        const _p$35 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$17, "sin", [_p$34])) * _M0FP36vectie14moontown_2dweb6bridge6number(0.51);
+        v_swing = _p$35;
+      } else {
+        v_swing = 0;
+      }
+      const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "legs");
+      const _p$34 = (v_part, v_i) => {
+        const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(v_part, "rotation");
+        let _tmp$19;
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_i)) {
+          _tmp$19 = v_swing;
+        } else {
+          const _p$35 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_swing);
+          _tmp$19 = _p$35;
+        }
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$18, "x", _tmp$19);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      };
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$17, "forEach", [_p$34]);
+      const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(v_agent, "arms");
+      const _p$35 = (v_part, v_i) => {
+        const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(v_part, "rotation");
+        let _tmp$20;
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_moving)) {
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_i)) {
+            const _p$36 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_swing);
+            _tmp$20 = _p$36;
+          } else {
+            _tmp$20 = v_swing;
+          }
+        } else {
+          const _p$36 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_at_console);
+          const _tmp$21 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$36);
+          const _tmp$22 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+          const _p$37 = _M0FP36vectie14moontown_2dweb6bridge6number(v_elapsed.val) * _M0FP36vectie14moontown_2dweb6bridge6number(5);
+          const _p$38 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$22, "sin", [_M0FP36vectie14moontown_2dweb6bridge3add(_p$37, v_i)])) * _M0FP36vectie14moontown_2dweb6bridge6number(0.13);
+          const _p$39 = _tmp$21 * _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(0.75, _p$38));
+          _tmp$20 = _p$39;
+        }
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$19, "x", _tmp$20);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      };
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "forEach", [_p$35]);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "forEach", [_p$18]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_animate_fab.val = _p$13;
+  const _p$14 = () => {
+    const v_s = _M0FP36vectie14moontown_2dweb6bridge3get(v_lot_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_lot.val));
+    let v_status;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "queued"))) {
+      const _p$15 = "等待通行";
+      v_status = _p$15;
+    } else {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "transfer"))) {
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages"))) {
+          const _p$15 = "料盘转运";
+          v_status = _p$15;
+        } else {
+          const _p$15 = "晶圆盒转运";
+          v_status = _p$15;
+        }
+      } else {
+        const _p$15 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "local"), 1.15, "<");
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$15)) {
+          const _p$16 = "正在装载";
+          v_status = _p$16;
+        } else {
+          const _p$16 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "local"), 4.85, ">=");
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$16)) {
+            const _p$17 = "正在出站";
+            v_status = _p$17;
+          } else {
+            const _p$17 = "加工中";
+            v_status = _p$17;
+          }
+        }
+      }
     }
-    pointer=null;
-  });
-  for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{pointer=null;});
-  for(const button of $('motion').querySelectorAll('button')){
-    button.addEventListener('pointerdown',e=>{
-      e.preventDefault();button.setPointerCapture(e.pointerId);
-      touches.set(e.pointerId,button.dataset.move);invalidate();
+    const _tmp = v_set_text.val;
+    const _tmp$2 = v__dollar.val;
+    const _p$15 = "lot-status";
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_p$15]);
+    const _p$16 = " · ";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_tmp$3, _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(v_status, _p$16), _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "destination"))]);
+    const _tmp$4 = v__dollar.val;
+    const _p$17 = "progress";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_p$17]), "value", _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "phase"));
+    const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_active_visit.val, _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "destinationIndex"));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$18)) {
+      const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_itinerary_rows.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_active_visit.val));
+      const _p$19 = "aria-current";
+      _M0FP36vectie14moontown_2dweb6bridge10method__if(_tmp$5, "removeAttribute", [_p$19]);
+      v_active_visit.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "destinationIndex");
+      v_active_visit.val;
+      const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_itinerary_rows.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_active_visit.val));
+      const _p$20 = "aria-current";
+      const _p$21 = "step";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$6, "setAttribute", [_p$20, _p$21]);
+    }
+    const _tmp$5 = v_set_text.val;
+    const _tmp$6 = v__dollar.val;
+    const _p$19 = "completed";
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$6, [_p$19]);
+    const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6global("String");
+    const _tmp$9 = v_runs.val;
+    const _p$20 = (v_sum, v_run) => _M0FP36vectie14moontown_2dweb6bridge3add(v_sum, _M0FP36vectie14moontown_2dweb6bridge3get(v_run, "completed"));
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_tmp$7, _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "reduce", [_p$20, 0])])]);
+    const _tmp$10 = v_set_text.val;
+    const _tmp$11 = v__dollar.val;
+    const _p$21 = "active";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$21]), _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(v_lot_names.val, "length")])]);
+    const _tmp$12 = v_station_buttons.val;
+    const _p$22 = (v_button, v_i) => {
+      const _tmp$13 = v_set_text.val;
+      const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(v_button, "lastChild");
+      let _tmp$15;
+      const _p$23 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_tool_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_i)), 0, ">=");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$23)) {
+        const _p$24 = "运行";
+        _tmp$15 = _p$24;
+      } else {
+        const _p$24 = "待机";
+        _tmp$15 = _p$24;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_tmp$14, _tmp$15]);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$12, "forEach", [_p$22]);
+    const _p$23 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_focused.val, 0, ">=");
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$23)) {
+      const v_busy = _M0FP36vectie14moontown_2dweb6bridge3get(v_tool_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_focused.val));
+      const _tmp$13 = v_set_text.val;
+      const _tmp$14 = v__dollar.val;
+      const _p$24 = "tool-status";
+      const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_p$24]);
+      let _tmp$16;
+      const _p$25 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_busy, 0, ">=");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$25)) {
+        const _p$26 = "正在处理 ";
+        _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge3add(_p$26, _M0FP36vectie14moontown_2dweb6bridge3get(v_lot_names.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_busy)));
+      } else {
+        const _p$26 = "等待批次";
+        _tmp$16 = _p$26;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_tmp$15, _tmp$16]);
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_update_text.val = _p$14;
+  const _p$15 = (v_index) => {
+    v_focused.val = v_index;
+    v_focused.val;
+    const v_station = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index));
+    const _tmp = v__dollar.val;
+    const _p$16 = "selection";
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$16]);
+    const _p$17 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_station);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$2, "hidden", _p$17);
+    const _tmp$3 = v__dollar.val;
+    const _p$18 = "tool-name";
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$18]);
+    let _tmp$5;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_station)) {
+      const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "name");
+      const _p$19 = " · ";
+      _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$6, _p$19), _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "id"));
+    } else {
+      const _p$19 = "";
+      _tmp$5 = _p$19;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "textContent", _tmp$5);
+    const _tmp$6 = v_station_buttons.val;
+    const _p$19 = (v_button, v_i) => {
+      const _tmp$7 = v_set_pressed.val;
+      const _p$20 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_i, v_index);
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$7, [v_button, _p$20]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$6, "forEach", [_p$19]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_select_station.val = _p$15;
+  const _p$16 = (v_index, v_move) => {
+    const _p$17 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "index"), v_index);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$17)) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    const _p$18 = !_M0FP36vectie14moontown_2dweb6bridge5equal(v_inspection.val, _M0FP36vectie14moontown_2dweb6bridge11null__value);
+    const v_switching = _p$18;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_switching)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_close_inspection.val, [false]);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_select_station.val, [v_index]);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_switching)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_open_inspection.val, []);
+    } else {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_move)) {
+        const v_station = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index));
+        const _tmp = v_select_mode.val;
+        const _p$19 = "walk";
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$19]);
+        const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position");
+        const _p$20 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "sign", [_M0FP36vectie14moontown_2dweb6bridge3get(v_station, "x")])) * _M0FP36vectie14moontown_2dweb6bridge6number(1.15);
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "set", [_p$20, 1.81, _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_station, "z"), 0.74)]);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_look_at.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_station, "x"), 1.55, _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "z")]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "focus", []);
+      }
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_move, () => {
+      const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("matchMedia");
+      const _p$19 = "(max-width: 700px)";
+      return _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$19]), "matches");
+    }))) {
+      const _tmp = v__dollar.val;
+      const _p$19 = "selection";
+      const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$19]);
+      const _p$20 = "nearest";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "scrollIntoView", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "block", _1: _p$20 }], 1))]);
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_lot_states.val, "length"))) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_text.val, []);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_choose_station.val = _p$16;
+  const _p$17 = (v_x, v_y) => {
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_inspection.val, () => {
+      const _tmp = v_mode.val;
+      const _p$18 = "facility";
+      const _p$19 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$18);
+      return _p$19;
+    }))) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_mouse.val, "set", [v_x, v_y]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_ray.val, "setFromCamera", [v_mouse.val, v_camera.val]);
+    const _tmp = v_ray.val;
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "machines");
+    const _p$18 = (v_machine) => _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "pick");
+    const v_hit = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "intersectObjects", [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "flatMap", [_p$18]), false]), _M0FP36vectie14moontown_2dweb6bridge4text(0));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_hit)) {
+      const _tmp$3 = v_choose_station.val;
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "machines");
+      const _p$19 = (v_machine) => _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "pick"), "includes", [_M0FP36vectie14moontown_2dweb6bridge3get(v_hit, "object")]);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "findIndex", [_p$19]), false]);
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_pick.val = _p$17;
+  const _p$18 = (v_open) => {
+    const _p$19 = "walk";
+    const _p$20 = "overview";
+    const _p$21 = "facility";
+    const _p$22 = "reticle";
+    const _p$23 = "motion";
+    const _p$24 = "lot-panel";
+    const _p$25 = "open-tool";
+    const _p$26 = "tool-status";
+    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$19, _p$20, _p$21, _p$22, _p$23, _p$24, _p$25, _p$26]));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind$2) {
+        const item_11484 = _bind$3[_];
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(v__dollar.val, [item_11484]), "hidden", v_open);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _p$27 = "close-tool";
+    const _p$28 = "process";
+    const _p$29 = "play-cycle";
+    const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$27, _p$28, _p$29]));
+    const _bind$5 = _bind$4.len;
+    const _bind$6 = _bind$4.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$5) {
+        const item_11619 = _bind$6[_];
+        const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6invoke(v__dollar.val, [item_11619]);
+        const _p$30 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_open);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$3, "hidden", _p$30);
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _p$30 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_open);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$30)) {
+      const _tmp$3 = v__dollar.val;
+      const _p$31 = "motion";
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$31]);
+      const _tmp$5 = v_mode.val;
+      const _p$32 = "walk";
+      const _p$33 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$5, _p$32);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "hidden", _p$33);
+      const _tmp$6 = v__dollar.val;
+      const _p$34 = "reticle";
+      const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$6, [_p$34]);
+      const _tmp$8 = v_mode.val;
+      const _p$35 = "walk";
+      const _p$36 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$8, _p$35);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$7, "hidden", _p$36);
+    }
+    let v_hint;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_open)) {
+      const _p$31 = "拖动旋转 · 滚轮缩放 · Esc 返回";
+      v_hint = _p$31;
+    } else {
+      const _p$31 = "";
+      v_hint = _p$31;
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_hint)) {
+      const _tmp$3 = v__dollar.val;
+      const _p$31 = "hint";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$31]), "textContent", v_hint);
+    }
+    const _tmp$3 = v_canvas.val;
+    const _p$31 = "aria-label";
+    let _tmp$4;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_open)) {
+      const _p$32 = "设备剖视，拖动旋转，滚轮缩放，Esc 返回洁净室";
+      _tmp$4 = _p$32;
+    } else {
+      const _p$32 = "洁净室，拖动环视，WASD 移动，方向键转向，回车查看设备";
+      _tmp$4 = _p$32;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "setAttribute", [_p$31, _tmp$4]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_set_inspection_controls.val = _p$18;
+  const _p$19 = (v_index, arg_1) => {
+    const v_assembly_overview = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_1, () => false);
+    const _p$20 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$20)) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "step", v_index);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "assemblyOverview", v_assembly_overview);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "time", 0);
+    const _tmp = v_inspection.val;
+    const _p$21 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp, "still", _p$21);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "processStep", _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_index]));
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("Array");
+    const _tmp$3 = v__dollar.val;
+    const _p$22 = "steps";
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4list(_M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "from", [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$22]), "children")])]));
+    const _p$23 = (v_button, v_i) => {
+      const _tmp$5 = v_set_pressed.val;
+      const _p$24 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_i, v_index);
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [v_button, _p$24]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "forEach", [_p$23]);
+    const _tmp$5 = v__dollar.val;
+    const _p$24 = "step-detail";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$24]), "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "index"))), "steps"), _M0FP36vectie14moontown_2dweb6bridge4text(v_index)), _M0FP36vectie14moontown_2dweb6bridge4text(1)));
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_reset.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_show_step.val = _p$19;
+  const _p$20 = (v_id) => {
+    const v_count = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+    const group_12437 = v_inspection.val;
+    const v_machine = _M0FP36vectie14moontown_2dweb6bridge3get(group_12437, "machine");
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies");
+    const _p$21 = (v_item) => {
+      const _p$22 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_item, "id"), v_id);
+      return _p$22;
+    };
+    const v_part = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "find", [_p$21]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_machine, "assemblyFocus", _M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_part, "id"), () => {
+      const _p$22 = "";
+      return _p$22;
+    }));
+    const _tmp$2 = v__dollar.val;
+    const _p$22 = "assembly";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_p$22]), "value", _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblyFocus"));
+    v_count.val = _M0FP36vectie14moontown_2dweb6bridge8or__else(_M0FP36vectie14moontown_2dweb6bridge3get(v_part, "count"), () => {
+      const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies");
+      const _p$23 = (v_sum, v_item) => _M0FP36vectie14moontown_2dweb6bridge3add(v_sum, _M0FP36vectie14moontown_2dweb6bridge3get(v_item, "count"));
+      return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "reduce", [_p$23, 0]);
     });
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>touches.delete(e.pointerId));
-  }
-  if(parent!==self){
-    $('gallery').hidden=true;
-    $('return').hidden=false;
-    const leave=()=>parent.postMessage('moontown:close-fab',location.origin);
-    $('return').onclick=leave;
-    document.addEventListener('keydown',event=>{
-      if(event.key==='Escape'&&!event.defaultPrevented)leave();
-    });
-    parent.postMessage('moontown:fab-controls-ready',location.origin);
-  }
-  document.addEventListener('visibilitychange',()=>{
-    pressed.clear();touches.clear();lastFrame=0;
-    if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();
-  });
-  reduced.addEventListener('change',event=>{if(event.matches){following=false;setPressed($('follow'),false);pause(true);}});
-  canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();contextLost=true;cancelAnimationFrame(frame);frame=0;
-    $('loading').hidden=false;$('loading').textContent='图形上下文丢失，请重新打开。';
-  });
-  canvas.addEventListener('webglcontextrestored',()=>{
-    contextLost=false;$('loading').hidden=true;lastFrame=0;invalidate();
-  });
-  addEventListener('pagehide',event=>{
-    if(event.persisted)return;
-    disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();orbit.dispose();renderer.dispose();
-  });
-}
-function start(){
-  initViewerUI();
-  renderer=new Rend.WebGLRenderer({canvas,antialias:!compactGraphics,powerPreference:'high-performance'});
-  renderer.toneMapping=Rend.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.07;
-  scene=new Rend.Scene();
-  scene.background=new Rend.Color(0xc7e1e6);
-  scene.fog=new Rend.Fog(0xd5e9eb,60,130);
-  scene.add(new Rend.HemisphereLight(0xe1f5ff,0xb5bcb3,2.25));
-  const key=new Rend.DirectionalLight(0xfff5e4,2.1);
-  key.position.set(-7,16,7);scene.add(key);
-  const fill=new Rend.DirectionalLight(0x97cadf,.65);
-  fill.position.set(9,6,-7);scene.add(fill);
-  detailScene=new Rend.Scene();
-  detailScene.background=new Rend.Color(0xe0ecef);
-  detailScene.fog=new Rend.Fog(detailScene.background,11,38);
-  for(const light of scene.children)detailScene.add(light.clone());
-  const floor=new Rend.Mesh(new Rend.PlaneGeometry(180,180),new Rend.MeshStandardMaterial({color:0xd3e0e2,roughness:.84}));
-  floor.rotation.x=-Math.PI/2;detailScene.add(floor);
-  model=buildFab();scene.add(model.root);
-  camera=new Rend.PerspectiveCamera(64,1,.07,170);
-  orbit=new OrbitControls(camera,canvas);
-  orbit.minDistance=3;orbit.maxDistance=95;orbit.maxPolarAngle=Math.PI*.49;
-  orbit.target.set(0,.2,0);orbit.addEventListener('change',invalidate);
-  bind();
-  const resize=()=>{
-    const w=stage.clientWidth,h=stage.clientHeight;
-    if(!w||!h)return;
-    resizeScene(renderer,w,h,1.5);
-    camera.aspect=w/h;updateProjection();invalidate();
+    const _tmp$3 = v__dollar.val;
+    const _p$23 = "assembly-detail";
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$23]);
+    let _tmp$5;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_part)) {
+      const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_part, "description");
+      const _p$24 = " ";
+      const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$6, _p$24), v_count.val);
+      const _p$25 = " 个建模部件";
+      _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$7, _p$25);
+    } else {
+      const _tmp$6 = v_count.val;
+      const _p$24 = " 个建模部件";
+      _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$6, _p$24);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "textContent", _tmp$5);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_part)) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "sequence", false);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_part, "step")]);
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
   };
-  resizeObserver=new ResizeObserver(resize);
-  resizeObserver.observe(stage);
-  resize();selectMode('walk');pause(!playing);animateFab();updateText();
-  $('loading').hidden=true;stage.dataset.ready='true';
-  if(parent===self)canvas.focus({preventScroll:true});
-  invalidate();
+  v_select_assembly.val = _p$20;
+  const _p$21 = (v_machine) => {
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover"), "position"), "set", [0, 0, 0]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover"), "rotation"), "set", [0, 0, 0]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover"), "visible", true);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "label"), "visible", true);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "mount"), "add", [_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "root")]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_return_inspected_machine.val = _p$21;
+  const _p$22 = (v_station_index, v_route_index) => {
+    const v_visit = _M0FP36vectie14moontown_2dweb6bridge3get(v_route.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_route_index));
+    const v_machine = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "machines"), _M0FP36vectie14moontown_2dweb6bridge4text(v_station_index));
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_machine, "loadAssemblies", []);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "machine"))) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_return_inspected_machine.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "machine")]);
+    }
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("Object");
+    const _tmp$2 = v_inspection.val;
+    const _tmp$3 = { _0: "machine", _1: v_machine };
+    const _tmp$4 = { _0: "index", _1: v_station_index };
+    const _tmp$5 = { _0: "routeIndex", _1: v_route_index };
+    const _tmp$6 = { _0: "opening", _1: 0 };
+    const _p$23 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "assign", [_tmp$2, _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$3, _tmp$4, _tmp$5, _tmp$6, { _0: "sequence", _1: _p$23 }], 5))]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_select_station.val, [v_station_index]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "label"), "visible", false);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_detail_scene.val, "add", [_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "root")]);
+    const v_station = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(v_station_index));
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "machine", _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "id"));
+    const _tmp$7 = v__dollar.val;
+    const _p$24 = "route-nav";
+    const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$7, [_p$24]);
+    const _p$25 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$8, "hidden", _p$25);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit)) {
+      const _tmp$9 = v__dollar.val;
+      const _p$26 = "tool-name";
+      const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_p$26]);
+      const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "label");
+      const _p$27 = " · ";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "textContent", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$11, _p$27), _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "id")));
+      const _tmp$12 = v_set_text.val;
+      const _tmp$13 = v__dollar.val;
+      const _p$28 = "route-position";
+      const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$28]);
+      const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3add(v_route_index, 1);
+      const _p$29 = " / ";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_tmp$14, _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$15, _p$29), _M0FP36vectie14moontown_2dweb6bridge3get(v_route.val, "length"))]);
+      const _tmp$16 = v__dollar.val;
+      const _p$30 = "route-prev";
+      const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$16, [_p$30]);
+      const _p$31 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_route_index, 0);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$17, "disabled", _p$31);
+      const _tmp$18 = v__dollar.val;
+      const _p$32 = "route-next";
+      const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$18, [_p$32]);
+      const _p$33 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_route.val, "length")) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
+      const _p$34 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_route_index, _p$33);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$19, "disabled", _p$34);
+    }
+    const _tmp$9 = v__dollar.val;
+    const _p$26 = "stations";
+    const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$9, [_p$26]);
+    const _p$27 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit);
+    const _p$28 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_p$27);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "hidden", _p$28);
+    const _tmp$11 = v__dollar.val;
+    const _p$29 = "assemblies";
+    const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$29]);
+    const _p$30 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies"), "length"), 0);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "hidden", _p$30);
+    const _tmp$13 = v__dollar.val;
+    const _p$31 = "assemblies";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$31]), "open", false);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies"), "length"))) {
+      const _tmp$14 = v__dollar.val;
+      const _p$32 = "assembly";
+      const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_p$32]);
+      const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6global("Option");
+      const _p$33 = "整机";
+      const _p$34 = "";
+      const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge4list([_M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$16, [_p$33, _p$34])]);
+      const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge6global("Array");
+      const _tmp$19 = _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblies");
+      const _p$35 = (v_part) => _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(v_part, "label"), _M0FP36vectie14moontown_2dweb6bridge3get(v_part, "id")]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$15, "replaceChildren", _M0FP36vectie14moontown_2dweb6bridge6spread([_tmp$17, _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "from", [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$19, "map", [_p$35])])]));
+      const _tmp$20 = v_select_assembly.val;
+      const _p$36 = "";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$20, [_p$36]);
+    }
+    const _tmp$14 = v__dollar.val;
+    const _p$32 = "references";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_p$32]), "open", false);
+    const _p$33 = "tool-reference";
+    const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$33, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "toolReferences"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_station, "id")))]);
+    const _p$34 = "process-reference";
+    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_tmp$15, _M0FP36vectie14moontown_2dweb6bridge4list([_p$34, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "processReferences"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_station, "id")))])]));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$16 = 0;
+    while (true) {
+      const _ = _tmp$16;
+      if (_ < _bind$2) {
+        const item_14163 = _bind$3[_];
+        const v_link = _M0FP36vectie14moontown_2dweb6bridge3get(item_14163, "0");
+        const group_14179 = _M0FP36vectie14moontown_2dweb6bridge3get(item_14163, "1");
+        const v_label = _M0FP36vectie14moontown_2dweb6bridge3get(group_14179, "0");
+        const v_url = _M0FP36vectie14moontown_2dweb6bridge3get(group_14179, "1");
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(v__dollar.val, [v_link]), "textContent", v_label);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(v__dollar.val, [v_link]), "href", v_url);
+        _tmp$16 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge3get(v_station, "steps");
+    const _p$35 = (arg_0, v_index) => {
+      const v_title = _M0FP36vectie14moontown_2dweb6bridge3get(arg_0, "0");
+      const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+      const _p$36 = "button";
+      const v_button = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$18, "createElement", [_p$36]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "textContent", v_title);
+      const _p$37 = () => {
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "sequence", false);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "assemblyFocus"))) {
+          const _tmp$19 = v_select_assembly.val;
+          const _p$38 = "";
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$19, [_p$38]);
+        }
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [v_index]);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      };
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "onclick", _p$37);
+      return v_button;
+    };
+    const v_buttons = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$17, "map", [_p$35]);
+    const _tmp$18 = v__dollar.val;
+    const _p$36 = "steps";
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$18, [_p$36]), "replaceChildren", _M0FP36vectie14moontown_2dweb6bridge6spread([_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Array"), "from", [v_buttons])]));
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [_M0FP36vectie14moontown_2dweb6bridge8or__else(_M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "chapter"), () => 0)]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_show_inspected_machine.val = _p$22;
+  const _p$23 = (arg_0) => {
+    const v_route_index = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_0, () => {
+      const _p$24 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+      return _p$24;
+    });
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_inspection.val, () => {
+      const _p$24 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_route_index, 0, "<");
+      return _M0FP36vectie14moontown_2dweb6bridge9and__then(_p$24, () => {
+        const _p$25 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_focused.val, 0, "<");
+        return _p$25;
+      });
+    }))) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    const v_visit = _M0FP36vectie14moontown_2dweb6bridge3get(v_route.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_route_index));
+    const _tmp = v__dollar.val;
+    const _p$24 = "lot-panel";
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$24]);
+    const _p$25 = "aside";
+    const v_panel = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "closest", [_p$25]);
+    let v_route_return;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit)) {
+      const _tmp$3 = { _0: "control", _1: _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_itinerary_rows.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_route_index)), "firstElementChild") };
+      const _tmp$4 = { _0: "focused", _1: v_focused.val };
+      const _tmp$5 = { _0: "panel", _1: v_panel };
+      const _tmp$6 = { _0: "scrollTop", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_panel, "scrollTop") };
+      const _tmp$7 = v__dollar.val;
+      const _p$26 = "itinerary";
+      v_route_return = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$3, _tmp$4, _tmp$5, _tmp$6, { _0: "itineraryTop", _1: _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$7, [_p$26]), "scrollTop") }], 5));
+    } else {
+      v_route_return = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+    }
+    v_inspection.val = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "mode", _1: v_mode.val }, { _0: "routeReturn", _1: v_route_return }, { _0: "position", _1: _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "clone", []) }, { _0: "rotation", _1: _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "quaternion"), "clone", []) }, { _0: "orbitTarget", _1: _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "clone", []) }, { _0: "yaw", _1: v_yaw.val }, { _0: "pitch", _1: v_pitch.val }, { _0: "following", _1: v_following.val }], 8));
+    v_inspection.val;
+    const _p$26 = "inspect";
+    v_mode.val = _p$26;
+    v_mode.val;
+    v_following.val = false;
+    v_following.val;
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "clear", []);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "clear", []);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "mode", v_mode.val);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "enabled", true);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "enablePan", false);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "minDistance", 2.2);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "maxDistance", 24);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_camera.val, "fov", 43);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_camera.val, "updateProjectionMatrix", []);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_inspection_controls.val, [true]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_inspected_machine.val, [_M0FP36vectie14moontown_2dweb6bridge8or__else(_M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "station"), () => v_focused.val), v_route_index]);
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("matchMedia");
+    const _p$27 = "(max-width: 700px)";
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$27]), "matches"))) {
+      const _tmp$4 = v__dollar.val;
+      const _p$28 = "selection";
+      const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_p$28]);
+      const _p$29 = "start";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "scrollIntoView", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "block", _1: _p$29 }], 1))]);
+    }
+    const _tmp$4 = v__dollar.val;
+    const _p$28 = "close-tool";
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_p$28]), "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_open_inspection.val = _p$23;
+  const _p$24 = (v_direction, v_control, v_alternate) => {
+    const _p$25 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "routeReturn"));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$25)) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    const v_index = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "routeIndex"), v_direction);
+    const v_visit = _M0FP36vectie14moontown_2dweb6bridge3get(v_route.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_index));
+    const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_visit);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$26)) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_inspected_machine.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "station"), v_index]);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_control, "disabled"))) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_alternate, "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_advance_inspection_visit.val = _p$24;
+  const _p$25 = (arg_0) => {
+    const v_restore_focus = _M0FP36vectie14moontown_2dweb6bridge9defaulted(arg_0, () => true);
+    const _p$26 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$26)) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    const v_saved = v_inspection.val;
+    v_inspection.val = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+    v_inspection.val;
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_return_inspected_machine.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "machine")]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "enablePan", true);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "minDistance", 3);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "maxDistance", 95);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "routeReturn"))) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_select_station.val, [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "routeReturn"), "focused")]);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_select_mode.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "mode")]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "position")]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "orbitTarget")]);
+    v_yaw.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "yaw");
+    v_yaw.val;
+    v_pitch.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "pitch");
+    v_pitch.val;
+    const _tmp = v_mode.val;
+    const _p$27 = "overview";
+    const _p$28 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$27);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$28)) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "quaternion"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "rotation")]);
+    v_following.val = _M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "following");
+    v_following.val;
+    const _tmp$2 = v_set_pressed.val;
+    const _tmp$3 = v__dollar.val;
+    const _p$29 = "follow";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$29]), v_following.val]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_inspection_controls.val, [false]);
+    const _tmp$4 = v__dollar.val;
+    const _p$30 = "route-nav";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$4, [_p$30]), "hidden", true);
+    _M0FP36vectie14moontown_2dweb6bridge6remove(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "machine");
+    _M0FP36vectie14moontown_2dweb6bridge6remove(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "processStep");
+    _M0FP36vectie14moontown_2dweb6bridge6remove(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "coverLift");
+    _M0FP36vectie14moontown_2dweb6bridge6remove(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "processMotion");
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_animate_fab.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_text.val, []);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_restore_focus)) {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "routeReturn"))) {
+        const group_16877 = _M0FP36vectie14moontown_2dweb6bridge3get(v_saved, "routeReturn");
+        const v_control = _M0FP36vectie14moontown_2dweb6bridge3get(group_16877, "control");
+        const v_panel = _M0FP36vectie14moontown_2dweb6bridge3get(group_16877, "panel");
+        const v_scroll_top = _M0FP36vectie14moontown_2dweb6bridge3get(group_16877, "scrollTop");
+        const v_itinerary_top = _M0FP36vectie14moontown_2dweb6bridge3get(group_16877, "itineraryTop");
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_panel, "scrollTop", v_scroll_top);
+        const _tmp$5 = v__dollar.val;
+        const _p$31 = "itinerary";
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$31]), "scrollTop", v_itinerary_top);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_control, "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+      } else {
+        const _tmp$5 = v__dollar.val;
+        const _p$31 = "open-tool";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$31]), "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+      }
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_close_inspection.val = _p$25;
+  const _p$26 = (v_dt) => {
+    const v_step = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moontown_2dweb6bridge7missing);
+    const group_17169 = v_inspection.val;
+    const v_machine = _M0FP36vectie14moontown_2dweb6bridge3get(group_17169, "machine");
+    const _tmp = v_inspection.val;
+    let _tmp$2;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_reduced.val, "matches"))) {
+      _tmp$2 = 1;
+    } else {
+      const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "opening");
+      const _p$27 = _M0FP36vectie14moontown_2dweb6bridge6number(v_dt) * _M0FP36vectie14moontown_2dweb6bridge6number(2.3);
+      _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "min", [1, _M0FP36vectie14moontown_2dweb6bridge3add(_tmp$4, _p$27)]);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp, "opening", _tmp$2);
+    const v_lift = _M0FP36vectie14moontown_2dweb6bridge6invoke(v_ease.val, [_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "opening")]);
+    const _p$27 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "index"), 2);
+    const v_nx = _p$27;
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover"), "position");
+    const _p$28 = -_M0FP36vectie14moontown_2dweb6bridge6number(1.28);
+    const _p$29 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$28) * _M0FP36vectie14moontown_2dweb6bridge6number(v_lift);
+    const _p$30 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge5truth(v_nx) ? 2.4 : 1.03) * _M0FP36vectie14moontown_2dweb6bridge6number(v_lift);
+    const _p$31 = -_M0FP36vectie14moontown_2dweb6bridge6number(1.04);
+    const _p$32 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$31) * _M0FP36vectie14moontown_2dweb6bridge6number(v_lift);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "set", [_p$29, _p$30, _p$32]);
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover"), "rotation");
+    const _p$33 = _M0FP36vectie14moontown_2dweb6bridge6number(0.11) * _M0FP36vectie14moontown_2dweb6bridge6number(v_lift);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "z", _p$33);
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "cover");
+    const _p$34 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_nx);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$5, "visible", _M0FP36vectie14moontown_2dweb6bridge11alternative(_p$34, () => {
+      const _p$35 = _M0FP36vectie14moontown_2dweb6bridge7compare(v_lift, 0.9, "<");
+      return _p$35;
+    }));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_playing.val, () => {
+      const _p$35 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "opening"), 1);
+      return _p$35;
+    }))) {
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "time", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "time"), v_dt));
+    }
+    const _p$35 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "time"), _M0FP36vectie14moontown_2dweb6bridge3add(v_chapter_duration.val, v_chapter_hold.val), ">=");
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$35)) {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "sequence"))) {
+        const _p$36 = _M0IPC16double6DoublePB3Mod3mod(_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "step"), 1)), _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations"), _M0FP36vectie14moontown_2dweb6bridge4text(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "index"))), "steps"), "length")));
+        const v_next = _p$36;
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [v_next]);
+      } else {
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "time", 0);
+      }
+    }
+    const group_17781 = v_inspection.val;
+    v_step.val = _M0FP36vectie14moontown_2dweb6bridge3get(group_17781, "step");
+    let v_motion;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "still"))) {
+      v_motion = _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(v_nx, () => {
+        const _p$36 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_step.val, 0);
+        return _p$36;
+      })) ? 0.69 : 1;
+    } else {
+      const _tmp$6 = v_ease.val;
+      const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$36 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "time")) / _M0FP36vectie14moontown_2dweb6bridge6number(v_chapter_duration.val);
+      v_motion = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$6, [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "min", [1, _p$36])]);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "poseTool"), [v_machine, v_step.val, v_motion, true, true]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "coverLift", _M0FP36vectie14moontown_2dweb6bridge4call(v_lift, "toFixed", [3]));
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "processMotion", _M0FP36vectie14moontown_2dweb6bridge4call(v_motion, "toFixed", [3]));
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_draw_inspection.val = _p$26;
+  const _p$27 = () => {
+    const v_s = _M0FP36vectie14moontown_2dweb6bridge3get(v_lot_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_lot.val));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "set", [_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? 6.91 : _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "x"), _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? 1.4 : 2.5, _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packageZ") : _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "z")]);
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target")]);
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "set", [9, 9, 11]);
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+    const _p$28 = _M0FP36vectie14moontown_2dweb6bridge6number(0.9) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "aspect"));
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "add", [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "multiplyScalar", [_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "max", [1, _p$28])])]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_frame_lot.val = _p$27;
+  const _p$28 = () => {
+    const _p$29 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_following.val);
+    const v_next = _p$29;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_next)) {
+      const _tmp = v_select_mode.val;
+      const _p$30 = "overview";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$30]);
+    }
+    v_following.val = v_next;
+    v_following.val;
+    const _tmp = v_set_pressed.val;
+    const _tmp$2 = v__dollar.val;
+    const _p$30 = "follow";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_p$30]), v_following.val]);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_following.val)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_frame_lot.val, []);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_follow.val = _p$28;
+  const _p$29 = (v_now) => {
+    v_frame.val = 0;
+    v_frame.val;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_disposed.val, () => v_context_lost.val), () => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden")))) {
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    }
+    let v_dt;
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_last_frame.val)) {
+      const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$30 = _M0FP36vectie14moontown_2dweb6bridge6number(v_now) - _M0FP36vectie14moontown_2dweb6bridge6number(v_last_frame.val);
+      const _p$31 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$30) / _M0FP36vectie14moontown_2dweb6bridge6number(1000);
+      v_dt = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp, "min", [0.05, _p$31]);
+    } else {
+      v_dt = 0;
+    }
+    v_last_frame.val = v_now;
+    v_last_frame.val;
+    const _tmp = v_mode.val;
+    const _p$30 = "walk";
+    const _p$31 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp, _p$30);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$31)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_walk.val, [v_dt]);
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_draw_inspection.val, [v_dt]);
+    } else {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val)) {
+        v_elapsed.val = _M0FP36vectie14moontown_2dweb6bridge3add(v_elapsed.val, v_dt);
+        v_elapsed.val;
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "tickRoutes"), [v_route.val, v_runs.val, v_dt]);
+      }
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_animate_fab.val, []);
+    }
+    const _tmp$2 = v_mode.val;
+    const _p$32 = "facility";
+    const _p$33 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$2, _p$32);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$33)) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "facilities"), "tick", [v_elapsed.val, v_facility_system.val]);
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_following.val)) {
+      const v_s = _M0FP36vectie14moontown_2dweb6bridge3get(v_lot_states.val, _M0FP36vectie14moontown_2dweb6bridge4text(v_lot.val));
+      const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge4call(v_target.val, "copy", [_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target")]);
+      const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "set", [_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? 6.91 : _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "x"), _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? 1.4 : 2.5, _M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packages")) ? _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "packageZ") : _M0FP36vectie14moontown_2dweb6bridge3get(v_s, "z")]);
+      const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6number(1);
+      const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6global("Math");
+      const _p$34 = -_M0FP36vectie14moontown_2dweb6bridge6number(v_dt);
+      const _p$35 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$34) * _M0FP36vectie14moontown_2dweb6bridge6number(5);
+      const _p$36 = _tmp$5 - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$6, "exp", [_p$35]));
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$3, "lerp", [_tmp$4, _p$36]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "add", [_M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge4call(v_point.val, "copy", [v_target.val]), "sub", [_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target")])]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "copy", [v_target.val]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "update", []);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_renderer.val, "render", [_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val) ? v_detail_scene.val : v_scene.val, v_camera.val]);
+    const _tmp$3 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_camera.val, "position"), "toArray", []);
+    const _p$34 = (v_value) => _M0FP36vectie14moontown_2dweb6bridge4call(v_value, "toFixed", [3]);
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "map", [_p$34]);
+    const _p$35 = ",";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$3, "camera", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "join", [_p$35]));
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _tmp$7 = v_lot_states.val;
+    const _p$36 = (v_s) => {
+      const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "x"), "toFixed", [2]);
+      const _p$37 = ",";
+      const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$8, _p$37), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "z"), "toFixed", [2]));
+      const _p$38 = ",";
+      return _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$9, _p$38), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "lowering"), "toFixed", [2]));
+    };
+    const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$7, "map", [_p$36]);
+    const _p$37 = ";";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "pods", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$8, "join", [_p$37]));
+    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _tmp$10 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "agents");
+    const _p$38 = (v_a) => _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_a, "person"), "position"), "z"), "toFixed", [2]);
+    const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$10, "map", [_p$38]);
+    const _p$39 = ",";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$9, "agentPositions", _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "join", [_p$39]));
+    const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge6global("String");
+    const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "machines");
+    const _p$40 = (v_machine) => _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_machine, "wafer"), "visible");
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "workingWafers", _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$14, "filter", [_p$40]), "length")]));
+    const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    let _tmp$16;
+    const _tmp$17 = v_mode.val;
+    const _p$41 = "facility";
+    const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$17, _p$41);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$42)) {
+      _tmp$16 = v_facility_deck.val;
+    } else {
+      const _p$43 = "";
+      _tmp$16 = _p$43;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$15, "facility", _tmp$16);
+    const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    let _tmp$19;
+    const _tmp$20 = v_mode.val;
+    const _p$43 = "facility";
+    const _p$44 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$20, _p$43);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$44)) {
+      _tmp$19 = v_facility_system.val;
+    } else {
+      const _p$45 = "";
+      _tmp$19 = _p$45;
+    }
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$18, "system", _tmp$19);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "drawCalls", _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_renderer.val, "info"), "render"), "calls")]));
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset"), "triangles", _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_renderer.val, "info"), "render"), "triangles")]));
+    const _tmp$21 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _tmp$22 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_renderer.val, "domElement"), "width");
+    const _p$45 = "x";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$21, "buffer", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3add(_tmp$22, _p$45), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_renderer.val, "domElement"), "height")));
+    const _p$46 = _M0FP36vectie14moontown_2dweb6bridge6number(v_now) - _M0FP36vectie14moontown_2dweb6bridge6number(v_last_text.val);
+    const _p$47 = _M0FP36vectie14moontown_2dweb6bridge7compare(_p$46, 220, ">");
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$47)) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_text.val, []);
+      v_last_text.val = v_now;
+      v_last_text.val;
+    }
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(v_playing.val, () => _M0FP36vectie14moontown_2dweb6bridge3get(v_pressed.val, "size")), () => _M0FP36vectie14moontown_2dweb6bridge3get(v_touches.val, "size")), () => _M0FP36vectie14moontown_2dweb6bridge9and__then(v_inspection.val, () => {
+      const _p$48 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "opening"), 1, "<");
+      return _p$48;
+    })))) {
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    }
+    const _p$48 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_frame.val);
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$48)) {
+      v_last_frame.val = 0;
+      v_last_frame.val;
+    }
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_draw.val = _p$29;
+  const _p$30 = () => {
+    const _tmp = v__dollar.val;
+    const _p$31 = "walk";
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$31]);
+    const _p$32 = () => {
+      const _tmp$3 = v_select_mode.val;
+      const _p$33 = "walk";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$33]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "focus", []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$2, "onclick", _p$32);
+    const _tmp$3 = v__dollar.val;
+    const _p$33 = "overview";
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$33]);
+    const _p$34 = () => {
+      const _tmp$5 = v_select_mode.val;
+      const _p$35 = "overview";
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$35]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$4, "onclick", _p$34);
+    const _tmp$5 = v__dollar.val;
+    const _p$35 = "facility";
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$5, [_p$35]);
+    const _p$36 = () => {
+      const _tmp$7 = v_select_facility.val;
+      const _p$37 = "stack";
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$7, [_p$37]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$6, "onclick", _p$36);
+    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "decks"));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$7 = 0;
+    while (true) {
+      const _ = _tmp$7;
+      if (_ < _bind$2) {
+        const item_20304 = _bind$3[_];
+        const _tmp$8 = v__dollar.val;
+        const _p$37 = "deck";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$37]), "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [_M0FP36vectie14moontown_2dweb6bridge3get(item_20304, "name"), _M0FP36vectie14moontown_2dweb6bridge3get(item_20304, "id")])]);
+        _tmp$7 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$8 = v__dollar.val;
+    const _p$37 = "deck";
+    const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$8, [_p$37]);
+    const _p$38 = () => {
+      const _tmp$10 = v_select_facility.val;
+      const _tmp$11 = v__dollar.val;
+      const _p$39 = "deck";
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$39]), "value")]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$9, "onchange", _p$38);
+    const _bind$4 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "systems"));
+    const _bind$5 = _bind$4.len;
+    const _bind$6 = _bind$4.buf;
+    let _tmp$10 = 0;
+    while (true) {
+      const _ = _tmp$10;
+      if (_ < _bind$5) {
+        const item_20434 = _bind$6[_];
+        const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+        const _p$39 = "button";
+        const v_button = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$11, "createElement", [_p$39]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge3get(v_button, "dataset"), "system", _M0FP36vectie14moontown_2dweb6bridge3get(item_20434, "id"));
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(item_20434, "name"));
+        const _p$40 = () => {
+          const _tmp$12 = v_select_facility.val;
+          const _p$41 = "stack";
+          let _tmp$13;
+          const _p$42 = _M0FP36vectie14moontown_2dweb6bridge5equal(v_facility_system.val, _M0FP36vectie14moontown_2dweb6bridge3get(item_20434, "id"));
+          if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$42)) {
+            const _p$43 = "";
+            _tmp$13 = _p$43;
+          } else {
+            _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(item_20434, "id");
+          }
+          return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$41, _tmp$13]);
+        };
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "onclick", _p$40);
+        const _tmp$12 = v__dollar.val;
+        const _p$41 = "systems";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$41]), "append", [v_button]);
+        _tmp$10 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$11 = v__dollar.val;
+    const _p$39 = "reset";
+    const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$39]);
+    const _p$40 = () => {
+      v_following.val = false;
+      v_following.val;
+      const _tmp$13 = v_set_pressed.val;
+      const _tmp$14 = v__dollar.val;
+      const _p$41 = "follow";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$14, [_p$41]), false]);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_reset.val, []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$12, "onclick", _p$40);
+    const _tmp$13 = v__dollar.val;
+    const _p$41 = "pause";
+    const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$13, [_p$41]);
+    const _p$42 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_pause.val, [v_playing.val]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$14, "onclick", _p$42);
+    const _tmp$15 = v__dollar.val;
+    const _p$43 = "open-tool";
+    const _tmp$16 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$15, [_p$43]);
+    const _p$44 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_open_inspection.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$16, "onclick", _p$44);
+    const _tmp$17 = v__dollar.val;
+    const _p$45 = "close-tool";
+    const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$17, [_p$45]);
+    const _p$46 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_close_inspection.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$18, "onclick", _p$46);
+    const _tmp$19 = v__dollar.val;
+    const _p$47 = "route-prev";
+    const v_previous = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$19, [_p$47]);
+    const _tmp$20 = v__dollar.val;
+    const _p$48 = "route-next";
+    const v_next = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$20, [_p$48]);
+    const _p$49 = () => {
+      const _tmp$21 = v_advance_inspection_visit.val;
+      const _p$50 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+      return _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$21, [_p$50, v_previous, v_next]);
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_previous, "onclick", _p$49);
+    const _p$50 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_advance_inspection_visit.val, [1, v_next, v_previous]);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_next, "onclick", _p$50);
+    const _tmp$21 = v__dollar.val;
+    const _p$51 = "play-cycle";
+    const _tmp$22 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$21, [_p$51]);
+    const _p$52 = () => {
+      const _p$53 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$53)) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(v_inspection.val, "machine"), "assemblyFocus"))) {
+        const _tmp$23 = v_select_assembly.val;
+        const _p$54 = "";
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$23, [_p$54]);
+      }
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "sequence", true);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [0]);
+      const _p$54 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$54)) {
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_pause.val, [false]);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$22, "onclick", _p$52);
+    const _tmp$23 = v__dollar.val;
+    const _p$53 = "assembly";
+    const _tmp$24 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$23, [_p$53]);
+    const _p$54 = () => {
+      const _p$55 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_inspection.val);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$55)) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _tmp$25 = v_select_assembly.val;
+      const _tmp$26 = v__dollar.val;
+      const _p$56 = "assembly";
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$25, [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$26, [_p$56]), "value")]);
+      const _tmp$27 = v__dollar.val;
+      const _p$57 = "assembly";
+      const _p$58 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$27, [_p$57]), "value"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$58)) {
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_inspection.val, "sequence", false);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_show_step.val, [1, true]);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$24, "onchange", _p$54);
+    const _tmp$25 = v__dollar.val;
+    const _p$55 = "follow";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$25, [_p$55]), "onclick", v_follow.val);
+    const _tmp$26 = v__dollar.val;
+    const _p$56 = "lot";
+    const _tmp$27 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$26, [_p$56]);
+    const _p$57 = () => {
+      const _tmp$28 = _M0FP36vectie14moontown_2dweb6bridge6global("Number");
+      const _tmp$29 = v__dollar.val;
+      const _p$58 = "lot";
+      v_lot.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$28, [_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$29, [_p$58]), "value")]);
+      v_lot.val;
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(v_following.val)) {
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_frame_lot.val, []);
+      }
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_text.val, []);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$27, "onchange", _p$57);
+    const _tmp$28 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+    const _p$58 = "keydown";
+    const _p$59 = (v_event) => {
+      const _tmp$29 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
+      const _p$60 = "Escape";
+      const _p$61 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$29, _p$60);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$61, () => v_inspection.val))) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_close_inspection.val, []);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$28, "addEventListener", [_p$58, _p$59]);
+    const _bind$7 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(v_lot_names.val, "entries", []));
+    const _bind$8 = _bind$7.len;
+    const _bind$9 = _bind$7.buf;
+    let _tmp$29 = 0;
+    while (true) {
+      const _ = _tmp$29;
+      if (_ < _bind$8) {
+        const item_21817 = _bind$9[_];
+        const v_index = _M0FP36vectie14moontown_2dweb6bridge3get(item_21817, "0");
+        const v_name = _M0FP36vectie14moontown_2dweb6bridge3get(item_21817, "1");
+        const _tmp$30 = v__dollar.val;
+        const _p$60 = "lot";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$30, [_p$60]), "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Option"), [v_name, _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("String"), [v_index])])]);
+        _tmp$29 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _p$60 = "";
+    let v_section = _p$60;
+    let v_list = _M0FP36vectie14moontown_2dweb6bridge7missing;
+    const _bind$10 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(v_route.val, "entries", []));
+    const _bind$11 = _bind$10.len;
+    const _bind$12 = _bind$10.buf;
+    let _tmp$30 = 0;
+    while (true) {
+      const _ = _tmp$30;
+      if (_ < _bind$11) {
+        const item_21933 = _bind$12[_];
+        const v_index = _M0FP36vectie14moontown_2dweb6bridge3get(item_21933, "0");
+        const v_visit = _M0FP36vectie14moontown_2dweb6bridge3get(item_21933, "1");
+        const _p$61 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "section"), v_section);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$61)) {
+          v_section = _M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "section");
+          v_section;
+          const _tmp$31 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+          const _p$62 = "h3";
+          const v_title = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$31, "createElement", [_p$62]);
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_title, "textContent", v_section);
+          const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+          const _p$63 = "ol";
+          v_list = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$32, "createElement", [_p$63]);
+          v_list;
+          _M0FP36vectie14moontown_2dweb6bridge3put(v_list, "start", _M0FP36vectie14moontown_2dweb6bridge3add(v_index, 1));
+          const _tmp$33 = v__dollar.val;
+          const _p$64 = "itinerary";
+          _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$33, [_p$64]), "append", [v_title, v_list]);
+        }
+        const _tmp$31 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+        const _p$62 = "li";
+        const v_step = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$31, "createElement", [_p$62]);
+        const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+        const _p$63 = "button";
+        const v_button = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$32, "createElement", [_p$63]);
+        const _p$64 = "button";
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "type", _p$64);
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "textContent", _M0FP36vectie14moontown_2dweb6bridge3get(v_visit, "label"));
+        const _p$65 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_open_inspection.val, [v_index]);
+        _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "onclick", _p$65);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_step, "append", [v_button]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_list, "append", [v_step]);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_itinerary_rows.val, "push", [v_step]);
+        _tmp$30 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$31 = _M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations");
+    const _p$61 = (v_s, v_index) => {
+      const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+      const _p$62 = "button";
+      const v_button = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$32, "createElement", [_p$62]);
+      const _tmp$33 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+      const _p$63 = "small";
+      const v_status = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$33, "createElement", [_p$63]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_button, "append", [_M0FP36vectie14moontown_2dweb6bridge3get(v_s, "name"), v_status]);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_set_pressed.val, [v_button, false]);
+      const _p$64 = () => _M0FP36vectie14moontown_2dweb6bridge6invoke(v_choose_station.val, [v_index, true]);
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_button, "onclick", _p$64);
+      const _tmp$34 = v__dollar.val;
+      const _p$65 = "stations";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$34, [_p$65]), "append", [v_button]);
+      return v_button;
+    };
+    v_station_buttons.val = _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$31, "map", [_p$61]);
+    v_station_buttons.val;
+    const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge6global("Set");
+    const _p$62 = "KeyW";
+    const _p$63 = "KeyA";
+    const _p$64 = "KeyS";
+    const _p$65 = "KeyD";
+    const _p$66 = "ArrowLeft";
+    const _p$67 = "ArrowRight";
+    const _p$68 = "ArrowUp";
+    const _p$69 = "ArrowDown";
+    const v_keys = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$32, [_M0FP36vectie14moontown_2dweb6bridge4list([_p$62, _p$63, _p$64, _p$65, _p$66, _p$67, _p$68, _p$69])]);
+    const _tmp$33 = v_canvas.val;
+    const _p$70 = "keydown";
+    const _p$71 = (v_event) => {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge11alternative(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "ctrlKey"), () => _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "metaKey")), () => _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "altKey")))) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _tmp$34 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "code");
+      const _p$72 = "Home";
+      const _p$73 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$34, _p$72);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$73)) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
+        const _tmp$35 = v__dollar.val;
+        const _p$74 = "reset";
+        _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$35, [_p$74]), "click", []);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _tmp$35 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "code");
+      const _p$74 = "Enter";
+      const _p$75 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$35, _p$74);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$75)) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_pick.val, [0, 0]);
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _tmp$36 = v_mode.val;
+      const _p$76 = "walk";
+      const _p$77 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$36, _p$76);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$77, () => _M0FP36vectie14moontown_2dweb6bridge4call(v_keys, "has", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "code")])))) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "add", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "code")]);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$33, "addEventListener", [_p$70, _p$71]);
+    const _tmp$34 = _M0FP36vectie14moontown_2dweb6bridge6global("addEventListener");
+    const _p$72 = "keyup";
+    const _p$73 = (v_event) => _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "delete", [_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "code")]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$34, [_p$72, _p$73]);
+    const _tmp$35 = v_canvas.val;
+    const _p$74 = "blur";
+    const _p$75 = () => _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "clear", []);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$35, "addEventListener", [_p$74, _p$75]);
+    const _tmp$36 = _M0FP36vectie14moontown_2dweb6bridge6global("addEventListener");
+    const _p$76 = "blur";
+    const _p$77 = () => {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "clear", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "clear", []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$36, [_p$76, _p$77]);
+    const _tmp$37 = v_canvas.val;
+    const _p$78 = "pointerdown";
+    const _p$79 = (v_e) => {
+      const _p$80 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "button"), 0);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$80, () => {
+        const _p$81 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "isPrimary"));
+        return _p$81;
+      }))) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+      v_pointer.val = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "id", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId") }, { _0: "x", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientX") }, { _0: "y", _1: _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientY") }, { _0: "distance", _1: 0 }], 4));
+      v_pointer.val;
+      const _tmp$38 = v_mode.val;
+      const _p$81 = "walk";
+      const _p$82 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$38, _p$81);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$82)) {
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "setPointerCapture", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId")]);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$37, "addEventListener", [_p$78, _p$79]);
+    const _tmp$38 = v_canvas.val;
+    const _p$80 = "pointermove";
+    const _p$81 = (v_e) => {
+      const _p$82 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$82)) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _p$83 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "x"));
+      const v_dx = _p$83;
+      const _p$84 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "y"));
+      const v_dy = _p$84;
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_pointer.val, "x", _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientX"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_pointer.val, "y", _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientY"));
+      _M0FP36vectie14moontown_2dweb6bridge3put(v_pointer.val, "distance", _M0FP36vectie14moontown_2dweb6bridge3add(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "distance"), _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "hypot", [v_dx, v_dy])));
+      const _tmp$39 = v_mode.val;
+      const _p$85 = "walk";
+      const _p$86 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$39, _p$85);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$86)) {
+        const _tmp$40 = _M0FP36vectie14moontown_2dweb6bridge6number(v_yaw.val);
+        const _p$87 = _M0FP36vectie14moontown_2dweb6bridge6number(v_dx) * _M0FP36vectie14moontown_2dweb6bridge6number(0.0042);
+        const _p$88 = _tmp$40 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$87);
+        v_yaw.val = _p$88;
+        v_yaw.val;
+        const _tmp$41 = v_clamp.val;
+        const _tmp$42 = _M0FP36vectie14moontown_2dweb6bridge6number(v_pitch.val);
+        const _p$89 = _M0FP36vectie14moontown_2dweb6bridge6number(v_dy) * _M0FP36vectie14moontown_2dweb6bridge6number(0.0042);
+        const _p$90 = _tmp$42 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$89);
+        const _p$91 = -_M0FP36vectie14moontown_2dweb6bridge6number(1.23);
+        v_pitch.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$41, [_p$90, _p$91, 1.23]);
+        v_pitch.val;
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_orientation.val, []);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$38, "addEventListener", [_p$80, _p$81]);
+    const _tmp$39 = v_canvas.val;
+    const _p$82 = "pointerup";
+    const _p$83 = (v_e) => {
+      const _p$84 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "id"), _M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId"));
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$84)) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      const _p$85 = _M0FP36vectie14moontown_2dweb6bridge7compare(_M0FP36vectie14moontown_2dweb6bridge3get(v_pointer.val, "distance"), 6, "<");
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$85)) {
+        const v_bounds = _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "getBoundingClientRect", []);
+        const _tmp$40 = v_pick.val;
+        const _tmp$41 = _M0FP36vectie14moontown_2dweb6bridge6number(2);
+        const _p$86 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientX")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "left"));
+        const _p$87 = _tmp$41 * _M0FP36vectie14moontown_2dweb6bridge6number(_p$86);
+        const _p$88 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$87) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "width"));
+        const _p$89 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$88) - _M0FP36vectie14moontown_2dweb6bridge6number(1);
+        const _tmp$42 = _M0FP36vectie14moontown_2dweb6bridge6number(1);
+        const _tmp$43 = _M0FP36vectie14moontown_2dweb6bridge6number(2);
+        const _p$90 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "clientY")) - _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "top"));
+        const _p$91 = _tmp$43 * _M0FP36vectie14moontown_2dweb6bridge6number(_p$90);
+        const _p$92 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$91) / _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(v_bounds, "height"));
+        const _p$93 = _tmp$42 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$92);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$40, [_p$89, _p$93]);
+      }
+      v_pointer.val = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+      v_pointer.val;
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$39, "addEventListener", [_p$82, _p$83]);
+    const _p$84 = "pointercancel";
+    const _p$85 = "lostpointercapture";
+    const _bind$13 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$84, _p$85]));
+    const _bind$14 = _bind$13.len;
+    const _bind$15 = _bind$13.buf;
+    let _tmp$40 = 0;
+    while (true) {
+      const _ = _tmp$40;
+      if (_ < _bind$14) {
+        const item_24366 = _bind$15[_];
+        const _tmp$41 = v_canvas.val;
+        const _p$86 = () => {
+          v_pointer.val = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+          v_pointer.val;
+          return _M0FP36vectie14moontown_2dweb6bridge7missing;
+        };
+        _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$41, "addEventListener", [item_24366, _p$86]);
+        _tmp$40 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$41 = v__dollar.val;
+    const _p$86 = "motion";
+    const _tmp$42 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$41, [_p$86]);
+    const _p$87 = "button";
+    const _bind$16 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4call(_tmp$42, "querySelectorAll", [_p$87]));
+    const _bind$17 = _bind$16.len;
+    const _bind$18 = _bind$16.buf;
+    let _tmp$43 = 0;
+    while (true) {
+      const _ = _tmp$43;
+      if (_ < _bind$17) {
+        const item_24476 = _bind$18[_];
+        const _p$88 = "pointerdown";
+        const _p$89 = (v_e) => {
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_e, "preventDefault", []);
+          _M0FP36vectie14moontown_2dweb6bridge4call(item_24476, "setPointerCapture", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId")]);
+          _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "set", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId"), _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(item_24476, "dataset"), "move")]);
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+          return _M0FP36vectie14moontown_2dweb6bridge7missing;
+        };
+        _M0FP36vectie14moontown_2dweb6bridge4call(item_24476, "addEventListener", [_p$88, _p$89]);
+        const _p$90 = "pointerup";
+        const _p$91 = "pointercancel";
+        const _p$92 = "lostpointercapture";
+        const _bind$19 = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge4list([_p$90, _p$91, _p$92]));
+        const _bind$20 = _bind$19.len;
+        const _bind$21 = _bind$19.buf;
+        let _tmp$44 = 0;
+        while (true) {
+          const _$2 = _tmp$44;
+          if (_$2 < _bind$20) {
+            const item_24725 = _bind$21[_$2];
+            const _p$93 = (v_e) => _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "delete", [_M0FP36vectie14moontown_2dweb6bridge3get(v_e, "pointerId")]);
+            _M0FP36vectie14moontown_2dweb6bridge4call(item_24476, "addEventListener", [item_24725, _p$93]);
+            _tmp$44 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$43 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _p$88 = !_M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge6global("parent"), _M0FP36vectie14moontown_2dweb6bridge6global("self"));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$88)) {
+      const _tmp$44 = v__dollar.val;
+      const _p$89 = "gallery";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$44, [_p$89]), "hidden", true);
+      const _tmp$45 = v__dollar.val;
+      const _p$90 = "return";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$45, [_p$90]), "hidden", false);
+      const _p$91 = () => {
+        const _tmp$46 = _M0FP36vectie14moontown_2dweb6bridge6global("parent");
+        const _p$92 = "moontown:close-fab";
+        return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$46, "postMessage", [_p$92, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "origin")]);
+      };
+      const v_leave = _p$91;
+      const _tmp$46 = v__dollar.val;
+      const _p$92 = "return";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$46, [_p$92]), "onclick", v_leave);
+      const _tmp$47 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+      const _p$93 = "keydown";
+      const _p$94 = (v_event) => {
+        const _tmp$48 = _M0FP36vectie14moontown_2dweb6bridge3get(v_event, "key");
+        const _p$95 = "Escape";
+        const _p$96 = _M0FP36vectie14moontown_2dweb6bridge5equal(_tmp$48, _p$95);
+        if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge9and__then(_p$96, () => {
+          const _p$97 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "defaultPrevented"));
+          return _p$97;
+        }))) {
+          _M0FP36vectie14moontown_2dweb6bridge6invoke(v_leave, []);
+        }
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      };
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$47, "addEventListener", [_p$93, _p$94]);
+      const _tmp$48 = _M0FP36vectie14moontown_2dweb6bridge6global("parent");
+      const _p$95 = "moontown:fab-controls-ready";
+      _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$48, "postMessage", [_p$95, _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("location"), "origin")]);
+    }
+    const _tmp$44 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+    const _p$89 = "visibilitychange";
+    const _p$90 = () => {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_pressed.val, "clear", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_touches.val, "clear", []);
+      v_last_frame.val = 0;
+      v_last_frame.val;
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("document"), "hidden"))) {
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("cancelAnimationFrame"), [v_frame.val]);
+        v_frame.val = 0;
+        v_frame.val;
+      } else {
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$44, "addEventListener", [_p$89, _p$90]);
+    const _tmp$45 = v_reduced.val;
+    const _p$91 = "change";
+    const _p$92 = (v_event) => {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "matches"))) {
+        v_following.val = false;
+        v_following.val;
+        const _tmp$46 = v_set_pressed.val;
+        const _tmp$47 = v__dollar.val;
+        const _p$93 = "follow";
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$46, [_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$47, [_p$93]), false]);
+        _M0FP36vectie14moontown_2dweb6bridge6invoke(v_pause.val, [true]);
+      }
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$45, "addEventListener", [_p$91, _p$92]);
+    const _tmp$46 = v_canvas.val;
+    const _p$93 = "webglcontextlost";
+    const _p$94 = (v_event) => {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_event, "preventDefault", []);
+      v_context_lost.val = true;
+      v_context_lost.val;
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("cancelAnimationFrame"), [v_frame.val]);
+      v_frame.val = 0;
+      v_frame.val;
+      const _tmp$47 = v__dollar.val;
+      const _p$95 = "loading";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$47, [_p$95]), "hidden", false);
+      const _tmp$48 = v__dollar.val;
+      const _p$96 = "loading";
+      const _tmp$49 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$48, [_p$96]);
+      const _p$97 = "图形上下文丢失，请重新打开。";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$49, "textContent", _p$97);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$46, "addEventListener", [_p$93, _p$94]);
+    const _tmp$47 = v_canvas.val;
+    const _p$95 = "webglcontextrestored";
+    const _p$96 = () => {
+      v_context_lost.val = false;
+      v_context_lost.val;
+      const _tmp$48 = v__dollar.val;
+      const _p$97 = "loading";
+      _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$48, [_p$97]), "hidden", true);
+      v_last_frame.val = 0;
+      v_last_frame.val;
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$47, "addEventListener", [_p$95, _p$96]);
+    const _tmp$48 = _M0FP36vectie14moontown_2dweb6bridge6global("addEventListener");
+    const _p$97 = "pagehide";
+    const _p$98 = (v_event) => {
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_event, "persisted"))) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      v_disposed.val = true;
+      v_disposed.val;
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge6global("cancelAnimationFrame"), [v_frame.val]);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_resize_observer.val, "disconnect", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_orbit.val, "dispose", []);
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_renderer.val, "dispose", []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$48, [_p$97, _p$98]);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_bind.val = _p$30;
+  const _p$31 = () => {
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "initViewerUI"), []);
+    const _tmp = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "WebGLRenderer");
+    const _tmp$2 = { _0: "canvas", _1: v_canvas.val };
+    const _p$32 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "compactGraphics"));
+    const _tmp$3 = { _0: "antialias", _1: _p$32 };
+    const _p$33 = "high-performance";
+    v_renderer.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp, [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$2, _tmp$3, { _0: "powerPreference", _1: _p$33 }], 3))]);
+    v_renderer.val;
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_renderer.val, "toneMapping", _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "ACESFilmicToneMapping"));
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_renderer.val, "toneMappingExposure", 1.07);
+    v_scene.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Scene"), []);
+    v_scene.val;
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_scene.val, "background", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Color"), [13099494]));
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_scene.val, "fog", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Fog"), [14019051, 60, 130]));
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_scene.val, "add", [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "HemisphereLight"), [14808575, 11910323, 2.25])]);
+    const v_key = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "DirectionalLight"), [16774628, 2.1]);
+    const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(v_key, "position");
+    const _p$34 = -_M0FP36vectie14moontown_2dweb6bridge6number(7);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$4, "set", [_p$34, 16, 7]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_scene.val, "add", [v_key]);
+    const v_fill = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "DirectionalLight"), [9947871, 0.65]);
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge3get(v_fill, "position");
+    const _p$35 = -_M0FP36vectie14moontown_2dweb6bridge6number(7);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$5, "set", [9, 6, _p$35]);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_scene.val, "add", [v_fill]);
+    v_detail_scene.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Scene"), []);
+    v_detail_scene.val;
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_detail_scene.val, "background", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Color"), [14740719]));
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_detail_scene.val, "fog", _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Fog"), [_M0FP36vectie14moontown_2dweb6bridge3get(v_detail_scene.val, "background"), 11, 38]));
+    const _bind = _M0FP36vectie14moontown_2dweb6bridge7entries(_M0FP36vectie14moontown_2dweb6bridge3get(v_scene.val, "children"));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$6 = 0;
+    while (true) {
+      const _ = _tmp$6;
+      if (_ < _bind$2) {
+        const item_26846 = _bind$3[_];
+        _M0FP36vectie14moontown_2dweb6bridge4call(v_detail_scene.val, "add", [_M0FP36vectie14moontown_2dweb6bridge4call(item_26846, "clone", [])]);
+        _tmp$6 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const v_floor = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Mesh"), [_M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "PlaneGeometry"), [180, 180]), _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MeshStandardMaterial"), [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "color", _1: 13885666 }, { _0: "roughness", _1: 0.84 }], 2))])]);
+    const _tmp$7 = _M0FP36vectie14moontown_2dweb6bridge3get(v_floor, "rotation");
+    const _p$36 = -_M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI"));
+    const _p$37 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$36) / _M0FP36vectie14moontown_2dweb6bridge6number(2);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$7, "x", _p$37);
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_detail_scene.val, "add", [v_floor]);
+    v_model.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "buildFab"), []);
+    v_model.val;
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_scene.val, "add", [_M0FP36vectie14moontown_2dweb6bridge3get(v_model.val, "root")]);
+    v_camera.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "PerspectiveCamera"), [64, 1, 0.07, 170]);
+    v_camera.val;
+    v_orbit.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "OrbitControls"), [v_camera.val, v_canvas.val]);
+    v_orbit.val;
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "minDistance", 3);
+    _M0FP36vectie14moontown_2dweb6bridge3put(v_orbit.val, "maxDistance", 95);
+    const _tmp$8 = v_orbit.val;
+    const _p$38 = _M0FP36vectie14moontown_2dweb6bridge6number(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge6global("Math"), "PI")) * _M0FP36vectie14moontown_2dweb6bridge6number(0.49);
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$8, "maxPolarAngle", _p$38);
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge3get(v_orbit.val, "target"), "set", [0, 0.2, 0]);
+    const _tmp$9 = v_orbit.val;
+    const _p$39 = "change";
+    _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$9, "addEventListener", [_p$39, v_invalidate.val]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_bind.val, []);
+    const _p$40 = () => {
+      const v_w = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "clientWidth");
+      const v_h = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "clientHeight");
+      const _p$41 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_w);
+      if (_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge11alternative(_p$41, () => {
+        const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_h);
+        return _p$42;
+      }))) {
+        return _M0FP36vectie14moontown_2dweb6bridge7missing;
+      }
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "resizeScene"), [v_renderer.val, v_w, v_h, 1.5]);
+      const _tmp$10 = v_camera.val;
+      const _p$42 = _M0FP36vectie14moontown_2dweb6bridge6number(v_w) / _M0FP36vectie14moontown_2dweb6bridge6number(v_h);
+      _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$10, "aspect", _p$42);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_projection.val, []);
+      _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+      return _M0FP36vectie14moontown_2dweb6bridge7missing;
+    };
+    const v_resize = _p$40;
+    v_resize_observer.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("ResizeObserver"), [v_resize]);
+    v_resize_observer.val;
+    _M0FP36vectie14moontown_2dweb6bridge4call(v_resize_observer.val, "observe", [v_stage.val]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_resize, []);
+    const _tmp$10 = v_select_mode.val;
+    const _p$41 = "walk";
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$10, [_p$41]);
+    const _tmp$11 = v_pause.val;
+    const _p$42 = !_M0FP36vectie14moontown_2dweb6bridge5truth(v_playing.val);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$11, [_p$42]);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_animate_fab.val, []);
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_update_text.val, []);
+    const _tmp$12 = v__dollar.val;
+    const _p$43 = "loading";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$12, [_p$43]), "hidden", true);
+    const _tmp$13 = _M0FP36vectie14moontown_2dweb6bridge3get(v_stage.val, "dataset");
+    const _p$44 = "true";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$13, "ready", _p$44);
+    const _p$45 = _M0FP36vectie14moontown_2dweb6bridge5equal(_M0FP36vectie14moontown_2dweb6bridge6global("parent"), _M0FP36vectie14moontown_2dweb6bridge6global("self"));
+    if (_M0FP36vectie14moontown_2dweb6bridge5truth(_p$45)) {
+      _M0FP36vectie14moontown_2dweb6bridge4call(v_canvas.val, "focus", [_M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "preventScroll", _1: true }], 1))]);
+    }
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_invalidate.val, []);
+    return _M0FP36vectie14moontown_2dweb6bridge7missing;
+  };
+  v_start.val = _p$31;
+  const _p$32 = "WY-0241";
+  const _p$33 = "WY-0242";
+  const _p$34 = "WY-0243";
+  v_lot_names.val = _M0FP36vectie14moontown_2dweb6bridge4list([_p$32, _p$33, _p$34]);
+  v_route.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "makeRoute"), [_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "stations")]);
+  v_runs.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "startLots"), [v_route.val]);
+  const _tmp = _M0FP36vectie14moontown_2dweb6bridge6global("matchMedia");
+  const _p$35 = "(prefers-reduced-motion: reduce)";
+  v_reduced.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp, [_p$35]);
+  const _p$36 = (v_id) => {
+    const _tmp$2 = _M0FP36vectie14moontown_2dweb6bridge6global("document");
+    const _p$37 = "fab-";
+    return _M0FP36vectie14moontown_2dweb6bridge4call(_tmp$2, "getElementById", [_M0FP36vectie14moontown_2dweb6bridge3add(_p$37, v_id)]);
+  };
+  v__dollar.val = _p$36;
+  const _tmp$2 = v__dollar.val;
+  const _p$37 = "canvas";
+  v_canvas.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$2, [_p$37]);
+  const _tmp$3 = v__dollar.val;
+  const _p$38 = "stage";
+  v_stage.val = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$3, [_p$38]);
+  v_pressed.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Set"), []);
+  v_touches.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge6global("Map"), []);
+  v_point.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []);
+  v_target.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []);
+  v_movement.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector3"), []);
+  const _tmp$4 = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Euler");
+  const _p$39 = "YXZ";
+  v_view_euler.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_tmp$4, [0, 0, 0, _p$39]);
+  v_ray.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Raycaster"), []);
+  v_mouse.val = _M0FP36vectie14moontown_2dweb6bridge9construct(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "Vector2"), []);
+  v_clamp.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MathUtils"), "clamp");
+  v_lerp.val = _M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(_M0FP36vectie14moontown_2dweb6bridge3get(bindings, "Rend"), "MathUtils"), "lerp");
+  const _p$40 = (v_t) => {
+    const _p$41 = _M0FP36vectie14moontown_2dweb6bridge6number(v_t) * _M0FP36vectie14moontown_2dweb6bridge6number(v_t);
+    const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge6number(_p$41);
+    const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge6number(3);
+    const _p$42 = _M0FP36vectie14moontown_2dweb6bridge6number(2) * _M0FP36vectie14moontown_2dweb6bridge6number(v_t);
+    const _p$43 = _tmp$6 - _M0FP36vectie14moontown_2dweb6bridge6number(_p$42);
+    const _p$44 = _tmp$5 * _M0FP36vectie14moontown_2dweb6bridge6number(_p$43);
+    return _p$44;
+  };
+  v_ease.val = _p$40;
+  v_chapter_duration.val = 2.6;
+  v_chapter_hold.val = 0.55;
+  const _p$41 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.63);
+  const _p$42 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.66);
+  const _tmp$5 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$41, 1.37, _p$42, 5.9]);
+  const _p$43 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.41);
+  const _p$44 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.76);
+  const _tmp$6 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$43, 1.99, _p$44, 6.5]);
+  const _p$45 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.76);
+  const _tmp$7 = { _0: "ST-01", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$5, _tmp$6, _M0FP36vectie14moontown_2dweb6bridge4list([0.24, 2.3, _p$45, 5.9])]) };
+  const _p$46 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.34);
+  const _p$47 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  const _tmp$8 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$46, 1.37, _p$47, 5.2]);
+  const _p$48 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.8);
+  const _tmp$9 = _M0FP36vectie14moontown_2dweb6bridge4list([0.53, 1.6, _p$48, 5.3]);
+  const _p$49 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.71);
+  const _tmp$10 = { _0: "DP-02", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$8, _tmp$9, _M0FP36vectie14moontown_2dweb6bridge4list([0.02, 1.35, _p$49, 5.1])]) };
+  const _p$50 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  const _tmp$11 = _M0FP36vectie14moontown_2dweb6bridge4list([0.18, 1.44, _p$50, 5]);
+  const _p$51 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.67);
+  const _tmp$12 = _M0FP36vectie14moontown_2dweb6bridge4list([0.64, 1.69, _p$51, 5.2]);
+  const _p$52 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.81);
+  const _tmp$13 = { _0: "ET-04", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$11, _tmp$12, _M0FP36vectie14moontown_2dweb6bridge4list([_p$52, 1.53, 0.06, 3.7])]) };
+  const _p$53 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.67);
+  const _tmp$14 = _M0FP36vectie14moontown_2dweb6bridge4list([0.51, 1.44, _p$53, 5.1]);
+  const _p$54 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+  const _tmp$15 = _M0FP36vectie14moontown_2dweb6bridge4list([0.66, 1.61, _p$54, 3.8]);
+  const _p$55 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.13);
+  const _tmp$16 = { _0: "IN-05", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$14, _tmp$15, _M0FP36vectie14moontown_2dweb6bridge4list([0.93, 1.56, _p$55, 4.4])]) };
+  const _p$56 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.67);
+  const _tmp$17 = _M0FP36vectie14moontown_2dweb6bridge4list([0.62, 1.36, _p$56, 4.8]);
+  const _p$57 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.66);
+  const _tmp$18 = _M0FP36vectie14moontown_2dweb6bridge4list([0.67, 1.51, _p$57, 3.8]);
+  const _p$58 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.15);
+  const _p$59 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.68);
+  const _tmp$19 = { _0: "TE-06", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$17, _tmp$18, _M0FP36vectie14moontown_2dweb6bridge4list([_p$58, 1.66, _p$59, 5.6])]) };
+  const _p$60 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.68);
+  const _tmp$20 = _M0FP36vectie14moontown_2dweb6bridge4list([0.16, 1.31, _p$60, 5.2]);
+  const _p$61 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+  const _tmp$21 = _M0FP36vectie14moontown_2dweb6bridge4list([0.66, 1.45, _p$61, 4.3]);
+  const _p$62 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.64);
+  const _tmp$22 = { _0: "WC-07", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$20, _tmp$21, _M0FP36vectie14moontown_2dweb6bridge4list([0.71, 1.36, _p$62, 4.2])]) };
+  const _p$63 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.67);
+  const _p$64 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.59);
+  const _tmp$23 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$63, 1.39, _p$64, 4.3]);
+  const _p$65 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.8);
+  const _tmp$24 = _M0FP36vectie14moontown_2dweb6bridge4list([0.13, 1.51, _p$65, 5.3]);
+  const _p$66 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.64);
+  const _tmp$25 = { _0: "CT-08", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$23, _tmp$24, _M0FP36vectie14moontown_2dweb6bridge4list([0.84, 1.38, _p$66, 4.3])]) };
+  const _p$67 = -_M0FP36vectie14moontown_2dweb6bridge6number(1.16);
+  const _p$68 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.84);
+  const _tmp$26 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$67, 1.83, _p$68, 4.4]);
+  const _p$69 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.28);
+  const _p$70 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.79);
+  const _tmp$27 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$69, 1.7, _p$70, 5]);
+  const _p$71 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  const _tmp$28 = { _0: "IM-09", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$26, _tmp$27, _M0FP36vectie14moontown_2dweb6bridge4list([0.47, 1.41, _p$71, 4.7])]) };
+  const _p$72 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+  const _tmp$29 = _M0FP36vectie14moontown_2dweb6bridge4list([0.63, 1.43, _p$72, 4.5]);
+  const _p$73 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.67);
+  const _tmp$30 = _M0FP36vectie14moontown_2dweb6bridge4list([0.58, 1.4, _p$73, 4.6]);
+  const _p$74 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  const _p$75 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.68);
+  const _tmp$31 = { _0: "CP-10", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$29, _tmp$30, _M0FP36vectie14moontown_2dweb6bridge4list([_p$74, 1.33, _p$75, 4.3])]) };
+  const _p$76 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.69);
+  const _p$77 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+  const _tmp$32 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$76, 1.36, _p$77, 4.6]);
+  const _p$78 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  const _p$79 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.65);
+  const _tmp$33 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$78, 1.48, _p$79, 4.4]);
+  const _p$80 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.64);
+  const _tmp$34 = { _0: "PK-11", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$32, _tmp$33, _M0FP36vectie14moontown_2dweb6bridge4list([0.12, 1.47, _p$80, 5.8])]) };
+  const _p$81 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.58);
+  const _p$82 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.69);
+  const _tmp$35 = _M0FP36vectie14moontown_2dweb6bridge4list([_p$81, 1.43, _p$82, 5]);
+  const _p$83 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.74);
+  const _tmp$36 = _M0FP36vectie14moontown_2dweb6bridge4list([0.06, 1.43, _p$83, 4.7]);
+  const _p$84 = -_M0FP36vectie14moontown_2dweb6bridge6number(0.7);
+  v_chapter_views.val = _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$7, _tmp$10, _tmp$13, _tmp$16, _tmp$19, _tmp$22, _tmp$25, _tmp$28, _tmp$31, _tmp$34, { _0: "FT-12", _1: _M0FP36vectie14moontown_2dweb6bridge4list([_tmp$35, _tmp$36, _M0FP36vectie14moontown_2dweb6bridge4list([0.47, 1.43, _p$84, 5.1])]) }], 11));
+  v_frame.val = 0;
+  v_last_frame.val = 0;
+  v_elapsed.val = 0;
+  const _p$85 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+  v_last_text.val = _p$85;
+  const _p$86 = "walk";
+  v_mode.val = _p$86;
+  const _p$87 = !_M0FP36vectie14moontown_2dweb6bridge5truth(_M0FP36vectie14moontown_2dweb6bridge3get(v_reduced.val, "matches"));
+  v_playing.val = _p$87;
+  v_following.val = false;
+  const _p$88 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+  v_focused.val = _p$88;
+  v_lot.val = 0;
+  v_itinerary_rows.val = _M0FP36vectie14moontown_2dweb6bridge4list([]);
+  const _p$89 = -_M0FP36vectie14moontown_2dweb6bridge6number(1);
+  v_active_visit.val = _p$89;
+  v_inspection.val = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+  v_detail_scene.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  const _p$90 = "stack";
+  v_facility_deck.val = _p$90;
+  const _p$91 = "";
+  v_facility_system.val = _p$91;
+  v_yaw.val = 0;
+  v_pitch.val = 0;
+  v_pointer.val = _M0FP36vectie14moontown_2dweb6bridge11null__value;
+  v_scene.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  v_renderer.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  v_camera.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  v_orbit.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  v_model.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  v_station_buttons.val = _M0FP36vectie14moontown_2dweb6bridge4list([]);
+  v_lot_states.val = _M0FP36vectie14moontown_2dweb6bridge4list([]);
+  v_tool_states.val = _M0FP36vectie14moontown_2dweb6bridge4list([]);
+  v_disposed.val = false;
+  v_context_lost.val = false;
+  v_resize_observer.val = _M0FP36vectie14moontown_2dweb6bridge7missing;
+  const _bind = _M0FP36vectie14moontown_2dweb6bridge7attempt(() => {
+    _M0FP36vectie14moontown_2dweb6bridge6invoke(v_start.val, []);
+    return _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__;
+  });
+  if (_bind.$tag === 1) {
+    const _Ok = _bind;
+    const _x = _Ok._0;
+    if (_x.$tag === 1) {
+      const _Some = _x;
+      const _result = _Some._0;
+      return _result;
+    }
+  } else {
+    const _Err = _bind;
+    const _failure = _Err._0;
+    _M0FP36vectie14moontown_2dweb6bridge4call(_M0FP36vectie14moontown_2dweb6bridge6global("console"), "error", [_failure]);
+    const _tmp$37 = v__dollar.val;
+    const _p$92 = "loading";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$37, [_p$92]), "hidden", false);
+    const _tmp$38 = v__dollar.val;
+    const _p$93 = "loading";
+    const _tmp$39 = _M0FP36vectie14moontown_2dweb6bridge6invoke(_tmp$38, [_p$93]);
+    const _p$94 = "无法载入晶圆厂，请检查三维图形支持后重试。";
+    _M0FP36vectie14moontown_2dweb6bridge3put(_tmp$39, "textContent", _p$94);
+  }
+  return _M0FP36vectie14moontown_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
 }
-try{start();}catch(error){
-  console.error(error);
-  $('loading').hidden=false;$('loading').textContent='无法载入晶圆厂，请检查三维图形支持后重试。';
-}
+
+_M0FP36vectie14moontown_2dweb7fab__js10initialize({"Rend": townImport0, "OrbitControls": townImport1["OrbitControls"], "compactGraphics": townImport2["compactGraphics"], "resizeScene": townImport2["resizeScene"], "initViewerUI": townImport3["initViewerUI"], "viewerIcon": townImport3["viewerIcon"], "buildFab": townImport4["buildFab"], "floorLimit": townImport4["floorLimit"], "poseTool": townImport4["poseTool"], "stations": townImport4["stations"], "toolReferences": townImport4["toolReferences"], "processReferences": townImport4["processReferences"], "decks": townImport5["decks"], "systems": townImport5["systems"], "makeRoute": townImport6["makeRoute"], "routeView": townImport6["routeView"], "startLots": townImport6["startLots"], "tickRoutes": townImport6["tickRoutes"]});

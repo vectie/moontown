@@ -65,15 +65,40 @@ fn street_life_draw(
 }
 
 ///|
-extern "js" fn street_life_pose_begin(
+fn street_life_pose_begin(
   c : @dom.CanvasRenderingContext2D,
   y : Double,
   seated : Bool,
-) -> Unit =
-  #| (c,y,seated)=>{c.save();if(seated){c.translate(0,y-5);c.scale(1,.8);c.translate(0,-y);}}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_c : @bridge.V, v_y : @bridge.V, v_seated : @bridge.V) => {
+        @bridge.call(v_c, "save", []) |> ignore
+        if @bridge.truth(v_seated) {
+          @bridge.call(v_c, "translate", [
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(v_y) - @bridge.number(@bridge.value(5)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "scale", [@bridge.value(1), @bridge.value(0.8)])
+          |> ignore
+          @bridge.call(v_c, "translate", [
+            @bridge.value(0),
+            @bridge.value(-@bridge.number(v_y)),
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(c), @bridge.value(y), @bridge.value(seated)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn street_life_paint_activity(
+fn street_life_paint_activity(
   c : @dom.CanvasRenderingContext2D,
   x : Double,
   y : Double,
@@ -83,25 +108,338 @@ extern "js" fn street_life_paint_activity(
   attentive : Bool,
   time : Double,
   reduced : Bool,
-) -> Unit =
-  #| (c,x,y,s,pose,left,attentive,t,reduced)=>{
-  #| c.save();c.translate(x,y);c.scale(left?-s:s,s);c.lineCap='round';c.lineJoin='round';
-  #| const line=(x,y,a,b,color,width)=>{c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
-  #| const poly=(ps,color)=>{c.beginPath();ps.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=color;c.fill();};
-  #| const lift=attentive?3:0;
-  #| if(pose==='coffee'){
-  #| const sip=!reduced&&t%14>10?Math.sin((t%14-10)/4*Math.PI)*7:0;
-  #| c.translate(10,-30-sip);poly([[-5,-7],[5,-7],[4,3],[-4,3]],'#fff3d9');
-  #| line(-5,-7,5,-7,'#698773',2);c.strokeStyle='#fff3d9';c.lineWidth=2;c.beginPath();c.arc(5,-2,3,-Math.PI/2,Math.PI/2);c.stroke();
-  #| }else if(pose==='read'||pose==='rest'){
-  #| c.translate(2,pose==='rest'?-25:-29+lift);
-  #| poly([[-12,-6],[-1,-3],[-1,9],[-12,5]],'#e9dcb9');poly([[-1,-3],[11,-6],[11,5],[-1,9]],'#fff4d8');
-  #| line(-1,-3,-1,9,'#8eaa86',1);line(3,-1,8,-2,'#8eaa86',1);line(3,2,8,1,'#8eaa86',1);
-  #| }else if(pose!=='walk'&&(pose==='chat'||attentive)){
-  #| const wave=reduced?0:Math.sin(t*2.6)*2;
-  #| line(11,-29,17,-33-wave,'#dec39e',3.5);line(17,-33-wave,18,-37-wave,'#dec39e',3);
-  #| }
-  #| c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_x : @bridge.V,
+        v_y : @bridge.V,
+        v_s : @bridge.V,
+        v_pose : @bridge.V,
+        v_left : @bridge.V,
+        v_attentive : @bridge.V,
+        v_t : @bridge.V,
+        v_reduced : @bridge.V,
+      ) => {
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "translate", [v_x, v_y]) |> ignore
+        @bridge.call(v_c, "scale", [
+          if @bridge.truth(v_left) {
+            @bridge.value(-@bridge.number(v_s))
+          } else {
+            v_s
+          },
+          v_s,
+        ])
+        |> ignore
+        @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_c, "lineJoin", @bridge.value("round")) |> ignore
+        let v_line : @bridge.V = @bridge.value((
+          v_x : @bridge.V,
+          v_y : @bridge.V,
+          v_a : @bridge.V,
+          v_b : @bridge.V,
+          v_color : @bridge.V,
+          v_width : @bridge.V,
+        ) => {
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_c, "moveTo", [v_x, v_y]) |> ignore
+          @bridge.call(v_c, "lineTo", [v_a, v_b]) |> ignore
+          @bridge.put(v_c, "strokeStyle", v_color) |> ignore
+          @bridge.put(v_c, "lineWidth", v_width) |> ignore
+          @bridge.call(v_c, "stroke", []) |> ignore
+          @bridge.missing
+        })
+        let v_poly : @bridge.V = @bridge.value((
+          v_ps : @bridge.V,
+          v_color : @bridge.V,
+        ) => {
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_ps, "forEach", [
+            @bridge.value((arg_0 : @bridge.V, v_i : @bridge.V) => {
+              let group_307 : @bridge.V = arg_0
+              let v_a : @bridge.V = @bridge.get(group_307, "0")
+              let v_b : @bridge.V = @bridge.get(group_307, "1")
+              if @bridge.truth(v_i) {
+                @bridge.call(v_c, "lineTo", [v_a, v_b])
+              } else {
+                @bridge.call(v_c, "moveTo", [v_a, v_b])
+              }
+            }),
+          ])
+          |> ignore
+          @bridge.call(v_c, "closePath", []) |> ignore
+          @bridge.put(v_c, "fillStyle", v_color) |> ignore
+          @bridge.call(v_c, "fill", []) |> ignore
+          @bridge.missing
+        })
+        let v_lift : @bridge.V = if @bridge.truth(v_attentive) {
+          @bridge.value(3)
+        } else {
+          @bridge.value(0)
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_pose, @bridge.value("coffee"))),
+          ) {
+          let v_sip : @bridge.V = if @bridge.truth(
+              @bridge.and_then(@bridge.value(!@bridge.truth(v_reduced)), () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.value(
+                      @bridge.number(v_t) % @bridge.number(@bridge.value(14)),
+                    ),
+                    @bridge.value(10),
+                    ">",
+                  ),
+                )
+              }),
+            ) {
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(
+                              @bridge.value(
+                                @bridge.number(v_t) %
+                                @bridge.number(@bridge.value(14)),
+                              ),
+                            ) -
+                            @bridge.number(@bridge.value(10)),
+                          ),
+                        ) /
+                        @bridge.number(@bridge.value(4)),
+                      ),
+                    ) *
+                    @bridge.number(@bridge.get(@bridge.global("Math"), "PI")),
+                  ),
+                ]),
+              ) *
+              @bridge.number(@bridge.value(7)),
+            )
+          } else {
+            @bridge.value(0)
+          }
+          @bridge.call(v_c, "translate", [
+            @bridge.value(10),
+            @bridge.value(
+              @bridge.number(@bridge.value(-@bridge.number(@bridge.value(30)))) -
+              @bridge.number(v_sip),
+            ),
+          ])
+          |> ignore
+          @bridge.invoke(v_poly, [
+            @bridge.list([
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(5))),
+                @bridge.value(-@bridge.number(@bridge.value(7))),
+              ]),
+              @bridge.list([
+                @bridge.value(5),
+                @bridge.value(-@bridge.number(@bridge.value(7))),
+              ]),
+              @bridge.list([@bridge.value(4), @bridge.value(3)]),
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(4))),
+                @bridge.value(3),
+              ]),
+            ]),
+            @bridge.value("#fff3d9"),
+          ])
+          |> ignore
+          @bridge.invoke(v_line, [
+            @bridge.value(-@bridge.number(@bridge.value(5))),
+            @bridge.value(-@bridge.number(@bridge.value(7))),
+            @bridge.value(5),
+            @bridge.value(-@bridge.number(@bridge.value(7))),
+            @bridge.value("#698773"),
+            @bridge.value(2),
+          ])
+          |> ignore
+          @bridge.put(v_c, "strokeStyle", @bridge.value("#fff3d9")) |> ignore
+          @bridge.put(v_c, "lineWidth", @bridge.value(2)) |> ignore
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_c, "arc", [
+            @bridge.value(5),
+            @bridge.value(-@bridge.number(@bridge.value(2))),
+            @bridge.value(3),
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  -@bridge.number(@bridge.get(@bridge.global("Math"), "PI")),
+                ),
+              ) /
+              @bridge.number(@bridge.value(2)),
+            ),
+            @bridge.value(
+              @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) /
+              @bridge.number(@bridge.value(2)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "stroke", []) |> ignore
+        } else if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(@bridge.equal(v_pose, @bridge.value("read"))),
+              () => @bridge.value(@bridge.equal(v_pose, @bridge.value("rest"))),
+            ),
+          ) {
+          @bridge.call(v_c, "translate", [
+            @bridge.value(2),
+            if @bridge.truth(
+                @bridge.value(@bridge.equal(v_pose, @bridge.value("rest"))),
+              ) {
+              @bridge.value(-@bridge.number(@bridge.value(25)))
+            } else {
+              @bridge.add(
+                @bridge.value(-@bridge.number(@bridge.value(29))),
+                v_lift,
+              )
+            },
+          ])
+          |> ignore
+          @bridge.invoke(v_poly, [
+            @bridge.list([
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(12))),
+                @bridge.value(-@bridge.number(@bridge.value(6))),
+              ]),
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(1))),
+                @bridge.value(-@bridge.number(@bridge.value(3))),
+              ]),
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(1))),
+                @bridge.value(9),
+              ]),
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(12))),
+                @bridge.value(5),
+              ]),
+            ]),
+            @bridge.value("#e9dcb9"),
+          ])
+          |> ignore
+          @bridge.invoke(v_poly, [
+            @bridge.list([
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(1))),
+                @bridge.value(-@bridge.number(@bridge.value(3))),
+              ]),
+              @bridge.list([
+                @bridge.value(11),
+                @bridge.value(-@bridge.number(@bridge.value(6))),
+              ]),
+              @bridge.list([@bridge.value(11), @bridge.value(5)]),
+              @bridge.list([
+                @bridge.value(-@bridge.number(@bridge.value(1))),
+                @bridge.value(9),
+              ]),
+            ]),
+            @bridge.value("#fff4d8"),
+          ])
+          |> ignore
+          @bridge.invoke(v_line, [
+            @bridge.value(-@bridge.number(@bridge.value(1))),
+            @bridge.value(-@bridge.number(@bridge.value(3))),
+            @bridge.value(-@bridge.number(@bridge.value(1))),
+            @bridge.value(9),
+            @bridge.value("#8eaa86"),
+            @bridge.value(1),
+          ])
+          |> ignore
+          @bridge.invoke(v_line, [
+            @bridge.value(3),
+            @bridge.value(-@bridge.number(@bridge.value(1))),
+            @bridge.value(8),
+            @bridge.value(-@bridge.number(@bridge.value(2))),
+            @bridge.value("#8eaa86"),
+            @bridge.value(1),
+          ])
+          |> ignore
+          @bridge.invoke(v_line, [
+            @bridge.value(3),
+            @bridge.value(2),
+            @bridge.value(8),
+            @bridge.value(1),
+            @bridge.value("#8eaa86"),
+            @bridge.value(1),
+          ])
+          |> ignore
+        } else if @bridge.truth(
+            @bridge.and_then(
+              @bridge.value(!@bridge.equal(v_pose, @bridge.value("walk"))),
+              () => {
+                @bridge.alternative(
+                  @bridge.value(@bridge.equal(v_pose, @bridge.value("chat"))),
+                  () => v_attentive,
+                )
+              },
+            ),
+          ) {
+          let v_wave : @bridge.V = if @bridge.truth(v_reduced) {
+            @bridge.value(0)
+          } else {
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.value(
+                    @bridge.number(v_t) * @bridge.number(@bridge.value(2.6)),
+                  ),
+                ]),
+              ) *
+              @bridge.number(@bridge.value(2)),
+            )
+          }
+          @bridge.invoke(v_line, [
+            @bridge.value(11),
+            @bridge.value(-@bridge.number(@bridge.value(29))),
+            @bridge.value(17),
+            @bridge.value(
+              @bridge.number(@bridge.value(-@bridge.number(@bridge.value(33)))) -
+              @bridge.number(v_wave),
+            ),
+            @bridge.value("#dec39e"),
+            @bridge.value(3.5),
+          ])
+          |> ignore
+          @bridge.invoke(v_line, [
+            @bridge.value(17),
+            @bridge.value(
+              @bridge.number(@bridge.value(-@bridge.number(@bridge.value(33)))) -
+              @bridge.number(v_wave),
+            ),
+            @bridge.value(18),
+            @bridge.value(
+              @bridge.number(@bridge.value(-@bridge.number(@bridge.value(37)))) -
+              @bridge.number(v_wave),
+            ),
+            @bridge.value("#dec39e"),
+            @bridge.value(3),
+          ])
+          |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(x),
+        @bridge.value(y),
+        @bridge.value(scale),
+        @bridge.value(pose),
+        @bridge.value(left),
+        @bridge.value(attentive),
+        @bridge.value(time),
+        @bridge.value(reduced),
+      ],
+    ),
+  )
+}
 
 ///|
 /// A bird spends most of its time perched/pecking, then crosses to the other
@@ -155,7 +493,7 @@ fn street_life_birds(
 }
 
 ///|
-extern "js" fn street_life_paint_bird(
+fn street_life_paint_bird(
   c : @dom.CanvasRenderingContext2D,
   x : Double,
   y : Double,
@@ -163,14 +501,183 @@ extern "js" fn street_life_paint_bird(
   altitude : Double,
   time : Double,
   reduced : Bool,
-) -> Unit =
-  #| (c,x,y,s,alt,t,reduced)=>{
-  #| if(s<.4)return;c.save();c.translate(x,y);c.scale(s,s);
-  #| c.fillStyle='rgba(42,76,62,.16)';c.beginPath();c.ellipse(3,2,5,1.8,0,0,Math.PI*2);c.fill();
-  #| c.translate(0,-alt);const peck=!reduced&&alt<1&&t%7<.6?2:0;
-  #| c.fillStyle='#6f8c8c';c.beginPath();c.ellipse(0,-3,4.2,2.8,-.2,0,Math.PI*2);c.fill();
-  #| c.fillStyle='#edf0d9';c.beginPath();c.arc(3,-5+peck,2.4,0,Math.PI*2);c.fill();
-  #| c.fillStyle='#c99852';c.beginPath();c.moveTo(4,-5+peck);c.lineTo(7,-4+peck);c.lineTo(4,-3+peck);c.fill();
-  #| c.fillStyle='#365254';c.fillRect(3.4,-5+peck,.8,.8);
-  #| if(alt>1){const f=reduced?0:Math.sin(t*12)*5;c.fillStyle='#d6e2d6';c.beginPath();c.moveTo(-2,-4);c.lineTo(-10,-6-f);c.lineTo(1,-2);c.lineTo(7,-9+f);c.closePath();c.fill();}
-  #| c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_x : @bridge.V,
+        v_y : @bridge.V,
+        v_s : @bridge.V,
+        v_alt : @bridge.V,
+        v_t : @bridge.V,
+        v_reduced : @bridge.V,
+      ) => {
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_s, @bridge.value(0.4), "<")),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "translate", [v_x, v_y]) |> ignore
+        @bridge.call(v_c, "scale", [v_s, v_s]) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("rgba(42,76,62,.16)"))
+        |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "ellipse", [
+          @bridge.value(3),
+          @bridge.value(2),
+          @bridge.value(5),
+          @bridge.value(1.8),
+          @bridge.value(0),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.call(v_c, "translate", [
+          @bridge.value(0),
+          @bridge.value(-@bridge.number(v_alt)),
+        ])
+        |> ignore
+        let v_peck : @bridge.V = if @bridge.truth(
+            @bridge.and_then(
+              @bridge.and_then(@bridge.value(!@bridge.truth(v_reduced)), () => {
+                @bridge.value(@bridge.compare(v_alt, @bridge.value(1), "<"))
+              }),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.value(
+                      @bridge.number(v_t) % @bridge.number(@bridge.value(7)),
+                    ),
+                    @bridge.value(0.6),
+                    "<",
+                  ),
+                )
+              },
+            ),
+          ) {
+          @bridge.value(2)
+        } else {
+          @bridge.value(0)
+        }
+        @bridge.put(v_c, "fillStyle", @bridge.value("#6f8c8c")) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "ellipse", [
+          @bridge.value(0),
+          @bridge.value(-@bridge.number(@bridge.value(3))),
+          @bridge.value(4.2),
+          @bridge.value(2.8),
+          @bridge.value(-@bridge.number(@bridge.value(0.2))),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("#edf0d9")) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "arc", [
+          @bridge.value(3),
+          @bridge.add(@bridge.value(-@bridge.number(@bridge.value(5))), v_peck),
+          @bridge.value(2.4),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("#c99852")) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "moveTo", [
+          @bridge.value(4),
+          @bridge.add(@bridge.value(-@bridge.number(@bridge.value(5))), v_peck),
+        ])
+        |> ignore
+        @bridge.call(v_c, "lineTo", [
+          @bridge.value(7),
+          @bridge.add(@bridge.value(-@bridge.number(@bridge.value(4))), v_peck),
+        ])
+        |> ignore
+        @bridge.call(v_c, "lineTo", [
+          @bridge.value(4),
+          @bridge.add(@bridge.value(-@bridge.number(@bridge.value(3))), v_peck),
+        ])
+        |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("#365254")) |> ignore
+        @bridge.call(v_c, "fillRect", [
+          @bridge.value(3.4),
+          @bridge.add(@bridge.value(-@bridge.number(@bridge.value(5))), v_peck),
+          @bridge.value(0.8),
+          @bridge.value(0.8),
+        ])
+        |> ignore
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_alt, @bridge.value(1), ">")),
+          ) {
+          let v_f : @bridge.V = if @bridge.truth(v_reduced) {
+            @bridge.value(0)
+          } else {
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.value(
+                    @bridge.number(v_t) * @bridge.number(@bridge.value(12)),
+                  ),
+                ]),
+              ) *
+              @bridge.number(@bridge.value(5)),
+            )
+          }
+          @bridge.put(v_c, "fillStyle", @bridge.value("#d6e2d6")) |> ignore
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_c, "moveTo", [
+            @bridge.value(-@bridge.number(@bridge.value(2))),
+            @bridge.value(-@bridge.number(@bridge.value(4))),
+          ])
+          |> ignore
+          @bridge.call(v_c, "lineTo", [
+            @bridge.value(-@bridge.number(@bridge.value(10))),
+            @bridge.value(
+              @bridge.number(@bridge.value(-@bridge.number(@bridge.value(6)))) -
+              @bridge.number(v_f),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "lineTo", [
+            @bridge.value(1),
+            @bridge.value(-@bridge.number(@bridge.value(2))),
+          ])
+          |> ignore
+          @bridge.call(v_c, "lineTo", [
+            @bridge.value(7),
+            @bridge.add(@bridge.value(-@bridge.number(@bridge.value(9))), v_f),
+          ])
+          |> ignore
+          @bridge.call(v_c, "closePath", []) |> ignore
+          @bridge.call(v_c, "fill", []) |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(x),
+        @bridge.value(y),
+        @bridge.value(scale),
+        @bridge.value(altitude),
+        @bridge.value(time),
+        @bridge.value(reduced),
+      ],
+    ),
+  )
+}

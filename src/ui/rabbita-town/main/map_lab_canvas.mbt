@@ -1,144 +1,553 @@
 ///|
-extern "js" fn map_lab_canvas_save(
-  context : @dom.CanvasRenderingContext2D,
-) -> Unit =
-  #| context => context.save()
+fn map_lab_canvas_save(context : @dom.CanvasRenderingContext2D) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_context : @bridge.V) => {
+        @bridge.call(v_context, "save", [])
+      }),
+      [@bridge.value(context)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn map_lab_canvas_restore(
-  context : @dom.CanvasRenderingContext2D,
-) -> Unit =
-  #| context => context.restore()
+fn map_lab_canvas_restore(context : @dom.CanvasRenderingContext2D) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_context : @bridge.V) => {
+        @bridge.call(v_context, "restore", [])
+      }),
+      [@bridge.value(context)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn clear_map_lab_canvas(
-  context : @dom.CanvasRenderingContext2D,
-) -> Unit =
-  #| context => {
-  #|   const canvas = document.getElementById('map-lab-canvas');
-  #|   if (!canvas) return;
-  #|   context.save();
-  #|   context.setTransform(1, 0, 0, 1, 0, 0);
-  #|   context.clearRect(0, 0, canvas.width, canvas.height);
-  #|   context.restore();
-  #| }
+fn clear_map_lab_canvas(context : @dom.CanvasRenderingContext2D) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_context : @bridge.V) => {
+        let v_canvas : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("map-lab-canvas")],
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_canvas))) {
+          return @bridge.missing
+        }
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.call(v_context, "setTransform", [
+          @bridge.value(1),
+          @bridge.value(0),
+          @bridge.value(0),
+          @bridge.value(1),
+          @bridge.value(0),
+          @bridge.value(0),
+        ])
+        |> ignore
+        @bridge.call(v_context, "clearRect", [
+          @bridge.value(0),
+          @bridge.value(0),
+          @bridge.get(v_canvas, "width"),
+          @bridge.get(v_canvas, "height"),
+        ])
+        |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(context)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn map_lab_focus_camera(world_x : Double, world_y : Double) -> Unit =
-  #| (worldX, worldY) => {
-  #|   const canvas = globalThis.document?.getElementById('energy-valley-canvas');
-  #|   const panel = globalThis.document?.getElementById('map-lab-panel');
-  #|   const camera = globalThis.__moontownGoldenValleyCamera;
-  #|   if (!camera || !canvas || !panel) return;
-  #|   const rect = canvas.getBoundingClientRect();
-  #|   const bounds = panel.getBoundingClientRect();
-  #|   const alongside = bounds.right < rect.left + 0.7 * rect.width;
-  #|   const x = alongside ? (bounds.right + rect.right) / 2 - rect.left : rect.width / 2;
-  #|   const y = alongside ? rect.height / 2 : (bounds.bottom + rect.bottom - 76) / 2 - rect.top;
-  #|   const projection = canvas.townProjection;
-  #|   const localY = projection?.localY(x, y) ?? y;
-  #|   const height = projection?.h ?? rect.height;
-  #|   camera.x = (worldX - worldY) * 32 - (x - rect.width / 2) / camera.z;
-  #|   camera.y = (worldX + worldY) * 16 - (localY - height / 2) / camera.z;
-  #|   globalThis.__moontownGoldenValleyRender?.('map-lab-focus');
-  #| }
+fn map_lab_focus_camera(world_x : Double, world_y : Double) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_world_x : @bridge.V, v_world_y : @bridge.V) => {
+        let v_local_y : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_height : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_canvas : @bridge.V = @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "document"),
+          "getElementById",
+          [@bridge.value("energy-valley-canvas")],
+        )
+        let v_panel : @bridge.V = @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "document"),
+          "getElementById",
+          [@bridge.value("map-lab-panel")],
+        )
+        let v_camera : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_camera)), () => {
+                @bridge.value(!@bridge.truth(v_canvas))
+              }),
+              () => @bridge.value(!@bridge.truth(v_panel)),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_rect : @bridge.V = @bridge.call(
+          v_canvas,
+          "getBoundingClientRect",
+          [],
+        )
+        let v_bounds : @bridge.V = @bridge.call(
+          v_panel,
+          "getBoundingClientRect",
+          [],
+        )
+        let v_alongside : @bridge.V = @bridge.value(
+          @bridge.compare(
+            @bridge.get(v_bounds, "right"),
+            @bridge.add(
+              @bridge.get(v_rect, "left"),
+              @bridge.value(
+                @bridge.number(@bridge.value(0.7)) *
+                @bridge.number(@bridge.get(v_rect, "width")),
+              ),
+            ),
+            "<",
+          ),
+        )
+        let v_x : @bridge.V = if @bridge.truth(v_alongside) {
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.add(
+                    @bridge.get(v_bounds, "right"),
+                    @bridge.get(v_rect, "right"),
+                  ),
+                ) /
+                @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(@bridge.get(v_rect, "left")),
+          )
+        } else {
+          @bridge.value(
+            @bridge.number(@bridge.get(v_rect, "width")) /
+            @bridge.number(@bridge.value(2)),
+          )
+        }
+        let v_y : @bridge.V = if @bridge.truth(v_alongside) {
+          @bridge.value(
+            @bridge.number(@bridge.get(v_rect, "height")) /
+            @bridge.number(@bridge.value(2)),
+          )
+        } else {
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.add(
+                        @bridge.get(v_bounds, "bottom"),
+                        @bridge.get(v_rect, "bottom"),
+                      ),
+                    ) -
+                    @bridge.number(@bridge.value(76)),
+                  ),
+                ) /
+                @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(@bridge.get(v_rect, "top")),
+          )
+        }
+        let v_projection : @bridge.V = @bridge.get(v_canvas, "townProjection")
+        v_local_y.val = @bridge.or_else(
+          @bridge.method_if(v_projection, "localY", [v_x, v_y]),
+          () => v_y,
+        )
+        v_height.val = @bridge.or_else(@bridge.get(v_projection, "h"), () => {
+          @bridge.get(v_rect, "height")
+        })
+        @bridge.put(
+          v_camera,
+          "x",
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_world_x) - @bridge.number(v_world_y),
+                  ),
+                ) *
+                @bridge.number(@bridge.value(32)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_x) -
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(@bridge.get(v_rect, "width")) /
+                        @bridge.number(@bridge.value(2)),
+                      ),
+                    ),
+                  ),
+                ) /
+                @bridge.number(@bridge.get(v_camera, "z")),
+              ),
+            ),
+          ),
+        )
+        |> ignore
+        @bridge.put(
+          v_camera,
+          "y",
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.add(v_world_x, v_world_y)) *
+                @bridge.number(@bridge.value(16)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_local_y.val) -
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_height.val) /
+                        @bridge.number(@bridge.value(2)),
+                      ),
+                    ),
+                  ),
+                ) /
+                @bridge.number(@bridge.get(v_camera, "z")),
+              ),
+            ),
+          ),
+        )
+        |> ignore
+        @bridge.method_if(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyRender",
+          [@bridge.value("map-lab-focus")],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(world_x), @bridge.value(world_y)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn map_lab_canvas_line_dash(
+fn map_lab_canvas_line_dash(
   context : @dom.CanvasRenderingContext2D,
   dashed : Bool,
-) -> Unit =
-  #| (context, dashed) => context.setLineDash(dashed ? [6, 5] : [])
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_context : @bridge.V, v_dashed : @bridge.V) => {
+        @bridge.call(v_context, "setLineDash", [
+          if @bridge.truth(v_dashed) {
+            @bridge.list([@bridge.value(6), @bridge.value(5)])
+          } else {
+            @bridge.list([])
+          },
+        ])
+      }),
+      [@bridge.value(context), @bridge.value(dashed)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn schedule_map_lab_canvas(callback : () -> Unit) -> Unit =
-  #| callback => {
-  #|   if (typeof globalThis.requestAnimationFrame !== "function") return;
-  #|   let lifecycle = globalThis.__moontownMapLabCanvasLifecycle;
-  #|   if (!lifecycle) {
-  #|     lifecycle = {
-  #|       paintRaf: 0, observerRaf: 0, pending: null, render: null,
-  #|       signature: "",
-  #|     };
-  #|     globalThis.__moontownMapLabCanvasLifecycle = lifecycle;
-  #|   }
-  #|   lifecycle.pending = callback;
-  #|   if (lifecycle.paintRaf) return;
-  #|   lifecycle.paintRaf = globalThis.requestAnimationFrame(() => {
-  #|     if (globalThis.__moontownMapLabCanvasLifecycle !== lifecycle) return;
-  #|     lifecycle.paintRaf = 0;
-  #|     const paint = lifecycle.pending;
-  #|     lifecycle.pending = null;
-  #|     if (typeof paint === "function") paint();
-  #|   });
-  #| }
+fn schedule_map_lab_canvas(callback : () -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_callback : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(
+                  @bridge.kind(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "requestAnimationFrame",
+                    ),
+                  ),
+                ),
+                @bridge.value("function"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let mut v_lifecycle : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_lifecycle))) {
+          ({
+            v_lifecycle = @bridge.object([
+              ("paintRaf", @bridge.value(0)),
+              ("observerRaf", @bridge.value(0)),
+              ("pending", @bridge.null_value),
+              ("render", @bridge.null_value),
+              ("signature", @bridge.value("")),
+            ])
+            v_lifecycle
+          })
+          |> ignore
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownMapLabCanvasLifecycle",
+            v_lifecycle,
+          )
+          |> ignore
+        }
+        @bridge.put(v_lifecycle, "pending", v_callback) |> ignore
+        if @bridge.truth(@bridge.get(v_lifecycle, "paintRaf")) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          v_lifecycle,
+          "paintRaf",
+          @bridge.call(@bridge.global("globalThis"), "requestAnimationFrame", [
+            @bridge.value(() => {
+              if @bridge.truth(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "__moontownMapLabCanvasLifecycle",
+                      ),
+                      v_lifecycle,
+                    ),
+                  ),
+                ) {
+                return @bridge.missing
+              }
+              @bridge.put(v_lifecycle, "paintRaf", @bridge.value(0)) |> ignore
+              let v_paint : @bridge.V = @bridge.get(v_lifecycle, "pending")
+              @bridge.put(v_lifecycle, "pending", @bridge.null_value) |> ignore
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(@bridge.kind(v_paint)),
+                      @bridge.value("function"),
+                    ),
+                  ),
+                ) {
+                @bridge.invoke(v_paint, []) |> ignore
+              }
+              @bridge.missing
+            }),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(callback)],
+    ),
+  )
+}
 
 ///|
 /// The transparent diagnostic canvas tracks camera/viewport changes without
 /// coupling itself to the legacy renderer's frame loop. Polling only triggers
 /// a paint when those values change; reduced-motion users therefore receive
 /// no continuous diagnostic animation.
-extern "js" fn install_map_lab_canvas_renderer(callback : () -> Unit) -> Unit =
-  #| callback => {
-  #|   if (typeof globalThis.requestAnimationFrame !== "function") return;
-  #|   let lifecycle = globalThis.__moontownMapLabCanvasLifecycle;
-  #|   if (!lifecycle) {
-  #|     lifecycle = {
-  #|       paintRaf: 0, observerRaf: 0, pending: null, render: null,
-  #|       signature: "",
-  #|     };
-  #|     globalThis.__moontownMapLabCanvasLifecycle = lifecycle;
-  #|   }
-  #|   lifecycle.render = callback;
-  #|   globalThis.__moontownMapLabRender = callback;
-  #|   if (lifecycle.observerRaf) return;
-  #|   const frame = () => {
-  #|     if (globalThis.__moontownMapLabCanvasLifecycle !== lifecycle) return;
-  #|     const canvas = globalThis.document?.getElementById("map-lab-canvas");
-  #|     const camera = globalThis.__moontownGoldenValleyCamera;
-  #|     if (canvas && camera) {
-  #|       const next = [camera.x, camera.y, camera.z,
-  #|         canvas.clientWidth, canvas.clientHeight].join(":");
-  #|       if (next !== lifecycle.signature) {
-  #|         lifecycle.signature = next;
-  #|         lifecycle.render?.();
-  #|       }
-  #|     } else {
-  #|       lifecycle.signature = "";
-  #|     }
-  #|     lifecycle.observerRaf = globalThis.requestAnimationFrame(frame);
-  #|   };
-  #|   lifecycle.observerRaf = globalThis.requestAnimationFrame(frame);
-  #| }
+fn install_map_lab_canvas_renderer(callback : () -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_callback : @bridge.V) => {
+        let v_frame : Ref[@bridge.V] = Ref(@bridge.missing)
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(
+                  @bridge.kind(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "requestAnimationFrame",
+                    ),
+                  ),
+                ),
+                @bridge.value("function"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let mut v_lifecycle : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_lifecycle))) {
+          ({
+            v_lifecycle = @bridge.object([
+              ("paintRaf", @bridge.value(0)),
+              ("observerRaf", @bridge.value(0)),
+              ("pending", @bridge.null_value),
+              ("render", @bridge.null_value),
+              ("signature", @bridge.value("")),
+            ])
+            v_lifecycle
+          })
+          |> ignore
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownMapLabCanvasLifecycle",
+            v_lifecycle,
+          )
+          |> ignore
+        }
+        @bridge.put(v_lifecycle, "render", v_callback) |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownMapLabRender",
+          v_callback,
+        )
+        |> ignore
+        if @bridge.truth(@bridge.get(v_lifecycle, "observerRaf")) {
+          return @bridge.missing
+        }
+        v_frame.val = @bridge.value(() => {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownMapLabCanvasLifecycle",
+                  ),
+                  v_lifecycle,
+                ),
+              ),
+            ) {
+            return @bridge.missing
+          }
+          let v_canvas : @bridge.V = @bridge.method_if(
+            @bridge.get(@bridge.global("globalThis"), "document"),
+            "getElementById",
+            [@bridge.value("map-lab-canvas")],
+          )
+          let v_camera : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownGoldenValleyCamera",
+          )
+          if @bridge.truth(@bridge.and_then(v_canvas, () => v_camera)) {
+            let v_next : @bridge.V = @bridge.call(
+              @bridge.list([
+                @bridge.get(v_camera, "x"),
+                @bridge.get(v_camera, "y"),
+                @bridge.get(v_camera, "z"),
+                @bridge.get(v_canvas, "clientWidth"),
+                @bridge.get(v_canvas, "clientHeight"),
+              ]),
+              "join",
+              [@bridge.value(":")],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(v_next, @bridge.get(v_lifecycle, "signature")),
+                ),
+              ) {
+              @bridge.put(v_lifecycle, "signature", v_next) |> ignore
+              @bridge.method_if(v_lifecycle, "render", []) |> ignore
+            }
+          } else {
+            @bridge.put(v_lifecycle, "signature", @bridge.value("")) |> ignore
+          }
+          @bridge.put(
+            v_lifecycle,
+            "observerRaf",
+            @bridge.call(
+              @bridge.global("globalThis"),
+              "requestAnimationFrame",
+              [v_frame.val],
+            ),
+          )
+          |> ignore
+          @bridge.missing
+        })
+        @bridge.put(
+          v_lifecycle,
+          "observerRaf",
+          @bridge.call(@bridge.global("globalThis"), "requestAnimationFrame", [
+            v_frame.val,
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(callback)],
+    ),
+  )
+}
 
 ///|
 /// Closing the diagnostic surface releases both queued MoonBit closures and
 /// the browser's pixel backing store. The next open creates a fresh lifecycle.
-extern "js" fn stop_map_lab_canvas_renderer() -> Unit =
-  #| () => {
-  #|   const lifecycle = globalThis.__moontownMapLabCanvasLifecycle;
-  #|   if (lifecycle) {
-  #|     if (lifecycle.paintRaf) {
-  #|       globalThis.cancelAnimationFrame?.(lifecycle.paintRaf);
-  #|     }
-  #|     if (lifecycle.observerRaf) {
-  #|       globalThis.cancelAnimationFrame?.(lifecycle.observerRaf);
-  #|     }
-  #|     lifecycle.paintRaf = 0;
-  #|     lifecycle.observerRaf = 0;
-  #|     lifecycle.pending = null;
-  #|     lifecycle.render = null;
-  #|     lifecycle.signature = "";
-  #|   }
-  #|   const canvas = globalThis.document?.getElementById("map-lab-canvas");
-  #|   if (canvas) {
-  #|     canvas.width = 0;
-  #|     canvas.height = 0;
-  #|   }
-  #|   delete globalThis.__moontownMapLabRender;
-  #|   delete globalThis.__moontownMapLabObserver;
-  #|   delete globalThis.__moontownMapLabCanvasLifecycle;
-  #| }
+fn stop_map_lab_canvas_renderer() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_lifecycle : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        )
+        if @bridge.truth(v_lifecycle) {
+          if @bridge.truth(@bridge.get(v_lifecycle, "paintRaf")) {
+            @bridge.method_if(
+              @bridge.global("globalThis"),
+              "cancelAnimationFrame",
+              [@bridge.get(v_lifecycle, "paintRaf")],
+            )
+            |> ignore
+          }
+          if @bridge.truth(@bridge.get(v_lifecycle, "observerRaf")) {
+            @bridge.method_if(
+              @bridge.global("globalThis"),
+              "cancelAnimationFrame",
+              [@bridge.get(v_lifecycle, "observerRaf")],
+            )
+            |> ignore
+          }
+          @bridge.put(v_lifecycle, "paintRaf", @bridge.value(0)) |> ignore
+          @bridge.put(v_lifecycle, "observerRaf", @bridge.value(0)) |> ignore
+          @bridge.put(v_lifecycle, "pending", @bridge.null_value) |> ignore
+          @bridge.put(v_lifecycle, "render", @bridge.null_value) |> ignore
+          @bridge.put(v_lifecycle, "signature", @bridge.value("")) |> ignore
+        }
+        let v_canvas : @bridge.V = @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "document"),
+          "getElementById",
+          [@bridge.value("map-lab-canvas")],
+        )
+        if @bridge.truth(v_canvas) {
+          @bridge.put(v_canvas, "width", @bridge.value(0)) |> ignore
+          @bridge.put(v_canvas, "height", @bridge.value(0)) |> ignore
+        }
+        @bridge.remove(@bridge.global("globalThis"), "__moontownMapLabRender")
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__moontownMapLabObserver")
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// Read-only presentation state for the diagnostic overlay. The semantic

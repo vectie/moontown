@@ -2,16 +2,15 @@
 
 This package is the browser-facing Rabbita frontend for `moontown`.
 
-It uses the published Rabbita MoonBit stack:
+Browser and server code is maintained in MoonBit. This package imports
+Rabbita 0.17.2 and the local [town-web](../town-web/README.md) module.
+The workspace also includes the main application and MoonChat.
+The lockfile pins the test and packaging dependencies.
 
-- `moon.mod` imports `moonbit-community/rabbita@0.12.4`.
-- `moon.work` only binds this nested frontend and the local MoonTown source tree.
-- `package.json` only declares Node's ES-module semantics for checked-in browser
-  and verification scripts; it has no package dependencies or lockfile.
-- the production build copies MoonBit's release `main.js` directly and does not
-  invoke npm, Vite, React, TypeScript, or another frontend bundler.
+Run `npm run generate:web` after changes to the browser modules. Verify the
+linked entries with `npm run check:web` before packaging.
 
-The product boundary is MoonBit-only:
+## Product boundary
 
 - this nested package authors the browser surface in MoonBit with Rabbita;
 - the root module imports the published `vectie/lepusa` package;

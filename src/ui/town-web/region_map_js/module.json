@@ -1,0 +1,30 @@
+{
+  "name": "region_map_js",
+  "path": "src/ui/landmark-studio/web/region-map.js",
+  "imports": [
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "viewerIcon": "viewerIcon"
+      }
+    },
+    {
+      "source": "./region-scene.js",
+      "items": {
+        "loadScene": "loadScene",
+        "paintScene": "paintScene",
+        "hitProject": "hitProject",
+        "paintTraffic": "paintTraffic"
+      }
+    }
+  ],
+  "exports": [
+    "openRegion"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

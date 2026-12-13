@@ -1,0 +1,45 @@
+{
+  "name": "town_region_js",
+  "path": "src/ui/landmark-studio/web/town-region.js",
+  "imports": [
+    {
+      "source": "./region-geometry.js",
+      "items": {
+        "geo": "geo",
+        "register": "register",
+        "bounds": "bounds"
+      }
+    },
+    {
+      "source": "./district-facades.js",
+      "items": {
+        "decodeStudyRing": "decodeStudyRing",
+        "facadePlan": "facadePlan"
+      }
+    },
+    {
+      "source": "./district-ground.js",
+      "items": {
+        "drawVolume": "drawVolume",
+        "hasProject": "hasProject",
+        "hasUnit": "hasUnit"
+      }
+    }
+  ],
+  "exports": [
+    "visibleMotorRoads",
+    "registerTown",
+    "directory",
+    "locate",
+    "warmGround",
+    "ground",
+    "drawBuildings",
+    "hit"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -1,0 +1,16 @@
+{
+  "name": "runtime_snapshot_parser_js",
+  "path": "src/ui/rabbita-town/runtime_snapshot_parser.js",
+  "imports": [],
+  "exports": [
+    "RUNTIME_RECORD_TAIL_LIMIT",
+    "parseWatcherRecords",
+    "parseOperatorRequests"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

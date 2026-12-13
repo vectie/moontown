@@ -1,0 +1,12 @@
+{
+  "name": "app_init_js",
+  "path": "src/ui/coffee-display-app/app-init.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

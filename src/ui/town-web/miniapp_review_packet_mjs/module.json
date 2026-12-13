@@ -1,0 +1,22 @@
+{
+  "name": "miniapp_review_packet_mjs",
+  "path": "scripts/miniapp-review-packet.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    }
+  ],
+  "exports": [
+    "reviewPacketAction",
+    "buildingReviewPacket"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

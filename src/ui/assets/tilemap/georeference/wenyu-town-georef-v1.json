@@ -1,8 +1,8 @@
 {
   "schema": "moontown.wenyu_georeference.v1",
   "datasetId": "wenyu-town-grid-georeference-v1",
-  "revision": 3,
-  "controlSetSha256": "sha256:fa9f992d7d6229b82932c73e277671fc7074f6ba5228602378c437dd67235970",
+  "revision": 4,
+  "controlSetSha256": "sha256:e120c1e1ac53fd7a7f2c5872b40646ac429b2d82acc99df70b2a8487171ebcde",
   "grid": {
     "width": 256,
     "height": 144,
@@ -23,7 +23,7 @@
       },
       {
         "path": "src/ui/assets/tilemap/wenyu_reference_roads.json",
-        "sha256": "sha256:0c305284bdb166fd64bf71a164eb788bb70fb04da0d4cd261b2e1ea42856bc19"
+        "sha256": "sha256:711f337b678e7223a75e418ed5de8c5345fa2514e318b0f82e07544b6463507d"
       }
     ]
   },
@@ -41,45 +41,45 @@
       "formula": "[E,N] = matrix * [gridX,gridY] + translation",
       "matrix": [
         [
-          34.87150903554578,
-          14.747831969155497
+          34.87150903565501,
+          14.747831969055209
         ],
         [
-          14.747831969155497,
-          -34.87150903554578
+          14.747831969055209,
+          -34.87150903565501
         ]
       ],
       "translation": [
-        446398.1565081175,
-        4441345.997814704
+        446398.1565081339,
+        4441345.997814729
       ]
     },
     "inverse": {
       "formula": "[gridX,gridY] = matrix * [E,N] + translation",
       "matrix": [
         [
-          0.02432578006985,
-          0.010287840328995
+          0.024325780069848,
+          0.010287840328891
         ],
         [
-          0.010287840328995,
-          -0.02432578006985
+          0.010287840328891,
+          -0.024325780069848
         ]
       ],
       "translation": [
-        -56550.8418501397,
-        103446.7329996377
+        -56550.84184967983,
+        103446.73299967151
       ]
     },
     "diagnostics": {
-      "determinant": -1433.520690207,
+      "determinant": -1433.520690211,
       "singularValuesMetersPerTile": [
-        37.86186326908114,
-        37.86186326908114
+        37.86186326914268,
+        37.86186326914268
       ],
-      "scaleRatio": 1.0,
+      "scaleRatio": 1,
       "rotationDegrees": 22.924436871,
-      "axisNonOrthogonalityCosine": 0.0,
+      "axisNonOrthogonalityCosine": 0,
       "expectedDeterminantSign": "negative because grid y points south/down"
     },
     "residuals": [
@@ -128,45 +128,45 @@
         "formula": "[E,N] = matrix * [gridX,gridY] + translation",
         "matrix": [
           [
-            34.87150903554578,
-            14.747831969155497
+            34.87150903565501,
+            14.747831969055209
           ],
           [
-            14.747831969155497,
-            -34.87150903554578
+            14.747831969055209,
+            -34.87150903565501
           ]
         ],
         "translation": [
-          446398.1565081175,
-          4441345.997814704
+          446398.1565081339,
+          4441345.997814729
         ]
       },
       "inverse": {
         "formula": "[gridX,gridY] = matrix * [E,N] + translation",
         "matrix": [
           [
-            0.02432578006985,
-            0.010287840328995
+            0.024325780069848,
+            0.010287840328891
           ],
           [
-            0.010287840328995,
-            -0.02432578006985
+            0.010287840328891,
+            -0.024325780069848
           ]
         ],
         "translation": [
-          -56550.8418501397,
-          103446.7329996377
+          -56550.84184967983,
+          103446.73299967151
         ]
       },
       "diagnostics": {
-        "determinant": -1433.520690207,
+        "determinant": -1433.520690211,
         "singularValuesMetersPerTile": [
-          37.86186326908114,
-          37.86186326908114
+          37.86186326914268,
+          37.86186326914268
         ],
-        "scaleRatio": 1.0,
+        "scaleRatio": 1,
         "rotationDegrees": 22.924436871,
-        "axisNonOrthogonalityCosine": 0.0,
+        "axisNonOrthogonalityCosine": 0,
         "expectedDeterminantSign": "negative because grid y points south/down"
       },
       "residuals": [
@@ -214,44 +214,44 @@
         "formula": "[E,N] = matrix * [gridX,gridY] + translation",
         "matrix": [
           [
-            31.596155146329135,
-            18.872454828596112
+            31.596155145982966,
+            18.872454829445747
           ],
           [
-            13.385606673486302,
-            -33.37715260613022
+            13.385606670038165,
+            -33.377152597634826
           ]
         ],
         "translation": [
-          446718.35484773584,
-          4441497.248236312
+          446718.3548477359,
+          4441497.24823631
         ]
       },
       "inverse": {
         "formula": "[gridX,gridY] = matrix * [E,N] + translation",
         "matrix": [
           [
-            0.025533142671522,
-            0.01443721360497
+            0.025533142671541,
+            0.014437213609306
           ],
           [
-            0.010239837081736,
-            -0.024170699841981
+            0.010239837081712,
+            -0.024170699847886
           ]
         ],
         "translation": [
-          -75528.96798699058,
-          102779.77366104187
+          -75528.96800625371,
+          102779.77368727952
         ]
       },
       "diagnostics": {
-        "determinant": -1307.208949385,
+        "determinant": -1307.208949051,
         "singularValuesMetersPerTile": [
-          39.15454318801828,
-          33.38588176364522
+          39.15454318426683,
+          33.385881758321915
         ],
-        "scaleRatio": 1.172787451,
-        "rotationDegrees": 26.403559612,
+        "scaleRatio": 1.172787452,
+        "rotationDegrees": 26.403559613,
         "axisNonOrthogonalityCosine": 0.11364282,
         "expectedDeterminantSign": "negative because grid y points south/down"
       },
@@ -493,7 +493,7 @@
       "meters": {
         "count": 4,
         "rms": 41.282549,
-        "median": 39.201389,
+        "median": 39.20139,
         "p95": 54.591075,
         "max": 56.004499
       },
@@ -563,5 +563,5 @@
     },
     "reviewRule": "Only visibly named or ordered features may become confirmed controls. Candidate holdouts remain excluded from acceptance until independently identified."
   },
-  "payloadSha256": "sha256:9cff21d8680716e1b0a16d87a5edaad48ffd75d2878d3f1d9e99670381c45567"
+  "payloadSha256": "sha256:7b19c6742907f449e5eb5feb7535aee91341923b427720976d0a93743956721e"
 }

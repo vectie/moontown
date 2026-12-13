@@ -1,0 +1,71 @@
+{
+  "name": "miniapp_run_inbox_test_mjs",
+  "path": "scripts/miniapp-run-inbox.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "os": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:stream",
+      "items": {
+        "Readable": "Readable"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "./miniapp-local-backend.mjs",
+      "items": {
+        "initialState": "initialState",
+        "routeRequest": "routeRequest",
+        "createServer": "createServer",
+        "saveState": "saveState",
+        "loadState": "loadState"
+      }
+    },
+    {
+      "source": "./miniapp-run-inbox.mjs",
+      "items": {
+        "runInbox": "runInbox"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

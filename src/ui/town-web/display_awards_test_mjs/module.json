@@ -1,0 +1,47 @@
+{
+  "name": "display_awards_test_mjs",
+  "path": "src/ui/coffee-display/display-awards.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "stat": "stat"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "./display-awards.js",
+      "items": {
+        "awardGroups": "awardGroups",
+        "prizeItems": "prizeItems",
+        "workCaption": "workCaption",
+        "tickerDuration": "tickerDuration"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

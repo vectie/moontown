@@ -1,0 +1,16 @@
+{
+  "name": "viewer_ui_js",
+  "path": "src/ui/landmark-studio/web/viewer-ui.js",
+  "imports": [],
+  "exports": [
+    "viewerIcon",
+    "setViewerButton",
+    "initViewerUI"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

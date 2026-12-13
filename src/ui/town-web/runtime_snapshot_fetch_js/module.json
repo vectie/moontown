@@ -1,0 +1,19 @@
+{
+  "name": "runtime_snapshot_fetch_js",
+  "path": "src/ui/rabbita-town/runtime_snapshot_fetch.js",
+  "imports": [],
+  "exports": [
+    "versionedUrl",
+    "setSnapshotFallback",
+    "bumpSnapshotVersion",
+    "setSnapshotValue",
+    "refreshTextSnapshot",
+    "loadJsonGlobal"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

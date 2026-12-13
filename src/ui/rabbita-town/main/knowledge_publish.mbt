@@ -2,36 +2,130 @@
 /// Knowledge buildings: after placing a research/lab/workshop building the
 /// player gives it a knowledge topic; the building can then be published as a
 /// real browser URL and collected as a physical building on the map.
-extern "js" fn knowledge_share_url_from_href(
+fn knowledge_share_url_from_href(
   href : String,
   post_id : String,
   building_name : String,
   topic : String,
   author : String,
-) -> String =
-  #| (href, postId, buildingName, topic, author) => {
-  #|   try {
-  #|     const source = new URL(String(href || "http://localhost/"), "http://localhost/");
-  #|     const webOrigin = source.protocol === "http:" || source.protocol === "https:"
-  #|       ? source.origin
-  #|       : "http://localhost";
-  #|     const url = new URL(source.pathname || "/", webOrigin);
-  #|     const seed = source.searchParams.get("seed");
-  #|     if (seed) url.searchParams.set("seed", seed);
-  #|     url.searchParams.set("share", "knowledge-building");
-  #|     url.searchParams.set("shared_building", String(postId));
-  #|     url.searchParams.set("shared_name", String(buildingName));
-  #|     url.searchParams.set("shared_topic", String(topic));
-  #|     url.searchParams.set("shared_author", String(author));
-  #|     return url.toString();
-  #|   } catch (_) {
-  #|     return "http://localhost/?share=knowledge-building";
-  #|   }
-  #| }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_href : @bridge.V,
+      v_post_id : @bridge.V,
+      v_building_name : @bridge.V,
+      v_topic : @bridge.V,
+      v_author : @bridge.V,
+    ) => {
+      match
+        @bridge.attempt(() => {
+          let v_source : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            @bridge.invoke(@bridge.global("String"), [
+              @bridge.alternative(v_href, () => {
+                @bridge.value("http://localhost/")
+              }),
+            ]),
+            @bridge.value("http://localhost/"),
+          ])
+          let v_web_origin : @bridge.V = if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_source, "protocol"),
+                    @bridge.value("http:"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_source, "protocol"),
+                      @bridge.value("https:"),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            @bridge.get(v_source, "origin")
+          } else {
+            @bridge.value("http://localhost")
+          }
+          let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            @bridge.alternative(@bridge.get(v_source, "pathname"), () => {
+              @bridge.value("/")
+            }),
+            v_web_origin,
+          ])
+          let v_seed : @bridge.V = @bridge.call(
+            @bridge.get(v_source, "searchParams"),
+            "get",
+            [@bridge.value("seed")],
+          )
+          if @bridge.truth(v_seed) {
+            @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+              @bridge.value("seed"),
+              v_seed,
+            ])
+            |> ignore
+          }
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("share"),
+            @bridge.value("knowledge-building"),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("shared_building"),
+            @bridge.invoke(@bridge.global("String"), [v_post_id]),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("shared_name"),
+            @bridge.invoke(@bridge.global("String"), [v_building_name]),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("shared_topic"),
+            @bridge.invoke(@bridge.global("String"), [v_topic]),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("shared_author"),
+            @bridge.invoke(@bridge.global("String"), [v_author]),
+          ])
+          |> ignore
+          return Some(@bridge.call(v_url, "toString", []))
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) =>
+          return @bridge.value("http://localhost/?share=knowledge-building")
+      }
+      @bridge.missing
+    }),
+    [
+      @bridge.value(href),
+      @bridge.value(post_id),
+      @bridge.value(building_name),
+      @bridge.value(topic),
+      @bridge.value(author),
+    ],
+  ).cast()
+}
 
 ///|
-extern "js" fn browser_current_knowledge_href() -> String =
-  #| () => globalThis.location?.href || "http://localhost/"
+fn browser_current_knowledge_href() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(@bridge.global("globalThis"), "location"),
+          "href",
+        ),
+        () => @bridge.value("http://localhost/"),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn browser_knowledge_share_url(
@@ -53,34 +147,146 @@ fn browser_knowledge_share_url(
 /// Copy the complete card for universal fallback, and open the native Web
 /// Share sheet when available. Returning `true` only means a native share was
 /// offered; clipboard remains the durable fallback either way.
-extern "js" fn browser_share_knowledge_card(
+fn browser_share_knowledge_card(
   title : String,
   text : String,
   url : String,
-) -> Bool =
-  #| (title, text, url) => {
-  #|   const card = `${title}\n${text}\n${url}`;
-  #|   try {
-  #|     if (typeof globalThis.navigator?.clipboard?.writeText === "function") {
-  #|       globalThis.navigator.clipboard.writeText(card).catch(() => {});
-  #|     } else if (globalThis.document?.body) {
-  #|       const input = globalThis.document.createElement("textarea");
-  #|       input.value = card;
-  #|       input.setAttribute("readonly", "");
-  #|       input.style.position = "fixed";
-  #|       input.style.opacity = "0";
-  #|       globalThis.document.body.appendChild(input);
-  #|       input.select();
-  #|       globalThis.document.execCommand?.("copy");
-  #|       input.remove();
-  #|     }
-  #|     if (typeof globalThis.navigator?.share === "function") {
-  #|       globalThis.navigator.share({ title, text, url }).catch(() => {});
-  #|       return true;
-  #|     }
-  #|   } catch (_) {}
-  #|   return false;
-  #| }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_title : @bridge.V, v_text : @bridge.V, v_url : @bridge.V) => {
+      let v_card : @bridge.V = @bridge.value(
+        "" +
+        @bridge.text(v_title) +
+        "\n" +
+        @bridge.text(v_text) +
+        "\n" +
+        @bridge.text(v_url) +
+        "",
+      )
+      match
+        @bridge.attempt(() => {
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.value(
+                    @bridge.kind(
+                      @bridge.get(
+                        @bridge.get(
+                          @bridge.get(@bridge.global("globalThis"), "navigator"),
+                          "clipboard",
+                        ),
+                        "writeText",
+                      ),
+                    ),
+                  ),
+                  @bridge.value("function"),
+                ),
+              ),
+            ) {
+            @bridge.call(
+              @bridge.call(
+                @bridge.get(
+                  @bridge.get(@bridge.global("globalThis"), "navigator"),
+                  "clipboard",
+                ),
+                "writeText",
+                [v_card],
+              ),
+              "catch",
+              [@bridge.value(() => @bridge.missing)],
+            )
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.get(
+                @bridge.get(@bridge.global("globalThis"), "document"),
+                "body",
+              ),
+            ) {
+            let v_input : @bridge.V = @bridge.call(
+              @bridge.get(@bridge.global("globalThis"), "document"),
+              "createElement",
+              [@bridge.value("textarea")],
+            )
+            @bridge.put(v_input, "value", v_card) |> ignore
+            @bridge.call(v_input, "setAttribute", [
+              @bridge.value("readonly"),
+              @bridge.value(""),
+            ])
+            |> ignore
+            @bridge.put(
+              @bridge.get(v_input, "style"),
+              "position",
+              @bridge.value("fixed"),
+            )
+            |> ignore
+            @bridge.put(
+              @bridge.get(v_input, "style"),
+              "opacity",
+              @bridge.value("0"),
+            )
+            |> ignore
+            @bridge.call(
+              @bridge.get(
+                @bridge.get(@bridge.global("globalThis"), "document"),
+                "body",
+              ),
+              "appendChild",
+              [v_input],
+            )
+            |> ignore
+            @bridge.call(v_input, "select", []) |> ignore
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "document"),
+              "execCommand",
+              [@bridge.value("copy")],
+            )
+            |> ignore
+            @bridge.call(v_input, "remove", []) |> ignore
+          }
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.value(
+                    @bridge.kind(
+                      @bridge.get(
+                        @bridge.get(@bridge.global("globalThis"), "navigator"),
+                        "share",
+                      ),
+                    ),
+                  ),
+                  @bridge.value("function"),
+                ),
+              ),
+            ) {
+            @bridge.call(
+              @bridge.call(
+                @bridge.get(@bridge.global("globalThis"), "navigator"),
+                "share",
+                [
+                  @bridge.object([
+                    ("title", v_title),
+                    ("text", v_text),
+                    ("url", v_url),
+                  ]),
+                ],
+              ),
+              "catch",
+              [@bridge.value(() => @bridge.missing)],
+            )
+            |> ignore
+            return Some(@bridge.value(true))
+          }
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => ()
+      }
+      return @bridge.value(false)
+    }),
+    [@bridge.value(title), @bridge.value(text), @bridge.value(url)],
+  ).cast()
+}
 
 ///|
 /// Honest offline examples for an empty runtime. They are never labeled as

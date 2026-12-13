@@ -1,0 +1,31 @@
+{
+  "name": "runtime_settings_test_js",
+  "path": "src/ui/rabbita-town/runtime_settings.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./runtime_snapshots.js",
+      "items": {
+        "runtimeRefreshIntervalMs": "runtimeRefreshIntervalMs"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -118,42 +118,123 @@ fn golden_spring_building_asset_visible(
 /// Begin one synchronous Canvas paint. Records touched during this frame are
 /// protected from LRU eviction until the matching end call. A normal animation
 /// paint also absorbs any pending asset-ready repaint batch.
-extern "js" fn golden_begin_spring_civic_building_asset_frame() -> Unit =
-  #| () => {
-  #|   let frame = globalThis.__moontownSpringCivicBuildingAssetFrame;
-  #|   if (!frame) {
-  #|     frame = { id: 0, active: false };
-  #|     globalThis.__moontownSpringCivicBuildingAssetFrame = frame;
-  #|   }
-  #|   frame.id = Number.isSafeInteger(frame.id) &&
-  #|     frame.id >= 0 &&
-  #|     frame.id < Number.MAX_SAFE_INTEGER
-  #|     ? frame.id + 1
-  #|     : 1;
-  #|   frame.active = true;
-  #|   const repaint = globalThis.__moontownSpringCivicBuildingAssetRepaint;
-  #|   if (repaint?.pending) {
-  #|     if (repaint.raf) {
-  #|       try { globalThis.cancelAnimationFrame?.(repaint.raf); } catch (_) {}
-  #|     }
-  #|     repaint.pending = false;
-  #|     repaint.raf = 0;
-  #|   }
-  #| }
+fn golden_begin_spring_civic_building_asset_frame() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let mut v_frame : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetFrame",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_frame))) {
+          ({
+            v_frame = @bridge.object([
+              ("id", @bridge.value(0)),
+              ("active", @bridge.value(false)),
+            ])
+            v_frame
+          })
+          |> ignore
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownSpringCivicBuildingAssetFrame",
+            v_frame,
+          )
+          |> ignore
+        }
+        @bridge.put(
+          v_frame,
+          "id",
+          if @bridge.truth(
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.call(@bridge.global("Number"), "isSafeInteger", [
+                    @bridge.get(v_frame, "id"),
+                  ]),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(v_frame, "id"),
+                        @bridge.value(0),
+                        ">=",
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_frame, "id"),
+                      @bridge.get(@bridge.global("Number"), "MAX_SAFE_INTEGER"),
+                      "<",
+                    ),
+                  )
+                },
+              ),
+            ) {
+            @bridge.add(@bridge.get(v_frame, "id"), @bridge.value(1))
+          } else {
+            @bridge.value(1)
+          },
+        )
+        |> ignore
+        @bridge.put(v_frame, "active", @bridge.value(true)) |> ignore
+        let v_repaint : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetRepaint",
+        )
+        if @bridge.truth(@bridge.get(v_repaint, "pending")) {
+          if @bridge.truth(@bridge.get(v_repaint, "raf")) {
+            match
+              @bridge.attempt(() => {
+                @bridge.method_if(
+                  @bridge.global("globalThis"),
+                  "cancelAnimationFrame",
+                  [@bridge.get(v_repaint, "raf")],
+                )
+                |> ignore
+                None
+              }) {
+              Ok(Some(result)) => return result
+              Ok(None) => ()
+              Err(_) => ()
+            }
+          }
+          @bridge.put(v_repaint, "pending", @bridge.value(false)) |> ignore
+          @bridge.put(v_repaint, "raf", @bridge.value(0)) |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn golden_end_spring_civic_building_asset_frame() -> Unit =
-  #| () => {
-  #|   const frame = globalThis.__moontownSpringCivicBuildingAssetFrame;
-  #|   if (frame) frame.active = false;
-  #| }
+fn golden_end_spring_civic_building_asset_frame() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_frame : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetFrame",
+        )
+        if @bridge.truth(v_frame) {
+          @bridge.put(v_frame, "active", @bridge.value(false)) |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// Paint one ready modular cutout at its real projected footprint. Assets use
 /// the pack contract's normalized ground-center anchor (0.50, 0.80) and a
 /// canonical 0.84-wide visible-silhouette envelope. Returning false asks the caller to
 /// render its complete procedural fallback for this frame.
-extern "js" fn golden_draw_spring_civic_building_asset(
+fn golden_draw_spring_civic_building_asset(
   context : @dom.CanvasRenderingContext2D,
   asset_path : String,
   sx : Double,
@@ -162,201 +243,856 @@ extern "js" fn golden_draw_spring_civic_building_asset(
   depth : Double,
   zoom : Double,
   selected : Bool,
-) -> Bool =
-  #| (context, assetPath, sx, sy, width, depth, zoom, selected) => {
-  #|   if (typeof globalThis.Image !== "function") return false;
-  #|   let cache = globalThis.__moontownSpringCivicBuildingAssets;
-  #|   if (!cache) {
-  #|     cache = new Map();
-  #|     globalThis.__moontownSpringCivicBuildingAssets = cache;
-  #|   }
-  #|   let clock = globalThis.__moontownSpringCivicBuildingAssetClock;
-  #|   if (!Number.isSafeInteger(clock) || clock < 0) clock = 0;
-  #|   clock += 1;
-  #|   globalThis.__moontownSpringCivicBuildingAssetClock = clock;
-  #|   const frame = globalThis.__moontownSpringCivicBuildingAssetFrame;
-  #|   const activeFrameId = frame?.active && Number.isSafeInteger(frame.id)
-  #|     ? frame.id
-  #|     : 0;
-  #|   let record = cache.get(assetPath);
-  #|   if (record) {
-  #|     record.lastUsed = clock;
-  #|     if (activeFrameId > 0) record.frameId = activeFrameId;
-  #|   }
-  #|   if (!record) {
-  #|     // Ninety-six allowlisted paths exist, but decoded images are bounded
-  #|     // to forty-eight. Never evict an in-flight request: its callbacks own
-  #|     // the transition out of loading and remain safe until release.
-  #|     while (cache.size >= 48) {
-  #|       let oldestPath = null;
-  #|       let oldestRecord = null;
-  #|       let oldestLastUsed = Infinity;
-  #|       for (const [cachedPath, candidate] of cache) {
-  #|         if (candidate?.state === "loading" ||
-  #|             (activeFrameId > 0 && candidate?.frameId === activeFrameId)) {
-  #|           continue;
-  #|         }
-  #|         const lastUsed = Number.isFinite(candidate?.lastUsed)
-  #|           ? candidate.lastUsed
-  #|           : -Infinity;
-  #|         if (oldestPath === null || lastUsed < oldestLastUsed) {
-  #|           oldestPath = cachedPath;
-  #|           oldestRecord = candidate;
-  #|           oldestLastUsed = lastUsed;
-  #|         }
-  #|       }
-  #|       // When every retained record is loading or protected by this paint,
-  #|       // refuse allocation and let the procedural renderer own this frame.
-  #|       if (oldestPath === null) return false;
-  #|       const oldestImage = oldestRecord?.image;
-  #|       if (oldestImage) {
-  #|         oldestImage.onload = null;
-  #|         oldestImage.onerror = null;
-  #|         if (oldestRecord.state === "loading") {
-  #|           try { oldestImage.removeAttribute?.("src"); } catch (_) {}
-  #|         }
-  #|       }
-  #|       if (oldestRecord) oldestRecord.image = null;
-  #|       cache.delete(oldestPath);
-  #|     }
-  #|     const image = new globalThis.Image();
-  #|     record = {
-  #|       image,
-  #|       state: "loading",
-  #|       lastUsed: clock,
-  #|       frameId: activeFrameId,
-  #|     };
-  #|     cache.set(assetPath, record);
-  #|     const scheduleRepaint = () => {
-  #|       let repaint = globalThis.__moontownSpringCivicBuildingAssetRepaint;
-  #|       if (!repaint) {
-  #|         repaint = { pending: false, raf: 0 };
-  #|         globalThis.__moontownSpringCivicBuildingAssetRepaint = repaint;
-  #|       }
-  #|       if (repaint.pending) return;
-  #|       repaint.pending = true;
-  #|       const run = () => {
-  #|         if (globalThis.__moontownSpringCivicBuildingAssetRepaint !== repaint ||
-  #|             !repaint.pending) return;
-  #|         repaint.pending = false;
-  #|         repaint.raf = 0;
-  #|         globalThis.__moontownGoldenValleyRender?.();
-  #|       };
-  #|       if (typeof globalThis.requestAnimationFrame === "function") {
-  #|         repaint.raf = globalThis.requestAnimationFrame(run);
-  #|       } else if (typeof globalThis.queueMicrotask === "function") {
-  #|         globalThis.queueMicrotask(run);
-  #|       } else {
-  #|         repaint.pending = false;
-  #|         repaint.raf = 0;
-  #|       }
-  #|     };
-  #|     image.decoding = "async";
-  #|     image.onload = () => {
-  #|       if (globalThis.__moontownSpringCivicBuildingAssets !== cache ||
-  #|           cache.get(assetPath) !== record) return;
-  #|       image.onload = null;
-  #|       image.onerror = null;
-  #|       record.state = image.naturalWidth > 0 && image.naturalHeight > 0
-  #|         ? "ready"
-  #|         : "error";
-  #|       scheduleRepaint();
-  #|     };
-  #|     image.onerror = () => {
-  #|       if (globalThis.__moontownSpringCivicBuildingAssets !== cache ||
-  #|           cache.get(assetPath) !== record) return;
-  #|       image.onload = null;
-  #|       image.onerror = null;
-  #|       record.state = "error";
-  #|       scheduleRepaint();
-  #|     };
-  #|     image.src = assetPath;
-  #|     return false;
-  #|   }
-  #|   const image = record.image;
-  #|   if (record.state !== "ready" || !image?.naturalWidth ||
-  #|       !image?.naturalHeight) return false;
-  #|   // The live footprint sets scale; sprite pixels never set world size.
-  #|   const projectedFootprintWidth = (width + depth) * 32 * zoom;
-  #|   const scale = projectedFootprintWidth / (image.naturalWidth * 0.84);
-  #|   const drawWidth = image.naturalWidth * scale;
-  #|   const drawHeight = image.naturalHeight * scale;
-  #|   const drawX = sx - drawWidth * 0.5;
-  #|   const drawY = sy - drawHeight * 0.8;
-  #|   try {
-  #|     context.save();
-  #|     context.imageSmoothingEnabled = true;
-  #|     context.imageSmoothingQuality = "high";
-  #|     context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
-  #|     context.restore();
-  #|   } catch (_) {
-  #|     record.state = "error";
-  #|     try { context.restore(); } catch (_) {}
-  #|     return false;
-  #|   }
-  #|   if (selected) {
-  #|     const halfWidth = 16 * zoom;
-  #|     const halfHeight = 8 * zoom;
-  #|     const footprint = [
-  #|       [sx + (depth - width) * halfWidth,
-  #|        sy - (width + depth) * halfHeight],
-  #|       [sx + (width + depth) * halfWidth,
-  #|        sy + (width - depth) * halfHeight],
-  #|       [sx + (width - depth) * halfWidth,
-  #|        sy + (width + depth) * halfHeight],
-  #|       [sx - (width + depth) * halfWidth,
-  #|        sy + (depth - width) * halfHeight],
-  #|     ];
-  #|     context.save();
-  #|     context.strokeStyle = "rgba(32,169,208,0.96)";
-  #|     context.lineWidth = Math.max(1.5, 2.4 * zoom);
-  #|     context.lineJoin = "round";
-  #|     context.shadowColor = "rgba(32,169,208,0.34)";
-  #|     context.shadowBlur = Math.max(2, 5 * zoom);
-  #|     context.beginPath();
-  #|     context.moveTo(footprint[0][0], footprint[0][1]);
-  #|     for (let index = 1; index < footprint.length; index += 1) {
-  #|       context.lineTo(footprint[index][0], footprint[index][1]);
-  #|     }
-  #|     context.closePath();
-  #|     context.stroke();
-  #|     context.restore();
-  #|   }
-  #|   return true;
-  #| }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((
+      v_context : @bridge.V,
+      v_asset_path : @bridge.V,
+      v_sx : @bridge.V,
+      v_sy : @bridge.V,
+      v_width : @bridge.V,
+      v_depth : @bridge.V,
+      v_zoom : @bridge.V,
+      v_selected : @bridge.V,
+    ) => {
+      let v_image : Ref[@bridge.V] = Ref(@bridge.missing)
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.equal(
+              @bridge.value(
+                @bridge.kind(@bridge.get(@bridge.global("globalThis"), "Image")),
+              ),
+              @bridge.value("function"),
+            ),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let mut v_cache : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownSpringCivicBuildingAssets",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_cache))) {
+        ({
+          v_cache = @bridge.construct(@bridge.global("Map"), [])
+          v_cache
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssets",
+          v_cache,
+        )
+        |> ignore
+      }
+      let mut v_clock : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownSpringCivicBuildingAssetClock",
+      )
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(@bridge.global("Number"), "isSafeInteger", [
+                  v_clock,
+                ]),
+              ),
+            ),
+            () => @bridge.value(@bridge.compare(v_clock, @bridge.value(0), "<")),
+          ),
+        ) {
+        ({
+          v_clock = @bridge.value(0)
+          v_clock
+        })
+        |> ignore
+      }
+      ({
+        v_clock = @bridge.add(v_clock, @bridge.value(1))
+        v_clock
+      })
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__moontownSpringCivicBuildingAssetClock",
+        v_clock,
+      )
+      |> ignore
+      let v_frame : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownSpringCivicBuildingAssetFrame",
+      )
+      let v_active_frame_id : @bridge.V = if @bridge.truth(
+          @bridge.and_then(@bridge.get(v_frame, "active"), () => {
+            @bridge.call(@bridge.global("Number"), "isSafeInteger", [
+              @bridge.get(v_frame, "id"),
+            ])
+          }),
+        ) {
+        @bridge.get(v_frame, "id")
+      } else {
+        @bridge.value(0)
+      }
+      let mut v_record : @bridge.V = @bridge.call(v_cache, "get", [v_asset_path])
+      if @bridge.truth(v_record) {
+        @bridge.put(v_record, "lastUsed", v_clock) |> ignore
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.compare(v_active_frame_id, @bridge.value(0), ">"),
+            ),
+          ) {
+          @bridge.put(v_record, "frameId", v_active_frame_id) |> ignore
+        }
+      }
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_record))) {
+        let v_image : Ref[@bridge.V] = Ref(@bridge.missing)
+        while @bridge.truth(
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_cache, "size"),
+                    @bridge.value(48),
+                    ">=",
+                  ),
+                ),
+              ) {
+          let mut v_oldest_path : @bridge.V = @bridge.null_value
+          let mut v_oldest_record : @bridge.V = @bridge.null_value
+          let mut v_oldest_last_used : @bridge.V = @bridge.global("Infinity")
+          for item_1168 in @bridge.entries(v_cache) {
+            let group_1179 : @bridge.V = item_1168
+            let v_cached_path : @bridge.V = @bridge.get(group_1179, "0")
+            let v_candidate : @bridge.V = @bridge.get(group_1179, "1")
+            let v_last_used : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_candidate, "state"),
+                      @bridge.value("loading"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.and_then(
+                      @bridge.value(
+                        @bridge.compare(
+                          v_active_frame_id,
+                          @bridge.value(0),
+                          ">",
+                        ),
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_candidate, "frameId"),
+                            v_active_frame_id,
+                          ),
+                        )
+                      },
+                    )
+                  },
+                ),
+              ) {
+              continue
+            }
+            v_last_used.val = if @bridge.truth(
+                @bridge.call(@bridge.global("Number"), "isFinite", [
+                  @bridge.get(v_candidate, "lastUsed"),
+                ]),
+              ) {
+              @bridge.get(v_candidate, "lastUsed")
+            } else {
+              @bridge.value(-@bridge.number(@bridge.global("Infinity")))
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    @bridge.equal(v_oldest_path, @bridge.null_value),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(v_last_used.val, v_oldest_last_used, "<"),
+                    )
+                  },
+                ),
+              ) {
+              ({
+                v_oldest_path = v_cached_path
+                v_oldest_path
+              })
+              |> ignore
+              ({
+                v_oldest_record = v_candidate
+                v_oldest_record
+              })
+              |> ignore
+              ({
+                v_oldest_last_used = v_last_used.val
+                v_oldest_last_used
+              })
+              |> ignore
+            }
+          }
+          if @bridge.truth(
+              @bridge.value(@bridge.equal(v_oldest_path, @bridge.null_value)),
+            ) {
+            return @bridge.value(false)
+          }
+          let v_oldest_image : @bridge.V = @bridge.get(v_oldest_record, "image")
+          if @bridge.truth(v_oldest_image) {
+            @bridge.put(v_oldest_image, "onload", @bridge.null_value) |> ignore
+            @bridge.put(v_oldest_image, "onerror", @bridge.null_value) |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_oldest_record, "state"),
+                    @bridge.value("loading"),
+                  ),
+                ),
+              ) {
+              match
+                @bridge.attempt(() => {
+                  @bridge.method_if(v_oldest_image, "removeAttribute", [
+                    @bridge.value("src"),
+                  ])
+                  |> ignore
+                  None
+                }) {
+                Ok(Some(result)) => return result
+                Ok(None) => ()
+                Err(_) => ()
+              }
+            }
+          }
+          if @bridge.truth(v_oldest_record) {
+            @bridge.put(v_oldest_record, "image", @bridge.null_value) |> ignore
+          }
+          @bridge.call(v_cache, "delete", [v_oldest_path]) |> ignore
+        }
+        v_image.val = @bridge.construct(
+          @bridge.get(@bridge.global("globalThis"), "Image"),
+          [],
+        )
+        ({
+          v_record = @bridge.object([
+            ("image", v_image.val),
+            ("state", @bridge.value("loading")),
+            ("lastUsed", v_clock),
+            ("frameId", v_active_frame_id),
+          ])
+          v_record
+        })
+        |> ignore
+        @bridge.call(v_cache, "set", [v_asset_path, v_record]) |> ignore
+        let v_schedule_repaint : @bridge.V = @bridge.value(() => {
+          let mut v_repaint : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownSpringCivicBuildingAssetRepaint",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_repaint))) {
+            ({
+              v_repaint = @bridge.object([
+                ("pending", @bridge.value(false)),
+                ("raf", @bridge.value(0)),
+              ])
+              v_repaint
+            })
+            |> ignore
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__moontownSpringCivicBuildingAssetRepaint",
+              v_repaint,
+            )
+            |> ignore
+          }
+          if @bridge.truth(@bridge.get(v_repaint, "pending")) {
+            return @bridge.missing
+          }
+          @bridge.put(v_repaint, "pending", @bridge.value(true)) |> ignore
+          let v_run : @bridge.V = @bridge.value(() => {
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "__moontownSpringCivicBuildingAssetRepaint",
+                      ),
+                      v_repaint,
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(@bridge.get(v_repaint, "pending")),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.put(v_repaint, "pending", @bridge.value(false)) |> ignore
+            @bridge.put(v_repaint, "raf", @bridge.value(0)) |> ignore
+            @bridge.method_if(
+              @bridge.global("globalThis"),
+              "__moontownGoldenValleyRender",
+              [],
+            )
+            |> ignore
+            @bridge.missing
+          })
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.value(
+                    @bridge.kind(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "requestAnimationFrame",
+                      ),
+                    ),
+                  ),
+                  @bridge.value("function"),
+                ),
+              ),
+            ) {
+            @bridge.put(
+              v_repaint,
+              "raf",
+              @bridge.call(
+                @bridge.global("globalThis"),
+                "requestAnimationFrame",
+                [v_run],
+              ),
+            )
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.value(
+                    @bridge.kind(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "queueMicrotask",
+                      ),
+                    ),
+                  ),
+                  @bridge.value("function"),
+                ),
+              ),
+            ) {
+            @bridge.call(@bridge.global("globalThis"), "queueMicrotask", [v_run])
+            |> ignore
+          } else {
+            @bridge.put(v_repaint, "pending", @bridge.value(false)) |> ignore
+            @bridge.put(v_repaint, "raf", @bridge.value(0)) |> ignore
+          }
+          @bridge.missing
+        })
+        @bridge.put(v_image.val, "decoding", @bridge.value("async")) |> ignore
+        @bridge.put(
+          v_image.val,
+          "onload",
+          @bridge.value(() => {
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "__moontownSpringCivicBuildingAssets",
+                      ),
+                      v_cache,
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.call(v_cache, "get", [v_asset_path]),
+                        v_record,
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.put(v_image.val, "onload", @bridge.null_value) |> ignore
+            @bridge.put(v_image.val, "onerror", @bridge.null_value) |> ignore
+            @bridge.put(
+              v_record,
+              "state",
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(v_image.val, "naturalWidth"),
+                        @bridge.value(0),
+                        ">",
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_image.val, "naturalHeight"),
+                          @bridge.value(0),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                @bridge.value("ready")
+              } else {
+                @bridge.value("error")
+              },
+            )
+            |> ignore
+            @bridge.invoke(v_schedule_repaint, []) |> ignore
+            @bridge.missing
+          }),
+        )
+        |> ignore
+        @bridge.put(
+          v_image.val,
+          "onerror",
+          @bridge.value(() => {
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "__moontownSpringCivicBuildingAssets",
+                      ),
+                      v_cache,
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.call(v_cache, "get", [v_asset_path]),
+                        v_record,
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.put(v_image.val, "onload", @bridge.null_value) |> ignore
+            @bridge.put(v_image.val, "onerror", @bridge.null_value) |> ignore
+            @bridge.put(v_record, "state", @bridge.value("error")) |> ignore
+            @bridge.invoke(v_schedule_repaint, []) |> ignore
+            @bridge.missing
+          }),
+        )
+        |> ignore
+        @bridge.put(v_image.val, "src", v_asset_path) |> ignore
+        return @bridge.value(false)
+      }
+      v_image.val = @bridge.get(v_record, "image")
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.get(v_record, "state"),
+                  @bridge.value("ready"),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(@bridge.get(v_image.val, "naturalWidth")),
+                )
+              },
+            ),
+            () => {
+              @bridge.value(
+                !@bridge.truth(@bridge.get(v_image.val, "naturalHeight")),
+              )
+            },
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let v_projected_footprint_width : @bridge.V = @bridge.value(
+        @bridge.number(
+          @bridge.value(
+            @bridge.number(@bridge.add(v_width, v_depth)) *
+            @bridge.number(@bridge.value(32)),
+          ),
+        ) *
+        @bridge.number(v_zoom),
+      )
+      let v_scale : @bridge.V = @bridge.value(
+        @bridge.number(v_projected_footprint_width) /
+        @bridge.number(
+          @bridge.value(
+            @bridge.number(@bridge.get(v_image.val, "naturalWidth")) *
+            @bridge.number(@bridge.value(0.84)),
+          ),
+        ),
+      )
+      let v_draw_width : @bridge.V = @bridge.value(
+        @bridge.number(@bridge.get(v_image.val, "naturalWidth")) *
+        @bridge.number(v_scale),
+      )
+      let v_draw_height : @bridge.V = @bridge.value(
+        @bridge.number(@bridge.get(v_image.val, "naturalHeight")) *
+        @bridge.number(v_scale),
+      )
+      let v_draw_x : @bridge.V = @bridge.value(
+        @bridge.number(v_sx) -
+        @bridge.number(
+          @bridge.value(
+            @bridge.number(v_draw_width) * @bridge.number(@bridge.value(0.5)),
+          ),
+        ),
+      )
+      let v_draw_y : @bridge.V = @bridge.value(
+        @bridge.number(v_sy) -
+        @bridge.number(
+          @bridge.value(
+            @bridge.number(v_draw_height) * @bridge.number(@bridge.value(0.8)),
+          ),
+        ),
+      )
+      match
+        @bridge.attempt(() => {
+          @bridge.call(v_context, "save", []) |> ignore
+          @bridge.put(v_context, "imageSmoothingEnabled", @bridge.value(true))
+          |> ignore
+          @bridge.put(v_context, "imageSmoothingQuality", @bridge.value("high"))
+          |> ignore
+          @bridge.call(v_context, "drawImage", [
+            v_image.val,
+            v_draw_x,
+            v_draw_y,
+            v_draw_width,
+            v_draw_height,
+          ])
+          |> ignore
+          @bridge.call(v_context, "restore", []) |> ignore
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => {
+          @bridge.put(v_record, "state", @bridge.value("error")) |> ignore
+          match
+            @bridge.attempt(() => {
+              @bridge.call(v_context, "restore", []) |> ignore
+              None
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => ()
+          }
+          return @bridge.value(false)
+        }
+      }
+      if @bridge.truth(v_selected) {
+        let v_half_width : @bridge.V = @bridge.value(
+          @bridge.number(@bridge.value(16)) * @bridge.number(v_zoom),
+        )
+        let v_half_height : @bridge.V = @bridge.value(
+          @bridge.number(@bridge.value(8)) * @bridge.number(v_zoom),
+        )
+        let v_footprint : @bridge.V = @bridge.list([
+          @bridge.list([
+            @bridge.add(
+              v_sx,
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_depth) - @bridge.number(v_width),
+                  ),
+                ) *
+                @bridge.number(v_half_width),
+              ),
+            ),
+            @bridge.value(
+              @bridge.number(v_sy) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_width, v_depth)) *
+                  @bridge.number(v_half_height),
+                ),
+              ),
+            ),
+          ]),
+          @bridge.list([
+            @bridge.add(
+              v_sx,
+              @bridge.value(
+                @bridge.number(@bridge.add(v_width, v_depth)) *
+                @bridge.number(v_half_width),
+              ),
+            ),
+            @bridge.add(
+              v_sy,
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_width) - @bridge.number(v_depth),
+                  ),
+                ) *
+                @bridge.number(v_half_height),
+              ),
+            ),
+          ]),
+          @bridge.list([
+            @bridge.add(
+              v_sx,
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_width) - @bridge.number(v_depth),
+                  ),
+                ) *
+                @bridge.number(v_half_width),
+              ),
+            ),
+            @bridge.add(
+              v_sy,
+              @bridge.value(
+                @bridge.number(@bridge.add(v_width, v_depth)) *
+                @bridge.number(v_half_height),
+              ),
+            ),
+          ]),
+          @bridge.list([
+            @bridge.value(
+              @bridge.number(v_sx) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_width, v_depth)) *
+                  @bridge.number(v_half_width),
+                ),
+              ),
+            ),
+            @bridge.add(
+              v_sy,
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_depth) - @bridge.number(v_width),
+                  ),
+                ) *
+                @bridge.number(v_half_height),
+              ),
+            ),
+          ]),
+        ])
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(
+          v_context,
+          "strokeStyle",
+          @bridge.value("rgba(32,169,208,0.96)"),
+        )
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(1.5),
+            @bridge.value(
+              @bridge.number(@bridge.value(2.4)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(v_context, "lineJoin", @bridge.value("round")) |> ignore
+        @bridge.put(
+          v_context,
+          "shadowColor",
+          @bridge.value("rgba(32,169,208,0.34)"),
+        )
+        |> ignore
+        @bridge.put(
+          v_context,
+          "shadowBlur",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(2),
+            @bridge.value(
+              @bridge.number(@bridge.value(5)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "moveTo", [
+          @bridge.get(
+            @bridge.get(v_footprint, @bridge.text(@bridge.value(0))),
+            @bridge.text(@bridge.value(0)),
+          ),
+          @bridge.get(
+            @bridge.get(v_footprint, @bridge.text(@bridge.value(0))),
+            @bridge.text(@bridge.value(1)),
+          ),
+        ])
+        |> ignore
+        {
+          let mut v_index : @bridge.V = @bridge.value(1)
+          let mut first_5635 = true
+          while true {
+            if first_5635 {
+              first_5635 = false
+            } else {
+              ({
+                v_index = @bridge.add(v_index, @bridge.value(1))
+                v_index
+              })
+              |> ignore
+            }
+            if !@bridge.truth(
+                @bridge.value(
+                  @bridge.compare(
+                    v_index,
+                    @bridge.get(v_footprint, "length"),
+                    "<",
+                  ),
+                ),
+              ) {
+              break
+            }
+            @bridge.call(v_context, "lineTo", [
+              @bridge.get(
+                @bridge.get(v_footprint, @bridge.text(v_index)),
+                @bridge.text(@bridge.value(0)),
+              ),
+              @bridge.get(
+                @bridge.get(v_footprint, @bridge.text(v_index)),
+                @bridge.text(@bridge.value(1)),
+              ),
+            ])
+            |> ignore
+          }
+        }
+        @bridge.call(v_context, "closePath", []) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+      }
+      return @bridge.value(true)
+    }),
+    [
+      @bridge.value(context),
+      @bridge.value(asset_path),
+      @bridge.value(sx),
+      @bridge.value(sy),
+      @bridge.value(width),
+      @bridge.value(depth),
+      @bridge.value(zoom),
+      @bridge.value(selected),
+    ],
+  ).cast()
+}
 
 ///|
 /// Drop every image callback and cache reference when the Canvas owner stops.
 /// The shared cache retains at most forty-eight of the sixteen landmark plus
 /// eighty ambient paths while mounted; dynamic world content cannot grow the
 /// decoded image set without bound.
-extern "js" fn golden_release_spring_civic_building_assets() -> Unit =
-  #| () => {
-  #|   const repaint = globalThis.__moontownSpringCivicBuildingAssetRepaint;
-  #|   if (repaint?.raf) {
-  #|     try { globalThis.cancelAnimationFrame?.(repaint.raf); } catch (_) {}
-  #|   }
-  #|   const cache = globalThis.__moontownSpringCivicBuildingAssets;
-  #|   if (cache) {
-  #|     for (const record of cache.values()) {
-  #|       const image = record?.image;
-  #|       if (!image) continue;
-  #|       image.onload = null;
-  #|       image.onerror = null;
-  #|       if (record.state === "loading") {
-  #|         try { image.removeAttribute?.("src"); } catch (_) {}
-  #|       }
-  #|       record.image = null;
-  #|     }
-  #|     cache.clear();
-  #|     if (globalThis.__moontownSpringCivicBuildingAssets === cache) {
-  #|       delete globalThis.__moontownSpringCivicBuildingAssets;
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownSpringCivicBuildingAssetClock;
-  #|   delete globalThis.__moontownSpringCivicBuildingAssetFrame;
-  #|   delete globalThis.__moontownSpringCivicBuildingAssetRepaint;
-  #| }
+fn golden_release_spring_civic_building_assets() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_repaint : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetRepaint",
+        )
+        if @bridge.truth(@bridge.get(v_repaint, "raf")) {
+          match
+            @bridge.attempt(() => {
+              @bridge.method_if(
+                @bridge.global("globalThis"),
+                "cancelAnimationFrame",
+                [@bridge.get(v_repaint, "raf")],
+              )
+              |> ignore
+              None
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => ()
+          }
+        }
+        let v_cache : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssets",
+        )
+        if @bridge.truth(v_cache) {
+          for item_262 in @bridge.entries(@bridge.call(v_cache, "values", [])) {
+            let v_record : @bridge.V = item_262
+            let v_image : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_image.val = @bridge.get(v_record, "image")
+            if @bridge.truth(@bridge.value(!@bridge.truth(v_image.val))) {
+              continue
+            }
+            @bridge.put(v_image.val, "onload", @bridge.null_value) |> ignore
+            @bridge.put(v_image.val, "onerror", @bridge.null_value) |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_record, "state"),
+                    @bridge.value("loading"),
+                  ),
+                ),
+              ) {
+              match
+                @bridge.attempt(() => {
+                  @bridge.method_if(v_image.val, "removeAttribute", [
+                    @bridge.value("src"),
+                  ])
+                  |> ignore
+                  None
+                }) {
+                Ok(Some(result)) => return result
+                Ok(None) => ()
+                Err(_) => ()
+              }
+            }
+            @bridge.put(v_record, "image", @bridge.null_value) |> ignore
+          }
+          @bridge.call(v_cache, "clear", []) |> ignore
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownSpringCivicBuildingAssets",
+                  ),
+                  v_cache,
+                ),
+              ),
+            ) {
+            @bridge.remove(
+              @bridge.global("globalThis"),
+              "__moontownSpringCivicBuildingAssets",
+            )
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetClock",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetFrame",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownSpringCivicBuildingAssetRepaint",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 priv struct GoldenStatusPinCandidate {

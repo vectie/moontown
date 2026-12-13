@@ -1,0 +1,19 @@
+{
+  "name": "bake_town_wheel_probes_mjs",
+  "path": "scripts/bake-town-wheel-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

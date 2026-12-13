@@ -1,0 +1,58 @@
+{
+  "name": "bake_public_world_mjs",
+  "path": "src/ui/rabbita-town/scripts/bake-public-world.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:zlib",
+      "items": {
+        "gzipSync": "gzipSync"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "pathToFileURL": "pathToFileURL"
+      }
+    },
+    {
+      "source": "../public-world.js",
+      "items": {
+        "referenceSignatureInput": "referenceSignatureInput"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "../runtime_snapshots.js"
+  ],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

@@ -109,12 +109,40 @@ test "source picker compiled controls select paths without capture search and fe
 }
 
 ///|
-extern "js" fn native_picker_evidence() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const path = globalThis.process?.env?.MOONTOWN_PICKER_EVIDENCE;
-  #|   if (!path) return "";
-  #|   return await (await import("node:fs/promises")).readFile(path, "utf8");
-  #| }
+fn native_picker_evidence() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_path : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONTOWN_PICKER_EVIDENCE",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_path))) {
+          return @bridge.value("")
+        }
+        return @bridge.resolve(
+          @bridge.checked_call(
+            @bridge.resolve(
+              @bridge.checked_call(@bridge.global("Promise"), "resolve", [
+                @bridge.checked_call(
+                  @bridge.global("process"),
+                  "getBuiltinModule",
+                  [@bridge.value("node:fs/promises")],
+                ),
+              ]),
+            ),
+            "readFile",
+            [v_path, @bridge.value("utf8")],
+          ),
+        )
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// Crossing from actual native capture evidence into the compiled composer.

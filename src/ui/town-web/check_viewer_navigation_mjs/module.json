@@ -1,0 +1,25 @@
+{
+  "name": "check_viewer_navigation_mjs",
+  "path": "scripts/check-viewer-navigation.mjs",
+  "imports": [
+    {
+      "source": "./check-viewer-navigation-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

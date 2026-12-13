@@ -1,0 +1,25 @@
+{
+  "name": "check_fab_tour_mjs",
+  "path": "scripts/check-fab-tour.mjs",
+  "imports": [
+    {
+      "source": "./check-fab-tour-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -97,18 +97,70 @@ fn spatial_scene_clear_design(model : Model) -> Model {
 }
 
 ///|
-extern "js" fn spatial_scene_install(deliver : (String) -> Unit) -> Unit =
-  #| deliver => {
-  #|   if (typeof document === 'undefined') return;
-  #|   globalThis.__moonTownSpaceDeliver = deliver;
-  #|   if (globalThis.__moonTownSpaceLoader) return;
-  #|   globalThis.__moonTownSpaceLoader = true;
-  #|   const base = globalThis.__MOONTOWN_BASE_PATH || '';
-  #|   import(`${base}/landmark-studio/town-space-loader.js`).catch(error => {
-  #|     globalThis.__moonTownSpaceLoader = false;
-  #|     console.warn('3D scene unavailable', error);
-  #|   });
-  #| }
+fn spatial_scene_install(deliver : (String) -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_deliver : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.global("document"))),
+                @bridge.value("undefined"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moonTownSpaceDeliver",
+          v_deliver,
+        )
+        |> ignore
+        if @bridge.truth(
+            @bridge.get(@bridge.global("globalThis"), "__moonTownSpaceLoader"),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moonTownSpaceLoader",
+          @bridge.value(true),
+        )
+        |> ignore
+        let v_base : @bridge.V = @bridge.alternative(
+          @bridge.get(@bridge.global("globalThis"), "__MOONTOWN_BASE_PATH"),
+          () => @bridge.value(""),
+        )
+        @bridge.call(
+          @bridge.call(@bridge.global("globalThis"), "__moonTownLoadScene", [
+            v_base,
+          ]),
+          "catch",
+          [
+            @bridge.value((v_error : @bridge.V) => {
+              @bridge.put(
+                @bridge.global("globalThis"),
+                "__moonTownSpaceLoader",
+                @bridge.value(false),
+              )
+              |> ignore
+              @bridge.call(@bridge.global("console"), "warn", [
+                @bridge.value("3D scene unavailable"),
+                v_error,
+              ])
+              |> ignore
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(deliver)],
+    ),
+  )
+}
 
 ///|
 fn install_spatial_scene_bridge(dispatch : Dispatch[Msg]) -> Cmd {

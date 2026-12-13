@@ -1,87 +1,259 @@
 ///|
-extern "js" fn browser_energy_valley_intro_seen() -> Bool =
-  #| () => {
-  #|   try {
-  #|     return globalThis.localStorage?.getItem("moontown-intro-seen-v1") === "1";
-  #|   } catch (_) {
-  #|     return false;
-  #|   }
-  #| }
+fn browser_energy_valley_intro_seen() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [@bridge.value("moontown-intro-seen-v1")],
+                ),
+                @bridge.value("1"),
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn browser_mark_energy_valley_intro_seen() -> Unit =
-  #| () => {
-  #|   try {
-  #|     globalThis.localStorage?.setItem("moontown-intro-seen-v1", "1");
-  #|   } catch (_) {}
-  #| }
+fn browser_mark_energy_valley_intro_seen() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "setItem",
+              [@bridge.value("moontown-intro-seen-v1"), @bridge.value("1")],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn browser_energy_valley_legacy_migration_save_text() -> String =
-  #| () => {
-  #|   try {
-  #|     return globalThis.localStorage?.getItem(
-  #|       "moontown-energy-valley-world-delta-v3",
-  #|     ) ?? globalThis.localStorage?.getItem("moontown-energy-valley-v2") ?? "";
-  #|   } catch (_) {
-  #|     return "";
-  #|   }
-  #| }
+fn browser_energy_valley_legacy_migration_save_text() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.or_else(
+              @bridge.or_else(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [@bridge.value("moontown-energy-valley-world-delta-v3")],
+                ),
+                () => {
+                  @bridge.method_if(
+                    @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                    "getItem",
+                    [@bridge.value("moontown-energy-valley-v2")],
+                  )
+                },
+              ),
+              () => @bridge.value(""),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn browser_energy_world_town_life_migration_fenced(
-  digest : String,
-) -> Bool =
-  #| (digest) => {
-  #|   try {
-  #|     void digest;
-  #|     return globalThis.localStorage?.getItem(
-  #|       "moontown-town-life-v3-world-source-migrated",
-  #|     ) !== null;
-  #|   } catch (_) {
-  #|     return false;
-  #|   }
-  #| }
+fn browser_energy_world_town_life_migration_fenced(digest : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_digest : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          ({
+            v_digest |> ignore
+            @bridge.missing
+          })
+          |> ignore
+          return Some(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [@bridge.value("moontown-town-life-v3-world-source-migrated")],
+                ),
+                @bridge.null_value,
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(digest)],
+  ).cast()
+}
 
 ///|
 /// Installs one immutable TownLife checkpoint before fencing the legacy map.
 /// A concurrent first-open loser re-reads the joined V3 authority in MoonBit.
-extern "js" fn browser_install_energy_world_town_life_checkpoint(
+fn browser_install_energy_world_town_life_checkpoint(
   digest : String,
   text : String,
-) -> Bool =
-  #| (digest, text) => {
-  #|   try {
-  #|     const storage = globalThis.localStorage;
-  #|     if (!storage || !text) return false;
-  #|     const fence = "moontown-town-life-v3-world-source-migrated";
-  #|     if (storage.getItem(fence) !== null) return false;
-  #|     const random = globalThis.crypto?.randomUUID?.() ??
-  #|       `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  #|     const key = `moontown-town-life-v3-checkpoint:world:${digest}:${random}`;
-  #|     storage.setItem(key, text);
-  #|     if (storage.getItem(key) !== text) return false;
-  #|     // MoonBit re-reads the joined V3 authority before setting the fence.
-  #|     // Keeping installation and fencing separate closes first-open races.
-  #|     void digest;
-  #|     return true;
-  #|   } catch (_) {
-  #|     return false;
-  #|   }
-  #| }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_digest : @bridge.V, v_text : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_random : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_storage)), () => {
+                @bridge.value(!@bridge.truth(v_text))
+              }),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          let v_fence : @bridge.V = @bridge.value(
+            "moontown-town-life-v3-world-source-migrated",
+          )
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.call(v_storage, "getItem", [v_fence]),
+                  @bridge.null_value,
+                ),
+              ),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          v_random.val = @bridge.or_else(
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "crypto"),
+              "randomUUID",
+              [],
+            ),
+            () => {
+              @bridge.value(
+                "" +
+                @bridge.text(
+                  @bridge.call(
+                    @bridge.call(@bridge.global("Date"), "now", []),
+                    "toString",
+                    [@bridge.value(36)],
+                  ),
+                ) +
+                "-" +
+                @bridge.text(
+                  @bridge.call(
+                    @bridge.call(
+                      @bridge.call(@bridge.global("Math"), "random", []),
+                      "toString",
+                      [@bridge.value(36)],
+                    ),
+                    "slice",
+                    [@bridge.value(2)],
+                  ),
+                ) +
+                "",
+              )
+            },
+          )
+          let v_key : @bridge.V = @bridge.value(
+            "moontown-town-life-v3-checkpoint:world:" +
+            @bridge.text(v_digest) +
+            ":" +
+            @bridge.text(v_random.val) +
+            "",
+          )
+          @bridge.call(v_storage, "setItem", [v_key, v_text]) |> ignore
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.call(v_storage, "getItem", [v_key]),
+                  v_text,
+                ),
+              ),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          ({
+            v_digest |> ignore
+            @bridge.missing
+          })
+          |> ignore
+          return Some(@bridge.value(true))
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(digest), @bridge.value(text)],
+  ).cast()
+}
 
 ///|
-extern "js" fn browser_fence_energy_world_town_life_migration(
-  digest : String,
-) -> Unit =
-  #| (digest) => {
-  #|   try {
-  #|     globalThis.localStorage?.setItem(
-  #|       "moontown-town-life-v3-world-source-migrated",
-  #|       digest,
-  #|     );
-  #|   } catch (_) {}
-  #| }
+fn browser_fence_energy_world_town_life_migration(digest : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_digest : @bridge.V) => {
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "setItem",
+              [
+                @bridge.value("moontown-town-life-v3-world-source-migrated"),
+                v_digest,
+              ],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(digest)],
+    ),
+  )
+}
 
 ///|
 /// The Wenyu source is one typed geography: labels, roads, and authored
@@ -135,22 +307,73 @@ fn legacy_energy_valley_world_delta_for_migration(
 }
 
 ///|
-extern "js" fn browser_reset_energy_valley(regenerate : Bool) -> Unit =
-  #| (regenerate) => {
-  #|   try {
-  #|     if (regenerate) {
-  #|       const buffer = new Uint32Array(1);
-  #|       globalThis.crypto?.getRandomValues(buffer);
-  #|       const seed = buffer[0] || 20260727;
-  #|       globalThis.localStorage?.setItem(
-  #|         "moontown-energy-valley-seed-v2",
-  #|         String(seed),
-  #|       );
-  #|       const url = new URL(globalThis.location?.href || "http://local/");
-  #|       url.searchParams.set("seed", String(seed));
-  #|       globalThis.location?.assign(url.toString());
-  #|       return;
-  #|     }
-  #|     globalThis.location?.reload();
-  #|   } catch (_) {}
-  #| }
+fn browser_reset_energy_valley(regenerate : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_regenerate : @bridge.V) => {
+        match
+          @bridge.attempt(() => {
+            if @bridge.truth(v_regenerate) {
+              let v_buffer : @bridge.V = @bridge.construct(
+                @bridge.global("Uint32Array"),
+                [@bridge.value(1)],
+              )
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "crypto"),
+                "getRandomValues",
+                [v_buffer],
+              )
+              |> ignore
+              let v_seed : @bridge.V = @bridge.alternative(
+                @bridge.get(v_buffer, @bridge.text(@bridge.value(0))),
+                () => @bridge.value(20260727),
+              )
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                "setItem",
+                [
+                  @bridge.value("moontown-energy-valley-seed-v2"),
+                  @bridge.invoke(@bridge.global("String"), [v_seed]),
+                ],
+              )
+              |> ignore
+              let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+                @bridge.alternative(
+                  @bridge.get(
+                    @bridge.get(@bridge.global("globalThis"), "location"),
+                    "href",
+                  ),
+                  () => @bridge.value("http://local/"),
+                ),
+              ])
+              @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+                @bridge.value("seed"),
+                @bridge.invoke(@bridge.global("String"), [v_seed]),
+              ])
+              |> ignore
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "location"),
+                "assign",
+                [@bridge.call(v_url, "toString", [])],
+              )
+              |> ignore
+              return Some(@bridge.missing)
+            }
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+              "reload",
+              [],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(regenerate)],
+    ),
+  )
+}

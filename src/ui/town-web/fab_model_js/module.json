@@ -1,0 +1,44 @@
+{
+  "name": "fab_model_js",
+  "path": "src/ui/landmark-studio/web/fab-model.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./fab-facilities.js",
+      "items": {
+        "buildFacilities": "buildFacilities"
+      }
+    },
+    {
+      "source": "./fab-nxe-assemblies.js?v=3",
+      "items": {
+        "buildNxeAssemblies": "buildNxeAssemblies"
+      }
+    },
+    {
+      "source": "./fab-process-assemblies.js?v=2",
+      "items": {
+        "buildProcessAssemblies": "buildProcessAssemblies"
+      }
+    }
+  ],
+  "exports": [
+    "stations",
+    "toolReferences",
+    "processReferences",
+    "floorLimit",
+    "poseTool",
+    "buildFab"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,20 @@
+{
+  "name": "pack_candidate_sources_js",
+  "path": "src/ui/rabbita-town/pack_candidate_sources.js",
+  "imports": [],
+  "exports": [
+    "subjectKey",
+    "captureSubject",
+    "assertCurrentSources",
+    "sourceContext",
+    "attachSourceContext",
+    "CANDIDATE_BODY_LIMIT",
+    "serializeCandidate"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

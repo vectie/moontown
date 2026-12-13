@@ -8,7 +8,7 @@ pub fn decode_hackathon_state(json : Json) -> HackathonState raise {
   for
     key in [
       "programs", "team_profiles", "invitations", "submission_packages", "benchmark_runs",
-      "appeals", "program_history",
+      "appeals", "program_history", "book_publications",
     ] {
     if !fields.contains(key) {
       fields[key] = Json::array([])
@@ -446,10 +446,16 @@ pub fn apply_program_action(
   now_ms : UInt64,
 ) -> HackathonState? raise {
   match action {
-    "save-program" =>
-      Some(save_competition_program(state, @json.from_json(payload), now_ms))
+    "save-program" => {
+      let request : SaveProgramRequest = @json.from_json(payload)
+      require_ledger_authoring(state, request.brief.id)
+      Some(save_competition_program(state, request, now_ms))
+    }
+    "publish-book-revision" =>
+      Some(publish_competition_book(state, payload, now_ms))
     "revise-benchmark" => {
       let request : BenchmarkRevision = @json.from_json(payload)
+      require_ledger_authoring(state, request.challenge_id)
       guard competition_program(state, request.challenge_id) is Some(program) else {
         return None
       }
@@ -473,28 +479,7 @@ pub fn apply_program_action(
     }
     "publish-program" => {
       let request : ProgramIdentityRequest = @json.from_json(payload)
-      guard competition_program(state, request.challenge_id) is Some(program) &&
-        program.state == "draft" else {
-        fail("only a saved draft can be published")
-      }
-      let brief = program_brief(state, request.challenge_id)
-      guard program_readiness(state, request.challenge_id).is_empty() &&
-        brief.deadline_ms > now_ms &&
-        program.registration_close_ms > now_ms else {
-        fail(
-          "complete the preview checklist and set future competition windows",
-        )
-      }
-      validate_program_structure(program, brief)
-      validate_program_brief(brief, program)
-      let challenges = state.challenges.map(c => {
-        if c.id == brief.id {
-          { ..c, published: true, }
-        } else {
-          c
-        }
-      })
-      Some(put_program({ ..state, challenges, }, { ..program, state: "open", }))
+      Some(open_competition_program(state, request.challenge_id, now_ms))
     }
     "transition-program" => {
       let request : ProgramTransitionRequest = @json.from_json(payload)
@@ -559,6 +544,7 @@ pub fn apply_program_action(
         fail("announcements require a published program")
       }
       guard valid_id(request.id) &&
+        !request.id.has_prefix("book-") &&
         !request.title.trim().is_empty() &&
         !request.body.trim().is_empty() &&
         !program.announcements.any(a => a.id == request.id) else {

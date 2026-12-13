@@ -1,0 +1,35 @@
+{
+  "name": "district_ground_js",
+  "path": "src/ui/landmark-studio/web/district-ground.js",
+  "imports": [
+    {
+      "source": "./district-facades.js",
+      "items": {
+        "decodeStudyRing": "decodeStudyRing",
+        "facadePlan": "facadePlan",
+        "elevation": "elevation",
+        "solarRows": "solarRows"
+      }
+    }
+  ],
+  "exports": [
+    "hasUnit",
+    "setHour",
+    "ready",
+    "hasProject",
+    "loadDistricts",
+    "reserved",
+    "drawVolume",
+    "expandTrafficBand",
+    "drawDepth",
+    "drawNearer",
+    "hit",
+    "focusDistrict"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

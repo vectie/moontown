@@ -1,0 +1,31 @@
+----
+import {
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Run from the repository root. Keep caller-relative input and output paths.
+async fn main {
+  let root = @env.current_dir().unwrap()
+  let args = @env.args()
+  let command = [
+    "-C", "scripts/wenyu", "run", "--target", "native", "--release",
+  ]
+  if @env.get_env_var("MOONTOWN_WENYU_TARGET") is Some(path) {
+    command.append(["--target-dir", path])
+  }
+  command.append([".", "--", "transport"])
+  for i in 1..<args.length() {
+    let value = args[i]
+    if i % 2 == 0 &&
+      ["--source-dir", "--output"].contains(args[i - 1]) &&
+      !value.has_prefix("/") {
+      command.push(root + "/" + value)
+    } else {
+      command.push(value)
+    }
+  }
+  @shell.Cmd("moon", command).run()
+}

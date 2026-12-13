@@ -857,36 +857,149 @@ test "road-cell delete removes only its cell and stale replay cannot restore it"
 }
 
 ///|
-extern "js" fn adversarial_world_install_storage_harness() -> Unit =
-  #| () => {
-  #|   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  #|   const rows = new Map();
-  #|   globalThis.__moontownWorldFenceAdversarial = { descriptor, rows };
-  #|   Object.defineProperty(globalThis, "localStorage", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: {
-  #|       get length() { return rows.size; },
-  #|       key(index) { return [...rows.keys()][index] ?? null; },
-  #|       getItem(key) { return rows.get(String(key)) ?? null; },
-  #|       setItem(key, value) { rows.set(String(key), String(value)); },
-  #|       removeItem(key) { rows.delete(String(key)); },
-  #|     },
-  #|   });
-  #| }
+fn adversarial_world_install_storage_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_descriptor : @bridge.V = @bridge.call(
+          @bridge.global("Object"),
+          "getOwnPropertyDescriptor",
+          [@bridge.global("globalThis"), @bridge.value("localStorage")],
+        )
+        let v_rows : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownWorldFenceAdversarial",
+          @bridge.object([("descriptor", v_descriptor), ("rows", v_rows)]),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("localStorage"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              {
+                let object_294 = @bridge.object([])
+                @bridge.call(@bridge.global("Object"), "defineProperty", [
+                  object_294,
+                  @bridge.value("length"),
+                  @bridge.object([
+                    (
+                      "get",
+                      @bridge.value(() => { return @bridge.get(v_rows, "size") }),
+                    ),
+                    ("configurable", @bridge.value(true)),
+                    ("enumerable", @bridge.value(true)),
+                  ]),
+                ])
+                |> ignore
+                @bridge.put(
+                  object_294,
+                  "key",
+                  @bridge.value((v_index : @bridge.V) => {
+                    return @bridge.or_else(
+                      @bridge.get(
+                        @bridge.list(
+                          @bridge.spread([
+                            @bridge.call(@bridge.global("Array"), "from", [
+                              @bridge.call(v_rows, "keys", []),
+                            ]),
+                          ]),
+                        ),
+                        @bridge.text(v_index),
+                      ),
+                      () => @bridge.null_value,
+                    )
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_294,
+                  "getItem",
+                  @bridge.value((v_key : @bridge.V) => {
+                    return @bridge.or_else(
+                      @bridge.call(v_rows, "get", [
+                        @bridge.invoke(@bridge.global("String"), [v_key]),
+                      ]),
+                      () => @bridge.null_value,
+                    )
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_294,
+                  "setItem",
+                  @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                    @bridge.call(v_rows, "set", [
+                      @bridge.invoke(@bridge.global("String"), [v_key]),
+                      @bridge.invoke(@bridge.global("String"), [v_value]),
+                    ])
+                    |> ignore
+                    @bridge.missing
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_294,
+                  "removeItem",
+                  @bridge.value((v_key : @bridge.V) => {
+                    @bridge.call(v_rows, "delete", [
+                      @bridge.invoke(@bridge.global("String"), [v_key]),
+                    ])
+                    |> ignore
+                    @bridge.missing
+                  }),
+                )
+                |> ignore
+                object_294
+              },
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn adversarial_world_remove_storage_harness() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownWorldFenceAdversarial;
-  #|   if (!harness) return;
-  #|   if (harness.descriptor) {
-  #|     Object.defineProperty(globalThis, "localStorage", harness.descriptor);
-  #|   } else {
-  #|     delete globalThis.localStorage;
-  #|   }
-  #|   delete globalThis.__moontownWorldFenceAdversarial;
-  #| }
+fn adversarial_world_remove_storage_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownWorldFenceAdversarial",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        if @bridge.truth(@bridge.get(v_harness, "descriptor")) {
+          @bridge.call(@bridge.global("Object"), "defineProperty", [
+            @bridge.global("globalThis"),
+            @bridge.value("localStorage"),
+            @bridge.get(v_harness, "descriptor"),
+          ])
+          |> ignore
+        } else {
+          @bridge.remove(@bridge.global("globalThis"), "localStorage") |> ignore
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownWorldFenceAdversarial",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "legacy spatial source fence is global across seed A to seed B" {

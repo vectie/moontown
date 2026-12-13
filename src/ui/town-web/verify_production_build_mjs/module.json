@@ -1,0 +1,61 @@
+{
+  "name": "verify_production_build_mjs",
+  "path": "src/ui/rabbita-town/scripts/verify-production-build.mjs",
+  "imports": [
+    { "source": "esbuild", "items": { "transformSync": "transformSync" } },
+    {
+      "source": "node:vm",
+      "items": {
+        "vm": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./derive-wlxk.mjs",
+      "items": {
+        "reviewedTour": "reviewedTour"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "readdir": "readdir",
+        "stat": "stat"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "../runtime_asset_manifest.js",
+      "items": {
+        "AUTHORING_ONLY_ASSET_SEGMENTS": "AUTHORING_ONLY_ASSET_SEGMENTS",
+        "KNOWLEDGE_DOMAIN_CATALOG_TARGET": "KNOWLEDGE_DOMAIN_CATALOG_TARGET",
+        "resolveRuntimeAssetPath": "resolveRuntimeAssetPath",
+        "runtimeAssetPaths": "runtimeAssetPaths"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

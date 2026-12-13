@@ -156,7 +156,7 @@ integer boundaries, exact matching, additions/removals/settings-only edits,
 reordering, formats, malformed inputs and occurrence bounds. Existing goal-table
 tests also run because its decoder is now exposed.
 
-`scripts/verify-goal-outlook.py OUTLOOK_EXE GOAL_TABLE_EXE NEW_OUTPUT_DIRECTORY`
+`moon run scripts/verify-goal-outlook.mbtx -- OUTLOOK_EXE GOAL_TABLE_EXE NEW_OUTPUT_DIRECTORY`
 exercises real executable output, the export/edit/import/compare loop, hashes,
 unchanged inputs, invalid inputs, filesystem failures, and CLI limits. It retains
 all fixtures and outputs and refuses an existing destination. No UI, broad-root
@@ -215,7 +215,7 @@ not byte identity. Existing source files remain unchanged.
 The portable API is `goal_outlook.stagger(snapshot_bytes, selection_bytes,
 start, spacing) -> Result[String,String]`. `assets/samples/goal-stagger/` includes
 synthetic before/selection inputs and actual candidate/comparison outputs.
-`scripts/verify-goal-stagger.py OUTLOOK_EXE NEW_ABSOLUTE_OUTPUT_DIRECTORY` checks
+`moon run scripts/verify-goal-stagger.mbtx -- OUTLOOK_EXE NEW_ABSOLUTE_OUTPUT_DIRECTORY` checks
 the real stagger/compare/preview loop, preservation, selection errors, integer
 limits, filesystem errors and unchanged inputs. This supports MOONTOWN-UC01/B01's
 operator schedule revision, with no new daemon or production qualification.

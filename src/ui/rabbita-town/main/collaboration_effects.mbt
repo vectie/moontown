@@ -1,60 +1,456 @@
 ///|
-extern "js" fn collaboration_generation(value : Int32) -> Unit =
-  #| value => { globalThis.__townCollaborationGeneration = value; }
+fn collaboration_generation(value : Int32) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_value : @bridge.V) => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__townCollaborationGeneration",
+          v_value,
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(value)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn collaboration_fetch(
+fn collaboration_fetch(
   endpoint : String,
   request : String,
-) -> @js.Promise[@js.Value] =
-  #| async (endpoint, request) => {
-  #|   const requested = JSON.parse(request);
-  #|   const unavailable = message => JSON.stringify({contract_version: "moontown.collaboration.reply.v1", request_id: requested.request_id, action: requested.action, ok: false, error: message, books: [], drafts: [], saved: null, prepared: null, work: null, outcomes: [], outcome: null, source_listing: null});
-  #|   try {
-  #|     const response = await fetch(endpoint, {method: "POST", headers: {"Content-Type":"application/json"}, body: request});
-  #|     const raw = await response.text();
-  #|     let reply;
-  #|     try { reply = JSON.parse(raw); } catch (_) { return unavailable(`HTTP ${response.status}: collaboration endpoint did not return a valid reply. Check the workspace connection and retry.`); }
-  #|     if (reply?.contract_version !== "moontown.collaboration.reply.v1") return unavailable(`HTTP ${response.status}: collaboration endpoint is unavailable. Check the workspace connection and retry.`);
-  #|     return raw;
-  #|   } catch (_) { return unavailable("Network request interrupted. Check the workspace connection and retry."); }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_endpoint : @bridge.V, v_request : @bridge.V) => {
+      @bridge.promise(() => {
+        let v_requested : @bridge.V = @bridge.checked_call(
+          @bridge.global("JSON"),
+          "parse",
+          [v_request],
+        )
+        let v_unavailable : @bridge.V = @bridge.value((v_message : @bridge.V) => {
+          @bridge.call(@bridge.global("JSON"), "stringify", [
+            @bridge.object([
+              (
+                "contract_version",
+                @bridge.value("moontown.collaboration.reply.v1"),
+              ),
+              ("request_id", @bridge.get(v_requested, "request_id")),
+              ("action", @bridge.get(v_requested, "action")),
+              ("ok", @bridge.value(false)),
+              ("error", v_message),
+              ("books", @bridge.list([])),
+              ("drafts", @bridge.list([])),
+              ("saved", @bridge.null_value),
+              ("prepared", @bridge.null_value),
+              ("work", @bridge.null_value),
+              ("outcomes", @bridge.list([])),
+              ("outcome", @bridge.null_value),
+              ("source_listing", @bridge.null_value),
+            ]),
+          ])
+        })
+        match
+          @bridge.attempt_async(() => {
+            let v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.global("fetch"), [
+                v_endpoint,
+                @bridge.object([
+                  ("method", @bridge.value("POST")),
+                  (
+                    "headers",
+                    @bridge.object([
+                      ("Content-Type", @bridge.value("application/json")),
+                    ]),
+                  ),
+                  ("body", v_request),
+                ]),
+              ]),
+            )
+            let v_raw : @bridge.V = @bridge.resolve(
+              @bridge.checked_call(v_response, "text", []),
+            )
+            let mut v_reply : @bridge.V = @bridge.missing
+            match
+              @bridge.attempt(() => {
+                ({
+                  v_reply = @bridge.call(@bridge.global("JSON"), "parse", [
+                    v_raw,
+                  ])
+                  v_reply
+                })
+                |> ignore
+                None
+              }) {
+              Ok(Some(result)) => return Some(result)
+              Ok(None) => ()
+              Err(_) =>
+                return Some(
+                  @bridge.checked_invoke(v_unavailable, [
+                    @bridge.value(
+                      "HTTP " +
+                      @bridge.text(@bridge.get(v_response, "status")) +
+                      ": collaboration endpoint did not return a valid reply. Check the workspace connection and retry.",
+                    ),
+                  ]),
+                )
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(v_reply, "contract_version"),
+                    @bridge.value("moontown.collaboration.reply.v1"),
+                  ),
+                ),
+              ) {
+              return Some(
+                @bridge.checked_invoke(v_unavailable, [
+                  @bridge.value(
+                    "HTTP " +
+                    @bridge.text(@bridge.get(v_response, "status")) +
+                    ": collaboration endpoint is unavailable. Check the workspace connection and retry.",
+                  ),
+                ]),
+              )
+            }
+            return Some(v_raw)
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) =>
+            return @bridge.checked_invoke(v_unavailable, [
+              @bridge.value(
+                "Network request interrupted. Check the workspace connection and retry.",
+              ),
+            ])
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(endpoint), @bridge.value(request)],
+  ).cast()
+}
 
 ///|
-extern "js" fn collaboration_fetch_download(
+fn collaboration_fetch_download(
   endpoint : String,
   request : String,
   generation : Int32,
   filename : String,
   expected_digest : String,
   expected_size : Int32,
-) -> @js.Promise[@js.Value] =
-  #| async (endpoint, request, generation, filename, expectedDigest, expectedSize) => {
-  #|   try {
-  #|     const response = await fetch(endpoint, {method: "POST", headers: {"Content-Type":"application/json"}, body: request});
-  #|     if (!response.ok) {
-  #|       const body = await response.json().catch(() => ({}));
-  #|       return body.error || `Download failed (HTTP ${response.status}). Prepare again to verify the artifacts.`;
-  #|     }
-  #|     const digest = response.headers.get("X-Artifact-Digest") || "";
-  #|     const length = response.headers.get("Content-Length") || "";
-  #|     const size = Number(length);
-  #|     if (!/^sha256:[0-9a-f]{64}$/.test(digest) || !/^\d+$/.test(length) || !Number.isSafeInteger(size) || size < 0 || size > 40 * 1024 * 1024 || (expectedDigest && (digest !== expectedDigest || size !== expectedSize))) return "Download identity did not match the prepared artifact";
-  #|     const bytes = await response.arrayBuffer();
-  #|     if (bytes.byteLength !== size || !globalThis.crypto?.subtle) return "Download bytes could not be verified";
-  #|     const observed = "sha256:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join("");
-  #|     if (observed !== digest) return "Download content digest did not match the captured artifact";
-  #|     const blob = new Blob([bytes], {type: "application/octet-stream"});
-  #|     if (globalThis.__townCollaborationGeneration !== generation) return "Download cancelled after the selection changed";
-  #|     const url = URL.createObjectURL(blob);
-  #|     const anchor = document.createElement("a");
-  #|     anchor.href = url;
-  #|     anchor.download = String(filename).replace(/[\\/]/g, "-");
-  #|     document.body.appendChild(anchor); anchor.click(); anchor.remove();
-  #|     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  #|     return "Download prepared from verified saved bytes";
-  #|   } catch (_) { return "Download interrupted. Retry the same saved revision."; }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_endpoint : @bridge.V,
+      v_request : @bridge.V,
+      v_generation : @bridge.V,
+      v_filename : @bridge.V,
+      v_expected_digest : @bridge.V,
+      v_expected_size : @bridge.V,
+    ) => {
+      @bridge.promise(() => {
+        match
+          @bridge.attempt_async(() => {
+            let v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.global("fetch"), [
+                v_endpoint,
+                @bridge.object([
+                  ("method", @bridge.value("POST")),
+                  (
+                    "headers",
+                    @bridge.object([
+                      ("Content-Type", @bridge.value("application/json")),
+                    ]),
+                  ),
+                  ("body", v_request),
+                ]),
+              ]),
+            )
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_response, "ok"))),
+              ) {
+              let v_body : @bridge.V = @bridge.resolve(
+                @bridge.checked_call(
+                  @bridge.checked_call(v_response, "json", []),
+                  "catch",
+                  [@bridge.value(() => @bridge.object([]))],
+                ),
+              )
+              return Some(
+                @bridge.alternative(@bridge.get(v_body, "error"), () => {
+                  @bridge.value(
+                    "Download failed (HTTP " +
+                    @bridge.text(@bridge.get(v_response, "status")) +
+                    "). Prepare again to verify the artifacts.",
+                  )
+                }),
+              )
+            }
+            let v_digest : @bridge.V = @bridge.alternative(
+              @bridge.checked_call(@bridge.get(v_response, "headers"), "get", [
+                @bridge.value("X-Artifact-Digest"),
+              ]),
+              () => @bridge.value(""),
+            )
+            let v_length : @bridge.V = @bridge.alternative(
+              @bridge.checked_call(@bridge.get(v_response, "headers"), "get", [
+                @bridge.value("Content-Length"),
+              ]),
+              () => @bridge.value(""),
+            )
+            let v_size : @bridge.V = @bridge.checked_invoke(
+              @bridge.global("Number"),
+              [v_length],
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_call(
+                                @bridge.construct(@bridge.global("RegExp"), [
+                                  @bridge.value("^sha256:[0-9a-f]{64}$"),
+                                  @bridge.value(""),
+                                ]),
+                                "test",
+                                [v_digest],
+                              ),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.truth(
+                                @bridge.checked_call(
+                                  @bridge.construct(@bridge.global("RegExp"), [
+                                    @bridge.value("^\\d+$"),
+                                    @bridge.value(""),
+                                  ]),
+                                  "test",
+                                  [v_length],
+                                ),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_call(
+                                @bridge.global("Number"),
+                                "isSafeInteger",
+                                [v_size],
+                              ),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(v_size, @bridge.value(0), "<"),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          v_size,
+                          @bridge.value(
+                            @bridge.number(
+                              @bridge.value(
+                                @bridge.number(@bridge.value(40)) *
+                                @bridge.number(@bridge.value(1024)),
+                              ),
+                            ) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.and_then(v_expected_digest, () => {
+                      @bridge.alternative(
+                        @bridge.value(
+                          !@bridge.equal(v_digest, v_expected_digest),
+                        ),
+                        () => {
+                          @bridge.value(!@bridge.equal(v_size, v_expected_size))
+                        },
+                      )
+                    })
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.value(
+                  "Download identity did not match the prepared artifact",
+                ),
+              )
+            }
+            let v_bytes : @bridge.V = @bridge.resolve(
+              @bridge.checked_call(v_response, "arrayBuffer", []),
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(@bridge.get(v_bytes, "byteLength"), v_size),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.get(
+                          @bridge.get(@bridge.global("globalThis"), "crypto"),
+                          "subtle",
+                        ),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(@bridge.value("Download bytes could not be verified"))
+            }
+            let v_observed : @bridge.V = @bridge.add(
+              @bridge.value("sha256:"),
+              @bridge.checked_call(
+                @bridge.checked_call(
+                  @bridge.list(
+                    @bridge.spread([
+                      @bridge.call(@bridge.global("Array"), "from", [
+                        @bridge.checked_construct(
+                          @bridge.global("Uint8Array"),
+                          [
+                            @bridge.resolve(
+                              @bridge.checked_call(
+                                @bridge.get(@bridge.global("crypto"), "subtle"),
+                                "digest",
+                                [@bridge.value("SHA-256"), v_bytes],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ]),
+                    ]),
+                  ),
+                  "map",
+                  [
+                    @bridge.value((v_b : @bridge.V) => {
+                      @bridge.call(
+                        @bridge.call(v_b, "toString", [@bridge.value(16)]),
+                        "padStart",
+                        [@bridge.value(2), @bridge.value("0")],
+                      )
+                    }),
+                  ],
+                ),
+                "join",
+                [@bridge.value("")],
+              ),
+            )
+            if @bridge.truth(
+                @bridge.value(!@bridge.equal(v_observed, v_digest)),
+              ) {
+              return Some(
+                @bridge.value(
+                  "Download content digest did not match the captured artifact",
+                ),
+              )
+            }
+            let v_blob : @bridge.V = @bridge.checked_construct(
+              @bridge.global("Blob"),
+              [
+                @bridge.list([v_bytes]),
+                @bridge.object([
+                  ("type", @bridge.value("application/octet-stream")),
+                ]),
+              ],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__townCollaborationGeneration",
+                    ),
+                    v_generation,
+                  ),
+                ),
+              ) {
+              return Some(
+                @bridge.value("Download cancelled after the selection changed"),
+              )
+            }
+            let v_url : @bridge.V = @bridge.checked_call(
+              @bridge.global("URL"),
+              "createObjectURL",
+              [v_blob],
+            )
+            let v_anchor : @bridge.V = @bridge.checked_call(
+              @bridge.global("document"),
+              "createElement",
+              [@bridge.value("a")],
+            )
+            @bridge.put(v_anchor, "href", v_url) |> ignore
+            @bridge.put(
+              v_anchor,
+              "download",
+              @bridge.checked_call(
+                @bridge.checked_invoke(@bridge.global("String"), [v_filename]),
+                "replace",
+                [
+                  @bridge.construct(@bridge.global("RegExp"), [
+                    @bridge.value("[\\\\/]"),
+                    @bridge.value("g"),
+                  ]),
+                  @bridge.value("-"),
+                ],
+              ),
+            )
+            |> ignore
+            @bridge.checked_call(
+              @bridge.get(@bridge.global("document"), "body"),
+              "appendChild",
+              [v_anchor],
+            )
+            |> ignore
+            @bridge.checked_call(v_anchor, "click", []) |> ignore
+            @bridge.checked_call(v_anchor, "remove", []) |> ignore
+            @bridge.checked_invoke(@bridge.global("setTimeout"), [
+              @bridge.value(() => {
+                @bridge.call(@bridge.global("URL"), "revokeObjectURL", [v_url])
+              }),
+              @bridge.value(1000),
+            ])
+            |> ignore
+            return Some(
+              @bridge.value("Download prepared from verified saved bytes"),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) =>
+            return @bridge.value(
+              "Download interrupted. Retry the same saved revision.",
+            )
+        }
+        @bridge.missing
+      })
+    }),
+    [
+      @bridge.value(endpoint),
+      @bridge.value(request),
+      @bridge.value(generation),
+      @bridge.value(filename),
+      @bridge.value(expected_digest),
+      @bridge.value(expected_size),
+    ],
+  ).cast()
+}
 
 ///|
 async fn collaboration_wait(promise : @js.Promise[@js.Value]) -> String noraise {

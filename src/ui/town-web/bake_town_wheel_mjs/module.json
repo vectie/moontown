@@ -1,0 +1,37 @@
+{
+  "name": "bake_town_wheel_mjs",
+  "path": "scripts/bake-town-wheel.mjs",
+  "imports": [
+    {
+      "source": "./bake-town-wheel-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "pathToFileURL": "pathToFileURL"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

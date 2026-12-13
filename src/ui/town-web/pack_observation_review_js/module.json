@@ -1,0 +1,26 @@
+{
+  "name": "pack_observation_review_js",
+  "path": "src/ui/rabbita-town/pack_observation_review.js",
+  "imports": [
+    {
+      "source": "./pack_observation_changes.js",
+      "items": {
+        "BASELINE_LIMITS": "BASELINE_LIMITS",
+        "captureObservationBaseline": "captureObservationBaseline",
+        "serializeObservationBaseline": "serializeObservationBaseline",
+        "parseObservationBaseline": "parseObservationBaseline",
+        "compareObservationBaseline": "compareObservationBaseline",
+        "prepareObservationChanges": "prepareObservationChanges"
+      }
+    }
+  ],
+  "exports": [
+    "createObservationChanges"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

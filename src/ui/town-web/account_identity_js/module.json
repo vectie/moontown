@@ -1,0 +1,14 @@
+{
+  "name": "account_identity_js",
+  "path": "src/ui/rabbita-town/account_identity.js",
+  "imports": [],
+  "exports": [
+    "loadUnifiedAccount"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

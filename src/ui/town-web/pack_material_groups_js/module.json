@@ -1,0 +1,28 @@
+{
+  "name": "pack_material_groups_js",
+  "path": "src/ui/rabbita-town/pack_material_groups.js",
+  "imports": [
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject",
+        "subjectKey": "subjectKey"
+      }
+    }
+  ],
+  "exports": [
+    "MATERIAL_LIMITS",
+    "materialGroupKey",
+    "discoverMaterialGroups",
+    "materialGroupSignature",
+    "reviewMaterialGroup",
+    "assertCurrentMaterialReview",
+    "attachMaterialReview"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

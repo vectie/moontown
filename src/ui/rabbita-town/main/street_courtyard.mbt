@@ -157,14 +157,57 @@ fn street_visit_arrive(
 }
 
 ///|
-extern "js" fn street_after_walk(ms : Int32, callback : () -> Unit) -> Unit =
-  #| (ms, callback) => setTimeout(callback, Math.max(0, ms))
+fn street_after_walk(ms : Int32, callback : () -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_ms : @bridge.V, v_callback : @bridge.V) => {
+        @bridge.invoke(@bridge.global("setTimeout"), [
+          v_callback,
+          @bridge.call(@bridge.global("Math"), "max", [@bridge.value(0), v_ms]),
+        ])
+      }),
+      [@bridge.value(ms), @bridge.value(callback)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn street_courtyard_state(
+fn street_courtyard_state(
   seated : Bool,
   visit : String,
   memories : String,
-) -> Unit =
-  #| (seated,visit,memories)=>{const root=globalThis.document?.documentElement;if(!root)return;
-  #| root.dataset.streetSeated=String(seated);root.dataset.streetVisit=visit;root.dataset.streetMemories=memories;}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_seated : @bridge.V,
+        v_visit : @bridge.V,
+        v_memories : @bridge.V,
+      ) => {
+        let v_root : @bridge.V = @bridge.get(
+          @bridge.get(@bridge.global("globalThis"), "document"),
+          "documentElement",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_root))) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "streetSeated",
+          @bridge.invoke(@bridge.global("String"), [v_seated]),
+        )
+        |> ignore
+        @bridge.put(@bridge.get(v_root, "dataset"), "streetVisit", v_visit)
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "streetMemories",
+          v_memories,
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(seated), @bridge.value(visit), @bridge.value(memories)],
+    ),
+  )
+}

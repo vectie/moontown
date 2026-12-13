@@ -1,0 +1,65 @@
+{
+  "name": "pack_vocabulary_test_js",
+  "path": "src/ui/rabbita-town/pack_vocabulary.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "./pack_vocabulary.js",
+      "items": {
+        "vocabularyWords": "vocabularyWords",
+        "vocabularyTerms": "vocabularyTerms",
+        "VOCABULARY_METHOD": "VOCABULARY_METHOD",
+        "discoverVocabulary": "discoverVocabulary",
+        "serializeVocabularyLens": "serializeVocabularyLens",
+        "parseVocabularyLens": "parseVocabularyLens",
+        "serializeVocabularyDiscovery": "serializeVocabularyDiscovery",
+        "prepareVocabularyReview": "prepareVocabularyReview",
+        "attachVocabularyReview": "attachVocabularyReview"
+      }
+    },
+    {
+      "source": "./pack_vocabulary_explorer.js",
+      "items": {
+        "createVocabularyExplorer": "createVocabularyExplorer"
+      }
+    },
+    {
+      "source": "./pack_bridge_panel.js",
+      "items": {
+        "candidateDialog": "candidateDialog",
+        "installPackBridgePanel": "installPackBridgePanel"
+      }
+    },
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "subjectKey": "subjectKey"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

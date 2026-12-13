@@ -141,3 +141,44 @@ test "standalone MoonTown keeps the gateway default model" {
   guard payload is Object(fields) else { fail("expected agent payload") }
   assert_eq(fields.get("model"), None)
 }
+
+///|
+test "MoonGate Guide requires a ready loopback suite route" {
+  let status : Json = {
+    "contract": "moon.suite.status.v2",
+    "service": "moongate",
+    "ready": true,
+    "manifest": {
+      "contract": "moon.suite.service.v1",
+      "service": "moongate",
+      "baseUrl": "http://127.0.0.1:15724",
+      "defaultModel": "gpt-6.2-sol",
+    },
+  }
+  assert_eq(
+    moongate_guide_route(status),
+    Some(("http://127.0.0.1:15724", "gpt-6.2-sol")),
+  )
+  guard status is Object(fields) &&
+    fields.get("manifest") is Some(Object(manifest)) else {
+    fail("Expected a route fixture")
+  }
+  fields["ready"] = Json::boolean(false)
+  assert_eq(moongate_guide_route(status), None)
+  fields["ready"] = Json::boolean(true)
+  manifest["baseUrl"] = Json::string("https://example.com")
+  assert_eq(moongate_guide_route(status), None)
+}
+
+///|
+test "MoonGate Guide accepts text from completed streamed replies" {
+  let partial =
+    #|data: {"choices":[{"delta":{"role":"assistant"}}]}
+    #|data: {"choices":[{"delta":{"content":"Open "}}]}
+    #|data: {"choices":[{"delta":{"content":"the map."}}]}
+  let complete = partial +
+    "\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]"
+  assert_eq(moongate_guide_reply(complete), Some("Open the map."))
+  assert_eq(moongate_guide_reply(partial), None)
+  assert_eq(moongate_guide_reply(partial + "\ndata: {\"error\":{}}"), None)
+}

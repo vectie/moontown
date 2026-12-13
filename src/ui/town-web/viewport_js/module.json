@@ -1,0 +1,12 @@
+{
+  "name": "viewport_js",
+  "path": "src/ui/rabbita-town/viewport.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,70 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/json",
+  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/x@0.5.9/fs",
+}
+----
+
+///|
+fn digest(raw : Bytes) -> String {
+  @hex.encode(Bytes::from_array(@crypto.sha256(raw)[:])[:])
+}
+
+///|
+fn required(key : String) -> String raise {
+  guard @env.get_env_var(key) is Some(value) && value.has_prefix("/") else {
+    fail(key + " must be an absolute path")
+  }
+  value
+}
+
+///|
+/// The caller verifies the pinned environment, output location and disk reserve.
+fn main raise {
+  let source = required("SOURCE")
+  let output = required("OUTPUT")
+  let harness = required("HARNESS")
+  let tools = required("MOON_HOME") + "/bin/"
+  guard harness == output + "/contract-harness" &&
+    !(output + "/").has_prefix(source + "/") else {
+    fail("Invalid staging location")
+  }
+  let relative = "src/collaboration_contract"
+  let contents = "name = \"vectie/moontown\"\nversion = \"0.1.9\"\nsource = \"src\"\npreferred_target = \"native\"\n"
+  for dir in [harness, harness + "/src", harness + "/" + relative] {
+    if !@fs.path_exists(dir) {
+      @fs.create_dir(dir)
+    }
+  }
+  @fs.write_string_to_file(harness + "/moon.mod", contents)
+  let names = @fs.read_dir(source + "/" + relative).to_owned()
+  names.sort_by((a, b) => a.lexical_compare(b))
+  let files : Array[Json] = []
+  for name in names {
+    if name == "moon.pkg" || name.has_suffix(".mbt") {
+      let path = relative + "/" + name
+      let raw = @fs.read_file_to_bytes(source + "/" + path)
+      @fs.write_bytes_to_file(harness + "/" + path, raw)
+      files.push({
+        "source_relative": @json.to_json(path),
+        "sha256": @json.to_json(digest(raw)),
+      })
+    }
+  }
+  let payload : Json = {
+    "purpose": "Exact production core-only package compiled in isolation. No product dependency is replaced. Host, Book and Rabbita are not compiled by this check.",
+    "module_manifest": @json.to_json(contents),
+    "moon_sha256": @json.to_json(digest(@fs.read_file_to_bytes(tools + "moon"))),
+    "moonc_sha256": @json.to_json(
+      digest(@fs.read_file_to_bytes(tools + "moonc")),
+    ),
+    "inputs": @json.to_json(files),
+  }
+  @fs.write_string_to_file(
+    output + "/input-manifest.json",
+    payload.stringify(indent=2, escape_slash=false) + "\n",
+  )
+}

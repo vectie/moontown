@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>通信大厅 · MoonTown</title>
+  <link rel="stylesheet" href="./styles/communication-hall.css">
+  <script type="module" src="./communication-hall.js"></script>
+</head>
+<body>
+  <main id="hall" aria-label="通信大厅">
+    <div id="stage" aria-label="谈判场景">
+      <div id="camera"><div id="floor-plan"><div id="desk-layer"></div><div id="actor-layer"></div></div></div>
+      <div id="speech-layer" aria-live="off"></div>
+      <section id="notice" role="status">
+        <p id="notice-text">正在进入大厅…</p><button id="retry" hidden>重试</button>
+      </section>
+    </div>
+    <a id="town" class="control exit" href="./index.html" aria-label="返回小镇" title="返回小镇"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg></a>
+    <nav id="transport" aria-label="回放控制" hidden>
+      <button id="previous" class="control" aria-label="上一句" title="上一句"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg></button>
+      <button id="play" class="control" aria-label="播放" title="播放" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M9 5l11 7-11 7z"/></svg></button>
+      <button id="next" class="control" aria-label="下一句" title="下一句"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7M3 12h13"/></svg></button>
+      <input id="seek" type="range" min="0" max="0" value="0" aria-label="对话进度">
+      <button id="fullscreen" class="control" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      <button id="open-options" class="control" aria-label="场景选项" title="场景选项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </nav>
+    <dialog id="options" aria-labelledby="options-title">
+      <form method="dialog"><h1 id="options-title">场景选项</h1><button class="control" aria-label="关闭" value="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+      <label>场次<select id="session"></select></label>
+      <label><span>议题</span><input id="find-table" type="search" placeholder="搜索议题"><select id="table" aria-label="选择议题" size="5"></select></label>
+      <label>参与者<select id="actor"></select></label>
+      <button id="parent-message" hidden>跳到原消息</button>
+      <button id="follow" hidden>跟进最新消息</button>
+      <div id="sources"></div>
+    </dialog>
+  </main>
+</body>
+</html>

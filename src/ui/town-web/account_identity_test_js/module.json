@@ -1,0 +1,31 @@
+{
+  "name": "account_identity_test_js",
+  "path": "src/ui/rabbita-town/account_identity.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./account_identity.js",
+      "items": {
+        "loadUnifiedAccount": "loadUnifiedAccount"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

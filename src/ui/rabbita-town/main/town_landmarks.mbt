@@ -190,26 +190,153 @@ fn town_landmarks_init() -> Unit {
 }
 
 ///|
-extern "js" fn town_landmark_input() -> String =
-  #| () => {
-  #|   document.documentElement.dataset.landmarkNavigation='loading';
-  #|   const s=globalThis.__townLandmarkInput ||= {text:'',started:false};
-  #|   if(!s.started){s.started=true;fetch('landmark-studio/navigation.json').then(r=>{if(!r.ok)throw Error('Navigation unavailable');return r.text();}).then(t=>{s.text=t;globalThis.__moontownGoldenValleyRender?.('landmarks');}).catch(()=>{s.error=true;});}
-  #|   return s.text;
-  #| }
+fn town_landmark_input() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.put(
+        @bridge.get(
+          @bridge.get(@bridge.global("document"), "documentElement"),
+          "dataset",
+        ),
+        "landmarkNavigation",
+        @bridge.value("loading"),
+      )
+      |> ignore
+      let v_s : @bridge.V = @bridge.put(
+        @bridge.global("globalThis"),
+        "__townLandmarkInput",
+        @bridge.alternative(
+          @bridge.get(@bridge.global("globalThis"), "__townLandmarkInput"),
+          () => {
+            @bridge.object([
+              ("text", @bridge.value("")),
+              ("started", @bridge.value(false)),
+            ])
+          },
+        ),
+      )
+      if @bridge.truth(
+          @bridge.value(!@bridge.truth(@bridge.get(v_s, "started"))),
+        ) {
+        @bridge.put(v_s, "started", @bridge.value(true)) |> ignore
+        @bridge.call(
+          @bridge.call(
+            @bridge.call(
+              @bridge.invoke(@bridge.global("fetch"), [
+                @bridge.value("landmark-studio/navigation.json"),
+              ]),
+              "then",
+              [
+                @bridge.value((v_r : @bridge.V) => {
+                  if @bridge.truth(
+                      @bridge.value(!@bridge.truth(@bridge.get(v_r, "ok"))),
+                    ) {
+                    return @bridge.throw_error(
+                      @bridge.invoke(@bridge.global("Error"), [
+                        @bridge.value("Navigation unavailable"),
+                      ]),
+                    )
+                  }
+                  return @bridge.call(v_r, "text", [])
+                }),
+              ],
+            ),
+            "then",
+            [
+              @bridge.value((v_t : @bridge.V) => {
+                @bridge.put(v_s, "text", v_t) |> ignore
+                @bridge.method_if(
+                  @bridge.global("globalThis"),
+                  "__moontownGoldenValleyRender",
+                  [@bridge.value("landmarks")],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [
+            @bridge.value(() => {
+              @bridge.put(v_s, "error", @bridge.value(true)) |> ignore
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+      }
+      return @bridge.get(v_s, "text")
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_landmark_publish(
+fn town_landmark_publish(
   data : String,
   route : (String, String) -> String,
   walk : (String, String) -> String,
   playback : (String) -> Unit,
-) -> Unit =
-  #| (data,route,walk,playback) => {
-  #|   document.documentElement.dataset.landmarkNavigation='ready';
-  #|   globalThis.__townLandmarks = {places:JSON.parse(data),route:(a,b)=>JSON.parse(route(a,b)),walk:(a,b)=>JSON.parse(walk(a,b)),playback};
-  #|   globalThis.dispatchEvent(new Event('town-landmarks-ready'));
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_data : @bridge.V,
+        v_route : @bridge.V,
+        v_walk : @bridge.V,
+        v_playback : @bridge.V,
+      ) => {
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(@bridge.global("document"), "documentElement"),
+            "dataset",
+          ),
+          "landmarkNavigation",
+          @bridge.value("ready"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__townLandmarks",
+          @bridge.object([
+            ("places", @bridge.call(@bridge.global("JSON"), "parse", [v_data])),
+            (
+              "route",
+              @bridge.value((v_a : @bridge.V, v_b : @bridge.V) => {
+                @bridge.call(@bridge.global("JSON"), "parse", [
+                  @bridge.invoke(v_route, [v_a, v_b]),
+                ])
+              }),
+            ),
+            (
+              "walk",
+              @bridge.value((v_a : @bridge.V, v_b : @bridge.V) => {
+                @bridge.call(@bridge.global("JSON"), "parse", [
+                  @bridge.invoke(v_walk, [v_a, v_b]),
+                ])
+              }),
+            ),
+            ("playback", v_playback),
+          ]),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "dispatchEvent", [
+          @bridge.construct(@bridge.global("Event"), [
+            @bridge.value("town-landmarks-ready"),
+          ]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(data),
+        @bridge.value(route),
+        @bridge.value(walk),
+        @bridge.value(playback),
+      ],
+    ),
+  )
+}
 
 ///|
 fn town_landmark_record(l : TownLandmark, buildings : Array[Json]) -> Json {
@@ -283,8 +410,25 @@ fn town_landmark_prepare() -> Unit {
 }
 
 ///|
-extern "js" fn town_landmark_diagnostic(message : String) -> Unit =
-  #| message => { document.documentElement.dataset.landmarkNavigationError=message; }
+fn town_landmark_diagnostic(message : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_message : @bridge.V) => {
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(@bridge.global("document"), "documentElement"),
+            "dataset",
+          ),
+          "landmarkNavigationError",
+          v_message,
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(message)],
+    ),
+  )
+}
 
 ///|
 fn town_landmark_find(id : String) -> TownLandmark? {
@@ -418,19 +562,41 @@ fn town_landmark_reserved(x : Double, y : Double, pad : Double) -> Bool {
 }
 
 ///|
-extern "js" fn town_district_reserved(
-  x : Double,
-  y : Double,
-  pad : Double,
-) -> Bool =
-  #| (x,y,pad)=>globalThis.__townLandmarkPainter?.districtReserved?.(x,y,pad) ?? false
+fn town_district_reserved(x : Double, y : Double, pad : Double) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_x : @bridge.V, v_y : @bridge.V, v_pad : @bridge.V) => {
+      @bridge.or_else(
+        @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "__townLandmarkPainter"),
+          "districtReserved",
+          [v_x, v_y, v_pad],
+        ),
+        () => @bridge.value(false),
+      )
+    }),
+    [@bridge.value(x), @bridge.value(y), @bridge.value(pad)],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_district_ready() -> Bool =
-  #| ()=>globalThis.__townLandmarkPainter?.districtReady?.() ?? false
+fn town_district_ready() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "__townLandmarkPainter"),
+          "districtReady",
+          [],
+        ),
+        () => @bridge.value(false),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_landmark_draw(
+fn town_landmark_draw(
   context : @dom.CanvasRenderingContext2D,
   depth : Int32,
   camera_x : Double,
@@ -441,11 +607,45 @@ extern "js" fn town_landmark_draw(
   seconds : Double,
   reduced : Bool,
   hour : Double,
-) -> Unit =
-  #| (ctx,depth,cx,cy,z,w,h,sec,reduced,hour)=>globalThis.__townLandmarkPainter?.draw(ctx,depth,cx,cy,z,w,h,sec,reduced,hour)
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_ctx : @bridge.V,
+        v_depth : @bridge.V,
+        v_cx : @bridge.V,
+        v_cy : @bridge.V,
+        v_z : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+        v_sec : @bridge.V,
+        v_reduced : @bridge.V,
+        v_hour : @bridge.V,
+      ) => {
+        @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "__townLandmarkPainter"),
+          "draw",
+          [v_ctx, v_depth, v_cx, v_cy, v_z, v_w, v_h, v_sec, v_reduced, v_hour],
+        )
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(depth),
+        @bridge.value(camera_x),
+        @bridge.value(camera_y),
+        @bridge.value(zoom),
+        @bridge.value(width),
+        @bridge.value(height),
+        @bridge.value(seconds),
+        @bridge.value(reduced),
+        @bridge.value(hour),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_landmark_draw_route(
+fn town_landmark_draw_route(
   context : @dom.CanvasRenderingContext2D,
   points : String,
   position : String,
@@ -456,8 +656,53 @@ extern "js" fn town_landmark_draw_route(
   width : Int32,
   height : Int32,
   draw_agent : (Double, Double) -> Unit,
-) -> Unit =
-  #| (ctx,points,position,progress,cx,cy,z,w,h,drawAgent)=>globalThis.__townLandmarkPainter?.drawRoute(ctx,JSON.parse(points),JSON.parse(position),progress,cx,cy,z,w,h,drawAgent)
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_ctx : @bridge.V,
+        v_points : @bridge.V,
+        v_position : @bridge.V,
+        v_progress : @bridge.V,
+        v_cx : @bridge.V,
+        v_cy : @bridge.V,
+        v_z : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+        v_draw_agent : @bridge.V,
+      ) => {
+        @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "__townLandmarkPainter"),
+          "drawRoute",
+          [
+            v_ctx,
+            @bridge.call(@bridge.global("JSON"), "parse", [v_points]),
+            @bridge.call(@bridge.global("JSON"), "parse", [v_position]),
+            v_progress,
+            v_cx,
+            v_cy,
+            v_z,
+            v_w,
+            v_h,
+            v_draw_agent,
+          ],
+        )
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(points),
+        @bridge.value(position),
+        @bridge.value(progress),
+        @bridge.value(camera_x),
+        @bridge.value(camera_y),
+        @bridge.value(zoom),
+        @bridge.value(width),
+        @bridge.value(height),
+        @bridge.value(draw_agent),
+      ],
+    ),
+  )
+}
 
 ///|
 fn town_landmark_draw_walker(

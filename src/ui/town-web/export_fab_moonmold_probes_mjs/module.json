@@ -1,0 +1,16 @@
+{
+  "name": "export_fab_moonmold_probes_mjs",
+  "path": "scripts/export-fab-moonmold-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0"
+  ],
+  "deferred": [
+    "./fab-moonmold.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

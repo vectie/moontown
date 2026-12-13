@@ -36,13 +36,53 @@ fn advanced_integer_needs_attention(value : String, max~ : Int32) -> Bool {
 
 ///|
 /// Optional Pack tools remain reachable before deferred bootstrap finishes.
-extern "js" fn open_advanced_pack_tools() -> Unit =
-  #| () => {
-  #|   import('./pack_bridge_panel.js').then(module => {
-  #|     module.installPackBridgePanel();
-  #|     document.querySelector('[data-pack-bridge-panel="launch"]')?.click();
-  #|   }).catch(() => {
-  #|     const button = document.getElementById('town-pack-tools-open');
-  #|     if (button) button.textContent = '扩展工具未载入 · 点击重试';
-  #|   });
-  #| }
+fn open_advanced_pack_tools() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.call(
+          @bridge.call(
+            @bridge.call(@bridge.global("globalThis"), "__moonTownLoadPanel", []),
+            "then",
+            [
+              @bridge.value((v_module : @bridge.V) => {
+                @bridge.call(v_module, "installPackBridgePanel", []) |> ignore
+                @bridge.method_if(
+                  @bridge.call(@bridge.global("document"), "querySelector", [
+                    @bridge.value("[data-pack-bridge-panel=\"launch\"]"),
+                  ]),
+                  "click",
+                  [],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [
+            @bridge.value(() => {
+              let v_button : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "getElementById",
+                [@bridge.value("town-pack-tools-open")],
+              )
+              if @bridge.truth(v_button) {
+                @bridge.put(
+                  v_button,
+                  "textContent",
+                  @bridge.value("扩展工具未载入 · 点击重试"),
+                )
+                |> ignore
+              }
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}

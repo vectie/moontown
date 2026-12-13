@@ -27,8 +27,32 @@ fn imported_table_fixture(
 }
 
 ///|
-extern "js" fn table_test_digest(value : String) -> String =
-  #| value => require("node:crypto").createHash("sha256").update(value, "utf8").digest("hex")
+fn table_test_digest(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(
+          @bridge.call(
+            @bridge.invoke(
+              @bridge.loader(
+                @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+                "/package.json",
+              ),
+              [@bridge.value("node:crypto")],
+            ),
+            "createHash",
+            [@bridge.value("sha256")],
+          ),
+          "update",
+          [v_value, @bridge.value("utf8")],
+        ),
+        "digest",
+        [@bridge.value("hex")],
+      )
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 test "table workflow renders quoted CSV pages searches exports all matches and keeps raw download" {

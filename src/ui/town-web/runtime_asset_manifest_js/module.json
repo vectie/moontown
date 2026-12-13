@@ -1,0 +1,38 @@
+{
+  "name": "runtime_asset_manifest_js",
+  "path": "src/ui/rabbita-town/runtime_asset_manifest.js",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "existsSync": "existsSync"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readdir": "readdir",
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    }
+  ],
+  "exports": [
+    "KNOWLEDGE_DOMAIN_CATALOG_SOURCE",
+    "KNOWLEDGE_DOMAIN_CATALOG_TARGET",
+    "resolveRuntimeAssetPath",
+    "runtimeAssetPaths",
+    "AUTHORING_ONLY_ASSET_SEGMENTS"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

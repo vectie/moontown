@@ -2,20 +2,21 @@
 
 Standalone, draggable MoonRend studies of 未来中心, 未来视界, 未来科学城东路桥 and 未来科学城路桥. The preserved models are also available through the town's map portal.
 
-MoonBit in `src/models/` owns the geometry, proportions and scene composition. The browser adapter translates those commands to MoonRend geometry, materials and instanced batches.
+MoonBit in `src/models/` owns the geometry, proportions and scene composition. The [MoonBit browser adapter](../town-web/README.md) translates those commands to MoonRend geometry, materials and instanced batches.
 
 ## Build and open
 
 From the repository root:
 
 ```sh
+moon run scripts/build-web.mbtx
 moon -C src/ui/landmark-studio check
 moon -C src/ui/landmark-studio test
 moon -C src/ui/landmark-studio info
 moon -C src/ui/landmark-studio fmt
 moon -C src/ui/landmark-studio build --target js --release
 moon run scripts/assemble-landmark-studio.mbtx
-python3 -m http.server 17843 --bind 127.0.0.1 --directory src/ui/landmark-studio/web
+moon run scripts/serve-landmark-studio.mbtx
 ```
 
 Open `http://127.0.0.1:17843/index.html`. The port is loopback-only. Stop the preview server with Ctrl-C in its terminal. The generated `web/models.js` is ignored; rerun build and assembly after changing model source. No production build or server modification is needed.

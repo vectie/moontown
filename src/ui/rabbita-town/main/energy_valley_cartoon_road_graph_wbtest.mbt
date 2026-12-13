@@ -1,40 +1,173 @@
 ///|
-extern "js" fn install_cartoon_road_graph_test_fixture() -> Unit =
-  #| () => {
-  #|   const points = [
-  #|     { id: "a", xMillis: 10000, yMillis: 10000 },
-  #|     { id: "b", xMillis: 30000, yMillis: 10000 },
-  #|     { id: "c", xMillis: 30000, yMillis: 30000 },
-  #|     { id: "d", xMillis: 10000, yMillis: 30000 },
-  #|   ];
-  #|   const edge = (id, from, to, pathMillis) => ({
-  #|     id, from, to, pathMillis, confidence: "high", bridgeSpans: [],
-  #|   });
-  #|   globalThis.__moontownEnergyValleyOsmBlockGraph = {
-  #|     schema: "moontown.energy-valley.osm_block_graph.v1",
-  #|     metrics: { intersections: 4 },
-  #|     points,
-  #|     graph: {
-  #|       routingNodes: [],
-  #|       edges: [
-  #|         edge("ab", "a", "b", [[10000, 10000], [30000, 10000]]),
-  #|         edge("bc", "b", "c", [[30000, 10000], [30000, 30000]]),
-  #|         edge("cd", "c", "d", [[30000, 30000], [10000, 30000]]),
-  #|         edge("da", "d", "a", [[10000, 30000], [10000, 10000]]),
-  #|       ],
-  #|     },
-  #|   };
-  #|   globalThis.__moontownEnergyValleyOsmBlockGraphValidated = true;
-  #|   delete globalThis.__moontownEnergyValleyCartoonRoadGraph;
-  #| }
+fn install_cartoon_road_graph_test_fixture() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_points : @bridge.V = @bridge.list([
+          @bridge.object([
+            ("id", @bridge.value("a")),
+            ("xMillis", @bridge.value(10000)),
+            ("yMillis", @bridge.value(10000)),
+          ]),
+          @bridge.object([
+            ("id", @bridge.value("b")),
+            ("xMillis", @bridge.value(30000)),
+            ("yMillis", @bridge.value(10000)),
+          ]),
+          @bridge.object([
+            ("id", @bridge.value("c")),
+            ("xMillis", @bridge.value(30000)),
+            ("yMillis", @bridge.value(30000)),
+          ]),
+          @bridge.object([
+            ("id", @bridge.value("d")),
+            ("xMillis", @bridge.value(10000)),
+            ("yMillis", @bridge.value(30000)),
+          ]),
+        ])
+        let v_edge : @bridge.V = @bridge.value((
+          v_id : @bridge.V,
+          v_from : @bridge.V,
+          v_to : @bridge.V,
+          v_path_millis : @bridge.V,
+        ) => {
+          @bridge.object([
+            ("id", v_id),
+            ("from", v_from),
+            ("to", v_to),
+            ("pathMillis", v_path_millis),
+            ("confidence", @bridge.value("high")),
+            ("bridgeSpans", @bridge.list([])),
+          ])
+        })
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraph",
+          @bridge.object([
+            (
+              "schema",
+              @bridge.value("moontown.energy-valley.osm_block_graph.v1"),
+            ),
+            ("metrics", @bridge.object([("intersections", @bridge.value(4))])),
+            ("points", v_points),
+            (
+              "graph",
+              @bridge.object([
+                ("routingNodes", @bridge.list([])),
+                (
+                  "edges",
+                  @bridge.list([
+                    @bridge.invoke(v_edge, [
+                      @bridge.value("ab"),
+                      @bridge.value("a"),
+                      @bridge.value("b"),
+                      @bridge.list([
+                        @bridge.list([
+                          @bridge.value(10000),
+                          @bridge.value(10000),
+                        ]),
+                        @bridge.list([
+                          @bridge.value(30000),
+                          @bridge.value(10000),
+                        ]),
+                      ]),
+                    ]),
+                    @bridge.invoke(v_edge, [
+                      @bridge.value("bc"),
+                      @bridge.value("b"),
+                      @bridge.value("c"),
+                      @bridge.list([
+                        @bridge.list([
+                          @bridge.value(30000),
+                          @bridge.value(10000),
+                        ]),
+                        @bridge.list([
+                          @bridge.value(30000),
+                          @bridge.value(30000),
+                        ]),
+                      ]),
+                    ]),
+                    @bridge.invoke(v_edge, [
+                      @bridge.value("cd"),
+                      @bridge.value("c"),
+                      @bridge.value("d"),
+                      @bridge.list([
+                        @bridge.list([
+                          @bridge.value(30000),
+                          @bridge.value(30000),
+                        ]),
+                        @bridge.list([
+                          @bridge.value(10000),
+                          @bridge.value(30000),
+                        ]),
+                      ]),
+                    ]),
+                    @bridge.invoke(v_edge, [
+                      @bridge.value("da"),
+                      @bridge.value("d"),
+                      @bridge.value("a"),
+                      @bridge.list([
+                        @bridge.list([
+                          @bridge.value(10000),
+                          @bridge.value(30000),
+                        ]),
+                        @bridge.list([
+                          @bridge.value(10000),
+                          @bridge.value(10000),
+                        ]),
+                      ]),
+                    ]),
+                  ]),
+                ),
+              ]),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraphValidated",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyCartoonRoadGraph",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn clear_cartoon_road_graph_test_fixture() -> Unit =
-  #| () => {
-  #|   delete globalThis.__moontownEnergyValleyOsmBlockGraph;
-  #|   delete globalThis.__moontownEnergyValleyOsmBlockGraphValidated;
-  #|   delete globalThis.__moontownEnergyValleyCartoonRoadGraph;
-  #| }
+fn clear_cartoon_road_graph_test_fixture() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraph",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraphValidated",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyCartoonRoadGraph",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "cartoon graph preserves every reviewed intersection and routed edge" {

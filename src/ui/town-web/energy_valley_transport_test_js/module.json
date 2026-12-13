@@ -1,0 +1,41 @@
+{
+  "name": "energy_valley_transport_test_js",
+  "path": "src/ui/rabbita-town/energy_valley_transport.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./energy_valley_transport.js",
+      "items": {
+        "ENERGY_VALLEY_TRANSPORT_MAX_BYTES": "ENERGY_VALLEY_TRANSPORT_MAX_BYTES",
+        "energyValleyTransportPayloadSha256": "energyValleyTransportPayloadSha256",
+        "loadEnergyValleyTransport": "loadEnergyValleyTransport",
+        "validateEnergyValleyTransport": "validateEnergyValleyTransport",
+        "validateEnergyValleyTransportStructure": "validateEnergyValleyTransportStructure"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

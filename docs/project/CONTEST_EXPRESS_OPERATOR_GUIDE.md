@@ -52,6 +52,18 @@ Metric scores are the weighted mean of baseline ratios times 100: lower-is-bette
 
 ## MoonBook and MoonClaw
 
+For a Book-authored competition, download a release draft from **Mayor desk** and keep the file at `books/contest-event-<competition-id>/competition.json` in the active suite workspace. Keep that Book in its own private repo if you want source control. The release file includes evaluator information and private guidance.
+
+Edit the Book's release file and assign a new version. Upload the exact file under **Competition MoonBook**, check its event ID and version, and select **Publish Book revision**. The first revision opens the competition after the existing readiness checks pass. Later releases apply the usual amendment rules and require the previously active release digest. The ledger saves the digest, version, and revision and keeps the exact release privately. Publish announcements from the Book with a unique `book-` ID, title, and body. The ledger supplies the publication time.
+
+Build and register the independent reader from the MoonTown checkout using the MoonBook checkout path.
+
+```sh
+moon run scripts/publish-competition-book.mbtx BOOK_ROOT MOONBOOK_SOURCE
+```
+
+The publisher checks that the source matches the active digest and writes a reader with the public brief, rules, calendar, FAQ, updates, and approved results. It links back to that specific competition for participation and live rankings. Run the publisher again to refresh the results snapshot. The Book's site contains public fields from the ledger. Keep source files and private archival records in their respective protected workspaces.
+
 Every ledger commit attempts to materialize a private event book and a separate private team book alongside the ledger (`hackathons.json.books`). The companion `hackathons.json.moonbooks.json` catalog uses the existing MoonBook catalog contract. Brief and program history, submissions, evaluations, appeals, and executable receipt events remain recoverable there. Team research pages are retained rather than overwritten. The Mayor sees a revisioned synchronization status and can retry reconstruction without duplicating the committed ledger action.
 
 Event books include the existing civic contest coaching skill identity, a Contest Express MoonClaw review profile, and the `wiki/reviews/contest-submissions.md` queue. These support coaching and evidence recommendations. Official process measurements use the registered Town background worker, and official scores remain subject to evaluator approval. The workspace scaffold does not claim that a MoonClaw agent has completed a review or that the full external MoonBook rendering engine has run.

@@ -1,0 +1,32 @@
+{
+  "name": "account_management_test_js",
+  "path": "src/ui/rabbita-town/account_management.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./account_management.js",
+      "items": {
+        "systemSettingsShape": "systemSettingsShape",
+        "validateSystemSettingRelationships": "validateSystemSettingRelationships"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

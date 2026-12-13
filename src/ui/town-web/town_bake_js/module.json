@@ -1,0 +1,30 @@
+{
+  "name": "town_bake_js",
+  "path": "src/ui/landmark-studio/web/town-bake.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./scene-adapter.js",
+      "items": {
+        "buildStudy": "buildStudy",
+        "createMaterials": "createMaterials"
+      }
+    }
+  ],
+  "exports": [
+    "bakeTiles"
+  ],
+  "deferred": [
+    "./models.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

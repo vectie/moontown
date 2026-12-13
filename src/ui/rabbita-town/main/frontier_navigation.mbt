@@ -1,7 +1,30 @@
 ///|
 /// Opt-in exterior expansion. The accepted core is always rendered unchanged.
-extern "js" fn frontier_requested() -> Bool =
-  #| () => new URLSearchParams(globalThis.location?.search || '').get('frontier') === '1'
+fn frontier_requested() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.call(
+            @bridge.construct(@bridge.global("URLSearchParams"), [
+              @bridge.alternative(
+                @bridge.get(
+                  @bridge.get(@bridge.global("globalThis"), "location"),
+                  "search",
+                ),
+                () => @bridge.value(""),
+              ),
+            ]),
+            "get",
+            [@bridge.value("frontier")],
+          ),
+          @bridge.value("1"),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 let frontier_seed = 20261028

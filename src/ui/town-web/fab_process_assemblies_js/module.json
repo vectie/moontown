@@ -1,0 +1,21 @@
+{
+  "name": "fab_process_assemblies_js",
+  "path": "src/ui/landmark-studio/web/fab-process-assemblies.js",
+  "imports": [
+    {
+      "source": "./fab-assembly-hardware.js?v=1",
+      "items": {
+        "addAssembly": "addAssembly"
+      }
+    }
+  ],
+  "exports": [
+    "buildProcessAssemblies"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

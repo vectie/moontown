@@ -1,0 +1,287 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/crypto",
+  "moonbitlang/x/time",
+}
+----
+
+///|
+fn field(record : Json, key : String) -> Json {
+  if record is Object(fields) {
+    fields.get(key).unwrap_or(Json::null())
+  } else {
+    Json::null()
+  }
+}
+
+///|
+fn items(record : Json, key : String) -> Array[Json] {
+  if field(record, key) is Array(values) {
+    values
+  } else {
+    []
+  }
+}
+
+///|
+fn string(record : Json, key : String) -> String {
+  if field(record, key) is String(value) {
+    value
+  } else {
+    ""
+  }
+}
+
+///|
+fn escape(value : String) -> String {
+  value
+  .replace_all(old="&", new="&amp;")
+  .replace_all(old="<", new="&lt;")
+  .replace_all(old=">", new="&gt;")
+  .replace_all(old="\"", new="&quot;")
+}
+
+///|
+fn text(record : Json, key : String) -> String {
+  escape(string(record, key))
+}
+
+///|
+fn number(record : Json, key : String) -> String {
+  if field(record, key) is Number(value, ..) {
+    value.to_string()
+  } else {
+    ""
+  }
+}
+
+///|
+fn utc(record : Json, key : String) -> String raise {
+  let millis : UInt64 = @json.from_json(field(record, key))
+  let date = @time.PlainDateTime::from_unix_second(
+    (millis / 1000UL).reinterpret_as_int64(),
+    0,
+    @time.utc_offset,
+  )
+  date.to_string().replace_all(old="T", new=" ") + " UTC"
+}
+
+///|
+fn competition_page(
+  brief : Json,
+  program : Json,
+  receipt : Json,
+  state : Json,
+) -> String raise {
+  let id = string(brief, "id")
+  let title = text(brief, "name")
+  let version = text(receipt, "version")
+  let official = "/contest-express/hackathons?event=" + id
+  let page = StringBuilder()
+  let head =
+    #|<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    #|<style>body{font:1rem/1.6 system-ui,sans-serif;color:#1c2824;background:#f7f9f7;margin:0}main{max-width:48rem;padding:2.5rem 1.25rem;margin:auto}h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,6vw,3rem);margin:.3em 0}section{border-top:1px solid #a7b5ac;margin-top:2rem}a{color:#125c43;text-underline-offset:.25em}p{white-space:pre-line}li{margin-bottom:.4rem}dt{font-weight:600}dd{margin:0 0 .6rem}em{font-style:normal;color:#42594d}</style>
+  page.write_string(head)
+  page.write_string(
+    "<title>\{title}</title><main><header><h1>\{title}</h1><p>\{text(program, "organizer")} · Book \{version}</p><a href=\"\{official}\">Open in Contest Express</a></header>",
+  )
+  page.write_string(
+    "<section><h2>Brief</h2><p>\{text(brief, "topic")}</p><p>\{text(brief, "scope")}</p><h3>Possibility wiki</h3><p>\{text(brief, "possibility_wiki")}</p><h3>Solution prompt</h3><p>\{text(brief, "first_person_solution")}</p></section>",
+  )
+  page.write_string("<section><h2>Calendar and rules</h2><dl>")
+  for
+    (label, record, key) in [
+      ("Registration opens", program, "registration_open_ms"),
+      ("Registration closes", program, "registration_close_ms"),
+      ("Submissions open", program, "submission_open_ms"),
+      ("Submission deadline", brief, "deadline_ms"),
+      ("Review closes", program, "review_close_ms"),
+    ] {
+    page.write_string("<dt>\{label}</dt><dd>\{utc(record, key)}</dd>")
+  }
+  page.write_string(
+    "</dl><p>Organizer time zone: \{text(program, "timezone")}. Up to \{number(program, "max_team_size")} people per team and \{number(program, "daily_submission_limit")} submissions per team each day. Quotas reset at 00:00 UTC.</p></section>",
+  )
+  let tracks = items(program, "tracks")
+  page.write_string("<section><h2>Tracks</h2>")
+  for track in tracks {
+    page.write_string(
+      "<h3>\{text(track, "name")}</h3><p>\{text(track, "description")}</p>",
+    )
+    for material in items(track, "required_materials") {
+      if material is String(value) {
+        page.write_string("<p>Required material: \{escape(value)}</p>")
+      }
+    }
+  }
+  page.write_string(
+    "<p><a href=\"\{official}#tracks\">Scoring criteria and submission materials</a></p></section>",
+  )
+  let faq = items(program, "faq")
+  if !faq.is_empty() {
+    page.write_string("<section><h2>FAQ</h2>")
+    for item in faq {
+      page.write_string(
+        "<h3>\{text(item, "question")}</h3><p>\{text(item, "answer")}</p>",
+      )
+    }
+    page.write_string("</section>")
+  }
+  let announcements = items(program, "announcements")
+  if !announcements.is_empty() {
+    page.write_string("<section><h2>Announcements</h2>")
+    for item in announcements.rev_iter() {
+      page.write_string(
+        "<h3>\{text(item, "title")}</h3><p>\{text(item, "body")}</p>",
+      )
+    }
+    page.write_string("</section>")
+  }
+  page.write_string("<section><h2>Approved results</h2>")
+  let boards = field(state, "competition_boards")
+  let mut has_results = false
+  for track in tracks {
+    let entries = items(boards, id + ":" + string(track, "id"))
+    if !entries.is_empty() {
+      has_results = true
+      page.write_string("<h3>\{text(track, "name")}</h3><ol>")
+      for entry in entries {
+        page.write_string(
+          "<li value=\"\{number(entry, "rank")}\">\{text(entry, "team_name")} · \{number(entry, "score")}</li>",
+        )
+      }
+      page.write_string("</ol>")
+    }
+  }
+  if !has_results {
+    page.write_string(
+      "<p>No approved results when this Book was published.</p>",
+    )
+  }
+  page.write_string(
+    "<p><a href=\"\{official}#leaderboard\">Latest official results</a></p></section><footer><em>Published from Contest Express ledger revision \{number(state, "revision")}.</em></footer></main>",
+  )
+  page.to_string()
+}
+
+///|
+async fn create_source_if_missing(path : String, contents : String) -> Unit {
+  if !@fs.exists(path) {
+    @fs.write_file(path, contents, permission=0o600)
+  }
+}
+
+///|
+async fn main {
+  let (directory, moonbook, origin) = match @env.args()[1:] {
+    [directory, moonbook] => (directory, moonbook, "http://127.0.0.1:17842")
+    [directory, moonbook, origin] => (directory, moonbook, origin)
+    _ =>
+      fail(
+        "Usage: moon run scripts/publish-competition-book.mbtx BOOK_ROOT MOONBOOK_SOURCE [TOWN_ORIGIN]",
+      )
+  }
+  let root = @fs.realpath(directory)
+  let release = @fs.read_file(root + "/competition.json").text()
+  let source = @json.parse(release)
+  let id = string(field(source, "brief"), "id")
+  let book_id = "contest-event-" + id
+  guard !id.is_empty() &&
+    id.length() <= 64 &&
+    id
+    .iter()
+    .all(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') &&
+    root.has_suffix("/books/" + book_id) &&
+    string(source, "schema") == "moonbook.competition.v1" &&
+    string(source, "book_id") == book_id else {
+    fail(
+      "Place competition.json in the competition's own workspace under books/" +
+      book_id,
+    )
+  }
+  let response = @shell.Cmd("curl", [
+    "--fail-with-body",
+    "--silent",
+    "--show-error",
+    "--max-time",
+    "10",
+    origin + "/api/contest-express/hackathons",
+  ]).output(timeout_ms=12000, max_output_bytes=16 * 1024 * 1024)
+  guard response.exit_code() == 0 else {
+    fail("Could not read the Contest Express ledger")
+  }
+  let state = @json.parse(response.stdout())
+  let digest = @crypto.bytes_to_hex_string(
+    @crypto.sha256(@utf8.encode(release)),
+  )
+  guard items(state, "book_publications")
+    .rev_iter()
+    .find_first(item => string(item, "challenge_id") == id)
+    is Some(receipt) &&
+    string(receipt, "sha256") == digest &&
+    items(state, "challenges")
+    .iter()
+    .find_first(item => {
+      string(item, "id") == id &&
+      field(item, "published") == Json::boolean(true)
+    })
+    is Some(brief) &&
+    items(state, "programs")
+    .iter()
+    .find_first(item => string(item, "challenge_id") == id)
+    is Some(program) else {
+    fail(
+      "Publish this exact competition.json revision from the Mayor workspace first",
+    )
+  }
+  let title = string(brief, "name")
+  let config : Json = {
+    "book_id": book_id,
+    "book_type": "competition-book",
+    "title": title,
+    "purpose": "Competition brief, rules, announcements, and approved results",
+    "workspace_root": root,
+    "tags": ["competition", "contest-express"],
+  }
+  create_source_if_missing(
+    root + "/book.json",
+    config.stringify(indent=2) + "\n",
+  )
+  create_source_if_missing(
+    root + "/book.toml",
+    "[book]\ntitle = " +
+    Json::string(title).stringify() +
+    "\nsrc = \"wiki\"\n\n[build]\nbuild-dir = \"book\"\n",
+  )
+  for relative in ["wiki", "site/generated"] {
+    let path = root + "/" + relative
+    if !@fs.exists(path) {
+      @fs.mkdir(path, recursive=true)
+    }
+  }
+  create_source_if_missing(
+    root + "/wiki/SUMMARY.md",
+    "# Summary\n\n- [Competition](index.md)\n",
+  )
+  create_source_if_missing(
+    root + "/wiki/index.md",
+    "# Competition\n\nEdit competition.json to prepare the next release. Published rules and approved results are available in the Book's site.\n",
+  )
+  create_source_if_missing(
+    root + "/book-site.json",
+    "{\"schema\":\"moonbook.site.v1\",\"entry\":\"competition.html\"}\n",
+  )
+  @fs.write_file(
+    root + "/site/generated/competition.html",
+    competition_page(brief, program, receipt, state),
+  )
+  @shell.Cmd("moon", [
+    "run", "scripts/publish-book-site.mbtx", root, moonbook, origin,
+  ]).run()
+}

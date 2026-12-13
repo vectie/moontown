@@ -1,0 +1,89 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn slug(text : String) -> Bool {
+  !text.is_empty() &&
+  text
+  .iter()
+  .all(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')
+}
+
+///|
+async fn main {
+  let (book, moonbook, origin) = match @env.args()[1:] {
+    [book, moonbook] => (book, moonbook, "http://127.0.0.1:17842")
+    [book, moonbook, origin] => (book, moonbook, origin)
+    _ =>
+      fail(
+        "Usage: moon run scripts/publish-book-site.mbtx BOOK_ROOT MOONBOOK_SOURCE [TOWN_ORIGIN]",
+      )
+  }
+  let root = @fs.realpath(book)
+  let manifest_json = @json.parse(@fs.read_file(root + "/book.json").text())
+  guard manifest_json is Object(fields) &&
+    fields.get("book_id") is Some(String(id)) &&
+    slug(id) &&
+    root.has_suffix("/books/" + id) else {
+    fail("book.json must identify this Book in its registered workspace")
+  }
+  let registration_fields = fields.copy()
+  registration_fields["workspace_root"] = Json::string(root)
+  let config = Json::object(registration_fields).stringify()
+  let manifest = @json.parse(@fs.read_file(root + "/book-site.json").text())
+  guard manifest is { "schema": "moonbook.site.v1", "entry": String(entry), .. } &&
+    entry.has_suffix(".html") &&
+    entry != "index.html" &&
+    slug(entry[:entry.length() - 5].to_owned()) else {
+    fail("A Book site needs an authored HTML entry in site/generated")
+  }
+  guard @fs.kind(root + "/site/generated/" + entry, follow_symlink=false)
+    is Regular else {
+    fail("The Book site entry must be a regular file")
+  }
+  @shell.Cmd("moonbook", ["build", root], cwd=moonbook).run()
+  let site = root + "/book/site/generated/"
+  let rendered = @fs.read_file(site + entry).text()
+  guard !rendered.trim().is_empty() else {
+    fail("The Book site entry is empty")
+  }
+  // The generated index is MoonTown's existing Open book entry point.
+  @fs.write_file(site + "index.html", rendered)
+  let registration = @shell.Cmd(
+    "curl",
+    [
+      "--fail-with-body",
+      "--silent",
+      "--show-error",
+      "--max-time",
+      "10",
+      "--header",
+      "Content-Type: application/json",
+      "--data-binary",
+      "@-",
+      origin + "/api/book-registrations",
+    ],
+    stdin=Text(config),
+  ).output(timeout_ms=12000, max_output_bytes=65536)
+  guard registration.exit_code() == 0 &&
+    @json.parse(registration.stdout())
+    is { "ok": true, "book_id": String(registered), .. } &&
+    registered == id else {
+    fail("MoonTown registration failed: " + registration.stdout())
+  }
+  let url = origin + "/book-output/" + id + "/book/site/generated/index.html"
+  let served = @shell.Cmd("curl", [
+    "--fail-with-body", "--silent", "--show-error", "--max-time", "10", url,
+  ]).output(timeout_ms=12000, max_output_bytes=2 * 1024 * 1024)
+  guard served.exit_code() == 0 && served.stdout() == rendered else {
+    fail("MoonTown did not serve the selected Book entry")
+  }
+  println(url)
+}

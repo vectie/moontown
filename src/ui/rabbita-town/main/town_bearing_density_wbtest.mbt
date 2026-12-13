@@ -67,8 +67,23 @@ test "compact houses share gardens but walls never enter another building apron"
 }
 
 ///|
-extern "js" fn town_density_fixture_text(name : String) -> String =
-  #| name => process.getBuiltinModule('fs').readFileSync('../assets/tilemap/' + name, 'utf8')
+fn town_density_fixture_text(name : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_name : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [
+          @bridge.add(@bridge.value("../assets/tilemap/"), v_name),
+          @bridge.value("utf8"),
+        ],
+      )
+    }),
+    [@bridge.value(name)],
+  ).cast()
+}
 
 ///|
 test "density admission respects the actual bank-calibrated Wenyu road and terrain masks" {

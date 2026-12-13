@@ -2,5 +2,8 @@ import {
 }
 
 import {
+  "vectie/moontown-web/bridge",
   "moonbitlang/core/json",
 } for "wbtest"
+
+supported_targets = "js"

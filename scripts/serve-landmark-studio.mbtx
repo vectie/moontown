@@ -1,0 +1,75 @@
+----
+import {
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/async@0.22.11/socket",
+  "moonbitlang/async@0.22.11/fs",
+}
+----
+
+///|
+fn mime(path : String) -> String? {
+  match path {
+    [.., .. ".html"] => Some("text/html; charset=utf-8")
+    [.., .. ".css"] => Some("text/css; charset=utf-8")
+    [.., .. ".js"] => Some("text/javascript; charset=utf-8")
+    [.., .. ".json"] => Some("application/json")
+    [.., .. ".bin"] => Some("application/octet-stream")
+    [.., .. ".png"] => Some("image/png")
+    [.., .. ".webp"] => Some("image/webp")
+    [.., .. ".jpg"] => Some("image/jpeg")
+    _ => None
+  }
+}
+
+///|
+async fn main {
+  let root = @fs.realpath("src/ui/landmark-studio/web")
+  let address = "127.0.0.1:17843"
+  let server = @http.Server(@socket.Addr::parse(address), headers={
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  })
+  defer server.close()
+  println("Landmark preview http://" + address + "/index.html")
+  server.run_forever(allow_failure=true, max_connections=24) <| ((req, _, conn) => {
+    guard req.headers.get("Host") == Some(address) else {
+      conn.send_response(403, "Forbidden")
+      return conn.end_response()
+    }
+    guard req.meth is Get || req.meth is Head else {
+      conn.send_response(405, "Method Not Allowed", extra_headers={
+        "Allow": "GET, HEAD",
+      })
+      return conn.end_response()
+    }
+    let path = if req.path.find("?") is Some(i) {
+      req.path[:i].to_owned()
+    } else {
+      req.path
+    }
+    let file = if path == "/" { "/index.html" } else { path }
+    guard file.has_prefix("/") &&
+      !file.contains("/.") &&
+      !file.contains("%") &&
+      !file.contains("\\") &&
+      mime(file) is Some(content) else {
+      conn.send_response(404, "Not Found")
+      return conn.end_response()
+    }
+    let resolved = @fs.realpath(root + file) catch { _ => "" }
+    guard resolved.has_prefix(root + "/") && @fs.kind(resolved) is Regular else {
+      conn.send_response(404, "Not Found")
+      return conn.end_response()
+    }
+    let stream = @fs.open(resolved, mode=ReadOnly)
+    defer stream.close()
+    conn.send_response(200, "OK", extra_headers={
+      "Content-Type": content,
+      "Content-Length": stream.size().to_string(),
+    })
+    if req.meth is Get {
+      conn.write_reader(stream)
+    }
+    conn.end_response()
+  })
+}

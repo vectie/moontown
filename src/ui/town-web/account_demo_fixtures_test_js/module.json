@@ -1,0 +1,31 @@
+{
+  "name": "account_demo_fixtures_test_js",
+  "path": "src/ui/rabbita-town/account_demo_fixtures.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./account_demo_fixtures.js",
+      "items": {
+        "ACCOUNT_DEMO_FIXTURES": "ACCOUNT_DEMO_FIXTURES"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

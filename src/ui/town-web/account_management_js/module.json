@@ -1,0 +1,16 @@
+{
+  "name": "account_management_js",
+  "path": "src/ui/rabbita-town/account_management.js",
+  "imports": [],
+  "exports": [
+    "systemSettingsShape",
+    "validateSystemSettingRelationships",
+    "installAccountManagement"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -325,77 +325,993 @@ fn frontier_draw_edge_ground(
 }
 
 ///|
-extern "js" fn frontier_paint_edge_ground(
+fn frontier_paint_edge_ground(
   c : @dom.CanvasRenderingContext2D,
   cells : String,
   w : Int32,
   h : Int32,
-) -> Unit =
-  #| (c,raw,w,h)=>{const cam=globalThis.__moontownGoldenValleyCamera,z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);
-  #| for(const [x,y,t,a] of JSON.parse(raw)){c.globalAlpha=a*a*(3-2*a);const light=Math.sin(x*.061+y*.029)*3.5+Math.sin(y*.047-x*.019)*2.5;c.fillStyle=`rgb(${Math.round(171+light)},${Math.round(216+light)},${Math.round(94+light)})`;c.fillRect(x,y,1.02,1.02);}c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_raw : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+      ) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        for
+          item_140 in @bridge.entries(
+            @bridge.call(@bridge.global("JSON"), "parse", [v_raw]),
+          ) {
+          let group_150 : @bridge.V = item_140
+          let v_x : @bridge.V = @bridge.get(group_150, "0")
+          let v_y : @bridge.V = @bridge.get(group_150, "1")
+          let _v_t : @bridge.V = @bridge.get(group_150, "2")
+          let v_a : @bridge.V = @bridge.get(group_150, "3")
+          @bridge.put(
+            v_c,
+            "globalAlpha",
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(@bridge.number(v_a) * @bridge.number(v_a)),
+              ) *
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.value(3)) -
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.value(2)) * @bridge.number(v_a),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+          |> ignore
+          let v_light : @bridge.V = @bridge.add(
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.add(
+                    @bridge.value(
+                      @bridge.number(v_x) * @bridge.number(@bridge.value(0.061)),
+                    ),
+                    @bridge.value(
+                      @bridge.number(v_y) * @bridge.number(@bridge.value(0.029)),
+                    ),
+                  ),
+                ]),
+              ) *
+              @bridge.number(@bridge.value(3.5)),
+            ),
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_y) *
+                        @bridge.number(@bridge.value(0.047)),
+                      ),
+                    ) -
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_x) *
+                        @bridge.number(@bridge.value(0.019)),
+                      ),
+                    ),
+                  ),
+                ]),
+              ) *
+              @bridge.number(@bridge.value(2.5)),
+            ),
+          )
+          @bridge.put(
+            v_c,
+            "fillStyle",
+            @bridge.value(
+              "rgb(" +
+              @bridge.text(
+                @bridge.call(@bridge.global("Math"), "round", [
+                  @bridge.add(@bridge.value(171), v_light),
+                ]),
+              ) +
+              "," +
+              @bridge.text(
+                @bridge.call(@bridge.global("Math"), "round", [
+                  @bridge.add(@bridge.value(216), v_light),
+                ]),
+              ) +
+              "," +
+              @bridge.text(
+                @bridge.call(@bridge.global("Math"), "round", [
+                  @bridge.add(@bridge.value(94), v_light),
+                ]),
+              ) +
+              ")",
+            ),
+          )
+          |> ignore
+          @bridge.call(v_c, "fillRect", [
+            v_x,
+            v_y,
+            @bridge.value(1.02),
+            @bridge.value(1.02),
+          ])
+          |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(cells),
+        @bridge.value(w),
+        @bridge.value(h),
+      ],
+    ),
+  )
+}
 
 ///|
 /// Explicit even-odd cutout protects core pixels even when a long generated
 /// river, wide road stroke, or ground-cache padding spans the original extent.
-extern "js" fn frontier_clip_exterior(
+fn frontier_clip_exterior(
   c : @dom.CanvasRenderingContext2D,
   w : Int32,
   h : Int32,
-) -> Unit =
-  #| (c,w,h)=>{const cam=globalThis.__moontownGoldenValleyCamera,z=cam.z; c.save();c.beginPath();c.rect(-1,-1,w+2,h+2);
-  #| const ps=[[0,0],[256,0],[256,144],[0,144]].map(([x,y])=>[w/2+(32*(x-y)-cam.x)*z,h/2+(16*(x+y)-cam.y)*z]);
-  #| ps.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip('evenodd');}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_c : @bridge.V, v_w : @bridge.V, v_h : @bridge.V) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "rect", [
+          @bridge.value(-@bridge.number(@bridge.value(1))),
+          @bridge.value(-@bridge.number(@bridge.value(1))),
+          @bridge.add(v_w, @bridge.value(2)),
+          @bridge.add(v_h, @bridge.value(2)),
+        ])
+        |> ignore
+        let v_ps : @bridge.V = @bridge.call(
+          @bridge.list([
+            @bridge.list([@bridge.value(0), @bridge.value(0)]),
+            @bridge.list([@bridge.value(256), @bridge.value(0)]),
+            @bridge.list([@bridge.value(256), @bridge.value(144)]),
+            @bridge.list([@bridge.value(0), @bridge.value(144)]),
+          ]),
+          "map",
+          [
+            @bridge.value((arg_0 : @bridge.V) => {
+              let group_163 : @bridge.V = arg_0
+              let v_x : @bridge.V = @bridge.get(group_163, "0")
+              let v_y : @bridge.V = @bridge.get(group_163, "1")
+              @bridge.list([
+                @bridge.add(
+                  @bridge.value(
+                    @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(32)) *
+                            @bridge.number(
+                              @bridge.value(
+                                @bridge.number(v_x) - @bridge.number(v_y),
+                              ),
+                            ),
+                          ),
+                        ) -
+                        @bridge.number(@bridge.get(v_cam, "x")),
+                      ),
+                    ) *
+                    @bridge.number(v_z.val),
+                  ),
+                ),
+                @bridge.add(
+                  @bridge.value(
+                    @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(16)) *
+                            @bridge.number(@bridge.add(v_x, v_y)),
+                          ),
+                        ) -
+                        @bridge.number(@bridge.get(v_cam, "y")),
+                      ),
+                    ) *
+                    @bridge.number(v_z.val),
+                  ),
+                ),
+              ])
+            }),
+          ],
+        )
+        @bridge.call(v_ps, "forEach", [
+          @bridge.value((arg_0 : @bridge.V, v_i : @bridge.V) => {
+            let group_233 : @bridge.V = arg_0
+            let v_x : @bridge.V = @bridge.get(group_233, "0")
+            let v_y : @bridge.V = @bridge.get(group_233, "1")
+            if @bridge.truth(v_i) {
+              @bridge.call(v_c, "lineTo", [v_x, v_y])
+            } else {
+              @bridge.call(v_c, "moveTo", [v_x, v_y])
+            }
+          }),
+        ])
+        |> ignore
+        @bridge.call(v_c, "closePath", []) |> ignore
+        @bridge.call(v_c, "clip", [@bridge.value("evenodd")]) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(c), @bridge.value(w), @bridge.value(h)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn frontier_paint_lawn(
+fn frontier_paint_lawn(
   c : @dom.CanvasRenderingContext2D,
   w : Int32,
   h : Int32,
   color : String,
-) -> Unit =
-  #| (c,w,h,color)=>{c.fillStyle=color;c.fillRect(0,0,w,h);}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+        v_color : @bridge.V,
+      ) => {
+        @bridge.put(v_c, "fillStyle", v_color) |> ignore
+        @bridge.call(v_c, "fillRect", [
+          @bridge.value(0),
+          @bridge.value(0),
+          v_w,
+          v_h,
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(w),
+        @bridge.value(h),
+        @bridge.value(color),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn frontier_paint_meadow(
+fn frontier_paint_meadow(
   c : @dom.CanvasRenderingContext2D,
   patches : String,
   w : Int32,
   h : Int32,
-) -> Unit =
-  #| (c,raw,w,h)=>{const cam=globalThis.__moontownGoldenValleyCamera,z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);
-  #| for(const [x,y,value] of JSON.parse(raw)){if(value<=.1)continue;const d=Math.hypot(Math.max(0,-x,x-256),Math.max(0,-y,y-144)),g=c.createRadialGradient(x,y,0,x,y,20);g.addColorStop(0,`rgba(102,161,68,${Math.min(.28,value*.24)*Math.min(1,d/24)})`);g.addColorStop(1,'rgba(102,161,68,0)');c.fillStyle=g;c.fillRect(x-20,y-20,40,40);}c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_raw : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+      ) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        for
+          item_140 in @bridge.entries(
+            @bridge.call(@bridge.global("JSON"), "parse", [v_raw]),
+          ) {
+          let group_150 : @bridge.V = item_140
+          let v_x : @bridge.V = @bridge.get(group_150, "0")
+          let v_y : @bridge.V = @bridge.get(group_150, "1")
+          let v_value : @bridge.V = @bridge.get(group_150, "2")
+          if @bridge.truth(
+              @bridge.value(@bridge.compare(v_value, @bridge.value(0.1), "<=")),
+            ) {
+            continue
+          }
+          let v_d : @bridge.V = @bridge.call(@bridge.global("Math"), "hypot", [
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(0),
+              @bridge.value(-@bridge.number(v_x)),
+              @bridge.value(
+                @bridge.number(v_x) - @bridge.number(@bridge.value(256)),
+              ),
+            ]),
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(0),
+              @bridge.value(-@bridge.number(v_y)),
+              @bridge.value(
+                @bridge.number(v_y) - @bridge.number(@bridge.value(144)),
+              ),
+            ]),
+          ])
+          let v_g : @bridge.V = @bridge.call(v_c, "createRadialGradient", [
+            v_x,
+            v_y,
+            @bridge.value(0),
+            v_x,
+            v_y,
+            @bridge.value(20),
+          ])
+          @bridge.call(v_g, "addColorStop", [
+            @bridge.value(0),
+            @bridge.value(
+              "rgba(102,161,68," +
+              @bridge.text(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.call(@bridge.global("Math"), "min", [
+                      @bridge.value(0.28),
+                      @bridge.value(
+                        @bridge.number(v_value) *
+                        @bridge.number(@bridge.value(0.24)),
+                      ),
+                    ]),
+                  ) *
+                  @bridge.number(
+                    @bridge.call(@bridge.global("Math"), "min", [
+                      @bridge.value(1),
+                      @bridge.value(
+                        @bridge.number(v_d) / @bridge.number(@bridge.value(24)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ) +
+              ")",
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_g, "addColorStop", [
+            @bridge.value(1),
+            @bridge.value("rgba(102,161,68,0)"),
+          ])
+          |> ignore
+          @bridge.put(v_c, "fillStyle", v_g) |> ignore
+          @bridge.call(v_c, "fillRect", [
+            @bridge.value(
+              @bridge.number(v_x) - @bridge.number(@bridge.value(20)),
+            ),
+            @bridge.value(
+              @bridge.number(v_y) - @bridge.number(@bridge.value(20)),
+            ),
+            @bridge.value(40),
+            @bridge.value(40),
+          ])
+          |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(patches),
+        @bridge.value(w),
+        @bridge.value(h),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn frontier_paint_water(
+fn frontier_paint_water(
   c : @dom.CanvasRenderingContext2D,
   polygon : String,
   width : Int32,
   height : Int32,
-) -> Unit =
-  #| (c,raw,w,h)=>{const ps=JSON.parse(raw),cam=globalThis.__moontownGoldenValleyCamera,z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);
-  #| const n=ps.length/2,band=(lo,hi,color)=>{const q=(i,t)=>{const a=ps[i],b=ps[ps.length-1-i];return [a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t]};c.beginPath();for(let i=0;i<n;i++)i?c.lineTo(...q(i,lo)):c.moveTo(...q(i,lo));for(let i=n-1;i>=0;i--)c.lineTo(...q(i,hi));c.closePath();c.fillStyle=color;c.fill();};
-  #| band(0,1,'#eeddb8');band(.025,.975,'#91d6bd');band(.07,.93,'#67cfce');band(.16,.84,'#319fc8');band(.34,.66,'rgba(34,111,158,.62)');c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_raw : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+      ) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_ps : @bridge.V = @bridge.call(@bridge.global("JSON"), "parse", [
+          v_raw,
+        ])
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        let v_n : @bridge.V = @bridge.value(
+          @bridge.number(@bridge.get(v_ps, "length")) /
+          @bridge.number(@bridge.value(2)),
+        )
+        let v_band : @bridge.V = @bridge.value((
+          v_lo : @bridge.V,
+          v_hi : @bridge.V,
+          v_color : @bridge.V,
+        ) => {
+          let v_q : @bridge.V = @bridge.value((v_i : @bridge.V, v_t : @bridge.V) => {
+            let v_a : @bridge.V = @bridge.get(v_ps, @bridge.text(v_i))
+            let v_b : @bridge.V = @bridge.get(
+              v_ps,
+              @bridge.text(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.get(v_ps, "length")) -
+                      @bridge.number(@bridge.value(1)),
+                    ),
+                  ) -
+                  @bridge.number(v_i),
+                ),
+              ),
+            )
+            return @bridge.list([
+              @bridge.add(
+                @bridge.get(v_a, "x"),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.get(v_b, "x")) -
+                      @bridge.number(@bridge.get(v_a, "x")),
+                    ),
+                  ) *
+                  @bridge.number(v_t),
+                ),
+              ),
+              @bridge.add(
+                @bridge.get(v_a, "y"),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(@bridge.get(v_b, "y")) -
+                      @bridge.number(@bridge.get(v_a, "y")),
+                    ),
+                  ) *
+                  @bridge.number(v_t),
+                ),
+              ),
+            ])
+          })
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          {
+            let mut v_i : @bridge.V = @bridge.value(0)
+            let mut first_306 = true
+            while true {
+              if first_306 {
+                first_306 = false
+              } else {
+                ({
+                  let prior = v_i
+                  ({
+                    v_i = @bridge.add(v_i, @bridge.value(1))
+                    v_i
+                  })
+                  |> ignore
+                  prior
+                })
+                |> ignore
+              }
+              if !@bridge.truth(@bridge.value(@bridge.compare(v_i, v_n, "<"))) {
+                break
+              }
+              (if @bridge.truth(v_i) {
+                @bridge.call(
+                  v_c,
+                  "lineTo",
+                  @bridge.spread([
+                    @bridge.call(@bridge.global("Array"), "from", [
+                      @bridge.invoke(v_q, [v_i, v_lo]),
+                    ]),
+                  ]),
+                )
+              } else {
+                @bridge.call(
+                  v_c,
+                  "moveTo",
+                  @bridge.spread([
+                    @bridge.call(@bridge.global("Array"), "from", [
+                      @bridge.invoke(v_q, [v_i, v_lo]),
+                    ]),
+                  ]),
+                )
+              })
+              |> ignore
+            }
+          }
+          {
+            let mut v_i : @bridge.V = @bridge.value(
+              @bridge.number(v_n) - @bridge.number(@bridge.value(1)),
+            )
+            let mut first_370 = true
+            while true {
+              if first_370 {
+                first_370 = false
+              } else {
+                ({
+                  let prior = v_i
+                  ({
+                    v_i = @bridge.value(
+                      @bridge.number(v_i) - @bridge.number(@bridge.value(1)),
+                    )
+                    v_i
+                  })
+                  |> ignore
+                  prior
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(@bridge.compare(v_i, @bridge.value(0), ">=")),
+                ) {
+                break
+              }
+              @bridge.call(
+                v_c,
+                "lineTo",
+                @bridge.spread([
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.invoke(v_q, [v_i, v_hi]),
+                  ]),
+                ]),
+              )
+              |> ignore
+            }
+          }
+          @bridge.call(v_c, "closePath", []) |> ignore
+          @bridge.put(v_c, "fillStyle", v_color) |> ignore
+          @bridge.call(v_c, "fill", []) |> ignore
+          @bridge.missing
+        })
+        @bridge.invoke(v_band, [
+          @bridge.value(0),
+          @bridge.value(1),
+          @bridge.value("#eeddb8"),
+        ])
+        |> ignore
+        @bridge.invoke(v_band, [
+          @bridge.value(0.025),
+          @bridge.value(0.975),
+          @bridge.value("#91d6bd"),
+        ])
+        |> ignore
+        @bridge.invoke(v_band, [
+          @bridge.value(0.07),
+          @bridge.value(0.93),
+          @bridge.value("#67cfce"),
+        ])
+        |> ignore
+        @bridge.invoke(v_band, [
+          @bridge.value(0.16),
+          @bridge.value(0.84),
+          @bridge.value("#319fc8"),
+        ])
+        |> ignore
+        @bridge.invoke(v_band, [
+          @bridge.value(0.34),
+          @bridge.value(0.66),
+          @bridge.value("rgba(34,111,158,.62)"),
+        ])
+        |> ignore
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(polygon),
+        @bridge.value(width),
+        @bridge.value(height),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn frontier_paint_roads(
+fn frontier_paint_roads(
   c : @dom.CanvasRenderingContext2D,
   roads : String,
   lots : String,
   width : Int32,
   height : Int32,
-) -> Unit =
-  #| (c,raw,rawLots,w,h)=>{const rs=JSON.parse(raw),ls=JSON.parse(rawLots),cam=globalThis.__moontownGoldenValleyCamera,z=cam.z;c.save();c.transform(32*z,16*z,-32*z,16*z,w/2-cam.x*z,h/2-cam.y*z);c.lineCap='round';c.lineJoin='round';
-  #| const line=(a,b,color,width)=>{c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=color;c.lineWidth=width;c.stroke();};
-  #| for(const l of ls)line(l.entrance,l.frontage,'#e4ddc7',.6);
-  #| for(const r of rs)line(r.a,r.b,r.bridge?'#9a9986':'#c4b698',r.width+.09);
-  #| for(const r of rs)line(r.a,r.b,r.bridge?'#ded3b4':'#eeddb8',r.width);c.restore();}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_raw : @bridge.V,
+        v_raw_lots : @bridge.V,
+        v_w : @bridge.V,
+        v_h : @bridge.V,
+      ) => {
+        let v_z : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_rs : @bridge.V = @bridge.call(@bridge.global("JSON"), "parse", [
+          v_raw,
+        ])
+        let v_ls : @bridge.V = @bridge.call(@bridge.global("JSON"), "parse", [
+          v_raw_lots,
+        ])
+        let v_cam : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        v_z.val = @bridge.get(v_cam, "z")
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.call(v_c, "transform", [
+          @bridge.value(
+            @bridge.number(@bridge.value(32)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(-@bridge.number(@bridge.value(32)))) *
+            @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(@bridge.value(16)) * @bridge.number(v_z.val),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "x")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_cam, "y")) *
+                @bridge.number(v_z.val),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.put(v_c, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_c, "lineJoin", @bridge.value("round")) |> ignore
+        let v_line : @bridge.V = @bridge.value((
+          v_a : @bridge.V,
+          v_b : @bridge.V,
+          v_color : @bridge.V,
+          v_width : @bridge.V,
+        ) => {
+          @bridge.call(v_c, "beginPath", []) |> ignore
+          @bridge.call(v_c, "moveTo", [
+            @bridge.get(v_a, "x"),
+            @bridge.get(v_a, "y"),
+          ])
+          |> ignore
+          @bridge.call(v_c, "lineTo", [
+            @bridge.get(v_b, "x"),
+            @bridge.get(v_b, "y"),
+          ])
+          |> ignore
+          @bridge.put(v_c, "strokeStyle", v_color) |> ignore
+          @bridge.put(v_c, "lineWidth", v_width) |> ignore
+          @bridge.call(v_c, "stroke", []) |> ignore
+          @bridge.missing
+        })
+        for item_360 in @bridge.entries(v_ls) {
+          let v_l : @bridge.V = item_360
+          @bridge.invoke(v_line, [
+            @bridge.get(v_l, "entrance"),
+            @bridge.get(v_l, "frontage"),
+            @bridge.value("#e4ddc7"),
+            @bridge.value(0.6),
+          ])
+          |> ignore
+        }
+        for item_420 in @bridge.entries(v_rs) {
+          let v_r : @bridge.V = item_420
+          @bridge.invoke(v_line, [
+            @bridge.get(v_r, "a"),
+            @bridge.get(v_r, "b"),
+            if @bridge.truth(@bridge.get(v_r, "bridge")) {
+              @bridge.value("#9a9986")
+            } else {
+              @bridge.value("#c4b698")
+            },
+            @bridge.add(@bridge.get(v_r, "width"), @bridge.value(0.09)),
+          ])
+          |> ignore
+        }
+        for item_494 in @bridge.entries(v_rs) {
+          let v_r : @bridge.V = item_494
+          @bridge.invoke(v_line, [
+            @bridge.get(v_r, "a"),
+            @bridge.get(v_r, "b"),
+            if @bridge.truth(@bridge.get(v_r, "bridge")) {
+              @bridge.value("#ded3b4")
+            } else {
+              @bridge.value("#eeddb8")
+            },
+            @bridge.get(v_r, "width"),
+          ])
+          |> ignore
+        }
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(roads),
+        @bridge.value(lots),
+        @bridge.value(width),
+        @bridge.value(height),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn frontier_publish(
-  chunks : Int32,
-  nav_chunks : Int32,
-  in_core : Bool,
-) -> Unit =
-  #| (chunks,nav,inCore)=>{const root=document.documentElement;root.dataset.frontierChunks=String(chunks);root.dataset.frontierNavChunks=String(nav);root.dataset.frontierVersion='exterior-city-v3';root.dataset.frontierCorePreserved='true';root.dataset.frontierArea=inCore?'core':'exterior';
-  #| const el=document.getElementById('frontier-diagnostics');if(el){const text=`原图 256 × 144 保留 · seed 20261028 · ${chunks} 绘制块 / ${nav} 临近导航块 · 4 个原路出口`;if(el.textContent!==text)el.textContent=text;}
-  #| const name=document.querySelector('.street-location .town-ui-label > span:last-child');const overview=document.getElementById('energy-valley-canvas')?.dataset.townView==='street-overview';const title=overview?'全镇':inCore?'未来中心':'外围街区';if(name&&name.textContent!==title)name.textContent=title;}
+fn frontier_publish(chunks : Int32, nav_chunks : Int32, in_core : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_chunks : @bridge.V,
+        v_nav : @bridge.V,
+        v_in_core : @bridge.V,
+      ) => {
+        let v_root : @bridge.V = @bridge.get(
+          @bridge.global("document"),
+          "documentElement",
+        )
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "frontierChunks",
+          @bridge.invoke(@bridge.global("String"), [v_chunks]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "frontierNavChunks",
+          @bridge.invoke(@bridge.global("String"), [v_nav]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "frontierVersion",
+          @bridge.value("exterior-city-v3"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "frontierCorePreserved",
+          @bridge.value("true"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "frontierArea",
+          if @bridge.truth(v_in_core) {
+            @bridge.value("core")
+          } else {
+            @bridge.value("exterior")
+          },
+        )
+        |> ignore
+        let v_el : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("frontier-diagnostics")],
+        )
+        if @bridge.truth(v_el) {
+          let v_text : @bridge.V = @bridge.value(
+            "原图 256 × 144 保留 · seed 20261028 · " +
+            @bridge.text(v_chunks) +
+            " 绘制块 / " +
+            @bridge.text(v_nav) +
+            " 临近导航块 · 4 个原路出口",
+          )
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(@bridge.get(v_el, "textContent"), v_text),
+              ),
+            ) {
+            @bridge.put(v_el, "textContent", v_text) |> ignore
+          }
+        }
+        let v_name : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value(".street-location .town-ui-label > span:last-child")],
+        )
+        let v_overview : @bridge.V = @bridge.value(
+          @bridge.equal(
+            @bridge.get(
+              @bridge.get(
+                @bridge.call(@bridge.global("document"), "getElementById", [
+                  @bridge.value("energy-valley-canvas"),
+                ]),
+                "dataset",
+              ),
+              "townView",
+            ),
+            @bridge.value("street-overview"),
+          ),
+        )
+        let v_title : @bridge.V = if @bridge.truth(v_overview) {
+          @bridge.value("全镇")
+        } else if @bridge.truth(v_in_core) {
+          @bridge.value("未来中心")
+        } else {
+          @bridge.value("外围街区")
+        }
+        if @bridge.truth(
+            @bridge.and_then(v_name, () => {
+              @bridge.value(
+                !@bridge.equal(@bridge.get(v_name, "textContent"), v_title),
+              )
+            }),
+          ) {
+          @bridge.put(v_name, "textContent", v_title) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(chunks), @bridge.value(nav_chunks), @bridge.value(in_core)],
+    ),
+  )
+}

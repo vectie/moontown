@@ -1,0 +1,60 @@
+{
+  "name": "coffee_themes_test_js",
+  "path": "src/ui/rabbita-town/coffee-themes.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./coffee-themes.js",
+      "items": {
+        "creationGuide": "creationGuide"
+      }
+    },
+    {
+      "source": "./coffee-contest.js",
+      "items": {
+        "generationPrompt": "generationPrompt",
+        "DEFAULT_PROMPT": "DEFAULT_PROMPT",
+        "staleSnapshot": "staleSnapshot"
+      }
+    },
+    {
+      "source": "./coffee-share.js",
+      "items": {
+        "suggestedTitle": "suggestedTitle",
+        "archivedShareHref": "archivedShareHref"
+      }
+    },
+    {
+      "source": "./coffee-claim.js",
+      "items": {
+        "claimGroup": "claimGroup"
+      }
+    },
+    {
+      "source": "./coffee-drafts.js",
+      "items": {
+        "draftStore": "draftStore",
+        "scopedDraftStore": "scopedDraftStore",
+        "draftKey": "draftKey"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

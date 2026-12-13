@@ -1,0 +1,30 @@
+{
+  "name": "pack_question_composer_js",
+  "path": "src/ui/rabbita-town/pack_question_composer.js",
+  "imports": [
+    {
+      "source": "./pack_cross_pack_question.js",
+      "items": {
+        "QUESTION_PACKET_LIMIT": "QUESTION_PACKET_LIMIT",
+        "QUESTION_ROLES": "QUESTION_ROLES",
+        "newQuestionDraft": "newQuestionDraft",
+        "appendQuestionSources": "appendQuestionSources",
+        "serializeQuestionDraft": "serializeQuestionDraft",
+        "parseQuestionDraft": "parseQuestionDraft",
+        "questionSourceGaps": "questionSourceGaps",
+        "refreshQuestionSource": "refreshQuestionSource",
+        "prepareCrossPackQuestion": "prepareCrossPackQuestion"
+      }
+    }
+  ],
+  "exports": [
+    "downloadQuestionPacket",
+    "createCrossPackQuestion"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

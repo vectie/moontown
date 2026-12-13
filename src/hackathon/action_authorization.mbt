@@ -73,6 +73,7 @@ pub fn competition_action_authorized(
     "publish"
     | "save-program"
     | "publish-program"
+    | "publish-book-revision"
     | "transition-program"
     | "announce"
     | "revise-benchmark"

@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown-wenyu"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Corridor
+
+type GeoControl
+
+type GeoFit
+
+type Image
+
+type Junction
+
+type Mask
+
+type Roof
+
+type RoofConfig
+
+type Samples
+
+// Type aliases
+
+// Traits

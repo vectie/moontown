@@ -1,0 +1,37 @@
+{
+  "name": "competition_ui_test_js",
+  "path": "src/ui/rabbita-town/competition-ui.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./competition-ui.js",
+      "items": {
+        "filterFAQ": "filterFAQ",
+        "validateTracks": "validateTracks",
+        "validateCompetitionCalendar": "validateCompetitionCalendar",
+        "parseCompetitionRubric": "parseCompetitionRubric",
+        "createEditorControl": "createEditorControl",
+        "safeExternalURL": "safeExternalURL",
+        "submissionStatus": "submissionStatus"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,110 +1,385 @@
 ///|
-extern "js" fn authoritative_transport_test_begin_without_transport() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "__moontownEnergyValleyTransport",
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|     "__wenyuReferenceBuildingComponentRows",
-  #|   ];
-  #|   globalThis.__moontownAuthoritativeTransportTestDescriptors = new Map(
-  #|     names.map(name => [
-  #|       name,
-  #|       Object.getOwnPropertyDescriptor(globalThis, name),
-  #|     ]),
-  #|   );
-  #|   delete globalThis.__moontownEnergyValleyTransport;
-  #| }
+fn authoritative_transport_test_begin_without_transport() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__moontownEnergyValleyTransport"),
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+          @bridge.value("__wenyuReferenceBuildingComponentRows"),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownAuthoritativeTransportTestDescriptors",
+          @bridge.construct(@bridge.global("Map"), [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ]),
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyTransport",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn authoritative_transport_test_install_reference() -> Bool =
-  #| () => {
-  #|   const fs = require("node:fs");
-  #|   const path = require("node:path");
-  #|   const roots = [
-  #|     path.resolve(process.cwd(), "../assets/tilemap"),
-  #|     path.resolve(process.cwd(), "src/ui/assets/tilemap"),
-  #|   ];
-  #|   const read = name => {
-  #|     for (const root of roots) {
-  #|       const candidate = path.join(root, name);
-  #|       if (fs.existsSync(candidate)) {
-  #|         return JSON.parse(fs.readFileSync(candidate, "utf8"));
-  #|       }
-  #|     }
-  #|     return null;
-  #|   };
-  #|   const labels = read("wenyu_reference_labels.json");
-  #|   const roads = read("wenyu_reference_roads.json");
-  #|   const buildings = read("wenyu_reference_buildings.json");
-  #|   if (!labels || !roads || !buildings) return false;
-  #|   globalThis.__wenyuReferenceLabels = labels;
-  #|   globalThis.__wenyuReferenceRoadGraph = roads;
-  #|   globalThis.__wenyuReferenceBuildings = buildings;
-  #|   const codeForKind = {
-  #|     lowrise: "l", row: "r", block: "b", tower: "t",
-  #|     courtyard: "q", campus: "c", civic: "v", industrial: "i",
-  #|   };
-  #|   const componentRows = Array.from(
-  #|     { length: buildings.tileGrid.height },
-  #|     () => Array(buildings.tileGrid.width).fill(null),
-  #|   );
-  #|   for (let index = 0; index < buildings.components.length; index += 1) {
-  #|     const component = buildings.components[index];
-  #|     const code = codeForKind[component.type];
-  #|     const bbox = component.bbox;
-  #|     if (!code || !bbox) continue;
-  #|     for (let y = bbox.minY; y <= bbox.maxY; y += 1) {
-  #|       for (let x = bbox.minX; x <= bbox.maxX; x += 1) {
-  #|         if (buildings.labelRows[y]?.[x] === code && !componentRows[y][x]) {
-  #|           componentRows[y][x] = {
-  #|             index, anchorX: bbox.minX, anchorY: bbox.minY,
-  #|           };
-  #|         }
-  #|       }
-  #|     }
-  #|   }
-  #|   globalThis.__wenyuReferenceBuildingComponentRows = componentRows;
-  #|   return true;
-  #| }
+fn authoritative_transport_test_install_reference() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_fs : @bridge.V = @bridge.invoke(
+        @bridge.loader(
+          @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+          "/package.json",
+        ),
+        [@bridge.value("node:fs")],
+      )
+      let v_path : @bridge.V = @bridge.invoke(
+        @bridge.loader(
+          @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+          "/package.json",
+        ),
+        [@bridge.value("node:path")],
+      )
+      let v_roots : @bridge.V = @bridge.list([
+        @bridge.call(v_path, "resolve", [
+          @bridge.call(@bridge.global("process"), "cwd", []),
+          @bridge.value("../assets/tilemap"),
+        ]),
+        @bridge.call(v_path, "resolve", [
+          @bridge.call(@bridge.global("process"), "cwd", []),
+          @bridge.value("src/ui/assets/tilemap"),
+        ]),
+      ])
+      let v_read : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+        for item_242 in @bridge.entries(v_roots) {
+          let v_root : @bridge.V = item_242
+          let v_candidate : @bridge.V = @bridge.call(v_path, "join", [
+            v_root, v_name,
+          ])
+          if @bridge.truth(@bridge.call(v_fs, "existsSync", [v_candidate])) {
+            return @bridge.call(@bridge.global("JSON"), "parse", [
+              @bridge.call(v_fs, "readFileSync", [
+                v_candidate,
+                @bridge.value("utf8"),
+              ]),
+            ])
+          }
+        }
+        return @bridge.null_value
+      })
+      let v_labels : @bridge.V = @bridge.invoke(v_read, [
+        @bridge.value("wenyu_reference_labels.json"),
+      ])
+      let v_roads : @bridge.V = @bridge.invoke(v_read, [
+        @bridge.value("wenyu_reference_roads.json"),
+      ])
+      let v_buildings : @bridge.V = @bridge.invoke(v_read, [
+        @bridge.value("wenyu_reference_buildings.json"),
+      ])
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_labels)), () => {
+              @bridge.value(!@bridge.truth(v_roads))
+            }),
+            () => @bridge.value(!@bridge.truth(v_buildings)),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__wenyuReferenceLabels",
+        v_labels,
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__wenyuReferenceRoadGraph",
+        v_roads,
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__wenyuReferenceBuildings",
+        v_buildings,
+      )
+      |> ignore
+      let v_code_for_kind : @bridge.V = @bridge.object([
+        ("lowrise", @bridge.value("l")),
+        ("row", @bridge.value("r")),
+        ("block", @bridge.value("b")),
+        ("tower", @bridge.value("t")),
+        ("courtyard", @bridge.value("q")),
+        ("campus", @bridge.value("c")),
+        ("civic", @bridge.value("v")),
+        ("industrial", @bridge.value("i")),
+      ])
+      let v_component_rows : @bridge.V = @bridge.call(
+        @bridge.global("Array"),
+        "from",
+        [
+          @bridge.object([
+            (
+              "length",
+              @bridge.get(@bridge.get(v_buildings, "tileGrid"), "height"),
+            ),
+          ]),
+          @bridge.value(() => {
+            @bridge.call(
+              @bridge.invoke(@bridge.global("Array"), [
+                @bridge.get(@bridge.get(v_buildings, "tileGrid"), "width"),
+              ]),
+              "fill",
+              [@bridge.null_value],
+            )
+          }),
+        ],
+      )
+      {
+        let mut v_index : @bridge.V = @bridge.value(0)
+        let mut first_1102 = true
+        while true {
+          if first_1102 {
+            first_1102 = false
+          } else {
+            ({
+              v_index = @bridge.add(v_index, @bridge.value(1))
+              v_index
+            })
+            |> ignore
+          }
+          if !@bridge.truth(
+              @bridge.value(
+                @bridge.compare(
+                  v_index,
+                  @bridge.get(@bridge.get(v_buildings, "components"), "length"),
+                  "<",
+                ),
+              ),
+            ) {
+            break
+          }
+          let v_bbox : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_component : @bridge.V = @bridge.get(
+            @bridge.get(v_buildings, "components"),
+            @bridge.text(v_index),
+          )
+          let v_code : @bridge.V = @bridge.get(
+            v_code_for_kind,
+            @bridge.text(@bridge.get(v_component, "type")),
+          )
+          v_bbox.val = @bridge.get(v_component, "bbox")
+          if @bridge.truth(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_code)), () => {
+                @bridge.value(!@bridge.truth(v_bbox.val))
+              }),
+            ) {
+            continue
+          }
+          let mut v_y : @bridge.V = @bridge.get(v_bbox.val, "minY")
+          let mut first_1341 = true
+          while true {
+            if first_1341 {
+              first_1341 = false
+            } else {
+              ({
+                v_y = @bridge.add(v_y, @bridge.value(1))
+                v_y
+              })
+              |> ignore
+            }
+            if !@bridge.truth(
+                @bridge.value(
+                  @bridge.compare(v_y, @bridge.get(v_bbox.val, "maxY"), "<="),
+                ),
+              ) {
+              break
+            }
+            let mut v_x : @bridge.V = @bridge.get(v_bbox.val, "minX")
+            let mut first_1397 = true
+            while true {
+              if first_1397 {
+                first_1397 = false
+              } else {
+                ({
+                  v_x = @bridge.add(v_x, @bridge.value(1))
+                  v_x
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(v_x, @bridge.get(v_bbox.val, "maxX"), "<="),
+                  ),
+                ) {
+                break
+              }
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(
+                          @bridge.get(
+                            @bridge.get(v_buildings, "labelRows"),
+                            @bridge.text(v_y),
+                          ),
+                          @bridge.text(v_x),
+                        ),
+                        v_code,
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.get(
+                            @bridge.get(v_component_rows, @bridge.text(v_y)),
+                            @bridge.text(v_x),
+                          ),
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                @bridge.put(
+                  @bridge.get(v_component_rows, @bridge.text(v_y)),
+                  @bridge.text(v_x),
+                  @bridge.object([
+                    ("index", v_index),
+                    ("anchorX", @bridge.get(v_bbox.val, "minX")),
+                    ("anchorY", @bridge.get(v_bbox.val, "minY")),
+                  ]),
+                )
+                |> ignore
+              }
+            }
+          }
+        }
+      }
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__wenyuReferenceBuildingComponentRows",
+        v_component_rows,
+      )
+      |> ignore
+      return @bridge.value(true)
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn authoritative_transport_test_install() -> Bool =
-  #| () => {
-  #|   const fs = require("node:fs");
-  #|   const path = require("node:path");
-  #|   const roots = [
-  #|     path.resolve(process.cwd(), "../assets/tilemap"),
-  #|     path.resolve(process.cwd(), "src/ui/assets/tilemap"),
-  #|   ];
-  #|   for (const root of roots) {
-  #|     const candidate = path.join(root, "energy-valley-transport-v1.json");
-  #|     if (fs.existsSync(candidate)) {
-  #|       globalThis.__moontownEnergyValleyTransport = JSON.parse(
-  #|         fs.readFileSync(candidate, "utf8"),
-  #|       );
-  #|       return true;
-  #|     }
-  #|   }
-  #|   return false;
-  #| }
+fn authoritative_transport_test_install() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_fs : @bridge.V = @bridge.invoke(
+        @bridge.loader(
+          @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+          "/package.json",
+        ),
+        [@bridge.value("node:fs")],
+      )
+      let v_path : @bridge.V = @bridge.invoke(
+        @bridge.loader(
+          @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+          "/package.json",
+        ),
+        [@bridge.value("node:path")],
+      )
+      let v_roots : @bridge.V = @bridge.list([
+        @bridge.call(v_path, "resolve", [
+          @bridge.call(@bridge.global("process"), "cwd", []),
+          @bridge.value("../assets/tilemap"),
+        ]),
+        @bridge.call(v_path, "resolve", [
+          @bridge.call(@bridge.global("process"), "cwd", []),
+          @bridge.value("src/ui/assets/tilemap"),
+        ]),
+      ])
+      for item_215 in @bridge.entries(v_roots) {
+        let v_root : @bridge.V = item_215
+        let v_candidate : @bridge.V = @bridge.call(v_path, "join", [
+          v_root,
+          @bridge.value("energy-valley-transport-v1.json"),
+        ])
+        if @bridge.truth(@bridge.call(v_fs, "existsSync", [v_candidate])) {
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownEnergyValleyTransport",
+            @bridge.call(@bridge.global("JSON"), "parse", [
+              @bridge.call(v_fs, "readFileSync", [
+                v_candidate,
+                @bridge.value("utf8"),
+              ]),
+            ]),
+          )
+          |> ignore
+          return @bridge.value(true)
+        }
+      }
+      return @bridge.value(false)
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn authoritative_transport_test_restore() -> Unit =
-  #| () => {
-  #|   const descriptors =
-  #|     globalThis.__moontownAuthoritativeTransportTestDescriptors;
-  #|   if (!descriptors) return;
-  #|   for (const [name, descriptor] of descriptors) {
-  #|     if (descriptor) {
-  #|       Object.defineProperty(globalThis, name, descriptor);
-  #|     } else {
-  #|       delete globalThis[name];
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownAuthoritativeTransportTestDescriptors;
-  #| }
+fn authoritative_transport_test_restore() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_descriptors : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownAuthoritativeTransportTestDescriptors",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_descriptors))) {
+          return @bridge.missing
+        }
+        for item_124 in @bridge.entries(v_descriptors) {
+          let group_135 : @bridge.V = item_124
+          let v_name : @bridge.V = @bridge.get(group_135, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_135, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownAuthoritativeTransportTestDescriptors",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn authoritative_transport_test_clear_caches() -> Unit {

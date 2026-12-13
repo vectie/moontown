@@ -136,6 +136,7 @@ pub fn revise_benchmark(
   evaluation_materials : Array[String],
   rubric : Array[RubricCriterion],
 ) -> HackathonState raise {
+  require_ledger_authoring(state, challenge_id)
   guard !state.programs.any(p => {
     p.challenge_id == challenge_id && p.state == "final"
   }) else {

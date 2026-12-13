@@ -21,494 +21,1811 @@ fn town_life_transport_test_envelope(
 ///|
 /// Installs a tiny browser harness whose Web-Lock request never invokes its
 /// callback, mirroring a tab that navigates immediately after saving.
-extern "js" fn town_life_transport_test_install_delayed_lock(
-  write_mode : String,
-) -> Unit =
-  #| writeMode => {
-  #|   const names = [
-  #|     "localStorage",
-  #|     "navigator",
-  #|     "__moontownTownLifeV3WriterState",
-  #|     "__moontownTownLifeV3Observed",
-  #|     "__moontownTownLifeV3Channel",
-  #|     "__moontownTownLifeV3Compaction",
-  #|   ];
-  #|   const saved = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   const harness = {
-  #|     saved,
-  #|     rows: new Map(),
-  #|     lockRequests: 0,
-  #|     lockCallbacks: [],
-  #|     broadcasts: 0,
-  #|     observationSequence: 0,
-  #|     writeMode,
-  #|   };
-  #|   globalThis.__moontownTownLifeDelayedLockTest = harness;
-  #|   const install = (name, value) => Object.defineProperty(globalThis, name, {
-  #|     value,
-  #|     configurable: true,
-  #|     writable: true,
-  #|   });
-  #|   install("localStorage", {
-  #|     get length() { return harness.rows.size; },
-  #|     key(index) { return [...harness.rows.keys()][index] ?? null; },
-  #|     getItem(key) { return harness.rows.get(String(key)) ?? null; },
-  #|     setItem(key, value) {
-  #|       if (harness.writeMode === "quota") throw new Error("QuotaExceededError");
-  #|       if (harness.writeMode === "mismatch") {
-  #|         harness.rows.set(String(key), `mismatch:${String(value)}`);
-  #|         return;
-  #|       }
-  #|       harness.rows.set(String(key), String(value));
-  #|     },
-  #|     removeItem(key) { harness.rows.delete(String(key)); },
-  #|   });
-  #|   install("navigator", {
-  #|     locks: {
-  #|       request(_name, _options, callback) {
-  #|         harness.lockRequests += 1;
-  #|         harness.lockCallbacks.push(callback);
-  #|         return new Promise(() => {});
-  #|       },
-  #|     },
-  #|   });
-  #|   install("__moontownTownLifeV3WriterState", {
-  #|     writerId: "delayed-lock-writer",
-  #|     ownerToken: "delayed-lock-owner",
-  #|     sequence: 1,
-  #|   });
-  #|   install("__moontownTownLifeV3Observed", {
-  #|     capturedAtMs: Date.now(),
-  #|     entries: [],
-  #|   });
-  #|   install("__moontownTownLifeV3Channel", {
-  #|     postMessage() { harness.broadcasts += 1; },
-  #|   });
-  #|   delete globalThis.__moontownTownLifeV3Compaction;
-  #| }
+fn town_life_transport_test_install_delayed_lock(write_mode : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_write_mode : @bridge.V) => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("localStorage"),
+          @bridge.value("navigator"),
+          @bridge.value("__moontownTownLifeV3WriterState"),
+          @bridge.value("__moontownTownLifeV3Observed"),
+          @bridge.value("__moontownTownLifeV3Channel"),
+          @bridge.value("__moontownTownLifeV3Compaction"),
+        ])
+        let v_saved : @bridge.V = @bridge.construct(@bridge.global("Map"), [
+          @bridge.call(v_names, "map", [
+            @bridge.value((v_name : @bridge.V) => {
+              @bridge.list([
+                v_name,
+                @bridge.call(
+                  @bridge.global("Object"),
+                  "getOwnPropertyDescriptor",
+                  [@bridge.global("globalThis"), v_name],
+                ),
+              ])
+            }),
+          ]),
+        ])
+        let v_harness : @bridge.V = @bridge.object([
+          ("saved", v_saved),
+          ("rows", @bridge.construct(@bridge.global("Map"), [])),
+          ("lockRequests", @bridge.value(0)),
+          ("lockCallbacks", @bridge.list([])),
+          ("broadcasts", @bridge.value(0)),
+          ("observationSequence", @bridge.value(0)),
+          ("writeMode", v_write_mode),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeDelayedLockTest",
+          v_harness,
+        )
+        |> ignore
+        let v_install : @bridge.V = @bridge.value((
+          v_name : @bridge.V,
+          v_value : @bridge.V,
+        ) => {
+          @bridge.call(@bridge.global("Object"), "defineProperty", [
+            @bridge.global("globalThis"),
+            v_name,
+            @bridge.object([
+              ("value", v_value),
+              ("configurable", @bridge.value(true)),
+              ("writable", @bridge.value(true)),
+            ]),
+          ])
+        })
+        @bridge.invoke(v_install, [
+          @bridge.value("localStorage"),
+          {
+            let object_720 = @bridge.object([])
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              object_720,
+              @bridge.value("length"),
+              @bridge.object([
+                (
+                  "get",
+                  @bridge.value(() => {
+                    return @bridge.get(@bridge.get(v_harness, "rows"), "size")
+                  }),
+                ),
+                ("configurable", @bridge.value(true)),
+                ("enumerable", @bridge.value(true)),
+              ]),
+            ])
+            |> ignore
+            @bridge.put(
+              object_720,
+              "key",
+              @bridge.value((v_index : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.get(
+                    @bridge.list(
+                      @bridge.spread([
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.call(@bridge.get(v_harness, "rows"), "keys", []),
+                        ]),
+                      ]),
+                    ),
+                    @bridge.text(v_index),
+                  ),
+                  () => @bridge.null_value,
+                )
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_720,
+              "getItem",
+              @bridge.value((v_key : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.call(@bridge.get(v_harness, "rows"), "get", [
+                    @bridge.invoke(@bridge.global("String"), [v_key]),
+                  ]),
+                  () => @bridge.null_value,
+                )
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_720,
+              "setItem",
+              @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_harness, "writeMode"),
+                        @bridge.value("quota"),
+                      ),
+                    ),
+                  ) {
+                  return @bridge.throw_error(
+                    @bridge.construct(@bridge.global("Error"), [
+                      @bridge.value("QuotaExceededError"),
+                    ]),
+                  )
+                }
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_harness, "writeMode"),
+                        @bridge.value("mismatch"),
+                      ),
+                    ),
+                  ) {
+                  @bridge.call(@bridge.get(v_harness, "rows"), "set", [
+                    @bridge.invoke(@bridge.global("String"), [v_key]),
+                    @bridge.value(
+                      "mismatch:" +
+                      @bridge.text(
+                        @bridge.invoke(@bridge.global("String"), [v_value]),
+                      ) +
+                      "",
+                    ),
+                  ])
+                  |> ignore
+                  return @bridge.missing
+                }
+                @bridge.call(@bridge.get(v_harness, "rows"), "set", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                  @bridge.invoke(@bridge.global("String"), [v_value]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_720,
+              "removeItem",
+              @bridge.value((v_key : @bridge.V) => {
+                @bridge.call(@bridge.get(v_harness, "rows"), "delete", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            object_720
+          },
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("navigator"),
+          @bridge.object([
+            (
+              "locks",
+              @bridge.object([
+                (
+                  "request",
+                  @bridge.value((
+                    _v__name : @bridge.V,
+                    _v__options : @bridge.V,
+                    v_callback : @bridge.V,
+                  ) => {
+                    @bridge.put(
+                      v_harness,
+                      "lockRequests",
+                      @bridge.add(
+                        @bridge.get(v_harness, "lockRequests"),
+                        @bridge.value(1),
+                      ),
+                    )
+                    |> ignore
+                    @bridge.call(
+                      @bridge.get(v_harness, "lockCallbacks"),
+                      "push",
+                      [v_callback],
+                    )
+                    |> ignore
+                    return @bridge.construct(@bridge.global("Promise"), [
+                      @bridge.value(() => @bridge.missing),
+                    ])
+                  }),
+                ),
+              ]),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("__moontownTownLifeV3WriterState"),
+          @bridge.object([
+            ("writerId", @bridge.value("delayed-lock-writer")),
+            ("ownerToken", @bridge.value("delayed-lock-owner")),
+            ("sequence", @bridge.value(1)),
+          ]),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("__moontownTownLifeV3Observed"),
+          @bridge.object([
+            ("capturedAtMs", @bridge.call(@bridge.global("Date"), "now", [])),
+            ("entries", @bridge.list([])),
+          ]),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("__moontownTownLifeV3Channel"),
+          @bridge.object([
+            (
+              "postMessage",
+              @bridge.value(() => {
+                @bridge.put(
+                  v_harness,
+                  "broadcasts",
+                  @bridge.add(
+                    @bridge.get(v_harness, "broadcasts"),
+                    @bridge.value(1),
+                  ),
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3Compaction",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(write_mode)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_raw(
-  key : String,
-) -> String =
-  #| key => globalThis.__moontownTownLifeDelayedLockTest?.rows.get(key) ?? ""
+fn town_life_transport_test_delayed_lock_raw(key : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V) => {
+      @bridge.or_else(
+        @bridge.method_if(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeDelayedLockTest",
+            ),
+            "rows",
+          ),
+          "get",
+          [v_key],
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [@bridge.value(key)],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_requests() -> Int32 =
-  #| () => globalThis.__moontownTownLifeDelayedLockTest?.lockRequests ?? 0
+fn town_life_transport_test_delayed_lock_requests() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeDelayedLockTest",
+          ),
+          "lockRequests",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_broadcasts() -> Int32 =
-  #| () => globalThis.__moontownTownLifeDelayedLockTest?.broadcasts ?? 0
+fn town_life_transport_test_delayed_lock_broadcasts() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeDelayedLockTest",
+          ),
+          "broadcasts",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_disable_locks() -> Unit =
-  #| () => {
-  #|   Object.defineProperty(globalThis, "navigator", {
-  #|     value: {}, configurable: true, writable: true,
-  #|   });
-  #| }
+fn town_life_transport_test_disable_locks() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("navigator"),
+          @bridge.object([
+            ("value", @bridge.object([])),
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+          ]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_row_count() -> Int32 =
-  #| () => globalThis.__moontownTownLifeDelayedLockTest?.rows.size ?? 0
+fn town_life_transport_test_delayed_lock_row_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeDelayedLockTest",
+            ),
+            "rows",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_pending_callbacks() -> Int32 =
-  #| () => globalThis.__moontownTownLifeDelayedLockTest?.lockCallbacks.length ?? 0
+fn town_life_transport_test_delayed_lock_pending_callbacks() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeDelayedLockTest",
+            ),
+            "lockCallbacks",
+          ),
+          "length",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_seed(
+fn town_life_transport_test_delayed_lock_seed(
   key : String,
   raw : String,
-) -> Unit =
-  #| (key, raw) => {
-  #|   globalThis.__moontownTownLifeDelayedLockTest?.rows.set(key, raw);
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_key : @bridge.V, v_raw : @bridge.V) => {
+        @bridge.method_if(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeDelayedLockTest",
+            ),
+            "rows",
+          ),
+          "set",
+          [v_key, v_raw],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(key), @bridge.value(raw)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_observe_shards() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeDelayedLockTest;
-  #|   if (!harness) return;
-  #|   const prefix = "moontown-town-life-v3-shard:";
-  #|   globalThis.__moontownTownLifeV3Observed = {
-  #|     testId: ++harness.observationSequence,
-  #|     capturedAtMs: Date.now(),
-  #|     entries: [...harness.rows]
-  #|       .filter(([key]) => key.startsWith(prefix))
-  #|       .map(([key, raw]) => ({ key, raw })),
-  #|   };
-  #| }
+fn town_life_transport_test_delayed_lock_observe_shards() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeDelayedLockTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        let v_prefix : @bridge.V = @bridge.value("moontown-town-life-v3-shard:")
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3Observed",
+          @bridge.object([
+            (
+              "testId",
+              @bridge.put(
+                v_harness,
+                "observationSequence",
+                @bridge.add(
+                  @bridge.get(v_harness, "observationSequence"),
+                  @bridge.value(1),
+                ),
+              ),
+            ),
+            ("capturedAtMs", @bridge.call(@bridge.global("Date"), "now", [])),
+            (
+              "entries",
+              @bridge.call(
+                @bridge.call(
+                  @bridge.list(
+                    @bridge.spread([
+                      @bridge.call(@bridge.global("Array"), "from", [
+                        @bridge.get(v_harness, "rows"),
+                      ]),
+                    ]),
+                  ),
+                  "filter",
+                  [
+                    @bridge.value((arg_0 : @bridge.V) => {
+                      let group_310 : @bridge.V = arg_0
+                      let v_key : @bridge.V = @bridge.get(group_310, "0")
+                      @bridge.call(v_key, "startsWith", [v_prefix])
+                    }),
+                  ],
+                ),
+                "map",
+                [
+                  @bridge.value((arg_0 : @bridge.V) => {
+                    let group_356 : @bridge.V = arg_0
+                    let v_key : @bridge.V = @bridge.get(group_356, "0")
+                    let v_raw : @bridge.V = @bridge.get(group_356, "1")
+                    @bridge.object([("key", v_key), ("raw", v_raw)])
+                  }),
+                ],
+              ),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_observation_id() -> Int32 =
-  #| () => globalThis.__moontownTownLifeV3Observed?.testId ?? 0
+fn town_life_transport_test_delayed_lock_observation_id() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeV3Observed",
+          ),
+          "testId",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_delayed_lock_fire() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeDelayedLockTest;
-  #|   harness?.lockCallbacks.shift()?.();
-  #| }
+fn town_life_transport_test_delayed_lock_fire() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeDelayedLockTest",
+        )
+        @bridge.invoke_if(
+          @bridge.method_if(@bridge.get(v_harness, "lockCallbacks"), "shift", []),
+          [],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_remove_delayed_lock() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeDelayedLockTest;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.saved) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownTownLifeDelayedLockTest;
-  #| }
+fn town_life_transport_test_remove_delayed_lock() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeDelayedLockTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_98 in @bridge.entries(@bridge.get(v_harness, "saved")) {
+          let group_109 : @bridge.V = item_98
+          let v_name : @bridge.V = @bridge.get(group_109, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_109, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeDelayedLockTest",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// Browser harness for repeated writer-realm shutdown and adversarial writer
 /// ownership interleavings.
-extern "js" fn town_life_transport_test_install_writer_lease_churn() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "localStorage", "sessionStorage", "crypto", "addEventListener",
-  #|     "setInterval", "clearInterval", "__moontownTownLifeV3WriterState",
-  #|   ];
-  #|   const saved = new Map(names.map(name => [
-  #|     name, Object.getOwnPropertyDescriptor(globalThis, name),
-  #|   ]));
-  #|   const rows = new Map();
-  #|   const sessionRows = new Map();
-  #|   const listeners = new Map();
-  #|   const bucket = name => {
-  #|     if (!listeners.has(name)) listeners.set(name, new Set());
-  #|     return listeners.get(name);
-  #|   };
-  #|   const harness = {
-  #|     saved, rows, sessionRows, listeners, uuid: 0, interval: 0,
-  #|     contendOnReadKey: "", contenderId: "", contenderSawActive: false,
-  #|   };
-  #|   globalThis.__moontownTownLifeWriterLeaseChurnTest = harness;
-  #|   const install = (name, value) => Object.defineProperty(globalThis, name, {
-  #|     value, configurable: true, writable: true,
-  #|   });
-  #|   install("localStorage", {
-  #|     get length() { return rows.size; },
-  #|     key(index) { return [...rows.keys()][index] ?? null; },
-  #|     getItem(key) {
-  #|       const normalized = String(key);
-  #|       const current = rows.get(normalized) ?? null;
-  #|       if (normalized === harness.contendOnReadKey) {
-  #|         harness.contendOnReadKey = "";
-  #|         try {
-  #|           const lease = JSON.parse(current || "null");
-  #|           harness.contenderSawActive = lease?.released === false;
-  #|           if (harness.contenderSawActive) {
-  #|             const prefix = "moontown-town-life-v3-lease:";
-  #|             const writerId = normalized.slice(prefix.length);
-  #|             harness.contenderId = `${writerId}-contender`;
-  #|             rows.set(`${prefix}${harness.contenderId}`, JSON.stringify({
-  #|               owner_token: "conforming-contender-owner",
-  #|               released: false,
-  #|               updated_at_ms: Date.now(),
-  #|               last_sequence: 0,
-  #|             }));
-  #|           }
-  #|         } catch (_) {}
-  #|       }
-  #|       return current;
-  #|     },
-  #|     setItem(key, value) { rows.set(String(key), String(value)); },
-  #|     removeItem(key) { rows.delete(String(key)); },
-  #|   });
-  #|   install("sessionStorage", {
-  #|     getItem(key) { return sessionRows.get(String(key)) ?? null; },
-  #|     setItem(key, value) { sessionRows.set(String(key), String(value)); },
-  #|     removeItem(key) { sessionRows.delete(String(key)); },
-  #|     clear() { sessionRows.clear(); },
-  #|   });
-  #|   install("crypto", {
-  #|     randomUUID() {
-  #|       harness.uuid += 1;
-  #|       return `lease-churn-${String(harness.uuid).padStart(8, "0")}`;
-  #|     },
-  #|   });
-  #|   install("addEventListener", (name, callback) => {
-  #|     bucket(name).add(callback);
-  #|   });
-  #|   install("setInterval", () => ++harness.interval);
-  #|   install("clearInterval", () => {});
-  #|   delete globalThis.__moontownTownLifeV3WriterState;
-  #| }
+fn town_life_transport_test_install_writer_lease_churn() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("localStorage"),
+          @bridge.value("sessionStorage"),
+          @bridge.value("crypto"),
+          @bridge.value("addEventListener"),
+          @bridge.value("setInterval"),
+          @bridge.value("clearInterval"),
+          @bridge.value("__moontownTownLifeV3WriterState"),
+        ])
+        let v_saved : @bridge.V = @bridge.construct(@bridge.global("Map"), [
+          @bridge.call(v_names, "map", [
+            @bridge.value((v_name : @bridge.V) => {
+              @bridge.list([
+                v_name,
+                @bridge.call(
+                  @bridge.global("Object"),
+                  "getOwnPropertyDescriptor",
+                  [@bridge.global("globalThis"), v_name],
+                ),
+              ])
+            }),
+          ]),
+        ])
+        let v_rows : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_session_rows : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [],
+        )
+        let v_listeners : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_bucket : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(@bridge.call(v_listeners, "has", [v_name])),
+              ),
+            ) {
+            @bridge.call(v_listeners, "set", [
+              v_name,
+              @bridge.construct(@bridge.global("Set"), []),
+            ])
+            |> ignore
+          }
+          return @bridge.call(v_listeners, "get", [v_name])
+        })
+        let v_harness : @bridge.V = @bridge.object([
+          ("saved", v_saved),
+          ("rows", v_rows),
+          ("sessionRows", v_session_rows),
+          ("listeners", v_listeners),
+          ("uuid", @bridge.value(0)),
+          ("interval", @bridge.value(0)),
+          ("contendOnReadKey", @bridge.value("")),
+          ("contenderId", @bridge.value("")),
+          ("contenderSawActive", @bridge.value(false)),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+          v_harness,
+        )
+        |> ignore
+        let v_install : @bridge.V = @bridge.value((
+          v_name : @bridge.V,
+          v_value : @bridge.V,
+        ) => {
+          @bridge.call(@bridge.global("Object"), "defineProperty", [
+            @bridge.global("globalThis"),
+            v_name,
+            @bridge.object([
+              ("value", v_value),
+              ("configurable", @bridge.value(true)),
+              ("writable", @bridge.value(true)),
+            ]),
+          ])
+        })
+        @bridge.invoke(v_install, [
+          @bridge.value("localStorage"),
+          {
+            let object_875 = @bridge.object([])
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              object_875,
+              @bridge.value("length"),
+              @bridge.object([
+                (
+                  "get",
+                  @bridge.value(() => { return @bridge.get(v_rows, "size") }),
+                ),
+                ("configurable", @bridge.value(true)),
+                ("enumerable", @bridge.value(true)),
+              ]),
+            ])
+            |> ignore
+            @bridge.put(
+              object_875,
+              "key",
+              @bridge.value((v_index : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.get(
+                    @bridge.list(
+                      @bridge.spread([
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.call(v_rows, "keys", []),
+                        ]),
+                      ]),
+                    ),
+                    @bridge.text(v_index),
+                  ),
+                  () => @bridge.null_value,
+                )
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_875,
+              "getItem",
+              @bridge.value((v_key : @bridge.V) => {
+                let v_normalized : @bridge.V = @bridge.invoke(
+                  @bridge.global("String"),
+                  [v_key],
+                )
+                let v_current : @bridge.V = @bridge.or_else(
+                  @bridge.call(v_rows, "get", [v_normalized]),
+                  () => @bridge.null_value,
+                )
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(
+                        v_normalized,
+                        @bridge.get(v_harness, "contendOnReadKey"),
+                      ),
+                    ),
+                  ) {
+                  @bridge.put(v_harness, "contendOnReadKey", @bridge.value(""))
+                  |> ignore
+                  match
+                    @bridge.attempt(() => {
+                      let v_lease : @bridge.V = @bridge.call(
+                        @bridge.global("JSON"),
+                        "parse",
+                        [
+                          @bridge.alternative(v_current, () => {
+                            @bridge.value("null")
+                          }),
+                        ],
+                      )
+                      @bridge.put(
+                        v_harness,
+                        "contenderSawActive",
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.get(v_lease, "released"),
+                            @bridge.value(false),
+                          ),
+                        ),
+                      )
+                      |> ignore
+                      if @bridge.truth(
+                          @bridge.get(v_harness, "contenderSawActive"),
+                        ) {
+                        let v_prefix : @bridge.V = @bridge.value(
+                          "moontown-town-life-v3-lease:",
+                        )
+                        let v_writer_id : @bridge.V = @bridge.call(
+                          v_normalized,
+                          "slice",
+                          [@bridge.get(v_prefix, "length")],
+                        )
+                        @bridge.put(
+                          v_harness,
+                          "contenderId",
+                          @bridge.value(
+                            "" + @bridge.text(v_writer_id) + "-contender",
+                          ),
+                        )
+                        |> ignore
+                        @bridge.call(v_rows, "set", [
+                          @bridge.value(
+                            "" +
+                            @bridge.text(v_prefix) +
+                            "" +
+                            @bridge.text(@bridge.get(v_harness, "contenderId")) +
+                            "",
+                          ),
+                          @bridge.call(@bridge.global("JSON"), "stringify", [
+                            @bridge.object([
+                              (
+                                "owner_token",
+                                @bridge.value("conforming-contender-owner"),
+                              ),
+                              ("released", @bridge.value(false)),
+                              (
+                                "updated_at_ms",
+                                @bridge.call(@bridge.global("Date"), "now", []),
+                              ),
+                              ("last_sequence", @bridge.value(0)),
+                            ]),
+                          ]),
+                        ])
+                        |> ignore
+                      }
+                      None
+                    }) {
+                    Ok(Some(result)) => return result
+                    Ok(None) => ()
+                    Err(_) => ()
+                  }
+                }
+                return v_current
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_875,
+              "setItem",
+              @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                @bridge.call(v_rows, "set", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                  @bridge.invoke(@bridge.global("String"), [v_value]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_875,
+              "removeItem",
+              @bridge.value((v_key : @bridge.V) => {
+                @bridge.call(v_rows, "delete", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            object_875
+          },
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("sessionStorage"),
+          @bridge.object([
+            (
+              "getItem",
+              @bridge.value((v_key : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.call(v_session_rows, "get", [
+                    @bridge.invoke(@bridge.global("String"), [v_key]),
+                  ]),
+                  () => @bridge.null_value,
+                )
+              }),
+            ),
+            (
+              "setItem",
+              @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                @bridge.call(v_session_rows, "set", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                  @bridge.invoke(@bridge.global("String"), [v_value]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+            (
+              "removeItem",
+              @bridge.value((v_key : @bridge.V) => {
+                @bridge.call(v_session_rows, "delete", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+            (
+              "clear",
+              @bridge.value(() => {
+                @bridge.call(v_session_rows, "clear", []) |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("crypto"),
+          @bridge.object([
+            (
+              "randomUUID",
+              @bridge.value(() => {
+                @bridge.put(
+                  v_harness,
+                  "uuid",
+                  @bridge.add(@bridge.get(v_harness, "uuid"), @bridge.value(1)),
+                )
+                |> ignore
+                return @bridge.value(
+                  "lease-churn-" +
+                  @bridge.text(
+                    @bridge.call(
+                      @bridge.invoke(@bridge.global("String"), [
+                        @bridge.get(v_harness, "uuid"),
+                      ]),
+                      "padStart",
+                      [@bridge.value(8), @bridge.value("0")],
+                    ),
+                  ) +
+                  "",
+                )
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("addEventListener"),
+          @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+            @bridge.call(@bridge.invoke(v_bucket, [v_name]), "add", [v_callback])
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("setInterval"),
+          @bridge.value(() => {
+            @bridge.put(
+              v_harness,
+              "interval",
+              @bridge.add(@bridge.get(v_harness, "interval"), @bridge.value(1)),
+            )
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("clearInterval"),
+          @bridge.value(() => @bridge.missing),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3WriterState",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_new_lifetime() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   harness?.sessionRows.clear();
-  #|   delete globalThis.__moontownTownLifeV3WriterState;
-  #| }
+fn town_life_transport_test_writer_lease_new_lifetime() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        @bridge.method_if(@bridge.get(v_harness, "sessionRows"), "clear", [])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3WriterState",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_select_session(
+fn town_life_transport_test_writer_lease_select_session(
   writer_id : String,
-) -> Unit =
-  #| writerId => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   harness?.sessionRows.set("moontown-town-life-v3-writer-id", writerId);
-  #|   delete globalThis.__moontownTownLifeV3WriterState;
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_writer_id : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        @bridge.method_if(@bridge.get(v_harness, "sessionRows"), "set", [
+          @bridge.value("moontown-town-life-v3-writer-id"),
+          v_writer_id,
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3WriterState",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(writer_id)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_contend_on_read(
+fn town_life_transport_test_writer_lease_contend_on_read(
   writer_id : String,
-) -> Unit =
-  #| writerId => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   if (harness) {
-  #|     harness.contendOnReadKey =
-  #|       `moontown-town-life-v3-lease:${writerId}`;
-  #|   }
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_writer_id : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        if @bridge.truth(v_harness) {
+          @bridge.put(
+            v_harness,
+            "contendOnReadKey",
+            @bridge.value(
+              "moontown-town-life-v3-lease:" + @bridge.text(v_writer_id) + "",
+            ),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(writer_id)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_contender_id() -> String =
-  #| () => globalThis.__moontownTownLifeWriterLeaseChurnTest?.contenderId ?? ""
+fn town_life_transport_test_writer_lease_contender_id() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeWriterLeaseChurnTest",
+          ),
+          "contenderId",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_contender_saw_active() -> Bool =
-  #| () => Boolean(
-  #|   globalThis.__moontownTownLifeWriterLeaseChurnTest?.contenderSawActive,
-  #| )
+fn town_life_transport_test_writer_lease_contender_saw_active() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.invoke(@bridge.global("Boolean"), [
+        @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeWriterLeaseChurnTest",
+          ),
+          "contenderSawActive",
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_fire(
+fn town_life_transport_test_writer_lease_fire(
   event_name : String,
   persisted : Bool,
-) -> Unit =
-  #| (eventName, persisted) => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   for (const callback of harness?.listeners.get(eventName) ?? []) {
-  #|     callback({ persisted });
-  #|   }
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_event_name : @bridge.V, v_persisted : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        for
+          item_99 in @bridge.entries(
+            @bridge.or_else(
+              @bridge.method_if(@bridge.get(v_harness, "listeners"), "get", [
+                v_event_name,
+              ]),
+              () => @bridge.list([]),
+            ),
+          ) {
+          let v_callback : @bridge.V = item_99
+          @bridge.invoke(v_callback, [
+            @bridge.object([("persisted", v_persisted)]),
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(event_name), @bridge.value(persisted)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_fire_at(
+fn town_life_transport_test_writer_lease_fire_at(
   event_name : String,
   listener_index : Int32,
   persisted : Bool,
-) -> Unit =
-  #| (eventName, listenerIndex, persisted) => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   const callback = [
-  #|     ...(harness?.listeners.get(eventName) ?? []),
-  #|   ][listenerIndex];
-  #|   callback?.({ persisted });
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_event_name : @bridge.V,
+        v_listener_index : @bridge.V,
+        v_persisted : @bridge.V,
+      ) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        let v_callback : @bridge.V = @bridge.get(
+          @bridge.list(
+            @bridge.spread([
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.or_else(
+                  @bridge.method_if(
+                    @bridge.get(v_harness, "listeners"),
+                    "get",
+                    [v_event_name],
+                  ),
+                  () => @bridge.list([]),
+                ),
+              ]),
+            ]),
+          ),
+          @bridge.text(v_listener_index),
+        )
+        @bridge.invoke_if(v_callback, [
+          @bridge.object([("persisted", v_persisted)]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(event_name),
+        @bridge.value(listener_index),
+        @bridge.value(persisted),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_count() -> Int32 =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   const prefix = "moontown-town-life-v3-lease:";
-  #|   return [...(harness?.rows.keys() ?? [])]
-  #|     .filter(key => key.startsWith(prefix)).length;
-  #| }
+fn town_life_transport_test_writer_lease_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_harness : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeWriterLeaseChurnTest",
+      )
+      let v_prefix : @bridge.V = @bridge.value("moontown-town-life-v3-lease:")
+      return @bridge.get(
+        @bridge.call(
+          @bridge.list(
+            @bridge.spread([
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.or_else(
+                  @bridge.method_if(@bridge.get(v_harness, "rows"), "keys", []),
+                  () => @bridge.list([]),
+                ),
+              ]),
+            ]),
+          ),
+          "filter",
+          [
+            @bridge.value((v_key : @bridge.V) => {
+              @bridge.call(v_key, "startsWith", [v_prefix])
+            }),
+          ],
+        ),
+        "length",
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_has(
-  writer_id : String,
-) -> Bool =
-  #| writerId => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   return harness?.rows.has(
-  #|     `moontown-town-life-v3-lease:${writerId}`,
-  #|   ) ?? false;
-  #| }
+fn town_life_transport_test_writer_lease_has(writer_id : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_writer_id : @bridge.V) => {
+      let v_harness : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeWriterLeaseChurnTest",
+      )
+      return @bridge.or_else(
+        @bridge.method_if(@bridge.get(v_harness, "rows"), "has", [
+          @bridge.value(
+            "moontown-town-life-v3-lease:" + @bridge.text(v_writer_id) + "",
+          ),
+        ]),
+        () => @bridge.value(false),
+      )
+    }),
+    [@bridge.value(writer_id)],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_writer_lease_raw(
-  writer_id : String,
-) -> String =
-  #| writerId => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   return harness?.rows.get(
-  #|     `moontown-town-life-v3-lease:${writerId}`,
-  #|   ) ?? "";
-  #| }
+fn town_life_transport_test_writer_lease_raw(writer_id : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_writer_id : @bridge.V) => {
+      let v_harness : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeWriterLeaseChurnTest",
+      )
+      return @bridge.or_else(
+        @bridge.method_if(@bridge.get(v_harness, "rows"), "get", [
+          @bridge.value(
+            "moontown-town-life-v3-lease:" + @bridge.text(v_writer_id) + "",
+          ),
+        ]),
+        () => @bridge.value(""),
+      )
+    }),
+    [@bridge.value(writer_id)],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_remove_writer_lease_churn() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.saved) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownTownLifeWriterLeaseChurnTest;
-  #| }
+fn town_life_transport_test_remove_writer_lease_churn() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_103 in @bridge.entries(@bridge.get(v_harness, "saved")) {
+          let group_114 : @bridge.V = item_103
+          let v_name : @bridge.V = @bridge.get(group_114, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_114, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeWriterLeaseChurnTest",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// A deterministic browser-event harness for the live TownLife V3 bridge. It
 /// uses queued timers so the test can prove installation never dispatches into
 /// Rabbita synchronously during `with_init`.
-extern "js" fn town_life_transport_test_install_storage_bridge() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "localStorage",
-  #|     "addEventListener",
-  #|     "removeEventListener",
-  #|     "setTimeout",
-  #|     "clearTimeout",
-  #|     "setInterval",
-  #|     "clearInterval",
-  #|     "BroadcastChannel",
-  #|     "document",
-  #|     "__moontownTownLifeV3StorageBridge",
-  #|     "__moontownTownLifeV3Observed",
-  #|   ];
-  #|   const saved = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   const listeners = new Map();
-  #|   const documentListeners = new Map();
-  #|   const timers = new Map();
-  #|   const intervals = new Map();
-  #|   const rows = new Map();
-  #|   let nextTimer = 0;
-  #|   const bucket = (table, name) => {
-  #|     if (!table.has(name)) table.set(name, new Set());
-  #|     return table.get(name);
-  #|   };
-  #|   const harness = {
-  #|     saved,
-  #|     listeners,
-  #|     documentListeners,
-  #|     timers,
-  #|     intervals,
-  #|     rows,
-  #|   };
-  #|   globalThis.__moontownTownLifeStorageBridgeTest = harness;
-  #|   const install = (name, value) => Object.defineProperty(globalThis, name, {
-  #|     value,
-  #|     configurable: true,
-  #|     writable: true,
-  #|   });
-  #|   install("localStorage", {
-  #|     get length() { return rows.size; },
-  #|     key(index) { return [...rows.keys()][index] ?? null; },
-  #|     getItem(key) { return rows.get(String(key)) ?? null; },
-  #|     setItem(key, value) { rows.set(String(key), String(value)); },
-  #|     removeItem(key) { rows.delete(String(key)); },
-  #|   });
-  #|   install("addEventListener", (name, callback) => {
-  #|     bucket(listeners, name).add(callback);
-  #|   });
-  #|   install("removeEventListener", (name, callback) => {
-  #|     bucket(listeners, name).delete(callback);
-  #|   });
-  #|   install("setTimeout", callback => {
-  #|     nextTimer += 1;
-  #|     timers.set(nextTimer, callback);
-  #|     return nextTimer;
-  #|   });
-  #|   install("clearTimeout", id => timers.delete(id));
-  #|   install("setInterval", callback => {
-  #|     nextTimer += 1;
-  #|     intervals.set(nextTimer, callback);
-  #|     return nextTimer;
-  #|   });
-  #|   install("clearInterval", id => intervals.delete(id));
-  #|   install("BroadcastChannel", class {
-  #|     constructor() { this.listeners = new Set(); }
-  #|     addEventListener(name, callback) {
-  #|       if (name === "message") this.listeners.add(callback);
-  #|     }
-  #|     close() { this.listeners.clear(); }
-  #|   });
-  #|   install("document", {
-  #|     visibilityState: "visible",
-  #|     addEventListener(name, callback) {
-  #|       bucket(documentListeners, name).add(callback);
-  #|     },
-  #|     removeEventListener(name, callback) {
-  #|       bucket(documentListeners, name).delete(callback);
-  #|     },
-  #|   });
-  #|   delete globalThis.__moontownTownLifeV3StorageBridge;
-  #|   delete globalThis.__moontownTownLifeV3Observed;
-  #| }
+fn town_life_transport_test_install_storage_bridge() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("localStorage"),
+          @bridge.value("addEventListener"),
+          @bridge.value("removeEventListener"),
+          @bridge.value("setTimeout"),
+          @bridge.value("clearTimeout"),
+          @bridge.value("setInterval"),
+          @bridge.value("clearInterval"),
+          @bridge.value("BroadcastChannel"),
+          @bridge.value("document"),
+          @bridge.value("__moontownTownLifeV3StorageBridge"),
+          @bridge.value("__moontownTownLifeV3Observed"),
+        ])
+        let v_saved : @bridge.V = @bridge.construct(@bridge.global("Map"), [
+          @bridge.call(v_names, "map", [
+            @bridge.value((v_name : @bridge.V) => {
+              @bridge.list([
+                v_name,
+                @bridge.call(
+                  @bridge.global("Object"),
+                  "getOwnPropertyDescriptor",
+                  [@bridge.global("globalThis"), v_name],
+                ),
+              ])
+            }),
+          ]),
+        ])
+        let v_listeners : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_document_listeners : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [],
+        )
+        let v_timers : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_intervals : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_rows : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let mut v_next_timer : @bridge.V = @bridge.value(0)
+        let v_bucket : @bridge.V = @bridge.value((
+          v_table : @bridge.V,
+          v_name : @bridge.V,
+        ) => {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(@bridge.call(v_table, "has", [v_name])),
+              ),
+            ) {
+            @bridge.call(v_table, "set", [
+              v_name,
+              @bridge.construct(@bridge.global("Set"), []),
+            ])
+            |> ignore
+          }
+          return @bridge.call(v_table, "get", [v_name])
+        })
+        let v_harness : @bridge.V = @bridge.object([
+          ("saved", v_saved),
+          ("listeners", v_listeners),
+          ("documentListeners", v_document_listeners),
+          ("timers", v_timers),
+          ("intervals", v_intervals),
+          ("rows", v_rows),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeStorageBridgeTest",
+          v_harness,
+        )
+        |> ignore
+        let v_install : @bridge.V = @bridge.value((
+          v_name : @bridge.V,
+          v_value : @bridge.V,
+        ) => {
+          @bridge.call(@bridge.global("Object"), "defineProperty", [
+            @bridge.global("globalThis"),
+            v_name,
+            @bridge.object([
+              ("value", v_value),
+              ("configurable", @bridge.value(true)),
+              ("writable", @bridge.value(true)),
+            ]),
+          ])
+        })
+        @bridge.invoke(v_install, [
+          @bridge.value("localStorage"),
+          {
+            let object_1043 = @bridge.object([])
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              object_1043,
+              @bridge.value("length"),
+              @bridge.object([
+                (
+                  "get",
+                  @bridge.value(() => { return @bridge.get(v_rows, "size") }),
+                ),
+                ("configurable", @bridge.value(true)),
+                ("enumerable", @bridge.value(true)),
+              ]),
+            ])
+            |> ignore
+            @bridge.put(
+              object_1043,
+              "key",
+              @bridge.value((v_index : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.get(
+                    @bridge.list(
+                      @bridge.spread([
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.call(v_rows, "keys", []),
+                        ]),
+                      ]),
+                    ),
+                    @bridge.text(v_index),
+                  ),
+                  () => @bridge.null_value,
+                )
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_1043,
+              "getItem",
+              @bridge.value((v_key : @bridge.V) => {
+                return @bridge.or_else(
+                  @bridge.call(v_rows, "get", [
+                    @bridge.invoke(@bridge.global("String"), [v_key]),
+                  ]),
+                  () => @bridge.null_value,
+                )
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_1043,
+              "setItem",
+              @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                @bridge.call(v_rows, "set", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                  @bridge.invoke(@bridge.global("String"), [v_value]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              object_1043,
+              "removeItem",
+              @bridge.value((v_key : @bridge.V) => {
+                @bridge.call(v_rows, "delete", [
+                  @bridge.invoke(@bridge.global("String"), [v_key]),
+                ])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            object_1043
+          },
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("addEventListener"),
+          @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+            @bridge.call(
+              @bridge.invoke(v_bucket, [v_listeners, v_name]),
+              "add",
+              [v_callback],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("removeEventListener"),
+          @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+            @bridge.call(
+              @bridge.invoke(v_bucket, [v_listeners, v_name]),
+              "delete",
+              [v_callback],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("setTimeout"),
+          @bridge.value((v_callback : @bridge.V) => {
+            ({
+              v_next_timer = @bridge.add(v_next_timer, @bridge.value(1))
+              v_next_timer
+            })
+            |> ignore
+            @bridge.call(v_timers, "set", [v_next_timer, v_callback]) |> ignore
+            return v_next_timer
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("clearTimeout"),
+          @bridge.value((v_id : @bridge.V) => {
+            @bridge.call(v_timers, "delete", [v_id])
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("setInterval"),
+          @bridge.value((v_callback : @bridge.V) => {
+            ({
+              v_next_timer = @bridge.add(v_next_timer, @bridge.value(1))
+              v_next_timer
+            })
+            |> ignore
+            @bridge.call(v_intervals, "set", [v_next_timer, v_callback])
+            |> ignore
+            return v_next_timer
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("clearInterval"),
+          @bridge.value((v_id : @bridge.V) => {
+            @bridge.call(v_intervals, "delete", [v_id])
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("BroadcastChannel"),
+          @bridge.factory(arguments => {
+            let instance_1925 = @bridge.call(
+              @bridge.global("Object"),
+              "create",
+              [@bridge.get(@bridge.global("Object"), "prototype")],
+            )
+            @bridge.put(
+              instance_1925,
+              "addEventListener",
+              @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(v_name, @bridge.value("message")),
+                    ),
+                  ) {
+                  @bridge.call(@bridge.get(instance_1925, "listeners"), "add", [
+                    v_callback,
+                  ])
+                  |> ignore
+                }
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            @bridge.put(
+              instance_1925,
+              "close",
+              @bridge.value(() => {
+                @bridge.call(@bridge.get(instance_1925, "listeners"), "clear", [])
+                |> ignore
+                @bridge.missing
+              }),
+            )
+            |> ignore
+            @bridge.invoke(
+              @bridge.value(() => {
+                @bridge.put(
+                  instance_1925,
+                  "listeners",
+                  @bridge.construct(@bridge.global("Set"), []),
+                )
+                |> ignore
+                @bridge.missing
+              }),
+              arguments,
+            )
+            |> ignore
+            instance_1925
+          }),
+        ])
+        |> ignore
+        @bridge.invoke(v_install, [
+          @bridge.value("document"),
+          @bridge.object([
+            ("visibilityState", @bridge.value("visible")),
+            (
+              "addEventListener",
+              @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+                @bridge.call(
+                  @bridge.invoke(v_bucket, [v_document_listeners, v_name]),
+                  "add",
+                  [v_callback],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+            (
+              "removeEventListener",
+              @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+                @bridge.call(
+                  @bridge.invoke(v_bucket, [v_document_listeners, v_name]),
+                  "delete",
+                  [v_callback],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3StorageBridge",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3Observed",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_storage_bridge_set(
+fn town_life_transport_test_storage_bridge_set(
   key : String,
   raw : String,
-) -> Unit =
-  #| (key, raw) => {
-  #|   globalThis.__moontownTownLifeStorageBridgeTest?.rows.set(key, raw);
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_key : @bridge.V, v_raw : @bridge.V) => {
+        @bridge.method_if(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeStorageBridgeTest",
+            ),
+            "rows",
+          ),
+          "set",
+          [v_key, v_raw],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(key), @bridge.value(raw)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_storage_bridge_fire(
+fn town_life_transport_test_storage_bridge_fire(
   event_name : String,
   key : String,
-) -> Unit =
-  #| (eventName, key) => {
-  #|   const harness = globalThis.__moontownTownLifeStorageBridgeTest;
-  #|   if (!harness) return;
-  #|   for (const callback of harness.listeners.get(eventName) ?? []) {
-  #|     callback({ key });
-  #|   }
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_event_name : @bridge.V, v_key : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeStorageBridgeTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for
+          item_114 in @bridge.entries(
+            @bridge.or_else(
+              @bridge.call(@bridge.get(v_harness, "listeners"), "get", [
+                v_event_name,
+              ]),
+              () => @bridge.list([]),
+            ),
+          ) {
+          let v_callback : @bridge.V = item_114
+          @bridge.invoke(v_callback, [@bridge.object([("key", v_key)])])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(event_name), @bridge.value(key)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_storage_bridge_flush() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeStorageBridgeTest;
-  #|   if (!harness) return;
-  #|   let passes = 0;
-  #|   while (harness.timers.size > 0 && passes < 20) {
-  #|     const pending = [...harness.timers.entries()]
-  #|       .sort((left, right) => left[0] - right[0]);
-  #|     harness.timers.clear();
-  #|     for (const [, callback] of pending) callback();
-  #|     passes += 1;
-  #|   }
-  #| }
+fn town_life_transport_test_storage_bridge_flush() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeStorageBridgeTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        let mut v_passes : @bridge.V = @bridge.value(0)
+        while @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(@bridge.get(v_harness, "timers"), "size"),
+                      @bridge.value(0),
+                      ">",
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(v_passes, @bridge.value(20), "<"),
+                    )
+                  },
+                ),
+              ) {
+          let v_pending : @bridge.V = @bridge.call(
+            @bridge.list(
+              @bridge.spread([
+                @bridge.call(@bridge.global("Array"), "from", [
+                  @bridge.call(@bridge.get(v_harness, "timers"), "entries", []),
+                ]),
+              ]),
+            ),
+            "sort",
+            [
+              @bridge.value((v_left : @bridge.V, v_right : @bridge.V) => {
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.get(v_left, @bridge.text(@bridge.value(0))),
+                  ) -
+                  @bridge.number(
+                    @bridge.get(v_right, @bridge.text(@bridge.value(0))),
+                  ),
+                )
+              }),
+            ],
+          )
+          @bridge.call(@bridge.get(v_harness, "timers"), "clear", []) |> ignore
+          for item_299 in @bridge.entries(v_pending) {
+            let group_310 : @bridge.V = item_299
+            let v_callback : @bridge.V = @bridge.get(group_310, "1")
+            @bridge.invoke(v_callback, []) |> ignore
+          }
+          ({
+            v_passes = @bridge.add(v_passes, @bridge.value(1))
+            v_passes
+          })
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_life_transport_test_storage_bridge_listener_count(
+fn town_life_transport_test_storage_bridge_listener_count(
   target : String,
   event_name : String,
-) -> Int32 =
-  #| (target, eventName) => {
-  #|   const harness = globalThis.__moontownTownLifeStorageBridgeTest;
-  #|   const table = target === "document"
-  #|     ? harness?.documentListeners : harness?.listeners;
-  #|   return table?.get(eventName)?.size ?? 0;
-  #| }
+) -> Int32 {
+  @bridge.invoke(
+    @bridge.value((v_target : @bridge.V, v_event_name : @bridge.V) => {
+      let v_harness : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeStorageBridgeTest",
+      )
+      let v_table : @bridge.V = if @bridge.truth(
+          @bridge.value(@bridge.equal(v_target, @bridge.value("document"))),
+        ) {
+        @bridge.get(v_harness, "documentListeners")
+      } else {
+        @bridge.get(v_harness, "listeners")
+      }
+      return @bridge.or_else(
+        @bridge.get(@bridge.method_if(v_table, "get", [v_event_name]), "size"),
+        () => @bridge.value(0),
+      )
+    }),
+    [@bridge.value(target), @bridge.value(event_name)],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_storage_bridge_row_count() -> Int32 =
-  #| () => globalThis.__moontownTownLifeStorageBridgeTest?.rows.size ?? 0
+fn town_life_transport_test_storage_bridge_row_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeStorageBridgeTest",
+            ),
+            "rows",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn town_life_transport_test_remove_storage_bridge() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownTownLifeStorageBridgeTest;
-  #|   if (!harness) return;
-  #|   for (const callback of harness.listeners.get("unload") ?? []) {
-  #|     callback({});
-  #|   }
-  #|   for (const [name, descriptor] of harness.saved) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownTownLifeStorageBridgeTest;
-  #| }
+fn town_life_transport_test_remove_storage_bridge() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeStorageBridgeTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for
+          item_100 in @bridge.entries(
+            @bridge.or_else(
+              @bridge.call(@bridge.get(v_harness, "listeners"), "get", [
+                @bridge.value("unload"),
+              ]),
+              () => @bridge.list([]),
+            ),
+          ) {
+          let v_callback : @bridge.V = item_100
+          @bridge.invoke(v_callback, [@bridge.object([])]) |> ignore
+        }
+        for item_188 in @bridge.entries(@bridge.get(v_harness, "saved")) {
+          let group_199 : @bridge.V = item_188
+          let v_name : @bridge.V = @bridge.get(group_199, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_199, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeStorageBridgeTest",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "storage bridge defers then enqueues relevant cross-tab signals" {

@@ -1,130 +1,333 @@
 ///|
-extern "js" fn ecosystem_parcel_test_install_reference_assets_raw() -> Unit =
-  #| () => {
-  #|   const fs = require("node:fs");
-  #|   const path = require("node:path");
-  #|   const names = [
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|     "__wenyuReferenceBuildingComponentRows",
-  #|   ];
-  #|   globalThis.__moontownEcosystemParcelReferenceAssets ||= {
-  #|     descriptors: new Map(
-  #|       names.map(name => [
-  #|         name,
-  #|         Object.getOwnPropertyDescriptor(globalThis, name),
-  #|       ]),
-  #|     ),
-  #|   };
-  #|   const roots = [
-  #|     path.resolve(process.cwd(), "../assets/tilemap"),
-  #|     path.resolve(process.cwd(), "src/ui/assets/tilemap"),
-  #|   ];
-  #|   const read = name => {
-  #|     for (const root of roots) {
-  #|       const candidate = path.join(root, name);
-  #|       if (fs.existsSync(candidate)) {
-  #|         return JSON.parse(fs.readFileSync(candidate, "utf8"));
-  #|       }
-  #|     }
-  #|     throw new Error("Wenyu test asset not found: " + name);
-  #|   };
-  #|   globalThis.__wenyuReferenceLabels = read("wenyu_reference_labels.json");
-  #|   globalThis.__wenyuReferenceRoadGraph = read("wenyu_reference_roads.json");
-  #| }
+fn ecosystem_parcel_test_install_reference_assets_raw() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_fs : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:fs")],
+        )
+        let v_path : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:path")],
+        )
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+          @bridge.value("__wenyuReferenceBuildingComponentRows"),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelReferenceAssets",
+          @bridge.alternative(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownEcosystemParcelReferenceAssets",
+            ),
+            () => {
+              @bridge.object([
+                (
+                  "descriptors",
+                  @bridge.construct(@bridge.global("Map"), [
+                    @bridge.call(v_names, "map", [
+                      @bridge.value((v_name : @bridge.V) => {
+                        @bridge.list([
+                          v_name,
+                          @bridge.call(
+                            @bridge.global("Object"),
+                            "getOwnPropertyDescriptor",
+                            [@bridge.global("globalThis"), v_name],
+                          ),
+                        ])
+                      }),
+                    ]),
+                  ]),
+                ),
+              ])
+            },
+          ),
+        )
+        |> ignore
+        let v_roots : @bridge.V = @bridge.list([
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("../assets/tilemap"),
+          ]),
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("src/ui/assets/tilemap"),
+          ]),
+        ])
+        let v_read : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+          for item_613 in @bridge.entries(v_roots) {
+            let v_root : @bridge.V = item_613
+            let v_candidate : @bridge.V = @bridge.call(v_path, "join", [
+              v_root, v_name,
+            ])
+            if @bridge.truth(@bridge.call(v_fs, "existsSync", [v_candidate])) {
+              return @bridge.call(@bridge.global("JSON"), "parse", [
+                @bridge.call(v_fs, "readFileSync", [
+                  v_candidate,
+                  @bridge.value("utf8"),
+                ]),
+              ])
+            }
+          }
+          return @bridge.throw_error(
+            @bridge.construct(@bridge.global("Error"), [
+              @bridge.add(@bridge.value("Wenyu test asset not found: "), v_name),
+            ]),
+          )
+        })
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_labels.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_roads.json")]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn ecosystem_parcel_test_hide_reference_assets_raw() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|     "__wenyuReferenceBuildingComponentRows",
-  #|   ];
-  #|   globalThis.__moontownEcosystemParcelReferenceAssets ||= {
-  #|     descriptors: new Map(
-  #|       names.map(name => [
-  #|         name,
-  #|         Object.getOwnPropertyDescriptor(globalThis, name),
-  #|       ]),
-  #|     ),
-  #|   };
-  #|   for (const name of names) delete globalThis[name];
-  #| }
+fn ecosystem_parcel_test_hide_reference_assets_raw() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+          @bridge.value("__wenyuReferenceBuildingComponentRows"),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelReferenceAssets",
+          @bridge.alternative(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownEcosystemParcelReferenceAssets",
+            ),
+            () => {
+              @bridge.object([
+                (
+                  "descriptors",
+                  @bridge.construct(@bridge.global("Map"), [
+                    @bridge.call(v_names, "map", [
+                      @bridge.value((v_name : @bridge.V) => {
+                        @bridge.list([
+                          v_name,
+                          @bridge.call(
+                            @bridge.global("Object"),
+                            "getOwnPropertyDescriptor",
+                            [@bridge.global("globalThis"), v_name],
+                          ),
+                        ])
+                      }),
+                    ]),
+                  ]),
+                ),
+              ])
+            },
+          ),
+        )
+        |> ignore
+        for item_381 in @bridge.entries(v_names) {
+          let v_name : @bridge.V = item_381
+          @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn ecosystem_parcel_test_restore_reference_assets_raw() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownEcosystemParcelReferenceAssets;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) {
-  #|       Object.defineProperty(globalThis, name, descriptor);
-  #|     } else {
-  #|       delete globalThis[name];
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownEcosystemParcelReferenceAssets;
-  #| }
+fn ecosystem_parcel_test_restore_reference_assets_raw() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelReferenceAssets",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_105 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_116 : @bridge.V = item_105
+          let v_name : @bridge.V = @bridge.get(group_116, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_116, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelReferenceAssets",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn ecosystem_parcel_test_install_incoming_sentinels() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|     "__wenyuReferenceBuildingComponentRows",
-  #|   ];
-  #|   const descriptors = new Map(
-  #|     names.map(name => [
-  #|       name,
-  #|       Object.getOwnPropertyDescriptor(globalThis, name),
-  #|     ]),
-  #|   );
-  #|   const values = new Map();
-  #|   for (const name of names) {
-  #|     const value = { sentinel: name };
-  #|     values.set(name, value);
-  #|     Object.defineProperty(globalThis, name, {
-  #|       configurable: true,
-  #|       writable: true,
-  #|       value,
-  #|     });
-  #|   }
-  #|   globalThis.__moontownEcosystemParcelIncomingSentinels = {
-  #|     descriptors,
-  #|     values,
-  #|   };
-  #| }
+fn ecosystem_parcel_test_install_incoming_sentinels() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+          @bridge.value("__wenyuReferenceBuildingComponentRows"),
+        ])
+        let v_descriptors : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ],
+        )
+        let v_values : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        for item_339 in @bridge.entries(v_names) {
+          let v_name : @bridge.V = item_339
+          let v_value : @bridge.V = @bridge.object([("sentinel", v_name)])
+          @bridge.call(v_values, "set", [v_name, v_value]) |> ignore
+          @bridge.call(@bridge.global("Object"), "defineProperty", [
+            @bridge.global("globalThis"),
+            v_name,
+            @bridge.object([
+              ("configurable", @bridge.value(true)),
+              ("writable", @bridge.value(true)),
+              ("value", v_value),
+            ]),
+          ])
+          |> ignore
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelIncomingSentinels",
+          @bridge.object([("descriptors", v_descriptors), ("values", v_values)]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn ecosystem_parcel_test_incoming_sentinels_preserved() -> Bool =
-  #| () => {
-  #|   const harness = globalThis.__moontownEcosystemParcelIncomingSentinels;
-  #|   if (!harness) return false;
-  #|   for (const [name, value] of harness.values) {
-  #|     if (globalThis[name] !== value) return false;
-  #|   }
-  #|   return true;
-  #| }
+fn ecosystem_parcel_test_incoming_sentinels_preserved() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_harness : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownEcosystemParcelIncomingSentinels",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+        return @bridge.value(false)
+      }
+      for item_113 in @bridge.entries(@bridge.get(v_harness, "values")) {
+        let group_124 : @bridge.V = item_113
+        let v_name : @bridge.V = @bridge.get(group_124, "0")
+        let v_value : @bridge.V = @bridge.get(group_124, "1")
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(@bridge.global("globalThis"), @bridge.text(v_name)),
+                v_value,
+              ),
+            ),
+          ) {
+          return @bridge.value(false)
+        }
+      }
+      return @bridge.value(true)
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn ecosystem_parcel_test_remove_incoming_sentinels() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownEcosystemParcelIncomingSentinels;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) {
-  #|       Object.defineProperty(globalThis, name, descriptor);
-  #|     } else {
-  #|       delete globalThis[name];
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownEcosystemParcelIncomingSentinels;
-  #| }
+fn ecosystem_parcel_test_remove_incoming_sentinels() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelIncomingSentinels",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_107 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_118 : @bridge.V = item_107
+          let v_name : @bridge.V = @bridge.get(group_118, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_118, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEcosystemParcelIncomingSentinels",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn ecosystem_parcel_test_clear_compiler_caches() -> Unit {

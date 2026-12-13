@@ -1,0 +1,18 @@
+{
+  "name": "district_facades_js",
+  "path": "src/ui/landmark-studio/web/district-facades.js",
+  "imports": [],
+  "exports": [
+    "decodeStudyRing",
+    "facadePlan",
+    "solarRows",
+    "elevation",
+    "buildingBands"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

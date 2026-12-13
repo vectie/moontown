@@ -1,8 +1,26 @@
 // Legacy/test-only helpers remain regression-covered without entering the production bundle.
 
 ///|
-extern "js" fn reference_osm_cartoon_road_bridge_count() -> Int32 =
-  #| () => globalThis.__moontownEnergyValleyCartoonRoadGraph?.metrics?.bridges ?? 0
+fn reference_osm_cartoon_road_bridge_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownEnergyValleyCartoonRoadGraph",
+            ),
+            "metrics",
+          ),
+          "bridges",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn energy_valley_cartoon_road_rank_visible(

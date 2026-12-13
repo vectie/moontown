@@ -1,0 +1,17 @@
+{
+  "name": "street_motion_js",
+  "path": "src/ui/landmark-studio/web/street-motion.js",
+  "imports": [],
+  "exports": [
+    "lane",
+    "sample",
+    "frontage",
+    "traffic"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

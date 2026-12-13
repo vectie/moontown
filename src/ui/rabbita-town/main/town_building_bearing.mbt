@@ -230,11 +230,100 @@ fn town_bearing_span(
 }
 
 ///|
-extern "js" fn town_bearing_buildings_requested() -> Bool =
-  #| () => Boolean(globalThis.location) && new URLSearchParams(globalThis.location.search || '').get('building-bearing') === 'geo'
+fn town_bearing_buildings_requested() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.invoke(@bridge.global("Boolean"), [
+          @bridge.get(@bridge.global("globalThis"), "location"),
+        ]),
+        () => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.call(
+                @bridge.construct(@bridge.global("URLSearchParams"), [
+                  @bridge.alternative(
+                    @bridge.get(
+                      @bridge.get(@bridge.global("globalThis"), "location"),
+                      "search",
+                    ),
+                    () => @bridge.value(""),
+                  ),
+                ]),
+                "get",
+                [@bridge.value("building-bearing")],
+              ),
+              @bridge.value("geo"),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// Orientation is a production rule, not a review-only toggle. Historical
 /// calibration views keep their original renderer; populated districts are default.
-extern "js" fn town_bearing_render_enabled() -> Bool =
-  #| ()=>{if(!globalThis.location)return false;const p=new URLSearchParams(location.search||'');return p.get('building-bearing')!=='legacy'&&(p.get('building-bearing')==='geo'||(!p.has('road-trial')&&!p.has('registration-review')));}
+fn town_bearing_render_enabled() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+            ),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let v_p : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [
+          @bridge.alternative(
+            @bridge.get(@bridge.global("location"), "search"),
+            () => @bridge.value(""),
+          ),
+        ],
+      )
+      return @bridge.and_then(
+        @bridge.value(
+          !@bridge.equal(
+            @bridge.call(v_p, "get", [@bridge.value("building-bearing")]),
+            @bridge.value("legacy"),
+          ),
+        ),
+        () => {
+          @bridge.alternative(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.call(v_p, "get", [@bridge.value("building-bearing")]),
+                @bridge.value("geo"),
+              ),
+            ),
+            () => {
+              @bridge.and_then(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(v_p, "has", [@bridge.value("road-trial")]),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(v_p, "has", [
+                        @bridge.value("registration-review"),
+                      ]),
+                    ),
+                  )
+                },
+              )
+            },
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}

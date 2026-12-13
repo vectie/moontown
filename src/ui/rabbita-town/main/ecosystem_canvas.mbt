@@ -182,7 +182,7 @@ fn ecosystem_canvas_attention_label(
 }
 
 ///|
-extern "js" fn golden_draw_ecosystem_place_vignette(
+fn golden_draw_ecosystem_place_vignette(
   context : @dom.CanvasRenderingContext2D,
   ground_x : Double,
   ground_y : Double,
@@ -204,229 +204,1292 @@ extern "js" fn golden_draw_ecosystem_place_vignette(
   selected : Bool,
   reduced_motion : Bool,
   seconds : Double,
-) -> Unit =
-  #| (context, groundX, groundY, entranceX, entranceY, zoom, floors,
-  #|  sceneKind, accent, glyph, label, tone, attention, occupancy, arrivals,
-  #|  departures, activityGlyph, activityLabel, selected, reducedMotion,
-  #|  seconds) => {
-  #|   if (!context || zoom < 0.09) return;
-  #|   const z = Math.max(0.32, zoom);
-  #|   const phase = reducedMotion ? 0 : seconds;
-  #|   const roofY = groundY - Math.max(18, (18 + floors * 7) * z);
-  #|   const pulse = reducedMotion ? 0.5 : (Math.sin(phase * 2.1) + 1) / 2;
-  #|   context.save();
-  #|   context.lineCap = "round";
-  #|   context.lineJoin = "round";
-  #|
-  #|   // Semantic occupancy remains visible at overview zoom as a warm pulse.
-  #|   // Names and intentions appear only nearby or on explicit selection.
-  #|   const activePeople = Math.max(0, occupancy + arrivals);
-  #|   if (activePeople > 0 || departures > 0) {
-  #|     const activityRadius = Math.max(3.2, (4.5 + activePeople * 1.15) * z);
-  #|     const activityGlow = context.createRadialGradient(
-  #|       entranceX, entranceY - 2 * z, 0,
-  #|       entranceX, entranceY - 2 * z, activityRadius * 3.2,
-  #|     );
-  #|     activityGlow.addColorStop(0, "rgba(255,219,143,.62)");
-  #|     activityGlow.addColorStop(1, "rgba(255,208,118,0)");
-  #|     context.globalAlpha = .22 + pulse * .14;
-  #|     context.fillStyle = activityGlow;
-  #|     context.beginPath();
-  #|     context.arc(
-  #|       entranceX, entranceY - 2 * z,
-  #|       activityRadius * (2.4 + pulse * .3),
-  #|       0, Math.PI * 2,
-  #|     );
-  #|     context.fill();
-  #|     context.globalAlpha = 1;
-  #|     const shown = Math.min(3, Math.max(1, activePeople));
-  #|     for (let index = 0; index < shown; index += 1) {
-  #|       const offset = (index - (shown - 1) / 2) * Math.max(3, 4.6 * z);
-  #|       context.fillStyle = index < occupancy ? "#f8e1a5" : accent;
-  #|       context.beginPath();
-  #|       context.arc(
-  #|         entranceX + offset,
-  #|         entranceY - Math.max(2, 4 * z),
-  #|         Math.max(1.5, 2.35 * z),
-  #|         0, Math.PI * 2,
-  #|       );
-  #|       context.fill();
-  #|     }
-  #|     if (zoom >= .42 || selected) {
-  #|       const activityText = selected && activityLabel
-  #|         ? `${activityGlyph} ${activityLabel}`
-  #|         : `${activityGlyph} ${occupancy} 在内${arrivals ? ` · ${arrivals} 将到` : ""}`;
-  #|       const fontSize = Math.max(8, 10 * z);
-  #|       context.font = `650 ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
-  #|       const padding = fontSize * .52;
-  #|       const width = Math.min(
-  #|         190,
-  #|         context.measureText(activityText).width + padding * 2,
-  #|       );
-  #|       const top = entranceY + Math.max(5, 8 * z);
-  #|       context.fillStyle = "rgba(16,24,32,.82)";
-  #|       context.beginPath();
-  #|       context.roundRect(
-  #|         entranceX - width / 2, top,
-  #|         width, fontSize * 1.5, fontSize * .55,
-  #|       );
-  #|       context.fill();
-  #|       context.fillStyle = "#fff3cf";
-  #|       context.textAlign = "center";
-  #|       context.textBaseline = "middle";
-  #|       context.fillText(
-  #|         activityText,
-  #|         entranceX,
-  #|         top + fontSize * .75,
-  #|         width - padding,
-  #|       );
-  #|     }
-  #|   }
-  #|
-  #|   // A place-specific street vignette makes program visible without a
-  #|   // permanent label wall. These marks stay at the compiled entrance.
-  #|   if (zoom >= 0.24) {
-  #|     const unit = Math.max(1.2, 3.5 * z);
-  #|     if (sceneKind === "social") {
-  #|       for (let i = 0; i < 3; i += 1) {
-  #|         const angle = phase * 0.18 + i * Math.PI * 2 / 3;
-  #|         const px = entranceX + Math.cos(angle) * unit * 2.2;
-  #|         const py = entranceY + Math.sin(angle) * unit * 0.9;
-  #|         context.fillStyle = i === 0 ? accent : "rgba(255,239,198,.86)";
-  #|         context.beginPath();
-  #|         context.arc(px, py - unit, unit * 0.62, 0, Math.PI * 2);
-  #|         context.fill();
-  #|       }
-  #|     } else if (sceneKind === "market") {
-  #|       for (let i = -1; i <= 1; i += 2) {
-  #|         context.fillStyle = i < 0 ? accent : "#f8cf76";
-  #|         context.fillRect(
-  #|           entranceX + i * unit * 2.1 - unit,
-  #|           entranceY - unit * 2.6,
-  #|           unit * 2,
-  #|           unit * 1.15,
-  #|         );
-  #|         context.strokeStyle = "rgba(58,36,26,.72)";
-  #|         context.lineWidth = Math.max(.7, z);
-  #|         context.strokeRect(
-  #|           entranceX + i * unit * 2.1 - unit,
-  #|           entranceY - unit * 2.6,
-  #|           unit * 2,
-  #|           unit * 1.15,
-  #|         );
-  #|       }
-  #|     } else if (sceneKind === "garden") {
-  #|       for (let i = 0; i < 5; i += 1) {
-  #|         const angle = i * Math.PI * 2 / 5 + phase * 0.08;
-  #|         context.fillStyle = i % 2 ? accent : "#fde68a";
-  #|         context.beginPath();
-  #|         context.arc(
-  #|           entranceX + Math.cos(angle) * unit * 2.5,
-  #|           entranceY + Math.sin(angle) * unit,
-  #|           unit * .48,
-  #|           0,
-  #|           Math.PI * 2,
-  #|         );
-  #|         context.fill();
-  #|       }
-  #|     } else if (sceneKind === "research") {
-  #|       context.strokeStyle = accent;
-  #|       context.globalAlpha = .42 + pulse * .4;
-  #|       context.lineWidth = Math.max(.8, 1.5 * z);
-  #|       context.beginPath();
-  #|       context.moveTo(entranceX - unit * 2.4, entranceY - unit * .3);
-  #|       context.quadraticCurveTo(
-  #|         entranceX,
-  #|         entranceY - unit * (2.2 + pulse),
-  #|         entranceX + unit * 2.4,
-  #|         entranceY - unit * .3,
-  #|       );
-  #|       context.stroke();
-  #|       context.globalAlpha = 1;
-  #|     } else if (sceneKind === "home") {
-  #|       const glow = context.createRadialGradient(
-  #|         entranceX, entranceY - unit * 1.8, 0,
-  #|         entranceX, entranceY - unit * 1.8, unit * 3.2,
-  #|       );
-  #|       glow.addColorStop(0, "rgba(255,208,118,.64)");
-  #|       glow.addColorStop(1, "rgba(255,208,118,0)");
-  #|       context.fillStyle = glow;
-  #|       context.beginPath();
-  #|       context.arc(
-  #|         entranceX,
-  #|         entranceY - unit * 1.8,
-  #|         unit * 3.2,
-  #|         0,
-  #|         Math.PI * 2,
-  #|       );
-  #|       context.fill();
-  #|     } else if (sceneKind === "infrastructure") {
-  #|       context.strokeStyle = accent;
-  #|       context.globalAlpha = .5 + pulse * .35;
-  #|       context.lineWidth = Math.max(.8, 1.3 * z);
-  #|       for (let ring = 1; ring <= 2; ring += 1) {
-  #|         context.beginPath();
-  #|         context.arc(
-  #|           entranceX,
-  #|           entranceY - unit,
-  #|           unit * ring * (1.6 + pulse * .15),
-  #|           Math.PI * 1.08,
-  #|           Math.PI * 1.92,
-  #|         );
-  #|         context.stroke();
-  #|       }
-  #|       context.globalAlpha = 1;
-  #|     } else {
-  #|       context.fillStyle = accent;
-  #|       context.globalAlpha = .72;
-  #|       context.fillRect(
-  #|         entranceX - unit * .55,
-  #|         entranceY - unit * 3.5,
-  #|         unit * 1.1,
-  #|         unit * 3.2,
-  #|       );
-  #|       context.globalAlpha = 1;
-  #|     }
-  #|   }
-  #|
-  #|   const showBeacon = selected || tone === "urgent" || tone === "live";
-  #|   if (showBeacon) {
-  #|     const urgent = tone === "urgent";
-  #|     const radius = Math.max(5, (8 + attention * .035) * z);
-  #|     context.strokeStyle = urgent ? "#fb7185" : accent;
-  #|     context.globalAlpha = selected ? .95 : .48 + pulse * .34;
-  #|     context.lineWidth = Math.max(1, 1.8 * z);
-  #|     context.beginPath();
-  #|     context.arc(groundX, roofY, radius * (1 + pulse * .14), 0, Math.PI * 2);
-  #|     context.stroke();
-  #|     context.globalAlpha = 1;
-  #|     context.fillStyle = urgent ? "#fb7185" : accent;
-  #|     context.beginPath();
-  #|     context.arc(groundX, roofY, Math.max(2.3, 3.8 * z), 0, Math.PI * 2);
-  #|     context.fill();
-  #|     if (zoom >= .42 || selected || urgent) {
-  #|       const fontSize = Math.max(8, 11 * z);
-  #|       const text = `${glyph} ${label}`;
-  #|       context.font = `600 ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
-  #|       const padding = fontSize * .55;
-  #|       const width = context.measureText(text).width + padding * 2;
-  #|       const left = groundX - width / 2;
-  #|       const top = roofY - radius - fontSize * 1.65;
-  #|       context.fillStyle = "rgba(7,18,26,.84)";
-  #|       context.beginPath();
-  #|       context.roundRect(left, top, width, fontSize * 1.55, fontSize * .55);
-  #|       context.fill();
-  #|       context.strokeStyle = urgent ? "rgba(251,113,133,.7)" : `${accent}aa`;
-  #|       context.lineWidth = Math.max(.7, z);
-  #|       context.stroke();
-  #|       context.fillStyle = "#f8fafc";
-  #|       context.textAlign = "center";
-  #|       context.textBaseline = "middle";
-  #|       context.fillText(text, groundX, top + fontSize * .78);
-  #|     }
-  #|   }
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_ground_x : @bridge.V,
+        v_ground_y : @bridge.V,
+        v_entrance_x : @bridge.V,
+        v_entrance_y : @bridge.V,
+        v_zoom : @bridge.V,
+        v_floors : @bridge.V,
+        v_scene_kind : @bridge.V,
+        v_accent : @bridge.V,
+        v_glyph : @bridge.V,
+        v_label : @bridge.V,
+        v_tone : @bridge.V,
+        v_attention : @bridge.V,
+        v_occupancy : @bridge.V,
+        v_arrivals : @bridge.V,
+        v_departures : @bridge.V,
+        v_activity_glyph : @bridge.V,
+        v_activity_label : @bridge.V,
+        v_selected : @bridge.V,
+        v_reduced_motion : @bridge.V,
+        v_seconds : @bridge.V,
+      ) => {
+        if @bridge.truth(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_context)), () => {
+              @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.09), "<"))
+            }),
+          ) {
+          return @bridge.missing
+        }
+        let v_z : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(0.32),
+          v_zoom,
+        ])
+        let v_phase : @bridge.V = if @bridge.truth(v_reduced_motion) {
+          @bridge.value(0)
+        } else {
+          v_seconds
+        }
+        let v_roof_y : @bridge.V = @bridge.value(
+          @bridge.number(v_ground_y) -
+          @bridge.number(
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(18),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.add(
+                    @bridge.value(18),
+                    @bridge.value(
+                      @bridge.number(v_floors) *
+                      @bridge.number(@bridge.value(7)),
+                    ),
+                  ),
+                ) *
+                @bridge.number(v_z),
+              ),
+            ]),
+          ),
+        )
+        let v_pulse : @bridge.V = if @bridge.truth(v_reduced_motion) {
+          @bridge.value(0.5)
+        } else {
+          @bridge.value(
+            @bridge.number(
+              @bridge.add(
+                @bridge.call(@bridge.global("Math"), "sin", [
+                  @bridge.value(
+                    @bridge.number(v_phase) * @bridge.number(@bridge.value(2.1)),
+                  ),
+                ]),
+                @bridge.value(1),
+              ),
+            ) /
+            @bridge.number(@bridge.value(2)),
+          )
+        }
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(v_context, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_context, "lineJoin", @bridge.value("round")) |> ignore
+        let v_active_people : @bridge.V = @bridge.call(
+          @bridge.global("Math"),
+          "max",
+          [@bridge.value(0), @bridge.add(v_occupancy, v_arrivals)],
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                @bridge.compare(v_active_people, @bridge.value(0), ">"),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(v_departures, @bridge.value(0), ">"),
+                )
+              },
+            ),
+          ) {
+          let v_activity_radius : @bridge.V = @bridge.call(
+            @bridge.global("Math"),
+            "max",
+            [
+              @bridge.value(3.2),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.add(
+                    @bridge.value(4.5),
+                    @bridge.value(
+                      @bridge.number(v_active_people) *
+                      @bridge.number(@bridge.value(1.15)),
+                    ),
+                  ),
+                ) *
+                @bridge.number(v_z),
+              ),
+            ],
+          )
+          let v_activity_glow : @bridge.V = @bridge.call(
+            v_context,
+            "createRadialGradient",
+            [
+              v_entrance_x,
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(@bridge.value(2)) * @bridge.number(v_z),
+                  ),
+                ),
+              ),
+              @bridge.value(0),
+              v_entrance_x,
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(@bridge.value(2)) * @bridge.number(v_z),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_activity_radius) *
+                @bridge.number(@bridge.value(3.2)),
+              ),
+            ],
+          )
+          @bridge.call(v_activity_glow, "addColorStop", [
+            @bridge.value(0),
+            @bridge.value("rgba(255,219,143,.62)"),
+          ])
+          |> ignore
+          @bridge.call(v_activity_glow, "addColorStop", [
+            @bridge.value(1),
+            @bridge.value("rgba(255,208,118,0)"),
+          ])
+          |> ignore
+          @bridge.put(
+            v_context,
+            "globalAlpha",
+            @bridge.add(
+              @bridge.value(0.22),
+              @bridge.value(
+                @bridge.number(v_pulse) * @bridge.number(@bridge.value(0.14)),
+              ),
+            ),
+          )
+          |> ignore
+          @bridge.put(v_context, "fillStyle", v_activity_glow) |> ignore
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "arc", [
+            v_entrance_x,
+            @bridge.value(
+              @bridge.number(v_entrance_y) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.value(2)) * @bridge.number(v_z),
+                ),
+              ),
+            ),
+            @bridge.value(
+              @bridge.number(v_activity_radius) *
+              @bridge.number(
+                @bridge.add(
+                  @bridge.value(2.4),
+                  @bridge.value(
+                    @bridge.number(v_pulse) * @bridge.number(@bridge.value(0.3)),
+                  ),
+                ),
+              ),
+            ),
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+              @bridge.number(@bridge.value(2)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_context, "fill", []) |> ignore
+          @bridge.put(v_context, "globalAlpha", @bridge.value(1)) |> ignore
+          let v_shown : @bridge.V = @bridge.call(
+            @bridge.global("Math"),
+            "min",
+            [
+              @bridge.value(3),
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(1),
+                v_active_people,
+              ]),
+            ],
+          )
+          {
+            let mut v_index : @bridge.V = @bridge.value(0)
+            let mut first_1490 = true
+            while true {
+              if first_1490 {
+                first_1490 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(@bridge.compare(v_index, v_shown, "<")),
+                ) {
+                break
+              }
+              let v_offset : @bridge.V = @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_index) -
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(v_shown) -
+                            @bridge.number(@bridge.value(1)),
+                          ),
+                        ) /
+                        @bridge.number(@bridge.value(2)),
+                      ),
+                    ),
+                  ),
+                ) *
+                @bridge.number(
+                  @bridge.call(@bridge.global("Math"), "max", [
+                    @bridge.value(3),
+                    @bridge.value(
+                      @bridge.number(@bridge.value(4.6)) * @bridge.number(v_z),
+                    ),
+                  ]),
+                ),
+              )
+              @bridge.put(
+                v_context,
+                "fillStyle",
+                if @bridge.truth(
+                    @bridge.value(@bridge.compare(v_index, v_occupancy, "<")),
+                  ) {
+                  @bridge.value("#f8e1a5")
+                } else {
+                  v_accent
+                },
+              )
+              |> ignore
+              @bridge.call(v_context, "beginPath", []) |> ignore
+              @bridge.call(v_context, "arc", [
+                @bridge.add(v_entrance_x, v_offset),
+                @bridge.value(
+                  @bridge.number(v_entrance_y) -
+                  @bridge.number(
+                    @bridge.call(@bridge.global("Math"), "max", [
+                      @bridge.value(2),
+                      @bridge.value(
+                        @bridge.number(@bridge.value(4)) * @bridge.number(v_z),
+                      ),
+                    ]),
+                  ),
+                ),
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(1.5),
+                  @bridge.value(
+                    @bridge.number(@bridge.value(2.35)) * @bridge.number(v_z),
+                  ),
+                ]),
+                @bridge.value(0),
+                @bridge.value(
+                  @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                  @bridge.number(@bridge.value(2)),
+                ),
+              ])
+              |> ignore
+              @bridge.call(v_context, "fill", []) |> ignore
+            }
+          }
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  @bridge.compare(v_zoom, @bridge.value(0.42), ">="),
+                ),
+                () => v_selected,
+              ),
+            ) {
+            let v_width : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_activity_text : @bridge.V = if @bridge.truth(
+                @bridge.and_then(v_selected, () => v_activity_label),
+              ) {
+              @bridge.value(
+                "" +
+                @bridge.text(v_activity_glyph) +
+                " " +
+                @bridge.text(v_activity_label) +
+                "",
+              )
+            } else {
+              @bridge.value(
+                "" +
+                @bridge.text(v_activity_glyph) +
+                " " +
+                @bridge.text(v_occupancy) +
+                " 在内" +
+                @bridge.text(
+                  if @bridge.truth(v_arrivals) {
+                    @bridge.value(" · " + @bridge.text(v_arrivals) + " 将到")
+                  } else {
+                    @bridge.value("")
+                  },
+                ) +
+                "",
+              )
+            }
+            let v_font_size : @bridge.V = @bridge.call(
+              @bridge.global("Math"),
+              "max",
+              [
+                @bridge.value(8),
+                @bridge.value(
+                  @bridge.number(@bridge.value(10)) * @bridge.number(v_z),
+                ),
+              ],
+            )
+            @bridge.put(
+              v_context,
+              "font",
+              @bridge.value(
+                "650 " +
+                @bridge.text(v_font_size) +
+                "px ui-sans-serif, system-ui, sans-serif",
+              ),
+            )
+            |> ignore
+            let v_padding : @bridge.V = @bridge.value(
+              @bridge.number(v_font_size) * @bridge.number(@bridge.value(0.52)),
+            )
+            v_width.val = @bridge.call(@bridge.global("Math"), "min", [
+              @bridge.value(190),
+              @bridge.add(
+                @bridge.get(
+                  @bridge.call(v_context, "measureText", [v_activity_text]),
+                  "width",
+                ),
+                @bridge.value(
+                  @bridge.number(v_padding) * @bridge.number(@bridge.value(2)),
+                ),
+              ),
+            ])
+            let v_top : @bridge.V = @bridge.add(
+              v_entrance_y,
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(5),
+                @bridge.value(
+                  @bridge.number(@bridge.value(8)) * @bridge.number(v_z),
+                ),
+              ]),
+            )
+            @bridge.put(
+              v_context,
+              "fillStyle",
+              @bridge.value("rgba(16,24,32,.82)"),
+            )
+            |> ignore
+            @bridge.call(v_context, "beginPath", []) |> ignore
+            @bridge.call(v_context, "roundRect", [
+              @bridge.value(
+                @bridge.number(v_entrance_x) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_width.val) /
+                    @bridge.number(@bridge.value(2)),
+                  ),
+                ),
+              ),
+              v_top,
+              v_width.val,
+              @bridge.value(
+                @bridge.number(v_font_size) * @bridge.number(@bridge.value(1.5)),
+              ),
+              @bridge.value(
+                @bridge.number(v_font_size) *
+                @bridge.number(@bridge.value(0.55)),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_context, "fill", []) |> ignore
+            @bridge.put(v_context, "fillStyle", @bridge.value("#fff3cf"))
+            |> ignore
+            @bridge.put(v_context, "textAlign", @bridge.value("center"))
+            |> ignore
+            @bridge.put(v_context, "textBaseline", @bridge.value("middle"))
+            |> ignore
+            @bridge.call(v_context, "fillText", [
+              v_activity_text,
+              v_entrance_x,
+              @bridge.add(
+                v_top,
+                @bridge.value(
+                  @bridge.number(v_font_size) *
+                  @bridge.number(@bridge.value(0.75)),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_width.val) - @bridge.number(v_padding),
+              ),
+            ])
+            |> ignore
+          }
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.24), ">=")),
+          ) {
+          let v_unit : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(1.2),
+            @bridge.value(
+              @bridge.number(@bridge.value(3.5)) * @bridge.number(v_z),
+            ),
+          ])
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_scene_kind, @bridge.value("social")),
+              ),
+            ) {
+            let mut v_i : @bridge.V = @bridge.value(0)
+            let mut first_3137 = true
+            while true {
+              if first_3137 {
+                first_3137 = false
+              } else {
+                ({
+                  v_i = @bridge.add(v_i, @bridge.value(1))
+                  v_i
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(@bridge.compare(v_i, @bridge.value(3), "<")),
+                ) {
+                break
+              }
+              let v_angle : @bridge.V = @bridge.add(
+                @bridge.value(
+                  @bridge.number(v_phase) * @bridge.number(@bridge.value(0.18)),
+                ),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(
+                        @bridge.value(
+                          @bridge.number(v_i) *
+                          @bridge.number(
+                            @bridge.get(@bridge.global("Math"), "PI"),
+                          ),
+                        ),
+                      ) *
+                      @bridge.number(@bridge.value(2)),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.value(3)),
+                ),
+              )
+              let v_px : @bridge.V = @bridge.add(
+                v_entrance_x,
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(
+                        @bridge.call(@bridge.global("Math"), "cos", [v_angle]),
+                      ) *
+                      @bridge.number(v_unit),
+                    ),
+                  ) *
+                  @bridge.number(@bridge.value(2.2)),
+                ),
+              )
+              let v_py : @bridge.V = @bridge.add(
+                v_entrance_y,
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(
+                        @bridge.call(@bridge.global("Math"), "sin", [v_angle]),
+                      ) *
+                      @bridge.number(v_unit),
+                    ),
+                  ) *
+                  @bridge.number(@bridge.value(0.9)),
+                ),
+              )
+              @bridge.put(
+                v_context,
+                "fillStyle",
+                if @bridge.truth(
+                    @bridge.value(@bridge.equal(v_i, @bridge.value(0))),
+                  ) {
+                  v_accent
+                } else {
+                  @bridge.value("rgba(255,239,198,.86)")
+                },
+              )
+              |> ignore
+              @bridge.call(v_context, "beginPath", []) |> ignore
+              @bridge.call(v_context, "arc", [
+                v_px,
+                @bridge.value(@bridge.number(v_py) - @bridge.number(v_unit)),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(0.62)),
+                ),
+                @bridge.value(0),
+                @bridge.value(
+                  @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                  @bridge.number(@bridge.value(2)),
+                ),
+              ])
+              |> ignore
+              @bridge.call(v_context, "fill", []) |> ignore
+            }
+          } else if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_scene_kind, @bridge.value("market")),
+              ),
+            ) {
+            let mut v_i : @bridge.V = @bridge.value(
+              -@bridge.number(@bridge.value(1)),
+            )
+            let mut first_3595 = true
+            while true {
+              if first_3595 {
+                first_3595 = false
+              } else {
+                ({
+                  v_i = @bridge.add(v_i, @bridge.value(2))
+                  v_i
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(@bridge.compare(v_i, @bridge.value(1), "<=")),
+                ) {
+                break
+              }
+              @bridge.put(
+                v_context,
+                "fillStyle",
+                if @bridge.truth(
+                    @bridge.value(@bridge.compare(v_i, @bridge.value(0), "<")),
+                  ) {
+                  v_accent
+                } else {
+                  @bridge.value("#f8cf76")
+                },
+              )
+              |> ignore
+              @bridge.call(v_context, "fillRect", [
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.add(
+                      v_entrance_x,
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(v_i) * @bridge.number(v_unit),
+                          ),
+                        ) *
+                        @bridge.number(@bridge.value(2.1)),
+                      ),
+                    ),
+                  ) -
+                  @bridge.number(v_unit),
+                ),
+                @bridge.value(
+                  @bridge.number(v_entrance_y) -
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_unit) *
+                      @bridge.number(@bridge.value(2.6)),
+                    ),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(2)),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(1.15)),
+                ),
+              ])
+              |> ignore
+              @bridge.put(
+                v_context,
+                "strokeStyle",
+                @bridge.value("rgba(58,36,26,.72)"),
+              )
+              |> ignore
+              @bridge.put(
+                v_context,
+                "lineWidth",
+                @bridge.call(@bridge.global("Math"), "max", [
+                  @bridge.value(0.7),
+                  v_z,
+                ]),
+              )
+              |> ignore
+              @bridge.call(v_context, "strokeRect", [
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.add(
+                      v_entrance_x,
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(v_i) * @bridge.number(v_unit),
+                          ),
+                        ) *
+                        @bridge.number(@bridge.value(2.1)),
+                      ),
+                    ),
+                  ) -
+                  @bridge.number(v_unit),
+                ),
+                @bridge.value(
+                  @bridge.number(v_entrance_y) -
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_unit) *
+                      @bridge.number(@bridge.value(2.6)),
+                    ),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(2)),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(1.15)),
+                ),
+              ])
+              |> ignore
+            }
+          } else if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_scene_kind, @bridge.value("garden")),
+              ),
+            ) {
+            let mut v_i : @bridge.V = @bridge.value(0)
+            let mut first_4158 = true
+            while true {
+              if first_4158 {
+                first_4158 = false
+              } else {
+                ({
+                  v_i = @bridge.add(v_i, @bridge.value(1))
+                  v_i
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(@bridge.compare(v_i, @bridge.value(5), "<")),
+                ) {
+                break
+              }
+              let v_angle : @bridge.V = @bridge.add(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(
+                        @bridge.value(
+                          @bridge.number(v_i) *
+                          @bridge.number(
+                            @bridge.get(@bridge.global("Math"), "PI"),
+                          ),
+                        ),
+                      ) *
+                      @bridge.number(@bridge.value(2)),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.value(5)),
+                ),
+                @bridge.value(
+                  @bridge.number(v_phase) * @bridge.number(@bridge.value(0.08)),
+                ),
+              )
+              @bridge.put(
+                v_context,
+                "fillStyle",
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.number(v_i) % @bridge.number(@bridge.value(2)),
+                    ),
+                  ) {
+                  v_accent
+                } else {
+                  @bridge.value("#fde68a")
+                },
+              )
+              |> ignore
+              @bridge.call(v_context, "beginPath", []) |> ignore
+              @bridge.call(v_context, "arc", [
+                @bridge.add(
+                  v_entrance_x,
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.call(@bridge.global("Math"), "cos", [v_angle]),
+                        ) *
+                        @bridge.number(v_unit),
+                      ),
+                    ) *
+                    @bridge.number(@bridge.value(2.5)),
+                  ),
+                ),
+                @bridge.add(
+                  v_entrance_y,
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.call(@bridge.global("Math"), "sin", [v_angle]),
+                    ) *
+                    @bridge.number(v_unit),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(0.48)),
+                ),
+                @bridge.value(0),
+                @bridge.value(
+                  @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                  @bridge.number(@bridge.value(2)),
+                ),
+              ])
+              |> ignore
+              @bridge.call(v_context, "fill", []) |> ignore
+            }
+          } else if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_scene_kind, @bridge.value("research")),
+              ),
+            ) {
+            @bridge.put(v_context, "strokeStyle", v_accent) |> ignore
+            @bridge.put(
+              v_context,
+              "globalAlpha",
+              @bridge.add(
+                @bridge.value(0.42),
+                @bridge.value(
+                  @bridge.number(v_pulse) * @bridge.number(@bridge.value(0.4)),
+                ),
+              ),
+            )
+            |> ignore
+            @bridge.put(
+              v_context,
+              "lineWidth",
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(0.8),
+                @bridge.value(
+                  @bridge.number(@bridge.value(1.5)) * @bridge.number(v_z),
+                ),
+              ]),
+            )
+            |> ignore
+            @bridge.call(v_context, "beginPath", []) |> ignore
+            @bridge.call(v_context, "moveTo", [
+              @bridge.value(
+                @bridge.number(v_entrance_x) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(2.4)),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(0.3)),
+                  ),
+                ),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_context, "quadraticCurveTo", [
+              v_entrance_x,
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) *
+                    @bridge.number(@bridge.add(@bridge.value(2.2), v_pulse)),
+                  ),
+                ),
+              ),
+              @bridge.add(
+                v_entrance_x,
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(2.4)),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(0.3)),
+                  ),
+                ),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_context, "stroke", []) |> ignore
+            @bridge.put(v_context, "globalAlpha", @bridge.value(1)) |> ignore
+          } else if @bridge.truth(
+              @bridge.value(@bridge.equal(v_scene_kind, @bridge.value("home"))),
+            ) {
+            let v_glow : @bridge.V = @bridge.call(
+              v_context,
+              "createRadialGradient",
+              [
+                v_entrance_x,
+                @bridge.value(
+                  @bridge.number(v_entrance_y) -
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_unit) *
+                      @bridge.number(@bridge.value(1.8)),
+                    ),
+                  ),
+                ),
+                @bridge.value(0),
+                v_entrance_x,
+                @bridge.value(
+                  @bridge.number(v_entrance_y) -
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_unit) *
+                      @bridge.number(@bridge.value(1.8)),
+                    ),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(v_unit) * @bridge.number(@bridge.value(3.2)),
+                ),
+              ],
+            )
+            @bridge.call(v_glow, "addColorStop", [
+              @bridge.value(0),
+              @bridge.value("rgba(255,208,118,.64)"),
+            ])
+            |> ignore
+            @bridge.call(v_glow, "addColorStop", [
+              @bridge.value(1),
+              @bridge.value("rgba(255,208,118,0)"),
+            ])
+            |> ignore
+            @bridge.put(v_context, "fillStyle", v_glow) |> ignore
+            @bridge.call(v_context, "beginPath", []) |> ignore
+            @bridge.call(v_context, "arc", [
+              v_entrance_x,
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(1.8)),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_unit) * @bridge.number(@bridge.value(3.2)),
+              ),
+              @bridge.value(0),
+              @bridge.value(
+                @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                @bridge.number(@bridge.value(2)),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_context, "fill", []) |> ignore
+          } else if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_scene_kind, @bridge.value("infrastructure")),
+              ),
+            ) {
+            @bridge.put(v_context, "strokeStyle", v_accent) |> ignore
+            @bridge.put(
+              v_context,
+              "globalAlpha",
+              @bridge.add(
+                @bridge.value(0.5),
+                @bridge.value(
+                  @bridge.number(v_pulse) * @bridge.number(@bridge.value(0.35)),
+                ),
+              ),
+            )
+            |> ignore
+            @bridge.put(
+              v_context,
+              "lineWidth",
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(0.8),
+                @bridge.value(
+                  @bridge.number(@bridge.value(1.3)) * @bridge.number(v_z),
+                ),
+              ]),
+            )
+            |> ignore
+            {
+              let mut v_ring : @bridge.V = @bridge.value(1)
+              let mut first_5744 = true
+              while true {
+                if first_5744 {
+                  first_5744 = false
+                } else {
+                  ({
+                    v_ring = @bridge.add(v_ring, @bridge.value(1))
+                    v_ring
+                  })
+                  |> ignore
+                }
+                if !@bridge.truth(
+                    @bridge.value(
+                      @bridge.compare(v_ring, @bridge.value(2), "<="),
+                    ),
+                  ) {
+                  break
+                }
+                @bridge.call(v_context, "beginPath", []) |> ignore
+                @bridge.call(v_context, "arc", [
+                  v_entrance_x,
+                  @bridge.value(
+                    @bridge.number(v_entrance_y) - @bridge.number(v_unit),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_unit) * @bridge.number(v_ring),
+                      ),
+                    ) *
+                    @bridge.number(
+                      @bridge.add(
+                        @bridge.value(1.6),
+                        @bridge.value(
+                          @bridge.number(v_pulse) *
+                          @bridge.number(@bridge.value(0.15)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  @bridge.value(
+                    @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                    @bridge.number(@bridge.value(1.08)),
+                  ),
+                  @bridge.value(
+                    @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+                    @bridge.number(@bridge.value(1.92)),
+                  ),
+                ])
+                |> ignore
+                @bridge.call(v_context, "stroke", []) |> ignore
+              }
+            }
+            @bridge.put(v_context, "globalAlpha", @bridge.value(1)) |> ignore
+          } else {
+            @bridge.put(v_context, "fillStyle", v_accent) |> ignore
+            @bridge.put(v_context, "globalAlpha", @bridge.value(0.72)) |> ignore
+            @bridge.call(v_context, "fillRect", [
+              @bridge.value(
+                @bridge.number(v_entrance_x) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(0.55)),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_entrance_y) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_unit) * @bridge.number(@bridge.value(3.5)),
+                  ),
+                ),
+              ),
+              @bridge.value(
+                @bridge.number(v_unit) * @bridge.number(@bridge.value(1.1)),
+              ),
+              @bridge.value(
+                @bridge.number(v_unit) * @bridge.number(@bridge.value(3.2)),
+              ),
+            ])
+            |> ignore
+            @bridge.put(v_context, "globalAlpha", @bridge.value(1)) |> ignore
+          }
+        }
+        let v_show_beacon : @bridge.V = @bridge.alternative(
+          @bridge.alternative(v_selected, () => {
+            @bridge.value(@bridge.equal(v_tone, @bridge.value("urgent")))
+          }),
+          () => @bridge.value(@bridge.equal(v_tone, @bridge.value("live"))),
+        )
+        if @bridge.truth(v_show_beacon) {
+          let v_urgent : @bridge.V = @bridge.value(
+            @bridge.equal(v_tone, @bridge.value("urgent")),
+          )
+          let v_radius : @bridge.V = @bridge.call(
+            @bridge.global("Math"),
+            "max",
+            [
+              @bridge.value(5),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.add(
+                    @bridge.value(8),
+                    @bridge.value(
+                      @bridge.number(v_attention) *
+                      @bridge.number(@bridge.value(0.035)),
+                    ),
+                  ),
+                ) *
+                @bridge.number(v_z),
+              ),
+            ],
+          )
+          @bridge.put(
+            v_context,
+            "strokeStyle",
+            if @bridge.truth(v_urgent) {
+              @bridge.value("#fb7185")
+            } else {
+              v_accent
+            },
+          )
+          |> ignore
+          @bridge.put(
+            v_context,
+            "globalAlpha",
+            if @bridge.truth(v_selected) {
+              @bridge.value(0.95)
+            } else {
+              @bridge.add(
+                @bridge.value(0.48),
+                @bridge.value(
+                  @bridge.number(v_pulse) * @bridge.number(@bridge.value(0.34)),
+                ),
+              )
+            },
+          )
+          |> ignore
+          @bridge.put(
+            v_context,
+            "lineWidth",
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(1),
+              @bridge.value(
+                @bridge.number(@bridge.value(1.8)) * @bridge.number(v_z),
+              ),
+            ]),
+          )
+          |> ignore
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "arc", [
+            v_ground_x,
+            v_roof_y,
+            @bridge.value(
+              @bridge.number(v_radius) *
+              @bridge.number(
+                @bridge.add(
+                  @bridge.value(1),
+                  @bridge.value(
+                    @bridge.number(v_pulse) *
+                    @bridge.number(@bridge.value(0.14)),
+                  ),
+                ),
+              ),
+            ),
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+              @bridge.number(@bridge.value(2)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_context, "stroke", []) |> ignore
+          @bridge.put(v_context, "globalAlpha", @bridge.value(1)) |> ignore
+          @bridge.put(
+            v_context,
+            "fillStyle",
+            if @bridge.truth(v_urgent) {
+              @bridge.value("#fb7185")
+            } else {
+              v_accent
+            },
+          )
+          |> ignore
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "arc", [
+            v_ground_x,
+            v_roof_y,
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(2.3),
+              @bridge.value(
+                @bridge.number(@bridge.value(3.8)) * @bridge.number(v_z),
+              ),
+            ]),
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+              @bridge.number(@bridge.value(2)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_context, "fill", []) |> ignore
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.value(
+                    @bridge.compare(v_zoom, @bridge.value(0.42), ">="),
+                  ),
+                  () => v_selected,
+                ),
+                () => v_urgent,
+              ),
+            ) {
+            let v_width : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_font_size : @bridge.V = @bridge.call(
+              @bridge.global("Math"),
+              "max",
+              [
+                @bridge.value(8),
+                @bridge.value(
+                  @bridge.number(@bridge.value(11)) * @bridge.number(v_z),
+                ),
+              ],
+            )
+            let v_text : @bridge.V = @bridge.value(
+              "" + @bridge.text(v_glyph) + " " + @bridge.text(v_label) + "",
+            )
+            @bridge.put(
+              v_context,
+              "font",
+              @bridge.value(
+                "600 " +
+                @bridge.text(v_font_size) +
+                "px ui-sans-serif, system-ui, sans-serif",
+              ),
+            )
+            |> ignore
+            let v_padding : @bridge.V = @bridge.value(
+              @bridge.number(v_font_size) * @bridge.number(@bridge.value(0.55)),
+            )
+            v_width.val = @bridge.add(
+              @bridge.get(
+                @bridge.call(v_context, "measureText", [v_text]),
+                "width",
+              ),
+              @bridge.value(
+                @bridge.number(v_padding) * @bridge.number(@bridge.value(2)),
+              ),
+            )
+            let v_left : @bridge.V = @bridge.value(
+              @bridge.number(v_ground_x) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_width.val) / @bridge.number(@bridge.value(2)),
+                ),
+              ),
+            )
+            let v_top : @bridge.V = @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_roof_y) - @bridge.number(v_radius),
+                ),
+              ) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(v_font_size) *
+                  @bridge.number(@bridge.value(1.65)),
+                ),
+              ),
+            )
+            @bridge.put(
+              v_context,
+              "fillStyle",
+              @bridge.value("rgba(7,18,26,.84)"),
+            )
+            |> ignore
+            @bridge.call(v_context, "beginPath", []) |> ignore
+            @bridge.call(v_context, "roundRect", [
+              v_left,
+              v_top,
+              v_width.val,
+              @bridge.value(
+                @bridge.number(v_font_size) *
+                @bridge.number(@bridge.value(1.55)),
+              ),
+              @bridge.value(
+                @bridge.number(v_font_size) *
+                @bridge.number(@bridge.value(0.55)),
+              ),
+            ])
+            |> ignore
+            @bridge.call(v_context, "fill", []) |> ignore
+            @bridge.put(
+              v_context,
+              "strokeStyle",
+              if @bridge.truth(v_urgent) {
+                @bridge.value("rgba(251,113,133,.7)")
+              } else {
+                @bridge.value("" + @bridge.text(v_accent) + "aa")
+              },
+            )
+            |> ignore
+            @bridge.put(
+              v_context,
+              "lineWidth",
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(0.7),
+                v_z,
+              ]),
+            )
+            |> ignore
+            @bridge.call(v_context, "stroke", []) |> ignore
+            @bridge.put(v_context, "fillStyle", @bridge.value("#f8fafc"))
+            |> ignore
+            @bridge.put(v_context, "textAlign", @bridge.value("center"))
+            |> ignore
+            @bridge.put(v_context, "textBaseline", @bridge.value("middle"))
+            |> ignore
+            @bridge.call(v_context, "fillText", [
+              v_text,
+              v_ground_x,
+              @bridge.add(
+                v_top,
+                @bridge.value(
+                  @bridge.number(v_font_size) *
+                  @bridge.number(@bridge.value(0.78)),
+                ),
+              ),
+            ])
+            |> ignore
+          }
+        }
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(ground_x),
+        @bridge.value(ground_y),
+        @bridge.value(entrance_x),
+        @bridge.value(entrance_y),
+        @bridge.value(zoom),
+        @bridge.value(floors),
+        @bridge.value(scene_kind),
+        @bridge.value(accent),
+        @bridge.value(glyph),
+        @bridge.value(label),
+        @bridge.value(tone),
+        @bridge.value(attention),
+        @bridge.value(occupancy),
+        @bridge.value(arrivals),
+        @bridge.value(departures),
+        @bridge.value(activity_glyph),
+        @bridge.value(activity_label),
+        @bridge.value(selected),
+        @bridge.value(reduced_motion),
+        @bridge.value(seconds),
+      ],
+    ),
+  )
+}
 
 ///|
 fn golden_draw_ecosystem_place_layer(
@@ -486,7 +1549,7 @@ fn golden_draw_ecosystem_place_layer(
 }
 
 ///|
-extern "js" fn golden_draw_ecosystem_relation(
+fn golden_draw_ecosystem_relation(
   context : @dom.CanvasRenderingContext2D,
   from_x : Double,
   from_y : Double,
@@ -495,34 +1558,146 @@ extern "js" fn golden_draw_ecosystem_relation(
   accent : String,
   reduced_motion : Bool,
   seconds : Double,
-) -> Unit =
-  #| (context, fromX, fromY, toX, toY, accent, reducedMotion, seconds) => {
-  #|   const dx = toX - fromX;
-  #|   const dy = toY - fromY;
-  #|   const bend = Math.min(90, Math.max(24, Math.hypot(dx, dy) * .14));
-  #|   const controlX = (fromX + toX) / 2 - Math.sign(dy || 1) * bend;
-  #|   const controlY = (fromY + toY) / 2 + Math.sign(dx || 1) * bend * .45;
-  #|   context.save();
-  #|   context.strokeStyle = accent;
-  #|   context.globalAlpha = .34;
-  #|   context.lineWidth = 1.5;
-  #|   context.setLineDash([5, 7]);
-  #|   context.lineDashOffset = reducedMotion ? 0 : -(seconds * 8) % 12;
-  #|   context.beginPath();
-  #|   context.moveTo(fromX, fromY);
-  #|   context.quadraticCurveTo(controlX, controlY, toX, toY);
-  #|   context.stroke();
-  #|   context.setLineDash([]);
-  #|   context.globalAlpha = .75;
-  #|   context.fillStyle = accent;
-  #|   context.beginPath();
-  #|   context.arc(toX, toY, 2.6, 0, Math.PI * 2);
-  #|   context.fill();
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_from_x : @bridge.V,
+        v_from_y : @bridge.V,
+        v_to_x : @bridge.V,
+        v_to_y : @bridge.V,
+        v_accent : @bridge.V,
+        v_reduced_motion : @bridge.V,
+        v_seconds : @bridge.V,
+      ) => {
+        let v_dx : @bridge.V = @bridge.value(
+          @bridge.number(v_to_x) - @bridge.number(v_from_x),
+        )
+        let v_dy : @bridge.V = @bridge.value(
+          @bridge.number(v_to_y) - @bridge.number(v_from_y),
+        )
+        let v_bend : @bridge.V = @bridge.call(@bridge.global("Math"), "min", [
+          @bridge.value(90),
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(24),
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "hypot", [v_dx, v_dy]),
+              ) *
+              @bridge.number(@bridge.value(0.14)),
+            ),
+          ]),
+        ])
+        let v_control_x : @bridge.V = @bridge.value(
+          @bridge.number(
+            @bridge.value(
+              @bridge.number(@bridge.add(v_from_x, v_to_x)) /
+              @bridge.number(@bridge.value(2)),
+            ),
+          ) -
+          @bridge.number(
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sign", [
+                  @bridge.alternative(v_dy, () => @bridge.value(1)),
+                ]),
+              ) *
+              @bridge.number(v_bend),
+            ),
+          ),
+        )
+        let v_control_y : @bridge.V = @bridge.add(
+          @bridge.value(
+            @bridge.number(@bridge.add(v_from_y, v_to_y)) /
+            @bridge.number(@bridge.value(2)),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.call(@bridge.global("Math"), "sign", [
+                    @bridge.alternative(v_dx, () => @bridge.value(1)),
+                  ]),
+                ) *
+                @bridge.number(v_bend),
+              ),
+            ) *
+            @bridge.number(@bridge.value(0.45)),
+          ),
+        )
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(v_context, "strokeStyle", v_accent) |> ignore
+        @bridge.put(v_context, "globalAlpha", @bridge.value(0.34)) |> ignore
+        @bridge.put(v_context, "lineWidth", @bridge.value(1.5)) |> ignore
+        @bridge.call(v_context, "setLineDash", [
+          @bridge.list([@bridge.value(5), @bridge.value(7)]),
+        ])
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineDashOffset",
+          if @bridge.truth(v_reduced_motion) {
+            @bridge.value(0)
+          } else {
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  -@bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_seconds) *
+                      @bridge.number(@bridge.value(8)),
+                    ),
+                  ),
+                ),
+              ) %
+              @bridge.number(@bridge.value(12)),
+            )
+          },
+        )
+        |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "moveTo", [v_from_x, v_from_y]) |> ignore
+        @bridge.call(v_context, "quadraticCurveTo", [
+          v_control_x, v_control_y, v_to_x, v_to_y,
+        ])
+        |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "setLineDash", [@bridge.list([])]) |> ignore
+        @bridge.put(v_context, "globalAlpha", @bridge.value(0.75)) |> ignore
+        @bridge.put(v_context, "fillStyle", v_accent) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          v_to_x,
+          v_to_y,
+          @bridge.value(2.6),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(from_x),
+        @bridge.value(from_y),
+        @bridge.value(to_x),
+        @bridge.value(to_y),
+        @bridge.value(accent),
+        @bridge.value(reduced_motion),
+        @bridge.value(seconds),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn golden_draw_ecosystem_exchange(
+fn golden_draw_ecosystem_exchange(
   context : @dom.CanvasRenderingContext2D,
   from_x : Double,
   from_y : Double,
@@ -532,53 +1707,259 @@ extern "js" fn golden_draw_ecosystem_exchange(
   progress_per_mille : Int32,
   reduced_motion : Bool,
   seconds : Double,
-) -> Unit =
-  #| (
-  #|   context, fromX, fromY, toX, toY, accent, progressPerMille,
-  #|   reducedMotion, seconds,
-  #| ) => {
-  #|   if (!context) return;
-  #|   const dx = toX - fromX;
-  #|   const dy = toY - fromY;
-  #|   const length = Math.hypot(dx, dy);
-  #|   if (length < 8) return;
-  #|   const bend = Math.min(62, Math.max(16, length * .11));
-  #|   const controlX = (fromX + toX) / 2 - Math.sign(dy || 1) * bend;
-  #|   const controlY = (fromY + toY) / 2 + Math.sign(dx || 1) * bend * .42;
-  #|   const pointAt = t => {
-  #|     const u = 1 - t;
-  #|     return {
-  #|       x: u * u * fromX + 2 * u * t * controlX + t * t * toX,
-  #|       y: u * u * fromY + 2 * u * t * controlY + t * t * toY,
-  #|     };
-  #|   };
-  #|   context.save();
-  #|   const gradient = context.createLinearGradient(fromX, fromY, toX, toY);
-  #|   gradient.addColorStop(0, "rgba(255,255,255,.04)");
-  #|   gradient.addColorStop(.48, accent);
-  #|   gradient.addColorStop(1, "rgba(255,225,164,.14)");
-  #|   context.strokeStyle = gradient;
-  #|   context.globalAlpha = .28;
-  #|   context.lineWidth = 1.15;
-  #|   context.setLineDash([2, 5]);
-  #|   context.beginPath();
-  #|   context.moveTo(fromX, fromY);
-  #|   context.quadraticCurveTo(controlX, controlY, toX, toY);
-  #|   context.stroke();
-  #|   context.setLineDash([]);
-  #|   const base = Math.max(0, Math.min(1, progressPerMille / 1000));
-  #|   const t = reducedMotion ? base : (base + seconds * .035) % 1;
-  #|   const packet = pointAt(t);
-  #|   context.globalAlpha = .88;
-  #|   context.fillStyle = accent;
-  #|   context.beginPath();
-  #|   context.arc(packet.x, packet.y, 2.6, 0, Math.PI * 2);
-  #|   context.fill();
-  #|   context.strokeStyle = "rgba(255,255,255,.72)";
-  #|   context.lineWidth = .8;
-  #|   context.stroke();
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_from_x : @bridge.V,
+        v_from_y : @bridge.V,
+        v_to_x : @bridge.V,
+        v_to_y : @bridge.V,
+        v_accent : @bridge.V,
+        v_progress_per_mille : @bridge.V,
+        v_reduced_motion : @bridge.V,
+        v_seconds : @bridge.V,
+      ) => {
+        let v_t : Ref[@bridge.V] = Ref(@bridge.missing)
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_context))) {
+          return @bridge.missing
+        }
+        let v_dx : @bridge.V = @bridge.value(
+          @bridge.number(v_to_x) - @bridge.number(v_from_x),
+        )
+        let v_dy : @bridge.V = @bridge.value(
+          @bridge.number(v_to_y) - @bridge.number(v_from_y),
+        )
+        let v_length : @bridge.V = @bridge.call(
+          @bridge.global("Math"),
+          "hypot",
+          [v_dx, v_dy],
+        )
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_length, @bridge.value(8), "<")),
+          ) {
+          return @bridge.missing
+        }
+        let v_bend : @bridge.V = @bridge.call(@bridge.global("Math"), "min", [
+          @bridge.value(62),
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(16),
+            @bridge.value(
+              @bridge.number(v_length) * @bridge.number(@bridge.value(0.11)),
+            ),
+          ]),
+        ])
+        let v_control_x : @bridge.V = @bridge.value(
+          @bridge.number(
+            @bridge.value(
+              @bridge.number(@bridge.add(v_from_x, v_to_x)) /
+              @bridge.number(@bridge.value(2)),
+            ),
+          ) -
+          @bridge.number(
+            @bridge.value(
+              @bridge.number(
+                @bridge.call(@bridge.global("Math"), "sign", [
+                  @bridge.alternative(v_dy, () => @bridge.value(1)),
+                ]),
+              ) *
+              @bridge.number(v_bend),
+            ),
+          ),
+        )
+        let v_control_y : @bridge.V = @bridge.add(
+          @bridge.value(
+            @bridge.number(@bridge.add(v_from_y, v_to_y)) /
+            @bridge.number(@bridge.value(2)),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.call(@bridge.global("Math"), "sign", [
+                    @bridge.alternative(v_dx, () => @bridge.value(1)),
+                  ]),
+                ) *
+                @bridge.number(v_bend),
+              ),
+            ) *
+            @bridge.number(@bridge.value(0.42)),
+          ),
+        )
+        let v_point_at : @bridge.V = @bridge.value((v_t : @bridge.V) => {
+          let v_u : @bridge.V = @bridge.value(
+            @bridge.number(@bridge.value(1)) - @bridge.number(v_t),
+          )
+          return @bridge.object([
+            (
+              "x",
+              @bridge.add(
+                @bridge.add(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(@bridge.number(v_u) * @bridge.number(v_u)),
+                    ) *
+                    @bridge.number(v_from_x),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(2)) *
+                            @bridge.number(v_u),
+                          ),
+                        ) *
+                        @bridge.number(v_t),
+                      ),
+                    ) *
+                    @bridge.number(v_control_x),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(@bridge.number(v_t) * @bridge.number(v_t)),
+                  ) *
+                  @bridge.number(v_to_x),
+                ),
+              ),
+            ),
+            (
+              "y",
+              @bridge.add(
+                @bridge.add(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(@bridge.number(v_u) * @bridge.number(v_u)),
+                    ) *
+                    @bridge.number(v_from_y),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(2)) *
+                            @bridge.number(v_u),
+                          ),
+                        ) *
+                        @bridge.number(v_t),
+                      ),
+                    ) *
+                    @bridge.number(v_control_y),
+                  ),
+                ),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(@bridge.number(v_t) * @bridge.number(v_t)),
+                  ) *
+                  @bridge.number(v_to_y),
+                ),
+              ),
+            ),
+          ])
+        })
+        @bridge.call(v_context, "save", []) |> ignore
+        let v_gradient : @bridge.V = @bridge.call(
+          v_context,
+          "createLinearGradient",
+          [v_from_x, v_from_y, v_to_x, v_to_y],
+        )
+        @bridge.call(v_gradient, "addColorStop", [
+          @bridge.value(0),
+          @bridge.value("rgba(255,255,255,.04)"),
+        ])
+        |> ignore
+        @bridge.call(v_gradient, "addColorStop", [@bridge.value(0.48), v_accent])
+        |> ignore
+        @bridge.call(v_gradient, "addColorStop", [
+          @bridge.value(1),
+          @bridge.value("rgba(255,225,164,.14)"),
+        ])
+        |> ignore
+        @bridge.put(v_context, "strokeStyle", v_gradient) |> ignore
+        @bridge.put(v_context, "globalAlpha", @bridge.value(0.28)) |> ignore
+        @bridge.put(v_context, "lineWidth", @bridge.value(1.15)) |> ignore
+        @bridge.call(v_context, "setLineDash", [
+          @bridge.list([@bridge.value(2), @bridge.value(5)]),
+        ])
+        |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "moveTo", [v_from_x, v_from_y]) |> ignore
+        @bridge.call(v_context, "quadraticCurveTo", [
+          v_control_x, v_control_y, v_to_x, v_to_y,
+        ])
+        |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "setLineDash", [@bridge.list([])]) |> ignore
+        let v_base : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(0),
+          @bridge.call(@bridge.global("Math"), "min", [
+            @bridge.value(1),
+            @bridge.value(
+              @bridge.number(v_progress_per_mille) /
+              @bridge.number(@bridge.value(1000)),
+            ),
+          ]),
+        ])
+        v_t.val = if @bridge.truth(v_reduced_motion) {
+          v_base
+        } else {
+          @bridge.value(
+            @bridge.number(
+              @bridge.add(
+                v_base,
+                @bridge.value(
+                  @bridge.number(v_seconds) *
+                  @bridge.number(@bridge.value(0.035)),
+                ),
+              ),
+            ) %
+            @bridge.number(@bridge.value(1)),
+          )
+        }
+        let v_packet : @bridge.V = @bridge.invoke(v_point_at, [v_t.val])
+        @bridge.put(v_context, "globalAlpha", @bridge.value(0.88)) |> ignore
+        @bridge.put(v_context, "fillStyle", v_accent) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          @bridge.get(v_packet, "x"),
+          @bridge.get(v_packet, "y"),
+          @bridge.value(2.6),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.put(
+          v_context,
+          "strokeStyle",
+          @bridge.value("rgba(255,255,255,.72)"),
+        )
+        |> ignore
+        @bridge.put(v_context, "lineWidth", @bridge.value(0.8)) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(from_x),
+        @bridge.value(from_y),
+        @bridge.value(to_x),
+        @bridge.value(to_y),
+        @bridge.value(accent),
+        @bridge.value(progress_per_mille),
+        @bridge.value(reduced_motion),
+        @bridge.value(seconds),
+      ],
+    ),
+  )
+}
 
 ///|
 priv struct EcosystemExchangeCanvasSpec {

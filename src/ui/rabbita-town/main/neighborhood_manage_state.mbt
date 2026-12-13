@@ -122,17 +122,107 @@ fn neighborhood_manage_reconcile(
 ///|
 /// Browser primitives only: formatting and converting datetime-local values
 /// uses the visitor's local timezone. Validation and workflow stay in MoonBit.
-extern "js" fn neighborhood_manage_local_time(ms : Double) -> String =
-  #| ms => {
-  #|   const date = new Date(ms);
-  #|   if (!Number.isFinite(date.getTime())) return "";
-  #|   const pad = n => String(n).padStart(2, "0");
-  #|   return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-  #| }
+fn neighborhood_manage_local_time(ms : Double) -> String {
+  @bridge.invoke(
+    @bridge.value((v_ms : @bridge.V) => {
+      let v_date : @bridge.V = @bridge.construct(@bridge.global("Date"), [v_ms])
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.call(@bridge.global("Number"), "isFinite", [
+                @bridge.call(v_date, "getTime", []),
+              ]),
+            ),
+          ),
+        ) {
+        return @bridge.value("")
+      }
+      let v_pad : @bridge.V = @bridge.value((v_n : @bridge.V) => {
+        @bridge.call(
+          @bridge.invoke(@bridge.global("String"), [v_n]),
+          "padStart",
+          [@bridge.value(2), @bridge.value("0")],
+        )
+      })
+      return @bridge.value(
+        "" +
+        @bridge.text(@bridge.call(v_date, "getFullYear", [])) +
+        "-" +
+        @bridge.text(
+          @bridge.invoke(v_pad, [
+            @bridge.add(@bridge.call(v_date, "getMonth", []), @bridge.value(1)),
+          ]),
+        ) +
+        "-" +
+        @bridge.text(
+          @bridge.invoke(v_pad, [@bridge.call(v_date, "getDate", [])]),
+        ) +
+        "T" +
+        @bridge.text(
+          @bridge.invoke(v_pad, [@bridge.call(v_date, "getHours", [])]),
+        ) +
+        ":" +
+        @bridge.text(
+          @bridge.invoke(v_pad, [@bridge.call(v_date, "getMinutes", [])]),
+        ) +
+        ":" +
+        @bridge.text(
+          @bridge.invoke(v_pad, [@bridge.call(v_date, "getSeconds", [])]),
+        ) +
+        "",
+      )
+    }),
+    [@bridge.value(ms)],
+  ).cast()
+}
 
 ///|
-extern "js" fn neighborhood_manage_new_id(prefix : String) -> String =
-  #| prefix => prefix + "-" + (globalThis.crypto?.randomUUID?.().replaceAll("-", "") || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`)
+fn neighborhood_manage_new_id(prefix : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_prefix : @bridge.V) => {
+      @bridge.add(
+        @bridge.add(v_prefix, @bridge.value("-")),
+        @bridge.alternative(
+          @bridge.method_if(
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "crypto"),
+              "randomUUID",
+              [],
+            ),
+            "replaceAll",
+            [@bridge.value("-"), @bridge.value("")],
+          ),
+          () => {
+            @bridge.value(
+              "" +
+              @bridge.text(
+                @bridge.call(
+                  @bridge.call(@bridge.global("Date"), "now", []),
+                  "toString",
+                  [@bridge.value(36)],
+                ),
+              ) +
+              "-" +
+              @bridge.text(
+                @bridge.call(
+                  @bridge.call(
+                    @bridge.call(@bridge.global("Math"), "random", []),
+                    "toString",
+                    [@bridge.value(36)],
+                  ),
+                  "slice",
+                  [@bridge.value(2)],
+                ),
+              ) +
+              "",
+            )
+          },
+        ),
+      )
+    }),
+    [@bridge.value(prefix)],
+  ).cast()
+}
 
 ///|
 fn neighborhood_manage_number(value : Json, key : String) -> Double {

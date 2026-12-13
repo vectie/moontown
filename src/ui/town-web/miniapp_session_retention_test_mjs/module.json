@@ -1,0 +1,33 @@
+{
+  "name": "miniapp_session_retention_test_mjs",
+  "path": "scripts/miniapp-session-retention.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./miniapp-session-retention.mjs",
+      "items": {
+        "MAX_MINIAPP_SESSIONS": "MAX_MINIAPP_SESSIONS",
+        "authorizeMiniappRequest": "authorizeMiniappRequest",
+        "pruneMiniappSessions": "pruneMiniappSessions"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

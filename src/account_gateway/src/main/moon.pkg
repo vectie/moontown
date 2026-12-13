@@ -26,6 +26,13 @@ supported_targets = "native"
 pkgtype(kind: "executable")
 
 options(
+  "pre-build": [
+    {
+      "input": "public-scope.js",
+      "output": "public_scope.generated.mbt",
+      "command": "moon tool embed --text --name compiled_public_scope --input $input --output $output",
+    },
+  ],
   link: {
     "native": {
       "cc-link-flags": "-pthread -ldl -L/opt/homebrew/lib -lpng16 -lwebp -ljpeg",

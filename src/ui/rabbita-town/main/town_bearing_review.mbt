@@ -63,40 +63,338 @@ fn town_bearing_review(
 }
 
 ///|
-extern "js" fn town_street_record_review(
+fn town_street_record_review(
   segments : Int32,
   count : Int32,
   width : Int32,
   gap : Double,
-) -> Unit =
-  #| (s,n,w,g)=>{const d=document.documentElement.dataset;d.townStreetFrontageSegments=String(s);d.townStreetInfillCount=String(n);d.townStreetMinInfillWidth=String(w);d.townStreetMaxInfillGap=String(g);}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_s : @bridge.V,
+        v_n : @bridge.V,
+        v_w : @bridge.V,
+        v_g : @bridge.V,
+      ) => {
+        let v_d : @bridge.V = @bridge.get(
+          @bridge.get(@bridge.global("document"), "documentElement"),
+          "dataset",
+        )
+        @bridge.put(
+          v_d,
+          "townStreetFrontageSegments",
+          @bridge.invoke(@bridge.global("String"), [v_s]),
+        )
+        |> ignore
+        @bridge.put(
+          v_d,
+          "townStreetInfillCount",
+          @bridge.invoke(@bridge.global("String"), [v_n]),
+        )
+        |> ignore
+        @bridge.put(
+          v_d,
+          "townStreetMinInfillWidth",
+          @bridge.invoke(@bridge.global("String"), [v_w]),
+        )
+        |> ignore
+        @bridge.put(
+          v_d,
+          "townStreetMaxInfillGap",
+          @bridge.invoke(@bridge.global("String"), [v_g]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(segments),
+        @bridge.value(count),
+        @bridge.value(width),
+        @bridge.value(gap),
+      ],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_bearing_record_mix(
+fn town_bearing_record_mix(
   styles : String,
   origins : String,
   archetypes : String,
-) -> Unit =
-  #| (styles,origins,archetypes)=>{const d=document.documentElement.dataset;d.townBearingStyles=styles;d.townBearingOrigins=origins;d.townBearingArchetypes=archetypes;d.townBearingArchetypeCount=String(Object.keys(JSON.parse(archetypes)).length);}
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_styles : @bridge.V,
+        v_origins : @bridge.V,
+        v_archetypes : @bridge.V,
+      ) => {
+        let v_d : @bridge.V = @bridge.get(
+          @bridge.get(@bridge.global("document"), "documentElement"),
+          "dataset",
+        )
+        @bridge.put(v_d, "townBearingStyles", v_styles) |> ignore
+        @bridge.put(v_d, "townBearingOrigins", v_origins) |> ignore
+        @bridge.put(v_d, "townBearingArchetypes", v_archetypes) |> ignore
+        @bridge.put(
+          v_d,
+          "townBearingArchetypeCount",
+          @bridge.invoke(@bridge.global("String"), [
+            @bridge.get(
+              @bridge.call(@bridge.global("Object"), "keys", [
+                @bridge.call(@bridge.global("JSON"), "parse", [v_archetypes]),
+              ]),
+              "length",
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(styles), @bridge.value(origins), @bridge.value(archetypes)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn town_bearing_review_paint(
+fn town_bearing_review_paint(
   c : @dom.CanvasRenderingContext2D,
   width : Int32,
   count : Int32,
   nx : Double,
   ny : Double,
-) -> Unit =
-  #| (c,width,count,nx,ny)=>{
-  #|   const root=document.documentElement;
-  #|   root.dataset.townBuildingOrientation='geographic-prefab-review';
-  #|   root.dataset.townBearingBuildings=String(count);
-  #|   root.dataset.townBearingNorthDegrees=String(Math.atan2(nx,-ny)*180/Math.PI);
-  #|   root.dataset.townBearingMaximumStreetDeviation='45';
-  #|   const len=Math.hypot(nx,ny),dx=nx/len,dy=ny/len,x=width-106,y=140;
-  #|   c.save();c.fillStyle='rgba(246,246,230,0.92)';c.beginPath();c.roundRect(x-50,y-35,132,77,12);c.fill();
-  #|   c.strokeStyle='#3a5b4b';c.lineWidth=2;c.beginPath();c.moveTo(x-22*dx,y-22*dy);c.lineTo(x+22*dx,y+22*dy);c.stroke();
-  #|   c.beginPath();c.moveTo(x+22*dx,y+22*dy);c.lineTo(x+12*dx-5*dy,y+12*dy+5*dx);c.lineTo(x+12*dx+5*dy,y+12*dy-5*dx);c.closePath();c.fillStyle='#3a5b4b';c.fill();
-  #|   c.font='600 13px system-ui';c.fillText('N',x+32*dx,y+32*dy+4);
-  #|   c.font='11px system-ui';c.fillText('North · town center',x-40,y+29);c.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_c : @bridge.V,
+        v_width : @bridge.V,
+        v_count : @bridge.V,
+        v_nx : @bridge.V,
+        v_ny : @bridge.V,
+      ) => {
+        let v_root : @bridge.V = @bridge.get(
+          @bridge.global("document"),
+          "documentElement",
+        )
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "townBuildingOrientation",
+          @bridge.value("geographic-prefab-review"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "townBearingBuildings",
+          @bridge.invoke(@bridge.global("String"), [v_count]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "townBearingNorthDegrees",
+          @bridge.invoke(@bridge.global("String"), [
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.call(@bridge.global("Math"), "atan2", [
+                      v_nx,
+                      @bridge.value(-@bridge.number(v_ny)),
+                    ]),
+                  ) *
+                  @bridge.number(@bridge.value(180)),
+                ),
+              ) /
+              @bridge.number(@bridge.get(@bridge.global("Math"), "PI")),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_root, "dataset"),
+          "townBearingMaximumStreetDeviation",
+          @bridge.value("45"),
+        )
+        |> ignore
+        let v_len : @bridge.V = @bridge.call(@bridge.global("Math"), "hypot", [
+          v_nx, v_ny,
+        ])
+        let v_dx : @bridge.V = @bridge.value(
+          @bridge.number(v_nx) / @bridge.number(v_len),
+        )
+        let v_dy : @bridge.V = @bridge.value(
+          @bridge.number(v_ny) / @bridge.number(v_len),
+        )
+        let v_x : @bridge.V = @bridge.value(
+          @bridge.number(v_width) - @bridge.number(@bridge.value(106)),
+        )
+        let v_y : @bridge.V = @bridge.value(140)
+        @bridge.call(v_c, "save", []) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("rgba(246,246,230,0.92)"))
+        |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "roundRect", [
+          @bridge.value(@bridge.number(v_x) - @bridge.number(@bridge.value(50))),
+          @bridge.value(@bridge.number(v_y) - @bridge.number(@bridge.value(35))),
+          @bridge.value(132),
+          @bridge.value(77),
+          @bridge.value(12),
+        ])
+        |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.put(v_c, "strokeStyle", @bridge.value("#3a5b4b")) |> ignore
+        @bridge.put(v_c, "lineWidth", @bridge.value(2)) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "moveTo", [
+          @bridge.value(
+            @bridge.number(v_x) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.value(22)) * @bridge.number(v_dx),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(v_y) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.value(22)) * @bridge.number(v_dy),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "lineTo", [
+          @bridge.add(
+            v_x,
+            @bridge.value(
+              @bridge.number(@bridge.value(22)) * @bridge.number(v_dx),
+            ),
+          ),
+          @bridge.add(
+            v_y,
+            @bridge.value(
+              @bridge.number(@bridge.value(22)) * @bridge.number(v_dy),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "stroke", []) |> ignore
+        @bridge.call(v_c, "beginPath", []) |> ignore
+        @bridge.call(v_c, "moveTo", [
+          @bridge.add(
+            v_x,
+            @bridge.value(
+              @bridge.number(@bridge.value(22)) * @bridge.number(v_dx),
+            ),
+          ),
+          @bridge.add(
+            v_y,
+            @bridge.value(
+              @bridge.number(@bridge.value(22)) * @bridge.number(v_dy),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "lineTo", [
+          @bridge.value(
+            @bridge.number(
+              @bridge.add(
+                v_x,
+                @bridge.value(
+                  @bridge.number(@bridge.value(12)) * @bridge.number(v_dx),
+                ),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.value(5)) * @bridge.number(v_dy),
+              ),
+            ),
+          ),
+          @bridge.add(
+            @bridge.add(
+              v_y,
+              @bridge.value(
+                @bridge.number(@bridge.value(12)) * @bridge.number(v_dy),
+              ),
+            ),
+            @bridge.value(
+              @bridge.number(@bridge.value(5)) * @bridge.number(v_dx),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "lineTo", [
+          @bridge.add(
+            @bridge.add(
+              v_x,
+              @bridge.value(
+                @bridge.number(@bridge.value(12)) * @bridge.number(v_dx),
+              ),
+            ),
+            @bridge.value(
+              @bridge.number(@bridge.value(5)) * @bridge.number(v_dy),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(
+              @bridge.add(
+                v_y,
+                @bridge.value(
+                  @bridge.number(@bridge.value(12)) * @bridge.number(v_dy),
+                ),
+              ),
+            ) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.value(5)) * @bridge.number(v_dx),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_c, "closePath", []) |> ignore
+        @bridge.put(v_c, "fillStyle", @bridge.value("#3a5b4b")) |> ignore
+        @bridge.call(v_c, "fill", []) |> ignore
+        @bridge.put(v_c, "font", @bridge.value("600 13px system-ui")) |> ignore
+        @bridge.call(v_c, "fillText", [
+          @bridge.value("N"),
+          @bridge.add(
+            v_x,
+            @bridge.value(
+              @bridge.number(@bridge.value(32)) * @bridge.number(v_dx),
+            ),
+          ),
+          @bridge.add(
+            @bridge.add(
+              v_y,
+              @bridge.value(
+                @bridge.number(@bridge.value(32)) * @bridge.number(v_dy),
+              ),
+            ),
+            @bridge.value(4),
+          ),
+        ])
+        |> ignore
+        @bridge.put(v_c, "font", @bridge.value("11px system-ui")) |> ignore
+        @bridge.call(v_c, "fillText", [
+          @bridge.value("North · town center"),
+          @bridge.value(@bridge.number(v_x) - @bridge.number(@bridge.value(40))),
+          @bridge.add(v_y, @bridge.value(29)),
+        ])
+        |> ignore
+        @bridge.call(v_c, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(c),
+        @bridge.value(width),
+        @bridge.value(count),
+        @bridge.value(nx),
+        @bridge.value(ny),
+      ],
+    ),
+  )
+}

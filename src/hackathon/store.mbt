@@ -147,6 +147,11 @@ pub async fn apply_hackathon_action(
       _ => fail("unsupported hackathon action")
     }
   }
+  if action == "publish-book-revision" &&
+    next.revision != state.revision &&
+    next.book_publications.last() is Some(publication) {
+    retain_competition_release(path, publication, payload)
+  }
   save_hackathon_unlocked(path, next)
   ignore(reconcile_competition_workspaces(next, path~))
   next

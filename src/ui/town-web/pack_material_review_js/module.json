@@ -1,0 +1,30 @@
+{
+  "name": "pack_material_review_js",
+  "path": "src/ui/rabbita-town/pack_material_review.js",
+  "imports": [
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "subjectKey": "subjectKey"
+      }
+    },
+    {
+      "source": "./pack_material_groups.js",
+      "items": {
+        "discoverMaterialGroups": "discoverMaterialGroups",
+        "MATERIAL_LIMITS": "MATERIAL_LIMITS",
+        "materialGroupSignature": "materialGroupSignature",
+        "reviewMaterialGroup": "reviewMaterialGroup"
+      }
+    }
+  ],
+  "exports": [
+    "createMaterialDiscovery"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

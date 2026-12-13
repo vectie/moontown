@@ -1,0 +1,22 @@
+{
+  "name": "coffee_auth_js",
+  "path": "src/ui/rabbita-town/coffee-auth.js",
+  "imports": [
+    {
+      "source": "./coffee-acquisition.js",
+      "items": {
+        "firstAcquisition": "firstAcquisition",
+        "loginContact": "loginContact"
+      }
+    }
+  ],
+  "exports": [
+    "coffeeAuth"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

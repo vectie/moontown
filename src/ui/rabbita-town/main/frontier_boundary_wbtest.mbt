@@ -1,6 +1,18 @@
 ///|
-extern "js" fn frontier_test_asset(name : String) -> String =
-  #| name => process.getBuiltinModule('fs').readFileSync('../' + name, 'utf8')
+fn frontier_test_asset(name : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_name : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [@bridge.add(@bridge.value("../"), v_name), @bridge.value("utf8")],
+      )
+    }),
+    [@bridge.value(name)],
+  ).cast()
+}
 
 ///|
 fn frontier_test_core_graph() -> @landmark_routes.Graph raise {

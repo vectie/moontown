@@ -1,0 +1,51 @@
+{
+  "name": "miniapp_archive_http_test_mjs",
+  "path": "scripts/miniapp-archive-http.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "os": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "./miniapp-local-backend.mjs",
+      "items": {
+        "createServer": "createServer",
+        "loadState": "loadState",
+        "saveState": "saveState"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

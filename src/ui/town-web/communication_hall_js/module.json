@@ -1,0 +1,21 @@
+{
+  "name": "communication_hall_js",
+  "path": "src/ui/rabbita-town/communication-hall.js",
+  "imports": [
+    {
+      "source": "./communication-hall-replay.js",
+      "items": {
+        "assignDesks": "assignDesks",
+        "participants": "participants",
+        "replayFrames": "replayFrames"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

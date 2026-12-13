@@ -1,0 +1,25 @@
+{
+  "name": "export_fab_moonmold_mjs",
+  "path": "scripts/export-fab-moonmold.mjs",
+  "imports": [
+    {
+      "source": "./export-fab-moonmold-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

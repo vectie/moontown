@@ -1821,33 +1821,122 @@ fn render_map_lab(
 ///|
 /// Keyboard handling clicks the same accessible controls as pointer input, so
 /// all state transitions remain inside the Rabbita update loop.
-extern "js" fn install_map_lab_shortcuts() -> Unit =
-  #| () => {
-  #|   if (typeof globalThis.addEventListener !== "function") return;
-  #|   if (globalThis.__moontownMapLabShortcuts) return;
-  #|   globalThis.__moontownMapLabShortcuts = true;
-  #|   globalThis.addEventListener("keydown", event => {
-  #|     if (event.defaultPrevented || event.isComposing) return;
-  #|     if (event.key === "Escape") {
-  #|       const close = globalThis.document?.getElementById("map-lab-draft-discard") ??
-  #|         globalThis.document?.getElementById("map-lab-close");
-  #|       if (close) {
-  #|         event.preventDefault();
-  #|         close.click();
-  #|       }
-  #|       return;
-  #|     }
-  #|     const target = event.target;
-  #|     if (target?.matches?.("input, textarea, select") ||
-  #|         target?.isContentEditable) return;
-  #|     if (event.shiftKey && event.key?.toLowerCase?.() === "m") {
-  #|       const button = globalThis.document?.querySelector(
-  #|         'button[aria-controls="map-lab-panel"]',
-  #|       );
-  #|       if (button) {
-  #|         event.preventDefault();
-  #|         button.click();
-  #|       }
-  #|     }
-  #|   });
-  #| }
+fn install_map_lab_shortcuts() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(
+                  @bridge.kind(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "addEventListener",
+                    ),
+                  ),
+                ),
+                @bridge.value("function"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownMapLabShortcuts",
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownMapLabShortcuts",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("keydown"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(
+                @bridge.alternative(@bridge.get(v_event, "defaultPrevented"), () => {
+                  @bridge.get(v_event, "isComposing")
+                }),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_event, "key"),
+                    @bridge.value("Escape"),
+                  ),
+                ),
+              ) {
+              let v_close : @bridge.V = @bridge.or_else(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "document"),
+                  "getElementById",
+                  [@bridge.value("map-lab-draft-discard")],
+                ),
+                () => {
+                  @bridge.method_if(
+                    @bridge.get(@bridge.global("globalThis"), "document"),
+                    "getElementById",
+                    [@bridge.value("map-lab-close")],
+                  )
+                },
+              )
+              if @bridge.truth(v_close) {
+                @bridge.call(v_event, "preventDefault", []) |> ignore
+                @bridge.call(v_close, "click", []) |> ignore
+              }
+              return @bridge.missing
+            }
+            v_target.val = @bridge.get(v_event, "target")
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.method_if(v_target.val, "matches", [
+                    @bridge.value("input, textarea, select"),
+                  ]),
+                  () => @bridge.get(v_target.val, "isContentEditable"),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.and_then(@bridge.get(v_event, "shiftKey"), () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.method_if(
+                        @bridge.get(v_event, "key"),
+                        "toLowerCase",
+                        [],
+                      ),
+                      @bridge.value("m"),
+                    ),
+                  )
+                }),
+              ) {
+              let v_button : @bridge.V = @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "document"),
+                "querySelector",
+                [@bridge.value("button[aria-controls=\"map-lab-panel\"]")],
+              )
+              if @bridge.truth(v_button) {
+                @bridge.call(v_event, "preventDefault", []) |> ignore
+                @bridge.call(v_button, "click", []) |> ignore
+              }
+            }
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}

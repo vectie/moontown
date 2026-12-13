@@ -203,9 +203,22 @@ async test "public shell separates anonymous, customers, admin and expiry withou
     }
     assert_eq(storage_scope.length(), 72)
     assert_true(storage_scope.has_prefix("account-"))
-    assert_true(storage_scope[8:].iter().all(c =>
-      (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+    assert_true(
+      storage_scope[8:]
+      .iter()
+      .all(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')),
+    )
     assert_true(scope_a.contains(storage_scope))
+    assert_true(scope_a.contains("__MOONTOWN_PUBLIC_PLATFORM"))
+    assert_true(scope_a.contains("__MOONTOWN_ACCOUNT_SCOPE"))
+    assert_false(scope_a.contains("__MOONTOWN_SCOPE_JSON__"))
+    assert_eq(
+      scope_a.replace(
+        old=Json(storage_scope).stringify(),
+        new="\"__MOONTOWN_SCOPE_JSON__\"",
+      ),
+      compiled_public_scope,
+    )
     expired.val = true
     let signed_out = read("a", "secret-compute-room.json").1.text()
     assert_false(signed_out.contains("owned-a"))

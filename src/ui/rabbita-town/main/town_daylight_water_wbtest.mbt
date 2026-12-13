@@ -33,29 +33,406 @@ test "sunny materials retain contrast and breeze is bounded and can be stopped" 
 }
 
 ///|
-extern "js" fn sunny_water_test_install() -> Unit =
-  #| ()=>{
-  #| globalThis.__sunnyWaterTestOld={document:globalThis.document,Path2D:globalThis.Path2D,water:globalThis.__townSunnyWater,labels:globalThis.__wenyuReferenceLabels,camera:globalThis.__moontownGoldenValleyCamera};
-  #| globalThis.Path2D=class{constructor(){this.runs=[];}rect(...r){this.runs.push(r);}};
-  #| globalThis.document={createElement(){const canvas={};canvas.getContext=()=>({createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(data){canvas.pixels=data.data;}});return canvas;}};
-  #| globalThis.__wenyuReferenceLabels={rows:['fixture']};delete globalThis.__townSunnyWater;
-  #| }
+fn sunny_water_test_install() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__sunnyWaterTestOld",
+          @bridge.object([
+            ("document", @bridge.get(@bridge.global("globalThis"), "document")),
+            ("Path2D", @bridge.get(@bridge.global("globalThis"), "Path2D")),
+            (
+              "water",
+              @bridge.get(@bridge.global("globalThis"), "__townSunnyWater"),
+            ),
+            (
+              "labels",
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__wenyuReferenceLabels",
+              ),
+            ),
+            (
+              "camera",
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__moontownGoldenValleyCamera",
+              ),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "Path2D",
+          @bridge.factory(arguments => {
+            let instance_234 = @bridge.call(
+              @bridge.global("Object"),
+              "create",
+              [@bridge.get(@bridge.global("Object"), "prototype")],
+            )
+            @bridge.put(
+              instance_234,
+              "rect",
+              @bridge.variadic(
+                @bridge.value((v_r : @bridge.V) => {
+                  @bridge.call(@bridge.get(instance_234, "runs"), "push", [v_r])
+                  |> ignore
+                  @bridge.missing
+                }),
+              ),
+            )
+            |> ignore
+            @bridge.invoke(
+              @bridge.value(() => {
+                @bridge.put(instance_234, "runs", @bridge.list([])) |> ignore
+                @bridge.missing
+              }),
+              arguments,
+            )
+            |> ignore
+            instance_234
+          }),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "document",
+          @bridge.object([
+            (
+              "createElement",
+              @bridge.value(() => {
+                let v_canvas : @bridge.V = @bridge.object([])
+                @bridge.put(
+                  v_canvas,
+                  "getContext",
+                  @bridge.value(() => {
+                    @bridge.object([
+                      (
+                        "createImageData",
+                        @bridge.value((v_w : @bridge.V, v_h : @bridge.V) => {
+                          return @bridge.object([
+                            (
+                              "data",
+                              @bridge.construct(
+                                @bridge.global("Uint8ClampedArray"),
+                                [
+                                  @bridge.value(
+                                    @bridge.number(
+                                      @bridge.value(
+                                        @bridge.number(v_w) *
+                                        @bridge.number(v_h),
+                                      ),
+                                    ) *
+                                    @bridge.number(@bridge.value(4)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ])
+                        }),
+                      ),
+                      (
+                        "putImageData",
+                        @bridge.value((v_data : @bridge.V) => {
+                          @bridge.put(
+                            v_canvas,
+                            "pixels",
+                            @bridge.get(v_data, "data"),
+                          )
+                          |> ignore
+                          @bridge.missing
+                        }),
+                      ),
+                    ])
+                  }),
+                )
+                |> ignore
+                return v_canvas
+              }),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.object([("rows", @bridge.list([@bridge.value("fixture")]))]),
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__townSunnyWater")
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn sunny_water_test_check() -> Bool =
-  #| ()=>{
-  #| const a=globalThis.__townSunnyWater;if(a.canvas.width!==1024||a.canvas.height!==576)return false;
-  #| // Even a three-cell-wide channel needs a blue center, not an all-shallows fill.
-  #| const center=(10*1024+10)*4;if(a.canvas.pixels[center]>=110||a.canvas.pixels[center+2]<=180)return false;
-  #| if(a.mask.runs.length!==3)return false;
-  #| for(let y=0;y<576;y++)for(let x=0;x<1024;x++){
-  #| const wet=x>=4&&x<16&&y>=4&&y<16;if((a.canvas.pixels[(y*1024+x)*4+3]>0)!==wet)return false;}
-  #| return a.mask.runs.every(([x,y,w,h])=>x===1&&y>=1&&y<=3&&w===3&&h===1);
-  #| }
+fn sunny_water_test_check() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_a : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__townSunnyWater",
+      )
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(@bridge.get(v_a, "canvas"), "width"),
+                @bridge.value(1024),
+              ),
+            ),
+            () => {
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.get(@bridge.get(v_a, "canvas"), "height"),
+                  @bridge.value(576),
+                ),
+              )
+            },
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let v_center : @bridge.V = @bridge.value(
+        @bridge.number(
+          @bridge.add(
+            @bridge.value(
+              @bridge.number(@bridge.value(10)) *
+              @bridge.number(@bridge.value(1024)),
+            ),
+            @bridge.value(10),
+          ),
+        ) *
+        @bridge.number(@bridge.value(4)),
+      )
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.value(
+              @bridge.compare(
+                @bridge.get(
+                  @bridge.get(@bridge.get(v_a, "canvas"), "pixels"),
+                  @bridge.text(v_center),
+                ),
+                @bridge.value(110),
+                ">=",
+              ),
+            ),
+            () => {
+              @bridge.value(
+                @bridge.compare(
+                  @bridge.get(
+                    @bridge.get(@bridge.get(v_a, "canvas"), "pixels"),
+                    @bridge.text(@bridge.add(v_center, @bridge.value(2))),
+                  ),
+                  @bridge.value(180),
+                  "<=",
+                ),
+              )
+            },
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.equal(
+              @bridge.get(
+                @bridge.get(@bridge.get(v_a, "mask"), "runs"),
+                "length",
+              ),
+              @bridge.value(3),
+            ),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      {
+        let mut v_y : @bridge.V = @bridge.value(0)
+        let mut first_331 = true
+        while true {
+          if first_331 {
+            first_331 = false
+          } else {
+            ({
+              let prior = v_y
+              ({
+                v_y = @bridge.add(v_y, @bridge.value(1))
+                v_y
+              })
+              |> ignore
+              prior
+            })
+            |> ignore
+          }
+          if !@bridge.truth(
+              @bridge.value(@bridge.compare(v_y, @bridge.value(576), "<")),
+            ) {
+            break
+          }
+          let mut v_x : @bridge.V = @bridge.value(0)
+          let mut first_353 = true
+          while true {
+            if first_353 {
+              first_353 = false
+            } else {
+              ({
+                let prior = v_x
+                ({
+                  v_x = @bridge.add(v_x, @bridge.value(1))
+                  v_x
+                })
+                |> ignore
+                prior
+              })
+              |> ignore
+            }
+            if !@bridge.truth(
+                @bridge.value(@bridge.compare(v_x, @bridge.value(1024), "<")),
+              ) {
+              break
+            }
+            let v_wet : @bridge.V = @bridge.and_then(
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.value(@bridge.compare(v_x, @bridge.value(4), ">=")),
+                  () => {
+                    @bridge.value(@bridge.compare(v_x, @bridge.value(16), "<"))
+                  },
+                ),
+                () => {
+                  @bridge.value(@bridge.compare(v_y, @bridge.value(4), ">="))
+                },
+              ),
+              () => @bridge.value(@bridge.compare(v_y, @bridge.value(16), "<")),
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(
+                          @bridge.get(@bridge.get(v_a, "canvas"), "pixels"),
+                          @bridge.text(
+                            @bridge.add(
+                              @bridge.value(
+                                @bridge.number(
+                                  @bridge.add(
+                                    @bridge.value(
+                                      @bridge.number(v_y) *
+                                      @bridge.number(@bridge.value(1024)),
+                                    ),
+                                    v_x,
+                                  ),
+                                ) *
+                                @bridge.number(@bridge.value(4)),
+                              ),
+                              @bridge.value(3),
+                            ),
+                          ),
+                        ),
+                        @bridge.value(0),
+                        ">",
+                      ),
+                    ),
+                    v_wet,
+                  ),
+                ),
+              ) {
+              return @bridge.value(false)
+            }
+          }
+        }
+      }
+      return @bridge.call(
+        @bridge.get(@bridge.get(v_a, "mask"), "runs"),
+        "every",
+        [
+          @bridge.value((arg_0 : @bridge.V) => {
+            let group_497 : @bridge.V = arg_0
+            let v_x : @bridge.V = @bridge.get(group_497, "0")
+            let v_y : @bridge.V = @bridge.get(group_497, "1")
+            let v_w : @bridge.V = @bridge.get(group_497, "2")
+            let v_h : @bridge.V = @bridge.get(group_497, "3")
+            @bridge.and_then(
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.value(@bridge.equal(v_x, @bridge.value(1))),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(v_y, @bridge.value(1), ">="),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(@bridge.compare(v_y, @bridge.value(3), "<="))
+                  },
+                ),
+                () => @bridge.value(@bridge.equal(v_w, @bridge.value(3))),
+              ),
+              () => @bridge.value(@bridge.equal(v_h, @bridge.value(1))),
+            )
+          }),
+        ],
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn sunny_water_test_remove() -> Unit =
-  #| ()=>{const s=globalThis.__sunnyWaterTestOld;globalThis.document=s.document;globalThis.Path2D=s.Path2D;globalThis.__townSunnyWater=s.water;globalThis.__wenyuReferenceLabels=s.labels;globalThis.__moontownGoldenValleyCamera=s.camera;delete globalThis.__sunnyWaterTestOld;}
+fn sunny_water_test_remove() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_s : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__sunnyWaterTestOld",
+        )
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "document",
+          @bridge.get(v_s, "document"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "Path2D",
+          @bridge.get(v_s, "Path2D"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__townSunnyWater",
+          @bridge.get(v_s, "water"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.get(v_s, "labels"),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+          @bridge.get(v_s, "camera"),
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__sunnyWaterTestOld")
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "water texture stays bounded and never colors land pixels" {
@@ -76,18 +453,120 @@ test "water texture stays bounded and never colors land pixels" {
 }
 
 ///|
-extern "js" fn sunny_water_motion_context() -> @dom.CanvasRenderingContext2D =
-  #| ()=>{
-  #| globalThis.__moontownGoldenValleyCamera={livingRoom:true,x:0,y:0,z:1};
-  #| globalThis.__townSunnyWater={mask:new Path2D(),ripples:[[4.5,4.5,0,1]]};
-  #| return {points:[],save(){},restore(){},transform(){},clip(){},beginPath(){},moveTo(...p){this.points.push(p);},quadraticCurveTo(...p){this.points.push(p);},stroke(){},drawImage(){throw new Error('Animation must not repaint cached ground');}};
-  #| }
+fn sunny_water_motion_context() -> @dom.CanvasRenderingContext2D {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__moontownGoldenValleyCamera",
+        @bridge.object([
+          ("livingRoom", @bridge.value(true)),
+          ("x", @bridge.value(0)),
+          ("y", @bridge.value(0)),
+          ("z", @bridge.value(1)),
+        ]),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__townSunnyWater",
+        @bridge.object([
+          ("mask", @bridge.construct(@bridge.global("Path2D"), [])),
+          (
+            "ripples",
+            @bridge.list([
+              @bridge.list([
+                @bridge.value(4.5),
+                @bridge.value(4.5),
+                @bridge.value(0),
+                @bridge.value(1),
+              ]),
+            ]),
+          ),
+        ]),
+      )
+      |> ignore
+      return {
+        let object_157 = @bridge.object([])
+        @bridge.put(object_157, "points", @bridge.list([])) |> ignore
+        @bridge.put(object_157, "save", @bridge.value(() => @bridge.missing))
+        |> ignore
+        @bridge.put(object_157, "restore", @bridge.value(() => @bridge.missing))
+        |> ignore
+        @bridge.put(
+          object_157,
+          "transform",
+          @bridge.value(() => @bridge.missing),
+        )
+        |> ignore
+        @bridge.put(object_157, "clip", @bridge.value(() => @bridge.missing))
+        |> ignore
+        @bridge.put(
+          object_157,
+          "beginPath",
+          @bridge.value(() => @bridge.missing),
+        )
+        |> ignore
+        @bridge.put(
+          object_157,
+          "moveTo",
+          @bridge.variadic(
+            @bridge.value((v_p : @bridge.V) => {
+              @bridge.call(@bridge.get(object_157, "points"), "push", [v_p])
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        )
+        |> ignore
+        @bridge.put(
+          object_157,
+          "quadraticCurveTo",
+          @bridge.variadic(
+            @bridge.value((v_p : @bridge.V) => {
+              @bridge.call(@bridge.get(object_157, "points"), "push", [v_p])
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        )
+        |> ignore
+        @bridge.put(object_157, "stroke", @bridge.value(() => @bridge.missing))
+        |> ignore
+        @bridge.put(
+          object_157,
+          "drawImage",
+          @bridge.value(() => {
+            return @bridge.throw_error(
+              @bridge.construct(@bridge.global("Error"), [
+                @bridge.value("Animation must not repaint cached ground"),
+              ]),
+            )
+          }),
+        )
+        |> ignore
+        object_157
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn sunny_water_motion_take(
-  c : @dom.CanvasRenderingContext2D,
-) -> String =
-  #| c=>{const result=JSON.stringify(c.points);c.points=[];return result;}
+fn sunny_water_motion_take(c : @dom.CanvasRenderingContext2D) -> String {
+  @bridge.invoke(
+    @bridge.value((v_c : @bridge.V) => {
+      let v_result : @bridge.V = @bridge.call(
+        @bridge.global("JSON"),
+        "stringify",
+        [@bridge.get(v_c, "points")],
+      )
+      @bridge.put(v_c, "points", @bridge.list([])) |> ignore
+      return v_result
+    }),
+    [@bridge.value(c)],
+  ).cast()
+}
 
 ///|
 test "water animates independently of ground cache and avoids roads" {

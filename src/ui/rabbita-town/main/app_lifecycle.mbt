@@ -3,38 +3,141 @@
 /// pause/resume transitions and development remounts. Updating the callback is
 /// safe while a timeout is pending; the timeout always delivers into the
 /// newest Rabbita scheduler.
-extern "js" fn browser_schedule_simulation_tick(callback : () -> Unit) -> Unit =
-  #| callback => {
-  #|   let lifecycle = globalThis.__moontownSimulationTickLifecycle;
-  #|   if (!lifecycle) {
-  #|     lifecycle = { timer: null, callback: null, generation: 0 };
-  #|     globalThis.__moontownSimulationTickLifecycle = lifecycle;
-  #|   }
-  #|   lifecycle.callback = callback;
-  #|   if (lifecycle.timer !== null) return;
-  #|   const generation = ++lifecycle.generation;
-  #|   lifecycle.timer = globalThis.setTimeout(() => {
-  #|     if (globalThis.__moontownSimulationTickLifecycle !== lifecycle ||
-  #|         lifecycle.generation !== generation) return;
-  #|     lifecycle.timer = null;
-  #|     const deliver = lifecycle.callback;
-  #|     lifecycle.callback = null;
-  #|     if (typeof deliver === "function") deliver();
-  #|   }, 1200);
-  #| }
+fn browser_schedule_simulation_tick(callback : () -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_callback : @bridge.V) => {
+        let v_generation : Ref[@bridge.V] = Ref(@bridge.missing)
+        let mut v_lifecycle : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycle",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_lifecycle))) {
+          ({
+            v_lifecycle = @bridge.object([
+              ("timer", @bridge.null_value),
+              ("callback", @bridge.null_value),
+              ("generation", @bridge.value(0)),
+            ])
+            v_lifecycle
+          })
+          |> ignore
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownSimulationTickLifecycle",
+            v_lifecycle,
+          )
+          |> ignore
+        }
+        @bridge.put(v_lifecycle, "callback", v_callback) |> ignore
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(v_lifecycle, "timer"),
+                @bridge.null_value,
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        v_generation.val = @bridge.put(
+          v_lifecycle,
+          "generation",
+          @bridge.add(@bridge.get(v_lifecycle, "generation"), @bridge.value(1)),
+        )
+        @bridge.put(
+          v_lifecycle,
+          "timer",
+          @bridge.call(@bridge.global("globalThis"), "setTimeout", [
+            @bridge.value(() => {
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(
+                          @bridge.global("globalThis"),
+                          "__moontownSimulationTickLifecycle",
+                        ),
+                        v_lifecycle,
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.get(v_lifecycle, "generation"),
+                          v_generation.val,
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return @bridge.missing
+              }
+              @bridge.put(v_lifecycle, "timer", @bridge.null_value) |> ignore
+              let v_deliver : @bridge.V = @bridge.get(v_lifecycle, "callback")
+              @bridge.put(v_lifecycle, "callback", @bridge.null_value) |> ignore
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(@bridge.kind(v_deliver)),
+                      @bridge.value("function"),
+                    ),
+                  ),
+                ) {
+                @bridge.invoke(v_deliver, []) |> ignore
+              }
+              @bridge.missing
+            }),
+            @bridge.value(1200),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(callback)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn browser_cancel_simulation_tick() -> Unit =
-  #| () => {
-  #|   const lifecycle = globalThis.__moontownSimulationTickLifecycle;
-  #|   if (!lifecycle) return;
-  #|   lifecycle.generation += 1;
-  #|   if (lifecycle.timer !== null) {
-  #|     globalThis.clearTimeout?.(lifecycle.timer);
-  #|   }
-  #|   lifecycle.timer = null;
-  #|   lifecycle.callback = null;
-  #| }
+fn browser_cancel_simulation_tick() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_lifecycle : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycle",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_lifecycle))) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          v_lifecycle,
+          "generation",
+          @bridge.add(@bridge.get(v_lifecycle, "generation"), @bridge.value(1)),
+        )
+        |> ignore
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(v_lifecycle, "timer"),
+                @bridge.null_value,
+              ),
+            ),
+          ) {
+          @bridge.method_if(@bridge.global("globalThis"), "clearTimeout", [
+            @bridge.get(v_lifecycle, "timer"),
+          ])
+          |> ignore
+        }
+        @bridge.put(v_lifecycle, "timer", @bridge.null_value) |> ignore
+        @bridge.put(v_lifecycle, "callback", @bridge.null_value) |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn schedule_tick(dispatch : Dispatch[Msg]) -> Cmd {
@@ -315,6 +418,8 @@ fn update_non_form_message_before_imported_surface_fence(
       })
     EnterEnergyBuilding(building_id) =>
       enter_building_interior_update(model, building_id)
+    SetMarketHallOpen(open) =>
+      model_only_update({ ..model, market_hall_open: open, })
     ExitEnergyBuilding => {
       let returned = match model.town_spatial_layer {
         Indoor(building) =>

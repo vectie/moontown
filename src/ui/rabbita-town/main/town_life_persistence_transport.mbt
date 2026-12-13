@@ -175,44 +175,144 @@ fn town_life_v3_shard_key(writer_id : String, sequence : Int32) -> String {
 ///|
 /// V1 is migration input only. V3's permanent fence prevents this source from
 /// being consulted again after the one-time import.
-extern "js" fn browser_town_life_v1_migration_save_text() -> String =
-  #| () => {
-  #|   try {
-  #|     return globalThis.localStorage?.getItem("moontown-town-life-v1") ?? "";
-  #|   } catch (_) {
-  #|     return "";
-  #|   }
-  #| }
+fn browser_town_life_v1_migration_save_text() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.or_else(
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                "getItem",
+                [@bridge.value("moontown-town-life-v1")],
+              ),
+              () => @bridge.value(""),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// V2 is also migration input only. This reader deliberately has no runtime
 /// subscription: old deployed V2 writers are ignored once the V3 fence lands.
-extern "js" fn browser_town_life_v2_migration_raw_entries_ffi() -> FixedArray[
-  String,
-] =
-  #| () => {
-  #|   const checkpointKey = "moontown-town-life-v2";
-  #|   const writerPrefix = "moontown-town-life-v2-writer:";
-  #|   const entries = [];
-  #|   try {
-  #|     const storage = globalThis.localStorage;
-  #|     if (!storage) return entries;
-  #|     const checkpoint = storage.getItem(checkpointKey) ?? "";
-  #|     if (checkpoint) {
-  #|       entries.push(JSON.stringify({ key: checkpointKey, raw: checkpoint }));
-  #|     }
-  #|     const writers = [];
-  #|     for (let index = 0; index < storage.length; index += 1) {
-  #|       const key = storage.key(index) ?? "";
-  #|       if (!key.startsWith(writerPrefix)) continue;
-  #|       const raw = storage.getItem(key) ?? "";
-  #|       if (raw) writers.push({ key, raw });
-  #|     }
-  #|     writers.sort((left, right) => left.key.localeCompare(right.key));
-  #|     for (const entry of writers) entries.push(JSON.stringify(entry));
-  #|   } catch (_) {}
-  #|   return entries;
-  #| }
+fn browser_town_life_v2_migration_raw_entries_ffi() -> FixedArray[String] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_checkpoint_key : @bridge.V = @bridge.value("moontown-town-life-v2")
+      let v_writer_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v2-writer:",
+      )
+      let v_entries : @bridge.V = @bridge.list([])
+      match
+        @bridge.attempt(() => {
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_storage))) {
+            return Some(v_entries)
+          }
+          let v_checkpoint : @bridge.V = @bridge.or_else(
+            @bridge.call(v_storage, "getItem", [v_checkpoint_key]),
+            () => @bridge.value(""),
+          )
+          if @bridge.truth(v_checkpoint) {
+            @bridge.call(v_entries, "push", [
+              @bridge.call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("key", v_checkpoint_key),
+                  ("raw", v_checkpoint),
+                ]),
+              ]),
+            ])
+            |> ignore
+          }
+          let v_writers : @bridge.V = @bridge.list([])
+          {
+            let mut v_index : @bridge.V = @bridge.value(0)
+            let mut first_416 = true
+            while true {
+              if first_416 {
+                first_416 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_index,
+                      @bridge.get(v_storage, "length"),
+                      "<",
+                    ),
+                  ),
+                ) {
+                break
+              }
+              let v_key : Ref[@bridge.V] = Ref(@bridge.missing)
+              v_key.val = @bridge.or_else(
+                @bridge.call(v_storage, "key", [v_index]),
+                () => @bridge.value(""),
+              )
+              if @bridge.truth(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(v_key.val, "startsWith", [v_writer_prefix]),
+                    ),
+                  ),
+                ) {
+                continue
+              }
+              let v_raw : @bridge.V = @bridge.or_else(
+                @bridge.call(v_storage, "getItem", [v_key.val]),
+                () => @bridge.value(""),
+              )
+              if @bridge.truth(v_raw) {
+                @bridge.call(v_writers, "push", [
+                  @bridge.object([("key", v_key.val), ("raw", v_raw)]),
+                ])
+                |> ignore
+              }
+            }
+          }
+          @bridge.call(v_writers, "sort", [
+            @bridge.value((v_left : @bridge.V, v_right : @bridge.V) => {
+              @bridge.call(@bridge.get(v_left, "key"), "localeCompare", [
+                @bridge.get(v_right, "key"),
+              ])
+            }),
+          ])
+          |> ignore
+          for item_738 in @bridge.entries(v_writers) {
+            let v_entry : @bridge.V = item_738
+            @bridge.call(v_entries, "push", [
+              @bridge.call(@bridge.global("JSON"), "stringify", [v_entry]),
+            ])
+            |> ignore
+          }
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => ()
+      }
+      return v_entries
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 // Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
@@ -227,80 +327,290 @@ fn browser_town_life_v2_migration_save_texts() -> Array[String] {
 }
 
 ///|
-extern "js" fn browser_town_life_v3_migration_fenced() -> Bool =
-  #| () => {
-  #|   try {
-  #|     return globalThis.localStorage?.getItem(
-  #|       "moontown-town-life-v3-migrated",
-  #|     ) === "1";
-  #|   } catch (_) {
-  #|     return false;
-  #|   }
-  #| }
+fn browser_town_life_v3_migration_fenced() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [@bridge.value("moontown-town-life-v3-migrated")],
+                ),
+                @bridge.value("1"),
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// A migration checkpoint is itself immutable. Concurrent first-open tabs use
 /// distinct checkpoint keys, so neither can overwrite the other's cutoff
 /// state; normal reconciliation safely joins both.
-extern "js" fn browser_install_town_life_v3_migration_checkpoint(
-  text : String,
-) -> Unit =
-  #| (text) => {
-  #|   try {
-  #|     const storage = globalThis.localStorage;
-  #|     if (!storage || !text) return;
-  #|     if (storage.getItem("moontown-town-life-v3-migrated") === "1") return;
-  #|     const random = globalThis.crypto?.randomUUID?.() ??
-  #|       `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  #|     const key = `moontown-town-life-v3-checkpoint:${random}`;
-  #|     storage.setItem(key, text);
-  #|     if (storage.getItem(key) === text) {
-  #|       storage.setItem("moontown-town-life-v3-migrated", "1");
-  #|     }
-  #|   } catch (_) {}
-  #| }
+fn browser_install_town_life_v3_migration_checkpoint(text : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_text : @bridge.V) => {
+        match
+          @bridge.attempt(() => {
+            let v_random : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_storage : @bridge.V = @bridge.get(
+              @bridge.global("globalThis"),
+              "localStorage",
+            )
+            if @bridge.truth(
+                @bridge.alternative(@bridge.value(!@bridge.truth(v_storage)), () => {
+                  @bridge.value(!@bridge.truth(v_text))
+                }),
+              ) {
+              return Some(@bridge.missing)
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.call(v_storage, "getItem", [
+                      @bridge.value("moontown-town-life-v3-migrated"),
+                    ]),
+                    @bridge.value("1"),
+                  ),
+                ),
+              ) {
+              return Some(@bridge.missing)
+            }
+            v_random.val = @bridge.or_else(
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "crypto"),
+                "randomUUID",
+                [],
+              ),
+              () => {
+                @bridge.value(
+                  "" +
+                  @bridge.text(
+                    @bridge.call(
+                      @bridge.call(@bridge.global("Date"), "now", []),
+                      "toString",
+                      [@bridge.value(36)],
+                    ),
+                  ) +
+                  "-" +
+                  @bridge.text(
+                    @bridge.call(
+                      @bridge.call(
+                        @bridge.call(@bridge.global("Math"), "random", []),
+                        "toString",
+                        [@bridge.value(36)],
+                      ),
+                      "slice",
+                      [@bridge.value(2)],
+                    ),
+                  ) +
+                  "",
+                )
+              },
+            )
+            let v_key : @bridge.V = @bridge.value(
+              "moontown-town-life-v3-checkpoint:" +
+              @bridge.text(v_random.val) +
+              "",
+            )
+            @bridge.call(v_storage, "setItem", [v_key, v_text]) |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.call(v_storage, "getItem", [v_key]),
+                    v_text,
+                  ),
+                ),
+              ) {
+              @bridge.call(v_storage, "setItem", [
+                @bridge.value("moontown-town-life-v3-migrated"),
+                @bridge.value("1"),
+              ])
+              |> ignore
+            }
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(text)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn browser_fence_town_life_v3_migration() -> Unit =
-  #| () => {
-  #|   try {
-  #|     globalThis.localStorage?.setItem("moontown-town-life-v3-migrated", "1");
-  #|   } catch (_) {}
-  #| }
+fn browser_fence_town_life_v3_migration() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "setItem",
+              [
+                @bridge.value("moontown-town-life-v3-migrated"),
+                @bridge.value("1"),
+              ],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// List V3 checkpoints and immutable shards. The exact raw shard set is kept
 /// as a short-lived observed manifest for the next cumulative write. A
 /// compactor can delete only byte-identical keys from that captured set.
-extern "js" fn browser_town_life_v3_raw_entries_ffi() -> FixedArray[String] =
-  #| () => {
-  #|   const checkpointPrefix = "moontown-town-life-v3-checkpoint:";
-  #|   const shardPrefix = "moontown-town-life-v3-shard:";
-  #|   const entries = [];
-  #|   const observedShards = [];
-  #|   try {
-  #|     const storage = globalThis.localStorage;
-  #|     if (!storage) return entries;
-  #|     const found = [];
-  #|     for (let index = 0; index < storage.length; index += 1) {
-  #|       const key = storage.key(index) ?? "";
-  #|       if (!key.startsWith(checkpointPrefix) &&
-  #|           !key.startsWith(shardPrefix)) continue;
-  #|       const raw = storage.getItem(key) ?? "";
-  #|       if (raw) found.push({ key, raw });
-  #|     }
-  #|     found.sort((left, right) => left.key.localeCompare(right.key));
-  #|     for (const entry of found) {
-  #|       entries.push(JSON.stringify(entry));
-  #|       if (entry.key.startsWith(shardPrefix)) observedShards.push(entry);
-  #|     }
-  #|     globalThis.__moontownTownLifeV3Observed = {
-  #|       capturedAtMs: Date.now(),
-  #|       entries: observedShards,
-  #|     };
-  #|   } catch (_) {}
-  #|   return entries;
-  #| }
+fn browser_town_life_v3_raw_entries_ffi() -> FixedArray[String] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_checkpoint_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-checkpoint:",
+      )
+      let v_shard_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-shard:",
+      )
+      let v_entries : @bridge.V = @bridge.list([])
+      let v_observed_shards : @bridge.V = @bridge.list([])
+      match
+        @bridge.attempt(() => {
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_storage))) {
+            return Some(v_entries)
+          }
+          let v_found : @bridge.V = @bridge.list([])
+          {
+            let mut v_index : @bridge.V = @bridge.value(0)
+            let mut first_290 = true
+            while true {
+              if first_290 {
+                first_290 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_index,
+                      @bridge.get(v_storage, "length"),
+                      "<",
+                    ),
+                  ),
+                ) {
+                break
+              }
+              let v_key : Ref[@bridge.V] = Ref(@bridge.missing)
+              v_key.val = @bridge.or_else(
+                @bridge.call(v_storage, "key", [v_index]),
+                () => @bridge.value(""),
+              )
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(v_key.val, "startsWith", [
+                          v_checkpoint_prefix,
+                        ]),
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.call(v_key.val, "startsWith", [v_shard_prefix]),
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                continue
+              }
+              let v_raw : @bridge.V = @bridge.or_else(
+                @bridge.call(v_storage, "getItem", [v_key.val]),
+                () => @bridge.value(""),
+              )
+              if @bridge.truth(v_raw) {
+                @bridge.call(v_found, "push", [
+                  @bridge.object([("key", v_key.val), ("raw", v_raw)]),
+                ])
+                |> ignore
+              }
+            }
+          }
+          @bridge.call(v_found, "sort", [
+            @bridge.value((v_left : @bridge.V, v_right : @bridge.V) => {
+              @bridge.call(@bridge.get(v_left, "key"), "localeCompare", [
+                @bridge.get(v_right, "key"),
+              ])
+            }),
+          ])
+          |> ignore
+          for item_654 in @bridge.entries(v_found) {
+            let v_entry : @bridge.V = item_654
+            @bridge.call(v_entries, "push", [
+              @bridge.call(@bridge.global("JSON"), "stringify", [v_entry]),
+            ])
+            |> ignore
+            if @bridge.truth(
+                @bridge.call(@bridge.get(v_entry, "key"), "startsWith", [
+                  v_shard_prefix,
+                ]),
+              ) {
+              @bridge.call(v_observed_shards, "push", [v_entry]) |> ignore
+            }
+          }
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeV3Observed",
+            @bridge.object([
+              ("capturedAtMs", @bridge.call(@bridge.global("Date"), "now", [])),
+              ("entries", v_observed_shards),
+            ]),
+          )
+          |> ignore
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => ()
+      }
+      return v_entries
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 // Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
@@ -310,15 +620,38 @@ fn browser_town_life_v3_raw_entries() -> Array[String] {
 }
 
 ///|
-extern "js" fn browser_restrict_town_life_v3_observed_shards_ffi(
+fn browser_restrict_town_life_v3_observed_shards_ffi(
   accepted_keys : FixedArray[String],
-) -> Unit =
-  #| (acceptedKeys) => {
-  #|   const observed = globalThis.__moontownTownLifeV3Observed;
-  #|   if (!observed) return;
-  #|   const accepted = new Set(acceptedKeys);
-  #|   observed.entries = observed.entries.filter(entry => accepted.has(entry.key));
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_accepted_keys : @bridge.V) => {
+        let v_observed : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3Observed",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_observed))) {
+          return @bridge.missing
+        }
+        let v_accepted : @bridge.V = @bridge.construct(@bridge.global("Set"), [
+          v_accepted_keys,
+        ])
+        @bridge.put(
+          v_observed,
+          "entries",
+          @bridge.call(@bridge.get(v_observed, "entries"), "filter", [
+            @bridge.value((v_entry : @bridge.V) => {
+              @bridge.call(v_accepted, "has", [@bridge.get(v_entry, "key")])
+            }),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(accepted_keys)],
+    ),
+  )
+}
 
 ///|
 // Keep the MoonBit array API while the JavaScript boundary receives native JS arrays.
@@ -354,120 +687,572 @@ fn browser_town_life_v3_save_texts() -> Array[String] {
 /// Returns one sessionStorage-stable writer identity and an independently
 /// monotonic shard sequence. The sequence is recovered from immutable V3 keys
 /// as well as sessionStorage, so a reload never reuses an existing dot.
-extern "js" fn browser_town_life_v3_writer_stamp_json(
-  reserve_sequence : Bool,
-) -> String =
-  #| (reserveSequence) => {
-  #|   const shardPrefix = "moontown-town-life-v3-shard:";
-  #|   const leasePrefix = "moontown-town-life-v3-lease:";
-  #|   const idKey = "moontown-town-life-v3-writer-id";
-  #|   const sequenceKey = "moontown-town-life-v3-writer-sequence";
-  #|   const randomId = () =>
-  #|     globalThis.crypto?.randomUUID?.() ??
-  #|       `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  #|   const session = (() => {
-  #|     try { return globalThis.sessionStorage; } catch (_) { return null; }
-  #|   })();
-  #|   const storage = (() => {
-  #|     try { return globalThis.localStorage; } catch (_) { return null; }
-  #|   })();
-  #|   let state = globalThis.__moontownTownLifeV3WriterState;
-  #|   if (!state) {
-  #|     let writerId = "";
-  #|     try { writerId = session?.getItem(idKey) ?? ""; } catch (_) {}
-  #|     if (!/^[A-Za-z0-9._-]{8,160}$/.test(writerId)) writerId = randomId();
-  #|     const ownerToken = randomId();
-  #|     const readLease = id => {
-  #|       try { return JSON.parse(storage?.getItem(`${leasePrefix}${id}`) || "null"); }
-  #|       catch (_) { return null; }
-  #|     };
-  #|     const existingLease = readLease(writerId);
-  #|     let leaseSequence = Math.max(0, Number(existingLease?.last_sequence) || 0);
-  #|     if (existingLease && existingLease.released !== true &&
-  #|         existingLease.owner_token !== ownerToken) {
-  #|       writerId = `${writerId}-${randomId().slice(0, 12)}`;
-  #|       leaseSequence = 0;
-  #|     }
-  #|     let sequence = 0;
-  #|     try {
-  #|       sequence = Math.max(
-  #|         0,
-  #|         Number.parseInt(session?.getItem(sequenceKey) ?? "0", 10) || 0,
-  #|         leaseSequence,
-  #|       );
-  #|       const ownPrefix = `${shardPrefix}${writerId}:`;
-  #|       for (let index = 0; index < (storage?.length ?? 0); index += 1) {
-  #|         const key = storage.key(index) ?? "";
-  #|         if (!key.startsWith(ownPrefix)) continue;
-  #|         const candidate = Number.parseInt(key.slice(ownPrefix.length), 10);
-  #|         if (Number.isSafeInteger(candidate)) sequence = Math.max(sequence, candidate);
-  #|       }
-  #|     } catch (_) {}
-  #|     state = { writerId, ownerToken, sequence };
-  #|     globalThis.__moontownTownLifeV3WriterState = state;
-  #|     try {
-  #|       session?.setItem(idKey, writerId);
-  #|       session?.setItem(sequenceKey, String(sequence));
-  #|       storage?.setItem(`${leasePrefix}${writerId}`, JSON.stringify({
-  #|         owner_token: ownerToken,
-  #|         released: false,
-  #|         updated_at_ms: Date.now(),
-  #|         last_sequence: sequence,
-  #|       }));
-  #|     } catch (_) {}
-  #|     if (typeof globalThis.addEventListener === "function") {
-  #|       state.heartbeat = globalThis.setInterval(() => {
-  #|         try {
-  #|           const key = `${leasePrefix}${state.writerId}`;
-  #|           const lease = JSON.parse(storage?.getItem(key) || "null");
-  #|           if (lease?.owner_token !== state.ownerToken) return;
-  #|           storage.setItem(key, JSON.stringify({
-  #|             owner_token: state.ownerToken,
-  #|             released: false,
-  #|             updated_at_ms: Date.now(),
-  #|             last_sequence: state.sequence,
-  #|           }));
-  #|         } catch (_) {}
-  #|       }, 30000);
-  #|       const releaseLease = event => {
-  #|         if (event?.persisted) return;
-  #|         globalThis.clearInterval(state.heartbeat);
-  #|         try {
-  #|           const key = `${leasePrefix}${state.writerId}`;
-  #|           const lease = JSON.parse(storage?.getItem(key) || "null");
-  #|           if (lease?.owner_token !== state.ownerToken) return;
-  #|           // Keep this owner's lease active through the final read. A
-  #|           // conforming contender must therefore choose a suffixed writer
-  #|           // identity. Once removed, this realm performs no more lease
-  #|           // writes; a later realm may safely claim this exact key.
-  #|           storage.removeItem(key);
-  #|         } catch (_) {}
-  #|       };
-  #|       globalThis.addEventListener("pagehide", releaseLease);
-  #|       globalThis.addEventListener("unload", releaseLease);
-  #|     }
-  #|   }
-  #|   if (reserveSequence) {
-  #|     state.sequence += 1;
-  #|     try {
-  #|       session?.setItem(sequenceKey, String(state.sequence));
-  #|       const key = `${leasePrefix}${state.writerId}`;
-  #|       const lease = JSON.parse(storage?.getItem(key) || "null");
-  #|       if (lease?.owner_token === state.ownerToken) {
-  #|         storage.setItem(key, JSON.stringify({
-  #|           owner_token: state.ownerToken,
-  #|           released: false,
-  #|           updated_at_ms: Date.now(),
-  #|           last_sequence: state.sequence,
-  #|         }));
-  #|       }
-  #|     } catch (_) {}
-  #|   }
-  #|   return JSON.stringify({
-  #|     writer_id: state.writerId,
-  #|     sequence: state.sequence,
-  #|   });
-  #| }
+fn browser_town_life_v3_writer_stamp_json(reserve_sequence : Bool) -> String {
+  @bridge.invoke(
+    @bridge.value((v_reserve_sequence : @bridge.V) => {
+      let v_shard_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-shard:",
+      )
+      let v_lease_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-lease:",
+      )
+      let v_id_key : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-writer-id",
+      )
+      let v_sequence_key : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-writer-sequence",
+      )
+      let v_random_id : @bridge.V = @bridge.value(() => {
+        @bridge.or_else(
+          @bridge.method_if(
+            @bridge.get(@bridge.global("globalThis"), "crypto"),
+            "randomUUID",
+            [],
+          ),
+          () => {
+            @bridge.value(
+              "" +
+              @bridge.text(
+                @bridge.call(
+                  @bridge.call(@bridge.global("Date"), "now", []),
+                  "toString",
+                  [@bridge.value(36)],
+                ),
+              ) +
+              "-" +
+              @bridge.text(
+                @bridge.call(
+                  @bridge.call(
+                    @bridge.call(@bridge.global("Math"), "random", []),
+                    "toString",
+                    [@bridge.value(36)],
+                  ),
+                  "slice",
+                  [@bridge.value(2)],
+                ),
+              ) +
+              "",
+            )
+          },
+        )
+      })
+      let v_session : @bridge.V = @bridge.invoke(
+        @bridge.value(() => {
+          match
+            @bridge.attempt(() => {
+              return Some(
+                @bridge.get(@bridge.global("globalThis"), "sessionStorage"),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => return @bridge.null_value
+          }
+          @bridge.missing
+        }),
+        [],
+      )
+      let v_storage : @bridge.V = @bridge.invoke(
+        @bridge.value(() => {
+          match
+            @bridge.attempt(() => {
+              return Some(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => return @bridge.null_value
+          }
+          @bridge.missing
+        }),
+        [],
+      )
+      let mut v_state : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeV3WriterState",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_state))) {
+        let mut v_writer_id : @bridge.V = @bridge.value("")
+        match
+          @bridge.attempt(() => {
+            ({
+              v_writer_id = @bridge.or_else(
+                @bridge.method_if(v_session, "getItem", [v_id_key]),
+                () => @bridge.value(""),
+              )
+              v_writer_id
+            })
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(
+                  @bridge.construct(@bridge.global("RegExp"), [
+                    @bridge.value("^[A-Za-z0-9._-]{8,160}$"),
+                    @bridge.value(""),
+                  ]),
+                  "test",
+                  [v_writer_id],
+                ),
+              ),
+            ),
+          ) {
+          ({
+            v_writer_id = @bridge.invoke(v_random_id, [])
+            v_writer_id
+          })
+          |> ignore
+        }
+        let v_owner_token : @bridge.V = @bridge.invoke(v_random_id, [])
+        let v_read_lease : @bridge.V = @bridge.value((v_id : @bridge.V) => {
+          match
+            @bridge.attempt(() => {
+              return Some(
+                @bridge.call(@bridge.global("JSON"), "parse", [
+                  @bridge.alternative(
+                    @bridge.method_if(v_storage, "getItem", [
+                      @bridge.value(
+                        "" +
+                        @bridge.text(v_lease_prefix) +
+                        "" +
+                        @bridge.text(v_id) +
+                        "",
+                      ),
+                    ]),
+                    () => @bridge.value("null"),
+                  ),
+                ]),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => return @bridge.null_value
+          }
+          @bridge.missing
+        })
+        let v_existing_lease : @bridge.V = @bridge.invoke(v_read_lease, [
+          v_writer_id,
+        ])
+        let mut v_lease_sequence : @bridge.V = @bridge.call(
+          @bridge.global("Math"),
+          "max",
+          [
+            @bridge.value(0),
+            @bridge.alternative(
+              @bridge.invoke(@bridge.global("Number"), [
+                @bridge.get(v_existing_lease, "last_sequence"),
+              ]),
+              () => @bridge.value(0),
+            ),
+          ],
+        )
+        if @bridge.truth(
+            @bridge.and_then(
+              @bridge.and_then(v_existing_lease, () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(v_existing_lease, "released"),
+                    @bridge.value(true),
+                  ),
+                )
+              }),
+              () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(v_existing_lease, "owner_token"),
+                    v_owner_token,
+                  ),
+                )
+              },
+            ),
+          ) {
+          ({
+            v_writer_id = @bridge.value(
+              "" +
+              @bridge.text(v_writer_id) +
+              "-" +
+              @bridge.text(
+                @bridge.call(@bridge.invoke(v_random_id, []), "slice", [
+                  @bridge.value(0),
+                  @bridge.value(12),
+                ]),
+              ) +
+              "",
+            )
+            v_writer_id
+          })
+          |> ignore
+          ({
+            v_lease_sequence = @bridge.value(0)
+            v_lease_sequence
+          })
+          |> ignore
+        }
+        let mut v_sequence : @bridge.V = @bridge.value(0)
+        match
+          @bridge.attempt(() => {
+            ({
+              v_sequence = @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(0),
+                @bridge.alternative(
+                  @bridge.call(@bridge.global("Number"), "parseInt", [
+                    @bridge.or_else(
+                      @bridge.method_if(v_session, "getItem", [v_sequence_key]),
+                      () => @bridge.value("0"),
+                    ),
+                    @bridge.value(10),
+                  ]),
+                  () => @bridge.value(0),
+                ),
+                v_lease_sequence,
+              ])
+              v_sequence
+            })
+            |> ignore
+            let v_own_prefix : @bridge.V = @bridge.value(
+              "" +
+              @bridge.text(v_shard_prefix) +
+              "" +
+              @bridge.text(v_writer_id) +
+              ":",
+            )
+            {
+              let mut v_index : @bridge.V = @bridge.value(0)
+              let mut first_1590 = true
+              while true {
+                if first_1590 {
+                  first_1590 = false
+                } else {
+                  ({
+                    v_index = @bridge.add(v_index, @bridge.value(1))
+                    v_index
+                  })
+                  |> ignore
+                }
+                if !@bridge.truth(
+                    @bridge.value(
+                      @bridge.compare(
+                        v_index,
+                        @bridge.or_else(@bridge.get(v_storage, "length"), () => {
+                          @bridge.value(0)
+                        }),
+                        "<",
+                      ),
+                    ),
+                  ) {
+                  break
+                }
+                let v_key : Ref[@bridge.V] = Ref(@bridge.missing)
+                v_key.val = @bridge.or_else(
+                  @bridge.call(v_storage, "key", [v_index]),
+                  () => @bridge.value(""),
+                )
+                if @bridge.truth(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(v_key.val, "startsWith", [v_own_prefix]),
+                      ),
+                    ),
+                  ) {
+                  continue
+                }
+                let v_candidate : @bridge.V = @bridge.call(
+                  @bridge.global("Number"),
+                  "parseInt",
+                  [
+                    @bridge.call(v_key.val, "slice", [
+                      @bridge.get(v_own_prefix, "length"),
+                    ]),
+                    @bridge.value(10),
+                  ],
+                )
+                if @bridge.truth(
+                    @bridge.call(@bridge.global("Number"), "isSafeInteger", [
+                      v_candidate,
+                    ]),
+                  ) {
+                  ({
+                    v_sequence = @bridge.call(@bridge.global("Math"), "max", [
+                      v_sequence, v_candidate,
+                    ])
+                    v_sequence
+                  })
+                  |> ignore
+                }
+              }
+            }
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        ({
+          v_state = @bridge.object([
+            ("writerId", v_writer_id),
+            ("ownerToken", v_owner_token),
+            ("sequence", v_sequence),
+          ])
+          v_state
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3WriterState",
+          v_state,
+        )
+        |> ignore
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(v_session, "setItem", [v_id_key, v_writer_id])
+            |> ignore
+            @bridge.method_if(v_session, "setItem", [
+              v_sequence_key,
+              @bridge.invoke(@bridge.global("String"), [v_sequence]),
+            ])
+            |> ignore
+            @bridge.method_if(v_storage, "setItem", [
+              @bridge.value(
+                "" +
+                @bridge.text(v_lease_prefix) +
+                "" +
+                @bridge.text(v_writer_id) +
+                "",
+              ),
+              @bridge.call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("owner_token", v_owner_token),
+                  ("released", @bridge.value(false)),
+                  (
+                    "updated_at_ms",
+                    @bridge.call(@bridge.global("Date"), "now", []),
+                  ),
+                  ("last_sequence", v_sequence),
+                ]),
+              ]),
+            ])
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(
+                  @bridge.kind(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "addEventListener",
+                    ),
+                  ),
+                ),
+                @bridge.value("function"),
+              ),
+            ),
+          ) {
+          @bridge.put(
+            v_state,
+            "heartbeat",
+            @bridge.call(@bridge.global("globalThis"), "setInterval", [
+              @bridge.value(() => {
+                match
+                  @bridge.attempt(() => {
+                    let v_key : @bridge.V = @bridge.value(
+                      "" +
+                      @bridge.text(v_lease_prefix) +
+                      "" +
+                      @bridge.text(@bridge.get(v_state, "writerId")) +
+                      "",
+                    )
+                    let v_lease : @bridge.V = @bridge.call(
+                      @bridge.global("JSON"),
+                      "parse",
+                      [
+                        @bridge.alternative(
+                          @bridge.method_if(v_storage, "getItem", [v_key]),
+                          () => @bridge.value("null"),
+                        ),
+                      ],
+                    )
+                    if @bridge.truth(
+                        @bridge.value(
+                          !@bridge.equal(
+                            @bridge.get(v_lease, "owner_token"),
+                            @bridge.get(v_state, "ownerToken"),
+                          ),
+                        ),
+                      ) {
+                      return Some(@bridge.missing)
+                    }
+                    @bridge.call(v_storage, "setItem", [
+                      v_key,
+                      @bridge.call(@bridge.global("JSON"), "stringify", [
+                        @bridge.object([
+                          ("owner_token", @bridge.get(v_state, "ownerToken")),
+                          ("released", @bridge.value(false)),
+                          (
+                            "updated_at_ms",
+                            @bridge.call(@bridge.global("Date"), "now", []),
+                          ),
+                          ("last_sequence", @bridge.get(v_state, "sequence")),
+                        ]),
+                      ]),
+                    ])
+                    |> ignore
+                    None
+                  }) {
+                  Ok(Some(result)) => return result
+                  Ok(None) => ()
+                  Err(_) => ()
+                }
+                @bridge.missing
+              }),
+              @bridge.value(30000),
+            ]),
+          )
+          |> ignore
+          let v_release_lease : @bridge.V = @bridge.value((v_event : @bridge.V) => {
+            if @bridge.truth(@bridge.get(v_event, "persisted")) {
+              return @bridge.missing
+            }
+            @bridge.call(@bridge.global("globalThis"), "clearInterval", [
+              @bridge.get(v_state, "heartbeat"),
+            ])
+            |> ignore
+            match
+              @bridge.attempt(() => {
+                let v_key : @bridge.V = @bridge.value(
+                  "" +
+                  @bridge.text(v_lease_prefix) +
+                  "" +
+                  @bridge.text(@bridge.get(v_state, "writerId")) +
+                  "",
+                )
+                let v_lease : @bridge.V = @bridge.call(
+                  @bridge.global("JSON"),
+                  "parse",
+                  [
+                    @bridge.alternative(
+                      @bridge.method_if(v_storage, "getItem", [v_key]),
+                      () => @bridge.value("null"),
+                    ),
+                  ],
+                )
+                if @bridge.truth(
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_lease, "owner_token"),
+                        @bridge.get(v_state, "ownerToken"),
+                      ),
+                    ),
+                  ) {
+                  return Some(@bridge.missing)
+                }
+                @bridge.call(v_storage, "removeItem", [v_key]) |> ignore
+                None
+              }) {
+              Ok(Some(result)) => return result
+              Ok(None) => ()
+              Err(_) => ()
+            }
+            @bridge.missing
+          })
+          @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+            @bridge.value("pagehide"),
+            v_release_lease,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+            @bridge.value("unload"),
+            v_release_lease,
+          ])
+          |> ignore
+        }
+      }
+      if @bridge.truth(v_reserve_sequence) {
+        @bridge.put(
+          v_state,
+          "sequence",
+          @bridge.add(@bridge.get(v_state, "sequence"), @bridge.value(1)),
+        )
+        |> ignore
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(v_session, "setItem", [
+              v_sequence_key,
+              @bridge.invoke(@bridge.global("String"), [
+                @bridge.get(v_state, "sequence"),
+              ]),
+            ])
+            |> ignore
+            let v_key : @bridge.V = @bridge.value(
+              "" +
+              @bridge.text(v_lease_prefix) +
+              "" +
+              @bridge.text(@bridge.get(v_state, "writerId")) +
+              "",
+            )
+            let v_lease : @bridge.V = @bridge.call(
+              @bridge.global("JSON"),
+              "parse",
+              [
+                @bridge.alternative(
+                  @bridge.method_if(v_storage, "getItem", [v_key]),
+                  () => @bridge.value("null"),
+                ),
+              ],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_lease, "owner_token"),
+                    @bridge.get(v_state, "ownerToken"),
+                  ),
+                ),
+              ) {
+              @bridge.call(v_storage, "setItem", [
+                v_key,
+                @bridge.call(@bridge.global("JSON"), "stringify", [
+                  @bridge.object([
+                    ("owner_token", @bridge.get(v_state, "ownerToken")),
+                    ("released", @bridge.value(false)),
+                    (
+                      "updated_at_ms",
+                      @bridge.call(@bridge.global("Date"), "now", []),
+                    ),
+                    ("last_sequence", @bridge.get(v_state, "sequence")),
+                  ]),
+                ]),
+              ])
+              |> ignore
+            }
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+      }
+      return @bridge.call(@bridge.global("JSON"), "stringify", [
+        @bridge.object([
+          ("writer_id", @bridge.get(v_state, "writerId")),
+          ("sequence", @bridge.get(v_state, "sequence")),
+        ]),
+      ])
+    }),
+    [@bridge.value(reserve_sequence)],
+  ).cast()
+}
 
 ///|
 fn town_life_transport_writer_stamp(
@@ -501,335 +1286,1311 @@ fn browser_town_life_v3_next_writer_sequence() -> Int32 {
 /// Without Web Locks, the same byte-exact captured deletion runs synchronously
 /// after verification; mutable lease cleanup remains lock-only. On quota/write
 /// failure or with a stale observation manifest, deletion is disabled.
-extern "js" fn browser_write_town_life_v3_writer_shard(
+fn browser_write_town_life_v3_writer_shard(
   text : String,
   sequence : Int32,
-) -> Bool =
-  #| (text, sequence) => {
-  #|   const shardPrefix = "moontown-town-life-v3-shard:";
-  #|   const leasePrefix = "moontown-town-life-v3-lease:";
-  #|   const lockName = "moontown-town-life-v3-compaction";
-  #|   const abandonedLeaseMs = 7 * 24 * 60 * 60 * 1000;
-  #|   const state = globalThis.__moontownTownLifeV3WriterState;
-  #|   const storage = (() => {
-  #|     try { return globalThis.localStorage; } catch (_) { return null; }
-  #|   })();
-  #|   if (!state || !storage || !text) return false;
-  #|   const targetSequence = Math.max(1, Number(sequence) || 0);
-  #|   const sequenceText = String(targetSequence).padStart(16, "0");
-  #|   const key = `${shardPrefix}${state.writerId}:${sequenceText}`;
-  #|   let raw = JSON.stringify({
-  #|     transport_version: 3,
-  #|     writer_id: state.writerId,
-  #|     sequence: targetSequence,
-  #|     written_at_ms: Date.now(),
-  #|     payload: text,
-  #|   });
-  #|   // Freeze the manifest synchronously beside the cumulative payload.
-  #|   // A later storage/focus read may replace the global observation while
-  #|   // this writer is queued for the asynchronous Web Lock.
-  #|   let observedState = globalThis.__moontownTownLifeV3Observed;
-  #|   const observationFresh = observedState &&
-  #|     Date.now() - Number(observedState.capturedAtMs) <= 5000;
-  #|   let capturedEntries = observationFresh
-  #|     ? observedState.entries.map(entry => ({ key: entry.key, raw: entry.raw }))
-  #|     : [];
-  #|   const writeAndVerify = () => {
-  #|     try {
-  #|       const existing = storage.getItem(key);
-  #|       if (existing === null) storage.setItem(key, raw);
-  #|       if (storage.getItem(key) !== raw) return false;
-  #|       return true;
-  #|     } catch (_) {
-  #|       return false;
-  #|     }
-  #|   };
-  #|   const broadcastDurableShard = () => {
-  #|     try {
-  #|       globalThis.__moontownTownLifeV3Channel ||=
-  #|         typeof globalThis.BroadcastChannel === "function"
-  #|           ? new BroadcastChannel("moontown-town-life-v3") : null;
-  #|       globalThis.__moontownTownLifeV3Channel?.postMessage({
-  #|         ownerToken: state.ownerToken,
-  #|         sequence: targetSequence,
-  #|       });
-  #|     } catch (_) {}
-  #|   };
-  #|   // This append is intentionally synchronous. Reset/demolition callers
-  #|   // may navigate immediately after this function returns, so the queued
-  #|   // lock is allowed to disappear but the cumulative shard is not.
-  #|   if (!writeAndVerify()) {
-  #|     if (globalThis.__moontownTownLifeV3Observed === observedState) {
-  #|       delete globalThis.__moontownTownLifeV3Observed;
-  #|     }
-  #|     capturedEntries = null;
-  #|     observedState = null;
-  #|     raw = "";
-  #|     text = "";
-  #|     return false;
-  #|   }
-  #|   broadcastDurableShard();
-  #|   const locks = globalThis.navigator?.locks;
-  #|   if (typeof locks?.request !== "function") {
-  #|     // Immutable keys plus byte-for-byte compare-before-remove make this
-  #|     // optimistic pass safe without Web Locks: an unobserved concurrent
-  #|     // shard is outside the manifest, and a changed candidate no longer
-  #|     // matches. Mutable cross-writer lease cleanup remains lock-only.
-  #|     try {
-  #|       if (observationFresh && storage.getItem(key) === raw) {
-  #|         const captured = new Map(
-  #|           capturedEntries.map(entry => [entry.key, entry.raw]),
-  #|         );
-  #|         for (const [candidateKey, expectedRaw] of captured) {
-  #|           if (candidateKey === key ||
-  #|               !candidateKey.startsWith(shardPrefix)) continue;
-  #|           if (storage.getItem(candidateKey) === expectedRaw) {
-  #|             storage.removeItem(candidateKey);
-  #|           }
-  #|         }
-  #|       }
-  #|     } catch (_) {
-  #|       // The new cumulative shard is already durable; partial optimistic
-  #|       // cleanup is safe and the remaining immutable shards stay readable.
-  #|     } finally {
-  #|       if (globalThis.__moontownTownLifeV3Observed === observedState) {
-  #|         delete globalThis.__moontownTownLifeV3Observed;
-  #|       }
-  #|       capturedEntries = null;
-  #|       observedState = null;
-  #|       raw = "";
-  #|       text = "";
-  #|     }
-  #|     return true;
-  #|   }
-  #|   let compaction = globalThis.__moontownTownLifeV3Compaction;
-  #|   if (!compaction) {
-  #|     compaction = { pending: false, latest: null, ticket: null };
-  #|     globalThis.__moontownTownLifeV3Compaction = compaction;
-  #|   }
-  #|   // Replacing this job releases the previous captured manifest while the
-  #|   // single Web-Lock callback is still queued. Every persist reads storage
-  #|   // immediately before this write, so the latest manifest is cumulative.
-  #|   let job = {
-  #|     storage,
-  #|     key,
-  #|     raw,
-  #|     observationFresh: Boolean(observationFresh),
-  #|     observation: observedState,
-  #|     capturedEntries,
-  #|     writerId: state.writerId,
-  #|   };
-  #|   if (compaction.latest) compaction.latest.observation = null;
-  #|   compaction.latest = job;
-  #|   // A queued callback reaches the manifest only through `compaction`.
-  #|   // Clear call-local aliases so the first queued closure cannot pin its
-  #|   // original payload after a newer cumulative job replaces it.
-  #|   job = null;
-  #|   capturedEntries = null;
-  #|   observedState = null;
-  #|   raw = "";
-  #|   text = "";
-  #|   if (compaction.pending) return true;
-  #|   compaction.pending = true;
-  #|   const ticket = {};
-  #|   compaction.ticket = ticket;
-  #|   const releaseObservation = task => {
-  #|     const observation = task?.observation;
-  #|     if (observation &&
-  #|         globalThis.__moontownTownLifeV3Observed === observation) {
-  #|       delete globalThis.__moontownTownLifeV3Observed;
-  #|     }
-  #|     if (task) task.observation = null;
-  #|   };
-  #|   const settleFailure = () => {
-  #|     if (compaction.ticket !== ticket) return;
-  #|     const task = compaction.latest;
-  #|     compaction.pending = false;
-  #|     compaction.latest = null;
-  #|     compaction.ticket = null;
-  #|     releaseObservation(task);
-  #|   };
-  #|   try {
-  #|     const request = locks.request(lockName, { mode: "exclusive" }, () => {
-  #|       if (compaction.ticket !== ticket) return;
-  #|       const task = compaction.latest;
-  #|       compaction.latest = null;
-  #|       try {
-  #|         if (!task || !task.observationFresh ||
-  #|             task.storage.getItem(task.key) !== task.raw) return;
-  #|         const captured = new Map(
-  #|           task.capturedEntries.map(entry => [entry.key, entry.raw]),
-  #|         );
-  #|         for (const [candidateKey, expectedRaw] of captured) {
-  #|           if (candidateKey === task.key ||
-  #|               !candidateKey.startsWith(shardPrefix)) continue;
-  #|           if (task.storage.getItem(candidateKey) === expectedRaw) {
-  #|             task.storage.removeItem(candidateKey);
-  #|           }
-  #|         }
-  #|         const activeWriters = new Set();
-  #|         const leaseEntries = [];
-  #|         for (let index = 0; index < task.storage.length; index += 1) {
-  #|           const candidateKey = task.storage.key(index) ?? "";
-  #|           if (candidateKey.startsWith(shardPrefix)) {
-  #|             try {
-  #|               const value = JSON.parse(
-  #|                 task.storage.getItem(candidateKey) || "null",
-  #|               );
-  #|               if (value?.transport_version === 3 && value.writer_id) {
-  #|                 activeWriters.add(value.writer_id);
-  #|               }
-  #|             } catch (_) {}
-  #|           } else if (candidateKey.startsWith(leasePrefix)) {
-  #|             leaseEntries.push(candidateKey);
-  #|           }
-  #|         }
-  #|         const now = Date.now();
-  #|         for (const leaseKey of leaseEntries) {
-  #|           const writerId = leaseKey.slice(leasePrefix.length);
-  #|           if (writerId === task.writerId || activeWriters.has(writerId)) continue;
-  #|           try {
-  #|             const lease = JSON.parse(
-  #|               task.storage.getItem(leaseKey) || "null",
-  #|             );
-  #|             const abandoned = now - Number(lease?.updated_at_ms || 0) >=
-  #|               abandonedLeaseMs;
-  #|             if (lease?.released === true || abandoned) {
-  #|               task.storage.removeItem(leaseKey);
-  #|             }
-  #|           } catch (_) {}
-  #|         }
-  #|       } catch (_) {
-  #|         // The cumulative shard is already durable. A failed destructive
-  #|         // pass is intentionally abandoned rather than retried blindly.
-  #|       } finally {
-  #|         releaseObservation(task);
-  #|         if (compaction.ticket === ticket) {
-  #|           compaction.pending = false;
-  #|           compaction.ticket = null;
-  #|         }
-  #|       }
-  #|     });
-  #|     void Promise.resolve(request).catch(settleFailure);
-  #|   } catch (_) {
-  #|     settleFailure();
-  #|   }
-  #|   return true;
-  #| }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_text : @bridge.V, v_sequence : @bridge.V) => {
+      let mut v_text = v_text
+      let v_locks : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_ticket : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_shard_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-shard:",
+      )
+      let v_lease_prefix : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-lease:",
+      )
+      let v_lock_name : @bridge.V = @bridge.value(
+        "moontown-town-life-v3-compaction",
+      )
+      let v_abandoned_lease_ms : @bridge.V = @bridge.value(
+        @bridge.number(
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(@bridge.value(7)) *
+                    @bridge.number(@bridge.value(24)),
+                  ),
+                ) *
+                @bridge.number(@bridge.value(60)),
+              ),
+            ) *
+            @bridge.number(@bridge.value(60)),
+          ),
+        ) *
+        @bridge.number(@bridge.value(1000)),
+      )
+      let v_state : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeV3WriterState",
+      )
+      let v_storage : @bridge.V = @bridge.invoke(
+        @bridge.value(() => {
+          match
+            @bridge.attempt(() => {
+              return Some(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => return @bridge.null_value
+          }
+          @bridge.missing
+        }),
+        [],
+      )
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_state)), () => {
+              @bridge.value(!@bridge.truth(v_storage))
+            }),
+            () => @bridge.value(!@bridge.truth(v_text)),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let v_target_sequence : @bridge.V = @bridge.call(
+        @bridge.global("Math"),
+        "max",
+        [
+          @bridge.value(1),
+          @bridge.alternative(
+            @bridge.invoke(@bridge.global("Number"), [v_sequence]),
+            () => @bridge.value(0),
+          ),
+        ],
+      )
+      let v_sequence_text : @bridge.V = @bridge.call(
+        @bridge.invoke(@bridge.global("String"), [v_target_sequence]),
+        "padStart",
+        [@bridge.value(16), @bridge.value("0")],
+      )
+      let v_key : @bridge.V = @bridge.value(
+        "" +
+        @bridge.text(v_shard_prefix) +
+        "" +
+        @bridge.text(@bridge.get(v_state, "writerId")) +
+        ":" +
+        @bridge.text(v_sequence_text) +
+        "",
+      )
+      let mut v_raw : @bridge.V = @bridge.call(
+        @bridge.global("JSON"),
+        "stringify",
+        [
+          @bridge.object([
+            ("transport_version", @bridge.value(3)),
+            ("writer_id", @bridge.get(v_state, "writerId")),
+            ("sequence", v_target_sequence),
+            ("written_at_ms", @bridge.call(@bridge.global("Date"), "now", [])),
+            ("payload", v_text),
+          ]),
+        ],
+      )
+      let mut v_observed_state : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeV3Observed",
+      )
+      let v_observation_fresh : @bridge.V = @bridge.and_then(v_observed_state, () => {
+        @bridge.value(
+          @bridge.compare(
+            @bridge.value(
+              @bridge.number(@bridge.call(@bridge.global("Date"), "now", [])) -
+              @bridge.number(
+                @bridge.invoke(@bridge.global("Number"), [
+                  @bridge.get(v_observed_state, "capturedAtMs"),
+                ]),
+              ),
+            ),
+            @bridge.value(5000),
+            "<=",
+          ),
+        )
+      })
+      let mut v_captured_entries : @bridge.V = if @bridge.truth(
+          v_observation_fresh,
+        ) {
+        @bridge.call(@bridge.get(v_observed_state, "entries"), "map", [
+          @bridge.value((v_entry : @bridge.V) => {
+            @bridge.object([
+              ("key", @bridge.get(v_entry, "key")),
+              ("raw", @bridge.get(v_entry, "raw")),
+            ])
+          }),
+        ])
+      } else {
+        @bridge.list([])
+      }
+      let v_write_and_verify : @bridge.V = @bridge.value(() => {
+        match
+          @bridge.attempt(() => {
+            let v_existing : @bridge.V = @bridge.call(v_storage, "getItem", [
+              v_key,
+            ])
+            if @bridge.truth(
+                @bridge.value(@bridge.equal(v_existing, @bridge.null_value)),
+              ) {
+              @bridge.call(v_storage, "setItem", [v_key, v_raw]) |> ignore
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.call(v_storage, "getItem", [v_key]),
+                    v_raw,
+                  ),
+                ),
+              ) {
+              return Some(@bridge.value(false))
+            }
+            return Some(@bridge.value(true))
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => return @bridge.value(false)
+        }
+        @bridge.missing
+      })
+      let v_broadcast_durable_shard : @bridge.V = @bridge.value(() => {
+        match
+          @bridge.attempt(() => {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeV3Channel",
+              @bridge.alternative(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moontownTownLifeV3Channel",
+                ),
+                () => {
+                  if @bridge.truth(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.value(
+                            @bridge.kind(
+                              @bridge.get(
+                                @bridge.global("globalThis"),
+                                "BroadcastChannel",
+                              ),
+                            ),
+                          ),
+                          @bridge.value("function"),
+                        ),
+                      ),
+                    ) {
+                    @bridge.construct(@bridge.global("BroadcastChannel"), [
+                      @bridge.value("moontown-town-life-v3"),
+                    ])
+                  } else {
+                    @bridge.null_value
+                  }
+                },
+              ),
+            )
+            |> ignore
+            @bridge.method_if(
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__moontownTownLifeV3Channel",
+              ),
+              "postMessage",
+              [
+                @bridge.object([
+                  ("ownerToken", @bridge.get(v_state, "ownerToken")),
+                  ("sequence", v_target_sequence),
+                ]),
+              ],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      })
+      if @bridge.truth(
+          @bridge.value(!@bridge.truth(@bridge.invoke(v_write_and_verify, []))),
+        ) {
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moontownTownLifeV3Observed",
+                ),
+                v_observed_state,
+              ),
+            ),
+          ) {
+          @bridge.remove(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeV3Observed",
+          )
+          |> ignore
+        }
+        ({
+          v_captured_entries = @bridge.null_value
+          v_captured_entries
+        })
+        |> ignore
+        ({
+          v_observed_state = @bridge.null_value
+          v_observed_state
+        })
+        |> ignore
+        ({
+          v_raw = @bridge.value("")
+          v_raw
+        })
+        |> ignore
+        ({
+          v_text = @bridge.value("")
+          v_text
+        })
+        |> ignore
+        return @bridge.value(false)
+      }
+      @bridge.invoke(v_broadcast_durable_shard, []) |> ignore
+      v_locks.val = @bridge.get(
+        @bridge.get(@bridge.global("globalThis"), "navigator"),
+        "locks",
+      )
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.equal(
+              @bridge.value(@bridge.kind(@bridge.get(v_locks.val, "request"))),
+              @bridge.value("function"),
+            ),
+          ),
+        ) {
+        {
+          defer {
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__moontownTownLifeV3Observed",
+                    ),
+                    v_observed_state,
+                  ),
+                ),
+              ) {
+              @bridge.remove(
+                @bridge.global("globalThis"),
+                "__moontownTownLifeV3Observed",
+              )
+              |> ignore
+            }
+            ({
+              v_captured_entries = @bridge.null_value
+              v_captured_entries
+            })
+            |> ignore
+            ({
+              v_observed_state = @bridge.null_value
+              v_observed_state
+            })
+            |> ignore
+            ({
+              v_raw = @bridge.value("")
+              v_raw
+            })
+            |> ignore
+            ({
+              v_text = @bridge.value("")
+              v_text
+            })
+            |> ignore
+          }
+          match
+            @bridge.attempt(() => {
+              if @bridge.truth(
+                  @bridge.and_then(v_observation_fresh, () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.call(v_storage, "getItem", [v_key]),
+                        v_raw,
+                      ),
+                    )
+                  }),
+                ) {
+                let v_captured : @bridge.V = @bridge.construct(
+                  @bridge.global("Map"),
+                  [
+                    @bridge.call(v_captured_entries, "map", [
+                      @bridge.value((v_entry : @bridge.V) => {
+                        @bridge.list([
+                          @bridge.get(v_entry, "key"),
+                          @bridge.get(v_entry, "raw"),
+                        ])
+                      }),
+                    ]),
+                  ],
+                )
+                for item_3036 in @bridge.entries(v_captured) {
+                  let group_3047 : @bridge.V = item_3036
+                  let v_candidate_key : @bridge.V = @bridge.get(group_3047, "0")
+                  let v_expected_raw : @bridge.V = @bridge.get(group_3047, "1")
+                  if @bridge.truth(
+                      @bridge.alternative(
+                        @bridge.value(@bridge.equal(v_candidate_key, v_key)),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.call(v_candidate_key, "startsWith", [
+                                v_shard_prefix,
+                              ]),
+                            ),
+                          )
+                        },
+                      ),
+                    ) {
+                    continue
+                  }
+                  if @bridge.truth(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.call(v_storage, "getItem", [v_candidate_key]),
+                          v_expected_raw,
+                        ),
+                      ),
+                    ) {
+                    @bridge.call(v_storage, "removeItem", [v_candidate_key])
+                    |> ignore
+                  }
+                }
+              }
+              None
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => ()
+          }
+        }
+        return @bridge.value(true)
+      }
+      let mut v_compaction : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownTownLifeV3Compaction",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_compaction))) {
+        ({
+          v_compaction = @bridge.object([
+            ("pending", @bridge.value(false)),
+            ("latest", @bridge.null_value),
+            ("ticket", @bridge.null_value),
+          ])
+          v_compaction
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3Compaction",
+          v_compaction,
+        )
+        |> ignore
+      }
+      let mut v_job : @bridge.V = @bridge.object([
+        ("storage", v_storage),
+        ("key", v_key),
+        ("raw", v_raw),
+        (
+          "observationFresh",
+          @bridge.invoke(@bridge.global("Boolean"), [v_observation_fresh]),
+        ),
+        ("observation", v_observed_state),
+        ("capturedEntries", v_captured_entries),
+        ("writerId", @bridge.get(v_state, "writerId")),
+      ])
+      if @bridge.truth(@bridge.get(v_compaction, "latest")) {
+        @bridge.put(
+          @bridge.get(v_compaction, "latest"),
+          "observation",
+          @bridge.null_value,
+        )
+        |> ignore
+      }
+      @bridge.put(v_compaction, "latest", v_job) |> ignore
+      ({
+        v_job = @bridge.null_value
+        v_job
+      })
+      |> ignore
+      ({
+        v_captured_entries = @bridge.null_value
+        v_captured_entries
+      })
+      |> ignore
+      ({
+        v_observed_state = @bridge.null_value
+        v_observed_state
+      })
+      |> ignore
+      ({
+        v_raw = @bridge.value("")
+        v_raw
+      })
+      |> ignore
+      ({
+        v_text = @bridge.value("")
+        v_text
+      })
+      |> ignore
+      if @bridge.truth(@bridge.get(v_compaction, "pending")) {
+        return @bridge.value(true)
+      }
+      @bridge.put(v_compaction, "pending", @bridge.value(true)) |> ignore
+      v_ticket.val = @bridge.object([])
+      @bridge.put(v_compaction, "ticket", v_ticket.val) |> ignore
+      let v_release_observation : @bridge.V = @bridge.value((v_task : @bridge.V) => {
+        let v_observation : Ref[@bridge.V] = Ref(@bridge.missing)
+        v_observation.val = @bridge.get(v_task, "observation")
+        if @bridge.truth(
+            @bridge.and_then(v_observation.val, () => {
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownTownLifeV3Observed",
+                  ),
+                  v_observation.val,
+                ),
+              )
+            }),
+          ) {
+          @bridge.remove(
+            @bridge.global("globalThis"),
+            "__moontownTownLifeV3Observed",
+          )
+          |> ignore
+        }
+        if @bridge.truth(v_task) {
+          @bridge.put(v_task, "observation", @bridge.null_value) |> ignore
+        }
+        @bridge.missing
+      })
+      let v_settle_failure : @bridge.V = @bridge.value(() => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(@bridge.get(v_compaction, "ticket"), v_ticket.val),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_task : @bridge.V = @bridge.get(v_compaction, "latest")
+        @bridge.put(v_compaction, "pending", @bridge.value(false)) |> ignore
+        @bridge.put(v_compaction, "latest", @bridge.null_value) |> ignore
+        @bridge.put(v_compaction, "ticket", @bridge.null_value) |> ignore
+        @bridge.invoke(v_release_observation, [v_task]) |> ignore
+        @bridge.missing
+      })
+      match
+        @bridge.attempt(() => {
+          let v_request : Ref[@bridge.V] = Ref(@bridge.missing)
+          v_request.val = @bridge.call(v_locks.val, "request", [
+            v_lock_name,
+            @bridge.object([("mode", @bridge.value("exclusive"))]),
+            @bridge.value(() => {
+              if @bridge.truth(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(v_compaction, "ticket"),
+                      v_ticket.val,
+                    ),
+                  ),
+                ) {
+                return @bridge.missing
+              }
+              let v_task : @bridge.V = @bridge.get(v_compaction, "latest")
+              @bridge.put(v_compaction, "latest", @bridge.null_value) |> ignore
+              {
+                defer {
+                  @bridge.invoke(v_release_observation, [v_task]) |> ignore
+                  if @bridge.truth(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(v_compaction, "ticket"),
+                          v_ticket.val,
+                        ),
+                      ),
+                    ) {
+                    @bridge.put(v_compaction, "pending", @bridge.value(false))
+                    |> ignore
+                    @bridge.put(v_compaction, "ticket", @bridge.null_value)
+                    |> ignore
+                  }
+                }
+                match
+                  @bridge.attempt(() => {
+                    let v_now : Ref[@bridge.V] = Ref(@bridge.missing)
+                    if @bridge.truth(
+                        @bridge.alternative(
+                          @bridge.alternative(
+                            @bridge.value(!@bridge.truth(v_task)),
+                            () => {
+                              @bridge.value(
+                                !@bridge.truth(
+                                  @bridge.get(v_task, "observationFresh"),
+                                ),
+                              )
+                            },
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.call(
+                                  @bridge.get(v_task, "storage"),
+                                  "getItem",
+                                  [@bridge.get(v_task, "key")],
+                                ),
+                                @bridge.get(v_task, "raw"),
+                              ),
+                            )
+                          },
+                        ),
+                      ) {
+                      return Some(@bridge.missing)
+                    }
+                    let v_captured : @bridge.V = @bridge.construct(
+                      @bridge.global("Map"),
+                      [
+                        @bridge.call(
+                          @bridge.get(v_task, "capturedEntries"),
+                          "map",
+                          [
+                            @bridge.value((v_entry : @bridge.V) => {
+                              @bridge.list([
+                                @bridge.get(v_entry, "key"),
+                                @bridge.get(v_entry, "raw"),
+                              ])
+                            }),
+                          ],
+                        ),
+                      ],
+                    )
+                    for item_5852 in @bridge.entries(v_captured) {
+                      let group_5863 : @bridge.V = item_5852
+                      let v_candidate_key : @bridge.V = @bridge.get(
+                        group_5863, "0",
+                      )
+                      let v_expected_raw : @bridge.V = @bridge.get(
+                        group_5863, "1",
+                      )
+                      if @bridge.truth(
+                          @bridge.alternative(
+                            @bridge.value(
+                              @bridge.equal(
+                                v_candidate_key,
+                                @bridge.get(v_task, "key"),
+                              ),
+                            ),
+                            () => {
+                              @bridge.value(
+                                !@bridge.truth(
+                                  @bridge.call(v_candidate_key, "startsWith", [
+                                    v_shard_prefix,
+                                  ]),
+                                ),
+                              )
+                            },
+                          ),
+                        ) {
+                        continue
+                      }
+                      if @bridge.truth(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.call(
+                                @bridge.get(v_task, "storage"),
+                                "getItem",
+                                [v_candidate_key],
+                              ),
+                              v_expected_raw,
+                            ),
+                          ),
+                        ) {
+                        @bridge.call(
+                          @bridge.get(v_task, "storage"),
+                          "removeItem",
+                          [v_candidate_key],
+                        )
+                        |> ignore
+                      }
+                    }
+                    let v_active_writers : @bridge.V = @bridge.construct(
+                      @bridge.global("Set"),
+                      [],
+                    )
+                    let v_lease_entries : @bridge.V = @bridge.list([])
+                    {
+                      let mut v_index : @bridge.V = @bridge.value(0)
+                      let mut first_6235 = true
+                      while true {
+                        if first_6235 {
+                          first_6235 = false
+                        } else {
+                          ({
+                            v_index = @bridge.add(v_index, @bridge.value(1))
+                            v_index
+                          })
+                          |> ignore
+                        }
+                        if !@bridge.truth(
+                            @bridge.value(
+                              @bridge.compare(
+                                v_index,
+                                @bridge.get(
+                                  @bridge.get(v_task, "storage"),
+                                  "length",
+                                ),
+                                "<",
+                              ),
+                            ),
+                          ) {
+                          break
+                        }
+                        let v_candidate_key : @bridge.V = @bridge.or_else(
+                          @bridge.call(@bridge.get(v_task, "storage"), "key", [
+                            v_index,
+                          ]),
+                          () => @bridge.value(""),
+                        )
+                        if @bridge.truth(
+                            @bridge.call(v_candidate_key, "startsWith", [
+                              v_shard_prefix,
+                            ]),
+                          ) {
+                          match
+                            @bridge.attempt(() => {
+                              let v_value : @bridge.V = @bridge.call(
+                                @bridge.global("JSON"),
+                                "parse",
+                                [
+                                  @bridge.alternative(
+                                    @bridge.call(
+                                      @bridge.get(v_task, "storage"),
+                                      "getItem",
+                                      [v_candidate_key],
+                                    ),
+                                    () => @bridge.value("null"),
+                                  ),
+                                ],
+                              )
+                              if @bridge.truth(
+                                  @bridge.and_then(
+                                    @bridge.value(
+                                      @bridge.equal(
+                                        @bridge.get(
+                                          v_value, "transport_version",
+                                        ),
+                                        @bridge.value(3),
+                                      ),
+                                    ),
+                                    () => @bridge.get(v_value, "writer_id"),
+                                  ),
+                                ) {
+                                @bridge.call(v_active_writers, "add", [
+                                  @bridge.get(v_value, "writer_id"),
+                                ])
+                                |> ignore
+                              }
+                              None
+                            }) {
+                            Ok(Some(result)) => return Some(result)
+                            Ok(None) => ()
+                            Err(_) => ()
+                          }
+                        } else if @bridge.truth(
+                            @bridge.call(v_candidate_key, "startsWith", [
+                              v_lease_prefix,
+                            ]),
+                          ) {
+                          @bridge.call(v_lease_entries, "push", [
+                            v_candidate_key,
+                          ])
+                          |> ignore
+                        }
+                      }
+                    }
+                    v_now.val = @bridge.call(@bridge.global("Date"), "now", [])
+                    for item_6885 in @bridge.entries(v_lease_entries) {
+                      let v_lease_key : @bridge.V = item_6885
+                      let v_writer_id : @bridge.V = @bridge.call(
+                        v_lease_key,
+                        "slice",
+                        [@bridge.get(v_lease_prefix, "length")],
+                      )
+                      if @bridge.truth(
+                          @bridge.alternative(
+                            @bridge.value(
+                              @bridge.equal(
+                                v_writer_id,
+                                @bridge.get(v_task, "writerId"),
+                              ),
+                            ),
+                            () => {
+                              @bridge.call(v_active_writers, "has", [
+                                v_writer_id,
+                              ])
+                            },
+                          ),
+                        ) {
+                        continue
+                      }
+                      match
+                        @bridge.attempt(() => {
+                          let v_lease : @bridge.V = @bridge.call(
+                            @bridge.global("JSON"),
+                            "parse",
+                            [
+                              @bridge.alternative(
+                                @bridge.call(
+                                  @bridge.get(v_task, "storage"),
+                                  "getItem",
+                                  [v_lease_key],
+                                ),
+                                () => @bridge.value("null"),
+                              ),
+                            ],
+                          )
+                          let v_abandoned : @bridge.V = @bridge.value(
+                            @bridge.compare(
+                              @bridge.value(
+                                @bridge.number(v_now.val) -
+                                @bridge.number(
+                                  @bridge.invoke(@bridge.global("Number"), [
+                                    @bridge.alternative(
+                                      @bridge.get(v_lease, "updated_at_ms"),
+                                      () => @bridge.value(0),
+                                    ),
+                                  ]),
+                                ),
+                              ),
+                              v_abandoned_lease_ms,
+                              ">=",
+                            ),
+                          )
+                          if @bridge.truth(
+                              @bridge.alternative(
+                                @bridge.value(
+                                  @bridge.equal(
+                                    @bridge.get(v_lease, "released"),
+                                    @bridge.value(true),
+                                  ),
+                                ),
+                                () => v_abandoned,
+                              ),
+                            ) {
+                            @bridge.call(
+                              @bridge.get(v_task, "storage"),
+                              "removeItem",
+                              [v_lease_key],
+                            )
+                            |> ignore
+                          }
+                          None
+                        }) {
+                        Ok(Some(result)) => return Some(result)
+                        Ok(None) => ()
+                        Err(_) => ()
+                      }
+                    }
+                    None
+                  }) {
+                  Ok(Some(result)) => return result
+                  Ok(None) => ()
+                  Err(_) => ()
+                }
+              }
+              @bridge.missing
+            }),
+          ])
+          ({
+            @bridge.call(
+              @bridge.call(@bridge.global("Promise"), "resolve", [v_request.val]),
+              "catch",
+              [v_settle_failure],
+            )
+            |> ignore
+            @bridge.missing
+          })
+          |> ignore
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_failure) => @bridge.invoke(v_settle_failure, []) |> ignore
+      }
+      return @bridge.value(true)
+    }),
+    [@bridge.value(text), @bridge.value(sequence)],
+  ).cast()
+}
 
 ///|
 /// Storage events are the primary cross-tab signal. BroadcastChannel closes
 /// browser-specific gaps, while a five-second content hash catches a missed
 /// event after suspension. Every source debounces into one TEA callback.
-extern "js" fn browser_install_town_life_v3_storage_subscription(
+fn browser_install_town_life_v3_storage_subscription(
   callback : () -> Unit,
-) -> Unit =
-  #| (callback) => {
-  #|   if (typeof globalThis.addEventListener !== "function") return;
-  #|   const checkpointPrefix = "moontown-town-life-v3-checkpoint:";
-  #|   const shardPrefix = "moontown-town-life-v3-shard:";
-  #|   const relevant = key =>
-  #|     (key ?? "").startsWith(checkpointPrefix) ||
-  #|       (key ?? "").startsWith(shardPrefix);
-  #|   const hash = raw => {
-  #|     let value = 2166136261;
-  #|     for (let offset = 0; offset < raw.length; offset += 1) {
-  #|       value ^= raw.charCodeAt(offset);
-  #|       value = Math.imul(value, 16777619);
-  #|     }
-  #|     return value >>> 0;
-  #|   };
-  #|   const signature = () => {
-  #|     try {
-  #|       const storage = globalThis.localStorage;
-  #|       if (!storage) return "";
-  #|       const parts = [];
-  #|       for (let index = 0; index < storage.length; index += 1) {
-  #|         const key = storage.key(index) ?? "";
-  #|         if (!relevant(key)) continue;
-  #|         const raw = storage.getItem(key) ?? "";
-  #|         parts.push(`${key}:${raw.length}:${hash(raw)}`);
-  #|       }
-  #|       return parts.sort().join("|");
-  #|     } catch (_) {
-  #|       return "";
-  #|     }
-  #|   };
-  #|   let bridge = globalThis.__moontownTownLifeV3StorageBridge;
-  #|   if (bridge) {
-  #|     bridge.callback = callback;
-  #|     if (typeof bridge.notify === "function") bridge.notify();
-  #|     else globalThis.setTimeout(callback, 60);
-  #|     return;
-  #|   }
-  #|   bridge = {
-  #|     callback,
-  #|     timer: 0,
-  #|     lastSignature: signature(),
-  #|   };
-  #|   globalThis.__moontownTownLifeV3StorageBridge = bridge;
-  #|   const notify = () => {
-  #|     globalThis.clearTimeout(bridge.timer);
-  #|     bridge.timer = globalThis.setTimeout(() => {
-  #|       bridge.lastSignature = signature();
-  #|       try { bridge.callback(); } catch (_) {}
-  #|     }, 60);
-  #|   };
-  #|   bridge.notify = notify;
-  #|   const onStorage = event => {
-  #|     if (relevant(event.key)) notify();
-  #|   };
-  #|   const onFocus = () => {
-  #|     const next = signature();
-  #|     if (next !== bridge.lastSignature) notify();
-  #|   };
-  #|   const onVisibilityChange = () => {
-  #|     if (globalThis.document?.visibilityState === "visible") {
-  #|       const next = signature();
-  #|       if (next !== bridge.lastSignature) notify();
-  #|     }
-  #|   };
-  #|   const onUnload = () => {
-  #|     globalThis.clearTimeout(bridge.timer);
-  #|     globalThis.clearInterval(bridge.poll);
-  #|     globalThis.removeEventListener("storage", onStorage);
-  #|     globalThis.removeEventListener("pageshow", notify);
-  #|     globalThis.removeEventListener("focus", onFocus);
-  #|     globalThis.removeEventListener("unload", onUnload);
-  #|     globalThis.document?.removeEventListener(
-  #|       "visibilitychange",
-  #|       onVisibilityChange,
-  #|     );
-  #|     try { bridge.channel?.close(); } catch (_) {}
-  #|     if (globalThis.__moontownTownLifeV3StorageBridge === bridge) {
-  #|       delete globalThis.__moontownTownLifeV3StorageBridge;
-  #|     }
-  #|   };
-  #|   globalThis.addEventListener("storage", onStorage);
-  #|   globalThis.addEventListener("pageshow", notify);
-  #|   globalThis.addEventListener("focus", onFocus);
-  #|   globalThis.addEventListener("unload", onUnload);
-  #|   globalThis.document?.addEventListener(
-  #|     "visibilitychange",
-  #|     onVisibilityChange,
-  #|   );
-  #|   try {
-  #|     const channel = typeof globalThis.BroadcastChannel === "function"
-  #|       ? new BroadcastChannel("moontown-town-life-v3") : null;
-  #|     bridge.channel = channel;
-  #|     channel?.addEventListener("message", event => {
-  #|       const own = globalThis.__moontownTownLifeV3WriterState?.ownerToken;
-  #|       if (event.data?.ownerToken !== own) notify();
-  #|     });
-  #|   } catch (_) {}
-  #|   bridge.poll = globalThis.setInterval(() => {
-  #|     const next = signature();
-  #|     if (next !== bridge.lastSignature) notify();
-  #|   }, 5000);
-  #|   // Reconcile once after mount. The delay avoids enqueueing against the
-  #|   // Rabbita scheduler while its initialization flush is still active.
-  #|   notify();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_callback : @bridge.V) => {
+        let v_notify : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_on_unload : Ref[@bridge.V] = Ref(@bridge.missing)
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(
+                  @bridge.kind(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "addEventListener",
+                    ),
+                  ),
+                ),
+                @bridge.value("function"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_checkpoint_prefix : @bridge.V = @bridge.value(
+          "moontown-town-life-v3-checkpoint:",
+        )
+        let v_shard_prefix : @bridge.V = @bridge.value(
+          "moontown-town-life-v3-shard:",
+        )
+        let v_relevant : @bridge.V = @bridge.value((v_key : @bridge.V) => {
+          @bridge.alternative(
+            @bridge.call(
+              @bridge.or_else(v_key, () => @bridge.value("")),
+              "startsWith",
+              [v_checkpoint_prefix],
+            ),
+            () => {
+              @bridge.call(
+                @bridge.or_else(v_key, () => @bridge.value("")),
+                "startsWith",
+                [v_shard_prefix],
+              )
+            },
+          )
+        })
+        let v_hash : @bridge.V = @bridge.value((v_raw : @bridge.V) => {
+          let mut v_value : @bridge.V = @bridge.value(2166136261.0)
+          {
+            let mut v_offset : @bridge.V = @bridge.value(0)
+            let mut first_372 = true
+            while true {
+              if first_372 {
+                first_372 = false
+              } else {
+                ({
+                  v_offset = @bridge.add(v_offset, @bridge.value(1))
+                  v_offset
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(v_offset, @bridge.get(v_raw, "length"), "<"),
+                  ),
+                ) {
+                break
+              }
+              ({
+                v_value = @bridge.bit_xor(
+                  v_value,
+                  @bridge.call(v_raw, "charCodeAt", [v_offset]),
+                )
+                v_value
+              })
+              |> ignore
+              ({
+                v_value = @bridge.call(@bridge.global("Math"), "imul", [
+                  v_value,
+                  @bridge.value(16777619),
+                ])
+                v_value
+              })
+              |> ignore
+            }
+          }
+          return @bridge.unsigned_shift(v_value, @bridge.value(0))
+        })
+        let v_signature : @bridge.V = @bridge.value(() => {
+          match
+            @bridge.attempt(() => {
+              let v_storage : @bridge.V = @bridge.get(
+                @bridge.global("globalThis"),
+                "localStorage",
+              )
+              if @bridge.truth(@bridge.value(!@bridge.truth(v_storage))) {
+                return Some(@bridge.value(""))
+              }
+              let v_parts : @bridge.V = @bridge.list([])
+              {
+                let mut v_index : @bridge.V = @bridge.value(0)
+                let mut first_691 = true
+                while true {
+                  if first_691 {
+                    first_691 = false
+                  } else {
+                    ({
+                      v_index = @bridge.add(v_index, @bridge.value(1))
+                      v_index
+                    })
+                    |> ignore
+                  }
+                  if !@bridge.truth(
+                      @bridge.value(
+                        @bridge.compare(
+                          v_index,
+                          @bridge.get(v_storage, "length"),
+                          "<",
+                        ),
+                      ),
+                    ) {
+                    break
+                  }
+                  let v_key : Ref[@bridge.V] = Ref(@bridge.missing)
+                  v_key.val = @bridge.or_else(
+                    @bridge.call(v_storage, "key", [v_index]),
+                    () => @bridge.value(""),
+                  )
+                  if @bridge.truth(
+                      @bridge.value(
+                        !@bridge.truth(@bridge.invoke(v_relevant, [v_key.val])),
+                      ),
+                    ) {
+                    continue
+                  }
+                  let v_raw : @bridge.V = @bridge.or_else(
+                    @bridge.call(v_storage, "getItem", [v_key.val]),
+                    () => @bridge.value(""),
+                  )
+                  @bridge.call(v_parts, "push", [
+                    @bridge.value(
+                      "" +
+                      @bridge.text(v_key.val) +
+                      ":" +
+                      @bridge.text(@bridge.get(v_raw, "length")) +
+                      ":" +
+                      @bridge.text(@bridge.invoke(v_hash, [v_raw])) +
+                      "",
+                    ),
+                  ])
+                  |> ignore
+                }
+              }
+              return Some(
+                @bridge.call(@bridge.call(v_parts, "sort", []), "join", [
+                  @bridge.value("|"),
+                ]),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => return @bridge.value("")
+          }
+          @bridge.missing
+        })
+        let mut v_bridge : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3StorageBridge",
+        )
+        if @bridge.truth(v_bridge) {
+          @bridge.put(v_bridge, "callback", v_callback) |> ignore
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.value(@bridge.kind(@bridge.get(v_bridge, "notify"))),
+                  @bridge.value("function"),
+                ),
+              ),
+            ) {
+            @bridge.call(v_bridge, "notify", []) |> ignore
+          } else {
+            @bridge.call(@bridge.global("globalThis"), "setTimeout", [
+              v_callback,
+              @bridge.value(60),
+            ])
+            |> ignore
+          }
+          return @bridge.missing
+        }
+        ({
+          v_bridge = @bridge.object([
+            ("callback", v_callback),
+            ("timer", @bridge.value(0)),
+            ("lastSignature", @bridge.invoke(v_signature, [])),
+          ])
+          v_bridge
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownTownLifeV3StorageBridge",
+          v_bridge,
+        )
+        |> ignore
+        v_notify.val = @bridge.value(() => {
+          @bridge.call(@bridge.global("globalThis"), "clearTimeout", [
+            @bridge.get(v_bridge, "timer"),
+          ])
+          |> ignore
+          @bridge.put(
+            v_bridge,
+            "timer",
+            @bridge.call(@bridge.global("globalThis"), "setTimeout", [
+              @bridge.value(() => {
+                @bridge.put(
+                  v_bridge,
+                  "lastSignature",
+                  @bridge.invoke(v_signature, []),
+                )
+                |> ignore
+                match
+                  @bridge.attempt(() => {
+                    @bridge.call(v_bridge, "callback", []) |> ignore
+                    None
+                  }) {
+                  Ok(Some(result)) => return result
+                  Ok(None) => ()
+                  Err(_) => ()
+                }
+                @bridge.missing
+              }),
+              @bridge.value(60),
+            ]),
+          )
+          |> ignore
+          @bridge.missing
+        })
+        @bridge.put(v_bridge, "notify", v_notify.val) |> ignore
+        let v_on_storage : @bridge.V = @bridge.value((v_event : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.invoke(v_relevant, [@bridge.get(v_event, "key")]),
+            ) {
+            @bridge.invoke(v_notify.val, []) |> ignore
+          }
+          @bridge.missing
+        })
+        let v_on_focus : @bridge.V = @bridge.value(() => {
+          let v_next : @bridge.V = @bridge.invoke(v_signature, [])
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(v_next, @bridge.get(v_bridge, "lastSignature")),
+              ),
+            ) {
+            @bridge.invoke(v_notify.val, []) |> ignore
+          }
+          @bridge.missing
+        })
+        let v_on_visibility_change : @bridge.V = @bridge.value(() => {
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(
+                    @bridge.get(@bridge.global("globalThis"), "document"),
+                    "visibilityState",
+                  ),
+                  @bridge.value("visible"),
+                ),
+              ),
+            ) {
+            let v_next : @bridge.V = @bridge.invoke(v_signature, [])
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(v_next, @bridge.get(v_bridge, "lastSignature")),
+                ),
+              ) {
+              @bridge.invoke(v_notify.val, []) |> ignore
+            }
+          }
+          @bridge.missing
+        })
+        v_on_unload.val = @bridge.value(() => {
+          @bridge.call(@bridge.global("globalThis"), "clearTimeout", [
+            @bridge.get(v_bridge, "timer"),
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "clearInterval", [
+            @bridge.get(v_bridge, "poll"),
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("storage"),
+            v_on_storage,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("pageshow"),
+            v_notify.val,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("focus"),
+            v_on_focus,
+          ])
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("unload"),
+            v_on_unload.val,
+          ])
+          |> ignore
+          @bridge.method_if(
+            @bridge.get(@bridge.global("globalThis"), "document"),
+            "removeEventListener",
+            [@bridge.value("visibilitychange"), v_on_visibility_change],
+          )
+          |> ignore
+          match
+            @bridge.attempt(() => {
+              @bridge.method_if(@bridge.get(v_bridge, "channel"), "close", [])
+              |> ignore
+              None
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(_) => ()
+          }
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownTownLifeV3StorageBridge",
+                  ),
+                  v_bridge,
+                ),
+              ),
+            ) {
+            @bridge.remove(
+              @bridge.global("globalThis"),
+              "__moontownTownLifeV3StorageBridge",
+            )
+            |> ignore
+          }
+          @bridge.missing
+        })
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("storage"),
+          v_on_storage,
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("pageshow"),
+          v_notify.val,
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("focus"),
+          v_on_focus,
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("unload"),
+          v_on_unload.val,
+        ])
+        |> ignore
+        @bridge.method_if(
+          @bridge.get(@bridge.global("globalThis"), "document"),
+          "addEventListener",
+          [@bridge.value("visibilitychange"), v_on_visibility_change],
+        )
+        |> ignore
+        match
+          @bridge.attempt(() => {
+            let v_channel : @bridge.V = if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(
+                      @bridge.kind(
+                        @bridge.get(
+                          @bridge.global("globalThis"),
+                          "BroadcastChannel",
+                        ),
+                      ),
+                    ),
+                    @bridge.value("function"),
+                  ),
+                ),
+              ) {
+              @bridge.construct(@bridge.global("BroadcastChannel"), [
+                @bridge.value("moontown-town-life-v3"),
+              ])
+            } else {
+              @bridge.null_value
+            }
+            @bridge.put(v_bridge, "channel", v_channel) |> ignore
+            @bridge.method_if(v_channel, "addEventListener", [
+              @bridge.value("message"),
+              @bridge.value((v_event : @bridge.V) => {
+                let v_own : @bridge.V = @bridge.get(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownTownLifeV3WriterState",
+                  ),
+                  "ownerToken",
+                )
+                if @bridge.truth(
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(@bridge.get(v_event, "data"), "ownerToken"),
+                        v_own,
+                      ),
+                    ),
+                  ) {
+                  @bridge.invoke(v_notify.val, []) |> ignore
+                }
+                @bridge.missing
+              }),
+            ])
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.put(
+          v_bridge,
+          "poll",
+          @bridge.call(@bridge.global("globalThis"), "setInterval", [
+            @bridge.value(() => {
+              let v_next : @bridge.V = @bridge.invoke(v_signature, [])
+              if @bridge.truth(
+                  @bridge.value(
+                    !@bridge.equal(
+                      v_next,
+                      @bridge.get(v_bridge, "lastSignature"),
+                    ),
+                  ),
+                ) {
+                @bridge.invoke(v_notify.val, []) |> ignore
+              }
+              @bridge.missing
+            }),
+            @bridge.value(5000),
+          ]),
+        )
+        |> ignore
+        @bridge.invoke(v_notify.val, []) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(callback)],
+    ),
+  )
+}
 
 ///|
 /// Convert an external browser callback into a command queued by Rabbita.

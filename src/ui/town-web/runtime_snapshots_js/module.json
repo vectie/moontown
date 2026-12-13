@@ -1,0 +1,50 @@
+{
+  "name": "runtime_snapshots_js",
+  "path": "src/ui/rabbita-town/runtime_snapshots.js",
+  "imports": [
+    {
+      "source": "./runtime_snapshot_manifest.js",
+      "items": {
+        "ENERGY_VALLEY_OSM_BLOCK_GRAPH_SNAPSHOT": "ENERGY_VALLEY_OSM_BLOCK_GRAPH_SNAPSHOT",
+        "WENYU_REFERENCE_BUILDINGS_SNAPSHOT": "WENYU_REFERENCE_BUILDINGS_SNAPSHOT",
+        "RUNTIME_TEXT_SNAPSHOTS": "RUNTIME_TEXT_SNAPSHOTS",
+        "WENYU_REFERENCE_INTERSECTIONS_SNAPSHOT": "WENYU_REFERENCE_INTERSECTIONS_SNAPSHOT",
+        "WENYU_REFERENCE_LABELS_SNAPSHOT": "WENYU_REFERENCE_LABELS_SNAPSHOT",
+        "WENYU_REFERENCE_ROADS_SNAPSHOT": "WENYU_REFERENCE_ROADS_SNAPSHOT",
+        "WENYU_TOWN_MODULES_SNAPSHOT": "WENYU_TOWN_MODULES_SNAPSHOT",
+        "KNOWLEDGE_DOMAIN_CATALOG_SNAPSHOT": "KNOWLEDGE_DOMAIN_CATALOG_SNAPSHOT"
+      }
+    },
+    {
+      "source": "./runtime_snapshot_fetch.js",
+      "items": {
+        "loadJsonGlobal": "loadJsonGlobal",
+        "refreshTextSnapshot": "refreshTextSnapshot"
+      }
+    }
+  ],
+  "exports": [
+    "runtimeRefreshIntervalMs",
+    "refreshRuntimeSnapshots",
+    "startRuntimeSnapshotRefresh",
+    "loadWenyuReferenceLabels",
+    "indexWenyuReferenceBuildingComponents",
+    "loadWenyuReferenceBuildings",
+    "loadWenyuReferenceRoads",
+    "validateEnergyValleyOsmBlockGraph",
+    "acceptEnergyValleyOsmBlockGraph",
+    "loadEnergyValleyOsmBlockGraph",
+    "validateWenyuReferenceIntersectionPoints",
+    "validateWenyuReferenceIntersections",
+    "acceptWenyuReferenceIntersections",
+    "loadWenyuReferenceIntersections",
+    "loadWenyuTownModules",
+    "loadKnowledgeDomainCatalog"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

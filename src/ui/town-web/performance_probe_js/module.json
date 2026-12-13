@@ -1,0 +1,12 @@
+{
+  "name": "performance_probe_js",
+  "path": "src/ui/rabbita-town/performance-probe.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

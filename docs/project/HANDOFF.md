@@ -43,6 +43,142 @@ of previews and packages. From the Rabbita UI directory, run
   checks. The earlier HTML-only overlay cannot supply the renderer
   to a server that lacks the matching vendor asset.
 
+## 2026-12-12 · Public neighborhood verification
+
+- On 8443, `/town/` and `/town/api/creative/public` returned 200 while
+  `/town/api/neighborhood/public` returned 503 `neighborhood_unavailable`.
+  Check the neighborhood route separately. In the current gateway source this
+  response precedes identity lookup when no absolute
+  `MOONTOWN_NEIGHBORHOOD_STATE_FILE` path is configured. Verify the deployed
+  revision, path and persistent storage before attributing the failure.
+  A successful anonymous read still leaves registration and follow-up untested.
+
+## 2026-12-09 · Hall dialogue playback
+
+- Whole-hall replay groups recorded messages from different tables into the
+  same frame when their participants do not overlap. Keep the order within
+  each table and keep one resident node per participant across table changes.
+  Single-table and participant views step through one dialogue at a time.
+- The hall renders the room, actors and dialogues in one scene. Measure the
+  bubble once per message or resize and project its tail from the same camera
+  coordinates as the speaker's head while the camera moves.
+- Existing negotiation Book entries open the scene directly. Links with a
+  section anchor still open the detailed Book reader. Webview shells can deny
+  browser fullscreen, so the stage fills the available viewport by default.
+
+## 2026-12-08 · Communication hall
+
+- Valley Market opens the native communication hall. The header returns to the
+  original building workbench or the town map. The hall is loaded on entry and
+  uses the packaged resident walk strips. The standalone resident PNGs are
+  packaged for only three residents.
+- Room state lives in `communication-halls/<building>/<session>.json` under
+  the active MoonTown product state. The writer verifies and atomically extends
+  the journal under a per-session lock. The shell reads bounded cursor pages.
+  A paused viewer keeps its place when live messages arrive.
+- MoonClaw run IDs can repeat across isolated Books. The investor adapter
+  carries the Book and phase separately and resolves receipts in a session-
+  specific MoonBook. Its financial data stays in the investor workspace.
+- The generated asset manifest uses compact JSON. The hall has a separate
+  on-demand allowance alongside the existing studio and tour allowances.
+- The embedded hall fills the account product surface below the global header.
+  Use an absolute app URL in the Valley Market wiki door link so MoonBook does
+  not treat the route as a relative wiki file.
+
+## 2026-12-08 · Fifth creative competition MoonBook
+
+- The live fifth edition is `banxing-coffee-20261207`, 「就让这大雪落下」.
+  Its hosted Creative Contest public API is the schedule and rules source.
+  The installed Contest Express ledger is a separate service and has no copy
+  of this edition. Register the reader from the installed workspace's
+  `books/banxing-coffee-20261207` using the common Book site publisher.
+- The native `moonbook wiki init` creates the wiki files needed by the
+  projection builder. A minimal `book.toml` builds a reader with a slug
+  title in the module list. Adding only `wiki.toml` can still fail at render
+  time because the journey page and other wiki scaffolding are absent.
+- The Book preserves the verified public fields and matching organizer art.
+  Submission, review, voting and awards use the existing hosted event.
+  The canonical activity URL is reused across editions. Verify the
+  edition-specific archive URL before updating the Book after cutover.
+
+## 2026-12-08 · Independent MoonBooks
+
+- Each reader is registered from its own `books/<book-id>` workspace.
+  `scripts/publish-book-site.mbtx` uses the Book's `book-site.json` to select
+  the published entry after MoonBook rebuilds the generated index. Run the
+  installed MoonBook CLI with the source checkout as its working directory
+  so MoonBook 0.5.2 can resolve its seed assets.
+- The first 一杯知识 seminar now has its own workspace,
+  `books/one-cup-knowledge-first-seminar`. Edit that Book's `article.json` and
+  run its renderer to refresh the web, wiki, and WeChat editions. Register
+  the new web build through the common site publisher.
+- Contest Express can bind a live event to the exact bytes of a Book
+  release. Keep `competition.json` and its evaluator fields in the Book's
+  private source, and build the reader from the ledger's approved snapshot.
+  A stale release digest fails even if the editor still shows the old
+  version. The operator guide documents the publication order.
+
+## 2026-12-07 · 一杯知识 seminar draft
+
+- The WeChat article, summary, and local Bunnia mini-program are in
+  `output/first-seminar/`. Edit `article.json` and run `moon run .`
+  from its `renderer/` directory to regenerate both reading surfaces.
+- WeChat DevTools RC 2.02.2607161 displayed bundled JPEGs in normal
+  `image` components but did not open them through `wx.previewImage`.
+  The preview uses a local scroll view with zoom and horizontal controls.
+  Verify compilation and slide interaction in DevTools. The Bunnia build
+  report measures generated files. Add the image bytes when checking the
+  mini-program package against its size limit.
+
+## 2026-12-07 · Energy Valley Youth Handbook
+
+- The handbook lives in the installed MoonDesk workspace as
+  `books/energy-valley-youth-handbook`. Its five volumes and five locales
+  share chapter IDs, service links and checklist data in
+  `site/generated/handbook-data.js`, with corresponding evidence in the
+  Book wiki. Reader assets live beside that data. The Book is registered in
+  the local MoonTown.
+- MoonBook 0.5.2 rewrites `book/site/generated/index.html` during
+  `moonbook build`, even when that file already contains the authored
+  reader. Run the Book's `publish-handbook.mbtx` with the Book root and the
+  MoonBook source directory so it restores the reader at MoonTown's
+  **Open book** URL after the build and checks registration. The language
+  editions have their own stable paths.
+- The reader's Policy Hall link uses the installed origin. A public QR
+  needs a public deployment and a route verified from a phone. Desk
+  availability and eligibility are directed to the listed public
+  channels.
+- The installed desktop server does not mount the account gateway's
+  `api/program/public` route. The public Xingke tour and public Town
+  deep link returned HTTP 503 during final verification. The handbook uses
+  the local MoonTown map and public transport/event directories for these
+  journeys. Confirm the routes before restoring links to either service.
+- The Futian comparison extends the Book through
+  `site/generated/changping-services.js`. The publisher extracts the
+  rendered comparison article into the desktop's `site/generated/` route
+  because custom wiki chapters sit outside the installed server's public
+  allowlist. Root-relative app links in rendered wiki Markdown are treated
+  as wiki file paths. Keep those application actions in the reader assets.
+- Service directories can return a generic page or fail TLS while cached
+  references still look current. Check the named destination and use a
+  verified official alternative before publishing. The QR library is the
+  existing MoonTown encoder, loaded only on named HTTPS hosts. A QR must
+  still be tested on a phone after a public release.
+- The Changping directory source is `site/generated/changping-directory.js`.
+  Match the venue's branch and address across operator and map listings
+  before counting it twice. The hotel's Pavilion and Amap's 未来视界
+  万荟轩 listing are the same venue. Opening reports establish a dated
+  listing, while current hours should come from the operator. Verify the
+  photographed subject visually, keep the original file link and license,
+  and keep older image dates visible.
+
+## 2026-12-08 · Qiji research workspace
+
+The Qiji directory and company Books are published from the independent
+`/Users/kq/Workspace/qiji-company-research` workspace. Its README documents
+seeding, publishing and verification. The installed directory keeps its
+existing `/book-output/qiji-company-research/book/site/generated/index.html` URL.
+
 ## 2026-12-02 · Map Lab placement preview
 
 - Construction clicks in Map Lab stage one validated browser-local edit.
@@ -1935,3 +2071,42 @@ existing documentation and record concrete pitfalls here.
   `activity_curation` are foreign libraries; keep their C stubs and linker flags.
   Run the production native build as well as checks/tests to catch missing-main
   link failures on these packages.
+
+## 2026-12-13 · Browser compiler and package checks
+
+- Browser and script source lives in src/ui/town-web. Rebuild the linked
+  entries before compiling the desktop server, which embeds pages/login.js.
+  The exact regeneration and package commands are in that module's README.
+- The world build inserts schema data into the application while compiler
+  names are still available. Preserve digest and seed checks. Invoking a
+  serialized closure loses captured bindings. The shared unpack_world
+  implementation keeps object identity, sparse arrays and enum prototypes.
+- Mutable cells passed to the scheduler must keep their reference identity.
+  Keep the tour state in a typed struct, and test walking and bloom after
+  resize on both short routes and the embedded page after an optimizer change.
+- Rebuild projection metadata and both atlases from loopback public inputs
+  when compiler or source bytes change. The verifier checks source digests,
+  complete shipped bytes, separate on-demand caps and the existing street cap.
+
+## 2026-12-13 · Native authoring and verification
+
+- Keep the Wenyu controls tied to the current source hashes. The old road
+  hash was from 4ffa7cef. Every older field was identical in the new graph,
+  which added the presentation fields and Line 17. Control revision 4
+  records that change. Keep the candidate excluded from runtime.
+- Weighted centered calibration gives a 6.2 × 10⁻¹¹ m/tile difference from
+  the published scale. The intersection writer checks the pinned results
+  and retains the published interchange value. Re-run all three byte
+  comparisons before updating calibration metadata.
+- Native offline commands and fixture requirements are in scripts/wenyu
+  and scripts/verification. The latter runs the built applications, checks
+  diagnostics and preserves evidence. Use separate output directories.
+- Use scripts/serve-landmark-studio.mbtx for a local preview from the
+  canonical studio web directory. It serves read-only loopback requests.
+
+## 2026-12-13 · Gateway browser scope
+
+Keep the public_scope_js compiler output under src/account_gateway/src/main
+so source-only gateway staging includes it. The compiler check requires
+exactly one JSON scope literal. The existing platform_scope_js static client
+intentionally leaves the account scope unset.

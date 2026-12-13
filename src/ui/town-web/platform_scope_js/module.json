@@ -1,0 +1,12 @@
+{
+  "name": "platform_scope_js",
+  "path": "src/ui/rabbita-town/platform-scope.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

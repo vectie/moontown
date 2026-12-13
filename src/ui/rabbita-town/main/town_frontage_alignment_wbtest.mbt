@@ -55,29 +55,253 @@ test "exterior model preserves the selected design variant" {
 }
 
 ///|
-extern "js" fn frontage_paint_test_install() -> @dom.CanvasRenderingContext2D =
-  #| ()=>{
-  #| const fixture={document:globalThis.document,cache:globalThis.__townBearingPaintCache,created:0,draws:0};
-  #| globalThis.__frontagePaintTest=fixture;delete globalThis.__townBearingPaintCache;
-  #| globalThis.document={createElement(){fixture.created++;return {getContext(){return {scale(){},translate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){}};}};}};
-  #| return {drawImage(...args){fixture.draws++;fixture.last=args.slice(1);}};
-  #| }
+fn frontage_paint_test_install() -> @dom.CanvasRenderingContext2D {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_fixture : @bridge.V = @bridge.object([
+        ("document", @bridge.get(@bridge.global("globalThis"), "document")),
+        (
+          "cache",
+          @bridge.get(@bridge.global("globalThis"), "__townBearingPaintCache"),
+        ),
+        ("created", @bridge.value(0)),
+        ("draws", @bridge.value(0)),
+      ])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__frontagePaintTest",
+        v_fixture,
+      )
+      |> ignore
+      @bridge.remove(@bridge.global("globalThis"), "__townBearingPaintCache")
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "document",
+        @bridge.object([
+          (
+            "createElement",
+            @bridge.value(() => {
+              ({
+                let prior = @bridge.get(v_fixture, "created")
+                @bridge.put(
+                  v_fixture,
+                  "created",
+                  @bridge.add(
+                    @bridge.get(v_fixture, "created"),
+                    @bridge.value(1),
+                  ),
+                )
+                |> ignore
+                prior
+              })
+              |> ignore
+              return @bridge.object([
+                (
+                  "getContext",
+                  @bridge.value(() => {
+                    return @bridge.object([
+                      ("scale", @bridge.value(() => @bridge.missing)),
+                      ("translate", @bridge.value(() => @bridge.missing)),
+                      ("beginPath", @bridge.value(() => @bridge.missing)),
+                      ("moveTo", @bridge.value(() => @bridge.missing)),
+                      ("lineTo", @bridge.value(() => @bridge.missing)),
+                      ("closePath", @bridge.value(() => @bridge.missing)),
+                      ("fill", @bridge.value(() => @bridge.missing)),
+                      ("stroke", @bridge.value(() => @bridge.missing)),
+                    ])
+                  }),
+                ),
+              ])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return @bridge.object([
+        (
+          "drawImage",
+          @bridge.variadic(
+            @bridge.value((v_args : @bridge.V) => {
+              ({
+                let prior = @bridge.get(v_fixture, "draws")
+                @bridge.put(
+                  v_fixture,
+                  "draws",
+                  @bridge.add(@bridge.get(v_fixture, "draws"), @bridge.value(1)),
+                )
+                |> ignore
+                prior
+              })
+              |> ignore
+              @bridge.put(
+                v_fixture,
+                "last",
+                @bridge.call(v_args, "slice", [@bridge.value(1)]),
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn frontage_paint_test_reused() -> Bool =
-  #| ()=>{const f=globalThis.__frontagePaintTest;return f.created===1&&f.draws===2&&f.last.every(Number.isFinite)&&f.last[2]>0&&f.last[3]>0;}
+fn frontage_paint_test_reused() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_f : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__frontagePaintTest",
+      )
+      return @bridge.and_then(
+        @bridge.and_then(
+          @bridge.and_then(
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.equal(@bridge.get(v_f, "created"), @bridge.value(1)),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(@bridge.get(v_f, "draws"), @bridge.value(2)),
+                )
+              },
+            ),
+            () => {
+              @bridge.call(@bridge.get(v_f, "last"), "every", [
+                @bridge.get(@bridge.global("Number"), "isFinite"),
+              ])
+            },
+          ),
+          () => {
+            @bridge.value(
+              @bridge.compare(
+                @bridge.get(
+                  @bridge.get(v_f, "last"),
+                  @bridge.text(@bridge.value(2)),
+                ),
+                @bridge.value(0),
+                ">",
+              ),
+            )
+          },
+        ),
+        () => {
+          @bridge.value(
+            @bridge.compare(
+              @bridge.get(
+                @bridge.get(v_f, "last"),
+                @bridge.text(@bridge.value(3)),
+              ),
+              @bridge.value(0),
+              ">",
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn frontage_paint_test_rebuilt() -> Bool =
-  #| ()=>{const f=globalThis.__frontagePaintTest;return f.created===2&&f.draws===3;}
+fn frontage_paint_test_rebuilt() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_f : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__frontagePaintTest",
+      )
+      return @bridge.and_then(
+        @bridge.value(
+          @bridge.equal(@bridge.get(v_f, "created"), @bridge.value(2)),
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(@bridge.get(v_f, "draws"), @bridge.value(3)),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn frontage_paint_test_finish() -> Bool =
-  #| ()=>{
-  #| const f=globalThis.__frontagePaintTest,c=globalThis.__townBearingPaintCache;
-  #| const valid=c.entries.size<=512&&c.bytes<=96*1024*1024&&c.bytes>0&&f.draws===603;
-  #| globalThis.document=f.document;globalThis.__townBearingPaintCache=f.cache;delete globalThis.__frontagePaintTest;return valid;
-  #| }
+fn frontage_paint_test_finish() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_f : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__frontagePaintTest",
+      )
+      let v_c : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__townBearingPaintCache",
+      )
+      let v_valid : @bridge.V = @bridge.and_then(
+        @bridge.and_then(
+          @bridge.and_then(
+            @bridge.value(
+              @bridge.compare(
+                @bridge.get(@bridge.get(v_c, "entries"), "size"),
+                @bridge.value(512),
+                "<=",
+              ),
+            ),
+            () => {
+              @bridge.value(
+                @bridge.compare(
+                  @bridge.get(v_c, "bytes"),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(@bridge.value(96)) *
+                        @bridge.number(@bridge.value(1024)),
+                      ),
+                    ) *
+                    @bridge.number(@bridge.value(1024)),
+                  ),
+                  "<=",
+                ),
+              )
+            },
+          ),
+          () => {
+            @bridge.value(
+              @bridge.compare(@bridge.get(v_c, "bytes"), @bridge.value(0), ">"),
+            )
+          },
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(@bridge.get(v_f, "draws"), @bridge.value(603)),
+          )
+        },
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "document",
+        @bridge.get(v_f, "document"),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "__townBearingPaintCache",
+        @bridge.get(v_f, "cache"),
+      )
+      |> ignore
+      @bridge.remove(@bridge.global("globalThis"), "__frontagePaintTest")
+      |> ignore
+      return v_valid
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "oriented painting reuses projections and bounds the exterior bitmap cache" {

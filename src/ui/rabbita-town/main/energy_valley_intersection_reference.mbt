@@ -20,38 +20,163 @@ fn intersection_reference_kind_glyph(kind : String) -> String {
 }
 
 ///|
-extern "js" fn intersection_reference_draw_marker(
+fn intersection_reference_draw_marker(
   context : @dom.CanvasRenderingContext2D,
   sx : Double,
   sy : Double,
   glyph : String,
   confidence : String,
-) -> Unit =
-  #| (context, sx, sy, glyph, confidence) => {
-  #|   const cartoon = confidence === "cartoon";
-  #|   const color = cartoon ? "#596b74" : confidence === "high" ? "#4f7cff" :
-  #|     confidence === "medium" ? "#f59e0b" : "#d946ef";
-  #|   const review = confidence === "review";
-  #|   context.save();
-  #|   context.beginPath();
-  #|   context.arc(sx, sy, cartoon ? 4.5 : 5.2, 0, Math.PI * 2);
-  #|   context.fillStyle = "rgba(255,255,255,0.94)";
-  #|   context.fill();
-  #|   context.beginPath();
-  #|   context.arc(sx, sy, cartoon ? 3.2 : 3.9, 0, Math.PI * 2);
-  #|   context.fillStyle = review ? "rgba(29,23,36,0.88)" : color;
-  #|   context.fill();
-  #|   context.strokeStyle = cartoon ? "rgba(44,55,60,0.88)" :
-  #|     review ? color : "rgba(20,28,42,0.88)";
-  #|   context.lineWidth = review ? 1.5 : 1.0;
-  #|   context.stroke();
-  #|   context.fillStyle = review ? color : "#101827";
-  #|   context.font = `800 ${cartoon ? 6.1 : 6.6}px ui-monospace, SFMono-Regular, monospace`;
-  #|   context.textAlign = "center";
-  #|   context.textBaseline = "middle";
-  #|   context.fillText(glyph, sx, sy + 0.2);
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_sx : @bridge.V,
+        v_sy : @bridge.V,
+        v_glyph : @bridge.V,
+        v_confidence : @bridge.V,
+      ) => {
+        let v_cartoon : @bridge.V = @bridge.value(
+          @bridge.equal(v_confidence, @bridge.value("cartoon")),
+        )
+        let v_color : @bridge.V = if @bridge.truth(v_cartoon) {
+          @bridge.value("#596b74")
+        } else if @bridge.truth(
+            @bridge.value(@bridge.equal(v_confidence, @bridge.value("high"))),
+          ) {
+          @bridge.value("#4f7cff")
+        } else if @bridge.truth(
+            @bridge.value(@bridge.equal(v_confidence, @bridge.value("medium"))),
+          ) {
+          @bridge.value("#f59e0b")
+        } else {
+          @bridge.value("#d946ef")
+        }
+        let v_review : @bridge.V = @bridge.value(
+          @bridge.equal(v_confidence, @bridge.value("review")),
+        )
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          v_sx,
+          v_sy,
+          if @bridge.truth(v_cartoon) {
+            @bridge.value(4.5)
+          } else {
+            @bridge.value(5.2)
+          },
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.put(
+          v_context,
+          "fillStyle",
+          @bridge.value("rgba(255,255,255,0.94)"),
+        )
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          v_sx,
+          v_sy,
+          if @bridge.truth(v_cartoon) {
+            @bridge.value(3.2)
+          } else {
+            @bridge.value(3.9)
+          },
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.put(
+          v_context,
+          "fillStyle",
+          if @bridge.truth(v_review) {
+            @bridge.value("rgba(29,23,36,0.88)")
+          } else {
+            v_color
+          },
+        )
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.put(
+          v_context,
+          "strokeStyle",
+          if @bridge.truth(v_cartoon) {
+            @bridge.value("rgba(44,55,60,0.88)")
+          } else if @bridge.truth(v_review) {
+            v_color
+          } else {
+            @bridge.value("rgba(20,28,42,0.88)")
+          },
+        )
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          if @bridge.truth(v_review) {
+            @bridge.value(1.5)
+          } else {
+            @bridge.value(1)
+          },
+        )
+        |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.put(
+          v_context,
+          "fillStyle",
+          if @bridge.truth(v_review) {
+            v_color
+          } else {
+            @bridge.value("#101827")
+          },
+        )
+        |> ignore
+        @bridge.put(
+          v_context,
+          "font",
+          @bridge.value(
+            "800 " +
+            @bridge.text(
+              if @bridge.truth(v_cartoon) {
+                @bridge.value(6.1)
+              } else {
+                @bridge.value(6.6)
+              },
+            ) +
+            "px ui-monospace, SFMono-Regular, monospace",
+          ),
+        )
+        |> ignore
+        @bridge.put(v_context, "textAlign", @bridge.value("center")) |> ignore
+        @bridge.put(v_context, "textBaseline", @bridge.value("middle"))
+        |> ignore
+        @bridge.call(v_context, "fillText", [
+          v_glyph,
+          v_sx,
+          @bridge.add(v_sy, @bridge.value(0.2)),
+        ])
+        |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(sx),
+        @bridge.value(sy),
+        @bridge.value(glyph),
+        @bridge.value(confidence),
+      ],
+    ),
+  )
+}
 
 ///|
 /// Projects immutable authoring points through the same camera as the normal

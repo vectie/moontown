@@ -1,0 +1,24 @@
+{
+  "name": "town_camera_js",
+  "path": "src/ui/landmark-studio/web/town-camera.js",
+  "imports": [
+    {
+      "source": "./town-wheel.js",
+      "items": {}
+    }
+  ],
+  "exports": [
+    "viewport",
+    "compact",
+    "forCanvas",
+    "saveCamera",
+    "pushMap",
+    "restoreCamera"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

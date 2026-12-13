@@ -1,0 +1,29 @@
+{
+  "name": "pack_observation_changes_js",
+  "path": "src/ui/rabbita-town/pack_observation_changes.js",
+  "imports": [
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject",
+        "subjectKey": "subjectKey",
+        "assertCurrentSources": "assertCurrentSources"
+      }
+    }
+  ],
+  "exports": [
+    "BASELINE_LIMITS",
+    "captureObservationBaseline",
+    "serializeObservationBaseline",
+    "parseObservationBaseline",
+    "compareObservationBaseline",
+    "prepareObservationChanges",
+    "attachObservationChanges"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

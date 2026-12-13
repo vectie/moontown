@@ -118,12 +118,39 @@ test "scenery clock freezes and does not catch up after hidden tabs or reduced m
 }
 
 ///|
-extern "js" fn street_life_test_pause(
-  reduced : Bool,
-  hidden : Bool,
-  modal : Bool,
-) -> Unit =
-  #| (reduced,hidden,modal)=>{globalThis.matchMedia().matches=reduced;document.hidden=hidden;document.querySelector=()=>modal?{}:null;}
+fn street_life_test_pause(reduced : Bool, hidden : Bool, modal : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_reduced : @bridge.V,
+        v_hidden : @bridge.V,
+        v_modal : @bridge.V,
+      ) => {
+        @bridge.put(
+          @bridge.call(@bridge.global("globalThis"), "matchMedia", []),
+          "matches",
+          v_reduced,
+        )
+        |> ignore
+        @bridge.put(@bridge.global("document"), "hidden", v_hidden) |> ignore
+        @bridge.put(
+          @bridge.global("document"),
+          "querySelector",
+          @bridge.value(() => {
+            if @bridge.truth(v_modal) {
+              @bridge.object([])
+            } else {
+              @bridge.null_value
+            }
+          }),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(reduced), @bridge.value(hidden), @bridge.value(modal)],
+    ),
+  )
+}
 
 ///|
 test "scenery frame respects reduced motion and pauses behind panels" {
@@ -181,8 +208,34 @@ test "bird flight is bounded and continuous across perch and loop boundaries" {
 }
 
 ///|
-extern "js" fn street_life_test_camera(z : Double, transition : Bool) -> Unit =
-  #| (z,transition)=>{const c=globalThis.__moontownGoldenValleyCamera;c.z=z;delete c.streetTransition;if(transition)c.streetClose={x:c.x,y:c.y,z};}
+fn street_life_test_camera(z : Double, transition : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_z : @bridge.V, v_transition : @bridge.V) => {
+        let v_c : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        @bridge.put(v_c, "z", v_z) |> ignore
+        @bridge.remove(v_c, "streetTransition") |> ignore
+        if @bridge.truth(v_transition) {
+          @bridge.put(
+            v_c,
+            "streetClose",
+            @bridge.object([
+              ("x", @bridge.get(v_c, "x")),
+              ("y", @bridge.get(v_c, "y")),
+              ("z", v_z),
+            ]),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(z), @bridge.value(transition)],
+    ),
+  )
+}
 
 ///|
 test "manual wheel scale survives a street repaint and also works in overview" {

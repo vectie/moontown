@@ -1,28 +1,104 @@
 ///|
 /// Browser glue only transports host JSON. Contract decoding, selection and
 /// rendering remain MoonBit; no body is cached in browser storage.
-extern "js" fn fetch_imported_outputs_json(
+fn fetch_imported_outputs_json(
   endpoint : String,
   max_bytes : Int32,
-) -> @js.Promise[@js.Value] =
-  #| async (endpoint, maxBytes) => {
-  #|   try {
-  #|     const response = await fetch(endpoint, { method: "GET", cache: "no-store", headers: { Accept: "application/json" } });
-  #|     if (!response.body) return "";
-  #|     const reader = response.body.getReader(), chunks = [];
-  #|     let size = 0;
-  #|     while (true) {
-  #|       const { value, done } = await reader.read();
-  #|       if (done) break;
-  #|       size += value.byteLength;
-  #|       if (size > maxBytes) { await reader.cancel(); return ""; }
-  #|       chunks.push(value);
-  #|     }
-  #|     const bytes = new Uint8Array(size); let offset = 0;
-  #|     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  #|     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  #|   } catch (_) { return ""; }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_endpoint : @bridge.V, v_max_bytes : @bridge.V) => {
+      @bridge.promise(() => {
+        match
+          @bridge.attempt_async(() => {
+            let v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.global("fetch"), [
+                v_endpoint,
+                @bridge.object([
+                  ("method", @bridge.value("GET")),
+                  ("cache", @bridge.value("no-store")),
+                  (
+                    "headers",
+                    @bridge.object([
+                      ("Accept", @bridge.value("application/json")),
+                    ]),
+                  ),
+                ]),
+              ]),
+            )
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_response, "body"))),
+              ) {
+              return Some(@bridge.value(""))
+            }
+            let v_reader : @bridge.V = @bridge.checked_call(
+              @bridge.get(v_response, "body"),
+              "getReader",
+              [],
+            )
+            let v_chunks : @bridge.V = @bridge.list([])
+            let mut v_size : @bridge.V = @bridge.value(0)
+            while @bridge.truth(@bridge.value(true)) {
+              let group_306 : @bridge.V = @bridge.resolve(
+                @bridge.checked_call(v_reader, "read", []),
+              )
+              let v_value : @bridge.V = @bridge.get(group_306, "value")
+              let v_done : @bridge.V = @bridge.get(group_306, "done")
+              if @bridge.truth(v_done) {
+                break
+              }
+              ({
+                v_size = @bridge.add(v_size, @bridge.get(v_value, "byteLength"))
+                v_size
+              })
+              |> ignore
+              if @bridge.truth(
+                  @bridge.value(@bridge.compare(v_size, v_max_bytes, ">")),
+                ) {
+                @bridge.resolve(@bridge.checked_call(v_reader, "cancel", []))
+                |> ignore
+                return Some(@bridge.value(""))
+              }
+              @bridge.checked_call(v_chunks, "push", [v_value]) |> ignore
+            }
+            let v_bytes : @bridge.V = @bridge.checked_construct(
+              @bridge.global("Uint8Array"),
+              [v_size],
+            )
+            let mut v_offset : @bridge.V = @bridge.value(0)
+            for item_557 in @bridge.entries(v_chunks) {
+              let v_chunk : @bridge.V = item_557
+              @bridge.checked_call(v_bytes, "set", [v_chunk, v_offset])
+              |> ignore
+              ({
+                v_offset = @bridge.add(
+                  v_offset,
+                  @bridge.get(v_chunk, "byteLength"),
+                )
+                v_offset
+              })
+              |> ignore
+            }
+            return Some(
+              @bridge.checked_call(
+                @bridge.checked_construct(@bridge.global("TextDecoder"), [
+                  @bridge.value("utf-8"),
+                  @bridge.object([("fatal", @bridge.value(true))]),
+                ]),
+                "decode",
+                [v_bytes],
+              ),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => return @bridge.value("")
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(endpoint), @bridge.value(max_bytes)],
+  ).cast()
+}
 
 ///|
 async fn wait_imported_outputs_json(
@@ -165,47 +241,290 @@ fn imported_outputs_reconcile_primary_surface(model : Model) -> Model {
 }
 
 ///|
-extern "js" fn fetch_imported_output_download(
+fn fetch_imported_output_download(
   endpoint : String,
   expected_bytes : Int32,
   expected_digest : String,
-) -> @js.Promise[@js.Value] =
-  #| async (endpoint, expectedBytes, expectedDigest) => {
-  #|   const blocked = message => ({ ok: false, message, bytes: null });
-  #|   try {
-  #|     const response = await fetch(endpoint, { method: "GET", cache: "no-store" });
-  #|     const length = response.headers.get("Content-Length");
-  #|     const digest = response.headers.get("X-Artifact-Digest");
-  #|     if (response.status !== 200 ||
-  #|         !/^attachment(?:;|$)/i.test(response.headers.get("Content-Disposition") || "") ||
-  #|         response.headers.get("Content-Type") !== "application/octet-stream" ||
-  #|         (length !== null && length !== String(expectedBytes)) ||
-  #|         (digest !== null && digest !== expectedDigest) ||
-  #|         response.headers.get("X-Content-Type-Options") !== "nosniff") {
-  #|       await response.body?.cancel();
-  #|       return blocked("File changed or unavailable. Refresh imported outputs before downloading again.");
-  #|     }
-  #|     if (!response.body) return expectedBytes === 0
-  #|       ? { ok: true, message: "", bytes: new Uint8Array(0) }
-  #|       : blocked("The host returned no attachment body.");
-  #|     const reader = response.body.getReader(), chunks = []; let size = 0;
-  #|     while (true) {
-  #|       const { value, done } = await reader.read();
-  #|       if (done) break;
-  #|       size += value.byteLength;
-  #|       if (size > expectedBytes) { await reader.cancel(); return blocked("Attachment size changed. Refresh before downloading again."); }
-  #|       chunks.push(value);
-  #|     }
-  #|     if (size !== expectedBytes) return blocked("Attachment size changed. Refresh before downloading again.");
-  #|     const bytes = new Uint8Array(size); let offset = 0;
-  #|     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  #|     return { ok: true, message: "", bytes };
-  #|   } catch (_) { return blocked("Download unavailable on this host. Refresh and try again."); }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_endpoint : @bridge.V,
+      v_expected_bytes : @bridge.V,
+      v_expected_digest : @bridge.V,
+    ) => {
+      @bridge.promise(() => {
+        let v_blocked : @bridge.V = @bridge.value((v_message : @bridge.V) => {
+          @bridge.object([
+            ("ok", @bridge.value(false)),
+            ("message", v_message),
+            ("bytes", @bridge.null_value),
+          ])
+        })
+        match
+          @bridge.attempt_async(() => {
+            let v_bytes : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_invoke(@bridge.global("fetch"), [
+                v_endpoint,
+                @bridge.object([
+                  ("method", @bridge.value("GET")),
+                  ("cache", @bridge.value("no-store")),
+                ]),
+              ]),
+            )
+            let v_length : @bridge.V = @bridge.checked_call(
+              @bridge.get(v_response, "headers"),
+              "get",
+              [@bridge.value("Content-Length")],
+            )
+            let v_digest : @bridge.V = @bridge.checked_call(
+              @bridge.get(v_response, "headers"),
+              "get",
+              [@bridge.value("X-Artifact-Digest")],
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(
+                            !@bridge.equal(
+                              @bridge.get(v_response, "status"),
+                              @bridge.value(200),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.truth(
+                                @bridge.checked_call(
+                                  @bridge.construct(@bridge.global("RegExp"), [
+                                    @bridge.value("^attachment(?:;|$)"),
+                                    @bridge.value("i"),
+                                  ]),
+                                  "test",
+                                  [
+                                    @bridge.alternative(
+                                      @bridge.checked_call(
+                                        @bridge.get(v_response, "headers"),
+                                        "get",
+                                        [@bridge.value("Content-Disposition")],
+                                      ),
+                                      () => @bridge.value(""),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.equal(
+                              @bridge.checked_call(
+                                @bridge.get(v_response, "headers"),
+                                "get",
+                                [@bridge.value("Content-Type")],
+                              ),
+                              @bridge.value("application/octet-stream"),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.and_then(
+                          @bridge.value(
+                            !@bridge.equal(v_length, @bridge.null_value),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                v_length,
+                                @bridge.checked_invoke(
+                                  @bridge.global("String"),
+                                  [v_expected_bytes],
+                                ),
+                              ),
+                            )
+                          },
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.and_then(
+                        @bridge.value(
+                          !@bridge.equal(v_digest, @bridge.null_value),
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.equal(v_digest, v_expected_digest),
+                          )
+                        },
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.checked_call(
+                          @bridge.get(v_response, "headers"),
+                          "get",
+                          [@bridge.value("X-Content-Type-Options")],
+                        ),
+                        @bridge.value("nosniff"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              @bridge.resolve(
+                @bridge.checked_method_if(
+                  @bridge.get(v_response, "body"),
+                  "cancel",
+                  [],
+                ),
+              )
+              |> ignore
+              return Some(
+                @bridge.checked_invoke(v_blocked, [
+                  @bridge.value(
+                    "File changed or unavailable. Refresh imported outputs before downloading again.",
+                  ),
+                ]),
+              )
+            }
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_response, "body"))),
+              ) {
+              return Some(
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(v_expected_bytes, @bridge.value(0)),
+                    ),
+                  ) {
+                  @bridge.object([
+                    ("ok", @bridge.value(true)),
+                    ("message", @bridge.value("")),
+                    (
+                      "bytes",
+                      @bridge.checked_construct(@bridge.global("Uint8Array"), [
+                        @bridge.value(0),
+                      ]),
+                    ),
+                  ])
+                } else {
+                  @bridge.checked_invoke(v_blocked, [
+                    @bridge.value("The host returned no attachment body."),
+                  ])
+                },
+              )
+            }
+            let v_reader : @bridge.V = @bridge.checked_call(
+              @bridge.get(v_response, "body"),
+              "getReader",
+              [],
+            )
+            let v_chunks : @bridge.V = @bridge.list([])
+            let mut v_size : @bridge.V = @bridge.value(0)
+            while @bridge.truth(@bridge.value(true)) {
+              let group_1152 : @bridge.V = @bridge.resolve(
+                @bridge.checked_call(v_reader, "read", []),
+              )
+              let v_value : @bridge.V = @bridge.get(group_1152, "value")
+              let v_done : @bridge.V = @bridge.get(group_1152, "done")
+              if @bridge.truth(v_done) {
+                break
+              }
+              ({
+                v_size = @bridge.add(v_size, @bridge.get(v_value, "byteLength"))
+                v_size
+              })
+              |> ignore
+              if @bridge.truth(
+                  @bridge.value(@bridge.compare(v_size, v_expected_bytes, ">")),
+                ) {
+                @bridge.resolve(@bridge.checked_call(v_reader, "cancel", []))
+                |> ignore
+                return Some(
+                  @bridge.checked_invoke(v_blocked, [
+                    @bridge.value(
+                      "Attachment size changed. Refresh before downloading again.",
+                    ),
+                  ]),
+                )
+              }
+              @bridge.checked_call(v_chunks, "push", [v_value]) |> ignore
+            }
+            if @bridge.truth(
+                @bridge.value(!@bridge.equal(v_size, v_expected_bytes)),
+              ) {
+              return Some(
+                @bridge.checked_invoke(v_blocked, [
+                  @bridge.value(
+                    "Attachment size changed. Refresh before downloading again.",
+                  ),
+                ]),
+              )
+            }
+            v_bytes.val = @bridge.checked_construct(
+              @bridge.global("Uint8Array"),
+              [v_size],
+            )
+            let mut v_offset : @bridge.V = @bridge.value(0)
+            for item_1585 in @bridge.entries(v_chunks) {
+              let v_chunk : @bridge.V = item_1585
+              @bridge.checked_call(v_bytes.val, "set", [v_chunk, v_offset])
+              |> ignore
+              ({
+                v_offset = @bridge.add(
+                  v_offset,
+                  @bridge.get(v_chunk, "byteLength"),
+                )
+                v_offset
+              })
+              |> ignore
+            }
+            return Some(
+              @bridge.object([
+                ("ok", @bridge.value(true)),
+                ("message", @bridge.value("")),
+                ("bytes", v_bytes.val),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) =>
+            return @bridge.checked_invoke(v_blocked, [
+              @bridge.value(
+                "Download unavailable on this host. Refresh and try again.",
+              ),
+            ])
+        }
+        @bridge.missing
+      })
+    }),
+    [
+      @bridge.value(endpoint),
+      @bridge.value(expected_bytes),
+      @bridge.value(expected_digest),
+    ],
+  ).cast()
+}
 
 ///|
-extern "js" fn imported_output_download_error() -> ImportedOutputDownload =
-  #| () => ({ ok: false, message: "Download unavailable on this host.", bytes: null })
+fn imported_output_download_error() -> ImportedOutputDownload {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.object([
+        ("ok", @bridge.value(false)),
+        ("message", @bridge.value("Download unavailable on this host.")),
+        ("bytes", @bridge.null_value),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 async fn wait_imported_output_download(
@@ -217,36 +536,115 @@ async fn wait_imported_output_download(
 }
 
 ///|
-extern "js" fn imported_output_download_ok(
-  result : ImportedOutputDownload,
-) -> Bool =
-  #| result => result.ok === true && result.bytes instanceof Uint8Array
+fn imported_output_download_ok(result : ImportedOutputDownload) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_result : @bridge.V) => {
+      @bridge.and_then(
+        @bridge.value(
+          @bridge.equal(@bridge.get(v_result, "ok"), @bridge.value(true)),
+        ),
+        () => {
+          @bridge.call(
+            @bridge.get(@bridge.global("Uint8Array"), "prototype"),
+            "isPrototypeOf",
+            [@bridge.get(v_result, "bytes")],
+          )
+        },
+      )
+    }),
+    [@bridge.value(result)],
+  ).cast()
+}
 
 ///|
-extern "js" fn imported_output_download_bytes(
-  result : ImportedOutputDownload,
-) -> Bytes =
-  #| result => result.bytes
+fn imported_output_download_bytes(result : ImportedOutputDownload) -> Bytes {
+  @bridge.invoke(
+    @bridge.value((v_result : @bridge.V) => @bridge.get(v_result, "bytes")),
+    [@bridge.value(result)],
+  ).cast()
+}
 
 ///|
-extern "js" fn imported_output_download_message(
-  result : ImportedOutputDownload,
-) -> String =
-  #| result => String(result.message || "Download unavailable.")
+fn imported_output_download_message(result : ImportedOutputDownload) -> String {
+  @bridge.invoke(
+    @bridge.value((v_result : @bridge.V) => {
+      @bridge.invoke(@bridge.global("String"), [
+        @bridge.alternative(@bridge.get(v_result, "message"), () => {
+          @bridge.value("Download unavailable.")
+        }),
+      ])
+    }),
+    [@bridge.value(result)],
+  ).cast()
+}
 
 ///|
-extern "js" fn save_imported_output_download(
-  bytes : Bytes,
-  path : String,
-) -> Unit =
-  #| (bytes, path) => {
-  #|   if (!(bytes instanceof Uint8Array)) return;
-  #|   const blob = new Blob([bytes], { type: "application/octet-stream" });
-  #|   const url = URL.createObjectURL(blob), link = document.createElement("a");
-  #|   link.href = url; link.download = path.split("/").pop() || "output.bin";
-  #|   document.body.appendChild(link); link.click(); link.remove();
-  #|   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  #| }
+fn save_imported_output_download(bytes : Bytes, path : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_bytes : @bridge.V, v_path : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("Uint8Array"), "prototype"),
+                  "isPrototypeOf",
+                  [v_bytes],
+                ),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_blob : @bridge.V = @bridge.construct(@bridge.global("Blob"), [
+          @bridge.list([v_bytes]),
+          @bridge.object([("type", @bridge.value("application/octet-stream"))]),
+        ])
+        let v_url : @bridge.V = @bridge.call(
+          @bridge.global("URL"),
+          "createObjectURL",
+          [v_blob],
+        )
+        let v_link : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "createElement",
+          [@bridge.value("a")],
+        )
+        @bridge.put(v_link, "href", v_url) |> ignore
+        @bridge.put(
+          v_link,
+          "download",
+          @bridge.alternative(
+            @bridge.call(
+              @bridge.call(v_path, "split", [@bridge.value("/")]),
+              "pop",
+              [],
+            ),
+            () => @bridge.value("output.bin"),
+          ),
+        )
+        |> ignore
+        @bridge.call(
+          @bridge.get(@bridge.global("document"), "body"),
+          "appendChild",
+          [v_link],
+        )
+        |> ignore
+        @bridge.call(v_link, "click", []) |> ignore
+        @bridge.call(v_link, "remove", []) |> ignore
+        @bridge.invoke(@bridge.global("setTimeout"), [
+          @bridge.value(() => {
+            @bridge.call(@bridge.global("URL"), "revokeObjectURL", [v_url])
+          }),
+          @bridge.value(30000),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(bytes), @bridge.value(path)],
+    ),
+  )
+}
 
 ///|
 fn imported_outputs_download_update(

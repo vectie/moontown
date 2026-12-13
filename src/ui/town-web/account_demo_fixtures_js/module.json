@@ -1,0 +1,14 @@
+{
+  "name": "account_demo_fixtures_js",
+  "path": "src/ui/rabbita-town/account_demo_fixtures.js",
+  "imports": [],
+  "exports": [
+    "ACCOUNT_DEMO_FIXTURES"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

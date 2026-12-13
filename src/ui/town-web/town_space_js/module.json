@@ -1,0 +1,71 @@
+{
+  "name": "town_space_js",
+  "path": "src/ui/landmark-studio/web/town-space.js",
+  "imports": [
+    {
+      "source": "./scene-resolution.js",
+      "items": {
+        "compactGraphics": "compactGraphics",
+        "resizeScene": "resizeScene",
+        "shadowSize": "shadowSize"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    },
+    {
+      "source": "./scene-life.js",
+      "items": {
+        "modelRoads": "modelRoads",
+        "streetLife": "streetLife",
+        "runStreet": "runStreet",
+        "fixtureLights": "fixtureLights"
+      }
+    },
+    {
+      "source": "./scene-adapter.js",
+      "items": {
+        "buildStudy": "buildStudy",
+        "createMaterials": "createMaterials"
+      }
+    },
+    {
+      "source": "./datacenter-flows.js",
+      "items": {
+        "buildFlows": "buildFlows"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "viewerIcon": "viewerIcon"
+      }
+    },
+    {
+      "source": "./town-space-report.js",
+      "items": {
+        "showSpaceReport": "showSpaceReport"
+      }
+    }
+  ],
+  "exports": [
+    "installTownSpaces"
+  ],
+  "deferred": [
+    "./models.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

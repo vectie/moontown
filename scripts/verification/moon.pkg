@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+  "moonbitlang/x/crypto",
+  "moonbitlang/async",
+  "moonbitlang/async/process",
+  "moonbitlang/async/fs" @afs,
+}
+
+pkgtype(kind: "executable")

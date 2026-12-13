@@ -136,11 +136,24 @@ fn street_incoming_hint(model : Model) -> (Double, Double)? {
 }
 
 ///|
-extern "js" fn street_walk_follow(recenter : Bool) -> Unit =
-  #| recenter => {
-  #|   const camera = globalThis.__moontownGoldenValleyCamera;
-  #|   if (camera) { camera.streetFollow = true; camera.streetRecenter = recenter; }
-  #| }
+fn street_walk_follow(recenter : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_recenter : @bridge.V) => {
+        let v_camera : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(v_camera) {
+          @bridge.put(v_camera, "streetFollow", @bridge.value(true)) |> ignore
+          @bridge.put(v_camera, "streetRecenter", v_recenter) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(recenter)],
+    ),
+  )
+}
 
 ///|
 fn street_walk_to(model : Model, point : (Double, Double)) -> Model {
@@ -297,23 +310,87 @@ fn street_draw_visitor(
 }
 
 ///|
-extern "js" fn street_pose_begin(
-  c : @dom.CanvasRenderingContext2D,
-  y : Double,
-) -> Unit =
-  #| (c,y)=>{c.save();if(document.documentElement.dataset.streetSeated==='true'){
-  #| c.translate(0,y-9);c.scale(1,.78);c.translate(0,-y);}}
+fn street_pose_begin(c : @dom.CanvasRenderingContext2D, y : Double) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_c : @bridge.V, v_y : @bridge.V) => {
+        @bridge.call(v_c, "save", []) |> ignore
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(@bridge.global("document"), "documentElement"),
+                    "dataset",
+                  ),
+                  "streetSeated",
+                ),
+                @bridge.value("true"),
+              ),
+            ),
+          ) {
+          @bridge.call(v_c, "translate", [
+            @bridge.value(0),
+            @bridge.value(
+              @bridge.number(v_y) - @bridge.number(@bridge.value(9)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_c, "scale", [@bridge.value(1), @bridge.value(0.78)])
+          |> ignore
+          @bridge.call(v_c, "translate", [
+            @bridge.value(0),
+            @bridge.value(-@bridge.number(v_y)),
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(c), @bridge.value(y)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn street_visitor_readout(
-  x : Double,
-  y : Double,
-  moving : Bool,
-) -> Unit =
-  #| (x,y,moving) => {
-  #|   const el = document.getElementById('street-walk-status');
-  #|   if (!el) return;
-  #|   el.dataset.position = `${x.toFixed(4)},${y.toFixed(4)}`;
-  #|   const text = moving ? '行走中' : '';
-  #|   if (el.textContent !== text) el.textContent = text;
-  #| }
+fn street_visitor_readout(x : Double, y : Double, moving : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_x : @bridge.V, v_y : @bridge.V, v_moving : @bridge.V) => {
+        let v_el : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("street-walk-status")],
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_el))) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.get(v_el, "dataset"),
+          "position",
+          @bridge.value(
+            "" +
+            @bridge.text(@bridge.call(v_x, "toFixed", [@bridge.value(4)])) +
+            "," +
+            @bridge.text(@bridge.call(v_y, "toFixed", [@bridge.value(4)])) +
+            "",
+          ),
+        )
+        |> ignore
+        let v_text : @bridge.V = if @bridge.truth(v_moving) {
+          @bridge.value("行走中")
+        } else {
+          @bridge.value("")
+        }
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(@bridge.get(v_el, "textContent"), v_text),
+            ),
+          ) {
+          @bridge.put(v_el, "textContent", v_text) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(x), @bridge.value(y), @bridge.value(moving)],
+    ),
+  )
+}

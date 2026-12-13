@@ -1,29 +1,180 @@
 ///|
-extern "js" fn picker_http_endpoint() -> String =
-  #| () => globalThis.process?.env?.MOONTOWN_PICKER_HTTP_URL || ""
+fn picker_http_endpoint() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONTOWN_PICKER_HTTP_URL",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn picker_http_fixture(
+fn picker_http_fixture(
   phase : String,
   revision : String,
-) -> @js.Promise[@js.Value] =
-  #| async (phase, revision) => {
-  #|   const fs = await import("node:fs/promises");
-  #|   const {createHash} = await import("node:crypto");
-  #|   const root = process.env.MOONTOWN_PICKER_FIXTURE;
-  #|   const state = process.env.MOONTOWN_PICKER_HTTP_STATE;
-  #|   if (!root || !state) throw Error("Missing isolated picker fixtures");
-  #|   const bytes = Buffer.from([99,117,114,114,101,110,116,0,255,10]);
-  #|   const path = root + "/books/water/raw/nested/source.bin";
-  #|   if (phase === "change-before-save") await fs.writeFile(path, bytes);
-  #|   else if (phase === "change-after-save") await fs.writeFile(path, "newer live file");
-  #|   else if (phase === "verify") {
-  #|     const captured = await fs.readFile(state + "/collaboration-authoring/drafts/http-picker/revisions/" + revision + "/sources/water/raw/nested/source.bin");
-  #|     if (!captured.equals(bytes)) throw Error("Captured bytes differ from save-time bytes");
-  #|     if ((await fs.readFile(path, "utf8")) !== "newer live file") throw Error("Town changed live Book bytes");
-  #|   }
-  #|   return "sha256:" + createHash("sha256").update(bytes).digest("hex");
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_phase : @bridge.V, v_revision : @bridge.V) => {
+      @bridge.promise(() => {
+        let v_fs : @bridge.V = @bridge.resolve(
+          @bridge.checked_call(@bridge.global("Promise"), "resolve", [
+            @bridge.checked_call(
+              @bridge.global("process"),
+              "getBuiltinModule",
+              [@bridge.value("node:fs/promises")],
+            ),
+          ]),
+        )
+        let group_119 : @bridge.V = @bridge.resolve(
+          @bridge.checked_call(@bridge.global("Promise"), "resolve", [
+            @bridge.checked_call(
+              @bridge.global("process"),
+              "getBuiltinModule",
+              [@bridge.value("node:crypto")],
+            ),
+          ]),
+        )
+        let v_create_hash : @bridge.V = @bridge.get(group_119, "createHash")
+        let v_root : @bridge.V = @bridge.get(
+          @bridge.get(@bridge.global("process"), "env"),
+          "MOONTOWN_PICKER_FIXTURE",
+        )
+        let v_state : @bridge.V = @bridge.get(
+          @bridge.get(@bridge.global("process"), "env"),
+          "MOONTOWN_PICKER_HTTP_STATE",
+        )
+        if @bridge.truth(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_root)), () => {
+              @bridge.value(!@bridge.truth(v_state))
+            }),
+          ) {
+          return @bridge.invalid(
+            @bridge.checked_invoke(@bridge.global("Error"), [
+              @bridge.value("Missing isolated picker fixtures"),
+            ]),
+          )
+        }
+        let v_bytes : @bridge.V = @bridge.checked_call(
+          @bridge.global("Buffer"),
+          "from",
+          [
+            @bridge.list([
+              @bridge.value(99),
+              @bridge.value(117),
+              @bridge.value(114),
+              @bridge.value(114),
+              @bridge.value(101),
+              @bridge.value(110),
+              @bridge.value(116),
+              @bridge.value(0),
+              @bridge.value(255),
+              @bridge.value(10),
+            ]),
+          ],
+        )
+        let v_path : @bridge.V = @bridge.add(
+          v_root,
+          @bridge.value("/books/water/raw/nested/source.bin"),
+        )
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(v_phase, @bridge.value("change-before-save")),
+            ),
+          ) {
+          @bridge.resolve(
+            @bridge.checked_call(v_fs, "writeFile", [v_path, v_bytes]),
+          )
+          |> ignore
+        } else if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(v_phase, @bridge.value("change-after-save")),
+            ),
+          ) {
+          @bridge.resolve(
+            @bridge.checked_call(v_fs, "writeFile", [
+              v_path,
+              @bridge.value("newer live file"),
+            ]),
+          )
+          |> ignore
+        } else if @bridge.truth(
+            @bridge.value(@bridge.equal(v_phase, @bridge.value("verify"))),
+          ) {
+          let v_captured : @bridge.V = @bridge.resolve(
+            @bridge.checked_call(v_fs, "readFile", [
+              @bridge.add(
+                @bridge.add(
+                  @bridge.add(
+                    v_state,
+                    @bridge.value(
+                      "/collaboration-authoring/drafts/http-picker/revisions/",
+                    ),
+                  ),
+                  v_revision,
+                ),
+                @bridge.value("/sources/water/raw/nested/source.bin"),
+              ),
+            ]),
+          )
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.checked_call(v_captured, "equals", [v_bytes]),
+                ),
+              ),
+            ) {
+            return @bridge.invalid(
+              @bridge.checked_invoke(@bridge.global("Error"), [
+                @bridge.value("Captured bytes differ from save-time bytes"),
+              ]),
+            )
+          }
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.resolve(
+                    @bridge.checked_call(v_fs, "readFile", [
+                      v_path,
+                      @bridge.value("utf8"),
+                    ]),
+                  ),
+                  @bridge.value("newer live file"),
+                ),
+              ),
+            ) {
+            return @bridge.invalid(
+              @bridge.checked_invoke(@bridge.global("Error"), [
+                @bridge.value("Town changed live Book bytes"),
+              ]),
+            )
+          }
+        }
+        return @bridge.add(
+          @bridge.value("sha256:"),
+          @bridge.checked_call(
+            @bridge.checked_call(
+              @bridge.checked_invoke(v_create_hash, [@bridge.value("sha256")]),
+              "update",
+              [v_bytes],
+            ),
+            "digest",
+            [@bridge.value("hex")],
+          ),
+        )
+      })
+    }),
+    [@bridge.value(phase), @bridge.value(revision)],
+  ).cast()
+}
 
 ///|
 async fn picker_http_action(

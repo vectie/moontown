@@ -1,0 +1,43 @@
+{
+  "name": "test_wlxk_local_mjs",
+  "path": "src/ui/rabbita-town/scripts/test-wlxk-local.mjs",
+  "imports": [
+    {
+      "source": "./test-wlxk-local-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./derive-wlxk.mjs",
+      "items": {
+        "reviewedTour": "reviewedTour"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

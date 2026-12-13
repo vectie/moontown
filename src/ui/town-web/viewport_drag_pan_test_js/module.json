@@ -1,0 +1,32 @@
+{
+  "name": "viewport_drag_pan_test_js",
+  "path": "src/ui/rabbita-town/viewport_drag_pan.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./viewport_drag_pan.js",
+      "items": {
+        "installViewportDragPan": "installViewportDragPan",
+        "teardownViewportDragPan": "teardownViewportDragPan"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

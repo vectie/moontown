@@ -1,0 +1,27 @@
+{
+  "name": "compact_web_mjs",
+  "path": "src/ui/rabbita-town/scripts/compact-web.mjs",
+  "imports": [
+    {
+      "source": "acorn",
+      "items": {
+        "parse": "parse"
+      }
+    },
+    {
+      "source": "esbuild",
+      "items": {
+        "transformSync": "transformSync"
+      }
+    }
+  ],
+  "exports": [
+    "compact"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

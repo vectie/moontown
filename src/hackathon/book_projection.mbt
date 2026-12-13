@@ -22,7 +22,8 @@ async fn prepare_competition_book(root : String) -> Unit {
   @fs.chmod(root, 0o700)
   for
     directory in [
-      "wiki", "raw", "raw/contest-express", "wiki/reviews", "events",
+      "wiki", "raw", "raw/contest-express", "raw/contest-express/releases", "wiki/reviews",
+      "events",
     ] {
     let path = root + "/" + directory
     if !@fs.exists(path) {
@@ -157,6 +158,20 @@ async fn materialize_competition_books(
     let book_id = "contest-event-" + challenge.id
     let root = base + "/" + book_id
     prepare_competition_book(root)
+    if !@fs.exists(root + "/book.toml") {
+      write_private_book_file(
+        root + "/book.toml",
+        "[book]\ntitle = " +
+        ToJson::to_json(challenge.name).stringify() +
+        "\nsrc = \"wiki\"\n\n[build]\nbuild-dir = \"book\"\n",
+      )
+    }
+    if !@fs.exists(root + "/wiki/SUMMARY.md") {
+      write_private_book_file(
+        root + "/wiki/SUMMARY.md",
+        "# Summary\n\n- [Competition](./index.md)\n- [Contest brief](./contest-brief.md)\n- [Review queue](./reviews/contest-submissions.md)\n",
+      )
+    }
     let entry = @moonbook.BookCatalogEntry::new(
       id=book_id,
       name=challenge.name,
@@ -170,12 +185,14 @@ async fn materialize_competition_books(
       root + "/moonbook.catalog.json",
       ToJson::to_json(entry).stringify(indent=2),
     )
-    write_private_book_file(
-      root + "/wiki/index.md",
-      "# " +
-      challenge.name +
-      "\n\n- [Contest brief](contest-brief.md)\n- [Review queue](reviews/contest-submissions.md)\n",
-    )
+    if !@fs.exists(root + "/wiki/index.md") {
+      write_private_book_file(
+        root + "/wiki/index.md",
+        "# " +
+        challenge.name +
+        "\n\n- [Contest brief](contest-brief.md)\n- [Review queue](reviews/contest-submissions.md)\n",
+      )
+    }
     write_private_book_file(
       root + "/wiki/contest-brief.md",
       competition_brief_markdown(challenge),
@@ -192,6 +209,9 @@ async fn materialize_competition_books(
       "brief_history": state.challenge_history.filter(c => c.id == challenge.id),
       "program": competition_program(state, challenge.id),
       "program_history": state.program_history.filter(p => {
+        p.challenge_id == challenge.id
+      }),
+      "book_publications": state.book_publications.filter(p => {
         p.challenge_id == challenge.id
       }),
       "submissions": submissions,

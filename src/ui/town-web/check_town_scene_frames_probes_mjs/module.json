@@ -1,0 +1,15 @@
+{
+  "name": "check_town_scene_frames_probes_mjs",
+  "path": "scripts/check-town-scene-frames-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

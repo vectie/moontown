@@ -11,69 +11,367 @@ let player_avatar_colors : ReadOnlyArray[String] = [
 ]
 
 ///|
-extern "js" fn golden_follow_camera(world_x : Double, world_y : Double) -> Unit =
-  #| (worldX, worldY) => {
-  #|   const civicZoom = globalThis.innerWidth < 640
-  #|     ? 0.34
-  #|     : globalThis.innerWidth < 1100 || globalThis.innerHeight < 800
-  #|       ? 0.42
-  #|       : 0.5;
-  #|   globalThis.__moontownGoldenValleyCamera ||= {
-  #|     x: 1792, y: 3200, z: civicZoom,
-  #|   };
-  #|   const camera = globalThis.__moontownGoldenValleyCamera;
-  #|   if (camera.livingRoom) {
-  #|     if (!camera.streetFollow || camera.streetOverview || camera.streetTransition) return;
-  #|     const canvas = document.getElementById('energy-valley-canvas');
-  #|     if (!canvas) return;
-  #|     const w = canvas.clientWidth, h = canvas.clientHeight;
-  #|     const px = (worldX-worldY)*32, py = (worldX+worldY)*16;
-  #|     if (camera.streetRecenter) {
-  #|       camera.x = px; camera.y = py-h*.16/camera.z;
-  #|       camera.streetRecenter = false;
-  #|     } else {
-  #|       const sx=w/2+(px-camera.x)*camera.z, sy=h/2+(py-camera.y)*camera.z;
-  #|       camera.x += (sx-Math.max(w*.3,Math.min(w*.7,sx)))/camera.z;
-  #|       camera.y += (sy-Math.max(h*.35,Math.min(h*.78,sy)))/camera.z;
-  #|     }
-  #|     return;
-  #|   }
-  #|   camera.x = (worldX - worldY) * 32;
-  #|   camera.y = (worldX + worldY) * 16;
-  #| }
+fn golden_follow_camera(world_x : Double, world_y : Double) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_world_x : @bridge.V, v_world_y : @bridge.V) => {
+        let v_civic_zoom : @bridge.V = if @bridge.truth(
+            @bridge.value(
+              @bridge.compare(
+                @bridge.get(@bridge.global("globalThis"), "innerWidth"),
+                @bridge.value(640),
+                "<",
+              ),
+            ),
+          ) {
+          @bridge.value(0.34)
+        } else if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                @bridge.compare(
+                  @bridge.get(@bridge.global("globalThis"), "innerWidth"),
+                  @bridge.value(1100),
+                  "<",
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(@bridge.global("globalThis"), "innerHeight"),
+                    @bridge.value(800),
+                    "<",
+                  ),
+                )
+              },
+            ),
+          ) {
+          @bridge.value(0.42)
+        } else {
+          @bridge.value(0.5)
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+          @bridge.alternative(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownGoldenValleyCamera",
+            ),
+            () => {
+              @bridge.object([
+                ("x", @bridge.value(1792)),
+                ("y", @bridge.value(3200)),
+                ("z", v_civic_zoom),
+              ])
+            },
+          ),
+        )
+        |> ignore
+        let v_camera : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(@bridge.get(v_camera, "livingRoom")) {
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.truth(@bridge.get(v_camera, "streetFollow")),
+                  ),
+                  () => @bridge.get(v_camera, "streetOverview"),
+                ),
+                () => @bridge.get(v_camera, "streetTransition"),
+              ),
+            ) {
+            return @bridge.missing
+          }
+          let v_canvas : @bridge.V = @bridge.call(
+            @bridge.global("document"),
+            "getElementById",
+            [@bridge.value("energy-valley-canvas")],
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_canvas))) {
+            return @bridge.missing
+          }
+          let v_w : @bridge.V = @bridge.get(v_canvas, "clientWidth")
+          let v_h : @bridge.V = @bridge.get(v_canvas, "clientHeight")
+          let v_px : @bridge.V = @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_world_x) - @bridge.number(v_world_y),
+              ),
+            ) *
+            @bridge.number(@bridge.value(32)),
+          )
+          let v_py : @bridge.V = @bridge.value(
+            @bridge.number(@bridge.add(v_world_x, v_world_y)) *
+            @bridge.number(@bridge.value(16)),
+          )
+          if @bridge.truth(@bridge.get(v_camera, "streetRecenter")) {
+            @bridge.put(v_camera, "x", v_px) |> ignore
+            @bridge.put(
+              v_camera,
+              "y",
+              @bridge.value(
+                @bridge.number(v_py) -
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.value(
+                        @bridge.number(v_h) *
+                        @bridge.number(@bridge.value(0.16)),
+                      ),
+                    ) /
+                    @bridge.number(@bridge.get(v_camera, "z")),
+                  ),
+                ),
+              ),
+            )
+            |> ignore
+            @bridge.put(v_camera, "streetRecenter", @bridge.value(false))
+            |> ignore
+          } else {
+            let v_sx : @bridge.V = @bridge.add(
+              @bridge.value(
+                @bridge.number(v_w) / @bridge.number(@bridge.value(2)),
+              ),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_px) -
+                    @bridge.number(@bridge.get(v_camera, "x")),
+                  ),
+                ) *
+                @bridge.number(@bridge.get(v_camera, "z")),
+              ),
+            )
+            let v_sy : @bridge.V = @bridge.add(
+              @bridge.value(
+                @bridge.number(v_h) / @bridge.number(@bridge.value(2)),
+              ),
+              @bridge.value(
+                @bridge.number(
+                  @bridge.value(
+                    @bridge.number(v_py) -
+                    @bridge.number(@bridge.get(v_camera, "y")),
+                  ),
+                ) *
+                @bridge.number(@bridge.get(v_camera, "z")),
+              ),
+            )
+            @bridge.put(
+              v_camera,
+              "x",
+              @bridge.add(
+                @bridge.get(v_camera, "x"),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_sx) -
+                      @bridge.number(
+                        @bridge.call(@bridge.global("Math"), "max", [
+                          @bridge.value(
+                            @bridge.number(v_w) *
+                            @bridge.number(@bridge.value(0.3)),
+                          ),
+                          @bridge.call(@bridge.global("Math"), "min", [
+                            @bridge.value(
+                              @bridge.number(v_w) *
+                              @bridge.number(@bridge.value(0.7)),
+                            ),
+                            v_sx,
+                          ]),
+                        ]),
+                      ),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.get(v_camera, "z")),
+                ),
+              ),
+            )
+            |> ignore
+            @bridge.put(
+              v_camera,
+              "y",
+              @bridge.add(
+                @bridge.get(v_camera, "y"),
+                @bridge.value(
+                  @bridge.number(
+                    @bridge.value(
+                      @bridge.number(v_sy) -
+                      @bridge.number(
+                        @bridge.call(@bridge.global("Math"), "max", [
+                          @bridge.value(
+                            @bridge.number(v_h) *
+                            @bridge.number(@bridge.value(0.35)),
+                          ),
+                          @bridge.call(@bridge.global("Math"), "min", [
+                            @bridge.value(
+                              @bridge.number(v_h) *
+                              @bridge.number(@bridge.value(0.78)),
+                            ),
+                            v_sy,
+                          ]),
+                        ]),
+                      ),
+                    ),
+                  ) /
+                  @bridge.number(@bridge.get(v_camera, "z")),
+                ),
+              ),
+            )
+            |> ignore
+          }
+          return @bridge.missing
+        }
+        @bridge.put(
+          v_camera,
+          "x",
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_world_x) - @bridge.number(v_world_y),
+              ),
+            ) *
+            @bridge.number(@bridge.value(32)),
+          ),
+        )
+        |> ignore
+        @bridge.put(
+          v_camera,
+          "y",
+          @bridge.value(
+            @bridge.number(@bridge.add(v_world_x, v_world_y)) *
+            @bridge.number(@bridge.value(16)),
+          ),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(world_x), @bridge.value(world_y)],
+    ),
+  )
+}
 
 ///|
 /// WASD / arrow keys drive hidden direction buttons so movement stays inside
 /// the Elm message loop. Auto-repeat keydown gives continuous walking.
-extern "js" fn install_player_walk_keys() -> Unit =
-  #| () => {
-  #|   if (globalThis.__moontownPlayerWalkKeys) return;
-  #|   globalThis.__moontownPlayerWalkKeys = true;
-  #|   globalThis.addEventListener("keydown", event => {
-  #|     const target = event.target;
-  #|     if (document.querySelector('[role="dialog"][aria-modal="true"],dialog[open],.neighborhood-panel') ||
-  #|         event.ctrlKey || event.metaKey || event.altKey ||
-  #|         target?.closest?.('button,a,summary')) return;
-  #|     if (target?.matches?.("input, textarea, select") ||
-  #|         target?.isContentEditable) return;
-  #|     const labels = {
-  #|       w: "向屏幕上走", ArrowUp: "向屏幕上走",
-  #|       s: "向屏幕下走", ArrowDown: "向屏幕下走",
-  #|       a: "向屏幕左走", ArrowLeft: "向屏幕左走",
-  #|       d: "向屏幕右走", ArrowRight: "向屏幕右走",
-  #|     };
-  #|     const label = labels[event.key] ||
-  #|       labels[event.key?.toLowerCase?.() || ""];
-  #|     if (!label) return;
-  #|     const button = globalThis.document?.querySelector(
-  #|       `button[aria-label="${label}"]`,
-  #|     );
-  #|     if (button) {
-  #|       event.preventDefault();
-  #|       button.click();
-  #|     }
-  #|   });
-  #| }
+fn install_player_walk_keys() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownPlayerWalkKeys",
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownPlayerWalkKeys",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("keydown"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_target.val = @bridge.get(v_event, "target")
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.call(
+                          @bridge.global("document"),
+                          "querySelector",
+                          [
+                            @bridge.value(
+                              "[role=\"dialog\"][aria-modal=\"true\"],dialog[open],.neighborhood-panel",
+                            ),
+                          ],
+                        ),
+                        () => @bridge.get(v_event, "ctrlKey"),
+                      ),
+                      () => @bridge.get(v_event, "metaKey"),
+                    ),
+                    () => @bridge.get(v_event, "altKey"),
+                  ),
+                  () => {
+                    @bridge.method_if(v_target.val, "closest", [
+                      @bridge.value("button,a,summary"),
+                    ])
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.method_if(v_target.val, "matches", [
+                    @bridge.value("input, textarea, select"),
+                  ]),
+                  () => @bridge.get(v_target.val, "isContentEditable"),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_labels : @bridge.V = @bridge.object([
+              ("w", @bridge.value("向屏幕上走")),
+              ("ArrowUp", @bridge.value("向屏幕上走")),
+              ("s", @bridge.value("向屏幕下走")),
+              ("ArrowDown", @bridge.value("向屏幕下走")),
+              ("a", @bridge.value("向屏幕左走")),
+              ("ArrowLeft", @bridge.value("向屏幕左走")),
+              ("d", @bridge.value("向屏幕右走")),
+              ("ArrowRight", @bridge.value("向屏幕右走")),
+            ])
+            let v_label : @bridge.V = @bridge.alternative(
+              @bridge.get(v_labels, @bridge.text(@bridge.get(v_event, "key"))),
+              () => {
+                @bridge.get(
+                  v_labels,
+                  @bridge.text(
+                    @bridge.alternative(
+                      @bridge.method_if(
+                        @bridge.get(v_event, "key"),
+                        "toLowerCase",
+                        [],
+                      ),
+                      () => @bridge.value(""),
+                    ),
+                  ),
+                )
+              },
+            )
+            if @bridge.truth(@bridge.value(!@bridge.truth(v_label))) {
+              return @bridge.missing
+            }
+            let v_button : @bridge.V = @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "document"),
+              "querySelector",
+              [
+                @bridge.value(
+                  "button[aria-label=\"" + @bridge.text(v_label) + "\"]",
+                ),
+              ],
+            )
+            if @bridge.truth(v_button) {
+              @bridge.call(v_event, "preventDefault", []) |> ignore
+              @bridge.call(v_button, "click", []) |> ignore
+            }
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 /// Distance the player has walked along the current motion path, clamped so

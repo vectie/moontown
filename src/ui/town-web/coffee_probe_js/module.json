@@ -1,0 +1,12 @@
+{
+  "name": "coffee_probe_js",
+  "path": "src/ui/town-web/pages/coffee-probe.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

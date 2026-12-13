@@ -1,45 +1,143 @@
 ///|
-extern "js" fn energy_valley_block_test_install_reference_assets() -> Unit =
-  #| () => {
-  #|   const fs = require("node:fs");
-  #|   const path = require("node:path");
-  #|   const names = [
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|   ];
-  #|   globalThis.__moontownBlockLayoutReferenceDescriptors = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   const roots = [
-  #|     path.resolve(process.cwd(), "../assets/tilemap"),
-  #|     path.resolve(process.cwd(), "src/ui/assets/tilemap"),
-  #|   ];
-  #|   const read = name => {
-  #|     for (const root of roots) {
-  #|       const candidate = path.join(root, name);
-  #|       if (fs.existsSync(candidate)) {
-  #|         return JSON.parse(fs.readFileSync(candidate, "utf8"));
-  #|       }
-  #|     }
-  #|     throw new Error("Wenyu test asset not found: " + name);
-  #|   };
-  #|   globalThis.__wenyuReferenceLabels = read("wenyu_reference_labels.json");
-  #|   globalThis.__wenyuReferenceRoadGraph = read("wenyu_reference_roads.json");
-  #|   globalThis.__wenyuReferenceBuildings = read("wenyu_reference_buildings.json");
-  #| }
+fn energy_valley_block_test_install_reference_assets() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_fs : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:fs")],
+        )
+        let v_path : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:path")],
+        )
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownBlockLayoutReferenceDescriptors",
+          @bridge.construct(@bridge.global("Map"), [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ]),
+        )
+        |> ignore
+        let v_roots : @bridge.V = @bridge.list([
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("../assets/tilemap"),
+          ]),
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("src/ui/assets/tilemap"),
+          ]),
+        ])
+        let v_read : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+          for item_514 in @bridge.entries(v_roots) {
+            let v_root : @bridge.V = item_514
+            let v_candidate : @bridge.V = @bridge.call(v_path, "join", [
+              v_root, v_name,
+            ])
+            if @bridge.truth(@bridge.call(v_fs, "existsSync", [v_candidate])) {
+              return @bridge.call(@bridge.global("JSON"), "parse", [
+                @bridge.call(v_fs, "readFileSync", [
+                  v_candidate,
+                  @bridge.value("utf8"),
+                ]),
+              ])
+            }
+          }
+          return @bridge.throw_error(
+            @bridge.construct(@bridge.global("Error"), [
+              @bridge.add(@bridge.value("Wenyu test asset not found: "), v_name),
+            ]),
+          )
+        })
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_labels.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_roads.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceBuildings",
+          @bridge.invoke(v_read, [
+            @bridge.value("wenyu_reference_buildings.json"),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn energy_valley_block_test_restore_reference_assets() -> Unit =
-  #| () => {
-  #|   const saved = globalThis.__moontownBlockLayoutReferenceDescriptors;
-  #|   if (!saved) return;
-  #|   for (const [name, descriptor] of saved) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownBlockLayoutReferenceDescriptors;
-  #| }
+fn energy_valley_block_test_restore_reference_assets() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_saved : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownBlockLayoutReferenceDescriptors",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_saved))) {
+          return @bridge.missing
+        }
+        for item_102 in @bridge.entries(v_saved) {
+          let group_113 : @bridge.V = item_102
+          let v_name : @bridge.V = @bridge.get(group_113, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_113, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownBlockLayoutReferenceDescriptors",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn energy_valley_block_test_clear_compiler_caches() -> Unit {

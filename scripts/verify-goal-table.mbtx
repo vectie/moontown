@@ -1,0 +1,26 @@
+----
+import {
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Supply executable and fixture paths relative to the invoking directory.
+async fn main {
+  let root = @env.current_dir().unwrap()
+  let args = @env.args()
+  let cmd = [
+    "-C", "scripts/verification", "run", "--target", "native", "--release",
+  ]
+  if @env.get_env_var("MOONTOWN_VERIFY_TARGET") is Some(p) {
+    cmd.append(["--target-dir", p])
+  }
+  cmd.append([".", "--", "goal-table", root])
+  for i in 1..<args.length() {
+    let path = args[i]
+
+    cmd.push(if path.has_prefix("/") { path } else { root + "/" + path })
+  }
+  @shell.Cmd("moon", cmd).run()
+}

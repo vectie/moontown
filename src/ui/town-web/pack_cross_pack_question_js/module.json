@@ -1,0 +1,32 @@
+{
+  "name": "pack_cross_pack_question_js",
+  "path": "src/ui/rabbita-town/pack_cross_pack_question.js",
+  "imports": [
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject",
+        "subjectKey": "subjectKey",
+        "assertCurrentSources": "assertCurrentSources"
+      }
+    }
+  ],
+  "exports": [
+    "QUESTION_PACKET_LIMIT",
+    "QUESTION_ROLES",
+    "newQuestionDraft",
+    "appendQuestionSources",
+    "serializeQuestionDraft",
+    "parseQuestionDraft",
+    "questionSourceGaps",
+    "refreshQuestionSource",
+    "prepareCrossPackQuestion",
+    "attachCrossPackQuestion"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

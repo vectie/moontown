@@ -1,73 +1,251 @@
 ///|
-extern "js" fn install_simulation_tick_lifecycle_harness() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "setTimeout", "clearTimeout", "__moontownSimulationTickLifecycle",
-  #|   ];
-  #|   const descriptors = new Map(names.map(name => [
-  #|     name, Object.getOwnPropertyDescriptor(globalThis, name),
-  #|   ]));
-  #|   const harness = {
-  #|     descriptors, active: new Map(), cancelled: [], nextId: 1,
-  #|   };
-  #|   globalThis.__moontownSimulationTickLifecycleHarness = harness;
-  #|   Object.defineProperty(globalThis, "setTimeout", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: callback => {
-  #|       const id = harness.nextId++;
-  #|       harness.active.set(id, callback);
-  #|       return id;
-  #|     },
-  #|   });
-  #|   Object.defineProperty(globalThis, "clearTimeout", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: id => {
-  #|       const callback = harness.active.get(id);
-  #|       if (callback) harness.cancelled.push(callback);
-  #|       harness.active.delete(id);
-  #|     },
-  #|   });
-  #|   delete globalThis.__moontownSimulationTickLifecycle;
-  #| }
+fn install_simulation_tick_lifecycle_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("setTimeout"),
+          @bridge.value("clearTimeout"),
+          @bridge.value("__moontownSimulationTickLifecycle"),
+        ])
+        let v_descriptors : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ],
+        )
+        let v_harness : @bridge.V = @bridge.object([
+          ("descriptors", v_descriptors),
+          ("active", @bridge.construct(@bridge.global("Map"), [])),
+          ("cancelled", @bridge.list([])),
+          ("nextId", @bridge.value(1)),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycleHarness",
+          v_harness,
+        )
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("setTimeout"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_callback : @bridge.V) => {
+                let v_id : @bridge.V = {
+                  let prior = @bridge.get(v_harness, "nextId")
+                  @bridge.put(
+                    v_harness,
+                    "nextId",
+                    @bridge.add(
+                      @bridge.get(v_harness, "nextId"),
+                      @bridge.value(1),
+                    ),
+                  )
+                  |> ignore
+                  prior
+                }
+                @bridge.call(@bridge.get(v_harness, "active"), "set", [
+                  v_id, v_callback,
+                ])
+                |> ignore
+                return v_id
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("clearTimeout"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_id : @bridge.V) => {
+                let v_callback : @bridge.V = @bridge.call(
+                  @bridge.get(v_harness, "active"),
+                  "get",
+                  [v_id],
+                )
+                if @bridge.truth(v_callback) {
+                  @bridge.call(@bridge.get(v_harness, "cancelled"), "push", [
+                    v_callback,
+                  ])
+                  |> ignore
+                }
+                @bridge.call(@bridge.get(v_harness, "active"), "delete", [v_id])
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycle",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn simulation_tick_harness_active_count() -> Int32 =
-  #| () => globalThis.__moontownSimulationTickLifecycleHarness?.active.size ?? 0
+fn simulation_tick_harness_active_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownSimulationTickLifecycleHarness",
+            ),
+            "active",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn simulation_tick_harness_cancelled_count() -> Int32 =
-  #| () => globalThis.__moontownSimulationTickLifecycleHarness?.cancelled.length ?? 0
+fn simulation_tick_harness_cancelled_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownSimulationTickLifecycleHarness",
+            ),
+            "cancelled",
+          ),
+          "length",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn simulation_tick_harness_fire_active() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownSimulationTickLifecycleHarness;
-  #|   const next = harness?.active.entries().next().value;
-  #|   if (!next) return;
-  #|   harness.active.delete(next[0]);
-  #|   next[1]();
-  #| }
+fn simulation_tick_harness_fire_active() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_next : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycleHarness",
+        )
+        v_next.val = @bridge.get(
+          @bridge.method_if(
+            @bridge.method_if(@bridge.get(v_harness, "active"), "entries", []),
+            "next",
+            [],
+          ),
+          "value",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_next.val))) {
+          return @bridge.missing
+        }
+        @bridge.call(@bridge.get(v_harness, "active"), "delete", [
+          @bridge.get(v_next.val, @bridge.text(@bridge.value(0))),
+        ])
+        |> ignore
+        @bridge.call(v_next.val, @bridge.text(@bridge.value(1)), []) |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn simulation_tick_harness_fire_cancelled() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownSimulationTickLifecycleHarness;
-  #|   harness?.cancelled.shift()?.();
-  #| }
+fn simulation_tick_harness_fire_cancelled() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycleHarness",
+        )
+        @bridge.invoke_if(
+          @bridge.method_if(@bridge.get(v_harness, "cancelled"), "shift", []),
+          [],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn restore_simulation_tick_lifecycle_harness() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownSimulationTickLifecycleHarness;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownSimulationTickLifecycleHarness;
-  #| }
+fn restore_simulation_tick_lifecycle_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycleHarness",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_105 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_116 : @bridge.V = item_105
+          let v_name : @bridge.V = @bridge.get(group_116, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_116, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownSimulationTickLifecycleHarness",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "simulation tick lifecycle coalesces and invalidates cancelled callbacks" {
@@ -108,87 +286,307 @@ test "a queued Tick cannot advance a paused model" {
 }
 
 ///|
-extern "js" fn install_map_lab_canvas_lifecycle_harness() -> Unit =
-  #| () => {
-  #|   const names = [
-  #|     "requestAnimationFrame", "cancelAnimationFrame", "document",
-  #|     "__moontownMapLabCanvasLifecycle", "__moontownMapLabRender",
-  #|     "__moontownMapLabObserver",
-  #|   ];
-  #|   const descriptors = new Map(names.map(name => [
-  #|     name, Object.getOwnPropertyDescriptor(globalThis, name),
-  #|   ]));
-  #|   const canvas = {
-  #|     width: 2048, height: 1024, clientWidth: 1024, clientHeight: 512,
-  #|   };
-  #|   const harness = { descriptors, canvas, active: new Map(), nextId: 1 };
-  #|   globalThis.__moontownMapLabCanvasLifecycleHarness = harness;
-  #|   Object.defineProperty(globalThis, "requestAnimationFrame", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: callback => {
-  #|       const id = harness.nextId++;
-  #|       harness.active.set(id, callback);
-  #|       return id;
-  #|     },
-  #|   });
-  #|   Object.defineProperty(globalThis, "cancelAnimationFrame", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: id => harness.active.delete(id),
-  #|   });
-  #|   Object.defineProperty(globalThis, "document", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: {
-  #|       getElementById: id => id === "map-lab-canvas" ? canvas : null,
-  #|     },
-  #|   });
-  #|   delete globalThis.__moontownMapLabCanvasLifecycle;
-  #|   delete globalThis.__moontownMapLabRender;
-  #|   delete globalThis.__moontownMapLabObserver;
-  #| }
+fn install_map_lab_canvas_lifecycle_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("requestAnimationFrame"),
+          @bridge.value("cancelAnimationFrame"),
+          @bridge.value("document"),
+          @bridge.value("__moontownMapLabCanvasLifecycle"),
+          @bridge.value("__moontownMapLabRender"),
+          @bridge.value("__moontownMapLabObserver"),
+        ])
+        let v_descriptors : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ],
+        )
+        let v_canvas : @bridge.V = @bridge.object([
+          ("width", @bridge.value(2048)),
+          ("height", @bridge.value(1024)),
+          ("clientWidth", @bridge.value(1024)),
+          ("clientHeight", @bridge.value(512)),
+        ])
+        let v_harness : @bridge.V = @bridge.object([
+          ("descriptors", v_descriptors),
+          ("canvas", v_canvas),
+          ("active", @bridge.construct(@bridge.global("Map"), [])),
+          ("nextId", @bridge.value(1)),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycleHarness",
+          v_harness,
+        )
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("requestAnimationFrame"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_callback : @bridge.V) => {
+                let v_id : @bridge.V = {
+                  let prior = @bridge.get(v_harness, "nextId")
+                  @bridge.put(
+                    v_harness,
+                    "nextId",
+                    @bridge.add(
+                      @bridge.get(v_harness, "nextId"),
+                      @bridge.value(1),
+                    ),
+                  )
+                  |> ignore
+                  prior
+                }
+                @bridge.call(@bridge.get(v_harness, "active"), "set", [
+                  v_id, v_callback,
+                ])
+                |> ignore
+                return v_id
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("cancelAnimationFrame"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_id : @bridge.V) => {
+                @bridge.call(@bridge.get(v_harness, "active"), "delete", [v_id])
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("document"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.object([
+                (
+                  "getElementById",
+                  @bridge.value((v_id : @bridge.V) => {
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(v_id, @bridge.value("map-lab-canvas")),
+                        ),
+                      ) {
+                      v_canvas
+                    } else {
+                      @bridge.null_value
+                    }
+                  }),
+                ),
+              ]),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__moontownMapLabRender")
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__moontownMapLabObserver")
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn map_lab_canvas_harness_active_count() -> Int32 =
-  #| () => globalThis.__moontownMapLabCanvasLifecycleHarness?.active.size ?? 0
+fn map_lab_canvas_harness_active_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownMapLabCanvasLifecycleHarness",
+            ),
+            "active",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn map_lab_canvas_harness_fire_active() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownMapLabCanvasLifecycleHarness;
-  #|   const next = harness?.active.entries().next().value;
-  #|   if (!next) return;
-  #|   harness.active.delete(next[0]);
-  #|   next[1](16);
-  #| }
+fn map_lab_canvas_harness_fire_active() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_next : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycleHarness",
+        )
+        v_next.val = @bridge.get(
+          @bridge.method_if(
+            @bridge.method_if(@bridge.get(v_harness, "active"), "entries", []),
+            "next",
+            [],
+          ),
+          "value",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_next.val))) {
+          return @bridge.missing
+        }
+        @bridge.call(@bridge.get(v_harness, "active"), "delete", [
+          @bridge.get(v_next.val, @bridge.text(@bridge.value(0))),
+        ])
+        |> ignore
+        @bridge.call(v_next.val, @bridge.text(@bridge.value(1)), [
+          @bridge.value(16),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn map_lab_canvas_harness_retains_callback() -> Bool =
-  #| () => typeof globalThis.__moontownMapLabRender === "function"
+fn map_lab_canvas_harness_retains_callback() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.value(
+            @bridge.kind(
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__moontownMapLabRender",
+              ),
+            ),
+          ),
+          @bridge.value("function"),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn map_lab_canvas_harness_has_lifecycle() -> Bool =
-  #| () => Boolean(globalThis.__moontownMapLabCanvasLifecycle)
+fn map_lab_canvas_harness_has_lifecycle() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.invoke(@bridge.global("Boolean"), [
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycle",
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn map_lab_canvas_harness_backing_pixels() -> Int32 =
-  #| () => {
-  #|   const canvas = globalThis.__moontownMapLabCanvasLifecycleHarness?.canvas;
-  #|   return (canvas?.width ?? 0) * (canvas?.height ?? 0);
-  #| }
+fn map_lab_canvas_harness_backing_pixels() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_canvas : Ref[@bridge.V] = Ref(@bridge.missing)
+      v_canvas.val = @bridge.get(
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycleHarness",
+        ),
+        "canvas",
+      )
+      return @bridge.value(
+        @bridge.number(
+          @bridge.or_else(@bridge.get(v_canvas.val, "width"), () => {
+            @bridge.value(0)
+          }),
+        ) *
+        @bridge.number(
+          @bridge.or_else(@bridge.get(v_canvas.val, "height"), () => {
+            @bridge.value(0)
+          }),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn restore_map_lab_canvas_lifecycle_harness() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownMapLabCanvasLifecycleHarness;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-  #|     else delete globalThis[name];
-  #|   }
-  #|   delete globalThis.__moontownMapLabCanvasLifecycleHarness;
-  #| }
+fn restore_map_lab_canvas_lifecycle_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycleHarness",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_103 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_114 : @bridge.V = item_103
+          let v_name : @bridge.V = @bridge.get(group_114, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_114, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownMapLabCanvasLifecycleHarness",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "Map Lab coalesces paint and releases RAF callbacks and backing pixels" {

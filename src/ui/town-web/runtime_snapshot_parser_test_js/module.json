@@ -1,0 +1,33 @@
+{
+  "name": "runtime_snapshot_parser_test_js",
+  "path": "src/ui/rabbita-town/runtime_snapshot_parser.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./runtime_snapshot_parser.js",
+      "items": {
+        "parseOperatorRequests": "parseOperatorRequests",
+        "parseWatcherRecords": "parseWatcherRecords",
+        "RUNTIME_RECORD_TAIL_LIMIT": "RUNTIME_RECORD_TAIL_LIMIT"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

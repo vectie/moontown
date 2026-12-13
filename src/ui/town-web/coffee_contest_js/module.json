@@ -1,0 +1,61 @@
+{
+  "name": "coffee_contest_js",
+  "path": "src/ui/rabbita-town/coffee-contest.js",
+  "imports": [
+    {
+      "source": "./coffee-auth.js",
+      "items": {
+        "coffeeAuth": "coffeeAuth"
+      }
+    },
+    {
+      "source": "./coffee-drafts.js",
+      "items": {
+        "scopedDraftStore": "scopedDraftStore"
+      }
+    },
+    {
+      "source": "./coffee-claim.js",
+      "items": {
+        "coffeeClaim": "coffeeClaim",
+        "claimGroup": "claimGroup"
+      }
+    },
+    {
+      "source": "./coffee-share.js",
+      "items": {
+        "coffeeShare": "coffeeShare",
+        "suggestedTitle": "suggestedTitle",
+        "shareableEntry": "shareableEntry",
+        "archivedShareHref": "archivedShareHref"
+      }
+    },
+    {
+      "source": "./coffee-themes.js",
+      "items": {
+        "creationGuide": "creationGuide"
+      }
+    }
+  ],
+  "exports": [
+    "DEFAULT_PROMPT",
+    "generationPrompt",
+    "staleSnapshot",
+    "personalWorks",
+    "creationPhase",
+    "generationCredits",
+    "generationStatus",
+    "originalImage",
+    "creativeEndpoint",
+    "votingRows",
+    "csvCell",
+    "jobLabels",
+    "labelPng"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

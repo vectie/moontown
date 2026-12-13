@@ -1,0 +1,21 @@
+{
+  "name": "miniapp_conversation_search_mjs",
+  "path": "scripts/miniapp-conversation-search.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    }
+  ],
+  "exports": [
+    "conversationSearch"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -16,6 +16,7 @@ import {
   "vectie/moontown/account_system",
   "vectie/moontown/neighborhood",
   "vectie/moontown/code_schedules",
+  "vectie/moontown/communication_hall",
   "vectie/moontown/native_work",
   "vectie/moontown/imported_outputs",
   "vectie/moontown/collaboration_authoring",
@@ -39,5 +40,12 @@ supported_targets = "native"
 pkgtype(kind: "executable")
 
 options(
+  "pre-build": [
+    {
+      "input": "../../ui/town-web/pages/login.js",
+      "output": "login.generated.mbt",
+      "command": "moon tool embed --text --name compiled_login_page --input $input --output $output",
+    },
+  ],
   link: { "native": { "cc-link-flags": "-pthread -ldl" } },
 )

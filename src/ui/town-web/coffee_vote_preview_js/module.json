@@ -1,0 +1,12 @@
+{
+  "name": "coffee_vote_preview_js",
+  "path": "src/ui/rabbita-town/coffee-vote-preview.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

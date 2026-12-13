@@ -1,0 +1,12 @@
+{
+  "name": "public_scope_js",
+  "path": "src/account_gateway/src/main/public-scope.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

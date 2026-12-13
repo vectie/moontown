@@ -80,12 +80,85 @@ fn frontier_city_frame() -> @frontier.CityFrame {
 }
 
 ///|
-extern "js" fn frontier_boundary_input() -> String =
-  #| () => {
-  #|   const s=globalThis.__frontierBoundaryInput ||= {text:'',started:false};
-  #|   if(!s.started){s.started=true;fetch('tilemap/wenyu-frontier-exits.json').then(r=>{if(!r.ok)throw Error('Boundary unavailable');return r.text();}).then(t=>{s.text=t;globalThis.__moontownGoldenValleyRender?.('frontier-boundary');}).catch(()=>{document.documentElement.dataset.frontierBoundary='error';});}
-  #|   return s.text;
-  #| }
+fn frontier_boundary_input() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_s : @bridge.V = @bridge.put(
+        @bridge.global("globalThis"),
+        "__frontierBoundaryInput",
+        @bridge.alternative(
+          @bridge.get(@bridge.global("globalThis"), "__frontierBoundaryInput"),
+          () => {
+            @bridge.object([
+              ("text", @bridge.value("")),
+              ("started", @bridge.value(false)),
+            ])
+          },
+        ),
+      )
+      if @bridge.truth(
+          @bridge.value(!@bridge.truth(@bridge.get(v_s, "started"))),
+        ) {
+        @bridge.put(v_s, "started", @bridge.value(true)) |> ignore
+        @bridge.call(
+          @bridge.call(
+            @bridge.call(
+              @bridge.invoke(@bridge.global("fetch"), [
+                @bridge.value("tilemap/wenyu-frontier-exits.json"),
+              ]),
+              "then",
+              [
+                @bridge.value((v_r : @bridge.V) => {
+                  if @bridge.truth(
+                      @bridge.value(!@bridge.truth(@bridge.get(v_r, "ok"))),
+                    ) {
+                    return @bridge.throw_error(
+                      @bridge.invoke(@bridge.global("Error"), [
+                        @bridge.value("Boundary unavailable"),
+                      ]),
+                    )
+                  }
+                  return @bridge.call(v_r, "text", [])
+                }),
+              ],
+            ),
+            "then",
+            [
+              @bridge.value((v_t : @bridge.V) => {
+                @bridge.put(v_s, "text", v_t) |> ignore
+                @bridge.method_if(
+                  @bridge.global("globalThis"),
+                  "__moontownGoldenValleyRender",
+                  [@bridge.value("frontier-boundary")],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [
+            @bridge.value(() => {
+              @bridge.put(
+                @bridge.get(
+                  @bridge.get(@bridge.global("document"), "documentElement"),
+                  "dataset",
+                ),
+                "frontierBoundary",
+                @bridge.value("error"),
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+      }
+      return @bridge.get(v_s, "text")
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn frontier_boundary_prepare() -> Bool {
@@ -260,14 +333,156 @@ fn frontier_merge_graph(
 }
 
 ///|
-extern "js" fn frontier_camera_limits(enabled : Bool) -> Unit =
-  #| enabled => {
-  #|   const c=globalThis.__moontownGoldenValleyCamera;if(!c)return;
-  #|   if(!enabled){delete c.frontierMinZoom;return;}
-  #|   const el=document.getElementById('energy-valley-canvas');if(!el)return;
-  #|   c.frontierMinZoom=Math.max(.07,((el.clientWidth+544)/64+(el.clientHeight+744)/32)/940);
-  #|   if(!c.streetTransition)c.z=Math.max(c.frontierMinZoom,c.z);
-  #|   let x=(c.x/32+c.y/16)/2,y=(c.y/16-c.x/32)/2;
-  #|   x=Math.max(-1048480,Math.min(1048480,x));y=Math.max(-1048480,Math.min(1048480,y));
-  #|   c.x=(x-y)*32;c.y=(x+y)*16;
-  #| }
+fn frontier_camera_limits(enabled : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_enabled : @bridge.V) => {
+        let v_x : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_y : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_c : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCamera",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_c))) {
+          return @bridge.missing
+        }
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_enabled))) {
+          @bridge.remove(v_c, "frontierMinZoom") |> ignore
+          return @bridge.missing
+        }
+        let v_el : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "getElementById",
+          [@bridge.value("energy-valley-canvas")],
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_el))) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          v_c,
+          "frontierMinZoom",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(0.07),
+            @bridge.value(
+              @bridge.number(
+                @bridge.add(
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.add(
+                        @bridge.get(v_el, "clientWidth"),
+                        @bridge.value(544),
+                      ),
+                    ) /
+                    @bridge.number(@bridge.value(64)),
+                  ),
+                  @bridge.value(
+                    @bridge.number(
+                      @bridge.add(
+                        @bridge.get(v_el, "clientHeight"),
+                        @bridge.value(744),
+                      ),
+                    ) /
+                    @bridge.number(@bridge.value(32)),
+                  ),
+                ),
+              ) /
+              @bridge.number(@bridge.value(940)),
+            ),
+          ]),
+        )
+        |> ignore
+        if @bridge.truth(
+            @bridge.value(!@bridge.truth(@bridge.get(v_c, "streetTransition"))),
+          ) {
+          @bridge.put(
+            v_c,
+            "z",
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.get(v_c, "frontierMinZoom"),
+              @bridge.get(v_c, "z"),
+            ]),
+          )
+          |> ignore
+        }
+        v_x.val = @bridge.value(
+          @bridge.number(
+            @bridge.add(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_c, "x")) /
+                @bridge.number(@bridge.value(32)),
+              ),
+              @bridge.value(
+                @bridge.number(@bridge.get(v_c, "y")) /
+                @bridge.number(@bridge.value(16)),
+              ),
+            ),
+          ) /
+          @bridge.number(@bridge.value(2)),
+        )
+        v_y.val = @bridge.value(
+          @bridge.number(
+            @bridge.value(
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.get(v_c, "y")) /
+                  @bridge.number(@bridge.value(16)),
+                ),
+              ) -
+              @bridge.number(
+                @bridge.value(
+                  @bridge.number(@bridge.get(v_c, "x")) /
+                  @bridge.number(@bridge.value(32)),
+                ),
+              ),
+            ),
+          ) /
+          @bridge.number(@bridge.value(2)),
+        )
+        ({
+          v_x.val = @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(-@bridge.number(@bridge.value(1048480))),
+            @bridge.call(@bridge.global("Math"), "min", [
+              @bridge.value(1048480),
+              v_x.val,
+            ]),
+          ])
+          v_x.val
+        })
+        |> ignore
+        ({
+          v_y.val = @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(-@bridge.number(@bridge.value(1048480))),
+            @bridge.call(@bridge.global("Math"), "min", [
+              @bridge.value(1048480),
+              v_y.val,
+            ]),
+          ])
+          v_y.val
+        })
+        |> ignore
+        @bridge.put(
+          v_c,
+          "x",
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(@bridge.number(v_x.val) - @bridge.number(v_y.val)),
+            ) *
+            @bridge.number(@bridge.value(32)),
+          ),
+        )
+        |> ignore
+        @bridge.put(
+          v_c,
+          "y",
+          @bridge.value(
+            @bridge.number(@bridge.add(v_x.val, v_y.val)) *
+            @bridge.number(@bridge.value(16)),
+          ),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(enabled)],
+    ),
+  )
+}

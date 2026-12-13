@@ -1,0 +1,25 @@
+{
+  "name": "check_town_traffic_cache_mjs",
+  "path": "scripts/check-town-traffic-cache.mjs",
+  "imports": [
+    {
+      "source": "./check-town-traffic-cache-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

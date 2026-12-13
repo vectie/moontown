@@ -1,0 +1,29 @@
+{
+  "name": "fab_moonmold_js",
+  "path": "src/ui/landmark-studio/web/fab-moonmold.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./fab-model.js?v=13",
+      "items": {
+        "buildFab": "buildFab",
+        "poseTool": "poseTool",
+        "stations": "stations"
+      }
+    }
+  ],
+  "exports": [
+    "fabReferenceFiles"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

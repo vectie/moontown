@@ -1,0 +1,12 @@
+{
+  "name": "tour_errors_js",
+  "path": "src/ui/town-web/pages/tour-errors.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

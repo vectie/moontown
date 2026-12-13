@@ -1,0 +1,14 @@
+{
+  "name": "references_js",
+  "path": "src/ui/landmark-studio/web/references.js",
+  "imports": [],
+  "exports": [
+    "references"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,38 @@
+{
+  "name": "energy_valley_osm_block_graph_test_js",
+  "path": "src/ui/rabbita-town/energy_valley_osm_block_graph.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./runtime_snapshots.js",
+      "items": {
+        "acceptEnergyValleyOsmBlockGraph": "acceptEnergyValleyOsmBlockGraph",
+        "validateEnergyValleyOsmBlockGraph": "validateEnergyValleyOsmBlockGraph"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

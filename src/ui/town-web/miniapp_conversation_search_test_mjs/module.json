@@ -1,0 +1,65 @@
+{
+  "name": "miniapp_conversation_search_test_mjs",
+  "path": "scripts/miniapp-conversation-search.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "os": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:stream",
+      "items": {
+        "Readable": "Readable"
+      }
+    },
+    {
+      "source": "./miniapp-local-backend.mjs",
+      "items": {
+        "initialState": "initialState",
+        "routeRequest": "routeRequest",
+        "createServer": "createServer",
+        "saveState": "saveState",
+        "loadState": "loadState"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

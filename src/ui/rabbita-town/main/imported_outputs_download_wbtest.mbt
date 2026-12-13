@@ -1,8 +1,16 @@
 ///|
-extern "js" fn imported_download_test_result(
-  bytes : Bytes,
-) -> ImportedOutputDownload =
-  #| bytes => ({ ok: true, message: "", bytes })
+fn imported_download_test_result(bytes : Bytes) -> ImportedOutputDownload {
+  @bridge.invoke(
+    @bridge.value((v_bytes : @bridge.V) => {
+      @bridge.object([
+        ("ok", @bridge.value(true)),
+        ("message", @bridge.value("")),
+        ("bytes", v_bytes),
+      ])
+    }),
+    [@bridge.value(bytes)],
+  ).cast()
+}
 
 ///|
 fn imported_download_pending_from_catalog(
@@ -168,22 +176,85 @@ test "imported download empty bytes retain a genuine current-save control" {
 ///|
 /// Evidence wrappers run this serially and require a final completion marker,
 /// so the test cannot pass merely because detached async work never completed.
-extern "js" fn imported_download_mock_response(
+fn imported_download_mock_response(
   bytes : Bytes,
   headers_json : String,
   status : Int32,
   null_body : Bool,
   endpoint : String,
   run : () -> @js.Promise[@js.Value],
-) -> @js.Promise[@js.Value] =
-  #| async (bytes, headersJson, status, nullBody, endpoint, run) => {
-  #|   const previous = globalThis.fetch;
-  #|   globalThis.fetch = async url => {
-  #|     if (url !== endpoint) throw new Error("Unexpected endpoint");
-  #|     return new Response(nullBody ? null : bytes, { status, headers: JSON.parse(headersJson) });
-  #|   };
-  #|   try { return await run(); } finally { globalThis.fetch = previous; }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_bytes : @bridge.V,
+      v_headers_json : @bridge.V,
+      v_status : @bridge.V,
+      v_null_body : @bridge.V,
+      v_endpoint : @bridge.V,
+      v_run : @bridge.V,
+    ) => {
+      @bridge.promise(() => {
+        let v_previous : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "fetch",
+        )
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "fetch",
+          @bridge.value((v_url : @bridge.V) => {
+            @bridge.promise(() => {
+              if @bridge.truth(@bridge.value(!@bridge.equal(v_url, v_endpoint))) {
+                return @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Unexpected endpoint"),
+                  ]),
+                )
+              }
+              return @bridge.checked_construct(@bridge.global("Response"), [
+                if @bridge.truth(v_null_body) {
+                  @bridge.null_value
+                } else {
+                  v_bytes
+                },
+                @bridge.object([
+                  ("status", v_status),
+                  (
+                    "headers",
+                    @bridge.checked_call(@bridge.global("JSON"), "parse", [
+                      v_headers_json,
+                    ]),
+                  ),
+                ]),
+              ])
+            })
+          }),
+        )
+        |> ignore
+        {
+          let outcome = @bridge.attempt_async(() => {
+            return Some(@bridge.resolve(@bridge.checked_invoke(v_run, [])))
+          })
+          @bridge.put(@bridge.global("globalThis"), "fetch", v_previous)
+          |> ignore
+          match outcome {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(failure) => return @bridge.invalid(failure)
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [
+      @bridge.value(bytes),
+      @bridge.value(headers_json),
+      @bridge.value(status),
+      @bridge.value(null_body),
+      @bridge.value(endpoint),
+      @bridge.value(run),
+    ],
+  ).cast()
+}
 
 ///|
 async fn imported_download_assert_transport(

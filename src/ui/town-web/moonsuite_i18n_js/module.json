@@ -1,0 +1,12 @@
+{
+  "name": "moonsuite_i18n_js",
+  "path": "src/ui/assets/moonsuite-i18n.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

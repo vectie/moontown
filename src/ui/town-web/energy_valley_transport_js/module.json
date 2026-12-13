@@ -1,0 +1,26 @@
+{
+  "name": "energy_valley_transport_js",
+  "path": "src/ui/rabbita-town/energy_valley_transport.js",
+  "imports": [
+    {
+      "source": "./runtime_snapshot_manifest.js",
+      "items": {
+        "ENERGY_VALLEY_TRANSPORT_SNAPSHOT": "ENERGY_VALLEY_TRANSPORT_SNAPSHOT"
+      }
+    }
+  ],
+  "exports": [
+    "ENERGY_VALLEY_TRANSPORT_SCHEMA",
+    "ENERGY_VALLEY_TRANSPORT_MAX_BYTES",
+    "validateEnergyValleyTransportStructure",
+    "energyValleyTransportPayloadSha256",
+    "validateEnergyValleyTransport",
+    "loadEnergyValleyTransport"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

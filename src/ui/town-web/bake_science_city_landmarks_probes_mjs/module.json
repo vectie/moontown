@@ -1,0 +1,16 @@
+{
+  "name": "bake_science_city_landmarks_probes_mjs",
+  "path": "scripts/bake-science-city-landmarks-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0"
+  ],
+  "deferred": [
+    "./town-bake.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

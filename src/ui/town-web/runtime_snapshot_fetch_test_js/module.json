@@ -1,0 +1,34 @@
+{
+  "name": "runtime_snapshot_fetch_test_js",
+  "path": "src/ui/rabbita-town/runtime_snapshot_fetch.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./runtime_snapshot_fetch.js",
+      "items": {
+        "setSnapshotFallback": "setSnapshotFallback",
+        "setSnapshotValue": "setSnapshotValue",
+        "loadJsonGlobal": "loadJsonGlobal",
+        "refreshTextSnapshot": "refreshTextSnapshot"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

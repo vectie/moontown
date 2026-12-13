@@ -175,311 +175,978 @@ test "accepted Canvas frame keeps actor records from the displayed snapshot" {
 }
 
 ///|
-extern "js" fn canvas_frame_test_install_harness(with_canvas : Bool) -> Unit =
-  #| withCanvas => {
-  #|   const names = [
-  #|     "document",
-  #|     "HTMLCanvasElement",
-  #|     "CanvasRenderingContext2D",
-  #|     "requestAnimationFrame",
-  #|     "cancelAnimationFrame",
-  #|     "addEventListener",
-  #|     "removeEventListener",
-  #|     "matchMedia",
-  #|     "__townReducedMotion",
-  #|     "__moontownGoldenValleyCamera",
-  #|     "__moontownGoldenValleyCameraArtVersion",
-  #|     "__moontownGoldenValleyCanvasSchedule",
-  #|     "__moontownGoldenValleyCanvasLifecycle",
-  #|     "__moontownGoldenValleyRender",
-  #|     "__moontownStopGoldenValleyCanvas",
-  #|     "__moontownGoldenValleyKeys",
-  #|     "__moontownGoldenValleyAnimation",
-  #|     "__moontownPlayerWalkKeys",
-  #|     "__wenyuReferenceIntersections",
-  #|     "__wenyuReferenceIntersectionsValidated",
-  #|     "__wenyuReferenceIntersectionPreviewGraphValidated",
-  #|   ];
-  #|   const descriptors = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   delete globalThis.__townReducedMotion;
-  #|   const callbacks = new Map();
-  #|   const globalListeners = new Map();
-  #|   const bucket = (table, name) => {
-  #|     if (!table.has(name)) table.set(name, new Set());
-  #|     return table.get(name);
-  #|   };
-  #|   const gradient = { addColorStop() {} };
-  #|   class TestContext {
-  #|     createLinearGradient() { return gradient; }
-  #|     createRadialGradient() { return gradient; }
-  #|     measureText() { return { width: 24 }; }
-  #|   }
-  #|   const context = new Proxy(new TestContext(), {
-  #|     get(target, key) {
-  #|       if (key in target) return target[key];
-  #|       return () => {};
-  #|     },
-  #|     set(target, key, value) { target[key] = value; return true; },
-  #|   });
-  #|   class TestCanvas {
-  #|     constructor() {
-  #|       this.clientWidth = 96;
-  #|       this.clientHeight = 64;
-  #|       this.width = 96;
-  #|       this.height = 64;
-  #|       this.dataset = {};
-  #|       this.isConnected = true;
-  #|       this.contextAvailable = true;
-  #|       this.listeners = new Map();
-  #|     }
-  #|     getContext(kind) {
-  #|       return kind === "2d" && this.contextAvailable ? context : null;
-  #|     }
-  #|     getBoundingClientRect() {
-  #|       return { left: 0, top: 0, width: 96, height: 64 };
-  #|     }
-  #|     addEventListener(name, callback) {
-  #|       bucket(this.listeners, name).add(callback);
-  #|     }
-  #|     removeEventListener(name, callback) {
-  #|       bucket(this.listeners, name).delete(callback);
-  #|     }
-  #|     dispatchEvent() {}
-  #|   }
-  #|   const motion = {
-  #|     matches: false,
-  #|     listeners: new Set(),
-  #|     addEventListener(name, callback) {
-  #|       if (name === "change") this.listeners.add(callback);
-  #|     },
-  #|     removeEventListener(name, callback) {
-  #|       if (name === "change") this.listeners.delete(callback);
-  #|     },
-  #|   };
-  #|   const harness = {
-  #|     descriptors,
-  #|     callbacks,
-  #|     globalListeners,
-  #|     motion,
-  #|     TestCanvas,
-  #|     nextRaf: 0,
-  #|     canvas: null,
-  #|     lastCanvas: null,
-  #|   };
-  #|   if (withCanvas) {
-  #|     harness.canvas = new TestCanvas();
-  #|     harness.lastCanvas = harness.canvas;
-  #|   }
-  #|   Object.defineProperty(globalThis, "HTMLCanvasElement", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: TestCanvas,
-  #|   });
-  #|   Object.defineProperty(globalThis, "CanvasRenderingContext2D", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: TestContext,
-  #|   });
-  #|   Object.defineProperty(globalThis, "document", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: {
-  #|       hidden: false,
-  #|       getElementById(id) {
-  #|         return id === "energy-valley-canvas" ? harness.canvas : null;
-  #|       },
-  #|       querySelector() { return null; },
-  #|       addEventListener() {},
-  #|     },
-  #|   });
-  #|   Object.defineProperty(globalThis, "requestAnimationFrame", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value(callback) {
-  #|       const id = ++harness.nextRaf;
-  #|       callbacks.set(id, callback);
-  #|       return id;
-  #|     },
-  #|   });
-  #|   Object.defineProperty(globalThis, "cancelAnimationFrame", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value(id) { callbacks.delete(id); },
-  #|   });
-  #|   Object.defineProperty(globalThis, "addEventListener", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value(name, callback) { bucket(globalListeners, name).add(callback); },
-  #|   });
-  #|   Object.defineProperty(globalThis, "removeEventListener", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value(name, callback) { bucket(globalListeners, name).delete(callback); },
-  #|   });
-  #|   Object.defineProperty(globalThis, "matchMedia", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value() { return motion; },
-  #|   });
-  #|   Object.defineProperty(globalThis, "__moontownGoldenValleyCamera", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: { x: 1792, y: 3200, z: 0.5 },
-  #|   });
-  #|   Object.defineProperty(
-  #|     globalThis,
-  #|     "__moontownGoldenValleyCameraArtVersion",
-  #|     { configurable: true, writable: true, value: 3 },
-  #|   );
-  #|   delete globalThis.__moontownGoldenValleyCanvasSchedule;
-  #|   delete globalThis.__moontownGoldenValleyCanvasLifecycle;
-  #|   delete globalThis.__moontownGoldenValleyRender;
-  #|   delete globalThis.__moontownStopGoldenValleyCanvas;
-  #|   delete globalThis.__moontownGoldenValleyKeys;
-  #|   delete globalThis.__moontownGoldenValleyAnimation;
-  #|   delete globalThis.__moontownPlayerWalkKeys;
-  #|   globalThis.__moontownCanvasFrameTimingTest = harness;
-  #| }
+fn canvas_frame_test_install_harness(with_canvas : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_with_canvas : @bridge.V) => {
+        let v_bucket : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_gradient : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v__test_context : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_context : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v__test_canvas : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("document"),
+          @bridge.value("HTMLCanvasElement"),
+          @bridge.value("CanvasRenderingContext2D"),
+          @bridge.value("requestAnimationFrame"),
+          @bridge.value("cancelAnimationFrame"),
+          @bridge.value("addEventListener"),
+          @bridge.value("removeEventListener"),
+          @bridge.value("matchMedia"),
+          @bridge.value("__townReducedMotion"),
+          @bridge.value("__moontownGoldenValleyCamera"),
+          @bridge.value("__moontownGoldenValleyCameraArtVersion"),
+          @bridge.value("__moontownGoldenValleyCanvasSchedule"),
+          @bridge.value("__moontownGoldenValleyCanvasLifecycle"),
+          @bridge.value("__moontownGoldenValleyRender"),
+          @bridge.value("__moontownStopGoldenValleyCanvas"),
+          @bridge.value("__moontownGoldenValleyKeys"),
+          @bridge.value("__moontownGoldenValleyAnimation"),
+          @bridge.value("__moontownPlayerWalkKeys"),
+          @bridge.value("__wenyuReferenceIntersections"),
+          @bridge.value("__wenyuReferenceIntersectionsValidated"),
+          @bridge.value("__wenyuReferenceIntersectionPreviewGraphValidated"),
+        ])
+        let v_descriptors : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ],
+        )
+        @bridge.remove(@bridge.global("globalThis"), "__townReducedMotion")
+        |> ignore
+        let v_callbacks : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_global_listeners : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [],
+        )
+        v_bucket.val = @bridge.value((v_table : @bridge.V, v_name : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(@bridge.call(v_table, "has", [v_name])),
+              ),
+            ) {
+            @bridge.call(v_table, "set", [
+              v_name,
+              @bridge.construct(@bridge.global("Set"), []),
+            ])
+            |> ignore
+          }
+          return @bridge.call(v_table, "get", [v_name])
+        })
+        v_gradient.val = @bridge.object([
+          ("addColorStop", @bridge.value(() => @bridge.missing)),
+        ])
+        v__test_context.val = @bridge.factory(_ => {
+          let instance_1151 = @bridge.call(@bridge.global("Object"), "create", [
+            @bridge.get(@bridge.global("Object"), "prototype"),
+          ])
+          @bridge.put(
+            instance_1151,
+            "createLinearGradient",
+            @bridge.value(() => { return v_gradient.val }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1151,
+            "createRadialGradient",
+            @bridge.value(() => { return v_gradient.val }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1151,
+            "measureText",
+            @bridge.value(() => {
+              return @bridge.object([("width", @bridge.value(24))])
+            }),
+          )
+          |> ignore
+          instance_1151
+        })
+        v_context.val = @bridge.construct(@bridge.global("Proxy"), [
+          @bridge.construct(v__test_context.val, []),
+          @bridge.object([
+            (
+              "get",
+              @bridge.value((v_target : @bridge.V, v_key : @bridge.V) => {
+                if @bridge.truth(
+                    @bridge.call(@bridge.global("Reflect"), "has", [
+                      v_target, v_key,
+                    ]),
+                  ) {
+                  return @bridge.get(v_target, @bridge.text(v_key))
+                }
+                return @bridge.value(() => @bridge.missing)
+              }),
+            ),
+            (
+              "set",
+              @bridge.value((
+                v_target : @bridge.V,
+                v_key : @bridge.V,
+                v_value : @bridge.V,
+              ) => {
+                @bridge.put(v_target, @bridge.text(v_key), v_value) |> ignore
+                return @bridge.value(true)
+              }),
+            ),
+          ]),
+        ])
+        v__test_canvas.val = @bridge.factory(arguments => {
+          let instance_1537 = @bridge.call(@bridge.global("Object"), "create", [
+            @bridge.get(@bridge.global("Object"), "prototype"),
+          ])
+          @bridge.put(
+            instance_1537,
+            "getContext",
+            @bridge.value((v_kind : @bridge.V) => {
+              return if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.value(@bridge.equal(v_kind, @bridge.value("2d"))),
+                    () => @bridge.get(instance_1537, "contextAvailable"),
+                  ),
+                ) {
+                v_context.val
+              } else {
+                @bridge.null_value
+              }
+            }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1537,
+            "getBoundingClientRect",
+            @bridge.value(() => {
+              return @bridge.object([
+                ("left", @bridge.value(0)),
+                ("top", @bridge.value(0)),
+                ("width", @bridge.value(96)),
+                ("height", @bridge.value(64)),
+              ])
+            }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1537,
+            "addEventListener",
+            @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+              @bridge.call(
+                @bridge.invoke(v_bucket.val, [
+                  @bridge.get(instance_1537, "listeners"),
+                  v_name,
+                ]),
+                "add",
+                [v_callback],
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1537,
+            "removeEventListener",
+            @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+              @bridge.call(
+                @bridge.invoke(v_bucket.val, [
+                  @bridge.get(instance_1537, "listeners"),
+                  v_name,
+                ]),
+                "delete",
+                [v_callback],
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          )
+          |> ignore
+          @bridge.put(
+            instance_1537,
+            "dispatchEvent",
+            @bridge.value(() => @bridge.missing),
+          )
+          |> ignore
+          @bridge.invoke(
+            @bridge.value(() => {
+              @bridge.put(instance_1537, "clientWidth", @bridge.value(96))
+              |> ignore
+              @bridge.put(instance_1537, "clientHeight", @bridge.value(64))
+              |> ignore
+              @bridge.put(instance_1537, "width", @bridge.value(96)) |> ignore
+              @bridge.put(instance_1537, "height", @bridge.value(64)) |> ignore
+              @bridge.put(instance_1537, "dataset", @bridge.object([]))
+              |> ignore
+              @bridge.put(instance_1537, "isConnected", @bridge.value(true))
+              |> ignore
+              @bridge.put(
+                instance_1537,
+                "contextAvailable",
+                @bridge.value(true),
+              )
+              |> ignore
+              @bridge.put(
+                instance_1537,
+                "listeners",
+                @bridge.construct(@bridge.global("Map"), []),
+              )
+              |> ignore
+              @bridge.missing
+            }),
+            arguments,
+          )
+          |> ignore
+          instance_1537
+        })
+        let v_motion : @bridge.V = {
+          let object_2246 = @bridge.object([])
+          @bridge.put(object_2246, "matches", @bridge.value(false)) |> ignore
+          @bridge.put(
+            object_2246,
+            "listeners",
+            @bridge.construct(@bridge.global("Set"), []),
+          )
+          |> ignore
+          @bridge.put(
+            object_2246,
+            "addEventListener",
+            @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_name, @bridge.value("change"))),
+                ) {
+                @bridge.call(@bridge.get(object_2246, "listeners"), "add", [
+                  v_callback,
+                ])
+                |> ignore
+              }
+              @bridge.missing
+            }),
+          )
+          |> ignore
+          @bridge.put(
+            object_2246,
+            "removeEventListener",
+            @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_name, @bridge.value("change"))),
+                ) {
+                @bridge.call(@bridge.get(object_2246, "listeners"), "delete", [
+                  v_callback,
+                ])
+                |> ignore
+              }
+              @bridge.missing
+            }),
+          )
+          |> ignore
+          object_2246
+        }
+        let v_harness : @bridge.V = @bridge.object([
+          ("descriptors", v_descriptors),
+          ("callbacks", v_callbacks),
+          ("globalListeners", v_global_listeners),
+          ("motion", v_motion),
+          ("TestCanvas", v__test_canvas.val),
+          ("nextRaf", @bridge.value(0)),
+          ("canvas", @bridge.null_value),
+          ("lastCanvas", @bridge.null_value),
+        ])
+        if @bridge.truth(v_with_canvas) {
+          @bridge.put(
+            v_harness,
+            "canvas",
+            @bridge.construct(v__test_canvas.val, []),
+          )
+          |> ignore
+          @bridge.put(v_harness, "lastCanvas", @bridge.get(v_harness, "canvas"))
+          |> ignore
+        }
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("HTMLCanvasElement"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            ("value", v__test_canvas.val),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("CanvasRenderingContext2D"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            ("value", v__test_context.val),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("document"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.object([
+                ("hidden", @bridge.value(false)),
+                (
+                  "getElementById",
+                  @bridge.value((v_id : @bridge.V) => {
+                    return if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(
+                            v_id,
+                            @bridge.value("energy-valley-canvas"),
+                          ),
+                        ),
+                      ) {
+                      @bridge.get(v_harness, "canvas")
+                    } else {
+                      @bridge.null_value
+                    }
+                  }),
+                ),
+                (
+                  "querySelector",
+                  @bridge.value(() => { return @bridge.null_value }),
+                ),
+                ("addEventListener", @bridge.value(() => @bridge.missing)),
+              ]),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("requestAnimationFrame"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_callback : @bridge.V) => {
+                let v_id : @bridge.V = @bridge.put(
+                  v_harness,
+                  "nextRaf",
+                  @bridge.add(
+                    @bridge.get(v_harness, "nextRaf"),
+                    @bridge.value(1),
+                  ),
+                )
+                @bridge.call(v_callbacks, "set", [v_id, v_callback]) |> ignore
+                return v_id
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("cancelAnimationFrame"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_id : @bridge.V) => {
+                @bridge.call(v_callbacks, "delete", [v_id]) |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("addEventListener"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+                @bridge.call(
+                  @bridge.invoke(v_bucket.val, [v_global_listeners, v_name]),
+                  "add",
+                  [v_callback],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("removeEventListener"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.value((v_name : @bridge.V, v_callback : @bridge.V) => {
+                @bridge.call(
+                  @bridge.invoke(v_bucket.val, [v_global_listeners, v_name]),
+                  "delete",
+                  [v_callback],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("matchMedia"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            ("value", @bridge.value(() => { return v_motion })),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("__moontownGoldenValleyCamera"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              @bridge.object([
+                ("x", @bridge.value(1792)),
+                ("y", @bridge.value(3200)),
+                ("z", @bridge.value(0.5)),
+              ]),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("__moontownGoldenValleyCameraArtVersion"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            ("value", @bridge.value(3)),
+          ]),
+        ])
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCanvasSchedule",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCanvasLifecycle",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyRender",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownStopGoldenValleyCanvas",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyKeys",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyAnimation",
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__moontownPlayerWalkKeys")
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+          v_harness,
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(with_canvas)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn canvas_frame_test_flush_next_animation_frame() -> Bool =
-  #| () => {
-  #|   const callbacks = globalThis.__moontownCanvasFrameTimingTest?.callbacks;
-  #|   const next = callbacks?.entries().next().value;
-  #|   if (!next) return false;
-  #|   callbacks.delete(next[0]);
-  #|   next[1](0);
-  #|   return true;
-  #| }
+fn canvas_frame_test_flush_next_animation_frame() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_callbacks : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_next : Ref[@bridge.V] = Ref(@bridge.missing)
+      v_callbacks.val = @bridge.get(
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        ),
+        "callbacks",
+      )
+      v_next.val = @bridge.get(
+        @bridge.method_if(
+          @bridge.method_if(v_callbacks.val, "entries", []),
+          "next",
+          [],
+        ),
+        "value",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_next.val))) {
+        return @bridge.value(false)
+      }
+      @bridge.call(v_callbacks.val, "delete", [
+        @bridge.get(v_next.val, @bridge.text(@bridge.value(0))),
+      ])
+      |> ignore
+      @bridge.call(v_next.val, @bridge.text(@bridge.value(1)), [
+        @bridge.value(0),
+      ])
+      |> ignore
+      return @bridge.value(true)
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_pending_animation_frames() -> Int32 =
-  #| () => globalThis.__moontownCanvasFrameTimingTest?.callbacks.size ?? 0
+fn canvas_frame_test_pending_animation_frames() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownCanvasFrameTimingTest",
+            ),
+            "callbacks",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_set_canvas_present(present : Bool) -> Unit =
-  #| present => {
-  #|   const harness = globalThis.__moontownCanvasFrameTimingTest;
-  #|   if (!harness) return;
-  #|   if (!present) {
-  #|     if (harness.canvas) {
-  #|       harness.canvas.isConnected = false;
-  #|       harness.lastCanvas = harness.canvas;
-  #|       harness.canvas = null;
-  #|     }
-  #|     return;
-  #|   }
-  #|   if (!harness.canvas) {
-  #|     harness.canvas = new harness.TestCanvas();
-  #|     harness.lastCanvas = harness.canvas;
-  #|   }
-  #| }
+fn canvas_frame_test_set_canvas_present(present : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_present : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_present))) {
+          if @bridge.truth(@bridge.get(v_harness, "canvas")) {
+            @bridge.put(
+              @bridge.get(v_harness, "canvas"),
+              "isConnected",
+              @bridge.value(false),
+            )
+            |> ignore
+            @bridge.put(
+              v_harness,
+              "lastCanvas",
+              @bridge.get(v_harness, "canvas"),
+            )
+            |> ignore
+            @bridge.put(v_harness, "canvas", @bridge.null_value) |> ignore
+          }
+          return @bridge.missing
+        }
+        if @bridge.truth(
+            @bridge.value(!@bridge.truth(@bridge.get(v_harness, "canvas"))),
+          ) {
+          @bridge.put(
+            v_harness,
+            "canvas",
+            @bridge.construct(@bridge.get(v_harness, "TestCanvas"), []),
+          )
+          |> ignore
+          @bridge.put(v_harness, "lastCanvas", @bridge.get(v_harness, "canvas"))
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(present)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn canvas_frame_test_set_context_available(
-  available : Bool,
-) -> Unit =
-  #| available => {
-  #|   const canvas = globalThis.__moontownCanvasFrameTimingTest?.canvas;
-  #|   if (canvas) canvas.contextAvailable = available;
-  #| }
+fn canvas_frame_test_set_context_available(available : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_available : @bridge.V) => {
+        let v_canvas : Ref[@bridge.V] = Ref(@bridge.missing)
+        v_canvas.val = @bridge.get(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__moontownCanvasFrameTimingTest",
+          ),
+          "canvas",
+        )
+        if @bridge.truth(v_canvas.val) {
+          @bridge.put(v_canvas.val, "contextAvailable", v_available) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(available)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn canvas_frame_test_retains_render_closure() -> Bool =
-  #| () => {
-  #|   const lifecycle = globalThis.__moontownGoldenValleyCanvasLifecycle;
-  #|   const schedule = globalThis.__moontownGoldenValleyCanvasSchedule;
-  #|   return typeof globalThis.__moontownGoldenValleyRender === "function" ||
-  #|     typeof lifecycle?.render === "function" ||
-  #|     typeof schedule?.pending === "function";
-  #| }
+fn canvas_frame_test_retains_render_closure() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_lifecycle : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownGoldenValleyCanvasLifecycle",
+      )
+      let v_schedule : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownGoldenValleyCanvasSchedule",
+      )
+      return @bridge.alternative(
+        @bridge.alternative(
+          @bridge.value(
+            @bridge.equal(
+              @bridge.value(
+                @bridge.kind(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__moontownGoldenValleyRender",
+                  ),
+                ),
+              ),
+              @bridge.value("function"),
+            ),
+          ),
+          () => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.get(v_lifecycle, "render"))),
+                @bridge.value("function"),
+              ),
+            )
+          },
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.value(@bridge.kind(@bridge.get(v_schedule, "pending"))),
+              @bridge.value("function"),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_has_canvas_lifecycle() -> Bool =
-  #| () => Boolean(globalThis.__moontownGoldenValleyCanvasLifecycle)
+fn canvas_frame_test_has_canvas_lifecycle() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.invoke(@bridge.global("Boolean"), [
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownGoldenValleyCanvasLifecycle",
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_install_intersection_preview() -> Unit =
-  #| () => {
-  #|   globalThis.__wenyuReferenceIntersectionsValidated = false;
-  #|   globalThis.__wenyuReferenceIntersectionPreviewGraphValidated = true;
-  #|   globalThis.__wenyuReferenceIntersections = {
-  #|     schema: "moontown.wenyu_reference_intersections.v2",
-  #|     runtimeEligible: false,
-  #|     previewGraph: {
-  #|       method: "exact-seed 8-neighbor source-skeleton geodesics, unique-segment union, degree-not-two routing-node compression",
-  #|       metrics: {
-  #|         nodes: 145,
-  #|         routingNodes: 38,
-  #|         totalGraphNodes: 183,
-  #|         edges: 216,
-  #|         components: 1,
-  #|         cycleRank: 34,
-  #|         terminalsOmitted: 160,
-  #|         unrepresentedVerifiedArms: 193,
-  #|         bridges: 5,
-  #|         bridgeEvidenceVertices: 66,
-  #|         bridgeSpanVertices: 68,
-  #|         sourceSegments: 14141,
-  #|         enclosedBlocks: 34,
-  #|         waterConflicts: 0,
-  #|       },
-  #|       routingNodes: Array.from({ length: 38 }, (_, index) => ({ index })),
-  #|       edges: Array.from({ length: 216 }, (_, index) => ({
-  #|         pathMillis: [[0, index], [100, index]],
-  #|         confidence: "high",
-  #|         bridgeSpans: [],
-  #|       })),
-  #|     },
-  #|   };
-  #| }
+fn canvas_frame_test_install_intersection_preview() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceIntersectionsValidated",
+          @bridge.value(false),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceIntersectionPreviewGraphValidated",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceIntersections",
+          @bridge.object([
+            (
+              "schema",
+              @bridge.value("moontown.wenyu_reference_intersections.v2"),
+            ),
+            ("runtimeEligible", @bridge.value(false)),
+            (
+              "previewGraph",
+              @bridge.object([
+                (
+                  "method",
+                  @bridge.value(
+                    "exact-seed 8-neighbor source-skeleton geodesics, unique-segment union, degree-not-two routing-node compression",
+                  ),
+                ),
+                (
+                  "metrics",
+                  @bridge.object([
+                    ("nodes", @bridge.value(145)),
+                    ("routingNodes", @bridge.value(38)),
+                    ("totalGraphNodes", @bridge.value(183)),
+                    ("edges", @bridge.value(216)),
+                    ("components", @bridge.value(1)),
+                    ("cycleRank", @bridge.value(34)),
+                    ("terminalsOmitted", @bridge.value(160)),
+                    ("unrepresentedVerifiedArms", @bridge.value(193)),
+                    ("bridges", @bridge.value(5)),
+                    ("bridgeEvidenceVertices", @bridge.value(66)),
+                    ("bridgeSpanVertices", @bridge.value(68)),
+                    ("sourceSegments", @bridge.value(14141)),
+                    ("enclosedBlocks", @bridge.value(34)),
+                    ("waterConflicts", @bridge.value(0)),
+                  ]),
+                ),
+                (
+                  "routingNodes",
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.object([("length", @bridge.value(38))]),
+                    @bridge.value((_v__ : @bridge.V, v_index : @bridge.V) => {
+                      @bridge.object([("index", v_index)])
+                    }),
+                  ]),
+                ),
+                (
+                  "edges",
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.object([("length", @bridge.value(216))]),
+                    @bridge.value((_v__ : @bridge.V, v_index : @bridge.V) => {
+                      @bridge.object([
+                        (
+                          "pathMillis",
+                          @bridge.list([
+                            @bridge.list([@bridge.value(0), v_index]),
+                            @bridge.list([@bridge.value(100), v_index]),
+                          ]),
+                        ),
+                        ("confidence", @bridge.value("high")),
+                        ("bridgeSpans", @bridge.list([])),
+                      ])
+                    }),
+                  ]),
+                ),
+              ]),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn canvas_frame_test_input_is_camera_only() -> Bool =
-  #| () => globalThis.__moontownGoldenValleyCanvasLifecycle?.cameraOnly === true
+fn canvas_frame_test_input_is_camera_only() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownGoldenValleyCanvasLifecycle",
+            ),
+            "cameraOnly",
+          ),
+          @bridge.value(true),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_player_walk_keys_installed() -> Bool =
-  #| () => globalThis.__moontownPlayerWalkKeys === true
+fn canvas_frame_test_player_walk_keys_installed() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.get(@bridge.global("globalThis"), "__moontownPlayerWalkKeys"),
+          @bridge.value(true),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_released_backing_pixels() -> Int32 =
-  #| () => {
-  #|   const canvas = globalThis.__moontownCanvasFrameTimingTest?.lastCanvas;
-  #|   return (canvas?.width ?? 0) * (canvas?.height ?? 0);
-  #| }
+fn canvas_frame_test_released_backing_pixels() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_canvas : @bridge.V = @bridge.get(
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        ),
+        "lastCanvas",
+      )
+      return @bridge.value(
+        @bridge.number(
+          @bridge.or_else(@bridge.get(v_canvas, "width"), () => @bridge.value(0)),
+        ) *
+        @bridge.number(
+          @bridge.or_else(@bridge.get(v_canvas, "height"), () => {
+            @bridge.value(0)
+          }),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_owned_canvas_listener_count() -> Int32 =
-  #| () => {
-  #|   const canvas = globalThis.__moontownCanvasFrameTimingTest?.lastCanvas;
-  #|   if (!canvas) return 0;
-  #|   let count = 0;
-  #|   for (const listeners of canvas.listeners.values()) count += listeners.size;
-  #|   return count;
-  #| }
+fn canvas_frame_test_owned_canvas_listener_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_canvas : @bridge.V = @bridge.get(
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        ),
+        "lastCanvas",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_canvas))) {
+        return @bridge.value(0)
+      }
+      let mut v_count : @bridge.V = @bridge.value(0)
+      for
+        item_125 in @bridge.entries(
+          @bridge.call(@bridge.get(v_canvas, "listeners"), "values", []),
+        ) {
+        let v_listeners : @bridge.V = item_125
+        ({
+          v_count = @bridge.add(v_count, @bridge.get(v_listeners, "size"))
+          v_count
+        })
+        |> ignore
+      }
+      return v_count
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_motion_listener_count() -> Int32 =
-  #| () => globalThis.__moontownCanvasFrameTimingTest?.motion.listeners.size ?? 0
+fn canvas_frame_test_motion_listener_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__moontownCanvasFrameTimingTest",
+              ),
+              "motion",
+            ),
+            "listeners",
+          ),
+          "size",
+        ),
+        () => @bridge.value(0),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn canvas_frame_test_remove_harness() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownCanvasFrameTimingTest;
-  #|   if (!harness) return;
-  #|   globalThis.__moontownStopGoldenValleyCanvas?.(true);
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) {
-  #|       Object.defineProperty(globalThis, name, descriptor);
-  #|     } else {
-  #|       delete globalThis[name];
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownCanvasFrameTimingTest;
-  #| }
+fn canvas_frame_test_remove_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        @bridge.method_if(
+          @bridge.global("globalThis"),
+          "__moontownStopGoldenValleyCanvas",
+          [@bridge.value(true)],
+        )
+        |> ignore
+        for item_151 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_162 : @bridge.V = item_151
+          let v_name : @bridge.V = @bridge.get(group_162, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_162, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownCanvasFrameTimingTest",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn canvas_frame_test_snapshot(

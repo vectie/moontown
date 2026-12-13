@@ -1,3 +1,23 @@
+.communication-hall-interior {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  background: #101b1b;
+  color: #edf8f2;
+}
+.communication-hall-interior-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-inline: 12px;
+  border-bottom: 1px solid #35504a;
+  font-size: .875rem;
+}
+.communication-hall-interior-header .building-interior-exit { min-height: 32px; }
+.communication-hall-work { margin-inline-start: auto; }
+.communication-hall-frame { width: 100%; height: 100%; border: 0; }
+
 .building-interior-layer {
   position: relative;
   min-height: 100vh;

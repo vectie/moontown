@@ -1,0 +1,12 @@
+{
+  "name": "tool_js",
+  "path": "assets/templates/books/app-tool-book/app/tool.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,6 +1,21 @@
 ///|
-extern "js" fn landmark_projection_manifest() -> String =
-  #| () => process.getBuiltinModule('fs').readFileSync('../landmark-studio/web/town-projections/manifest.json', 'utf8')
+fn landmark_projection_manifest() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [
+          @bridge.value("../landmark-studio/web/town-projections/manifest.json"),
+          @bridge.value("utf8"),
+        ],
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #derive(FromJson)

@@ -97,31 +97,127 @@ fn wenyu_rigid_scene_active() -> Bool {
 
 ///|
 /// Production outdoor presentation; explicit historical reviews remain opt-in.
-extern "js" fn wenyu_scene_default_requested() -> Bool =
-  #| () => {
-  #|   if (!globalThis.location) return false;
-  #|   const p = new URLSearchParams(globalThis.location.search || '');
-  #|   return !p.has('road-trial') && !p.has('registration-review');
-  #| }
+fn wenyu_scene_default_requested() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+            ),
+          ),
+        ) {
+        return @bridge.value(false)
+      }
+      let v_p : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [
+          @bridge.alternative(
+            @bridge.get(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+              "search",
+            ),
+            () => @bridge.value(""),
+          ),
+        ],
+      )
+      return @bridge.and_then(
+        @bridge.value(
+          !@bridge.truth(
+            @bridge.call(v_p, "has", [@bridge.value("road-trial")]),
+          ),
+        ),
+        () => {
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.call(v_p, "has", [@bridge.value("registration-review")]),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// Fetch transport only; all scene parsing, placement and movement are MoonBit.
-extern "js" fn wenyu_scene_input() -> String =
-  #| () => {
-  #|   let state = globalThis.__wenyuRigidSceneTransport;
-  #|   if (!state) {
-  #|     state = { status: 'loading', text: '' };
-  #|     globalThis.__wenyuRigidSceneTransport = state;
-  #|     fetch('tilemap/wenyu-bank-scene-v2.json').then(response => {
-  #|       if (!response.ok) throw new Error('Scene data unavailable');
-  #|       return response.text();
-  #|     }).then(text => {
-  #|       state.text = text; state.status = 'ready';
-  #|       globalThis.__moontownGoldenValleyRender?.('rigid-scene');
-  #|     }).catch(() => { state.status = 'error'; });
-  #|   }
-  #|   return state.text;
-  #| }
+fn wenyu_scene_input() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let mut v_state : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__wenyuRigidSceneTransport",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_state))) {
+        ({
+          v_state = @bridge.object([
+            ("status", @bridge.value("loading")),
+            ("text", @bridge.value("")),
+          ])
+          v_state
+        })
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuRigidSceneTransport",
+          v_state,
+        )
+        |> ignore
+        @bridge.call(
+          @bridge.call(
+            @bridge.call(
+              @bridge.invoke(@bridge.global("fetch"), [
+                @bridge.value("tilemap/wenyu-bank-scene-v2.json"),
+              ]),
+              "then",
+              [
+                @bridge.value((v_response : @bridge.V) => {
+                  if @bridge.truth(
+                      @bridge.value(
+                        !@bridge.truth(@bridge.get(v_response, "ok")),
+                      ),
+                    ) {
+                    return @bridge.throw_error(
+                      @bridge.construct(@bridge.global("Error"), [
+                        @bridge.value("Scene data unavailable"),
+                      ]),
+                    )
+                  }
+                  return @bridge.call(v_response, "text", [])
+                }),
+              ],
+            ),
+            "then",
+            [
+              @bridge.value((v_text : @bridge.V) => {
+                @bridge.put(v_state, "text", v_text) |> ignore
+                @bridge.put(v_state, "status", @bridge.value("ready")) |> ignore
+                @bridge.method_if(
+                  @bridge.global("globalThis"),
+                  "__moontownGoldenValleyRender",
+                  [@bridge.value("rigid-scene")],
+                )
+                |> ignore
+                @bridge.missing
+              }),
+            ],
+          ),
+          "catch",
+          [
+            @bridge.value(() => {
+              @bridge.put(v_state, "status", @bridge.value("error")) |> ignore
+              @bridge.missing
+            }),
+          ],
+        )
+        |> ignore
+      }
+      return @bridge.get(v_state, "text")
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn wenyu_scene_prepare() -> Bool {
@@ -351,18 +447,54 @@ fn wenyu_scene_walkers(
 }
 
 ///|
-extern "js" fn wenyu_scene_line(
+fn wenyu_scene_line(
   context : @dom.CanvasRenderingContext2D,
   ax : Double,
   ay : Double,
   bx : Double,
   by : Double,
   zoom : Double,
-) -> Unit =
-  #| (context,ax,ay,bx,by,zoom)=>{
-  #|   context.save();context.beginPath();context.moveTo(ax,ay);context.lineTo(bx,by);
-  #|   context.strokeStyle='#e9e1ce';context.lineWidth=12*zoom;context.lineCap='round';context.stroke();context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_ax : @bridge.V,
+        v_ay : @bridge.V,
+        v_bx : @bridge.V,
+        v_by : @bridge.V,
+        v_zoom : @bridge.V,
+      ) => {
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "moveTo", [v_ax, v_ay]) |> ignore
+        @bridge.call(v_context, "lineTo", [v_bx, v_by]) |> ignore
+        @bridge.put(v_context, "strokeStyle", @bridge.value("#e9e1ce"))
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          @bridge.value(
+            @bridge.number(@bridge.value(12)) * @bridge.number(v_zoom),
+          ),
+        )
+        |> ignore
+        @bridge.put(v_context, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(ax),
+        @bridge.value(ay),
+        @bridge.value(bx),
+        @bridge.value(by),
+        @bridge.value(zoom),
+      ],
+    ),
+  )
+}
 
 ///|
 fn wenyu_scene_draw_access(

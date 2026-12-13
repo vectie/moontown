@@ -1,0 +1,25 @@
+{
+  "name": "check_map_editor_mjs",
+  "path": "scripts/check-map-editor.mjs",
+  "imports": [
+    {
+      "source": "./check-map-editor-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

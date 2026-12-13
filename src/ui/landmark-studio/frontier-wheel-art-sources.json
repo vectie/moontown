@@ -5,8 +5,8 @@
   "src/ui/landmark-studio/web/district-studies.json": "a6c19590ed800007848db0732b8ac379f220cfcd04abe550649bc20b837b4268",
   "src/ui/landmark-studio/web/region-anchors.json": "9f3fcfc44535552cad13f38dbbb1563ad496f7d0e711578b074b03ba1acfe1fe",
   "src/ui/landmark-studio/web/region-context.bin": "fb8f62bba3f90a0b96ea678f28e79a24afddc5fe510e8db12286b8468a385297",
-  "src/ui/landmark-studio/web/region-projections.json": "0c4ea69449bd218e3d972dfa3b81d5e033f52da5f0468323f904560970aaf910",
-  "src/ui/landmark-studio/web/town-projections/manifest.json": "46a02c03ac0bb46cbf2748a31c159068c3b5c6801c3d7e5125f5c61cb4a5a027",
+  "src/ui/landmark-studio/web/region-projections.json": "75b15f21e54f149d6e66ba1b479cd70b116e39132e254f9bfc7eb15363a1d625",
+  "src/ui/landmark-studio/web/town-projections/manifest.json": "76495cad5350b0b77ae07ea0217b54ba6bfe3bbeb04903ad336c4d676abde527",
   "src/world_frontier/city.mbt": "a253c607dcf312be14bb6df3eeaf999f3752d6a37270b1a715ab440e892861ca",
   "src/world_frontier/district.mbt": "3f4ed287db60b80bcde2f65e1f610b8983497442feedfcc44c4e162477dec3ee",
   "src/world_frontier/exterior.mbt": "4148dab27bf8d3d6c067abb531b38d3cb855f350aa5fcf9efb0d445e6330b08f",
@@ -14,7 +14,7 @@
   "src/world_frontier/stream.mbt": "e44ebbcb9e0f87e363c2e85730fa2e3995c4146422c84015377fa1d8725eb28a",
   "src/world_frontier/world.mbt": "f1e94c92d1c5609b2e53acf9e29d8a967cbaff659bc3897653310d52fa05318a",
   "src/ui/assets/tilemap/wenyu-frontier-exits.json": "2608c40b1fe4cdcf1e1096cd3f37c56bde9a4b09e0c66b2ccc773aa0b15ac601",
-  "src/ui/rabbita-town/main/frontier_boundary.mbt": "d58977f8940e0ec71a453677cdae0de98b39b33b1da933efa570f9b17ed459ef",
-  "src/ui/rabbita-town/main/frontier_navigation.mbt": "3d1a6085732c0d44bb3a6ff91b47e6be67dc000669b274192b9f95be8e42ec9f",
-  "src/ui/rabbita-town/main/frontier_scene.mbt": "a01182efc03d500584516c35f3acd172dc188c93a842a4a2142929d3788c1733"
+  "src/ui/rabbita-town/main/frontier_boundary.mbt": "631baa8824b3c1a3be40c10bba6c5aae6020aebbb842739a68731b676ea3abb4",
+  "src/ui/rabbita-town/main/frontier_navigation.mbt": "c50262be48e042077181d6d061b005af4957db828b9ada05e3c96883ec39daf3",
+  "src/ui/rabbita-town/main/frontier_scene.mbt": "f00b1b72629a5d08f1414e0031b5e74f63f399fa2956f06811987c012176634d"
 }

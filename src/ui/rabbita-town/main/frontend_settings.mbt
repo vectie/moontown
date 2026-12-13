@@ -4,13 +4,46 @@
 
 ///|
 /// fallback when no runtime snapshot exists.
-extern "js" fn frontend_setting_int(key : String, fallback : Int32) -> Int32 =
-  #| (key, fallback) => {
-  #|   try {
-  #|     const parsed = JSON.parse(globalThis.__moontownSystemSettingsJson || "{}");
-  #|     const value = parsed?.settings?.[key];
-  #|     return Number.isSafeInteger(value) ? value : fallback;
-  #|   } catch (_) {
-  #|     return fallback;
-  #|   }
-  #| }
+fn frontend_setting_int(key : String, fallback : Int32) -> Int32 {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V, v_fallback : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_parsed : @bridge.V = @bridge.call(
+            @bridge.global("JSON"),
+            "parse",
+            [
+              @bridge.alternative(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moontownSystemSettingsJson",
+                ),
+                () => @bridge.value("{}"),
+              ),
+            ],
+          )
+          let v_value : @bridge.V = @bridge.get(
+            @bridge.get(v_parsed, "settings"),
+            @bridge.text(v_key),
+          )
+          return Some(
+            if @bridge.truth(
+                @bridge.call(@bridge.global("Number"), "isSafeInteger", [
+                  v_value,
+                ]),
+              ) {
+              v_value
+            } else {
+              v_fallback
+            },
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return v_fallback
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(fallback)],
+  ).cast()
+}

@@ -1,0 +1,14 @@
+{
+  "name": "traffic_patches_js",
+  "path": "src/ui/landmark-studio/web/traffic-patches.js",
+  "imports": [],
+  "exports": [
+    "makeTrafficPatches"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

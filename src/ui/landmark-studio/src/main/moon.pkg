@@ -1,4 +1,5 @@
 import {
+  "moonbit-community/rabbita/js",
   "vectie/wenyu-landmark-studio/models",
 }
 

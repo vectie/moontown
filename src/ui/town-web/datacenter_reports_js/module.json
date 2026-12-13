@@ -1,0 +1,14 @@
+{
+  "name": "datacenter_reports_js",
+  "path": "src/ui/landmark-studio/web/datacenter-reports.js",
+  "imports": [],
+  "exports": [
+    "initReports"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

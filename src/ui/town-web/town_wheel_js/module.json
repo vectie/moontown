@@ -1,0 +1,12 @@
+{
+  "name": "town_wheel_js",
+  "path": "src/ui/landmark-studio/web/town-wheel.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

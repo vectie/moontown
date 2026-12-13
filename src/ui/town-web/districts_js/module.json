@@ -1,0 +1,62 @@
+{
+  "name": "districts_js",
+  "path": "src/ui/landmark-studio/web/districts.js",
+  "imports": [
+    {
+      "source": "./scene-resolution.js",
+      "items": {
+        "compactGraphics": "compactGraphics",
+        "resizeScene": "resizeScene",
+        "shadowSize": "shadowSize"
+      }
+    },
+    {
+      "source": "./scene-life.js",
+      "items": {
+        "streetLife": "streetLife",
+        "runStreet": "runStreet"
+      }
+    },
+    {
+      "source": "./district-facades.js",
+      "items": {
+        "decodeStudyRing": "decodeStudyRing",
+        "facadePlan": "facadePlan",
+        "elevation": "elevation",
+        "buildingBands": "buildingBands",
+        "solarRows": "solarRows"
+      }
+    },
+    {
+      "source": "./street-motion.js",
+      "items": {
+        "frontage": "frontage"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "viewerIcon": "viewerIcon"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "T": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

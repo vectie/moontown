@@ -1,7 +1,22 @@
 ///|
 #cfg(target="js")
-extern "js" fn read_design_fixture(name : String) -> String =
-  #| name => process.getBuiltinModule('fs').readFileSync('../assets/tilemap/' + name, 'utf8')
+fn read_design_fixture(name : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_name : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [
+          @bridge.add(@bridge.value("../assets/tilemap/"), v_name),
+          @bridge.value("utf8"),
+        ],
+      )
+    }),
+    [@bridge.value(name)],
+  ).cast()
+}
 
 ///|
 test "identity and mesh boundary splitting preserve endpoints" {

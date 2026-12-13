@@ -1,0 +1,33 @@
+{
+  "name": "scene_life_js",
+  "path": "src/ui/landmark-studio/web/scene-life.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "T": "*"
+      }
+    },
+    {
+      "source": "./street-motion.js",
+      "items": {
+        "lane": "lane",
+        "sample": "sample",
+        "traffic": "traffic"
+      }
+    }
+  ],
+  "exports": [
+    "mobileStudy",
+    "modelRoads",
+    "streetLife",
+    "runStreet",
+    "fixtureLights"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

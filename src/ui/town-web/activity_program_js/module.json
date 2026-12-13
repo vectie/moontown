@@ -1,0 +1,27 @@
+{
+  "name": "activity_program_js",
+  "path": "src/ui/rabbita-town/activity-program.js",
+  "imports": [
+    {
+      "source": "./coffee-auth.js",
+      "items": {
+        "coffeeAuth": "coffeeAuth"
+      }
+    }
+  ],
+  "exports": [
+    "cstInput",
+    "cstMillis",
+    "applicationPayload",
+    "launchPayload",
+    "createLaunchIntent",
+    "launchAvailability",
+    "launchPreviewRows"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

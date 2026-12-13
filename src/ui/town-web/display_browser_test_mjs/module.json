@@ -1,0 +1,65 @@
+{
+  "name": "display_browser_test_mjs",
+  "path": "src/ui/coffee-display/display-browser.test.mjs",
+  "imports": [
+    {
+      "source": "./display-browser-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:http",
+      "items": {
+        "createServer": "createServer"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "mkdir": "mkdir",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "resolve": "resolve",
+        "extname": "extname",
+        "sep": "sep"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

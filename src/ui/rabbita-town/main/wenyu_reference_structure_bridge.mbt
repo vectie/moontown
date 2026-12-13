@@ -25,15 +25,92 @@ priv enum EnergyValleyStructureKind {
 }
 
 ///|
-extern "js" fn reference_building_snapshot_ready() -> Bool =
-  #| () => ["moontown.wenyu_reference_buildings.v4", "moontown.wenyu_reference_building_anchors.v1"].includes(globalThis.__wenyuReferenceBuildings?.schema) && globalThis.__wenyuReferenceBuildings?.tileGrid?.width === 256 && globalThis.__wenyuReferenceBuildings?.tileGrid?.height === 144
+fn reference_building_snapshot_ready() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.and_then(
+          @bridge.call(
+            @bridge.list([
+              @bridge.value("moontown.wenyu_reference_buildings.v4"),
+              @bridge.value("moontown.wenyu_reference_building_anchors.v1"),
+            ]),
+            "includes",
+            [
+              @bridge.get(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__wenyuReferenceBuildings",
+                ),
+                "schema",
+              ),
+            ],
+          ),
+          () => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__wenyuReferenceBuildings",
+                    ),
+                    "tileGrid",
+                  ),
+                  "width",
+                ),
+                @bridge.value(256),
+              ),
+            )
+          },
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.global("globalThis"),
+                    "__wenyuReferenceBuildings",
+                  ),
+                  "tileGrid",
+                ),
+                "height",
+              ),
+              @bridge.value(144),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn reference_building_code_at(
-  grid_x : Int32,
-  grid_y : Int32,
-) -> String =
-  #| (gridX, gridY) => globalThis.__wenyuReferenceBuildings?.labelRows?.[gridY]?.[gridX] || ""
+fn reference_building_code_at(grid_x : Int32, grid_y : Int32) -> String {
+  @bridge.invoke(
+    @bridge.value((v_grid_x : @bridge.V, v_grid_y : @bridge.V) => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__wenyuReferenceBuildings",
+              ),
+              "labelRows",
+            ),
+            @bridge.text(v_grid_y),
+          ),
+          @bridge.text(v_grid_x),
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [@bridge.value(grid_x), @bridge.value(grid_y)],
+  ).cast()
+}
 
 ///|
 fn wenyu_reference_building_kind_from_code(

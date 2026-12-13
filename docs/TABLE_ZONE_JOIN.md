@@ -129,7 +129,7 @@ CLI verifier checks actual file reads, source SHA-256 values, both exports,
 nonzero failures with empty stdout, and byte-identical inputs:
 
 ```sh
-python3 scripts/verify-table-zones.py /absolute/path/table_zones.exe /absolute/path/to/source /absolute/evidence-directory
+moon run scripts/verify-table-zones.mbtx -- /absolute/path/table_zones.exe /absolute/path/to/source /absolute/evidence-directory
 ```
 
 This extends the existing Wenyu district/physical-space exploration (Wenyu PRD

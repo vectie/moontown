@@ -80,30 +80,7 @@ async fn main {
   }
   // Temporary frontend probe uses only the app's existing setTitle permission.
   // Read the actual native frame via AT-SPI, then restore the exact manifest.
-  let probe =
-    #|(() => {
-    #| let attempts=0;
-    #| const check=() => {
-    #|  const image=document.querySelector('#hero-art'), track=document.querySelector('#track'), stage=document.querySelector('.display');
-    #|  if(!image?.complete || !image.naturalWidth || !track?.firstElementChild || !stage?.dataset.paused){
-    #|   if(++attempts<100)setTimeout(check,200);return;
-    #|  }
-    #|  const before=track.getBoundingClientRect().left;
-    #|  setTimeout(async()=>{
-    #|   const after=track.getBoundingClientRect().left;
-    #|   const state={viewport:[innerWidth,innerHeight],cover:[image.naturalWidth,image.naturalHeight],source:image.currentSrc,
-    #|    before,after,moved:before-after,paused:stage.dataset.paused,reason:stage.dataset.pauseReason||'',
-    #|    playState:getComputedStyle(track).animationPlayState,nativeBridge:typeof window.lepusa?.invoke==='function',
-    #|    reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,
-    #|    cursorHidden:document.documentElement.dataset.cursorHidden||'',cursor:getComputedStyle(document.querySelector('.slide')).cursor,
-    #|    stylesheet:[...document.querySelectorAll('link[rel=stylesheet]')].map(link=>link.href),
-    #|    revision:[...document.scripts].find(script=>script.src.includes('display-week04-'))?.src||''};
-    #|   await window.lepusa.invoke('window.setTitle',{windowLabel:'main',title:'DISPLAY_QA:'+JSON.stringify(state)});
-    #|  },1600);
-    #| };
-    #| if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,1500),{once:true});
-    #| else setTimeout(check,1500);
-    #|})();
+  let probe = @fs.read_file("src/ui/town-web/pages/coffee-probe.js").text()
   scripts.push(Json::string(probe))
   @fs.write_file(
     receipt + ".manifest-before",

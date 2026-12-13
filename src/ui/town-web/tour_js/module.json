@@ -1,0 +1,12 @@
+{
+  "name": "tour_js",
+  "path": "src/ui/town-web/pages/tour.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

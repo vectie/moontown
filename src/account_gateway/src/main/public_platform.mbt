@@ -158,7 +158,9 @@ async fn PublicPlatform::asset(
 fn platform_storage_scope(session : @account_identity.Session?) -> String {
   match session {
     Some(session) => {
-      let digest = @account_system.account_token_digest(session.context().user_id)
+      let digest = @account_system.account_token_digest(
+        session.context().user_id,
+      )
       let normalized = match digest.strip_prefix("sha256:") {
         Some(raw) => raw.to_owned()
         None => digest
@@ -242,9 +244,10 @@ async fn PublicPlatform::handle(
         "cross-origin-resource-policy": "same-origin",
       })
       conn.write_string(
-        "globalThis.__MOONTOWN_PUBLIC_PLATFORM=true;globalThis.__MOONTOWN_ACCOUNT_SCOPE=" +
-        Json(scope).stringify() +
-        ";",
+        compiled_public_scope.replace(
+          old="\"__MOONTOWN_SCOPE_JSON__\"",
+          new=Json(scope).stringify(),
+        ),
       )
       conn.end_response()
       return

@@ -1,39 +1,308 @@
 ///|
-extern "js" fn install_scene_registration_details() -> Unit =
-  #| () => {
-  #|   const source = globalThis.__moontownEnergyValleyOsmBlockGraph;
-  #|   source.calibration = { rotationDegrees: 22.924436871 };
-  #|   // Slightly different endpoint geometry must not be snapped to the node.
-  #|   source.graph.edges[0].pathMillis = [[10001,10002],[20000,12000],[30000,10000]];
-  #|   source.graph.edges[0].bridgeSpans = [{fromIndex:0,toIndex:2}];
-  #|   source.graph.edges.push({id:'parallel-ab',from:'a',to:'b',confidence:'review',
-  #|     pathMillis:[[10000,10000],[15000,14000],[22000,14500],[30000,10000]],bridgeSpans:[]});
-  #|   source.graph.edges.push({id:'loop-a',from:'a',to:'a',confidence:'medium',
-  #|     pathMillis:[[10000,10000],[8000,10000],[8000,8000],[10000,10000]],bridgeSpans:[]});
-  #|   // Coincident nodes and isolated reviewed points are still distinct.
-  #|   source.points.push({id:'isolated',xMillis:10000,yMillis:10000});
-  #|   source.metrics.intersections = 5;
-  #|   globalThis.__sceneRegistrationTestSource = JSON.stringify(source);
-  #| }
+fn install_scene_registration_details() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_source : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraph",
+        )
+        @bridge.put(
+          v_source,
+          "calibration",
+          @bridge.object([("rotationDegrees", @bridge.value(22.924436871))]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(@bridge.get(v_source, "graph"), "edges"),
+            @bridge.text(@bridge.value(0)),
+          ),
+          "pathMillis",
+          @bridge.list([
+            @bridge.list([@bridge.value(10001), @bridge.value(10002)]),
+            @bridge.list([@bridge.value(20000), @bridge.value(12000)]),
+            @bridge.list([@bridge.value(30000), @bridge.value(10000)]),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(@bridge.get(v_source, "graph"), "edges"),
+            @bridge.text(@bridge.value(0)),
+          ),
+          "bridgeSpans",
+          @bridge.list([
+            @bridge.object([
+              ("fromIndex", @bridge.value(0)),
+              ("toIndex", @bridge.value(2)),
+            ]),
+          ]),
+        )
+        |> ignore
+        @bridge.call(
+          @bridge.get(@bridge.get(v_source, "graph"), "edges"),
+          "push",
+          [
+            @bridge.object([
+              ("id", @bridge.value("parallel-ab")),
+              ("from", @bridge.value("a")),
+              ("to", @bridge.value("b")),
+              ("confidence", @bridge.value("review")),
+              (
+                "pathMillis",
+                @bridge.list([
+                  @bridge.list([@bridge.value(10000), @bridge.value(10000)]),
+                  @bridge.list([@bridge.value(15000), @bridge.value(14000)]),
+                  @bridge.list([@bridge.value(22000), @bridge.value(14500)]),
+                  @bridge.list([@bridge.value(30000), @bridge.value(10000)]),
+                ]),
+              ),
+              ("bridgeSpans", @bridge.list([])),
+            ]),
+          ],
+        )
+        |> ignore
+        @bridge.call(
+          @bridge.get(@bridge.get(v_source, "graph"), "edges"),
+          "push",
+          [
+            @bridge.object([
+              ("id", @bridge.value("loop-a")),
+              ("from", @bridge.value("a")),
+              ("to", @bridge.value("a")),
+              ("confidence", @bridge.value("medium")),
+              (
+                "pathMillis",
+                @bridge.list([
+                  @bridge.list([@bridge.value(10000), @bridge.value(10000)]),
+                  @bridge.list([@bridge.value(8000), @bridge.value(10000)]),
+                  @bridge.list([@bridge.value(8000), @bridge.value(8000)]),
+                  @bridge.list([@bridge.value(10000), @bridge.value(10000)]),
+                ]),
+              ),
+              ("bridgeSpans", @bridge.list([])),
+            ]),
+          ],
+        )
+        |> ignore
+        @bridge.call(@bridge.get(v_source, "points"), "push", [
+          @bridge.object([
+            ("id", @bridge.value("isolated")),
+            ("xMillis", @bridge.value(10000)),
+            ("yMillis", @bridge.value(10000)),
+          ]),
+        ])
+        |> ignore
+        @bridge.put(
+          @bridge.get(v_source, "metrics"),
+          "intersections",
+          @bridge.value(5),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__sceneRegistrationTestSource",
+          @bridge.call(@bridge.global("JSON"), "stringify", [v_source]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn scene_registration_source_unchanged() -> Bool =
-  #| () => JSON.stringify(globalThis.__moontownEnergyValleyOsmBlockGraph) === globalThis.__sceneRegistrationTestSource
+fn scene_registration_source_unchanged() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.call(@bridge.global("JSON"), "stringify", [
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownEnergyValleyOsmBlockGraph",
+            ),
+          ]),
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__sceneRegistrationTestSource",
+          ),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn clear_scene_registration_fixture() -> Unit =
-  #| () => { delete globalThis.__sceneRegistrationTestSource; }
+fn clear_scene_registration_fixture() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__sceneRegistrationTestSource",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn corrupt_scene_registration_fixture(kind : String) -> Unit =
-  #| kind => {
-  #|   const graph = globalThis.__moontownEnergyValleyCartoonRoadGraph;
-  #|   if (kind === 'node') graph.nodes[0].xMillis += 1;
-  #|   if (kind === 'vertex') graph.edges[0].pathMillis[1][0] += 1;
-  #|   if (kind === 'bridge') graph.edges[0].bridgePaths[0][1][0] += 1;
-  #|   if (kind === 'edge') graph.edges.pop();
-  #|   if (kind === 'source') graph.edges[0].sourcePathMillis[1][0] += 1;
-  #| }
+fn corrupt_scene_registration_fixture(kind : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_kind : @bridge.V) => {
+        let v_graph : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyCartoonRoadGraph",
+        )
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_kind, @bridge.value("node"))),
+          ) {
+          @bridge.put(
+            @bridge.get(
+              @bridge.get(v_graph, "nodes"),
+              @bridge.text(@bridge.value(0)),
+            ),
+            "xMillis",
+            @bridge.add(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(v_graph, "nodes"),
+                  @bridge.text(@bridge.value(0)),
+                ),
+                "xMillis",
+              ),
+              @bridge.value(1),
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_kind, @bridge.value("vertex"))),
+          ) {
+          @bridge.put(
+            @bridge.get(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(v_graph, "edges"),
+                  @bridge.text(@bridge.value(0)),
+                ),
+                "pathMillis",
+              ),
+              @bridge.text(@bridge.value(1)),
+            ),
+            @bridge.text(@bridge.value(0)),
+            @bridge.add(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(
+                      @bridge.get(v_graph, "edges"),
+                      @bridge.text(@bridge.value(0)),
+                    ),
+                    "pathMillis",
+                  ),
+                  @bridge.text(@bridge.value(1)),
+                ),
+                @bridge.text(@bridge.value(0)),
+              ),
+              @bridge.value(1),
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_kind, @bridge.value("bridge"))),
+          ) {
+          @bridge.put(
+            @bridge.get(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(v_graph, "edges"),
+                    @bridge.text(@bridge.value(0)),
+                  ),
+                  "bridgePaths",
+                ),
+                @bridge.text(@bridge.value(0)),
+              ),
+              @bridge.text(@bridge.value(1)),
+            ),
+            @bridge.text(@bridge.value(0)),
+            @bridge.add(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(
+                      @bridge.get(
+                        @bridge.get(v_graph, "edges"),
+                        @bridge.text(@bridge.value(0)),
+                      ),
+                      "bridgePaths",
+                    ),
+                    @bridge.text(@bridge.value(0)),
+                  ),
+                  @bridge.text(@bridge.value(1)),
+                ),
+                @bridge.text(@bridge.value(0)),
+              ),
+              @bridge.value(1),
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_kind, @bridge.value("edge"))),
+          ) {
+          @bridge.call(@bridge.get(v_graph, "edges"), "pop", []) |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_kind, @bridge.value("source"))),
+          ) {
+          @bridge.put(
+            @bridge.get(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(v_graph, "edges"),
+                  @bridge.text(@bridge.value(0)),
+                ),
+                "sourcePathMillis",
+              ),
+              @bridge.text(@bridge.value(1)),
+            ),
+            @bridge.text(@bridge.value(0)),
+            @bridge.add(
+              @bridge.get(
+                @bridge.get(
+                  @bridge.get(
+                    @bridge.get(
+                      @bridge.get(v_graph, "edges"),
+                      @bridge.text(@bridge.value(0)),
+                    ),
+                    "sourcePathMillis",
+                  ),
+                  @bridge.text(@bridge.value(1)),
+                ),
+                @bridge.text(@bridge.value(0)),
+              ),
+              @bridge.value(1),
+            ),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(kind)],
+    ),
+  )
+}
 
 ///|
 test "calibration metadata never moves registered geography or simplifies topology" {
@@ -72,45 +341,274 @@ test "source audit detects node drift vertex drift missing edges and bridge drif
 }
 
 ///|
-extern "js" fn install_actual_design_registration_fixture() -> Unit =
-  #| () => {
-  #|   const fs = process.getBuiltinModule('fs');
-  #|   const read = name => JSON.parse(fs.readFileSync('../assets/tilemap/' + name, 'utf8'));
-  #|   globalThis.__moontownEnergyValleyOsmBlockGraph = read('energy-valley-osm-block-graph-v1.json');
-  #|   globalThis.__wenyuReferenceRoadGraph = read('wenyu_reference_roads.json');
-  #|   globalThis.__wenyuReferenceLabels = read('wenyu_reference_labels.json');
-  #|   globalThis.__moontownEnergyValleyOsmBlockGraphValidated = true;
-  #|   globalThis.__sceneRegistrationTestSource = JSON.stringify(globalThis.__moontownEnergyValleyOsmBlockGraph);
-  #|   globalThis.__sceneRegistrationTestDesign = JSON.stringify([globalThis.__wenyuReferenceRoadGraph, globalThis.__wenyuReferenceLabels]);
-  #|   delete globalThis.__moontownEnergyValleyCartoonRoadGraph;
-  #| }
+fn install_actual_design_registration_fixture() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_fs : @bridge.V = @bridge.call(
+          @bridge.global("process"),
+          "getBuiltinModule",
+          [@bridge.value("fs")],
+        )
+        let v_read : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+          @bridge.call(@bridge.global("JSON"), "parse", [
+            @bridge.call(v_fs, "readFileSync", [
+              @bridge.add(@bridge.value("../assets/tilemap/"), v_name),
+              @bridge.value("utf8"),
+            ]),
+          ])
+        })
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraph",
+          @bridge.invoke(v_read, [
+            @bridge.value("energy-valley-osm-block-graph-v1.json"),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_roads.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_labels.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyOsmBlockGraphValidated",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__sceneRegistrationTestSource",
+          @bridge.call(@bridge.global("JSON"), "stringify", [
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownEnergyValleyOsmBlockGraph",
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__sceneRegistrationTestDesign",
+          @bridge.call(@bridge.global("JSON"), "stringify", [
+            @bridge.list([
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__wenyuReferenceRoadGraph",
+              ),
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__wenyuReferenceLabels",
+              ),
+            ]),
+          ]),
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyCartoonRoadGraph",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn actual_design_registration_consistent() -> Bool =
-  #| () => {
-  #|   const graph = globalThis.__moontownEnergyValleyCartoonRoadGraph;
-  #|   const fit = globalThis.__moontownDesignRegistration;
-  #|   const nodes = new Map(graph.nodes.map(node => [node.id, node]));
-  #|   const near = (a, b) => Math.abs(a-b) < 0.000001;
-  #|   return fit.conflictsAfter < fit.conflictsBefore && fit.area >= 0.4 &&
-  #|     graph.registration === 'design-corridor-fit-v1' &&
-  #|     JSON.stringify([globalThis.__wenyuReferenceRoadGraph, globalThis.__wenyuReferenceLabels]) === globalThis.__sceneRegistrationTestDesign &&
-  #|     graph.edges.every(edge => {
-  #|       const from = nodes.get(edge.from), to = nodes.get(edge.to);
-  #|       const a = edge.pathMillis[0], b = edge.pathMillis.at(-1);
-  #|       return near(a[0], from.xMillis) && near(a[1], from.yMillis) && near(b[0], to.xMillis) && near(b[1], to.yMillis) &&
-  #|         edge.sourceVertexIndices.length === edge.sourcePathMillis.length;
-  #|     });
-  #| }
+fn actual_design_registration_consistent() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_nodes : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_graph : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownEnergyValleyCartoonRoadGraph",
+      )
+      let v_fit : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "__moontownDesignRegistration",
+      )
+      v_nodes.val = @bridge.construct(@bridge.global("Map"), [
+        @bridge.call(@bridge.get(v_graph, "nodes"), "map", [
+          @bridge.value((v_node : @bridge.V) => {
+            @bridge.list([@bridge.get(v_node, "id"), v_node])
+          }),
+        ]),
+      ])
+      let v_near : @bridge.V = @bridge.value((v_a : @bridge.V, v_b : @bridge.V) => {
+        @bridge.value(
+          @bridge.compare(
+            @bridge.call(@bridge.global("Math"), "abs", [
+              @bridge.value(@bridge.number(v_a) - @bridge.number(v_b)),
+            ]),
+            @bridge.value(0.000001),
+            "<",
+          ),
+        )
+      })
+      return @bridge.and_then(
+        @bridge.and_then(
+          @bridge.and_then(
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.compare(
+                  @bridge.get(v_fit, "conflictsAfter"),
+                  @bridge.get(v_fit, "conflictsBefore"),
+                  "<",
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_fit, "area"),
+                    @bridge.value(0.4),
+                    ">=",
+                  ),
+                )
+              },
+            ),
+            () => {
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_graph, "registration"),
+                  @bridge.value("design-corridor-fit-v1"),
+                ),
+              )
+            },
+          ),
+          () => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.call(@bridge.global("JSON"), "stringify", [
+                  @bridge.list([
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__wenyuReferenceRoadGraph",
+                    ),
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "__wenyuReferenceLabels",
+                    ),
+                  ]),
+                ]),
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__sceneRegistrationTestDesign",
+                ),
+              ),
+            )
+          },
+        ),
+        () => {
+          @bridge.call(@bridge.get(v_graph, "edges"), "every", [
+            @bridge.value((v_edge : @bridge.V) => {
+              let v_from : Ref[@bridge.V] = Ref(@bridge.missing)
+              let v_to : Ref[@bridge.V] = Ref(@bridge.missing)
+              v_from.val = @bridge.call(v_nodes.val, "get", [
+                @bridge.get(v_edge, "from"),
+              ])
+              v_to.val = @bridge.call(v_nodes.val, "get", [
+                @bridge.get(v_edge, "to"),
+              ])
+              let v_a : @bridge.V = @bridge.get(
+                @bridge.get(v_edge, "pathMillis"),
+                @bridge.text(@bridge.value(0)),
+              )
+              let v_b : @bridge.V = @bridge.call(
+                @bridge.get(v_edge, "pathMillis"),
+                "at",
+                [@bridge.value(-@bridge.number(@bridge.value(1)))],
+              )
+              return @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.invoke(v_near, [
+                        @bridge.get(v_a, @bridge.text(@bridge.value(0))),
+                        @bridge.get(v_from.val, "xMillis"),
+                      ]),
+                      () => {
+                        @bridge.invoke(v_near, [
+                          @bridge.get(v_a, @bridge.text(@bridge.value(1))),
+                          @bridge.get(v_from.val, "yMillis"),
+                        ])
+                      },
+                    ),
+                    () => {
+                      @bridge.invoke(v_near, [
+                        @bridge.get(v_b, @bridge.text(@bridge.value(0))),
+                        @bridge.get(v_to.val, "xMillis"),
+                      ])
+                    },
+                  ),
+                  () => {
+                    @bridge.invoke(v_near, [
+                      @bridge.get(v_b, @bridge.text(@bridge.value(1))),
+                      @bridge.get(v_to.val, "yMillis"),
+                    ])
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(
+                        @bridge.get(v_edge, "sourceVertexIndices"),
+                        "length",
+                      ),
+                      @bridge.get(
+                        @bridge.get(v_edge, "sourcePathMillis"),
+                        "length",
+                      ),
+                    ),
+                  )
+                },
+              )
+            }),
+          ])
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn clear_actual_design_registration_fixture() -> Unit =
-  #| () => {
-  #|   delete globalThis.__wenyuReferenceRoadGraph;
-  #|   delete globalThis.__wenyuReferenceLabels;
-  #|   delete globalThis.__moontownDesignRegistration;
-  #|   delete globalThis.__sceneRegistrationTestDesign;
-  #| }
+fn clear_actual_design_registration_fixture() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__wenyuReferenceLabels")
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownDesignRegistration",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__sceneRegistrationTestDesign",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "actual OSM graph fits toward immutable design with every edge and shared endpoint retained" {

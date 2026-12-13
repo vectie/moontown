@@ -2,9 +2,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate:web": "cd ../../.. && moon run scripts/build-web.mbtx && cd src/ui/rabbita-town && node scripts/derive-wlxk.mjs",
+    "check:web": "cd ../../.. && moon run scripts/build-web.mbtx -- --check",
     "test:moonrend": "node scripts/test-moonrend.mjs && node scripts/test-wlxk-local.mjs"
   },
   "devDependencies": {
+    "acorn": "8.18.0",
     "esbuild": "0.28.2",
     "jsdom": "30.0.0"
   },

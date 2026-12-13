@@ -1,0 +1,16 @@
+{
+  "name": "scene_resolution_js",
+  "path": "src/ui/landmark-studio/web/scene-resolution.js",
+  "imports": [],
+  "exports": [
+    "compactGraphics",
+    "resizeScene",
+    "shadowSize"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

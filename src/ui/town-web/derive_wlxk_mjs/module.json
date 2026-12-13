@@ -1,0 +1,53 @@
+{
+  "name": "derive_wlxk_mjs",
+  "path": "src/ui/rabbita-town/scripts/derive-wlxk.mjs",
+  "imports": [
+    {
+      "source": "./compact-web.mjs",
+      "items": {
+        "compact": "compact"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    }
+  ],
+  "exports": [
+    "deriveTour",
+    "reviewedTour"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

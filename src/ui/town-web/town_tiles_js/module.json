@@ -1,0 +1,17 @@
+{
+  "name": "town_tiles_js",
+  "path": "src/ui/landmark-studio/web/town-tiles.js",
+  "imports": [],
+  "exports": [
+    "loadTownTiles",
+    "decodeTile"
+  ],
+  "deferred": [
+    "./town-bake.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

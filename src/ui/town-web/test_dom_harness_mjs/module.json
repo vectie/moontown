@@ -1,0 +1,21 @@
+{
+  "name": "test_dom_harness_mjs",
+  "path": "src/ui/rabbita-town/test-dom-harness.mjs",
+  "imports": [
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    }
+  ],
+  "exports": [
+    "renderWithDOM"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

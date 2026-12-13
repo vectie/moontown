@@ -92,8 +92,28 @@ test "street input is inert behind content and in another spatial layer" {
 }
 
 ///|
-extern "js" fn street_test_reduce_motion() -> Unit =
-  #| () => { globalThis.__moontownCanvasFrameTimingTest.motion.matches = true; }
+fn street_test_reduce_motion() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownCanvasFrameTimingTest",
+            ),
+            "motion",
+          ),
+          "matches",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "reduced-motion overview restores the exact close camera without waiting for animation" {

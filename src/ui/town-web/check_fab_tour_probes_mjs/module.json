@@ -1,0 +1,25 @@
+{
+  "name": "check_fab_tour_probes_mjs",
+  "path": "scripts/check-fab-tour-probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8"
+  ],
+  "deferred": [
+    "./fab-model.js",
+    "./fab-route.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

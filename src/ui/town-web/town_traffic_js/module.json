@@ -1,0 +1,38 @@
+{
+  "name": "town_traffic_js",
+  "path": "src/ui/landmark-studio/web/town-traffic.js",
+  "imports": [
+    {
+      "source": "./traffic-patches.js",
+      "items": {
+        "makeTrafficPatches": "makeTrafficPatches"
+      }
+    },
+    {
+      "source": "./street-motion.js",
+      "items": {
+        "lane": "lane",
+        "sample": "sample"
+      }
+    },
+    {
+      "source": "./town-region.js",
+      "items": {
+        "visibleMotorRoads": "visibleMotorRoads"
+      }
+    }
+  ],
+  "exports": [
+    "loadTraffic",
+    "prepare",
+    "draw",
+    "stats",
+    "layers"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

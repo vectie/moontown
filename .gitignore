@@ -26,3 +26,6 @@ src/ui/assets/landmark-studio/
 # Local verification output and document exports are retained outside source.
 /output/
 /changed-files.txt
+/src/cmd/desktop_server/login.generated.mbt
+
+/src/account_gateway/src/main/public_scope.generated.mbt

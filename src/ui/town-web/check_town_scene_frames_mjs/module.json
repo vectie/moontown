@@ -1,0 +1,25 @@
+{
+  "name": "check_town_scene_frames_mjs",
+  "path": "scripts/check-town-scene-frames.mjs",
+  "imports": [
+    {
+      "source": "./check-town-scene-frames-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

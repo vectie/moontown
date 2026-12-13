@@ -1,0 +1,50 @@
+{
+  "name": "pack_candidate_sources_test_js",
+  "path": "src/ui/rabbita-town/pack_candidate_sources.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject",
+        "assertCurrentSources": "assertCurrentSources",
+        "sourceContext": "sourceContext",
+        "attachSourceContext": "attachSourceContext"
+      }
+    },
+    {
+      "source": "./pack_bridge_panel.js",
+      "items": {
+        "candidateDialog": "candidateDialog",
+        "installPackBridgePanel": "installPackBridgePanel",
+        "packProductPath": "packProductPath"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./pack_candidate_sources.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

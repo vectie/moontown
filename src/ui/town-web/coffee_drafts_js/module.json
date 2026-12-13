@@ -1,0 +1,17 @@
+{
+  "name": "coffee_drafts_js",
+  "path": "src/ui/rabbita-town/coffee-drafts.js",
+  "imports": [],
+  "exports": [
+    "draftKey",
+    "draftStore",
+    "nicknameKey",
+    "scopedDraftStore"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

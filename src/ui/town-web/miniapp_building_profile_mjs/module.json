@@ -1,0 +1,23 @@
+{
+  "name": "miniapp_building_profile_mjs",
+  "path": "scripts/miniapp-building-profile.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash",
+        "randomUUID": "randomUUID"
+      }
+    }
+  ],
+  "exports": [
+    "profileEditAction",
+    "buildingProfile"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

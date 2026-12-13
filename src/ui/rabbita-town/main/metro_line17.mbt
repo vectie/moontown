@@ -174,141 +174,644 @@ fn metro_line17_close_detail_visible(zoom : Double) -> Bool {
 ///|
 /// One JS crossing draws the whole alignment: casing, teal body, and the
 /// sleeper ticks, from screen-space points serialized by MoonBit.
-extern "js" fn golden_draw_metro_line(
+fn golden_draw_metro_line(
   context : @dom.CanvasRenderingContext2D,
   points_json : String,
   zoom : Double,
-) -> Unit =
-  #| (context, pointsJson, zoom) => {
-  #|   const points = JSON.parse(pointsJson);
-  #|   if (!Array.isArray(points) || points.length < 2) return;
-  #|   const trace = () => {
-  #|     context.beginPath();
-  #|     context.moveTo(points[0][0], points[0][1]);
-  #|     for (let index = 1; index < points.length; index += 1) {
-  #|       const [px, py] = points[index];
-  #|       const [qx, qy] = points[index - 1];
-  #|       context.quadraticCurveTo(
-  #|         qx, qy, (px + qx) / 2, (py + qy) / 2,
-  #|       );
-  #|     }
-  #|     const last = points[points.length - 1];
-  #|     context.lineTo(last[0], last[1]);
-  #|   };
-  #|   context.save();
-  #|   context.lineCap = "round";
-  #|   context.lineJoin = "round";
-  #|   context.strokeStyle = "rgba(245,253,255,0.85)";
-  #|   context.lineWidth = Math.max(2.4, 10 * zoom);
-  #|   trace();
-  #|   context.stroke();
-  #|   context.strokeStyle = "#00a3a8";
-  #|   context.lineWidth = Math.max(1.6, 6 * zoom);
-  #|   trace();
-  #|   context.stroke();
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_points_json : @bridge.V,
+        v_zoom : @bridge.V,
+      ) => {
+        let v_points : @bridge.V = @bridge.call(
+          @bridge.global("JSON"),
+          "parse",
+          [v_points_json],
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.call(@bridge.global("Array"), "isArray", [v_points]),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_points, "length"),
+                    @bridge.value(2),
+                    "<",
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_trace : @bridge.V = @bridge.value(() => {
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "moveTo", [
+            @bridge.get(
+              @bridge.get(v_points, @bridge.text(@bridge.value(0))),
+              @bridge.text(@bridge.value(0)),
+            ),
+            @bridge.get(
+              @bridge.get(v_points, @bridge.text(@bridge.value(0))),
+              @bridge.text(@bridge.value(1)),
+            ),
+          ])
+          |> ignore
+          {
+            let mut v_index : @bridge.V = @bridge.value(1)
+            let mut first_234 = true
+            while true {
+              if first_234 {
+                first_234 = false
+              } else {
+                ({
+                  v_index = @bridge.add(v_index, @bridge.value(1))
+                  v_index
+                })
+                |> ignore
+              }
+              if !@bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_index,
+                      @bridge.get(v_points, "length"),
+                      "<",
+                    ),
+                  ),
+                ) {
+                break
+              }
+              let group_303 : @bridge.V = @bridge.get(
+                v_points,
+                @bridge.text(v_index),
+              )
+              let v_px : @bridge.V = @bridge.get(group_303, "0")
+              let v_py : @bridge.V = @bridge.get(group_303, "1")
+              let group_341 : @bridge.V = @bridge.get(
+                v_points,
+                @bridge.text(
+                  @bridge.value(
+                    @bridge.number(v_index) - @bridge.number(@bridge.value(1)),
+                  ),
+                ),
+              )
+              let v_qx : @bridge.V = @bridge.get(group_341, "0")
+              let v_qy : @bridge.V = @bridge.get(group_341, "1")
+              @bridge.call(v_context, "quadraticCurveTo", [
+                v_qx,
+                v_qy,
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_px, v_qx)) /
+                  @bridge.number(@bridge.value(2)),
+                ),
+                @bridge.value(
+                  @bridge.number(@bridge.add(v_py, v_qy)) /
+                  @bridge.number(@bridge.value(2)),
+                ),
+              ])
+              |> ignore
+            }
+          }
+          let v_last : @bridge.V = @bridge.get(
+            v_points,
+            @bridge.text(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_points, "length")) -
+                @bridge.number(@bridge.value(1)),
+              ),
+            ),
+          )
+          @bridge.call(v_context, "lineTo", [
+            @bridge.get(v_last, @bridge.text(@bridge.value(0))),
+            @bridge.get(v_last, @bridge.text(@bridge.value(1))),
+          ])
+          |> ignore
+          @bridge.missing
+        })
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(v_context, "lineCap", @bridge.value("round")) |> ignore
+        @bridge.put(v_context, "lineJoin", @bridge.value("round")) |> ignore
+        @bridge.put(
+          v_context,
+          "strokeStyle",
+          @bridge.value("rgba(245,253,255,0.85)"),
+        )
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(2.4),
+            @bridge.value(
+              @bridge.number(@bridge.value(10)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.invoke(v_trace, []) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.put(v_context, "strokeStyle", @bridge.value("#00a3a8"))
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(1.6),
+            @bridge.value(
+              @bridge.number(@bridge.value(6)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.invoke(v_trace, []) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(context), @bridge.value(points_json), @bridge.value(zoom)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn golden_draw_metro_station(
+fn golden_draw_metro_station(
   context : @dom.CanvasRenderingContext2D,
   sx : Double,
   sy : Double,
   zoom : Double,
   name : String,
   exit_summary : String,
-) -> Unit =
-  #| (context, sx, sy, zoom, name, exitSummary) => {
-  #|   const radius = Math.max(4, 13 * zoom);
-  #|   context.save();
-  #|   context.beginPath();
-  #|   context.arc(sx, sy, radius + Math.max(1.5, 3 * zoom), 0, Math.PI * 2);
-  #|   context.fillStyle = "rgba(255,255,255,0.92)";
-  #|   context.fill();
-  #|   context.beginPath();
-  #|   context.arc(sx, sy, radius, 0, Math.PI * 2);
-  #|   context.fillStyle = "#00a3a8";
-  #|   context.fill();
-  #|   context.fillStyle = "#ffffff";
-  #|   const badge = Math.max(7, 11 * zoom);
-  #|   context.font = `700 ${badge}px sans-serif`;
-  #|   context.textAlign = "center";
-  #|   context.textBaseline = "middle";
-  #|   context.fillText("17", sx, sy + badge * 0.06);
-  #|   if (zoom >= 0.16) {
-  #|     const fontSize = Math.max(9, 22 * zoom);
-  #|     context.font = `600 ${fontSize}px sans-serif`;
-  #|     const padding = fontSize * 0.45;
-  #|     const width = context.measureText(name).width + padding * 2;
-  #|     const lx = sx + radius + Math.max(4, 8 * zoom);
-  #|     const showExit = zoom >= 0.72 && exitSummary;
-  #|     const ly = sy - fontSize * 0.75;
-  #|     const labelHeight = showExit ? fontSize * 2.45 : fontSize * 1.5;
-  #|     context.fillStyle = "rgba(8,25,32,0.72)";
-  #|     context.beginPath();
-  #|     context.roundRect(
-  #|       lx, ly, Math.max(width, showExit
-  #|         ? context.measureText(exitSummary).width + padding * 2
-  #|         : width), labelHeight, fontSize * 0.4,
-  #|     );
-  #|     context.fill();
-  #|     context.fillStyle = "#ecfeff";
-  #|     context.textAlign = "left";
-  #|     context.fillText(name, lx + padding, ly + fontSize * 0.78);
-  #|     if (showExit) {
-  #|       context.fillStyle = "rgba(207,250,254,0.82)";
-  #|       context.font = `500 ${Math.max(8, fontSize * 0.78)}px sans-serif`;
-  #|       context.fillText(exitSummary, lx + padding, ly + fontSize * 1.72);
-  #|     }
-  #|   }
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_sx : @bridge.V,
+        v_sy : @bridge.V,
+        v_zoom : @bridge.V,
+        v_name : @bridge.V,
+        v_exit_summary : @bridge.V,
+      ) => {
+        let v_radius : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(4),
+          @bridge.value(
+            @bridge.number(@bridge.value(13)) * @bridge.number(v_zoom),
+          ),
+        ])
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          v_sx,
+          v_sy,
+          @bridge.add(
+            v_radius,
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(1.5),
+              @bridge.value(
+                @bridge.number(@bridge.value(3)) * @bridge.number(v_zoom),
+              ),
+            ]),
+          ),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.put(
+          v_context,
+          "fillStyle",
+          @bridge.value("rgba(255,255,255,0.92)"),
+        )
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "arc", [
+          v_sx,
+          v_sy,
+          v_radius,
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.put(v_context, "fillStyle", @bridge.value("#00a3a8")) |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.put(v_context, "fillStyle", @bridge.value("#ffffff")) |> ignore
+        let v_badge : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(7),
+          @bridge.value(
+            @bridge.number(@bridge.value(11)) * @bridge.number(v_zoom),
+          ),
+        ])
+        @bridge.put(
+          v_context,
+          "font",
+          @bridge.value("700 " + @bridge.text(v_badge) + "px sans-serif"),
+        )
+        |> ignore
+        @bridge.put(v_context, "textAlign", @bridge.value("center")) |> ignore
+        @bridge.put(v_context, "textBaseline", @bridge.value("middle"))
+        |> ignore
+        @bridge.call(v_context, "fillText", [
+          @bridge.value("17"),
+          v_sx,
+          @bridge.add(
+            v_sy,
+            @bridge.value(
+              @bridge.number(v_badge) * @bridge.number(@bridge.value(0.06)),
+            ),
+          ),
+        ])
+        |> ignore
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.16), ">=")),
+          ) {
+          let v_width : Ref[@bridge.V] = Ref(@bridge.missing)
+          let v_font_size : @bridge.V = @bridge.call(
+            @bridge.global("Math"),
+            "max",
+            [
+              @bridge.value(9),
+              @bridge.value(
+                @bridge.number(@bridge.value(22)) * @bridge.number(v_zoom),
+              ),
+            ],
+          )
+          @bridge.put(
+            v_context,
+            "font",
+            @bridge.value("600 " + @bridge.text(v_font_size) + "px sans-serif"),
+          )
+          |> ignore
+          let v_padding : @bridge.V = @bridge.value(
+            @bridge.number(v_font_size) * @bridge.number(@bridge.value(0.45)),
+          )
+          v_width.val = @bridge.add(
+            @bridge.get(
+              @bridge.call(v_context, "measureText", [v_name]),
+              "width",
+            ),
+            @bridge.value(
+              @bridge.number(v_padding) * @bridge.number(@bridge.value(2)),
+            ),
+          )
+          let v_lx : @bridge.V = @bridge.add(
+            @bridge.add(v_sx, v_radius),
+            @bridge.call(@bridge.global("Math"), "max", [
+              @bridge.value(4),
+              @bridge.value(
+                @bridge.number(@bridge.value(8)) * @bridge.number(v_zoom),
+              ),
+            ]),
+          )
+          let v_show_exit : @bridge.V = @bridge.and_then(
+            @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.72), ">=")),
+            () => v_exit_summary,
+          )
+          let v_ly : @bridge.V = @bridge.value(
+            @bridge.number(v_sy) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_font_size) *
+                @bridge.number(@bridge.value(0.75)),
+              ),
+            ),
+          )
+          let v_label_height : @bridge.V = if @bridge.truth(v_show_exit) {
+            @bridge.value(
+              @bridge.number(v_font_size) * @bridge.number(@bridge.value(2.45)),
+            )
+          } else {
+            @bridge.value(
+              @bridge.number(v_font_size) * @bridge.number(@bridge.value(1.5)),
+            )
+          }
+          @bridge.put(
+            v_context,
+            "fillStyle",
+            @bridge.value("rgba(8,25,32,0.72)"),
+          )
+          |> ignore
+          @bridge.call(v_context, "beginPath", []) |> ignore
+          @bridge.call(v_context, "roundRect", [
+            v_lx,
+            v_ly,
+            @bridge.call(@bridge.global("Math"), "max", [
+              v_width.val,
+              if @bridge.truth(v_show_exit) {
+                @bridge.add(
+                  @bridge.get(
+                    @bridge.call(v_context, "measureText", [v_exit_summary]),
+                    "width",
+                  ),
+                  @bridge.value(
+                    @bridge.number(v_padding) * @bridge.number(@bridge.value(2)),
+                  ),
+                )
+              } else {
+                v_width.val
+              },
+            ]),
+            v_label_height,
+            @bridge.value(
+              @bridge.number(v_font_size) * @bridge.number(@bridge.value(0.4)),
+            ),
+          ])
+          |> ignore
+          @bridge.call(v_context, "fill", []) |> ignore
+          @bridge.put(v_context, "fillStyle", @bridge.value("#ecfeff"))
+          |> ignore
+          @bridge.put(v_context, "textAlign", @bridge.value("left")) |> ignore
+          @bridge.call(v_context, "fillText", [
+            v_name,
+            @bridge.add(v_lx, v_padding),
+            @bridge.add(
+              v_ly,
+              @bridge.value(
+                @bridge.number(v_font_size) *
+                @bridge.number(@bridge.value(0.78)),
+              ),
+            ),
+          ])
+          |> ignore
+          if @bridge.truth(v_show_exit) {
+            @bridge.put(
+              v_context,
+              "fillStyle",
+              @bridge.value("rgba(207,250,254,0.82)"),
+            )
+            |> ignore
+            @bridge.put(
+              v_context,
+              "font",
+              @bridge.value(
+                "500 " +
+                @bridge.text(
+                  @bridge.call(@bridge.global("Math"), "max", [
+                    @bridge.value(8),
+                    @bridge.value(
+                      @bridge.number(v_font_size) *
+                      @bridge.number(@bridge.value(0.78)),
+                    ),
+                  ]),
+                ) +
+                "px sans-serif",
+              ),
+            )
+            |> ignore
+            @bridge.call(v_context, "fillText", [
+              v_exit_summary,
+              @bridge.add(v_lx, v_padding),
+              @bridge.add(
+                v_ly,
+                @bridge.value(
+                  @bridge.number(v_font_size) *
+                  @bridge.number(@bridge.value(1.72)),
+                ),
+              ),
+            ])
+            |> ignore
+          }
+        }
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(sx),
+        @bridge.value(sy),
+        @bridge.value(zoom),
+        @bridge.value(name),
+        @bridge.value(exit_summary),
+      ],
+    ),
+  )
+}
 
 ///|
 /// A small glass-and-teal pavilion gives each typed exit a physical landmark,
 /// rather than leaving the exit copy stranded in an unseen data field.
-extern "js" fn golden_draw_metro_station_exit(
+fn golden_draw_metro_station_exit(
   context : @dom.CanvasRenderingContext2D,
   sx : Double,
   sy : Double,
   zoom : Double,
   label : String,
-) -> Unit =
-  #| (context, sx, sy, zoom, label) => {
-  #|   if (zoom < 0.72) return;
-  #|   const width = Math.max(5, 12 * zoom);
-  #|   const height = Math.max(4, 10 * zoom);
-  #|   context.save();
-  #|   context.fillStyle = "rgba(5,30,35,0.28)";
-  #|   context.beginPath();
-  #|   context.ellipse(sx + 2, sy + 2, width * 0.72, height * 0.36,
-  #|     0, 0, Math.PI * 2);
-  #|   context.fill();
-  #|   context.fillStyle = "rgba(190,238,240,0.88)";
-  #|   context.strokeStyle = "#007f84";
-  #|   context.lineWidth = Math.max(0.8, 1.4 * zoom);
-  #|   context.beginPath();
-  #|   context.moveTo(sx - width / 2, sy);
-  #|   context.lineTo(sx - width * 0.34, sy - height);
-  #|   context.lineTo(sx + width * 0.5, sy - height * 0.64);
-  #|   context.lineTo(sx + width / 2, sy);
-  #|   context.closePath();
-  #|   context.fill();
-  #|   context.stroke();
-  #|   context.fillStyle = "#006c70";
-  #|   context.beginPath();
-  #|   context.roundRect(
-  #|     sx - width * 0.24, sy - height * 1.35,
-  #|     width * 0.48, height * 0.58, Math.max(1, 2 * zoom),
-  #|   );
-  #|   context.fill();
-  #|   context.fillStyle = "#ffffff";
-  #|   context.font = `700 ${Math.max(6, 9 * zoom)}px sans-serif`;
-  #|   context.textAlign = "center";
-  #|   context.textBaseline = "middle";
-  #|   context.fillText(label, sx, sy - height * 1.06);
-  #|   context.restore();
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_context : @bridge.V,
+        v_sx : @bridge.V,
+        v_sy : @bridge.V,
+        v_zoom : @bridge.V,
+        v_label : @bridge.V,
+      ) => {
+        if @bridge.truth(
+            @bridge.value(@bridge.compare(v_zoom, @bridge.value(0.72), "<")),
+          ) {
+          return @bridge.missing
+        }
+        let v_width : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(5),
+          @bridge.value(
+            @bridge.number(@bridge.value(12)) * @bridge.number(v_zoom),
+          ),
+        ])
+        let v_height : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+          @bridge.value(4),
+          @bridge.value(
+            @bridge.number(@bridge.value(10)) * @bridge.number(v_zoom),
+          ),
+        ])
+        @bridge.call(v_context, "save", []) |> ignore
+        @bridge.put(v_context, "fillStyle", @bridge.value("rgba(5,30,35,0.28)"))
+        |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "ellipse", [
+          @bridge.add(v_sx, @bridge.value(2)),
+          @bridge.add(v_sy, @bridge.value(2)),
+          @bridge.value(
+            @bridge.number(v_width) * @bridge.number(@bridge.value(0.72)),
+          ),
+          @bridge.value(
+            @bridge.number(v_height) * @bridge.number(@bridge.value(0.36)),
+          ),
+          @bridge.value(0),
+          @bridge.value(0),
+          @bridge.value(
+            @bridge.number(@bridge.get(@bridge.global("Math"), "PI")) *
+            @bridge.number(@bridge.value(2)),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.put(
+          v_context,
+          "fillStyle",
+          @bridge.value("rgba(190,238,240,0.88)"),
+        )
+        |> ignore
+        @bridge.put(v_context, "strokeStyle", @bridge.value("#007f84"))
+        |> ignore
+        @bridge.put(
+          v_context,
+          "lineWidth",
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(0.8),
+            @bridge.value(
+              @bridge.number(@bridge.value(1.4)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "moveTo", [
+          @bridge.value(
+            @bridge.number(v_sx) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_width) / @bridge.number(@bridge.value(2)),
+              ),
+            ),
+          ),
+          v_sy,
+        ])
+        |> ignore
+        @bridge.call(v_context, "lineTo", [
+          @bridge.value(
+            @bridge.number(v_sx) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_width) * @bridge.number(@bridge.value(0.34)),
+              ),
+            ),
+          ),
+          @bridge.value(@bridge.number(v_sy) - @bridge.number(v_height)),
+        ])
+        |> ignore
+        @bridge.call(v_context, "lineTo", [
+          @bridge.add(
+            v_sx,
+            @bridge.value(
+              @bridge.number(v_width) * @bridge.number(@bridge.value(0.5)),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(v_sy) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_height) * @bridge.number(@bridge.value(0.64)),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_context, "lineTo", [
+          @bridge.add(
+            v_sx,
+            @bridge.value(
+              @bridge.number(v_width) / @bridge.number(@bridge.value(2)),
+            ),
+          ),
+          v_sy,
+        ])
+        |> ignore
+        @bridge.call(v_context, "closePath", []) |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.call(v_context, "stroke", []) |> ignore
+        @bridge.put(v_context, "fillStyle", @bridge.value("#006c70")) |> ignore
+        @bridge.call(v_context, "beginPath", []) |> ignore
+        @bridge.call(v_context, "roundRect", [
+          @bridge.value(
+            @bridge.number(v_sx) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_width) * @bridge.number(@bridge.value(0.24)),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(v_sy) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_height) * @bridge.number(@bridge.value(1.35)),
+              ),
+            ),
+          ),
+          @bridge.value(
+            @bridge.number(v_width) * @bridge.number(@bridge.value(0.48)),
+          ),
+          @bridge.value(
+            @bridge.number(v_height) * @bridge.number(@bridge.value(0.58)),
+          ),
+          @bridge.call(@bridge.global("Math"), "max", [
+            @bridge.value(1),
+            @bridge.value(
+              @bridge.number(@bridge.value(2)) * @bridge.number(v_zoom),
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.call(v_context, "fill", []) |> ignore
+        @bridge.put(v_context, "fillStyle", @bridge.value("#ffffff")) |> ignore
+        @bridge.put(
+          v_context,
+          "font",
+          @bridge.value(
+            "700 " +
+            @bridge.text(
+              @bridge.call(@bridge.global("Math"), "max", [
+                @bridge.value(6),
+                @bridge.value(
+                  @bridge.number(@bridge.value(9)) * @bridge.number(v_zoom),
+                ),
+              ]),
+            ) +
+            "px sans-serif",
+          ),
+        )
+        |> ignore
+        @bridge.put(v_context, "textAlign", @bridge.value("center")) |> ignore
+        @bridge.put(v_context, "textBaseline", @bridge.value("middle"))
+        |> ignore
+        @bridge.call(v_context, "fillText", [
+          v_label,
+          v_sx,
+          @bridge.value(
+            @bridge.number(v_sy) -
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(v_height) * @bridge.number(@bridge.value(1.06)),
+              ),
+            ),
+          ),
+        ])
+        |> ignore
+        @bridge.call(v_context, "restore", []) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(context),
+        @bridge.value(sx),
+        @bridge.value(sy),
+        @bridge.value(zoom),
+        @bridge.value(label),
+      ],
+    ),
+  )
+}
 
 ///|
 /// Small floating legend so a first-time player understands the teal line.

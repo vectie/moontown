@@ -28,8 +28,22 @@ fn render_shared_account_entry(state : String) -> @rabbita.Html {
 }
 
 ///|
-extern "js" fn public_platform_enabled() -> Bool =
-  #|() => globalThis.__MOONTOWN_PUBLIC_PLATFORM === true
+fn public_platform_enabled() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.value(
+        @bridge.equal(
+          @bridge.get(
+            @bridge.global("globalThis"),
+            "__MOONTOWN_PUBLIC_PLATFORM",
+          ),
+          @bridge.value(true),
+        ),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn render_public_platform_account() -> @rabbita.Html {

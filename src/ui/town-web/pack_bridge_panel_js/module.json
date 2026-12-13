@@ -1,0 +1,76 @@
+{
+  "name": "pack_bridge_panel_js",
+  "path": "src/ui/rabbita-town/pack_bridge_panel.js",
+  "imports": [
+    {
+      "source": "./pack_candidate_sources.js",
+      "items": {
+        "captureSubject": "captureSubject",
+        "subjectKey": "subjectKey",
+        "assertCurrentSources": "assertCurrentSources",
+        "attachSourceContext": "attachSourceContext",
+        "serializeCandidate": "serializeCandidate"
+      }
+    },
+    {
+      "source": "./pack_material_groups.js",
+      "items": {
+        "assertCurrentMaterialReview": "assertCurrentMaterialReview",
+        "attachMaterialReview": "attachMaterialReview"
+      }
+    },
+    {
+      "source": "./pack_material_review.js",
+      "items": {
+        "createMaterialDiscovery": "createMaterialDiscovery"
+      }
+    },
+    {
+      "source": "./pack_cross_pack_question.js",
+      "items": {
+        "attachCrossPackQuestion": "attachCrossPackQuestion"
+      }
+    },
+    {
+      "source": "./pack_question_composer.js",
+      "items": {
+        "createCrossPackQuestion": "createCrossPackQuestion"
+      }
+    },
+    {
+      "source": "./pack_observation_changes.js",
+      "items": {
+        "attachObservationChanges": "attachObservationChanges"
+      }
+    },
+    {
+      "source": "./pack_observation_review.js",
+      "items": {
+        "createObservationChanges": "createObservationChanges"
+      }
+    },
+    {
+      "source": "./pack_vocabulary.js",
+      "items": {
+        "attachVocabularyReview": "attachVocabularyReview"
+      }
+    },
+    {
+      "source": "./pack_vocabulary_explorer.js",
+      "items": {
+        "createVocabularyExplorer": "createVocabularyExplorer"
+      }
+    }
+  ],
+  "exports": [
+    "packProductPath",
+    "candidateDialog",
+    "installPackBridgePanel"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

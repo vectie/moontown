@@ -1,7 +1,7 @@
 {
   "schema": "moontown.wenyu_georeference_controls.v1",
   "datasetId": "wenyu-town-grid-georeference-v1",
-  "revision": 3,
+  "revision": 4,
   "grid": {
     "width": 256,
     "height": 144,
@@ -22,7 +22,7 @@
       },
       {
         "path": "src/ui/assets/tilemap/wenyu_reference_roads.json",
-        "sha256": "sha256:0c305284bdb166fd64bf71a164eb788bb70fb04da0d4cd261b2e1ea42856bc19"
+        "sha256": "sha256:711f337b678e7223a75e418ed5de8c5345fa2514e318b0f82e07544b6463507d"
       }
     ]
   },

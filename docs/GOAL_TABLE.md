@@ -133,7 +133,7 @@ Reusable portable APIs are `goal_table.snapshot_to_table(bytes, delimiter)` and
 Focused tests cover field-preserving CSV/TSV round trips, edits, row selection and
 order, optional values, Unicode/formula-looking text, signed integer bounds and
 failure cases. The native integration test uses the actual storage writer and
-reader. `scripts/verify-goal-table.py` checks the real command's stdout, exit codes,
+reader. `moon run scripts/verify-goal-table.mbtx -- GOAL_TABLE_EXE FIXTURES OUTPUT [SOURCE]` checks the real command's stdout, exit codes,
 reimported values and unchanged inputs. No graphical spreadsheet, full-root suite,
 live daemon, Book execution, restart or production service is qualified here.
 

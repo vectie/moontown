@@ -1,0 +1,28 @@
+{
+  "name": "scene_adapter_js",
+  "path": "src/ui/landmark-studio/web/scene-adapter.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Reflector": "Reflector"
+      }
+    }
+  ],
+  "exports": [
+    "createMaterials",
+    "buildStudy"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

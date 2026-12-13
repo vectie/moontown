@@ -1,0 +1,15 @@
+{
+  "name": "public_world_js",
+  "path": "src/ui/rabbita-town/public-world.js",
+  "imports": [],
+  "exports": [
+    "referenceSignatureInput",
+    "loadPublicWorld"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

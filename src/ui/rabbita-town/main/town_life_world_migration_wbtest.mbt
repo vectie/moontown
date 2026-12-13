@@ -1,128 +1,438 @@
 ///|
-extern "js" fn world_migration_test_install_storage(mode : String) -> Unit =
-  #| mode => {
-  #|   const names = [
-  #|     "localStorage",
-  #|     "__wenyuReferenceLabels",
-  #|     "__wenyuReferenceRoadGraph",
-  #|     "__wenyuReferenceBuildings",
-  #|     "__wenyuReferenceBuildingComponentRows",
-  #|     "__moontownEnergyValleyTransport",
-  #|     "__moontownTownLifeV3Observed",
-  #|   ];
-  #|   const descriptors = new Map(
-  #|     names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]),
-  #|   );
-  #|   const rows = new Map();
-  #|   const checkpointPrefix = "moontown-town-life-v3-checkpoint:world:";
-  #|   const harness = {
-  #|     descriptors,
-  #|     rows,
-  #|     mode,
-  #|     checkpointReplacement: "",
-  #|   };
-  #|   globalThis.__moontownWorldMigrationDurabilityTest = harness;
-  #|   const visibleKeys = () => [...rows.keys()];
-  #|   Object.defineProperty(globalThis, "localStorage", {
-  #|     configurable: true,
-  #|     writable: true,
-  #|     value: {
-  #|       get length() { return visibleKeys().length; },
-  #|       key(index) { return visibleKeys()[index] ?? null; },
-  #|       getItem(key) { return rows.get(String(key)) ?? null; },
-  #|       setItem(key, value) {
-  #|         key = String(key);
-  #|         value = String(value);
-  #|         if (key.startsWith(checkpointPrefix)) {
-  #|           if (harness.mode === "quota") {
-  #|             throw new DOMException("quota", "QuotaExceededError");
-  #|           }
-  #|           if (harness.mode === "mismatch") {
-  #|             rows.set(key, harness.checkpointReplacement);
-  #|             return;
-  #|           }
-  #|         }
-  #|         rows.set(key, value);
-  #|       },
-  #|       removeItem(key) { rows.delete(String(key)); },
-  #|     },
-  #|   });
-  #| }
+fn world_migration_test_install_storage(mode : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_mode : @bridge.V) => {
+        let v_names : @bridge.V = @bridge.list([
+          @bridge.value("localStorage"),
+          @bridge.value("__wenyuReferenceLabels"),
+          @bridge.value("__wenyuReferenceRoadGraph"),
+          @bridge.value("__wenyuReferenceBuildings"),
+          @bridge.value("__wenyuReferenceBuildingComponentRows"),
+          @bridge.value("__moontownEnergyValleyTransport"),
+          @bridge.value("__moontownTownLifeV3Observed"),
+        ])
+        let v_descriptors : @bridge.V = @bridge.construct(
+          @bridge.global("Map"),
+          [
+            @bridge.call(v_names, "map", [
+              @bridge.value((v_name : @bridge.V) => {
+                @bridge.list([
+                  v_name,
+                  @bridge.call(
+                    @bridge.global("Object"),
+                    "getOwnPropertyDescriptor",
+                    [@bridge.global("globalThis"), v_name],
+                  ),
+                ])
+              }),
+            ]),
+          ],
+        )
+        let v_rows : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+        let v_checkpoint_prefix : @bridge.V = @bridge.value(
+          "moontown-town-life-v3-checkpoint:world:",
+        )
+        let v_harness : @bridge.V = @bridge.object([
+          ("descriptors", v_descriptors),
+          ("rows", v_rows),
+          ("mode", v_mode),
+          ("checkpointReplacement", @bridge.value("")),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownWorldMigrationDurabilityTest",
+          v_harness,
+        )
+        |> ignore
+        let v_visible_keys : @bridge.V = @bridge.value(() => {
+          @bridge.list(
+            @bridge.spread([
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.call(v_rows, "keys", []),
+              ]),
+            ]),
+          )
+        })
+        @bridge.call(@bridge.global("Object"), "defineProperty", [
+          @bridge.global("globalThis"),
+          @bridge.value("localStorage"),
+          @bridge.object([
+            ("configurable", @bridge.value(true)),
+            ("writable", @bridge.value(true)),
+            (
+              "value",
+              {
+                let object_794 = @bridge.object([])
+                @bridge.call(@bridge.global("Object"), "defineProperty", [
+                  object_794,
+                  @bridge.value("length"),
+                  @bridge.object([
+                    (
+                      "get",
+                      @bridge.value(() => {
+                        return @bridge.get(
+                          @bridge.invoke(v_visible_keys, []),
+                          "length",
+                        )
+                      }),
+                    ),
+                    ("configurable", @bridge.value(true)),
+                    ("enumerable", @bridge.value(true)),
+                  ]),
+                ])
+                |> ignore
+                @bridge.put(
+                  object_794,
+                  "key",
+                  @bridge.value((v_index : @bridge.V) => {
+                    return @bridge.or_else(
+                      @bridge.get(
+                        @bridge.invoke(v_visible_keys, []),
+                        @bridge.text(v_index),
+                      ),
+                      () => @bridge.null_value,
+                    )
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_794,
+                  "getItem",
+                  @bridge.value((v_key : @bridge.V) => {
+                    return @bridge.or_else(
+                      @bridge.call(v_rows, "get", [
+                        @bridge.invoke(@bridge.global("String"), [v_key]),
+                      ]),
+                      () => @bridge.null_value,
+                    )
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_794,
+                  "setItem",
+                  @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+                    let mut v_key = v_key
+                    let mut v_value = v_value
+                    ({
+                      v_key = @bridge.invoke(@bridge.global("String"), [v_key])
+                      v_key
+                    })
+                    |> ignore
+                    ({
+                      v_value = @bridge.invoke(@bridge.global("String"), [
+                        v_value,
+                      ])
+                      v_value
+                    })
+                    |> ignore
+                    if @bridge.truth(
+                        @bridge.call(v_key, "startsWith", [v_checkpoint_prefix]),
+                      ) {
+                      if @bridge.truth(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.get(v_harness, "mode"),
+                              @bridge.value("quota"),
+                            ),
+                          ),
+                        ) {
+                        return @bridge.throw_error(
+                          @bridge.construct(@bridge.global("DOMException"), [
+                            @bridge.value("quota"),
+                            @bridge.value("QuotaExceededError"),
+                          ]),
+                        )
+                      }
+                      if @bridge.truth(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.get(v_harness, "mode"),
+                              @bridge.value("mismatch"),
+                            ),
+                          ),
+                        ) {
+                        @bridge.call(v_rows, "set", [
+                          v_key,
+                          @bridge.get(v_harness, "checkpointReplacement"),
+                        ])
+                        |> ignore
+                        return @bridge.missing
+                      }
+                    }
+                    @bridge.call(v_rows, "set", [v_key, v_value]) |> ignore
+                    @bridge.missing
+                  }),
+                )
+                |> ignore
+                @bridge.put(
+                  object_794,
+                  "removeItem",
+                  @bridge.value((v_key : @bridge.V) => {
+                    @bridge.call(v_rows, "delete", [
+                      @bridge.invoke(@bridge.global("String"), [v_key]),
+                    ])
+                    |> ignore
+                    @bridge.missing
+                  }),
+                )
+                |> ignore
+                object_794
+              },
+            ),
+          ]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(mode)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn world_migration_test_set_legacy(text : String) -> Unit =
-  #| text => globalThis.__moontownWorldMigrationDurabilityTest?.rows.set(
-  #|   "moontown-energy-valley-world-delta-v3",
-  #|   text,
-  #| )
+fn world_migration_test_set_legacy(text : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_text : @bridge.V) => {
+        @bridge.method_if(
+          @bridge.get(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moontownWorldMigrationDurabilityTest",
+            ),
+            "rows",
+          ),
+          "set",
+          [@bridge.value("moontown-energy-valley-world-delta-v3"), v_text],
+        )
+      }),
+      [@bridge.value(text)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn world_migration_test_set_checkpoint_replacement(
-  text : String,
-) -> Unit =
-  #| text => {
-  #|   const harness = globalThis.__moontownWorldMigrationDurabilityTest;
-  #|   if (harness) harness.checkpointReplacement = text;
-  #| }
+fn world_migration_test_set_checkpoint_replacement(text : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_text : @bridge.V) => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownWorldMigrationDurabilityTest",
+        )
+        if @bridge.truth(v_harness) {
+          @bridge.put(v_harness, "checkpointReplacement", v_text) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(text)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn world_migration_test_checkpoint_count() -> Int32 =
-  #| () => {
-  #|   const rows = globalThis.__moontownWorldMigrationDurabilityTest?.rows;
-  #|   if (!rows) return 0;
-  #|   return [...rows.keys()].filter(key =>
-  #|     key.startsWith("moontown-town-life-v3-checkpoint:world:")).length;
-  #| }
+fn world_migration_test_checkpoint_count() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_rows : Ref[@bridge.V] = Ref(@bridge.missing)
+      v_rows.val = @bridge.get(
+        @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownWorldMigrationDurabilityTest",
+        ),
+        "rows",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_rows.val))) {
+        return @bridge.value(0)
+      }
+      return @bridge.get(
+        @bridge.call(
+          @bridge.list(
+            @bridge.spread([
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.call(v_rows.val, "keys", []),
+              ]),
+            ]),
+          ),
+          "filter",
+          [
+            @bridge.value((v_key : @bridge.V) => {
+              @bridge.call(v_key, "startsWith", [
+                @bridge.value("moontown-town-life-v3-checkpoint:world:"),
+              ])
+            }),
+          ],
+        ),
+        "length",
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn world_migration_test_install_reference_assets() -> Unit =
-  #| () => {
-  #|   const fs = require("node:fs");
-  #|   const path = require("node:path");
-  #|   const roots = [
-  #|     path.resolve(process.cwd(), "../assets/tilemap"),
-  #|     path.resolve(process.cwd(), "src/ui/assets/tilemap"),
-  #|   ];
-  #|   const read = name => {
-  #|     for (const root of roots) {
-  #|       const candidate = path.join(root, name);
-  #|       if (fs.existsSync(candidate)) {
-  #|         return JSON.parse(fs.readFileSync(candidate, "utf8"));
-  #|       }
-  #|     }
-  #|     throw new Error("Wenyu migration test asset not found: " + name);
-  #|   };
-  #|   globalThis.__wenyuReferenceLabels = read("wenyu_reference_labels.json");
-  #|   globalThis.__wenyuReferenceRoadGraph = read("wenyu_reference_roads.json");
-  #|   globalThis.__wenyuReferenceBuildings = read("wenyu_reference_buildings.json");
-  #|   globalThis.__moontownEnergyValleyTransport =
-  #|     read("energy-valley-transport-v1.json");
-  #| }
+fn world_migration_test_install_reference_assets() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_fs : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:fs")],
+        )
+        let v_path : @bridge.V = @bridge.invoke(
+          @bridge.loader(
+            @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+            "/package.json",
+          ),
+          [@bridge.value("node:path")],
+        )
+        let v_roots : @bridge.V = @bridge.list([
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("../assets/tilemap"),
+          ]),
+          @bridge.call(v_path, "resolve", [
+            @bridge.call(@bridge.global("process"), "cwd", []),
+            @bridge.value("src/ui/assets/tilemap"),
+          ]),
+        ])
+        let v_read : @bridge.V = @bridge.value((v_name : @bridge.V) => {
+          for item_242 in @bridge.entries(v_roots) {
+            let v_root : @bridge.V = item_242
+            let v_candidate : @bridge.V = @bridge.call(v_path, "join", [
+              v_root, v_name,
+            ])
+            if @bridge.truth(@bridge.call(v_fs, "existsSync", [v_candidate])) {
+              return @bridge.call(@bridge.global("JSON"), "parse", [
+                @bridge.call(v_fs, "readFileSync", [
+                  v_candidate,
+                  @bridge.value("utf8"),
+                ]),
+              ])
+            }
+          }
+          return @bridge.throw_error(
+            @bridge.construct(@bridge.global("Error"), [
+              @bridge.add(
+                @bridge.value("Wenyu migration test asset not found: "),
+                v_name,
+              ),
+            ]),
+          )
+        })
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceLabels",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_labels.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+          @bridge.invoke(v_read, [@bridge.value("wenyu_reference_roads.json")]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceBuildings",
+          @bridge.invoke(v_read, [
+            @bridge.value("wenyu_reference_buildings.json"),
+          ]),
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyTransport",
+          @bridge.invoke(v_read, [
+            @bridge.value("energy-valley-transport-v1.json"),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn world_migration_test_clear_reference_assets() -> Unit =
-  #| () => {
-  #|   delete globalThis.__wenyuReferenceLabels;
-  #|   delete globalThis.__wenyuReferenceRoadGraph;
-  #|   delete globalThis.__wenyuReferenceBuildings;
-  #|   delete globalThis.__wenyuReferenceBuildingComponentRows;
-  #|   delete globalThis.__moontownEnergyValleyTransport;
-  #| }
+fn world_migration_test_clear_reference_assets() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.remove(@bridge.global("globalThis"), "__wenyuReferenceLabels")
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceRoadGraph",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceBuildings",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__wenyuReferenceBuildingComponentRows",
+        )
+        |> ignore
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownEnergyValleyTransport",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn world_migration_test_remove_harness() -> Unit =
-  #| () => {
-  #|   const harness = globalThis.__moontownWorldMigrationDurabilityTest;
-  #|   if (!harness) return;
-  #|   for (const [name, descriptor] of harness.descriptors) {
-  #|     if (descriptor) {
-  #|       Object.defineProperty(globalThis, name, descriptor);
-  #|     } else {
-  #|       delete globalThis[name];
-  #|     }
-  #|   }
-  #|   delete globalThis.__moontownWorldMigrationDurabilityTest;
-  #| }
+fn world_migration_test_remove_harness() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_harness : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moontownWorldMigrationDurabilityTest",
+        )
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_harness))) {
+          return @bridge.missing
+        }
+        for item_103 in @bridge.entries(@bridge.get(v_harness, "descriptors")) {
+          let group_114 : @bridge.V = item_103
+          let v_name : @bridge.V = @bridge.get(group_114, "0")
+          let v_descriptor : @bridge.V = @bridge.get(group_114, "1")
+          if @bridge.truth(v_descriptor) {
+            @bridge.call(@bridge.global("Object"), "defineProperty", [
+              @bridge.global("globalThis"),
+              v_name,
+              v_descriptor,
+            ])
+            |> ignore
+          } else {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          }
+        }
+        @bridge.remove(
+          @bridge.global("globalThis"),
+          "__moontownWorldMigrationDurabilityTest",
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn world_migration_test_clear_caches() -> Unit {

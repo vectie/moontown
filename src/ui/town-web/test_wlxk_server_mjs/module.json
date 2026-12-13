@@ -1,0 +1,25 @@
+{
+  "name": "test_wlxk_server_mjs",
+  "path": "scripts/test-wlxk-server.mjs",
+  "imports": [
+    {
+      "source": "./test-wlxk-server-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

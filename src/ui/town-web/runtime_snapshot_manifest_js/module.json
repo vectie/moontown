@@ -1,0 +1,30 @@
+{
+  "name": "runtime_snapshot_manifest_js",
+  "path": "src/ui/rabbita-town/runtime_snapshot_manifest.js",
+  "imports": [
+    {
+      "source": "./runtime_snapshot_parser.js",
+      "items": {
+        "parseOperatorRequests": "parseOperatorRequests",
+        "parseWatcherRecords": "parseWatcherRecords"
+      }
+    }
+  ],
+  "exports": [
+    "RUNTIME_TEXT_SNAPSHOTS",
+    "WENYU_REFERENCE_LABELS_SNAPSHOT",
+    "WENYU_REFERENCE_BUILDINGS_SNAPSHOT",
+    "WENYU_REFERENCE_ROADS_SNAPSHOT",
+    "WENYU_REFERENCE_INTERSECTIONS_SNAPSHOT",
+    "ENERGY_VALLEY_OSM_BLOCK_GRAPH_SNAPSHOT",
+    "ENERGY_VALLEY_TRANSPORT_SNAPSHOT",
+    "WENYU_TOWN_MODULES_SNAPSHOT",
+    "KNOWLEDGE_DOMAIN_CATALOG_SNAPSHOT"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

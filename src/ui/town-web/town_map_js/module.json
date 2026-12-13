@@ -1,0 +1,46 @@
+{
+  "name": "town_map_js",
+  "path": "src/ui/landmark-studio/web/town-map.js",
+  "imports": [
+    {
+      "source": "./town-camera.js?v=20",
+      "items": {
+        "forCanvas": "forCanvas",
+        "pushMap": "pushMap",
+        "restoreCamera": "restoreCamera"
+      }
+    },
+    {
+      "source": "./town-region.js",
+      "items": {
+        "surroundings": "*"
+      }
+    },
+    {
+      "source": "./town-tiles.js",
+      "items": {
+        "loadTownTiles": "loadTownTiles",
+        "decodeTile": "decodeTile"
+      }
+    },
+    {
+      "source": "./town-traffic.js",
+      "items": {
+        "traffic": "*"
+      }
+    },
+    {
+      "source": "./district-ground.js",
+      "items": {
+        "districts": "*"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

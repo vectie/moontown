@@ -1,0 +1,37 @@
+{
+  "name": "activity_program_test_js",
+  "path": "src/ui/rabbita-town/activity-program.test.js",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./activity-program.js",
+      "items": {
+        "cstInput": "cstInput",
+        "cstMillis": "cstMillis",
+        "applicationPayload": "applicationPayload",
+        "launchPayload": "launchPayload",
+        "createLaunchIntent": "createLaunchIntent",
+        "launchAvailability": "launchAvailability",
+        "launchPreviewRows": "launchPreviewRows"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

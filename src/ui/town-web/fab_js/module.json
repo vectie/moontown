@@ -1,0 +1,66 @@
+{
+  "name": "fab_js",
+  "path": "src/ui/landmark-studio/web/fab.js",
+  "imports": [
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    },
+    {
+      "source": "./scene-resolution.js",
+      "items": {
+        "compactGraphics": "compactGraphics",
+        "resizeScene": "resizeScene"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "initViewerUI": "initViewerUI",
+        "viewerIcon": "viewerIcon"
+      }
+    },
+    {
+      "source": "./fab-model.js?v=13",
+      "items": {
+        "buildFab": "buildFab",
+        "floorLimit": "floorLimit",
+        "poseTool": "poseTool",
+        "stations": "stations",
+        "toolReferences": "toolReferences",
+        "processReferences": "processReferences"
+      }
+    },
+    {
+      "source": "./fab-facilities.js",
+      "items": {
+        "decks": "decks",
+        "systems": "systems"
+      }
+    },
+    {
+      "source": "./fab-route.js?v=2",
+      "items": {
+        "makeRoute": "makeRoute",
+        "routeView": "routeView",
+        "startLots": "startLots",
+        "tickRoutes": "tickRoutes"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

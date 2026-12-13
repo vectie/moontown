@@ -1,0 +1,22 @@
+{
+  "name": "hackathon_js",
+  "path": "src/ui/rabbita-town/hackathon.js",
+  "imports": [
+    {
+      "source": "./competition-ui.js",
+      "items": {
+        "createCompetitionUI": "createCompetitionUI"
+      }
+    }
+  ],
+  "exports": [
+    "deriveLeaderboard",
+    "parseRubric"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,54 @@
+{
+  "name": "interior_js",
+  "path": "src/ui/landmark-studio/web/interior.js",
+  "imports": [
+    {
+      "source": "./scene-resolution.js",
+      "items": {
+        "compactGraphics": "compactGraphics",
+        "resizeScene": "resizeScene",
+        "shadowSize": "shadowSize"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "Rend": "*"
+      }
+    },
+    {
+      "source": "./vendor/moonrend-v1.js",
+      "items": {
+        "OrbitControls": "OrbitControls"
+      }
+    },
+    {
+      "source": "./scene-life.js",
+      "items": {
+        "fixtureLights": "fixtureLights"
+      }
+    },
+    {
+      "source": "./scene-adapter.js",
+      "items": {
+        "createMaterials": "createMaterials",
+        "buildStudy": "buildStudy"
+      }
+    },
+    {
+      "source": "./viewer-ui.js",
+      "items": {
+        "initViewerUI": "initViewerUI"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./models.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

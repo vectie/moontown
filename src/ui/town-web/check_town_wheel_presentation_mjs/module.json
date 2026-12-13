@@ -1,0 +1,25 @@
+{
+  "name": "check_town_wheel_presentation_mjs",
+  "path": "scripts/check-town-wheel-presentation.mjs",
+  "imports": [
+    {
+      "source": "./check-town-wheel-presentation-probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "loadRequires": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

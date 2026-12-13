@@ -1,0 +1,52 @@
+{
+  "name": "runtime_asset_manifest_test_js",
+  "path": "src/ui/rabbita-town/runtime_asset_manifest.test.js",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile",
+        "stat": "stat"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./runtime_asset_manifest.js",
+      "items": {
+        "AUTHORING_ONLY_ASSET_SEGMENTS": "AUTHORING_ONLY_ASSET_SEGMENTS",
+        "resolveRuntimeAssetPath": "resolveRuntimeAssetPath",
+        "runtimeAssetPaths": "runtimeAssetPaths"
+      }
+    },
+    {
+      "source": "./runtime_snapshots.js",
+      "items": {
+        "indexWenyuReferenceBuildingComponents": "indexWenyuReferenceBuildingComponents"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}
