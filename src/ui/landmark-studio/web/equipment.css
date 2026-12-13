@@ -28,10 +28,17 @@ body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidd
 .equipment-record-head { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap }
 #equipment-serial { font: 600 12px ui-monospace, monospace; color: var(--viewer-accent) }
 #equipment-current { min-height: 44px }
-#equipment-progress { display: block; width: 100%; height: 5px; accent-color: var(--viewer-accent); margin: 0 0 14px }
-#equipment-steps { display: grid; gap: 5px; margin-bottom: 12px }
-.viewer #equipment-steps button { justify-content: flex-start; padding: 6px 10px }
-.equipment-step-number { font: 12px ui-monospace, monospace; min-width: 18px }
+#equipment-reading { display: block; margin: 0 0 8px; padding: 7px 9px; border-left: 2px solid var(--viewer-accent); background: var(--viewer-wash); font-size: 13px; font-variant-numeric: tabular-nums }
+#equipment-reading[data-result="fail"] { border-color: #a34031; color: #883025; background: #fff1e8 }
+#equipment-retest { width: 100%; margin-bottom: 8px }
+#equipment-history { margin: 8px 0 0; padding-left: 18px; font-size: 13px }
+#equipment-history li + li { margin-top: 6px }
+#equipment-history small { display: block; color: var(--viewer-muted); font-variant-numeric: tabular-nums }
+#equipment-progress { display: block; width: 100%; min-height: 30px; accent-color: var(--viewer-accent); margin: 0 0 9px }
+#equipment-steps, #equipment-steps > div { display: grid; gap: 5px }
+#equipment-steps { margin-bottom: 12px; max-height: min(40dvh, 410px); overflow: auto; scrollbar-width: thin }
+#equipment-steps > div + div { border-top: 1px solid var(--viewer-line); padding-top: 5px }
+.viewer #equipment-steps button { justify-content: flex-start; padding: 6px 10px; text-align: left }
 #equipment-replay { margin-bottom: 12px }
 #equipment-inspect-trolley { margin-bottom: 12px }
 #equipment-selection > button { margin: 0 4px 4px 0 }
@@ -42,6 +49,7 @@ body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidd
 .equipment-operation, .equipment-playback { display: flex; align-items: center; gap: 6px; margin-top: 10px }
 .equipment-operation button { flex: 1 }
 .equipment-playback input { flex: 1; min-width: 0; accent-color: var(--viewer-accent) }
+#equipment-mechanics-references { margin-top: 15px }
 @media (pointer: coarse) {
   #equipment-move { display: grid }
   #equipment-stage #equipment-hint { display: none }
@@ -51,6 +59,7 @@ body.viewer-equipment { margin: 0; height: 100dvh; display: grid; overflow: hidd
   .viewer-equipment .viewer-header { height: auto; min-height: 64px; padding: 8px 12px; flex-wrap: wrap }
   .viewer-equipment main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 57%) minmax(0, 1fr); overflow: hidden }
   .equipment-panel { padding: 12px; border: 0; border-top: 1px solid var(--viewer-line) }
+  #equipment-steps { max-height: 25dvh }
   #equipment-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #equipment-assemblies { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px }
   #equipment-mechanics .equipment-record-head { margin-bottom: 8px }

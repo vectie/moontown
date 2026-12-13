@@ -48,17 +48,26 @@
       </section>
       <section id="equipment-record" hidden>
         <div class="equipment-record-head">
-          <h2>天车履历</h2>
+          <h2 id="equipment-record-title">设备履历</h2>
           <output id="equipment-serial" aria-label="设备序列号"></output>
         </div>
         <button id="equipment-inspect-trolley"><span data-icon="cube"></span>机械剖视</button>
         <p id="equipment-current" role="status"></p>
-        <progress id="equipment-progress" max="1" value="0" aria-label="演示进度"></progress>
-        <nav id="equipment-steps" aria-label="天车工序"></nav>
+        <output id="equipment-reading" aria-label="模拟测量结果" hidden></output>
+        <button id="equipment-retest" class="viewer-primary" hidden><span data-icon="reset"></span>复位工装并复测</button>
+        <input id="equipment-progress" type="range" min="0" max="1000" value="0" aria-label="演示进度">
+        <nav id="equipment-steps" aria-label="制造工序"></nav>
         <button id="equipment-replay"><span data-icon="reset"></span>从装配开始</button>
-        <details class="viewer-advanced">
-          <summary>制造参考</summary>
+        <details id="equipment-workshop-advanced" class="viewer-advanced">
+          <summary>高级</summary>
           <div class="viewer-advanced-body">
+            <button id="equipment-inject-fault" type="button" disabled>故障演练</button>
+            <ol id="equipment-history" aria-label="模拟验收记录"></ol>
+          </div>
+        </details>
+        <details id="equipment-workshop-references" class="viewer-advanced">
+          <summary>制造参考</summary>
+          <div id="equipment-workshop-links" class="viewer-advanced-body">
             <a href="https://www.daifuku.com/company/news/2026/0403_01/" target="_blank" rel="noreferrer">Daifuku · 洁净室试验线</a>
           </div>
         </details>
@@ -79,6 +88,10 @@
           <button id="equipment-cycle" class="viewer-icon-button" aria-label="播放动作" title="播放动作"><span data-icon="play"></span></button>
           <input id="equipment-phase" type="range" min="0" max="100" value="0" aria-label="动作进度">
         </div>
+        <details id="equipment-mechanics-references" class="viewer-advanced">
+          <summary>参考图与资料</summary>
+          <div id="equipment-reference-links" class="viewer-advanced-body"></div>
+        </details>
       </section>
     </aside>
   </main>

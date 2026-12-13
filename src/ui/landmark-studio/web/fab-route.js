@@ -96,3 +96,17 @@ export function routeView(visits,lot){
     packages,empty:packages||visit.id==='FT-12',packageZ:packages?(packing?Math.min(20,pose.z):20):12,
     phase:(lot.index+progress*.92)/visits.length};
 }
+
+export function remainingTransportPath(visits,lot,state){
+  if(!state.transfer||lot.remaining<=1e-7)return [];
+  if(state.packages){
+    return [[6.91,1.38,state.packageZ],[6.91,1.38,20]];
+  }
+  const next=visits[state.destinationIndex];
+  const corners=[40,40+railWidth,80+railWidth,circumference]
+    .map(corner=>mod(corner-lot.distance))
+    .filter(distance=>distance>1e-7&&distance<lot.remaining-1e-7)
+    .sort((a,b)=>a-b);
+  const points=[state,...corners.map(distance=>railPosition(lot.distance+distance)),railPosition(next.stop)];
+  return points.map(({x,z})=>[x,4.42,z]);
+}

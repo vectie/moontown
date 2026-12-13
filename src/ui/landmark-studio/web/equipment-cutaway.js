@@ -10,7 +10,7 @@ const models = {
   'CT-08': () => import('./equipment-cutaway-wet.js'),
   'CP-10': () => import('./equipment-cutaway-wet.js'),
   'PK-11': () => import('./equipment-cutaway-package.js'),
-  'FT-12': () => import('./equipment-cutaway-package.js'),
+  'FT-12': () => import('./equipment-cutaway-test-cell.js'),
 };
 
 export async function loadCutaway(id) {

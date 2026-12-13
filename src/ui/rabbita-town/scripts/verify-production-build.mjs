@@ -20,16 +20,33 @@ const distRoot = path.join(frontendRoot, 'dist')
 // Round 2 adds a compressed theme reference, two real prize cutouts and the
 // exact new claim QR. Include their sidecars inside a further 1 MiB ceiling.
 const MAX_DIST_BYTES = 74 * 1024 * 1024
-const MAX_EQUIPMENT_CUTAWAY_BYTES = 160 * 1024
+const MAX_EQUIPMENT_CUTAWAY_ARCHIVE_BYTES = 460 * 1024
+const MAX_EQUIPMENT_CUTAWAY_OPEN_BYTES = 74 * 1024
+const MAX_EQUIPMENT_CUTAWAY_OPEN_GZIP_BYTES = 30 * 1024
+const MAX_EQUIPMENT_WORKSHOP_BYTES = 43 * 1024
+const MAX_EQUIPMENT_MANUFACTURING_FAMILY_BYTES = 32 * 1024
+const EQUIPMENT_WORKSHOP_MODULES = ['equipment-workshop.js', 'equipment-workshop-layout.js', 'equipment-workshop-record.js']
+  .map(name => `landmark-studio/${name}`)
+const EQUIPMENT_MANUFACTURING_MODULES = ['vacuum', 'optics', 'wet', 'package']
+  .map(family => `landmark-studio/equipment-manufacturing-${family}.js`)
+const CUTAWAY_ENTRY = 'landmark-studio/equipment-cutaway.js'
+const TROLLEY_RIG = 'landmark-studio/equipment-cutaway-geometry.js'
+const PACKAGING_RIG = 'landmark-studio/equipment-cutaway-package-rig.js'
+const EQUIPMENT_CUTAWAY_FAMILIES = new Map([
+  ['st', [TROLLEY_RIG]],
+  ['vacuum', []],
+  ['optics', []],
+  ['wet', []],
+  ['package', [PACKAGING_RIG]],
+  ['test-cell', [PACKAGING_RIG]],
+].map(([family, dependencies]) => [`landmark-studio/equipment-cutaway-${family}.js`, dependencies]))
 const EQUIPMENT_CUTAWAY_MODULES = [
-  'equipment-cutaway.js',
-  'equipment-cutaway-geometry.js',
-  'equipment-cutaway-st.js',
-  'equipment-cutaway-vacuum.js',
-  'equipment-cutaway-optics.js',
-  'equipment-cutaway-wet.js',
-  'equipment-cutaway-package.js',
-].map(name => `landmark-studio/${name}`)
+  CUTAWAY_ENTRY,
+  TROLLEY_RIG,
+  ...EQUIPMENT_CUTAWAY_FAMILIES.keys(),
+  PACKAGING_RIG,
+  'landmark-studio/equipment-cutaway-references.js',
+]
 const REQUIRED_BROWSER_FILES = [
   'landmark-studio/wlxk.html',
   'landmark-studio/fab.html',
@@ -46,7 +63,8 @@ const REQUIRED_BROWSER_FILES = [
   'landmark-studio/equipment.css',
   'landmark-studio/equipment.js',
   'landmark-studio/equipment-campus.js',
-  'landmark-studio/equipment-workshop.js',
+  ...EQUIPMENT_WORKSHOP_MODULES,
+  ...EQUIPMENT_MANUFACTURING_MODULES,
   ...EQUIPMENT_CUTAWAY_MODULES,
   'index.html',
   'viewport.html',
@@ -116,9 +134,10 @@ const FORBIDDEN_RELEASE_FILES = new Set([
 ])
 const TRANSFORMED_STUDIO_FILES = new Set([
   ...EQUIPMENT_CUTAWAY_MODULES,
+  ...EQUIPMENT_MANUFACTURING_MODULES,
   'landmark-studio/equipment.js',
   'landmark-studio/equipment-campus.js',
-  'landmark-studio/equipment-workshop.js',
+  ...EQUIPMENT_WORKSHOP_MODULES,
   'landmark-studio/fab-model.js',
   'landmark-studio/fab.js',
   'landmark-studio/models.js',
@@ -370,9 +389,36 @@ for (const module of EQUIPMENT_CUTAWAY_MODULES) {
 const cutawayBytes = manifest.files.reduce(
   (sum, file) => sum + (cutawayFiles.has(file.path) ? file.bytes : 0), 0,
 )
-assert.ok(cutawayBytes <= MAX_EQUIPMENT_CUTAWAY_BYTES,
-  `on-demand equipment cutaways use ${cutawayBytes} bytes; budget is ${MAX_EQUIPMENT_CUTAWAY_BYTES} bytes`)
-const streetBytes = totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes - cutawayBytes - hallBytes
+assert.ok(cutawayBytes <= MAX_EQUIPMENT_CUTAWAY_ARCHIVE_BYTES,
+  `on-demand equipment cutaways use ${cutawayBytes} bytes; budget is ${MAX_EQUIPMENT_CUTAWAY_ARCHIVE_BYTES} bytes`)
+for (const [module, dependencies] of EQUIPMENT_CUTAWAY_FAMILIES) {
+  const startupFiles = [CUTAWAY_ENTRY, module, ...dependencies]
+  const sourceBytes = manifest.files.reduce((sum, file) => sum + (startupFiles.includes(file.path) ? file.bytes : 0), 0)
+  const compressedFiles = startupFiles.map(path => distPathSet.has(`${path}.gz`) ? `${path}.gz` : path)
+  const compressedBytes = manifest.files.reduce((sum, file) => sum + (compressedFiles.includes(file.path) ? file.bytes : 0), 0)
+  assert.ok(sourceBytes <= MAX_EQUIPMENT_CUTAWAY_OPEN_BYTES,
+    `opening ${module} reads ${sourceBytes} bytes of JavaScript; budget is ${MAX_EQUIPMENT_CUTAWAY_OPEN_BYTES} bytes`)
+  assert.ok(compressedBytes <= MAX_EQUIPMENT_CUTAWAY_OPEN_GZIP_BYTES,
+    `opening ${module} transfers ${compressedBytes} gzip bytes; budget is ${MAX_EQUIPMENT_CUTAWAY_OPEN_GZIP_BYTES} bytes`)
+}
+const workshopBytes = EQUIPMENT_WORKSHOP_MODULES.reduce((sum, module) => {
+  const paths = new Set([module, `${module}.gz`, `${module}.etag`])
+  const files = manifest.files.filter(file => paths.has(file.path))
+  assert.equal(files.length, 3, `missing workshop file or sidecar for ${module}`)
+  return sum + files.reduce((total, file) => total + file.bytes, 0)
+}, 0)
+assert.ok(workshopBytes <= MAX_EQUIPMENT_WORKSHOP_BYTES,
+  `on-demand equipment workshop uses ${workshopBytes} bytes; budget is ${MAX_EQUIPMENT_WORKSHOP_BYTES} bytes`)
+const manufacturingBytes = EQUIPMENT_MANUFACTURING_MODULES.reduce((sum, module) => {
+  const paths = new Set([module, `${module}.gz`, `${module}.etag`])
+  const files = manifest.files.filter(file => paths.has(file.path))
+  assert.equal(files.length, 3, `missing manufacturing file or sidecar for ${module}`)
+  const bytes = files.reduce((total, file) => total + file.bytes, 0)
+  assert.ok(bytes <= MAX_EQUIPMENT_MANUFACTURING_FAMILY_BYTES,
+    `${module} uses ${bytes} bytes; budget is ${MAX_EQUIPMENT_MANUFACTURING_FAMILY_BYTES} bytes`)
+  return sum + bytes
+}, 0)
+const streetBytes = totalBytes - regionalBytes - baselineBytes - wheelBytes - tourBytes - cutawayBytes - workshopBytes - manufacturingBytes - hallBytes
 assert.ok(
   streetBytes < MAX_DIST_BYTES,
   `street and existing studios are ${(streetBytes / 1024 / 1024).toFixed(1)} MiB; budget is ${MAX_DIST_BYTES / 1024 / 1024} MiB`,

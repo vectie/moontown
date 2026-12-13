@@ -24,6 +24,21 @@ async fn main {
     #|  await stage.waitFor();
     #|  await view.locator('#fab-stage[data-camera]').waitFor();
     #|  await view.locator('#fab-pause').click();
+    #|  await view.locator('#fab-overview').click();
+    #|  const pin=view.locator('#fab-lot-pin');
+    #|  await pin.waitFor();
+    #|  assert.equal(await pin.textContent(),'WY-0241');
+    #|  await view.locator('#fab-lot').selectOption('2');
+    #|  assert.equal(await pin.textContent(),'WY-0243');
+    #|  assert.match(await view.locator('#fab-stations [data-lot-destination]').textContent(),/电性测试/);
+    #|  await pin.click();
+    #|  await view.locator('#fab-stage[data-machine="TE-06"][data-process-step="2"]').waitFor();
+    #|  await pin.waitFor({state:'hidden'});
+    #|  await view.locator('#fab-close-tool').press('Escape');
+    #|  assert.ok(await pin.evaluate(button=>button===document.activeElement));
+    #|  await view.locator('#fab-lot').selectOption('0');
+    #|  await screenshot(page,'overview-batch');
+    #|  await view.locator('#fab-walk').click();
     #|  const itinerary=view.locator('#fab-itinerary');
     #|  assert.equal(await itinerary.isVisible(),false);
     #|  await view.getByText('工艺路线',{exact:true}).click();
@@ -267,24 +282,39 @@ async fn main {
     #|      console.log('Checked geometry motion and finite transforms in all',animations.length,'chapters');
     #|      const logistics=await page.evaluate(async()=>{
     #|        const {stations}=await import('./fab-model.js');
-    #|        const {makeRoute,startLots,tickRoutes,routeView}=await import('./fab-route.js');
+    #|        const {makeRoute,remainingTransportPath,startLots,tickRoutes,routeView,railPosition}=await import('./fab-route.js');
     #|        const route=makeRoute(stations),lots=startLots(route);
     #|        let minimum=Infinity,sawTrays=false;
+    #|        let crossedCorner=false,sawTrayPath=false,routeAligned=true;
     #|        for(let tick=0;tick<24000;tick++){
     #|          tickRoutes(route,lots,.05);
     #|          for(let i=0;i<lots.length;i++)for(let j=i+1;j<lots.length;j++){
     #|            const gap=Math.abs(lots[i].distance-lots[j].distance);
     #|            minimum=Math.min(minimum,gap,96.8-gap);
     #|          }
-    #|          sawTrays ||= lots.some(lot=>routeView(route,lot).packages);
+    #|          for(const lot of lots){
+    #|            const state=routeView(route,lot),path=remainingTransportPath(route,lot,state);
+    #|            sawTrays ||= state.packages;
+    #|            if(!path.length){routeAligned &&= !state.transfer;continue;}
+    #|            if(state.packages){
+    #|              sawTrayPath=true;
+    #|              routeAligned &&= path[0][2]===state.packageZ&&path.at(-1)[2]===20&&path.every(([x,y])=>x===6.91&&y===1.38);
+    #|            }else{
+    #|              crossedCorner ||= path.length>2;
+    #|              const end=railPosition(route[state.destinationIndex].stop);
+    #|              routeAligned &&= path[0][0]===state.x&&path[0][2]===state.z&&path.at(-1)[0]===end.x&&path.at(-1)[2]===end.z;
+    #|              routeAligned &&= path.slice(1).every(([x,y,z],i)=>y===4.42&&(Math.abs(x-path[i][0])<1e-7||Math.abs(z-path[i][2])<1e-7));
+    #|            }
+    #|          }
     #|        }
-    #|        return {minimum,sawTrays,completed:lots.map(lot=>lot.completed),
+    #|        return {minimum,sawTrays,crossedCorner,sawTrayPath,routeAligned,completed:lots.map(lot=>lot.completed),
     #|          trackVisits:route.filter(visit=>visit.id==='CT-08').map(visit=>visit.operation),
     #|          implantPass:route.filter(visit=>visit.section==='掺杂窗口').map(visit=>visit.id)};
     #|      });
     #|      assert.ok(logistics.minimum>=1.899,'carrier clearance '+JSON.stringify(logistics));
     #|      assert.ok(logistics.completed.every(value=>value>=3),JSON.stringify(logistics));
     #|      assert.equal(logistics.sawTrays,true);
+    #|      assert.ok(logistics.crossedCorner&&logistics.sawTrayPath&&logistics.routeAligned,JSON.stringify(logistics));
     #|      assert.deepEqual(logistics.trackVisits,['coat','develop','coat','develop']);
     #|      assert.deepEqual(logistics.implantPass,['CT-08','LI-03','CT-08','IM-09','WC-07']);
     #|      console.log('Factory route',logistics);
@@ -321,6 +351,9 @@ async fn main {
     #|      await mobile.locator('#fab-stage[data-process-step="1"][data-process-motion="1.000"]').waitFor();
     #|      assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth),390);
     #|      await screenshot(mobile,'mobile-cutaway');
+    #|      await mobile.getByRole('button',{name:'双台扫描'}).tap();
+    #|      await mobile.locator('#fab-stage[data-process-step="2"][data-process-motion="1.000"]').waitFor();
+    #|      await screenshot(mobile,'mobile-twinscan');
     #|      await mobile.getByRole('button',{name:'播放完整工艺'}).tap();
     #|      await mobile.locator('#fab-stage[data-playing=true][data-process-step="0"]').waitFor();
     #|      await mobile.locator('#fab-stage[data-process-step="0"][data-process-motion^="0.5"]').waitFor();

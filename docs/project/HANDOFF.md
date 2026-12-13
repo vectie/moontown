@@ -91,6 +91,11 @@
   reached the fifth page. Check the resolved event and phase as well as
   the artwork hashes. Keep organizer selections distinct from official awards.
 
+## 2026-12-12 · Static site publisher
+
+- The publisher distinguishes the account portal, public site and private preview origins. The public HTTPS wildcard and TLS certificate must exist before enabling the portal navigation link. Adoption and local acceptance are recorded in [My services](site-publisher.md). The account verification route is reused without granting compute, operator or workspace access.
+- A browser preview uses a top-level POST to exchange a short-lived grant. The portal document needs strict-origin-when-cross-origin so the exchange can verify Origin without exposing the portal path. Anonymous checks must compare a versioned asset, because a valid homepage alone cannot demonstrate publication or rollback.
+
 ## 2026-12-09 · Hall dialogue playback
 
 - Whole-hall replay groups recorded messages from different tables into the
@@ -177,6 +182,678 @@
   passed. Native runtime and qualified full UI base preserved. .23 SSH was not
   reachable, existing app can update via its website polling when online.
   Exact assets, prompt, pins, schedule and evidence: `COFFEE_WEEK05_2026-12-07.md`.
+
+## 2026-12-03 · DFD6363 option evidence and separate packaging cutaways
+
+- The exact DFD6363 option photo has a vertical six-place stocker. DISCO's
+  four-way changer patent describes a different holder orientation. The new
+  scene uses the pictured layout with an illustrative movement path. Test hub
+  transfer on the same object, the coaxial replacement, and the light check
+  only after the spindle returns to its home position.
+- AD830 Plus has reference photos of its collet and open rear bay. Keep the
+  photographed connector bank and exposed routing distinct from the annotated
+  inferred harness beyond the cabinet. Switch to the rear inspection chapter
+  for a clear view of the comb and attached plugs.
+- PK-11 and FT-12 open through distinct modules and share one small packaging
+  rig. The compressed cutaway path is 20,564 and 14,858 bytes respectively.
+  Include the trolley rig only for ST-01, and the packaging rig only for those
+  two rooms, when checking budgets. Count the references and all sidecars in
+  the archive, where the current total is 467,818 bytes.
+- When ray-checking a bore, refresh the mesh's world transform. Updating only
+  the parent leaves the new child matrix stale. Continue selecting named
+  chapters in the comparison script when an inspection gains new sections.
+
+## 2026-12-02 · PK-11 measured cabinet and optional blade changer
+
+- Use the DFD6363 cabinet datum for the named external dimensions. The
+  protruding controls and signal tower are separate geometry. The AD830 Plus
+  uses its own cabinet display scale, and the available exact leadframe
+  dimensions use the local mechanism scale. Keep these assertions separate.
+- Build the ABC inspection model only when its own chapter opens. When the
+  used blade is captured or the replacement is seated, keep the same blade
+  object and change its parent to the actual receiving mechanism. Complete
+  retraction before drawing the optical checking path. Treat the model as an
+  option study based on the brochure and patent, with undimensioned cabinet
+  installation points.
+- Keep the suction seal and steel rim in separate, adjacent annuli. A second
+  face at the same depth flickers, even with correct seating geometry. Check
+  the slide shoes against the top of the guide rails in the same close-up.
+  The built cutaway archive is 442,116 bytes with gzip and ETags. Opening
+  the packaging cutaway transfers 29,817 bytes of cutaway scripts.
+
+## 2026-12-02 · Dimensioned interfaces and physical contact
+
+- Keep the TAS300 J1, AT93000 and rated DFD6363 motion as separate inspection
+  chapters. These dimensioned views anchor a compatible component or a rated
+  axis, with their own physical scale. The ST-01 dock geometry is built only
+  when its chapter first opens. Its two doors move together after the 70 mm
+  slide seats, and the carrier stays on the table during the door motion.
+- Update ancestor transforms before comparing world-space contact planes.
+  A `Box3` taken from a mesh alone can read a stale parent transform after
+  seeking. Test the two ST-01 doors, FT-12 cage and pogo segment, both PK-11
+  cutter edges, and the IM-09 inlet/outlet tangent directions after posing.
+- The release now fits 431,017 archive bytes within 425 KiB. The largest
+  guarded family path is 74,805 bytes of minified JavaScript and the largest
+  gzip path is 30,599 bytes. The existing 74 KiB and 30 KiB initial-load
+  ceilings and deferred source links still apply.
+
+## 2026-12-02 · Machine exterior, physical interfaces and evidence
+
+- Inspect the closed cover at the fully seated pose. Fit its actual bounds
+  across both camera axes, and restore the saved component camera and phase
+  when opening it. The per-model inspection direction points at the actual
+  loading side. Keep this independent from workshop or fab navigation.
+- ST-01 shares the Cleanway-inspired cover and Spectra carrier between the
+  workshop and cutaway. The carrier may adopt the published envelope ratios
+  without moving the flange contact plane. Test the moving E-core and fixed
+  induction conductors for clearance. In IM-09 preserve the original chuck
+  datum while the physical two-link drive follows it and keeps the wafer plane.
+- Keep reference links deferred until their foldout opens. The release now
+  budgets both packaged cutaway storage (400 KiB including sidecars) and
+  the per-family inspection path (74 KiB JavaScript and 30 KiB gzip). The
+  largest path is 72,610 bytes of minified JavaScript and 29,955 transfer bytes
+  with gzip available. Neither the campus nor the town entry loads a cutaway.
+- Reserve level 5 on an equipment criterion for confirmed model-specific
+  evidence. Document exact dimensions only where the asset uses them, such
+  as the Spectra carrier ratios and the DISCO DFD6363 exterior and tape frame.
+
+## 2026-12-02 · Sampled acceptance, equipment routes and rework
+
+- A checkpoint can sample multiple chapter phases. Evaluate each pose with
+  up-to-date world transforms, report the worst finite error, and make passed
+  calibration data available by step name. Keep `step.from` numeric for chapter
+  playback. Floor movement uses `originDock` and `dock` coordinates.
+- ST-01 applies the teaching jig's measured height correction during pickup.
+  Test the wheels across the short-rail traverse and check retained contact
+  through loaded departure and the independent stopping mark. PK-11 and FT-12
+  also use readings from earlier calibration in their later acceptance gates.
+- Each room has its own service docks and floor transfer path. Steer the
+  transporter in the travel direction, keep desks outside the swept deck, and
+  clear the operator's path. Update fixture ancestor matrices before caching
+  walk blockers. Subdivide pointer movement so it cannot jump over a desk.
+- The advanced fault exercise alters real scene geometry or a scalar instrument
+  setting. Store only the resulting changes for reversible repair. Restore a
+  pending hold on refresh and keep it until a fresh check passes. The simulator
+  history is stored on that browser and origin by device serial.
+- The [manufacturing review](equipment-manufacturing-review.md) scores the
+  model and public references. Report simulation quantities and reserve
+  specific-model dimensional and factory-process evidence for documented data.
+- Rank the equipment by the physical model and corresponding machine evidence.
+  Review the exterior, internals, mounts, connections, motion, dimensions and
+  model-specific references. A patent supports the depicted mechanism, not its
+  presence in a specific model unless other evidence confirms the match.
+- The CT-08 LITHIUS-inspired cover has a lower loader compartment. Keep the
+  rear frame at the local roof height so it cannot protrude above the closed
+  cabinet. The cover uses the existing shell toggle and rigid-part batching.
+
+## 2026-12-02 · Equipment manufacturing and calibrated release
+
+- `equipment-manufacturing-*.js` defines the 11 device-specific processes and
+  the public drawings behind them. The dedicated ST-01 hall retains its real
+  rail, lift, transport cart and FOUP, with separate encoder, wheel contact,
+  teaching-jig and flange checks. The docking cushions sit above the jaws.
+  Measure the lower flange contact surfaces during pickup.
+- The same serial and machine root move from assembly through calibration,
+  testing and lock-down. The assembly plan lists parts that enter on particular
+  steps. Rewinding restores the pending parts to their earlier visibility.
+  Keep each plan in its own lazy-loaded family and preserve the cutaway's
+  chapter-specific visibility once those assemblies have been introduced.
+- Settle the checkpoint pose and update world matrices before reading points or
+  casting rays. A direct seek to release
+  must evaluate every earlier measurement, stop at the first failure, and leave
+  the shell open. Rewinding discards cached readings and retains the fault.
+- A moving pallet exposes any world/local transform mix-up. DP-02 and CP-10
+  now map transfer endpoints back into the actual model parent. PK-11 uses the
+  traversed blade position for each kerf and a fixed sampling grid so a seek
+  cannot remove an earlier cut. Compare the blades to independent coupon
+  datums during the cut and use separate targets for optical height checks.
+- The [manufacturing review](equipment-manufacturing-review.md) records
+  six criteria each for mechanical detail and manufacturing realism,
+  with deductions, representative station sequences and source links.
+  Compare scores against the named evidence and shared rubric. Nominal
+  simulator readings describe model behavior and provide no measured
+  equipment tolerances.
+
+## 2026-12-02 · Equipment and fab acceptance review
+
+- The batch pin, station highlight, route inspection and transfer ribbon all
+  read the same route state. Split rail segments at the four real turn points.
+  Once the material is in trays, use the separate conveyor at floor level.
+  Show the ribbon during transfer and keep the pin at the stopped batch.
+  Refresh selection when the mode changes even while the simulator is paused.
+- The fab scanner's third chapter frames the incoming light and the two tables
+  together. Keep the CT-08 rinse camera high enough to show the colored rinse
+  front and use a raised PK-11 camera to see the die between pickup and substrate.
+- Check contact at the actual probe tip surface for TE-06. The signal follows
+  the modeled pad even if the pad is displaced. CT-08 compares the wafer to the develop chuck in
+  all three dimensions. The negative tests displace the pad and chuck datum,
+  or change a final test response. A failed test keeps the model open at the
+  fixture and holds the pallet.
+- See [the product and workshop review](fab-reference-catalog.md#2026-12-02-model-and-workshop-review)
+  for the 12 paired ratings and the separate fab rating. Scores apply to the
+  teaching simulation. The factories use shared hall construction, schematic
+  test fixtures and publicly documented equipment mechanisms.
+- Final browser checks passed for the packaged equipment workshops, desktop
+  and mobile cutaways, and the MoonTown fab entry and return. The separately
+  loaded workshop and its sidecars total 29,217 bytes.
+
+## 2026-12-02 · Equipment factory grading pass
+
+- Previously only ST-01 entered a timed factory. Every room now opens a
+  dedicated manufacturing scene with a stable hash, serial, functioning
+  assembly chapters and a product-specific model check. The same model
+  stays on the pallet from assembly through testing and release. The
+  factory layouts and acceptance values represent a simulation.
+  [ASML assembly and subsystem qualification overview](https://www.asml.com/en/company/stories/2020/inside-high-tech-manufacturing)
+- The factory acceptance checkpoint samples visible or measurable model
+  state. A failed check leaves the product at the test station, with its
+  shell open. The FT-12 regression changes a sample response and checks
+  that the pallet cannot leave. Offer a seekable timeline and open the
+  corresponding mechanical chapter at its current phase under the same
+  serial. Closing that view restores the factory camera and time.
+- ST-01 uses the same running datum in the trolley and rail geometry.
+  Raycast actual tread contact on both the test and installation rails,
+  and check that both jaw pads meet the underside of the first FOUP's
+  flange before lifting.
+- Keep mechanical models and the workshop script deferred. The browser
+  checks campus startup before entering any factory. Count the workshop
+  script and sidecars independently. These total 29,086 bytes under a
+  29 KiB allowance, with the street and cutaway ceilings unchanged.
+- A good grade requires at least 4/5 for both clarity and correctness.
+  The acceptance review above covers both the equipment campus and the
+  separate wafer fab's 36 chapters.
+
+## 2026-12-02 · Equipment cutaway review repairs
+
+- On PK-11, verify the blade's running rim during the calibration return
+  and prewet, as well as during chuck indexing. The parked blade now
+  clears the wafer until after the spindle and coolant start. The surface
+  witness is derived from the traversed blade positions.
+- LI-03 uses a bored illumination port with a folded relay from the
+  collector focus. Check all reflected chief rays against the port as
+  well as the six mirror surfaces. The two tables move apart in depth
+  as they exchange stations. IN-05 uses the actual grating surface for
+  the coaxial incident and zero-order rays through a shared objective.
+  [ASML dual stages](https://www.asml.com/en/company/stories/2021/twinscan-20-years-innovation)
+  · [ASML dark-field optical arrangement](https://patents.google.com/patent/US20160334715A1/en)
+- DP-02 now has a continuous load-lock to deposition sequence. CT-08
+  tracks a single wafer through the chill plate and the interface to
+  external exposure, then to post-exposure bake, cooling and develop.
+  CP-10 and TE-06 carry the actual model wafer onto the brush cradle and
+  probe chuck, respectively. Keep receiver coordinates and visible sample
+  identity stable while seeking or changing chapters.
+- ET-04 shows the pattern and the connected gas route together. IM-09
+  uses opposing corrector curves and an illustrative deceleration gap and
+  energy filter. FT-12 routes using a simulated return value recorded on
+  the moving package. If both results match, place the two BGA samples in
+  separate pockets in their shared bin.
+  [Axcelis beamline and energy filter](https://www.axcelis.com/wp-content/uploads/2019/03/IntroducingThePurionH_Vanderberg_FINAL.pdf#page=3)
+  · [Advantest test-based sorting](https://www.advantest.com/en/products/component-test-system/test-handler/)
+- The first-open camera uses the first assembly's target. Keep the reset
+  control available for the entire machine. The deferred cutaway modules
+  and sidecars total 303,187 bytes under the 297 KiB allowance. The
+  browser suite checks 56 assemblies across 12 shops. The process
+  demonstrations use illustrative timing, clearances and sample values.
+
+## 2026-12-02 · Single-wafer cleaner drain and mist exhaust
+
+- The WC-07 cup section shows an outer drain gutter, an overhanging
+  guide skirt and a raised annular baffle. Keep the waste tracer outside
+  the baffle before the floor drain. Lead the mist under the skirt and
+  over the inner baffle to its own through-bore and exhaust duct.
+  [TEL gas-liquid separator section, Figures 1 and 3–4](https://patents.google.com/patent/US20240085813A1/en)
+  · [TEL concentric cleaner passages](https://patents.google.com/patent/US8042560B2/en)
+- Open the shell and lift the guide, outer hood and baffle independently
+  for assembly inspection. Show continued spin and exhaust after the
+  rinse stops. The section combines public bath geometries. The particle
+  paths, clearances and timing are illustrative.
+- In the vendored Three.js version, `CurvePath.getPoint(t, target)`
+  forwards the target to the selected child curve. Sample a range of
+  phases when checking narrow clearances between a tracer and a baffle.
+  The deferred cutaway modules and sidecars total 287,298 bytes under a
+  281 KiB allowance.
+
+## 2026-12-02 · Four-station carrier-ring index drive
+
+- DP-02 has four open carrier rings with inner wafer lips. The fixed
+  pedestal shoulders first carry the rings. The spider closes its
+  clearance, supports the rings from below, turns a quarter turn and
+  sets them down onto the next fixed shoulders. Track the same wafer
+  mesh through the entire indexing cycle.
+  [Lam VECTOR system](https://www.lamresearch.com/product/vector-product-family/)
+  · [Lam indexer arms and carrier rings](https://patents.google.com/patent/US20170121819A1/en)
+- The drive shares the spider's vertical and rotary motion. The lift screw
+  follows the carriage travel by its lead. The moving lower bellows
+  flange follows the carriage while the upper flange stays on the
+  chamber. Expose the feedthrough through a cut between the pedestal
+  mounts so the lift hardware remains visible below the floor.
+  The illustrated layout combines representative examples.
+  Stroke, clearances and cycle timing are schematic.
+  [Lam Fig. 37 vacuum seal and moving drive](https://patents.google.com/patent/US20240213070A1/en)
+  · [Screw lift and guide cross-section](https://patents.google.com/patent/EP4018473A1/en)
+- The deferred cutaway modules and sidecars total 283,198 bytes under a
+  278 KiB allowance. The bearing balls share one instanced mesh.
+
+## 2026-12-02 · CMP retaining ring slurry paths
+
+- CP-10 uses a continuous polymer wear ring with a bonded interface
+  and rigid steel backer. Use twelve oblique bottom grooves with
+  real openings from the outer edge to the inner edge. The rounded
+  groove ceilings and tracer paths share the slot geometry.
+  [Applied Materials grooves, Figures 1–4](https://patents.google.com/patent/WO2005058545A1/en)
+  · [Applied Materials multilayer ring](https://patents.google.com/patent/US8470125B2/en)
+- Translate the wear ring clear of the carrier before flipping it to
+  show the underside. Keep slurry in the slot only after the loaded
+  ring and wafer meet the pad. The translucent section uses enlarged
+  passages and illustrative particle paths, with no fluid simulation.
+  [Ensinger part photographs](https://www.ensingerplastics.com/en/semiconductor/cmp-retaining-rings)
+  · [Entegris ring photographs and dye study](https://nccavs-usergroups.avs.org/wp-content/uploads/CMPUG2009/cmp2009_5wargo.pdf#page=6)
+- The deferred cutaway modules and sidecars total 276,734 bytes under
+  a 271 KiB allowance.
+
+## 2026-12-02 · Final-test instrument cassette and liquid couplings
+
+- FT-12 shows an illustrative removable liquid-cooled ATE instrument.
+  The two connectors mate with the separate supply and return manifolds.
+  The double shutoff valves each have a seat, moving poppet and spring.
+  Keep the rack connectors fixed. The card-side halves translate with
+  the instrument, supported by telescoping guides.
+  [Advantest ATE and cooling architecture](https://www.advantest.com/en/products/semiconductor-test-system/soc/v93000/)
+  · [Teradyne quick-disconnect manifold](https://patents.google.com/patent/WO2014105242A1/en)
+  · [CPC double shutoff couplings](https://www.cpcworldwide.com/Portals/0/Downloadable-Content/TRM/Literature/Catalogs/CPC-Everis-Liquid-Cooling-Catalog.pdf#page=27)
+- Show coolant only after the card seats and latches. Use the existing
+  handler compression and tracked package to gate the electrical pulse.
+  Route it through the rack connector and load board to a single
+  compressed pin and solder ball. The geometry combines public examples.
+  The timing, illustrated wiring and coolant traces are schematic.
+- The deferred cutaway modules and sidecars total 271,424 bytes against
+  a 266 KiB allowance.
+
+## 2026-12-02 · Dicing theta chuck and rotary vacuum feed
+
+- The PK-11 frame supports the film outside and below the wafer. Seat it
+  before the two jaws swing in and lower. During indexing, the frame,
+  ceramic, manifold, seal plate and motor magnets move with the rotor.
+  Keep the central shaft, vacuum hose and torque motor coils fixed to
+  the carriage. Lift the jaws before swinging them out to unload.
+  [DISCO frame clamp drawings](https://patents.google.com/patent/JP3424052B2/en)
+  · [DISCO rotary joint and direct drive, Figures 3–4](https://patents.google.com/patent/JP6726473B2/en)
+- Trace suction from enlarged example pores into the plenum and the
+  shared axial bore. Keep suction on during the two traverses and the
+  intervening quarter turn. The section combines public DISCO examples.
+  Pore sizes, paths and cycle timing are illustrative.
+  [DISCO porous support cross section, Figures 2–3](https://patents.google.com/patent/JP2024145232A/en)
+  · [University of Utah DISCO saw photographs](https://www.nanofab.utah.edu/assets/svn/__svn__/equipment/public/packaging/dicing/disco-dad641/SOP/Disco%2BDAD641%2BSOP/Disco%2BDAD641%2BSOP.pdf#page=4)
+- Park both blades above the highest assembled or separated wafer during
+  this inspection. The parked blades must clear the wafer during indexing.
+  The deferred cutaway modules and sidecars total 264,278 bytes against a
+  259 KiB allowance.
+
+## 2026-12-02 · Optical metrology autofocus
+
+- IN-05 projects a slit from one tilted head and receives the specular
+  return on the opposite side. Keep the illumination and reflection on
+  the same wafer plane. The returned slit image shifts sideways across
+  a fixed sensor as wafer height changes. Leave the main metrology ray
+  off until the returned image is centered within the model tolerance.
+  [Nikon inspection brochure](https://www.nikon.com/business/semi/lineup/pdf/OPTISTATION-3200_3100_3000_e.pdf#page=2)
+  · [Nikon optical layout, Figures 1A–2](https://patents.google.com/patent/US8111406B2/en)
+- Move the existing raster wafer on a short vertical flexure stage,
+  independently of the two planar axes. The piezo, flexures and sensor
+  plates are schematic. The relay is represented by its chief ray and
+  image displacement at unit magnification. Stroke, cycle, focal
+  tolerance and visible colors are illustrative.
+  [PI flexure-guided vertical piezo stage](https://www.physikinstrumente.com/en/products/nanopositioning-piezo-flexure-stages/linear-piezo-flexure-stages/p-733z-high-dynamics-z-nanopositioner-scanner-201270/)
+- Keep the cutaways deferred on campus entry. With the autofocus parts
+  the modules and sidecars total 255,243 bytes under a 250 KiB allowance.
+
+## 2026-12-02 · Etch chuck and wafer-back cooling
+
+- Use two independent helium feeds through the ceramic and cold-plate
+  cover. Raised concentric seal bands and the wafer enclose the two
+  backside zones. Seal the three lift-pin openings separately. The coolant
+  loop is below the cover with its own inlet and return.
+  [Lam dual-zone chuck and cooled base](https://patents.google.com/patent/US8520360B2/en)
+  · [Lam seal bands and mesas, Figures 11A–B](https://patents.google.com/patent/WO2026106861A2/en)
+- Keep all three lift-pin tips on the wafer underside at handoff and reduce
+  the lift to seat the wafer before showing helium. Use the same wafer in
+  both chapters. In the cooling chapter the wafer and pipes are translucent
+  to expose the flow. The layer spacing, routing and cycle are illustrative.
+  [Texas Instruments cross-section photos](https://www.plasmetrex.com/ref/applications/2016/Texas%20Instruments%20-%20ESC_Improvement%20-%20apcmReutlingne2016.pdf#page=3)
+  · [NTK Ceratec product photos](https://www.ceratech.co.jp/wp-content/uploads/2023/03/ESC_E.pdf#page=1)
+- The deferred equipment modules and sidecars now total 248,688 bytes
+  against a 244 KiB allowance. The ceramic mesas share one instanced mesh.
+
+## 2026-12-02 · Implant ion source cross-section
+
+- IM-09 uses an indirectly heated cathode with an external filament and
+  opposed repeller. Keep their axis perpendicular to the outgoing ion
+  beam. The four slits are actual slots in the meshes. The housing floor
+  has a physical gas-entry bore connected to the side supply line.
+  [Varian cathode and repeller](https://patents.google.com/patent/EP1299895B1/en)
+  · [Side extraction example](https://patents.google.com/patent/WO2020123071A1/en)
+- Section the arc chamber without closing the beam entrance into the
+  existing mass analyzer. Separate filament warm-up, gas, discharge, and
+  extraction in the illustrative animation. Use distinct gas, electron and
+  ion tracers. The paths and timing are schematic.
+  [Axcelis ion-source photograph and component locations](https://www.axcelis.com/wp-content/uploads/2024/10/Low_metals_ion_source.pdf#page=2)
+
+- The production verifier budgets the deferred cutaway modules and their
+  sidecars together. With the new geometry this group totals 240,750 bytes
+  against a 236 KiB budget. Opening the campus still defers these modules.
+
+## 2026-12-02 · Wafer tester docking and signal path
+
+- TE-06 uses a conventional docking fixture with stationary follower
+  rollers and moving cams. Derive the variable-radius slot from the
+  head draw-in and cam angle, so the rollers stay in the cam openings.
+  Guide pins enter the fixed bars before the cam draws the head down.
+  [Teradyne docking figures 1–3](https://patents.google.com/patent/US6304092B1/en)
+- Docking springs compress against the mounted probe card. The wafer
+  then rises against the original probe tips and one signal tracer reaches
+  the corresponding device pad before returning. Keep tracer timing
+  within mechanical contact. The installed stack and contact count
+  represent the interface principle at enlarged scale.
+  [Advantest spring-contact module](https://patents.google.com/patent/US12467970B2/en)
+
+## 2026-12-02 · Two-fluid cleaning and backside rinse
+
+- WC-07 uses separate wetting, internal-mix and backside nozzles. The
+  water and nitrogen traces only share the internal mixing space. Keep
+  the taper open and retract the outlet cartridge to see the section in
+  assembly mode. The front sweep follows a radial portion of the actual
+  wafer and the independent rear jet aims at the wafer underside.
+  [TEL internal-mixing section](https://patents.google.com/patent/US7803230B2/en)
+  · [TEL spray sweep and back-side flow](https://patents.google.com/patent/US20250046627A1/en)
+- Derive both jet endpoints from the mounted wafer rather than using a
+  fixed animation length. In the demonstration, clear all fluid tracers
+  before spin-dry. The particle spread and stage timing are illustrative.
+
+## 2026-12-02 · Etch inductive coils and RF matching
+
+- The ET-04 source follows Lam's paired inner and outer spirals. The
+  example exposes the two branch adjustments, the inner series inductor,
+  the direct inner return and the outer return capacitor. The shared
+  input matching stage is a single enclosure. Keep the dielectric
+  window between antenna and plasma and hide the connecting buses
+  while the antenna is separated for assembly.
+  [Lam Figures 2–4B](https://patents.google.com/patent/US9059678B2/en)
+- Keep capacitor shells and lower electrodes fixed. The upper electrode
+  banks slide axially, changing overlap without radial contact. Bellows
+  follow the upper banks and stay attached to the fixed cap. Timing and
+  signal tracers illustrate the controls without representing RF
+  frequency, recipe settings, or a plasma calculation.
+  [Comet vacuum capacitor drawing](https://comet.tech/getContentAsset/d4d2195f-07cc-4f98-940c-64f14fe160b6/8453dbad-8de3-45d3-9ff0-774682f4f15b/LAMi-Con-Example-data-sheet.pdf?language=en#page=1)
+  · [Comet internal mechanism](https://data.epo.org/publication-server/rest/v1.0/publication-dates/20230531/patents/EP4187565NWA1/document.pdf#page=1)
+
+## 2026-12-02 · Deposition heater and common pin lift
+
+- The front DP-02 station has two ceramic layers with aligned through
+  bores, inner and outer resistive traces, lower lead routing and a hollow
+  feedthrough shaft. Keep traces clear of the pin bores. In the isolated
+  inspection view the heater sits on a mounting bracket forward of the
+  chamber so the bellows and pin drive remain visible.
+  [NGK susceptor](https://patents.google.com/patent/WO2025154185A1/en)
+  · [Watlow routing layer](https://patents.google.com/patent/US20220338305A1/en)
+- Drive the three pins and the bellows upper end from one lift stroke.
+  At full raise, all three pin tips touch the same wafer underside. After
+  seating, animate the two circuit indicators separately. This is a
+  representative assembly with illustrative dimensions and timing.
+  [Shared lift ring reference](https://patents.google.com/patent/US20060156987A1/en)
+
+## 2026-12-02 · Metrology raster stage and air isolation
+
+- Two nested direct-drive axes move the same inspection wafer. Keep the
+  stator and encoder scale fixed to each axis bed, the coil and readhead
+  on its carriage, and the alternating V-rail rollers in a cage moving
+  half the carriage stroke. Index the cross axis between scan lines.
+  [PI wafer inspection stage](https://www.pi-usa.us/fileadmin/user_upload/pi_us/files/catalogs/Motion_Control_Electronics-Semiconductor_Test_Inspection_Manufacturing_BRO64-R1-.pdf#page=14)
+  · [THK cross-roller guide](https://tech.thk.com/en/products/pdf/en_a07_002.pdf#page=2)
+- The air isolator housing follows the illustrative floor input. Keep
+  the piston on the platen, and expose the rolling diaphragm and damping
+  passage in section. Relative motion is exaggerated and scripted.
+  [Newport BT section](https://www.newport.com/medias/sys_master/npresources/h3a/h25/9954514108446/DS-042104%20BT%20Platform%20Datasheet/DS-042104-BT-Platform-Datasheet.pdf#page=2)
+
+## 2026-12-02 · Final-test thermal pusher
+
+- Put the active thermal stack on the lid, above the device, to keep the
+  contact shoe and BGA top on a common plane as the spring pins compress.
+  The stack and its coolant tracers also move with the lid in the handler's
+  pick/place cycle. The socket PCB remains below the device.
+  [Advantest active thermal control](https://www.advantest.com/en/products/component-test-system/test-handler/m4872/)
+- Keep the two circuits independent. Each colored flow travels through a
+  lower manifold, a real bore and a groove, then returns through the second
+  bore to its own outlet. Alternate directions in adjacent grooves. The
+  display uses a transparent cover, enlarged passages, and contact-phase
+  tracers. It does not calculate temperature or flow rate.
+  [Delta Design figures 3–7](https://patents.google.com/patent/US7355428B2/en)
+
+## 2026-12-02 · Dicing spindle cross-section
+
+- Use one axial section mirrored for the opposing PK-11 spindles. Keep
+  the stator and air-bearing sleeves on the housing, and the rotor,
+  thrust collar and clamped blade on the same shaft. Rotation and
+  assembly separation must respect that ownership.
+  [DISCO spindle figure 1](https://patents.google.com/patent/JP2000046054A/en)
+  · [DISCO air seal and flange](https://patents.google.com/patent/JP2016004811A/en)
+- Preserve the optical height check before feeding the cutting table.
+  The two cooling jets end at opposite blade faces, with a third stream
+  directed to the rim. Keep the jets off during measurement and lift the
+  blades before the frame passes. The air gaps, speed and water paths
+  are illustrative.
+  [Tokyo Seimitsu nozzle layout, figure 3](https://patents.google.com/patent/US20020158158A1/en)
+
+## 2026-12-02 · EUV long and short stroke stages
+
+- Keep the stator and position scale fixed, the readhead on the moving
+  carrier, and the precision table on a separate magnetic actuator pair.
+  The scanning optics still use the 4:1 reticle-to-wafer trajectory.
+  [ASML mechanics](https://www.asml.com/technology/lithography-principles/mechanics-and-mechatronics)
+  · [ASML actuator drawings](https://patents.google.com/patent/EP4752627A1/en)
+- The wafer handoff shares the measurement table wafer. At full insertion
+  the pins pass through chuck bores between the tines. The fork retracts
+  only once the pins reach the wafer. Seat the wafer before showing the
+  clamp indicator and closing the gate. Stage travel, pin layout and the
+  indicator are illustrative.
+  [ASML substrate support, paragraphs 20–23](https://patents.google.com/patent/WO2026092957A1/en)
+
+## 2026-12-02 · CMP conditioner and slurry delivery
+
+- CP-10 uses EBARA's spherical bearing and separate torque pins as the
+  example for a compliant conditioner head. The grit tips lie on the pad
+  plane during radial sweep. Lift the disk before crossing the pad edge
+  or rotating into the off-pad rinse cup. The pad and conditioner spin
+  on separate axes. Grit count, motion and dimensions are illustrative.
+  [EBARA figures 2 and 4–6](https://patents.google.com/patent/US20100190417A1/en)
+  · [3M abrasive disk photo](https://multimedia.3m.com/mws/media/974538O/3m-tm-diamond-pad-conditioner-a2812.pdf#page=1)
+- The feed arm keeps two manifold rows separate. The end port points inward
+  along its own axis. Stop providing slurry before showing water through the
+  rinse row and the feed row. Use the pad plane for both streams and preserve
+  the separate brush-bay rinse demonstration.
+  [Applied Materials figures 3A and 4A–4B](https://patents.google.com/patent/WO2010051284A2/en)
+
+## 2026-12-02 · Implant mass selection and beam parallelization
+
+- IM-09 uses a continuous entry tangent, circular bend and straight exit.
+  Three example trajectories share the same entrance and diverge through
+  the opposing pole shoes. The two off-axis paths end at the actual
+  upstream faces of the resolving jaws. Keep the ceramic bushings and
+  extraction electrodes open on the same source axis.
+  [Axcelis mass analysis drawings](https://patents.google.com/patent/US6670624B1/en)
+- The magnetic scanner introduces a transverse slope, the drift preserves
+  it, and the corrector returns the slope to zero. The scan and wafer-end
+  views share that same geometric path, including both dose cups. Pole
+  profiles, curvature, and animation speed are schematic and represent
+  beam direction rather than a calculated field or a process recipe.
+  [Axcelis Purion H figure 1](https://www.axcelis.com/wp-content/uploads/2023/01/Ion_Implanter_Beam_Optics_Design_Using_Global_Optimization_Techniques.pdf#page=2)
+
+## 2026-12-02 · FOUP door and tray singulation
+
+- TE-06 follows the public FIMS door sequence. Dock the carrier before
+  turning the two keys; withdraw the coupled door past the sill before
+  lowering it. The selected wafer stays on its slot rails until the
+  transfer pads touch its underside. Keep the retracted door out of the
+  fork path. The cutaway exposes six representative wafer slots.
+  [Brooks load port manual](https://www.brooks.com/getmedia/8b4d6e7b-59fd-463d-b0ff-aa9e2c4f325d/606712.pdf#page=66)
+  · [FOUP latch drawing](https://patents.google.com/patent/US8833806B2/en)
+- FT-12 reuses its tracked input tray and packages for the magazine view.
+  Lift to take the weight before withdrawing the fingers. Lower the
+  stack by one tray pitch, engage the fingers under the next tray, and
+  transfer the separated tray at the fixed roller height.
+  [Micron tray retainer](https://patents.google.com/patent/US6866470B2/en)
+  · [Advantest handler photographs](https://www3.advantest.com/documents/11348/146262/pdf_datasheet_M4871_8.5x11.pdf/de6ee0b4-cc6e-a8ca-4d2c-0442b885877f#page=1)
+
+## 2026-12-02 · Wafer prealignment and pneumatic diaphragm valve
+
+- IN-05 uses a real notch in the wafer outline. Intersect the outline with
+  the fixed sensor line, recover the center from three rim samples, then
+  find the notch from the smallest radius relative to that fitted center.
+  The orthogonal slides move the chuck and wafer together; the verification
+  lamp responds to the final notch at the sensor. Offset and beam spacing
+  are enlarged for inspection.
+  [Hitachi figures 2–3](https://patents.google.com/patent/JP2010123824A/en)
+  · [Logosol production units](https://logosolinc.com/prealigners/)
+- WC-07 shows a representative normally closed weir valve. The section
+  leaves the wet passage distinct from the actuator. Keep the diaphragm
+  rim clamped, and its closed section seated across the full wetted width.
+  The spring shortens against a fixed cap as the pilot lifts the piston.
+  Enable downstream liquid tracers only once there is visible clearance.
+  [CKD section and parts list](https://www.ckd.co.jp/kiki/en/file/22102#page=2)
+
+## 2026-12-02 · Load lock, spin-cup recovery and slit-scan development
+
+- DP-02 uses the Novellus single-wafer example for the loading stage. The
+  same wafer rides the atmospheric fork, fixed support pins, lift pedestal,
+  and vacuum-side fork. Neither door can open during pump-down or venting.
+  Keep the pump and vent ports open through the floor. The three indicators
+  represent atmospheric, transition and vacuum states without measured values.
+  [Novellus figures 2 and 4](https://patents.google.com/patent/US6722835B1/en)
+  · [Lam Research cluster interface](https://patents.google.com/patent/US20090142163A1/en)
+- CT-08 uses TEL's sectioned guide and drain geometry to show liquid
+  recovery separately from the exhaust. Derive the nozzle stop from its
+  pivot; placing a nozzle at an arbitrary angle misses the wafer center.
+  [TEL figures 1–4](https://patents.google.com/patent/US10699919B2/en)
+- The CT-08 developing example follows SCREEN's figure 6 variant. Both
+  slits move in the same direction; the rinse jet points back against its
+  travel. Limit each liquid band to the wafer and the advancing scan line;
+  the chuck rotates only after rinsing. Motion and sectional dimensions are
+  illustrative and the bands represent coverage without fluid simulation.
+  [SCREEN figures 6–7](https://patents.google.com/patent/US6749351B2/en)
+
+## 2026-12-02 · Winding radius, turbo stages and brush edge drive
+
+- ST-01 derives the winding radius and drum turns from the same paid-out
+  length. The reel and guide share a tangent; keep the two through-slots
+  open in the playground and workshop chassis and attach both ends to the
+  gripper. The displayed tape thickness is enlarged.
+  [Murata Machinery winding model](https://patents.google.com/patent/US20220108905A1/en)
+- ET-04 uses a sectioned upstream butterfly and three rotor/stator pairs.
+  Keep the stator fixed; only the rotating shaft carries the alternating
+  rotor rows. Downstream tracers require an open passage. The animation
+  illustrates routing rather than predicting flow or pressure.
+  [Leybold sectional drawing](https://www.leybold.com/en/knowledge/vacuum-fundamentals/vacuum-generation/how-does-a-turbomolecular-pump-work)
+- CP-10 seats a horizontal wafer, brings both brush carriages in, then
+  starts the edge drive and opposite brush rotation. Open both carriages
+  before unload. The hollow brush shafts feed the porous sleeves.
+  [Lam Research brush station](https://patents.google.com/patent/US6425158B2/en)
+  · [Brush feed drawings](https://patents.google.com/patent/US5806126A/en)
+
+## 2026-12-02 · Reticle projection, dual-plenum showerhead and tape release
+
+- LI-03 places the schematic chief ray on the reflective side of the reticle.
+  Derive the six mirror normals from the adjacent ray directions. Keep the
+  exposure slit fixed while the reticle and wafer stages scan at opposite
+  4:1 travel. Geometry is for visual explanation, with no optical prescription.
+  [ZEISS figure 2](https://patents.google.com/patent/US9188771B2/en)
+  · [ASML projection overview](https://www.asml.com/en/products/euv-lithography-systems)
+- DP-02 uses the Lam independent-plenum example. Route center flow around
+  the baffle, edge flow through the radial passage, and both through separate
+  drilled face holes. The tracer timing only helps distinguish the two paths.
+  [Lam Research figures 2A–3B](https://patents.google.com/patent/US20160340781A1/en)
+- PK-11 uses a constrained flexible tape surface outside the die. Four
+  corner pins lift the central patch through actual bores, and the same
+  die changes from tape support to the nozzle at their shared contact plane.
+  [ASM figures 3 and 4C](https://patents.google.com/patent/EP1429372A1/en)
+
+## 2026-12-02 · EUV source, vertical probe and track hotplate
+
+- LI-03 derives both foci from one revolved ellipsoid. Keep the collector
+  aperture and flange open for the incoming drive beam. The UV paths become
+  visible after plasma; a separate unstruck droplet reaches the catcher.
+  [ASML LPP source](https://www.asml.com/en/technology/lithography-principles/light-and-lasers)
+  · [ASML source collector module](https://patents.google.com/patent/US9860966B2/en)
+- TE-06 uses one illustrated vertical probe layout. Match the chuck's first
+  contact plane to the true pad and tip surfaces. In overdrive, keep the pad
+  and probe tip together while the material bows between fixed guide plates.
+  [Vertical probe card figures 1–2](https://patents.google.com/patent/WO2023105553A1/en)
+- CT-08 captures one wafer through delivery, bake and pickup. The fixed plate
+  has actual bores and the fork has clearance from all three pins. The cover
+  cannot close before the fork withdraws or remain shut during pickup.
+  [TEL heat-treatment module](https://patents.google.com/patent/US20050173396A1/en)
+
+## 2026-12-02 · CMP pressure zones, dark-field relay and final-test contacts
+
+- CP-10 illustrates a common membrane below three independently supplied
+  chambers. The retaining ring seats first. Limit both contact surfaces to
+  the pad plane, and keep a subpixel rendering clearance on the ring shoes
+  to avoid coplanar flicker.
+  [Applied Materials figures 1–3](https://patents.google.com/patent/EP2926365B1/en)
+- IN-05 models the detection-side variant with an on-axis zero-order stop and
+  one off-axis hole. Both first orders reach the same camera on different
+  exposures. Use the aperture mesh to verify that a closed path stays blocked
+  during the selector transition, and park the focus barrel above the relay
+  when showing the detection cutaway.
+  [ASML figure 3 and detection-side variant](https://patents.google.com/patent/US20160334715A1/en)
+- FT-12 keeps each tracked BGA package from input to its destination tray.
+  Retract the pickup before bringing the contact head in. Model front-row
+  springs as animated meshes so static batching does not freeze compression.
+  The two destinations are scripted examples.
+  [Yamaichi Electronics figures 7–9](https://patents.google.com/patent/US9105994B2/en)
+
+## 2026-12-02 · Etch exhaust, edge grip and implant dosimetry
+
+- ET-04 combines two separately modelled slotted rings. The lower plate turns
+  while the upper stays put during operation. The tracer follows the shared
+  opening and disappears at maximum offset. Use the cutaway geometry to
+  explain local exhaust, without assigning a pressure or flow rate.
+  [Lam Research figures 1 and 2A–2C](https://patents.google.com/patent/US8900398B2/en)
+- WC-07's pins pivot off-center, lift the wafer onto V grooves and hold it
+  before the spindle accelerates. Stop the spindle before releasing the wafer.
+  Keep the collection cup independent of the moving chuck.
+  [SCREEN figures 4A–5](https://patents.google.com/patent/US20140261162A1/en)
+- IM-09 demonstrates the public scanned-spot configuration. The fast lateral
+  beam sweep and slower vertical stage travel are independent. Restrict each
+  current witness to the side cup the beam intersects. When the beam misses
+  both the wafer and the cups it reaches the rear collector.
+  [Axcelis figures 3–4](https://patents.google.com/patent/US10395889B2/en)
+
+## 2026-12-02 · Gripper docking, wafer transfer and blade setup
+
+- The ST-01 cutaway adds slotted jaw supports and pads that visibly
+  compress against the hoist only when the closed gripper reaches its
+  travel position. Draw this as the public patent example. [Murata figures 6–9](https://patents.google.com/patent/US8579128B2/en)
+- Follow the same DP-02 incoming wafer through the open slit valve,
+  transfer fork, three receiving pins and fixed pedestal. Keep the wafer
+  world pose fixed while the fork withdraws. [Lam chamber drawings](https://patents.google.com/patent/US20160358808A1/en)
+- PK-11 carries the detector on the chuck support and aligns it below the
+  blade. Its light crosses the blade plane. Check that the source still
+  emits when the blade cuts off the receiver segment. [DISCO figures 4–5](https://patents.google.com/patent/US6552811B2/en)
+- The full native suite needs the local Claw and Book fixture executables.
+  Parallel runs can trip timing assertions in the watcher and HTTP suites.
+  With both fixtures and `--no-parallelize`, all 2,181 native tests passed.
+
+## 2026-12-02 · Mechanical detail and source verification
+
+- Equipment cutaways link the relevant public photos or drawings from
+  their inspector. Treat patent examples as functional evidence and mark
+  representative transmissions, optical paths and cold-plate routing as
+  illustrative geometry for the corresponding machine.
+- The DP-02 indexing fork lifts and turns the wafers above the fixed heated
+  pedestals, then lowers them at the next station. Regression checks sample
+  lift, rotation and reseating as separate states. [Lam drawings](https://patents.google.com/patent/US20160358808A1/en)
+- Keep trolley wheel angle constant during cart transport. The traction
+  pinion, reduction gear and encoder now share the motion used in the
+  walkthrough and in the standalone inspection rig.
 
 ## 2026-12-02 · Equipment mechanical cutaways
 

@@ -2,6 +2,29 @@
 
 Public equipment references for the walkable Three.js fab and its MoonMold layouts. This is a fictional line with equipment from several manufacturers. Dimensions, equipment placement, enlarged wafer details, and motion timing are chosen for the walkthrough. The linked illustrations and photos belong to their publishers.
 
+## 2026-12-02 model and workshop review
+
+The current [equipment fidelity ranking](equipment-manufacturing-review.md) compares each model with the reference machine. The historical scores below record **clarity / correctness** out of five for the walkthrough and the workshops. A 4 for clarity means the default camera or the named mechanical chapter shows the action, its moving part and the point of contact or transfer. A 4 for correctness means the simulation follows the public mechanism and the checked parts, paths and handoffs behave consistently at the model's scale. Workshop scores also cover the same serial through assembly, a product-specific simulated test and release.
+
+| Equipment | Product model | Workshop | Review evidence |
+| --- | --- | --- | --- |
+| ST-01 · Overhead carrier | 4 / 4 | 4 / 4 | Drive, belt and jaws open separately. All four wheels meet the trial and installed rails. Both jaws contact the first FOUP flange before the lift. |
+| DP-02 · Deposition | 4 / 4 | 4 / 4 | A single wafer passes the load lock and indexes across fixed heads. The test exposes the center and edge gas paths and the film on the tracked wafer. |
+| LI-03 · EUV scanner | 4 / 4 | 4 / 4 | The collector, relay, six mirrors and exposure slit are visible at the alignment station. The two wafer tables exchange along separate paths. |
+| ET-04 · Plasma etch | 4 / 4 | 4 / 4 | The plasma gap, exposed film and throttle-to-pump exhaust are visible together. The simulated acceptance checks film removal and exhaust continuity. |
+| IN-05 · Optical metrology | 4 / 4 | 4 / 4 | The reflected alignment image, wafer grating and sampling paths can be inspected. The main beam appears after focus verification. |
+| TE-06 · Wafer prober | 4 / 4 | 4 / 4 | The guide pins, cams and spring contacts seat before the signal reaches the wafer. A displaced wafer pad makes the simulated joint test fail. |
+| WC-07 · Single-wafer cleaner | 4 / 4 | 4 / 4 | Liquid and mist use separate routes. The test shows spray impact, waste discharge and exhaust while the wafer spins. |
+| CT-08 · Coating and developing track | 4 / 4 | 4 / 4 | The top-down view shows the two sides of the rinse front. The same wafer reaches the actual develop chuck position. Moving that position makes release fail. |
+| IM-09 · Ion implanter | 4 / 4 | 4 / 4 | The analyzing magnet, correction and post-deceleration paths are visible in successive chapters. The fixture shows the selected beam at the wafer and the rejected neutral branch. |
+| CP-10 · CMP | 4 / 4 | 4 / 4 | The model follows one wafer from the platen to opposed brushes. Brush rollers, edge rollers and liquid feeds are separately visible. |
+| PK-11 · Dicer and die bonder | 4 / 4 | 4 / 4 | The model checks blade clearance before cutting and shows wet cuts. The die stays with the nozzle as it moves between the ejector and substrate. |
+| FT-12 · Packaged-device tester | 4 / 4 | 4 / 4 | The test card connects with the socket. Devices reach separate trays based on their responses. Changing the passing sample's response stops release. |
+
+The separate wafer fab walkthrough also scores **4 / 4**. The tracking pin, destination station and path are derived from the selected simulated batch. The carrier route follows the overhead rail, and packages travel on the separate tray conveyor after packaging. The scanner's dual-stage view includes incoming light and both wafer stages on desktop and mobile. The teaching itinerary groups process steps and omits intermediate package finishing. [Daifuku carrier system](https://www.daifuku.com/solution/cleanroom/) · [ASML EUV scanner and dual stages](https://www.asml.com/en/products/euv-lithography-systems/twinscan-nxe-3600d)
+
+Public drawings and product pages establish the mechanisms and external layout. The factory fixtures, timings and test values are illustrative. Engineering-grade evaluation would require dimensioned data and measured traces for a specific machine and manufacturing line.
+
 ## Equipment
 
 | Station | Manufacturer pictures and drawings | What to look for in MoonTown |

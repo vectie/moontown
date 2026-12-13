@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MoonTown · 晶圆厂</title>
   <link rel="stylesheet" href="./viewer-ui.css">
-  <link rel="stylesheet" href="./fab.css?v=12">
+  <link rel="stylesheet" href="./fab.css?v=13">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body class="viewer viewer-fab">
@@ -28,6 +28,7 @@
     <section id="fab-stage" aria-label="晶圆厂三维场景">
       <canvas id="fab-canvas" tabindex="0" aria-label="洁净室，拖动环视，WASD 移动，方向键转向，回车查看设备"></canvas>
       <div id="fab-reticle" aria-hidden="true">＋</div>
+      <button id="fab-lot-pin" type="button" hidden></button>
       <p id="fab-loading" role="status">正在载入晶圆厂…</p>
       <div id="fab-motion" aria-label="步行方向">
         <button data-move="KeyW" aria-label="向前">↑</button>
@@ -101,7 +102,7 @@
       </details>
     </aside>
   </main>
-  <script type="module" src="./fab.js?v=19"></script>
+  <script type="module" src="./fab.js?v=20"></script>
   <dialog id="fab-visit" aria-label="设备机械剖视">
     <button id="fab-visit-close" type="button">返回设备</button>
   </dialog>

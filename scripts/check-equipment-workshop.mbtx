@@ -10,23 +10,29 @@ import {
 async fn main {
   let check =
     #|const assert = require('node:assert/strict');
-    #|const { mkdir } = require('node:fs/promises');
-    #|const { join } = require('node:path');
+    #|const { access, mkdir, writeFile } = require('node:fs/promises');
+    #|const { join, relative, sep } = require('node:path');
+    #|const { pathToFileURL } = require('node:url');
     #|const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     #|const url = process.env.EQUIPMENT_URL || 'http://127.0.0.1:17883/landmark-studio/equipment.html';
     #|const out = process.env.EQUIPMENT_SCREENSHOT_DIR;
+    #|const baseline = process.env.EQUIPMENT_BASELINE_DIR;
     #|const stationIds = ['ST-01','DP-02','LI-03','ET-04','IN-05','TE-06','WC-07','CT-08','IM-09','CP-10','PK-11','FT-12'];
     #|async function open(page) {
     #|  const errors = [];
     #|  const fabRequests = [];
+    #|  const workshopRequests = [];
     #|  page.on('pageerror', error => errors.push(error.message));
     #|  page.on('request', request => {
-    #|    if (/\/fab(?:[.-]|\/)/.test(new URL(request.url()).pathname)) fabRequests.push(request.url());
+    #|    const route = new URL(request.url()).pathname;
+    #|    if (/\/fab(?:[.-]|\/)/.test(route)) fabRequests.push(request.url());
+    #|    if (/\/equipment-(?:workshop|cutaway|manufacturing)/.test(route)) workshopRequests.push(route);
     #|  });
     #|  const response = await page.goto(url);
     #|  assert.ok(response?.ok(), 'Independent equipment viewer must load');
     #|  await page.locator('#equipment-stage[data-mode="campus"][data-view="overview"][data-camera]').waitFor();
     #|  await page.locator('#equipment-loading').waitFor({ state: 'hidden' });
+    #|  assert.deepEqual(workshopRequests,[],'The park must defer manufacturing scenes and mechanical models');
     #|  const stations = page.locator('#equipment-rooms button');
     #|  assert.deepEqual(await stations.evaluateAll(buttons => buttons.map(button => button.dataset.room)), stationIds);
     #|  return () => {
@@ -34,16 +40,352 @@ async fn main {
     #|    assert.deepEqual(fabRequests, [], 'Independent campus must not load wafer production');
     #|  };
     #|}
+    #|async function rendered(page) {
+    #|  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    #|}
     #|async function screenshot(page, name) {
     #|  if (!out) return;
     #|  await mkdir(out, { recursive: true });
+    #|  await rendered(page);
     #|  await page.screenshot({ path: join(out, name + '.png') });
+    #|}
+    #|async function writeComparison() {
+    #|  if (!out || !baseline) return;
+    #|  const before = relative(out, baseline).split(sep).map(encodeURIComponent).join('/');
+    #|  const names = ['天车','薄膜沉积','EUV 光刻','等离子刻蚀','光学量测','晶圆探针','单片清洗','涂胶显影','离子注入','CMP 抛光','划片贴装','封装终测'];
+    #|  async function row(id,index) {
+    #|    const stem = 'workshop-'+id;
+    #|    const file = index===0 ? 'equipment-handoff.png' : stem+'-test.png';
+    #|    const name = names[index];
+    #|    const steps = [['装配',stem+'-assembly.png'],['校准',stem+'-calibration.png']];
+    #|    if (id==='FT-12') steps.push(['故障保持',stem+'-held.png'],['复测通过',stem+'-retested.png']);
+    #|    await Promise.all([access(join(baseline,file)),access(join(out,file)),...steps.map(([,path])=>access(join(out,path)))]);
+    #|    const panel = (path,label) => `<figure><figcaption>${label}</figcaption><a href="${path}"><img src="${path}" width="1440" height="900" loading="lazy" alt="${name}车间${label}截图"></a></figure>`;
+    #|    return `<section id="${id}"><h2>${id} · ${name}</h2><div class="pair">${panel(before+'/'+file,'升级前')}${panel(file,'升级后')}</div><div class="details">${steps.map(([label,path])=>`<a href="${path}">${label}</a>`).join('')}</div></section>`;
+    #|  }
+    #|  const rows = await Promise.all(stationIds.map(row));
+    #|  const index = stationIds.map((id,i)=>`<a href="#${id}">${names[i]}</a>`).join('');
+    #|  await writeFile(join(out,'index.html'),`<!doctype html>
+    #|<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    #|<title>设备制造对照 · MoonTown</title>
+    #|<style>
+    #|:root{font:16px/1.5 system-ui,sans-serif;color:#253b2d;background:#edf2e9}*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto;padding:clamp(16px,3vw,44px)}h1{font-size:clamp(1.65rem,4vw,2.5rem);margin:0 0 16px}h2{font-size:1.15rem;margin:0 0 12px}nav,.details{display:flex;flex-wrap:wrap;gap:8px}a{color:#234a36}nav a,.details a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #b9c8b8;border-radius:8px;background:#f9fbf7;text-decoration:none}a:focus-visible{outline:3px solid #234a36;outline-offset:3px}section{padding-block:24px;border-bottom:1px solid #b9c8b8}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0}figcaption{font-weight:650;margin-bottom:6px}img{display:block;width:100%;height:auto;border:1px solid #b9c8b8;border-radius:8px}.details{margin-top:12px}@media(max-width:700px){.pair{grid-template-columns:1fr}}
+    #|</style><main><h1>设备制造前后对照</h1><nav aria-label="设备">${index}</nav>${rows.join('')}</main></html>`);
+    #|  return pathToFileURL(join(out,'index.html')).href;
     #|}
     #|async function changed(stage, field, value, message) {
     #|  await stage.page().waitForFunction(({ field, value }) => {
     #|    const current = document.getElementById('equipment-stage')?.dataset[field];
     #|    return current && current !== value;
     #|  }, { field, value }, { timeout: 8000 }).catch(error => { throw new Error(message, { cause: error }); });
+    #|}
+    #|async function verifyWorkflows(page) {
+    #|  const checks = await page.evaluate(async ids => {
+    #|    const {Box3,Scene,Raycaster,Vector3} = await import('three');
+    #|    const {loadCutaway} = await import('./equipment-cutaway.js');
+    #|    const {buildWorkshop,buildDeviceWorkshop,loadManufacturingPlan} = await import('./equipment-workshop.js');
+    #|    const stScene = new Scene();
+    #|    const st = buildWorkshop(stScene);
+    #|    const rails = st.trolley.parent.parent.children.filter(part=>part.isInstancedMesh);
+    #|    const stStage = name=>st.stages.find(step=>step.name===name);
+    #|    for (const time of [stStage('短轨停车标定').checkAt,stStage('装载口示教').start,st.duration]) {
+    #|      st.animate(time);
+    #|      stScene.updateMatrixWorld(true);
+    #|      const wheels = st.trolley.getObjectsByProperty('name','走行轮');
+    #|      if (wheels.length!==4 || wheels.some(wheel=>{
+    #|        const from = wheel.getWorldPosition(new Vector3());
+    #|        const hit = new Raycaster(from,new Vector3(0,-1,0),.01,.18).intersectObjects(rails)[0];
+    #|        return !hit || Math.abs(hit.distance-.118)>1e-5;
+    #|      })) throw new Error('ST-01 actual test and installation rails must support all four running wheels');
+    #|    }
+    #|    st.animate(stStage('首次接盒').checkAt);
+    #|    const flange = st.foup.getObjectByName('First FOUP lifting flange');
+    #|    const flangeFace = flange.localToWorld(new Vector3(0,-.5,0)).y;
+    #|    const jaws = st.trolley.getObjectsByProperty('name','夹爪');
+    #|    if (jaws.length!==2 || jaws.some(jaw=>Math.abs(jaw.children.at(-1).localToWorld(new Vector3(0,.5,0)).y-flangeFace)>1e-5)) {
+    #|      throw new Error('ST-01 both jaw pads must contact the first FOUP before lifting');
+    #|    }
+    #|    const jig=stScene.getObjectByName('Independent load port teaching target');
+    #|    const gripper=st.trolley.getObjectByName('抓具总成');
+    #|    const teachTime=stStage('装载口示教').checkAt;
+    #|    const pickupTime=stStage('首次接盒').checkAt;
+    #|    const offset=st.animate(teachTime).reading.adjustment;
+    #|    st.animate(pickupTime);
+    #|    const initialHeight=gripper.getWorldPosition(new Vector3()).y;
+    #|    jig.position.y+=.005;
+    #|    const retaught=st.animate(teachTime).reading.adjustment;
+    #|    const pickup=st.animate(pickupTime);
+    #|    const correctedHeight=gripper.getWorldPosition(new Vector3()).y;
+    #|    if (!Number.isFinite(offset) || Math.abs(retaught-offset-.005)>1e-6 ||
+    #|        Math.abs(correctedHeight-initialHeight-.005)>1e-6 || pickup.reading?.passed!==true) {
+    #|      throw new Error('ST-01 the measured teaching adjustment must move the actual gripper on the downstream pickup');
+    #|    }
+    #|    jig.position.y-=.005;
+    #|    const trolleyChecks = [];
+    #|    for (const [index,step] of st.stages.entries()) {
+    #|      if (!step.measure) continue;
+    #|      const before = st.animate(step.checkAt-.001);
+    #|      if (before.stage!==index || before.reading) throw new Error('ST-01 reported a result before '+step.name);
+    #|      const measured = st.animate(step.checkAt);
+    #|      if (measured.stage!==index || measured.reading?.passed!==true || measured.reading.value>measured.reading.limit) {
+    #|        throw new Error('ST-01 invalid measurement at '+step.name+': '+JSON.stringify(measured));
+    #|      }
+    #|      const faulty = buildWorkshop(new Scene());
+    #|      faulty.injectFault(index);
+    #|      const stopped = faulty.animate(faulty.duration);
+    #|      if (!stopped.blocked || stopped.stage!==index || stopped.loaded || stopped.reading?.passed!==false) {
+    #|        throw new Error('ST-01 moved after a failed '+step.name+': '+JSON.stringify(stopped));
+    #|      }
+    #|      faulty.animate(0);
+    #|      if (!faulty.animate(faulty.duration).blocked) throw new Error('ST-01 a rewind cleared the physical fault');
+    #|      faulty.repairFault();
+    #|      const repaired = faulty.animate(step.checkAt);
+    #|      if (repaired.blocked || repaired.reading?.passed!==true || !faulty.animate(faulty.duration).loaded || faulty.serial!==st.serial) {
+    #|        throw new Error('ST-01 must repair and remeasure on the same trolley at '+step.name);
+    #|      }
+    #|      trolleyChecks.push({kind:step.kind,name:step.name,reading:measured.reading});
+    #|    }
+    #|    if (!st.animate(st.duration).loaded || st.stages.filter(step=>step.kind==='calibration').length<2 ||
+    #|        st.stages.filter(step=>step.kind==='test').length<3) throw new Error('ST-01 must run short-rail, loaded stop and installation tests');
+    #|    const results = [{id:'ST-01',serial:st.serial,steps:st.stages.map(({name,kind})=>({name,kind})),checks:trolleyChecks}];
+    #|    const bounds = object=>{
+    #|      object.updateWorldMatrix(true,true);
+    #|      return new Box3().setFromObject(object);
+    #|    };
+    #|    const point = object=>object.getWorldPosition(new Vector3());
+    #|    const tip = (object,z)=>object.localToWorld(new Vector3(0,0,z));
+    #|    const separatedBy = (a,b)=>Math.hypot(...['x','y','z'].map(axis=>Math.max(0,a.min[axis]-b.max[axis],b.min[axis]-a.max[axis])));
+    #|    const routes = new Set();
+    #|    for (const id of ids) {
+    #|      const plan = await loadManufacturingPlan(id);
+    #|      const make = async () => {
+    #|        const model = await loadCutaway(id);
+    #|        const workshop = buildDeviceWorkshop(new Scene(),{id,color:0x5a9b7d},model,plan);
+    #|        return { model, workshop };
+    #|      };
+    #|      const { model, workshop } = await make();
+    #|      const { duration, stages } = workshop;
+    #|      const failure = (step,message) => { throw new Error(`${id} ${step?.name ?? ''} ${message}`); };
+    #|      const route=Object.values(workshop.docks).map(({x,z})=>[x,z]);
+    #|      const routeKey=JSON.stringify(route);
+    #|      if (routes.has(routeKey) || new Set(route.map(([,z])=>z)).size<2) failure(null,'shared a uniform straight transfer route');
+    #|      routes.add(routeKey);
+    #|      const fixtureFrames=workshop.fixtures.map(fixture=>bounds(fixture.solids));
+    #|      if (!workshop.canWalk(0,7.25) || fixtureFrames.some(frame=>{
+    #|        const center=frame.getCenter(new Vector3());
+    #|        return workshop.canWalk(center.x,center.z);
+    #|      })) failure(null,'the walker must stay outside translated instruments and use the open aisle');
+    #|      let minimumClearance=Infinity, operatedFixtures=0, travelLegs=0;
+    #|      function checkClearance(step) {
+    #|        const body=bounds(workshop.pallet);
+    #|        for(const frame of fixtureFrames) {
+    #|          const margin=separatedBy(frame,body);
+    #|          if (!Number.isFinite(margin) || margin<=.001) failure(step,'transport/machine bounds meet a solid instrument frame: '+JSON.stringify({body,frame}));
+    #|          minimumClearance=Math.min(minimumClearance,margin);
+    #|        }
+    #|      }
+    #|      const movedDirectly = workshop.animate(duration);
+    #|      if (!movedDirectly.loaded || movedDirectly.completed!==stages.length || !model.shell.visible) {
+    #|        failure(null,'must re-evaluate every gate on direct end seek, then release: '+JSON.stringify(movedDirectly));
+    #|      }
+    #|      const shippedAt = workshop.pallet.position.x;
+    #|      const kinds = new Set(stages.map(step=>step.kind));
+    #|      const assemblies = stages.filter(step=>step.kind==='assembly').length;
+    #|      if (assemblies<2 || !kinds.has('calibration') || !kinds.has('test') || stages.at(-1).kind!=='release') {
+    #|        failure(null,'requires assembly, a separate calibration, a functional test and release');
+    #|      }
+    #|      const order = ['assembly','calibration','test','release'];
+    #|      if (stages.some((step,index)=>index && order.indexOf(step.kind)<order.indexOf(stages[index-1].kind))) {
+    #|        failure(null,'requires assembly before calibration, and calibration before tests');
+    #|      }
+    #|      const checks = [];
+    #|      for (const [index,step] of stages.entries()) {
+    #|        const t = step.previewAt ?? step.start;
+    #|        if (index && step.start<=stages[index-1].start) failure(step,'stages must be ordered by time');
+    #|        if (step.distance>0) {
+    #|          const traveling=step.kind==='release'?(step.readyAt+duration)/2:(step.start+step.readyAt)/2;
+    #|          workshop.animate(traveling);
+    #|          const {x,z}=workshop.pallet.position;
+    #|          const expectedYaw=-Math.atan2(step.z-step.originDock.z,step.x-step.originDock.x);
+    #|          const steering=workshop.pallet.getObjectsByProperty('name','Transport steering bogie');
+    #|          if (Math.hypot(x-(step.originDock.x+step.x)/2,z-(step.originDock.z+step.z)/2)>1e-6 ||
+    #|              steering.length!==4 || steering.some(wheel=>Math.abs(wheel.rotation.y-expectedYaw)>1e-6)) {
+    #|            failure(step,'the pallet must move between its true docks with all four steering bogies aligned');
+    #|          }
+    #|          checkClearance(step);
+    #|          travelLegs++;
+    #|        }
+    #|        const preview = workshop.animate(t);
+    #|        checkClearance(step);
+    #|        if (preview.stage!==index || preview.blocked || (step.kind!=='release' && (preview.loaded || model.shell.visible))) {
+    #|          failure(step,'unexpected preview state: '+JSON.stringify(preview));
+    #|        }
+    #|        if (workshop.system.userData.serial!==workshop.serial || model.root.parent!==workshop.system ||
+    #|            workshop.system.parent!==workshop.pallet) failure(step,'lost the original equipment on its pallet');
+    #|        if (step.kind==='assembly') {
+    #|          for (const name of step.installs ?? []) {
+    #|            const assembly = model.root.getObjectByName(name);
+    #|            if (!assembly) failure(step,'is missing the physical '+name);
+    #|            if (index) {
+    #|              workshop.animate(stages[index-1].previewAt);
+    #|              if (assembly.visible) failure(step,'showed '+name+' before its installation');
+    #|            }
+    #|            workshop.animate(t);
+    #|            // An upper module can be hidden while its lower tray is being inspected.
+    #|            if (!assembly.visible) workshop.animate(stages[index+1].previewAt);
+    #|            if (!assembly.visible) failure(step,'could not reassemble '+name+' after rewinding');
+    #|            workshop.animate(t);
+    #|          }
+    #|        }
+    #|        if (step.kind!=='calibration' && step.kind!=='test') continue;
+    #|        if (!Number.isFinite(step.checkAt) || step.checkAt<step.start || step.checkAt>=stages[index+1].start) {
+    #|          failure(step,'requires a timed measurement before the next stage');
+    #|        }
+    #|        const beforeCheck = workshop.animate(step.checkAt-.001);
+    #|        if (beforeCheck.stage!==index || beforeCheck.reading?.passed===true) failure(step,'displayed a passing measurement before it happened');
+    #|        const check = workshop.animate(step.checkAt);
+    #|        const reading = check.reading;
+    #|        if (check.stage!==index || check.blocked || reading?.passed!==true || !reading.label || !reading.unit ||
+    #|            !Number.isFinite(reading.value) || reading.value<0 || reading.value>reading.limit || !Number.isFinite(reading.limit)) {
+    #|          failure(step,'requires a finite passing reading at its checkpoint: '+JSON.stringify(check));
+    #|        }
+    #|        const repeat = workshop.animate(step.checkAt);
+    #|        if (JSON.stringify(repeat.reading)!==JSON.stringify(reading)) failure(step,'must reproduce the same measurement on repeat seek');
+    #|        if (!Array.isArray(reading.samples) || reading.samples.length!==(step.samples?.length??1) ||
+    #|            new Set(reading.samples.map(sample=>sample.phase)).size!==reading.samples.length ||
+    #|            reading.samples.some(sample=>!Number.isFinite(sample.phase)||sample.phase<0||sample.phase>1||!Number.isFinite(sample.value)||sample.value<0) ||
+    #|            reading.value!==Math.max(...reading.samples.map(sample=>sample.value))) {
+    #|          failure(step,'must preserve distinct nominal samples and their numeric readings');
+    #|        }
+    #|        if (step.fixture) {
+    #|          const active=workshop.fixtures.filter(instrument=>instrument.arm.position.z>.12);
+    #|          if (active.length!==1 || active[0].kind!==step.fixture) failure(step,'the matching instrument must be the only engaged fixture');
+    #|          const {terminal,sample,control}=active[0];
+    #|          const sensorGap=tip(terminal,.5).distanceTo(tip(sample,-.5));
+    #|          const controlPoint=point(control);
+    #|          const hands=workshop.agents.flatMap(actor=>actor.getObjectsByProperty('name','Glove'));
+    #|          const handError=Math.min(...hands.map(hand=>point(hand).distanceTo(controlPoint)));
+    #|          if (Math.abs(sensorGap-(step.fixture==='optical'?.0285:0))>1e-5 || handError>1e-5) {
+    #|            failure(step,`gauge/reference or glove/control geometry is disconnected (${sensorGap}, ${handError})`);
+    #|          }
+    #|          workshop.animate(step.readyAt);
+    #|          if (workshop.fixtures.some(instrument=>Math.abs(instrument.arm.position.z-.10)>1e-6)) failure(step,'a fixture failed to retract on rewind');
+    #|          operatedFixtures++;
+    #|        }
+    #|        const faulty = await make();
+    #|        faulty.workshop.injectFault(index);
+    #|        const stopped = faulty.workshop.animate(duration);
+    #|        const blockedAt = faulty.workshop.pallet.position.x;
+    #|        if (!stopped.blocked || stopped.stage!==index || stopped.loaded || stopped.reading?.passed!==false ||
+    #|            faulty.model.shell.visible || blockedAt===shippedAt) {
+    #|          failure(step,'could skip a failed measurement and ship: '+JSON.stringify(stopped));
+    #|        }
+    #|        const rewind = faulty.workshop.animate(0);
+    #|        const retry = faulty.workshop.animate(duration);
+    #|        if (rewind.stage!==0 || rewind.blocked || !retry.blocked || retry.stage!==index ||
+    #|            faulty.workshop.pallet.position.x!==blockedAt) failure(step,'scrubbing bypassed a failed measurement');
+    #|        const originalSystem = faulty.workshop.system;
+    #|        faulty.workshop.repairFault();
+    #|        const corrected = faulty.workshop.animate(step.checkAt);
+    #|        if (corrected.blocked || corrected.stage!==index || corrected.reading?.passed!==true ||
+    #|            !faulty.workshop.animate(duration).loaded || faulty.workshop.serial!==workshop.serial ||
+    #|            faulty.workshop.system!==originalSystem || faulty.model.root.parent!==originalSystem ||
+    #|            Math.abs(corrected.reading.value-reading.value)>1e-9) {
+    #|          failure(step,'requires a fresh passing reading and release after physically restoring the same unit');
+    #|        }
+    #|        checks.push({kind:step.kind,name:step.name,reading});
+    #|      }
+    #|      results.push({id,serial:workshop.serial,steps:stages.map(({name,kind,installs})=>({name,kind,installs})),checks,
+    #|        transport:{route,travelLegs,minimumClearance},operatedFixtures});
+    #|    }
+    #|    return results;
+    #|  },stationIds.slice(1));
+    #|  assert.equal(checks.length,stationIds.length);
+    #|  if (out) await writeFile(join(out,'workshop-stages.json'),JSON.stringify(checks,null,2)+'\n');
+    #|  const count=checks.reduce((total,workshop)=>total+workshop.checks.length,0);
+    #|  console.log(`${count} calibration and test gates reproduce readings, hold injected faults, and release after rework.`);
+    #|  const operations=checks.reduce((total,workshop)=>total+(workshop.operatedFixtures??0),0);
+    #|  const legs=checks.reduce((total,workshop)=>total+(workshop.transport?.travelLegs??0),0);
+    #|  console.log(`${operations} physical gauge operations and ${legs} different dock transfer legs passed.`);
+    #|}
+    #|async function exerciseDeviceRooms(page) {
+    #|  const finish = await open(page);
+    #|  const stage = page.locator('#equipment-stage');
+    #|  const steps = page.locator('#equipment-steps button');
+    #|  const home = page.locator('#equipment-back');
+    #|  const trialNames = new Set();
+    #|  const familyById = new Map([
+    #|    ['vacuum',['DP-02','ET-04','IM-09']], ['optics',['LI-03','IN-05','TE-06']],
+    #|    ['wet',['WC-07','CT-08','CP-10']], ['package',['PK-11','FT-12']],
+    #|  ].flatMap(([family,ids])=>ids.map(id=>[id,'equipment-manufacturing-'+family+'.js'])));
+    #|  const openedFamilies = new Set();
+    #|  const planRequests = [];
+    #|  page.on('request',request=>{
+    #|    const name = new URL(request.url()).pathname.split('/').at(-1);
+    #|    if (/^equipment-manufacturing-/.test(name)) planRequests.push(name);
+    #|  });
+    #|  for (const id of stationIds.slice(1)) {
+    #|    await page.locator('#equipment-rooms [data-room="'+id+'"]').click();
+    #|    await page.locator('#equipment-enter').click();
+    #|    await page.locator('#equipment-stage[data-mode="workshop"][data-workshop="'+id+'"]').waitFor();
+    #|    openedFamilies.add(familyById.get(id));
+    #|    assert.deepEqual(new Set(planRequests),openedFamilies,id+' should load only the plan modules needed so far');
+    #|    assert.equal(new URL(page.url()).hash,'#'+id.toLowerCase());
+    #|    assert.equal((await page.locator('#equipment-serial').textContent()).trim(),'MT-'+id+'-001');
+    #|    const references = page.locator('#equipment-workshop-links a');
+    #|    assert.ok(await references.count()>=3,id+' should expose manufacturer references with the workshop');
+    #|    const assemblySteps = page.locator('#equipment-steps button[data-kind="assembly"]');
+    #|    const assembly = assemblySteps.last();
+    #|    const calibration = page.locator('#equipment-steps button[data-kind="calibration"]').first();
+    #|    const test = page.locator('#equipment-steps button[data-kind="test"]').last();
+    #|    trialNames.add(await test.textContent());
+    #|    const timeline = page.locator('#equipment-progress');
+    #|    await assemblySteps.nth(-2).click();
+    #|    const previousTime = Number(await timeline.inputValue());
+    #|    await assembly.click();
+    #|    const nextTime = Number(await timeline.inputValue());
+    #|    await timeline.fill(String(Math.round((previousTime+nextTime)/2)));
+    #|    assert.equal(await stage.getAttribute('data-stage-kind'),'assembly');
+    #|    await screenshot(page,'workshop-'+id+'-assembly');
+    #|    await calibration.click();
+    #|    assert.equal(await stage.getAttribute('data-stage-kind'),'calibration');
+    #|    await page.locator('#equipment-reading').waitFor();
+    #|    await screenshot(page,'workshop-'+id+'-calibration');
+    #|    await test.click();
+    #|    assert.equal(await stage.getAttribute('data-stage-kind'),'test');
+    #|    await page.locator('#equipment-reading').waitFor();
+    #|    assert.equal(await stage.getAttribute('data-acceptance'),'pass',id+' '+await page.locator('#equipment-reading').textContent());
+    #|    await screenshot(page,'workshop-'+id+'-test');
+    #|    if (id==='DP-02') {
+    #|      await rendered(page);
+    #|      const activeTime = await stage.getAttribute('data-time');
+    #|      const activeCamera = await stage.getAttribute('data-camera');
+    #|      await page.locator('#equipment-inspect-trolley').click();
+    #|      await page.locator('#equipment-stage[data-view="cutaway"][data-cutaway="DP-02"]').waitFor();
+    #|      assert.equal(await page.locator('#equipment-cutaway-id').textContent(),'MT-DP-02-001');
+    #|      assert.equal(await stage.getAttribute('data-operation'),'run');
+    #|      assert.ok(Number(await page.locator('#equipment-phase').inputValue())>0);
+    #|      await page.locator('#equipment-close-cutaway').click();
+    #|      await page.locator('#equipment-stage[data-view="overview"]').waitFor();
+    #|      assert.equal(await stage.getAttribute('data-time'),activeTime);
+    #|      assert.equal(await stage.getAttribute('data-camera'),activeCamera);
+    #|    }
+    #|    await steps.last().click();
+    #|    assert.match(await page.locator('#equipment-current').textContent(),/通过模拟验收/);
+    #|    await timeline.press('End');
+    #|    assert.equal(await stage.getAttribute('data-complete'),'true');
+    #|    await timeline.press('Home');
+    #|    assert.equal(await stage.getAttribute('data-complete'),'false');
+    #|    assert.equal(await stage.getAttribute('data-acceptance'),'pending');
+    #|    await home.click();
+    #|    await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
+    #|  }
+    #|  assert.equal(trialNames.size,11,'Each shop needs its own functional test name');
+    #|  await page.goto(url+'#cp-10');
+    #|  await page.locator('#equipment-stage[data-mode="workshop"][data-workshop="CP-10"]').waitFor();
+    #|  await verifyWorkflows(page);
+    #|  finish();
+    #|  console.log('All 11 additional rooms verified: deep link, assembly, acceptance, blocked release and return.');
     #|}
     #|async function desktop(page) {
     #|  const checkRequests = await open(page);
@@ -67,14 +409,29 @@ async fn main {
     #|  await page.locator('#equipment-stage[data-mode="workshop"][data-stage="0"]').waitFor();
     #|  const serial = (await serialLabel.textContent()).trim();
     #|  assert.ok(serial, 'The workshop must identify its trolley');
-    #|  assert.equal(await steps.count(), 5);
+    #|  const names = await steps.allTextContents();
+    #|  const required = ['轮组与编码器','卷筒与抓具','短轨停车标定','空载轮轨往返','防震运输','升轨安装','装载口示教','首次接盒'];
+    #|  const ordered = names.filter(name=>required.includes(name));
+    #|  assert.deepEqual(ordered,required);
     #|  await screenshot(page, 'equipment-workshop');
-    #|  for (const [index, name] of ['装配', '测试', '运输', '安装', '接盒'].entries()) {
-    #|    assert.match(await steps.nth(index).textContent(), new RegExp(name));
-    #|    await steps.nth(index).click();
+    #|  let loadingHeight;
+    #|  for (const [index, name] of names.entries()) {
+    #|    const step = steps.nth(index);
+    #|    const kind = await step.getAttribute('data-kind');
+    #|    await step.click();
     #|    await page.locator('#equipment-stage[data-stage="' + index + '"]').waitFor();
     #|    assert.equal((await serialLabel.textContent()).trim(), serial);
+    #|    if (name==='卷筒与抓具') await screenshot(page,'workshop-ST-01-assembly');
+    #|    if (kind==='calibration' || kind==='test') {
+    #|      await page.locator('#equipment-reading').waitFor();
+    #|      assert.equal(await stage.getAttribute('data-acceptance'),'pass',name+' '+await page.locator('#equipment-reading').textContent());
+    #|    }
+    #|    if (name==='装载口示教') {
+    #|      loadingHeight=Number((await stage.getAttribute('data-foup')).split(',')[1]);
+    #|      await screenshot(page,'workshop-ST-01-calibration');
+    #|    }
     #|  }
+    #|  await steps.filter({hasText:/^首次接盒$/}).click();
     #|  const handoffPose = await stage.getAttribute('data-trolley');
     #|  const agentPose = await stage.getAttribute('data-agents');
     #|  const foupPose = await stage.getAttribute('data-foup');
@@ -87,10 +444,9 @@ async fn main {
     #|  ]);
     #|  await page.locator('#equipment-stage[data-complete="true"]').waitFor({ timeout: 45000 });
     #|  assert.equal((await serialLabel.textContent()).trim(), serial);
-    #|  assert.equal(await page.locator('#equipment-progress').evaluate(progress => progress.value), 1);
+    #|  assert.equal(await page.locator('#equipment-progress').evaluate(progress => progress.valueAsNumber), 1000);
     #|  const [trolleyX, trolleyY] = (await stage.getAttribute('data-trolley')).split(',').map(Number);
     #|  const [foupX, foupY] = (await stage.getAttribute('data-foup')).split(',').map(Number);
-    #|  const loadingHeight = Number(foupPose.split(',')[1]);
     #|  assert.ok(Math.abs(trolleyX - foupX) < .01 && foupY < trolleyY && foupY > loadingHeight + .4,
     #|    'The first FOUP should leave the loading bay suspended from the same trolley');
     #|  await screenshot(page, 'equipment-handoff');
@@ -123,7 +479,67 @@ async fn main {
     #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
     #|  assert.equal(page.url(), url);
     #|  checkRequests();
-    #|  console.log('Desktop: 12 workshop cameras, 5 trolley stages, serial ' + serial + ', visible motion, walk, and return.');
+    #|  console.log(`Desktop: 12 workshop cameras, ${names.length} trolley stages, serial ${serial}, visible motion, walk, and return.`);
+    #|}
+    #|async function exerciseRework(page) {
+    #|  const errors = [];
+    #|  page.on('pageerror',error=>errors.push(error.message));
+    #|  const stage = page.locator('#equipment-stage');
+    #|  const serial = page.locator('#equipment-serial');
+    #|  const history = page.locator('#equipment-history');
+    #|  const seekEnd = ()=>page.locator('#equipment-progress').press('End');
+    #|  const held = page.locator('#equipment-stage[data-rework="held"][data-acceptance="fail"]');
+    #|  const hold = async()=>{
+    #|    await held.waitFor();
+    #|    assert.equal(await stage.getAttribute('data-complete'),'false');
+    #|    assert.equal(await stage.getAttribute('data-loaded'),'false');
+    #|  };
+    #|  await page.goto(url+'#ft-12');
+    #|  await page.locator('#equipment-stage[data-workshop="FT-12"][data-view="overview"]').waitFor();
+    #|  const unit = await serial.textContent();
+    #|  await page.locator('#equipment-steps button[data-kind="test"]').last().click();
+    #|  await page.locator('#equipment-workshop-advanced summary').click();
+    #|  await page.locator('#equipment-inject-fault').click();
+    #|  await hold();
+    #|  const failedTime = await stage.getAttribute('data-time');
+    #|  const failedStage = await stage.getAttribute('data-stage');
+    #|  await seekEnd();
+    #|  await hold();
+    #|  assert.equal(await stage.getAttribute('data-time'),failedTime);
+    #|  await page.reload();
+    #|  await hold();
+    #|  assert.equal(await serial.textContent(),unit);
+    #|  assert.equal(await stage.getAttribute('data-stage'),failedStage);
+    #|  assert.equal(await stage.getAttribute('data-time'),failedTime);
+    #|  await screenshot(page,'workshop-FT-12-held');
+    #|  await page.locator('#equipment-inspect-trolley').click();
+    #|  await page.locator('#equipment-stage[data-view="cutaway"][data-cutaway="FT-12"]').waitFor();
+    #|  assert.equal(await page.locator('#equipment-cutaway-id').textContent(),unit);
+    #|  await page.locator('#equipment-close-cutaway').click();
+    #|  await page.locator('#equipment-stage[data-view="overview"]').waitFor();
+    #|  await hold();
+    #|  await page.locator('#equipment-retest').click();
+    #|  await page.locator('#equipment-stage[data-rework="retested"][data-acceptance="pass"]').waitFor();
+    #|  assert.equal(await stage.getAttribute('data-stage'),failedStage);
+    #|  assert.equal(await serial.textContent(),unit);
+    #|  await screenshot(page,'workshop-FT-12-retested');
+    #|  await seekEnd();
+    #|  await page.locator('#equipment-stage[data-complete="true"]').waitFor();
+    #|  const entries = async()=>await history.locator('li[data-entry]').evaluateAll(rows=>rows.map(row=>row.dataset.entry));
+    #|  const beforeReload = await entries();
+    #|  for (const kind of ['failed','repair','retest','release']) {
+    #|    assert.equal(beforeReload.filter(entry=>entry===kind).length,1,'Expected exactly one '+kind+' record on '+unit);
+    #|  }
+    #|  await page.reload();
+    #|  await page.locator('#equipment-stage[data-workshop="FT-12"][data-view="overview"]').waitFor();
+    #|  assert.equal(await serial.textContent(),unit);
+    #|  assert.deepEqual(await entries(),beforeReload);
+    #|  await page.goto(url+'#ct-08');
+    #|  await page.locator('#equipment-stage[data-workshop="CT-08"][data-view="overview"]').waitFor();
+    #|  assert.notEqual(await serial.textContent(),unit);
+    #|  assert.deepEqual(await entries(),[],'Rework history must stay on the individual device');
+    #|  assert.deepEqual(errors,[]);
+    #|  console.log('FT-12 browser rework, held refresh, fresh retest, recorded release and serial isolation verified.');
     #|}
     #|async function mobile(page) {
     #|  const checkRequests = await open(page);
@@ -133,8 +549,20 @@ async fn main {
     #|  await page.locator('#equipment-walk').tap();
     #|  await page.locator('#equipment-stage[data-view="walk"]').waitFor();
     #|  await page.getByRole('button', { name: '向前', exact: true }).waitFor();
-    #|  await page.locator('#equipment-steps button').last().tap();
-    #|  await page.locator('#equipment-stage[data-stage="4"]').waitFor();
+    #|  const finalStep = page.locator('#equipment-steps button').last();
+    #|  await finalStep.tap();
+    #|  assert.equal(await finalStep.getAttribute('aria-current'),'step');
+    #|  await page.locator('#equipment-back').tap();
+    #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
+    #|  await page.locator('#equipment-rooms [data-room="WC-07"]').tap();
+    #|  await page.locator('#equipment-enter').tap();
+    #|  await page.locator('#equipment-stage[data-mode="workshop"][data-workshop="WC-07"]').waitFor();
+    #|  await page.locator('#equipment-steps button[data-kind="calibration"]').first().tap();
+    #|  assert.equal(await page.locator('#equipment-stage').getAttribute('data-stage-kind'),'calibration');
+    #|  await page.locator('#equipment-reading').waitFor();
+    #|  await page.locator('#equipment-inspect-trolley').tap();
+    #|  await page.locator('#equipment-stage[data-cutaway="WC-07"]').waitFor();
+    #|  await page.locator('#equipment-close-cutaway').tap();
     #|  await page.locator('#equipment-back').tap();
     #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
     #|  checkRequests();
@@ -143,11 +571,28 @@ async fn main {
     #|(async () => {
     #|  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-unsafe-swiftshader'] });
     #|  try {
+    #|    const reworkPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    #|    await exerciseRework(reworkPage);
+    #|    await reworkPage.close();
     #|    const desktopPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    #|    await exerciseDeviceRooms(desktopPage);
     #|    await desktop(desktopPage);
     #|    await desktopPage.close();
     #|    const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     #|    await mobile(mobilePage);
+    #|    const comparison = await writeComparison();
+    #|    if (comparison) {
+    #|      await mobilePage.goto(comparison);
+    #|      assert.equal(await mobilePage.locator('section').count(),stationIds.length);
+    #|      assert.equal(await mobilePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    #|      const imageSizes = await mobilePage.evaluate(async()=>await Promise.all([...document.images].map(async image=>{
+    #|        image.loading='eager';
+    #|        await image.decode();
+    #|        return [image.naturalWidth,image.naturalHeight];
+    #|      })));
+    #|      assert.deepEqual(imageSizes,Array.from({length:stationIds.length*2},()=>[1440,900]));
+    #|      console.log('Comparison gallery verified: all 24 browser images and mobile layout.');
+    #|    }
     #|  } finally {
     #|    await browser.close();
     #|  }

@@ -61,11 +61,20 @@ async fn main {
     #|  const initial = await shell.getAttribute('aria-pressed');
     #|  assert.ok(initial === 'true' || initial === 'false');
     #|  const canvas = page.locator('#equipment-canvas');
+    #|  const stage = page.locator('#equipment-stage');
     #|  const beforeShell = await canvas.screenshot();
+    #|  const beforeCamera = await stage.getAttribute('data-camera');
+    #|  const beforePhase = await page.locator('#equipment-phase').inputValue();
     #|  await shell.click();
     #|  assert.equal(await shell.getAttribute('aria-pressed'), String(initial !== 'true'));
     #|  assert.ok(!beforeShell.equals(await canvas.screenshot()), 'The shell switch must change the rendered model');
-    #|  if (initial === 'false') await shell.click();
+    #|  if (initial === 'false') {
+    #|    assert.notEqual(await stage.getAttribute('data-camera'), beforeCamera, 'The closed enclosure must be framed independently');
+    #|    await screenshot(page, 'facade-ST-01');
+    #|    await shell.click();
+    #|    await page.waitForFunction(expected => document.getElementById('equipment-stage').dataset.camera === expected,beforeCamera);
+    #|    assert.equal(await page.locator('#equipment-phase').inputValue(),beforePhase,'Cover inspection must preserve the component pose');
+    #|  }
     #|  assert.equal(await shell.getAttribute('aria-pressed'), 'false');
     #|  const phase = page.locator('#equipment-phase');
     #|  await assemblies.first().click();
@@ -76,13 +85,19 @@ async fn main {
     #|  await phase.press('Home');
     #|  assert.equal(await phase.inputValue(), '0');
     #|  await screenshot(page, 'cutaway-ST-01-wheel-assembly');
+    #|  await assemblies.nth(1).click();
+    #|  await screenshot(page, 'cutaway-ST-01-drive');
+    #|  await assemblies.nth(2).click();
+    #|  await page.locator('#equipment-run').click();
+    #|  await phase.fill('54');
+    #|  await screenshot(page, 'cutaway-ST-01-tape-payout');
     #|  await assemblies.last().click();
     #|  await page.locator('#equipment-run').click();
     #|  await page.locator('#equipment-run[aria-pressed=true]').waitFor();
     #|  await phase.press('Home');
     #|  const phaseBounds = await phase.boundingBox();
     #|  if (phaseBounds) {
-    #|    await phase.click({position:{x:Math.round(phaseBounds.width * .65), y:Math.round(phaseBounds.height / 2)}});
+    #|    await phase.fill('55');
     #|    await screenshot(page, 'cutaway-ST-01-gripper-operation');
     #|    await phase.press('Home');
     #|  }
@@ -102,10 +117,14 @@ async fn main {
     #|  assert.equal(serial, 'OHT-ST01-0027');
     #|  await page.locator('#equipment-inspect-trolley').click();
     #|  const {assemblies} = await visibleCutaway(page, 'ST-01');
-    #|  assert.equal(await assemblies.count(), 4);
-    #|  assert.match((await assemblies.allTextContents()).join('｜'), /轮组.*电机.*吊带.*抓具/);
+    #|  assert.equal(await assemblies.count(), 6);
+    #|  assert.match((await assemblies.allTextContents()).join('｜'), /轮组.*电机.*吊带.*抓具.*感应供电.*装载口与真空开门/);
     #|  await screenshot(page, 'cutaway-ST-01');
     #|  await shellAndMotion(page, assemblies);
+    #|  await assemblies.last().click();
+    #|  await page.locator('#equipment-run').click();
+    #|  await page.locator('#equipment-phase').fill('63');
+    #|  await screenshot(page, 'cutaway-ST-01-fims-open');
     #|  await page.locator('#equipment-close-cutaway').click();
     #|  await page.locator('#equipment-stage[data-mode="workshop"]:not([data-view="cutaway"])[data-stage="3"]').waitFor();
     #|  assert.equal(await stage.getAttribute('data-time'), parked, 'Inspection must preserve the workshop clock');
@@ -115,14 +134,359 @@ async fn main {
     #|  await page.locator('#equipment-stage[data-mode="campus"]').waitFor();
     #|}
     #|
-    #|async function exerciseRooms(page) {
+    #|async function exerciseRooms(page, requests) {
     #|  for (const id of stationIds.slice(1)) {
     #|    await page.locator('#equipment-rooms [data-room="' + id + '"]').click();
+    #|    const beforeInspection = requests.length;
     #|    await page.locator('#equipment-inspect').click();
     #|    const {assemblies} = await visibleCutaway(page, id);
+    #|    if (id==='PK-11' || id==='FT-12') {
+    #|      const loaded = requests.slice(beforeInspection);
+    #|      const model = id==='PK-11' ? 'package' : 'test-cell';
+    #|      const other = id==='PK-11' ? 'test-cell' : 'package';
+    #|      assert.ok(loaded.includes('equipment-cutaway-'+model+'.js'), id+' must load its own model');
+    #|      assert.ok(!loaded.includes('equipment-cutaway-'+other+'.js'), id+' must not pull the other packaging model');
+    #|    }
+    #|    if (id==='DP-02') assert.ok(!requests.includes('equipment-cutaway-references.js'), 'Reference data must wait for its own foldout');
+    #|    const references = page.locator('#equipment-mechanics-references');
+    #|    await references.locator('summary').click();
+    #|    await references.getByRole('link').first().waitFor();
+    #|    assert.ok(requests.includes('equipment-cutaway-references.js'), id + ' must show the source beside its model');
     #|    if (['LI-03','CT-08','PK-11'].includes(id)) await screenshot(page, 'cutaway-' + id);
-    #|    await assemblies.last().click();
+    #|    await references.locator('summary').click();
+    #|    await page.locator('#equipment-shell').click();
+    #|    assert.equal(await page.locator('#equipment-shell').getAttribute('aria-pressed'), 'true');
+    #|    await screenshot(page, 'facade-' + id);
+    #|    await page.locator('#equipment-shell').click();
+    #|    const phase = page.locator('#equipment-phase');
+    #|    if (id === 'DP-02') {
+    #|      await assemblies.first().click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('62');
+    #|      await screenshot(page, 'cutaway-DP-02-transfer');
+    #|      await assemblies.nth(1).click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('17');
+    #|      await screenshot(page, 'cutaway-DP-02-indexer-exploded');
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('54');
+    #|      await screenshot(page, 'cutaway-DP-02-indexing');
+    #|      await assemblies.nth(2).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('52');
+    #|      await screenshot(page, 'cutaway-DP-02-gas-plenums');
+    #|      await assemblies.nth(3).click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('20');
+    #|      await screenshot(page, 'cutaway-DP-02-heater-exploded');
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('41');
+    #|      await screenshot(page, 'cutaway-DP-02-heater-lift');
+    #|      await assemblies.nth(4).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('46');
+    #|      await screenshot(page, 'cutaway-DP-02-pumpdown');
+    #|      await phase.fill('75');
+    #|      await screenshot(page, 'cutaway-DP-02-vacuum-pickup');
+    #|      await assemblies.last().click();
+    #|      await phase.fill('88');
+    #|      await screenshot(page, 'cutaway-DP-02-deposition-cycle');
+    #|    }
+    #|    if (id === 'PK-11') {
+    #|      await assemblies.first().click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('14');
+    #|      await screenshot(page, 'cutaway-PK-11-chuck-assembly');
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('51');
+    #|      await screenshot(page, 'cutaway-PK-11-chuck-index');
+    #|      await assemblies.nth(1).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('17');
+    #|      await screenshot(page, 'cutaway-PK-11-blade-setup');
+    #|      await phase.fill('72');
+    #|      await screenshot(page, 'cutaway-PK-11-spindle-cut');
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('33');
+    #|      await screenshot(page, 'cutaway-PK-11-spindle-assembly');
+    #|      await assemblies.nth(3).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('23');
+    #|      await screenshot(page, 'cutaway-PK-11-die-release');
+    #|      await phase.fill('55');
+    #|      await screenshot(page, 'cutaway-PK-11-die-transfer');
+    #|      await assemblies.nth(2).click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('15');
+    #|      await screenshot(page, 'precision-PK-11-anvil');
+    #|    }
+    #|    if (id === 'ET-04') {
+    #|      await assemblies.nth(1).click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('36');
+    #|      await screenshot(page, 'cutaway-ET-04-rf-assembly');
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('56');
+    #|      await screenshot(page, 'cutaway-ET-04-rf-tuning');
+    #|      await assemblies.nth(2).click();
+    #|      await page.locator('#equipment-assemble').click();
+    #|      await phase.fill('16');
+    #|      await screenshot(page, 'cutaway-ET-04-chuck-stack');
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('51');
+    #|      await screenshot(page, 'cutaway-ET-04-chuck-cooling');
+    #|      await assemblies.last().click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('8');
+    #|      await screenshot(page, 'cutaway-ET-04-ring-open');
+    #|      await phase.fill('50');
+    #|      await screenshot(page, 'cutaway-ET-04-ring-closed');
+    #|      await assemblies.nth(3).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('50');
+    #|      await screenshot(page, 'cutaway-ET-04-turbo-open');
+    #|      await assemblies.last().click();
+    #|      await phase.fill('66');
+    #|      await screenshot(page, 'cutaway-ET-04-process-exhaust');
+    #|    }
+    #|    if (id === 'WC-07' || id === 'IM-09') {
+    #|      await (id === 'WC-07' ? assemblies.first() : assemblies.last()).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill(id === 'WC-07' ? '55' : '12');
+    #|      await screenshot(page, 'cutaway-' + id + '-operation');
+    #|      if (id === 'WC-07') {
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('33');
+    #|        await screenshot(page, 'cutaway-WC-07-atomizer-assembly');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('43');
+    #|        await screenshot(page, 'cutaway-WC-07-atomizer-sweep');
+    #|        await phase.fill('72');
+    #|        await screenshot(page, 'cutaway-WC-07-back-rinse');
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('55');
+    #|        await screenshot(page, 'cutaway-WC-07-diaphragm-open');
+    #|        await phase.fill('90');
+    #|        await screenshot(page, 'cutaway-WC-07-diaphragm-closed');
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('18');
+    #|        await screenshot(page, 'cutaway-WC-07-recovery-assembly');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('46');
+    #|        await screenshot(page, 'cutaway-WC-07-gas-liquid');
+    #|        await phase.fill('88');
+    #|        await screenshot(page, 'cutaway-WC-07-dry-exhaust');
+    #|        await assemblies.filter({hasText:'分类回收与排液'}).click();
+    #|        await phase.fill('69');
+    #|        await screenshot(page, 'cutaway-WC-07-classified-reclaim');
+    #|      }
+    #|      if (id === 'IM-09') {
+    #|        await phase.fill('7');
+    #|        await screenshot(page, 'cutaway-IM-09-wafer-scan');
+    #|        await assemblies.first().click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('26');
+    #|        await screenshot(page, 'cutaway-IM-09-source-assembly');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('57');
+    #|        await screenshot(page, 'cutaway-IM-09-source-extraction');
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('42');
+    #|        await screenshot(page, 'cutaway-IM-09-mass-selection');
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('12');
+    #|        await screenshot(page, 'cutaway-IM-09-parallel-scan');
+    #|        await assemblies.last().click();
+    #|        await phase.fill('19');
+    #|        await screenshot(page, 'cutaway-IM-09-energy-filter');
+    #|      }
+    #|    }
+    #|    if (['CP-10','IN-05','FT-12'].includes(id)) {
+    #|      const [index, value] = {'CP-10':[1,'39'],'IN-05':[2,'28'],'FT-12':[2,'53']}[id];
+    #|      await assemblies.nth(index).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill(value);
+    #|      await screenshot(page, 'cutaway-' + id + '-contact');
+    #|      if (id === 'IN-05') {
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('23');
+    #|        await screenshot(page, 'cutaway-IN-05-focus-assembly');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('24');
+    #|        await screenshot(page, 'cutaway-IN-05-focus-error');
+    #|        await phase.fill('75');
+    #|        await screenshot(page, 'cutaway-IN-05-focus-confirmed');
+    #|        await assemblies.first().click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('20');
+    #|        await screenshot(page, 'cutaway-IN-05-raster-stage');
+    #|        await assemblies.nth(2).click();
+    #|        await phase.fill('30');
+    #|        await screenshot(page, 'cutaway-IN-05-dark-field');
+    #|        await assemblies.first().click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('43');
+    #|        await screenshot(page, 'cutaway-IN-05-stage-assembly');
+    #|        await assemblies.nth(4).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('43');
+    #|        await screenshot(page, 'cutaway-IN-05-edge-scan');
+    #|        await phase.fill('96');
+    #|        await screenshot(page, 'cutaway-IN-05-notch-aligned');
+    #|      }
+    #|      if (id === 'CP-10') {
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('56');
+    #|        await screenshot(page, 'cutaway-CP-10-double-brush');
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('20');
+    #|        await screenshot(page, 'cutaway-CP-10-diamond-face');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('45');
+    #|        await screenshot(page, 'cutaway-CP-10-pad-conditioning');
+    #|        await phase.fill('93');
+    #|        await screenshot(page, 'cutaway-CP-10-conditioner-rinse');
+    #|        await assemblies.nth(4).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('32');
+    #|        await screenshot(page, 'cutaway-CP-10-slurry-manifold');
+    #|        await phase.fill('77');
+    #|        await screenshot(page, 'cutaway-CP-10-manifold-rinse');
+    #|        await assemblies.nth(5).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('14');
+    #|        await screenshot(page, 'cutaway-CP-10-ring-underside');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('56');
+    #|        await screenshot(page, 'cutaway-CP-10-ring-slurry');
+    #|        await assemblies.filter({hasText:'抛光窗与在位量测'}).click();
+    #|        await phase.fill('64');
+    #|        await screenshot(page, 'cutaway-CP-10-in-situ-window');
+    #|      }
+    #|      if (id === 'FT-12') {
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('12');
+    #|        await screenshot(page, 'cutaway-FT-12-instrument-assembly');
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('46');
+    #|        await screenshot(page, 'cutaway-FT-12-instrument-cooling');
+    #|        await phase.fill('66');
+    #|        await screenshot(page, 'cutaway-FT-12-instrument-test');
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('38');
+    #|        await screenshot(page, 'cutaway-FT-12-thermal-contact');
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('35');
+    #|        await screenshot(page, 'cutaway-FT-12-thermal-exploded');
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('99');
+    #|        await screenshot(page, 'cutaway-FT-12-sorted');
+    #|        await assemblies.first().click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('72');
+    #|        await screenshot(page, 'cutaway-FT-12-tray-separated');
+    #|        await phase.fill('99');
+    #|        await screenshot(page, 'cutaway-FT-12-tray-infeed');
+    #|      }
+    #|    }
+    #|    if (['LI-03','TE-06','CT-08'].includes(id)) {
+    #|      const [index, value] = {'LI-03':[0,'60'],'TE-06':[1,'64'],'CT-08':[2,'28']}[id];
+    #|      await assemblies.nth(index).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill(value);
+    #|      await screenshot(page, 'cutaway-' + id + '-mechanism');
+    #|      if (id === 'TE-06') {
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('33');
+    #|        await screenshot(page, 'cutaway-TE-06-head-docking');
+    #|        await phase.fill('63');
+    #|        await screenshot(page, 'cutaway-TE-06-head-contact');
+    #|        await page.locator('#equipment-assemble').click();
+    #|        await phase.fill('46');
+    #|        await screenshot(page, 'cutaway-TE-06-head-exploded');
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('47');
+    #|        await screenshot(page, 'cutaway-TE-06-foup-latch');
+    #|        await phase.fill('89');
+    #|        await screenshot(page, 'cutaway-TE-06-wafer-extraction');
+    #|        await phase.fill('99');
+    #|        await screenshot(page, 'precision-TE-06-silicon-on-chuck');
+    #|      }
+    #|      if (id === 'LI-03') {
+    #|        await phase.fill('33');
+    #|        await screenshot(page, 'cutaway-LI-03-prepulse');
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('25');
+    #|        await screenshot(page, 'precision-LI-03-six-inch-mask');
+    #|        await phase.fill('48');
+    #|        await screenshot(page, 'cutaway-LI-03-projection');
+    #|        await assemblies.nth(2).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('23');
+    #|        await screenshot(page, 'cutaway-LI-03-wafer-stages');
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('54');
+    #|        await screenshot(page, 'cutaway-LI-03-wafer-handoff');
+    #|      }
+    #|      if (id === 'CT-08') {
+    #|        await phase.fill('57');
+    #|        await screenshot(page, 'cutaway-CT-08-bake');
+    #|        await assemblies.nth(1).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('63');
+    #|        await screenshot(page, 'cutaway-CT-08-coat-recovery');
+    #|        await assemblies.nth(3).click();
+    #|        await page.locator('#equipment-run').click();
+    #|        await phase.fill('69');
+    #|        await screenshot(page, 'cutaway-CT-08-slit-rinse');
+    #|        await assemblies.first().click();
+    #|        await phase.fill('56');
+    #|        await screenshot(page, 'cutaway-CT-08-exposure-handoff');
+    #|        await assemblies.filter({hasText:'显影杯双喷嘴背洗'}).click();
+    #|        await phase.fill('47');
+    #|        await screenshot(page, 'cutaway-CT-08-dual-back-rinse');
+    #|      }
+    #|    }
+    #|    if (id==='PK-11') await assemblies.filter({hasText:'DFD6363 标称轴行程'}).click();
+    #|    else if (id==='FT-12') await assemblies.filter({hasText:'AT93000 测试头对接'}).click();
+    #|    else await assemblies.last().click();
     #|    await page.locator('#equipment-run').click();
+    #|    if (id==='PK-11' || id==='FT-12') {
+    #|      await phase.fill(id==='PK-11'?'89':'44');
+    #|      await screenshot(page, 'precision-' + id);
+    #|    }
+    #|    if (id==='FT-12') {
+    #|      await assemblies.filter({hasText:'M4871 基础八工位压接'}).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('44');
+    #|      await screenshot(page, 'precision-FT-12-parallel-load');
+    #|      await phase.fill('68');
+    #|      await screenshot(page, 'precision-FT-12-parallel-contact');
+    #|    }
+    #|    if (id==='PK-11') {
+    #|      await assemblies.filter({hasText:'DFD6363 自动换刀'}).click();
+    #|      await phase.fill('45');
+    #|      await screenshot(page, 'precision-PK-11-abc');
+    #|      await assemblies.filter({hasText:'AD830 Plus 维修舱'}).click();
+    #|      await page.locator('#equipment-run').click();
+    #|      await phase.fill('55');
+    #|      await screenshot(page, 'precision-PK-11-service');
+    #|    }
     #|    await page.locator('#equipment-phase').press('Home');
     #|    await page.locator('#equipment-close-cutaway').click();
     #|    await page.locator('#equipment-stage[data-mode="campus"]:not([data-view="cutaway"])').waitFor();
@@ -133,6 +497,7 @@ async fn main {
     #|async function inspectModelMotion(page) {
     #|  const models = await page.evaluate(async ids => {
     #|    const {loadCutaway} = await import('./equipment-cutaway.js');
+    #|    const {Box3, Matrix4, Raycaster, Vector3} = await import('three');
     #|    function localTransforms(root) {
     #|      root.updateMatrixWorld(true);
     #|      const matrices = [];
@@ -146,6 +511,1731 @@ async fn main {
     #|    for (const id of ids) {
     #|      const {root, shell, assemblies, animate} = await loadCutaway(id);
     #|      if (root.getObjectById(shell.id) !== shell) throw new Error(id + ' shell must belong to its model');
+    #|      if (id === 'ST-01') {
+    #|        const carrier = root.getObjectByName('试验晶圆盒');
+    #|        const envelope = new Box3().setFromObject(carrier).getSize(new Vector3());
+    #|        if (Math.abs(envelope.z/envelope.x-333/416)>.001 || Math.abs(envelope.y/envelope.x-335/416)>.001) {
+    #|          throw new Error('ST-01 load must use the published Spectra envelope ratios');
+    #|        }
+    #|        if (root.getObjectByName('TAS300 J1 measured enclosure')) throw new Error('ST-01 must defer the dock until its chapter opens');
+    #|        animate(5,'assemble',1);
+    #|        const port = root.getObjectByName('TAS300 J1 measured enclosure');
+    #|        const dimensions = new Box3().setFromObject(port).getSize(new Vector3());
+    #|        if (dimensions.distanceTo(new Vector3(472,1386,493).multiplyScalar(.003))>1e-6) {
+    #|          throw new Error('ST-01 dock must reproduce the TAS300 J1 external dimensions');
+    #|        }
+    #|        const utilities = root.getObjectByName('TAS300 three pneumatic connections');
+    #|        for (const name of ['CDA','VAC','EXH']) {
+    #|          const line = utilities.getObjectByName('TAS300 '+name+' 6 mm tube');
+    #|          if (!line || Math.abs(line.scale.x-.018)>1e-6 || Math.abs(line.position.y)>1e-6) {
+    #|            throw new Error('ST-01 dock must show three distinct 6 mm pneumatic connections');
+    #|          }
+    #|        }
+    #|        const stage = root.getObjectByName('Pneumatic docking table');
+    #|        const dockedPod = root.getObjectByName('Mounted Spectra carrier');
+    #|        const podDoor = dockedPod.getObjectByName('Spectra removable door');
+    #|        const fims = root.getObjectByName('FIMS door contact plane');
+    #|        const coupled = () => {
+    #|          root.updateMatrixWorld(true);
+    #|          return Math.abs(new Box3().setFromObject(fims).max.z - new Box3().setFromObject(podDoor).min.z) < .0001;
+    #|        };
+    #|        animate(5,'run',.34);
+    #|        const sealedHeight = podDoor.getWorldPosition(new Vector3()).y;
+    #|        const seated = dockedPod.getWorldPosition(new Vector3());
+    #|        if (Math.abs(stage.position.z+70*.003)>1e-6 || !coupled()) throw new Error('ST-01 70 mm stroke must mate both door faces');
+    #|        animate(5,'run',.63);
+    #|        if (!coupled() || podDoor.getWorldPosition(new Vector3()).y>sealedHeight-.7 ||
+    #|            !dockedPod.getWorldPosition(new Vector3()).equals(seated)) throw new Error('ST-01 FIMS must lower both mated doors while the carrier stays seated');
+    #|        animate(5,'run',1);
+    #|        if (Math.abs(stage.position.z)>1e-6 || Math.abs(podDoor.getWorldPosition(new Vector3()).y-sealedHeight)>1e-6) {
+    #|          throw new Error('ST-01 must restore both doors before undocking');
+    #|        }
+    #|        const pickup = root.getObjectByName('HID pickup and inverter');
+    #|        const field = root.getObjectsByProperty('name','Insulated induction conductor');
+    #|        if (field.length!==2) throw new Error('ST-01 must show two fixed induction conductors');
+    #|        const initialPosition = pickup.getWorldPosition(new Vector3());
+    #|        const fixedPosition = field[0].getWorldPosition(new Vector3());
+    #|        const conductors = field.map(cable => new Box3().setFromObject(cable));
+    #|        const core = pickup.getObjectByName('Open ferrite core');
+    #|        const winding = pickup.getObjectsByProperty('name','Pickup winding');
+    #|        animate(4,'run',.25);
+    #|        if (Math.abs(pickup.getWorldPosition(new Vector3()).x-initialPosition.x-.52)>1e-5 ||
+    #|            !field[0].getWorldPosition(new Vector3()).equals(fixedPosition)) {
+    #|          throw new Error('ST-01 must move the pickup along the fixed feed');
+    #|        }
+    #|        for (const metal of [...core.children,...winding.flatMap(coil=>coil.children)]) {
+    #|          const volume = new Box3().setFromObject(metal);
+    #|          if (conductors.some(cable => volume.intersectsBox(cable))) throw new Error('ST-01 HID air gap closes');
+    #|        }
+    #|        const sideRollers = root.getObjectsByProperty('name','Rail side guide roller');
+    #|        const faces = root.getObjectsByProperty('name','Guide rail contact face');
+    #|        animate(0,'run',.30);
+    #|        root.updateMatrixWorld(true);
+    #|        const tangency = sideRollers.every(roller => {
+    #|          const center = roller.getWorldPosition(new Vector3());
+    #|          const side = Math.sign(center.z);
+    #|          const hit = new Raycaster(center,new Vector3(0,0,side),0,.18).intersectObjects(faces)[0];
+    #|          return hit && Math.abs(hit.distance-.135)<1e-5 && Math.abs(roller.rotation.y)>0;
+    #|        });
+    #|        if (sideRollers.length!==4 || !tangency) throw new Error('ST-01 side guides must roll against the rail faces');
+    #|        const cushion = root.getObjectByName('Jaw docking cushion');
+    #|        const foup = root.getObjectByName('试验晶圆盒');
+    #|        animate(3,'run',.29);
+    #|        const freeHeight = cushion.scale.y;
+    #|        const loadHeight = foup.position.y;
+    #|        animate(3,'run',.555);
+    #|        if (cushion.scale.y >= freeHeight || foup.position.y <= loadHeight) throw new Error('ST-01 must compress the pads only after lifting');
+    #|        animate(3,'run',.65);
+    #|        if (cushion.scale.y !== freeHeight || foup.position.y <= loadHeight) throw new Error('ST-01 dock must disengage while the still-clamped load descends');
+    #|        animate(3,'run',.79);
+    #|        if (foup.position.y !== loadHeight) throw new Error('ST-01 must place the same load back on the stand');
+    #|        const windings = root.getObjectsByProperty('name','Wound suspension tape');
+    #|        const tapes = root.getObjectsByProperty('name','Hanging tape span');
+    #|        const leads = root.getObjectsByProperty('name','Reel-to-roller tape span');
+    #|        const gripper = root.getObjectByName('抓具总成');
+    #|        animate(2,'run',0);
+    #|        const radius = windings[0].scale.x/2;
+    #|        const initialLength = tapes[0].scale.y;
+    #|        animate(2,'run',.5);
+    #|        for (const [i,winding] of windings.entries()) {
+    #|          const reeledRadius = winding.scale.x/2;
+    #|          const spool = winding.parent;
+    #|          const r = leads[i].localToWorld(new Vector3(0,-.5,0)).sub(spool.getWorldPosition(new Vector3()));
+    #|          const tangent = leads[i].localToWorld(new Vector3(0,.5,0)).sub(leads[i].localToWorld(new Vector3(0,-.5,0)));
+    #|          const clamp = gripper.localToWorld(new Vector3(spool.position.x,.124,.096));
+    #|          if (reeledRadius >= radius || Math.abs(spool.rotation.x*(radius+reeledRadius)/2-.56) > .0001 ||
+    #|              Math.abs(r.dot(tangent)) > .0001 || tapes[i].localToWorld(new Vector3(0,.5,0)).distanceTo(clamp) > .0001 ||
+    #|              Math.abs(tapes[i].scale.y-initialLength-.56) > .0001) throw new Error('ST-01 winding, tangent and hanging spans must agree with the same payout');
+    #|        }
+    #|      }
+    #|      if (id === 'DP-02') {
+    #|        const transfer = root.getObjectByName('Tracked transfer wafer');
+    #|        const shutter = root.getObjectByName('Isolation valve blade');
+    #|        const fork = root.getObjectByName('Twin-prong transfer fork');
+    #|        const pins = root.getObjectByName('Receiving lift pins');
+    #|        animate(0,'run',0);
+    #|        const outside = fork.position.x;
+    #|        animate(0,'run',.18);
+    #|        if (shutter.position.y <= 0 || fork.position.x !== outside) throw new Error('DP-02 valve must open before the fork enters');
+    #|        animate(0,'run',.46);
+    #|        const delivered = transfer.position.toArray();
+    #|        animate(0,'run',.56);
+    #|        const picked = transfer.position.toArray();
+    #|        if (picked[0] !== delivered[0] || picked[1] <= delivered[1] || pins.position.y <= 0) throw new Error('DP-02 pins must lift the delivered wafer');
+    #|        animate(0,'run',.81);
+    #|        if (fork.position.x !== outside || transfer.position.toArray().join() !== picked.join()) throw new Error('DP-02 wafer must stay on the pins as the fork withdraws');
+    #|        animate(0,'run',1);
+    #|        if (pins.position.y !== 0 || shutter.position.y !== 0 || transfer.position.y >= delivered[1]) throw new Error('DP-02 wafer must seat after the fork clears');
+    #|        const forks = root.getObjectByName('Lift-and-rotate indexing spider');
+    #|        const fixed = root.getObjectByName('Fixed heated chuck');
+    #|        const ringCarrier = root.getObjectByName('Indexed wafer carrier 0');
+    #|        const indexedWafer = root.getObjectByName('Indexed wafer 0');
+    #|        const floorWithBore = root.getObjectByName('Chamber floor with indexer bore');
+    #|        const spindle = root.getObjectByName('Indexer through-shaft');
+    #|        const liftStage = root.getObjectByName('Indexer Z carriage');
+    #|        const leadScrew = root.getObjectByName('Indexer Z lead screw');
+    #|        const rotarySeal = root.getObjectByName('Axial vacuum bellows');
+    #|        const lowerSeal = root.getObjectByName('Moving lower seal flange');
+    #|        const thetaStator = root.getObjectByName('Elevating theta stator');
+    #|        const forkPads = forks.children.find(part=>part.name==='Rim-contact lifting fork')
+    #|          .getObjectsByProperty('name','Indexer ring support contact');
+    #|        animate(1,'run',0);
+    #|        const lid = root.getObjectByName('QSM shared four-opening top plate');
+    #|        lid.updateWorldMatrix(true,false);
+    #|        const topRay = (x,z) => new Raycaster(lid.parent.localToWorld(new Vector3(x,.40,z)),new Vector3(0,-1,0),0,.4);
+    #|        if ([[0,1.12],[1.12,0],[0,-1.12],[-1.12,0]].some(([x,z]) => topRay(x,z).intersectObject(lid).length) ||
+    #|            !topRay(0,0).intersectObject(lid).length) throw new Error('DP-02 four showerheads need actual openings in a common lid');
+    #|        const seatedY = forks.position.y;
+    #|        const seatPoint = indexedWafer.getWorldPosition(new Vector3());
+    #|        const bellowsLength = rotarySeal.scale.y;
+    #|        const fixedSealTop = rotarySeal.localToWorld(new Vector3(0,1,0)).y;
+    #|        fixed.updateWorldMatrix(true,false);
+    #|        const fixedPose = fixed.matrixWorld.toArray().join(',');
+    #|        animate(1,'run',.048);
+    #|        if (forks.position.y<=seatedY || indexedWafer.getWorldPosition(new Vector3()).distanceTo(seatPoint)>.0001) {
+    #|          throw new Error('DP-02 the landing shoulder must support the wafer while the fork takes up clearance');
+    #|        }
+    #|        root.updateMatrixWorld(true);
+    #|        const axialRay = x => new Raycaster(floorWithBore.parent.localToWorld(new Vector3(x,1.147,0)),new Vector3(0,-1,0),0,.2);
+    #|        if (axialRay(0).intersectObject(floorWithBore).length || !axialRay(.285).intersectObject(floorWithBore).length) {
+    #|          throw new Error('DP-02 shaft must go through an actual chamber opening');
+    #|        }
+    #|        animate(1,'run',.22);
+    #|        if (forks.position.y <= seatedY || forks.rotation.y !== 0) throw new Error('DP-02 must lift before rotating');
+    #|        animate(1,'run',.59);
+    #|        if (forks.position.y <= seatedY || forks.rotation.y <= 0) throw new Error('DP-02 must turn with the wafer clear of the fixed chucks');
+    #|        const liftTravel = forks.position.y-seatedY;
+    #|        const carrierBottom = ringCarrier.localToWorld(new Vector3(0,.236,0)).y;
+    #|        const shaftAt = spindle.getWorldPosition(new Vector3());
+    #|        if (Math.abs(spindle.rotation.y-forks.rotation.y)>.0001 || thetaStator.rotation.y!==0 ||
+    #|            Math.abs(shaftAt.y-liftTravel)>.0001 || Math.abs(liftStage.position.y-liftTravel)>.0001 ||
+    #|            Math.abs(leadScrew.rotation.y*.049/(2*Math.PI)-liftTravel)>.0001 ||
+    #|            Math.abs(rotarySeal.scale.y+liftTravel-bellowsLength)>.0001 ||
+    #|            Math.abs(rotarySeal.localToWorld(new Vector3(0,1,0)).y-fixedSealTop)>.0001 ||
+    #|            Math.abs(rotarySeal.localToWorld(new Vector3()).y-lowerSeal.getWorldPosition(new Vector3()).y)>.0001 ||
+    #|            forkPads.length!==3 || forkPads.some(pad=>{
+    #|              const at = ringCarrier.worldToLocal(pad.localToWorld(new Vector3(0,.5,0)));
+    #|              return Math.abs(at.y-.236)>.0001 || Math.hypot(at.x,at.z)<.397 || Math.hypot(at.x,at.z)>.502;
+    #|            }) || Math.abs(indexedWafer.getWorldPosition(new Vector3()).y-.022-carrierBottom-.042)>.0001) {
+    #|          throw new Error('DP-02 rings, wafers, fork, drive and seals must maintain their mating geometry during indexing');
+    #|        }
+    #|        animate(1,'run',1);
+    #|        fixed.updateWorldMatrix(true,false);
+    #|        if (fixed.matrixWorld.toArray().join(',') !== fixedPose ||
+    #|            Math.abs(forks.rotation.y-Math.PI/2) > .001 ||
+    #|            Math.abs(forks.position.y-seatedY) > .001) throw new Error('DP-02 must reseat after a quarter turn without moving the chuck');
+    #|        const destination = root.getObjectByName('Fixed station 2').localToWorld(new Vector3(0,.30,0));
+    #|        if (indexedWafer.getWorldPosition(new Vector3()).distanceTo(destination)>.0001 ||
+    #|            Math.abs(rotarySeal.scale.y-bellowsLength)>.0001) throw new Error('DP-02 the same wafer must seat at the next station as the bellows returns home');
+    #|        const ceramic = root.getObjectByName('AlN wafer seat');
+    #|        const carrier = root.getObjectByName('Perforated ceramic heater carrier');
+    #|        const heatedWafer = root.getObjectByName('Tracked heated wafer');
+    #|        const bellows = root.getObjectByName('Sectioned pedestal bellows');
+    #|        const circuits = [0,1].map(i=>root.getObjectByName('Heater resistive circuit '+i));
+    #|        const tips = [0,1,2].map(i=>root.getObjectByName('Heater lift pin tip '+i));
+    #|        animate(3,'assemble',0);
+    #|        if (ceramic.position.y <= circuits[0].parent.position.y+.30 ||
+    #|            circuits[0].parent.position.y+.209 <= carrier.position.y+.080) {
+    #|          throw new Error('DP-02 the ceramic and buried heater must separate in assembly');
+    #|        }
+    #|        animate(3,'run',0);
+    #|        root.updateMatrixWorld(true);
+    #|        const bellowsHome = bellows.scale.y;
+    #|        const padSurface = ceramic.localToWorld(new Vector3(0,0,.066)).y;
+    #|        for (const tip of tips) {
+    #|          const ray = new Raycaster(tip.getWorldPosition(new Vector3()).setY(padSurface+.03),new Vector3(0,-1,0),0,.22);
+    #|          if (ray.intersectObjects([ceramic,carrier]).length) throw new Error('DP-02 both ceramic layers need open pin bores');
+    #|        }
+    #|        animate(3,'run',.41);
+    #|        const underside = heatedWafer.getWorldPosition(new Vector3()).y-.022;
+    #|        if (underside <= padSurface+.15 || bellows.scale.y < bellowsHome+.15 || circuits.some(trace=>trace.material.emissive.getHex())) {
+    #|          throw new Error('DP-02 pin lift must extend the bellows and keep the separated wafer unheated');
+    #|        }
+    #|        for (const tip of tips) {
+    #|          if (Math.abs(tip.localToWorld(new Vector3(0,.5,0)).y-underside)>.0001) {
+    #|            throw new Error('DP-02 each pin must carry the same wafer on its tip');
+    #|          }
+    #|        }
+    #|        animate(3,'run',.78);
+    #|        if (Math.abs(heatedWafer.getWorldPosition(new Vector3()).y-.022-padSurface)>.0001 ||
+    #|            bellows.scale.y !== bellowsHome || !circuits[0].material.emissive.getHex() || circuits[1].material.emissive.getHex()) {
+    #|          throw new Error('DP-02 the wafer must seat before the first zone energizes');
+    #|        }
+    #|        animate(3,'run',.90);
+    #|        if (circuits.some(trace=>!trace.material.emissive.getHex())) throw new Error('DP-02 the second heating circuit must turn on independently');
+    #|        const face = root.getObjectByName('Perforated showerhead face');
+    #|        const centerDots = root.getObjectsByProperty('name','Center plenum tracer');
+    #|        const edgeDots = root.getObjectsByProperty('name','Edge plenum tracer');
+    #|        animate(2,'run',.23);
+    #|        const origin = face.getWorldPosition(new Vector3());
+    #|        const hitsFace = x => new Raycaster(origin.clone().add(new Vector3(x,.6,0)),new Vector3(0,-1,0)).intersectObject(face).length > 0;
+    #|        if (hitsFace(0) || hitsFace(.463) || !hitsFace(.400)) throw new Error('DP-02 must have separate center and edge openings');
+    #|        if (!centerDots.every(dot => dot.visible) || edgeDots.some(dot => dot.visible)) throw new Error('DP-02 center supply must start independently');
+    #|        animate(2,'run',.52);
+    #|        const emitted = (dots, lower, upper) => dots.filter(dot => dot.position.y < -.20)
+    #|          .every(dot => Math.hypot(dot.position.x,dot.position.z) >= lower && Math.hypot(dot.position.x,dot.position.z) <= upper);
+    #|        if (![...centerDots,...edgeDots].every(dot => dot.visible) ||
+    #|            !emitted(centerDots,0,.35) || !emitted(edgeDots,.45,.48) ||
+    #|            ![...centerDots,...edgeDots].some(dot => dot.position.y < -.24)) throw new Error('DP-02 each active plenum must exhaust through its own outlets');
+    #|        animate(2,'run',.77);
+    #|        if (centerDots.some(dot => dot.visible) || !edgeDots.every(dot => dot.visible)) throw new Error('DP-02 edge supply must end independently');
+    #|        const lock = root.getObjectByName('Single wafer load lock');
+    #|        const air = lock.getObjectByName('Atmosphere-side gate');
+    #|        const vacuum = lock.getObjectByName('Vacuum-side gate');
+    #|        const airFork = lock.getObjectByName('Atmosphere-side fork');
+    #|        const vacuumFork = lock.getObjectByName('Vacuum-side fork');
+    #|        const tracked = lock.getObjectByName('Load lock tracked wafer');
+    #|        const plate = lock.getObjectByName('Load lock floor with through ports');
+    #|        const pump = lock.getObjectsByProperty('name','Pumpdown trace');
+    #|        const vent = lock.getObjectsByProperty('name','Vent trace');
+    #|        const close = (a,b) => Math.abs(a-b)<.0001;
+    #|        const sealed = () => air.position.y===0 && vacuum.position.y===0;
+    #|        animate(4,'run',.15);
+    #|        root.updateMatrixWorld(true);
+    #|        for (const [x,z] of [[0,0],[.29,.39],[-.38,.37]]) {
+    #|          const port = lock.localToWorld(new Vector3(x,-.18,z));
+    #|          if (new Raycaster(port,new Vector3(0,-1,0)).intersectObject(plate).length) throw new Error('DP-02 load lock must have physical through ports');
+    #|        }
+    #|        if (!lock.visible || air.position.y>=-.37 || vacuum.position.y!==0 ||
+    #|            !close(tracked.position.x,airFork.position.x) || !close(tracked.position.y-.022,airFork.position.y)) {
+    #|          throw new Error('DP-02 atmosphere-side wafer must follow its fork through the open door');
+    #|        }
+    #|        animate(4,'run',.27);
+    #|        if (tracked.position.x!==0 || tracked.position.y!==.022 || airFork.position.x>=0) throw new Error('DP-02 fixed pins must support the wafer during withdrawal');
+    #|        animate(4,'run',.46);
+    #|        if (!sealed() || !pump.every(dot=>dot.visible) || vent.some(dot=>dot.visible) || tracked.position.y<=.09) {
+    #|          throw new Error('DP-02 pump-down requires both gates to close and the wafer to rest on the raised pedestal');
+    #|        }
+    #|        animate(4,'run',.80);
+    #|        if (air.position.y!==0 || vacuum.position.y>=-.37 ||
+    #|            !close(tracked.position.x,vacuumFork.position.x) || !close(tracked.position.y-.022,vacuumFork.position.y)) {
+    #|          throw new Error('DP-02 vacuum-side fork must take the same wafer after pressure match');
+    #|        }
+    #|        animate(4,'run',.95);
+    #|        if (!sealed() || pump.some(dot=>dot.visible) || !vent.every(dot=>dot.visible)) throw new Error('DP-02 venting requires the closed chamber and the separate inlet');
+    #|        animate(0,'run',.5);
+    #|        if (lock.visible) throw new Error('DP-02 load lock inspection must restore the chamber transfer view on exit');
+    #|        const continuous = root.getObjectByName('Wafer through load lock and deposition');
+    #|        const film = root.getObjectByName('Deposited film on tracked wafer');
+    #|        animate(5,'run',.135);
+    #|        if (!continuous.visible || !lock.visible || tracked.visible || film.visible || !pump.every(dot=>dot.visible)) {
+    #|          throw new Error('DP-02 only the tracked process wafer may be present during pumpdown');
+    #|        }
+    #|        animate(5,'run',.40);
+    #|        if (Math.abs(continuous.position.x+.15)>1e-5 || pins.position.y<=.14 || film.visible) {
+    #|          throw new Error('DP-02 the extended vacuum fork must deliver the tracked wafer to the receiving pins');
+    #|        }
+    #|        animate(5,'run',.63);
+    #|        if (Math.abs(continuous.position.x+.15)<.4 || continuous.position.y<=1.65 || film.visible) {
+    #|          throw new Error('DP-02 lift and transfer the same wafer before showing growth');
+    #|        }
+    #|        animate(5,'run',.89);
+    #|        if (!film.visible || !centerDots.some(dot=>dot.visible) || !edgeDots.some(dot=>dot.visible) ||
+    #|            continuous.position.distanceTo(new Vector3(.97,1.48,1.12))>1e-5) {
+    #|          throw new Error('DP-02 the indexed wafer must seat beneath the active dual-zone showerhead');
+    #|        }
+    #|      }
+    #|      if (id === 'PK-11') {
+    #|        root.updateMatrixWorld(true);
+    #|        const sizes = (name,scale) => new Box3().setFromObject(root.getObjectByName(name)).getSize(new Vector3()).divideScalar(scale);
+    #|        if (sizes('DFD6363 1200×1550×1800 body datum',2.86).distanceTo(new Vector3(1.2,1.8,1.55))>1e-5) {
+    #|          throw new Error('PK-11 cabinet body must preserve the DISCO nominal envelope');
+    #|        }
+    #|        if (sizes('AD830Plus 1740×1240×2080 envelope',2.04).distanceTo(new Vector3(1.740,2.080,1.240))>1e-5) {
+    #|          throw new Error('PK-11 the AD830 Plus enclosure must preserve the published model dimensions');
+    #|        }
+    #|        animate(2,'assemble',1);
+    #|        root.updateMatrixWorld(true);
+    #|        const measuredFrame = root.getObjectByName('AD830Plus 300×102×0.76 leadframe');
+    #|        const bearingFace = root.getObjectByName('AD830Plus anvil bearing face');
+    #|        const receivingFace = root.getObjectByName('AD830Plus insert receiving face');
+    #|        const railShoe = root.getObjectByName('AD830Plus rail contact shoe');
+    #|        const leadframeRails = root.getObjectByName('AD830Plus leadframe guide rails');
+    #|        const yGap = (upper,lower) => new Box3().setFromObject(upper).min.y-new Box3().setFromObject(lower).max.y;
+    #|        if (sizes(measuredFrame.name,.31/.102).distanceTo(new Vector3(.300,.00076,.102))>1e-6 ||
+    #|            Math.max(Math.abs(yGap(measuredFrame,bearingFace)),Math.abs(yGap(bearingFace,receivingFace)),
+    #|              Math.abs(yGap(railShoe,leadframeRails)))>1e-6) {
+    #|          throw new Error('PK-11 the leadframe, anvil insert and rail shoes must each seat on their support');
+    #|        }
+    #|        animate(2,'assemble',0);
+    #|        root.updateMatrixWorld(true);
+    #|        if (Math.abs(yGap(measuredFrame,bearingFace)-.32)>1e-6 || Math.abs(yGap(bearingFace,receivingFace)-.20)>1e-6 ||
+    #|            Math.abs(yGap(railShoe,leadframeRails))>1e-6) {
+    #|          throw new Error('PK-11 the magnetic insert must separate while its rail shoes remain seated');
+    #|        }
+    #|        for (let i=1;i<=6;i++) {
+    #|          const harness = root.getObjectByName('AD830Plus service cable bundle '+i);
+    #|          const tube = harness.getObjectByName('Visible joined wiring bundle');
+    #|          const route = tube.geometry.parameters.path;
+    #|          if (tube.localToWorld(route.getPoint(0)).distanceTo(harness.getObjectByName('Drive-side plug').getWorldPosition(new Vector3()))>1e-6 ||
+    #|              tube.localToWorld(route.getPoint(1)).distanceTo(harness.getObjectByName('Terminal-bank plug').getWorldPosition(new Vector3()))>1e-6) {
+    #|            throw new Error('PK-11 each visible AD830 Plus cable bundle must land at both connectors');
+    #|          }
+    #|        }
+    #|        const service = root.getObjectByName('AD830Plus visible controller service bay');
+    #|        const serviceIndex = assemblies.findIndex(assembly => assembly.name==='AD830 Plus 维修舱');
+    #|        const cableMarker = service.getObjectByName('AD830Plus visible harness inspection mark');
+    #|        if (service.getObjectsByProperty('name','AD830Plus slotted vertical drive').length!==6 ||
+    #|            !service.getObjectByName('AD830Plus four upper metal plugs') || cableMarker.visible) {
+    #|          throw new Error('PK-11 must expose the six rear drives and leave the inspection mark off normally');
+    #|        }
+    #|        const seatedZ = service.position.z;
+    #|        animate(serviceIndex,'assemble',0);
+    #|        if (service.position.z>=seatedZ-.2 || cableMarker.visible) throw new Error('PK-11 rear service cutaway must move towards the rear viewer for inspection');
+    #|        animate(serviceIndex,'run',.55);
+    #|        const trackedHarness=service.getObjectByName('AD830Plus service cable bundle 4');
+    #|        const visibleRoute=trackedHarness.getObjectByName('Visible joined wiring bundle').geometry.parameters.path;
+    #|        const routedCablePoint=visibleRoute.getPointAt(.30);
+    #|        routedCablePoint.z-=.043;
+    #|        if (!cableMarker.visible || cableMarker.position.distanceTo(routedCablePoint)>1e-6 || service.position.z!==seatedZ) {
+    #|          throw new Error('PK-11 inspection mark must follow an actual seated cable curve');
+    #|        }
+    #|        const changerIndex = assemblies.findIndex(assembly => assembly.name==='DFD6363 自动换刀');
+    #|        if (root.getObjectByName('DFD6363 ABC one-axis cutaway')) throw new Error('PK-11 must defer the optional changer until it is inspected');
+    #|        animate(changerIndex,'run',.19);
+    #|        const changerSpindle = root.getObjectByName('ABC exchange spindle');
+    #|        const used = root.getObjectByName('ABC tracked used blade');
+    #|        const fresh = root.getObjectByName('ABC tracked replacement blade');
+    #|        const receiving = root.getObjectByName('ABC stocker face 1');
+    #|        const replacement = root.getObjectByName('ABC stocker face 2');
+    #|        const indexed = root.getObjectByName('ABC six-position hub-blade stocker');
+    #|        const pockets = indexed.getObjectsByProperty('name','ABC spare blade nest');
+    #|        root.updateMatrixWorld(true);
+    #|        const gap = new Box3().setFromObject(receiving).min.x-new Box3().setFromObject(used.getObjectByName('ABC blade edge')).max.x;
+    #|        if (used.parent!==changerSpindle || Math.abs(gap)>1e-5 || pockets.length!==6) {
+    #|          throw new Error('PK-11 the first coaxial stocker position must contact the original blade at the spindle');
+    #|        }
+    #|        for (const pocket of pockets) {
+    #|          const center = pocket.getWorldPosition(new Vector3());
+    #|          const axis = pocket.localToWorld(new Vector3(1,0,0)).sub(center);
+    #|          if (axis.distanceTo(new Vector3(1,0,0))>1e-6 || Math.abs(Math.hypot(center.y-indexed.position.y,center.z)-.52)>1e-6) {
+    #|            throw new Error('PK-11 all six stocker faces must be parallel around the horizontal axis');
+    #|          }
+    #|        }
+    #|        animate(changerIndex,'run',.48);
+    #|        if (used.parent!==receiving.parent || Math.abs(indexed.rotation.x)<.2 || fresh.parent!==replacement.parent ||
+    #|            changerSpindle.position.x>=indexed.position.x-.26) {
+    #|          throw new Error('PK-11 index only after the retracted spindle has left the old blade on its pocket');
+    #|        }
+    #|        animate(changerIndex,'run',.76);
+    #|        root.updateMatrixWorld(true);
+    #|        const mountingFace = root.getObjectByName('ABC spindle seating face');
+    #|        const mountCenter = changerSpindle.getWorldPosition(new Vector3());
+    #|        const freshCenter = replacement.parent.getWorldPosition(new Vector3());
+    #|        if (fresh.parent!==changerSpindle || used.parent!==receiving.parent || Math.abs(indexed.rotation.x+Math.PI/3)>1e-6 ||
+    #|            Math.hypot(mountCenter.y-freshCenter.y,mountCenter.z-freshCenter.z)>1e-6 ||
+    #|            Math.abs(new Box3().setFromObject(fresh.getObjectByName('ABC blade edge')).min.x-new Box3().setFromObject(mountingFace).max.x)>1e-5) {
+    #|          throw new Error('PK-11 the indexed stocker must transfer the replacement onto the original spindle axis and seating face');
+    #|        }
+    #|        const toolCheck = root.getObjectByName('ABC tool-check blocked ray');
+    #|        if (toolCheck.visible) throw new Error('PK-11 must defer the tool check until the changer has retracted');
+    #|        animate(changerIndex,'run',.98);
+    #|        root.updateMatrixWorld(true);
+    #|        const rayOrigin = toolCheck.getWorldPosition(new Vector3());
+    #|        rayOrigin.z = -.22;
+    #|        const opticalHit = new Raycaster(rayOrigin,new Vector3(0,0,1),0,.24).intersectObject(fresh,true)[0];
+    #|        if (!toolCheck.visible || !opticalHit ||
+    #|            Math.abs(new Box3().setFromObject(toolCheck).max.z-opticalHit.point.z)>.004) {
+    #|          throw new Error('PK-11 replacement blade must interrupt the exposed tool-check beam');
+    #|        }
+    #|        const precision = assemblies.findIndex(assembly => assembly.name==='DFD6363 标称轴行程');
+    #|        const feedTable = root.getObjectByName('DFD6363 X cutting table');
+    #|        const indexingHead = root.getObjectByName('DFD6363 Y1 indexing head');
+    #|        const spindleCarriage = root.getObjectByName('DFD6363 Z1 spindle carriage');
+    #|        const rotaryDatum = root.getObjectByName('DFD6363 theta table');
+    #|        const positionAt = (node,axis,p) => { animate(precision,'run',p); return node.position[axis]; };
+    #|        const ratedTravel = [
+    #|          [feedTable,'z',.06,.30,.310], [indexingHead,'x',.38,.59,.310], [spindleCarriage,'y',.73,.89,.0147],
+    #|        ];
+    #|        for (const [node,axis,from,to,metres] of ratedTravel) {
+    #|          if (Math.abs(Math.abs(positionAt(node,axis,to)-positionAt(node,axis,from))-metres*4)>1e-7) {
+    #|            throw new Error('PK-11 DFD6363 must reproduce its published axis travel');
+    #|          }
+    #|        }
+    #|        animate(precision,'run',.89);
+    #|        root.updateMatrixWorld(true);
+    #|        if (Math.abs(rotaryDatum.rotation.y-380*Math.PI/180)>1e-7 || [1,2].some(index=>
+    #|          Math.abs(new Box3().setFromObject(root.getObjectByName('DFD6363 2-inch dicing wheel '+index)).min.y-.779)>1e-6)) {
+    #|          throw new Error('PK-11 rated theta range and both blades must agree with the model wafer datum');
+    #|        }
+    #|        const theta = root.getObjectByName('Dicing theta rotor');
+    #|        const shaft = root.getObjectByName('Bored fixed vacuum shaft');
+    #|        const seal = root.getObjectByName('Seal plate through port');
+    #|        const porcelain = root.getObjectByName('Dicing ceramic face with open pores');
+    #|        const carrier = root.getObjectByName('Dicing film-frame carrier');
+    #|        const indexedWafer = root.getObjectByName('Dicing indexed wafer');
+    #|        const sawClear = () => [-1,1].every(side =>
+    #|          root.getObjectByName('Dicing blade '+side).getWorldPosition(new Vector3()).y-.36 >
+    #|          indexedWafer.localToWorld(new Vector3(0,0,.038)).y+.04,
+    #|        );
+    #|        const motorStator = root.getObjectByName('Dicing stationary torque motor stator');
+    #|        const motorMagnets = root.getObjectByName('Dicing rotating torque motor magnets');
+    #|        const fluid = root.getObjectByName('Dicing rotating suction paths');
+    #|        const conduit = root.getObjectByName('Fixed rotary vacuum feed');
+    #|        const pad = root.getObjectByName('Dicing frame contact pad 1');
+    #|        const ringFrame = root.getObjectByName('Stainless dicing frame');
+    #|        const sealed = new Vector3(0,-1,0);
+    #|        const probe = (x,z,y) => new Raycaster(theta.localToWorld(new Vector3(x,y,z)),sealed,0,.42);
+    #|        animate(0,'assemble',.14);
+    #|        if (carrier.position.y<.45 || porcelain.parent.position.y<.32 ||
+    #|            seal.parent.position.y<.08 || fluid.visible || pad.parent.rotation.y<1.4 || !sawClear()) {
+    #|          throw new Error('PK-11 assembly must separate the tape frame, porous face and rotary seal with suction off');
+    #|        }
+    #|        animate(0,'run',.19);
+    #|        if (pad.parent.rotation.y>.001 || pad.parent.position.y<=0 || fluid.visible || carrier.position.y!==0) {
+    #|          throw new Error('PK-11 the jaw must swing over the seated frame before lowering into contact');
+    #|        }
+    #|        animate(0,'run',.30);
+    #|        root.updateMatrixWorld(true);
+    #|        if (!fluid.visible || probe(0,0,.40).intersectObjects([porcelain,shaft,seal]).length ||
+    #|            probe(0,.51,.40).intersectObject(porcelain).length ||
+    #|            !probe(.071,0,.37).intersectObject(shaft).length ||
+    #|            !probe(.061,.30,.40).intersectObject(porcelain).length ||
+    #|            Math.abs(pad.localToWorld(new Vector3(0,-.5,0)).y-ringFrame.localToWorld(new Vector3(0,.344,0)).y)>.0001) {
+    #|          throw new Error('PK-11 actual suction bores and frame-pad contact must align in the fitted chuck');
+    #|        }
+    #|        animate(0,'run',.452);
+    #|        const fixedPose = conduit.getWorldPosition(new Vector3());
+    #|        const fixedDirection = motorStator.getWorldQuaternion(motorStator.quaternion.clone());
+    #|        animate(0,'run',.51);
+    #|        if (theta.rotation.y <= .2 || theta.rotation.y >= Math.PI/2-.2 ||
+    #|            motorMagnets.parent!==theta || !fluid.visible || carrier.position.y!==0 || !sawClear() ||
+    #|            fixedPose.distanceTo(conduit.getWorldPosition(new Vector3()))>.0001 ||
+    #|            fixedDirection.angleTo(motorStator.getWorldQuaternion(motorStator.quaternion.clone()))>.0001) {
+    #|          throw new Error('PK-11 theta indexing must keep the stator and suction feed fixed at the carriage datum');
+    #|        }
+    #|        animate(0,'run',.69);
+    #|        if (Math.abs(theta.rotation.y-Math.PI/2)>.0001 || !fluid.visible ||
+    #|            conduit.getWorldPosition(new Vector3()).z-fixedPose.z<.54) {
+    #|          throw new Error('PK-11 second traverse must use the orthogonal wafer streets under suction');
+    #|        }
+    #|        animate(0,'run',.975);
+    #|        if (fluid.visible || carrier.position.y<=0 || pad.parent.rotation.y<1.4) {
+    #|          throw new Error('PK-11 release the suction and clear the clamps before lifting the tape frame');
+    #|        }
+    #|        const emitter = root.getObjectByName('Blade setup emitter path');
+    #|        const receiver = root.getObjectByName('Blade setup receiver path');
+    #|        const spindle = root.getObjectByName('Dicing rotating shaft -1');
+    #|        const blade = root.getObjectByName('Dicing blade -1');
+    #|        const stator = root.getObjectByName('Dicing motor stator -1');
+    #|        const coolant = root.getObjectByName('Dicing coolant jets -1');
+    #|        animate(1,'assemble',0);
+    #|        if (spindle.position.x > -.6 || stator.parent !== spindle.parent || coolant.visible) {
+    #|          throw new Error('PK-11 dry assembly must reveal the shaft outside the motor stator');
+    #|        }
+    #|        animate(1,'run',.1);
+    #|        if (!emitter.visible || !receiver.visible || coolant.visible) throw new Error('PK-11 must show the uninterrupted beam in the dry setup');
+    #|        animate(1,'run',.17);
+    #|        if (!emitter.visible || receiver.visible) throw new Error('PK-11 must interrupt only the receiver side when the blade enters the beam');
+    #|        animate(1,'run',.35);
+    #|        if (emitter.visible || receiver.visible) throw new Error('PK-11 calibration must end before cutting');
+    #|        const mark = root.getObjectByName('Dicing kerf witness -1');
+    #|        for (const p of [0,.29,.31,.35]) {
+    #|          animate(1,'run',p);
+    #|          if (!sawClear() || mark.visible || (p===.35 && (!coolant.visible || spindle.rotation.x===0))) {
+    #|            throw new Error('PK-11 both blades must clear the wafer until spindle rotation and prewet');
+    #|          }
+    #|        }
+    #|        const statorRotation = stator.getWorldQuaternion(stator.quaternion.clone());
+    #|        animate(1,'run',.72);
+    #|        if (!mark.visible || !coolant.visible || spindle.position.x !== 0 || Math.abs(spindle.rotation.x) < 1 ||
+    #|            blade.parent !== spindle || stator.getWorldQuaternion(stator.quaternion.clone()).angleTo(statorRotation) > .0001) {
+    #|          throw new Error('PK-11 only the spindle and blade should turn while the stator supplies cutting fluid');
+    #|        }
+    #|        for (let i=0;i<3;i++) {
+    #|          const jet = root.getObjectByName('Dicing coolant stream -1 '+i);
+    #|          const target = blade.worldToLocal(jet.localToWorld(new Vector3(0,.5,0)));
+    #|          const radius = Math.hypot(target.y,target.z);
+    #|          if (i<2 ? Math.abs(target.x-(i===0?-.018:.018))>.0001 || radius>.36 : Math.abs(target.x)>.0001 || Math.abs(radius-.36)>.0001) {
+    #|            throw new Error('PK-11 coolant must land on each blade face and cutting fluid on its rim');
+    #|          }
+    #|        }
+    #|        const engagedHeight = spindle.getWorldPosition(new Vector3()).y;
+    #|        animate(1,'run',.55);
+    #|        if (coolant.visible || spindle.getWorldPosition(new Vector3()).y <= engagedHeight+.04) {
+    #|          throw new Error('PK-11 the blade must lift and stop spraying as the table leaves the cutting area');
+    #|        }
+    #|        const tape = root.getObjectByName('Flexible dicing tape');
+    #|        const specimen = root.getObjectByName('Tracked picked bare die');
+    #|        const nozzle = root.getObjectByName('真空吸针');
+    #|        const witness = root.getObjectByName('Die pickup vacuum witness');
+    #|        const vertices = tape.geometry.attributes.position;
+    #|        animate(3,'run',0);
+    #|        const collet = root.getObjectByName('AD830Plus through-bored rotary collet');
+    #|        collet.updateWorldMatrix(true,false);
+    #|        const colletRay = x => new Raycaster(nozzle.localToWorld(new Vector3(x,-.40,0)),new Vector3(0,1,0));
+    #|        const annularContact = colletRay(.022).intersectObject(collet)[0];
+    #|        if (colletRay(0).intersectObject(collet).length !== 0 || !annularContact ||
+    #|            annularContact.point.distanceTo(nozzle.localToWorld(new Vector3(.022,-.285,0)))>1e-6) {
+    #|          throw new Error('PK-11 the rotary collet must have an open axial bore and an annular pickup face');
+    #|        }
+    #|        const flat = vertices.getY(0);
+    #|        const outer = vertices.getY(vertices.count-1);
+    #|        animate(3,'run',.20);
+    #|        if (vertices.getY(0) <= flat+.06 || vertices.getY(vertices.count-1) !== outer || witness.visible) {
+    #|          throw new Error('PK-11 ejector must lift only the tape inside the vacuum ring before pickup');
+    #|        }
+    #|        for (const phase of [.225,.55]) {
+    #|          animate(3,'run',phase);
+    #|          const tip = nozzle.localToWorld(new Vector3(0,-.285,0));
+    #|          if (!witness.visible || tip.distanceTo(specimen.position.clone().add(new Vector3(0,.02,0))) > .0001) {
+    #|            throw new Error('PK-11 same die must meet and follow the nozzle without a jump');
+    #|          }
+    #|        }
+    #|        animate(3,'run',.90);
+    #|        const target = root.getObjectByName('封装基板导轨');
+    #|        if (Math.abs(vertices.getY(0)-flat) > .0001 || witness.visible ||
+    #|            Math.abs(specimen.position.x-target.position.x) > .0001 || Math.abs(specimen.position.z-target.position.z) > .0001) throw new Error('PK-11 must leave the released die on the substrate');
+    #|      }
+    #|      if (id === 'ET-04') {
+    #|        const window = root.getObjectByName('Etch dielectric window');
+    #|        const viewPort = root.getObjectByName('Kiyo optical emission viewport');
+    #|        viewPort.updateWorldMatrix(true,true);
+    #|        const viewFromChamber = viewPort.localToWorld(new Vector3(0,-.14,0));
+    #|        const emissionDirection = viewPort.localToWorld(new Vector3(0,.24,0)).sub(viewFromChamber).normalize();
+    #|        const entrance = new Raycaster(viewFromChamber,emissionDirection,0,.45).intersectObject(viewPort,true)[0];
+    #|        if (entrance?.object.name !== 'Quartz viewport window') throw new Error('ET-04 optical emission must enter through the open viewport and meet quartz before the receiver');
+    #|        const plasma = root.getObjectByName('Etch plasma below window');
+    #|        const antenna = root.getObjectByName('TCP antenna assembly');
+    #|        const buses = root.getObjectByName('TCP coax and return connections');
+    #|        const innerFixed = root.getObjectByName('Inner branch C5 fixed electrode bank');
+    #|        const innerMoving = root.getObjectByName('Inner branch C5 moving electrode bank');
+    #|        const outerMoving = root.getObjectByName('Outer branch C4 moving electrode bank');
+    #|        const matchBellows = root.getObjectByName('Inner branch C5 vacuum bellows');
+    #|        const windings = ['Inner','Outer'].map(zone => [0,1].map(i=>root.getObjectByName(zone+' TCP winding '+i)));
+    #|        const signals = windings.flat().map(winding=>winding.getObjectByName(winding.name+' current witness'));
+    #|        for (const pairs of windings) {
+    #|          for (const t of [0,.35,.75,1]) {
+    #|            const points = pairs.map(winding=>winding.children[0].geometry.parameters.path.getPoint(t));
+    #|            if (points[0].add(points[1]).length() > .0001) throw new Error('ET-04 each zone must have two interleaved, diametrically opposed spirals');
+    #|          }
+    #|        }
+    #|        animate(1,'assemble',0);
+    #|        const separatedY = antenna.position.y;
+    #|        if (buses.visible || plasma.visible || signals.some(dot=>dot.visible)) throw new Error('ET-04 assembly must open the RF stack with power off');
+    #|        animate(1,'run',.10);
+    #|        if (!buses.visible || antenna.position.y >= separatedY || plasma.visible || signals.some(dot=>dot.visible)) {
+    #|          throw new Error('ET-04 RF paths must remain off until the demo starts');
+    #|        }
+    #|        animate(1,'run',.54);
+    #|        const innerFirst = innerMoving.position.y;
+    #|        const outerFirst = outerMoving.position.y;
+    #|        const innerStationary = innerFixed.getWorldPosition(new Vector3());
+    #|        const bellowsLid = matchBellows.position.y+matchBellows.scale.y;
+    #|        const bellowsStroke = matchBellows.position.y-innerFirst;
+    #|        if (!plasma.visible || signals.some(dot=>!dot.visible) || innerFirst >= outerFirst ||
+    #|            plasma.getWorldPosition(new Vector3()).y+.11 >= window.getWorldPosition(new Vector3()).y-.0795) {
+    #|          throw new Error('ET-04 coils must couple across the dielectric window with separate tuning');
+    #|        }
+    #|        animate(1,'run',.85);
+    #|        if (innerMoving.position.y <= innerFirst || outerMoving.position.y >= outerFirst ||
+    #|            Math.abs(matchBellows.position.y+matchBellows.scale.y-bellowsLid) > .0001 ||
+    #|            Math.abs(matchBellows.position.y-innerMoving.position.y-bellowsStroke) > .0001 ||
+    #|            innerFixed.getWorldPosition(new Vector3()).distanceTo(innerStationary) > .0001) {
+    #|          throw new Error('ET-04 tuning must adjust only the moving electrode bank in each capacitor');
+    #|        }
+    #|        animate(1,'run',.96);
+    #|        if (plasma.visible || signals.some(dot=>dot.visible)) throw new Error('ET-04 plasma and traces must turn off at cycle end');
+    #|        const fixed = root.getObjectByName('Fixed confinement ring');
+    #|        const rotating = root.getObjectByName('Indexed pressure control ring');
+    #|        const witness = root.getObjectByName('Confinement exhaust tracer');
+    #|        const testRay = new Raycaster(new Vector3(.38, 1.5, 1.13), new Vector3(0,-1,0));
+    #|        animate(4,'run',0);
+    #|        root.updateMatrixWorld(true);
+    #|        const fixedPose = fixed.matrixWorld.toArray().join();
+    #|        if (!witness.visible || testRay.intersectObjects([fixed,rotating]).length) throw new Error('ET-04 aligned slots must be physically open');
+    #|        animate(4,'run',.5);
+    #|        root.updateMatrixWorld(true);
+    #|        if (witness.visible || fixed.matrixWorld.toArray().join() !== fixedPose ||
+    #|            testRay.intersectObject(fixed).length || !testRay.intersectObject(rotating).length) throw new Error('ET-04 lower ring must occlude the fixed slot');
+    #|        const wafer = root.getObjectByName('Etch transfer wafer');
+    #|        const gate = root.getObjectByName('Etch isolation valve blade');
+    #|        const fork = root.getObjectByName('Etch load fork');
+    #|        animate(0,'run',0);
+    #|        const outside = fork.position.x;
+    #|        animate(0,'run',.2);
+    #|        if (gate.position.y <= 0 || fork.position.x !== outside) throw new Error('ET-04 gate must open before loading');
+    #|        animate(0,'run',.57);
+    #|        const received = wafer.position.toArray().join();
+    #|        animate(0,'run',.78);
+    #|        if (fork.position.x !== outside || wafer.position.toArray().join() !== received || gate.position.y <= 0) throw new Error('ET-04 pins must hold the same wafer until the fork clears');
+    #|        animate(0,'run',1);
+    #|        if (wafer.position.x !== .38 || wafer.position.y !== 1.335 || gate.position.y !== 0) throw new Error('ET-04 must seat the wafer and close the valve');
+    #|        const chuck = root.getObjectByName('Electrostatic chuck');
+    #|        const puck = root.getObjectByName('Perforated ceramic puck');
+    #|        const dielectric = root.getObjectByName('Dielectric face with lift-pin and helium bores');
+    #|        const cover = root.getObjectByName('Bored aluminum cold plate cover');
+    #|        const pins = root.getObjectsByProperty('name','ESC ceramic lift pin');
+    #|        const liftRing = root.getObjectByName('Common lift ring');
+    #|        const coldPlateBase = root.getObjectByName('Cold plate base and pin passages');
+    #|        const electrodes = ['Inner','Outer'].map(zone => root.getObjectByName(zone+' clamping electrode'));
+    #|        const gasZones = ['Inner','Outer'].map(zone => root.getObjectsByProperty('name',zone+' helium surface tracer'));
+    #|        const coolant = root.getObjectsByProperty('name','Liquid coolant tracer');
+    #|        const sealed = (portX,portZ) => {
+    #|          const ray = new Raycaster(chuck.localToWorld(new Vector3(portX,.17,portZ)),new Vector3(0,-1,0),0,.30);
+    #|          return ray.intersectObjects([dielectric,cover]).length !== 0;
+    #|        };
+    #|        animate(2,'assemble',.16);
+    #|        if (puck.position.y <= electrodes[0].parent.position.y+.09 || gasZones.flat().some(dot=>dot.visible)) {
+    #|          throw new Error('ET-04 chuck must separate the dielectric and bipolar electrodes in dry assembly');
+    #|        }
+    #|        animate(2,'run',.10);
+    #|        root.updateMatrixWorld(true);
+    #|        if (pins.length !== 3 || pins.some(pin => Math.abs(pin.localToWorld(new Vector3(0,.5,0)).y-(wafer.position.y-.022))>.00001 ||
+    #|            sealed(pin.position.x,pin.position.z)) || sealed(0,.19) || sealed(0,.54) || !sealed(.25,-.17) ||
+    #|            liftRing.getWorldPosition(new Vector3()).y+.022 >= coldPlateBase.getWorldPosition(new Vector3()).y ||
+    #|            gasZones.flat().some(dot=>dot.visible) || !coolant.every(dot=>dot.visible)) {
+    #|          throw new Error('ET-04 each pin must touch the raised wafer through a true bore while the independent coolant is on');
+    #|        }
+    #|        animate(2,'run',.32);
+    #|        if (!gasZones[0].every(dot=>dot.visible) || gasZones[1].some(dot=>dot.visible)) throw new Error('ET-04 backside helium zones must activate separately');
+    #|        animate(2,'run',.51);
+    #|        const radii = [.19,.54];
+    #|        if (wafer.position.y !== 1.335 || electrodes.some(part=>!part.material.emissive.getHex()) ||
+    #|            !gasZones.every((dots,i)=>dots.length && dots.every(dot=>dot.visible &&
+    #|              Math.abs(Math.hypot(dot.position.x,dot.position.z)-radii[i])<.00001 &&
+    #|              chuck.position.y+dot.position.y < wafer.position.y-.022)) ||
+    #|            coolant.some(dot=>dot.position.y>-.13)) {
+    #|          throw new Error('ET-04 gas must stay in separate backside zones above the independent liquid coolant');
+    #|        }
+    #|        animate(2,'run',.89);
+    #|        if (wafer.position.y <= 1.335 || gasZones.flat().some(dot=>dot.visible) ||
+    #|            electrodes.some(part=>part.material.emissive.getHex())) throw new Error('ET-04 stop backside gas and release clamp before lifting');
+    #|        const disc = root.getObjectByName('Butterfly shutoff disc');
+    #|        const rotor = root.getObjectByName('ET turbo rotor shaft');
+    #|        const stator = root.getObjectByName('ET turbo fixed stator');
+    #|        const tracers = root.getObjectsByProperty('name','Throttle exhaust tracer');
+    #|        const lane = new Raycaster(new Vector3(1.68,1.224,-.272),new Vector3(1,0,0));
+    #|        animate(3,'run',0);
+    #|        root.updateMatrixWorld(true);
+    #|        const statorPose = stator.matrixWorld.toArray().join();
+    #|        if (!lane.intersectObject(disc).length || tracers.some(dot => dot.position.x >= 2.02)) throw new Error('ET-04 closed disc must block the modeled gas lane');
+    #|        animate(3,'run',.5);
+    #|        root.updateMatrixWorld(true);
+    #|        if (lane.intersectObject(disc).length || !tracers.some(dot => dot.position.y < 1.0 && dot.position.x > 2.5) ||
+    #|            rotor.rotation.y < 4 || stator.matrixWorld.toArray().join() !== statorPose) throw new Error('ET-04 open valve must feed the turning rotor while stator stays fixed');
+    #|        animate(3,'run',.97);
+    #|        if (tracers.some(dot => dot.position.x >= 2.02) || rotor.rotation.y < 4) throw new Error('ET-04 closing the throttle must leave the rotor running');
+    #|        const exposed = root.getObjectByName('Etch exposed film segment');
+    #|        animate(5,'run',.20);
+    #|        const coat = exposed.scale.y;
+    #|        if (plasma.visible || !tracers.some(dot=>dot.visible)) throw new Error('ET-04 pump flow must begin before plasma');
+    #|        animate(5,'run',.57);
+    #|        if (!plasma.visible || exposed.scale.y >= coat || !tracers.some(dot=>dot.position.x<1.53) ||
+    #|            !tracers.some(dot=>dot.position.x>2.8 && dot.position.y<1.0)) {
+    #|          throw new Error('ET-04 etch profile and pump must operate on one connected process cycle');
+    #|        }
+    #|        animate(5,'run',.98);
+    #|        if (plasma.visible || exposed.scale.y>.007 || tracers.some(dot=>dot.visible)) throw new Error('ET-04 closure must retain the etched profile and cut off the plasma and exhaust');
+    #|      }
+    #|      if (id === 'WC-07') {
+    #|        const chuck = root.getObjectByName('Cleaner spin chuck');
+    #|        const pin = root.getObjectByName('Cleaner eccentric pin');
+    #|        const wafer = root.getObjectByName('Cleaner edge-held wafer');
+    #|        const cup = root.getObjectByName('Spin cup and seal');
+    #|        animate(0,'run',0);
+    #|        const open = pin.rotation.y;
+    #|        const initialHeight = wafer.position.y;
+    #|        const cupPose = cup.position.toArray().join();
+    #|        animate(0,'run',.28);
+    #|        if (pin.rotation.y >= open || wafer.position.y <= initialHeight || chuck.rotation.y !== 0) throw new Error('WC-07 must seat the wafer before spinning');
+    #|        animate(0,'run',.60);
+    #|        if (pin.rotation.y !== 0 || chuck.rotation.y <= 0 || cup.position.toArray().join() !== cupPose) throw new Error('WC-07 must only spin the clamped chuck');
+    #|        animate(0,'run',.80);
+    #|        const stopped = chuck.rotation.y;
+    #|        animate(0,'run',1);
+    #|        if (pin.rotation.y !== open || chuck.rotation.y !== stopped || wafer.position.y !== initialHeight) throw new Error('WC-07 must stop before releasing the wafer');
+    #|        const front = root.getObjectByName('Front spray impact');
+    #|        const mixing = root.getObjectByName('Internal mixing nozzle');
+    #|        const mouth = mixing.getObjectByName('Atomizer outlet bore');
+    #|        const cartridge = mixing.getObjectByName('Sectioned atomizer outlet');
+    #|        const traces = name => root.getObjectsByProperty('name',name);
+    #|        const pre = traces('Front pre-rinse tracer');
+    #|        const water = traces('Atomizer inlet tracer 0');
+    #|        const gas = traces('Atomizer inlet tracer 1');
+    #|        const mixed = traces('Mixed spray tracer');
+    #|        const back = traces('Backside rinse tracer');
+    #|        const streams = [...pre,...water,...gas,...mixed,...back];
+    #|        const at = object => object.getWorldPosition(new Vector3());
+    #|        const radial = object => {
+    #|          const offset = at(object).sub(at(wafer));
+    #|          return Math.hypot(offset.x,offset.z);
+    #|        };
+    #|        animate(1,'assemble',0);
+    #|        if (cartridge.position.y>-.16 || streams.some(drop=>drop.visible)) throw new Error('WC-07 atomizer must open without spray during assembly');
+    #|        animate(1,'run',.17);
+    #|        if (!pre.every(drop=>drop.visible) || [...water,...gas,...mixed,...back].some(drop=>drop.visible) || radial(front)>.34) {
+    #|          throw new Error('WC-07 the independent rinse must wet near the wafer center');
+    #|        }
+    #|        animate(1,'run',.25);
+    #|        root.updateMatrixWorld(true);
+    #|        const opening = mouth.localToWorld(new Vector3(0,-.32,0));
+    #|        if (new Raycaster(opening,new Vector3(0,1,0),0,.14).intersectObject(mouth).length) {
+    #|          throw new Error('WC-07 mixing nozzle requires an open tapered discharge');
+    #|        }
+    #|        const scanStart = radial(front);
+    #|        animate(1,'run',.555);
+    #|        if (!water.every(drop=>drop.visible) || !gas.every(drop=>drop.visible) || !mixed.every(drop=>drop.visible) ||
+    #|            [...pre,...back].some(drop=>drop.visible) || radial(front)<scanStart+.4 ||
+    #|            radial(front)>.76 || Math.abs(at(front).y-at(wafer).y-.019)>.0001 ||
+    #|            mixed.some(drop=>at(drop).y<at(wafer).y+.016 || radial(drop)>.76)) {
+    #|          throw new Error('WC-07 the mixed jet must sweep within the front surface after wetting');
+    #|        }
+    #|        const inside = mixed.filter(drop=>drop.position.y>-.298);
+    #|        if (!inside.length || inside.some(drop=>Math.hypot(drop.position.x,drop.position.z)>.0001)) {
+    #|          throw new Error('WC-07 spray divergence must begin after the tapered discharge');
+    #|        }
+    #|        animate(1,'run',.72);
+    #|        const nozzle = root.getObjectByName('Angled back rinse tip');
+    #|        const origin = at(nozzle);
+    #|        const normal = nozzle.localToWorld(new Vector3(0,1,0)).sub(origin).normalize();
+    #|        if ([...pre,...water,...gas,...mixed].some(drop=>drop.visible) || front.visible || !back.every(drop=>drop.visible) ||
+    #|            back.some(drop=>at(drop).y>at(wafer).y-.016 || radial(drop)>.76 ||
+    #|              at(drop).sub(origin).cross(normal).length()>.0001)) {
+    #|          throw new Error('WC-07 the backside jet must follow its separate nozzle and stop at the wafer underside');
+    #|        }
+    #|        const rinseRotation = chuck.rotation.y;
+    #|        animate(1,'run',.90);
+    #|        if (streams.some(drop=>drop.visible) || chuck.rotation.y<=rinseRotation) throw new Error('WC-07 the chuck must continue spinning after all jets shut off');
+    #|        const membrane = root.getObjectByName('Flexible valve diaphragm');
+    #|        const seat = root.getObjectByName('Diaphragm weir seat');
+    #|        const spring = root.getObjectByName('Diaphragm return spring');
+    #|        const piston = root.getObjectByName('Diaphragm piston and stem');
+    #|        const liquid = root.getObjectsByProperty('name','Valve liquid marker');
+    #|        const membraneY = z => new Raycaster(
+    #|          membrane.localToWorld(new Vector3(0,.42,z)),new Vector3(0,-1,0),
+    #|        ).intersectObject(membrane)[0].point.y;
+    #|        animate(2,'run',.10);
+    #|        root.updateMatrixWorld(true);
+    #|        const seatY = seat.parent.localToWorld(new Vector3(0,.153,0)).y;
+    #|        for (const z of [-.10,0,.10]) {
+    #|          if (Math.abs(membraneY(z)-seatY)>1e-5) throw new Error('WC-07 diaphragm must seat across the wetted bore');
+    #|        }
+    #|        const rimY = membraneY(.16);
+    #|        const wire = spring.geometry.getAttribute('position');
+    #|        const springTop = () => spring.position.y+wire.getY(wire.count-1);
+    #|        const fixedCap = springTop();
+    #|        if (liquid.some(drop=>drop.position.x>=0)) throw new Error('WC-07 a closed valve must block downstream liquid');
+    #|        animate(2,'run',.54);
+    #|        root.updateMatrixWorld(true);
+    #|        if (membraneY(0)-seatY<.13 || Math.abs(membraneY(.17)-membrane.localToWorld(new Vector3(0,.278,0)).y)>1e-5 ||
+    #|            piston.position.y<.13 || Math.abs(springTop()-fixedCap)>1e-6 ||
+    #|            !liquid.some(drop=>drop.visible && drop.position.x>0)) throw new Error('WC-07 pilot lift must open the diaphragm and compress the spring against its fixed cap');
+    #|        animate(2,'run',.91);
+    #|        if (piston.position.y!==0 || Math.abs(membraneY(.16)-rimY)>1e-5 ||
+    #|            liquid.some(drop=>drop.position.x>=0)) throw new Error('WC-07 the return spring must reseat the diaphragm');
+    #|        const recoveryFloor = root.getObjectByName('Cleaner recovery floor with two ports');
+    #|        const hood = root.getObjectByName('Cleaner outer splash cup');
+    #|        const skirt = root.getObjectByName('Cleaner chevron guide and hanging skirt');
+    #|        const baffle = root.getObjectByName('Cleaner mist separation baffle');
+    #|        const runoff = [...traces('Cleaner shed liquid tracer'),...traces('Cleaner waste outlet tracer')];
+    #|        const exhaust = traces('Cleaner exhaust tracer');
+    #|        animate(3,'assemble',.18);
+    #|        if (!(hood.position.y>skirt.position.y && skirt.position.y>baffle.position.y && baffle.position.y>.10) ||
+    #|            [...runoff,...exhaust].some(drop=>drop.visible)) throw new Error('WC-07 the cup must separate without showing flow');
+    #|        animate(3,'run',.46);
+    #|        root.updateMatrixWorld(true);
+    #|        const throughFloor = radius => new Raycaster(
+    #|          cup.localToWorld(new Vector3(radius*Math.sin(.81),-.159,radius*Math.cos(.81))),
+    #|          new Vector3(0,-1,0),0,.12,
+    #|        ).intersectObject(recoveryFloor).length;
+    #|        if (throughFloor(1.096) || throughFloor(.815) || !throughFloor(.97)) throw new Error('WC-07 the drain and exhaust need separate open bores');
+    #|        const cupRadius = dot => Math.hypot(dot.position.x,dot.position.z);
+    #|        let belowSkirt = false, aboveBaffle = false;
+    #|        for (let step = 0; step <= 20; step++) {
+    #|          const p = .40 + step * .01;
+    #|          animate(3,'run',p);
+    #|          for (const dot of exhaust) {
+    #|            const r = cupRadius(dot), y = dot.position.y;
+    #|            belowSkirt ||= r>.995 && r<1.026 && y<-.12 && y>-.16;
+    #|            aboveBaffle ||= r>.893 && r<.930 && y>-.04 && y<0;
+    #|          }
+    #|        }
+    #|        if (!belowSkirt) throw new Error('WC-07 exhaust must pass under the guide skirt');
+    #|        if (!aboveBaffle) throw new Error('WC-07 exhaust must pass over the raised baffle');
+    #|        if (![...runoff,...exhaust].every(drop=>drop.visible) ||
+    #|            traces('Cleaner waste outlet tracer').some(drop=>cupRadius(drop)<1.08)) {
+    #|          throw new Error('WC-07 waste must stay outside the baffle until it reaches the drain');
+    #|        }
+    #|        const wetRotation = chuck.rotation.y;
+    #|        animate(3,'run',.88);
+    #|        if (runoff.some(drop=>drop.visible) || !exhaust.every(drop=>drop.visible) || chuck.rotation.y<=wetRotation) {
+    #|          throw new Error('WC-07 the wafer must continue spinning with exhaust after the rinse');
+    #|        }
+    #|        animate(3,'run',.98);
+    #|        if (exhaust.some(drop=>drop.visible)) throw new Error('WC-07 exhaust animation must finish at the end of the cycle');
+    #|        const selector = root.getObjectByName('Cleaner lifted drain selector');
+    #|        const rinseRoute = traces('Cleaner rinse stream');
+    #|        const reuseRoute = traces('Cleaner reuse stream');
+    #|        animate(5,'run',.27);
+    #|        const low = selector.position.y;
+    #|        if (!rinseRoute.every(dot=>dot.visible) || reuseRoute.some(dot=>dot.visible)) throw new Error('WC-07 rinse must enter only the waste route');
+    #|        animate(5,'run',.69);
+    #|        root.updateMatrixWorld(true);
+    #|        if (selector.position.y<low+.12 || !reuseRoute.every(dot=>dot.visible) || rinseRoute.some(dot=>dot.visible)) {
+    #|          throw new Error('WC-07 lift the guard before switching to the reuse route');
+    #|        }
+    #|        for (const branch of ['rinse','reuse']) {
+    #|          const port = root.getObjectByName('Cleaner '+branch+' port');
+    #|          const gutter = root.getObjectByName('Cleaner '+branch+' gutter');
+    #|          const origin = port.getWorldPosition(new Vector3()).add(new Vector3(0,.10,0));
+    #|          const obstructed = from=>new Raycaster(from,new Vector3(0,-1,0),0,.5).intersectObject(gutter).length;
+    #|          if (obstructed(origin) || !obstructed(origin.clone().add(new Vector3(0,0,.055)))) {
+    #|            throw new Error('WC-07 each chemistry gutter needs its own real drain bore');
+    #|          }
+    #|        }
+    #|      }
+    #|      if (id === 'IM-09') {
+    #|        const left = root.getObjectByName('Negative side current sample');
+    #|        const floodFloor = root.getObjectByName('Beam tunnel floor with electron flood aperture');
+    #|        floodFloor.updateWorldMatrix(true,false);
+    #|        const apertureRay = x => new Raycaster(floodFloor.parent.localToWorld(new Vector3(x,-.04,0)),new Vector3(0,-1,0),0,.21);
+    #|        if (apertureRay(-.018).intersectObject(floodFloor).length || !apertureRay(.083).intersectObject(floodFloor).length) {
+    #|          throw new Error('IM-09 electron flood needs a real through port centered on the mounted source');
+    #|        }
+    #|        const right = root.getObjectByName('Positive side current sample');
+    #|        const spot = root.getObjectByName('Wafer scan spot');
+    #|        const stage = root.getObjectByName('Linear wafer stage');
+    #|        const wafer = root.getObjectByName('Implant wafer');
+    #|        const arm = root.getObjectByName('Direct-drive upper scan link');
+    #|        const elbow = root.getObjectByName('Direct-drive elbow joint');
+    #|        const wrist = root.getObjectByName('SCARA wrist tilt housing');
+    #|        const chuckDatum = root.getObjectByName('SCARA chuck attachment datum');
+    #|        const trace = root.getObjectByName('Terminal scan beam').geometry.attributes.position;
+    #|        animate(3,'run',0);
+    #|        const stageHeight = stage.position.y;
+    #|        const neutralWrist = wrist.getWorldQuaternion(wrist.quaternion.clone());
+    #|        const upperAngle = arm.rotation.x;
+    #|        const elbowAngle = elbow.rotation.x;
+    #|        if (!left.visible || right.visible || spot.visible || trace.getZ(trace.count - 1) >= 0) throw new Error('IM-09 must sample only the first side cup at the negative end');
+    #|        animate(3,'run',.02);
+    #|        if (left.visible || right.visible || spot.visible || trace.getX(trace.count - 1) <= 0) throw new Error('IM-09 must catch a missed scan at the rear');
+    #|        animate(3,'run',.0625);
+    #|        if (left.visible || right.visible || !spot.visible || stage.position.y === stageHeight) throw new Error('IM-09 spot must track the wafer on the moving stage');
+    #|        if (Math.abs(arm.rotation.x-upperAngle)<.01 || Math.abs(elbow.rotation.x-elbowAngle)<.01 ||
+    #|            neutralWrist.angleTo(wrist.getWorldQuaternion(wrist.quaternion.clone()))>1e-5 ||
+    #|            chuckDatum.getWorldPosition(new Vector3()).distanceTo(stage.getWorldPosition(new Vector3()))>1e-5) {
+    #|          throw new Error('IM-09 two articulated links must drive the chuck while its wrist holds the wafer plane');
+    #|        }
+    #|        if (wafer.localToWorld(new Vector3(0,1,0)).x >= wafer.localToWorld(new Vector3()).x) throw new Error('IM-09 wafer face must point upstream toward the beam');
+    #|        animate(3,'run',.125);
+    #|        if (left.visible || !right.visible || spot.visible || trace.getZ(trace.count - 1) <= 0) throw new Error('IM-09 must sample only the opposite cup at the positive end');
+    #|        const good = root.getObjectByName('Selected ion path');
+    #|        const nominalBeam = good.geometry.attributes.position;
+    #|        const beamPoint = i => new Vector3().fromBufferAttribute(nominalBeam,i);
+    #|        const inletDirection = beamPoint(1).sub(beamPoint(0));
+    #|        const outletDirection = beamPoint(nominalBeam.count-1).sub(beamPoint(nominalBeam.count-2));
+    #|        if (Math.abs(inletDirection.angleTo(outletDirection)-110*Math.PI/180)>1e-5) {
+    #|          throw new Error('IM-09 analyzer must turn the selected beam by the documented 110 degrees');
+    #|        }
+    #|        const rejected = root.getObjectsByProperty('name','Rejected ion path');
+    #|        const jaws = root.getObjectsByProperty('name','Resolving slit jaw');
+    #|        animate(1,'run',.42);
+    #|        root.updateMatrixWorld(true);
+    #|        const atSlit = z => new Raycaster(new Vector3(-.39,1.88,z),new Vector3(1,0,0)).intersectObjects(jaws,true)[0];
+    #|        const ends = rejected.map(path=>{
+    #|          const positions = path.geometry.getAttribute('position');
+    #|          return new Vector3().fromBufferAttribute(positions,positions.count-1);
+    #|        });
+    #|        if (!good.visible || atSlit(.45) || rejected.some(path=>!path.visible) ||
+    #|            ends.some(end=>Math.abs((atSlit(end.z)?.point.x ?? 0)-end.x)>.002)) {
+    #|          throw new Error('IM-09 only the selected path may pass the physical jaws; both rejected paths must stop at their faces');
+    #|        }
+    #|        const source = root.getObjectByName('Source and extraction stack');
+    #|        const inside = source.localToWorld(new Vector3(-.07,0,0));
+    #|        const along = source.localToWorld(new Vector3(1,0,0)).sub(inside).normalize();
+    #|        const lane = new Raycaster(inside,along,0,1.05);
+    #|        const chamberSlit = root.getObjectByName('Arc extraction slit plate');
+    #|        const hardware = [chamberSlit,root.getObjectByName('Extraction electrodes')];
+    #|        if (lane.intersectObjects(hardware,true).length ||
+    #|            !new Raycaster(source.localToWorld(new Vector3(-.07,0,.125)),along,0,1.05).intersectObject(chamberSlit).length) {
+    #|          throw new Error('IM-09 source beam must pass through the aligned slit stack while nearby off-axis rays are blocked');
+    #|        }
+    #|        const floor = root.getObjectByName('Arc chamber floor with gas inlet');
+    #|        const vent = new Raycaster(source.localToWorld(new Vector3(-.057,-.37,-.155)),new Vector3(0,1,0),0,.2);
+    #|        const solid = new Raycaster(source.localToWorld(new Vector3(-.12,-.37,-.155)),new Vector3(0,1,0),0,.2);
+    #|        if (vent.intersectObject(floor).length || !solid.intersectObject(floor).length) throw new Error('IM-09 gas feed needs a true through hole');
+    #|        const filament = root.getObjectByName('External filament winding');
+    #|        const cathode = root.getObjectByName('Indirectly heated cathode face');
+    #|        const repeller = root.getObjectByName('Arc chamber repeller face');
+    #|        const column = root.getObjectByName('Arc plasma column');
+    #|        const electron = source.getObjectByName('Arc electron tracer 0');
+    #|        const emitted = source.getObjectByName('Extracted ion tracer 0');
+    #|        const gas = source.getObjectByName('Source gas tracer 0');
+    #|        animate(0,'assemble',.16);
+    #|        const expanded = filament.parent.position.z;
+    #|        if (expanded >= -.9 || root.getObjectByName('Removable arc chamber cover').position.y<.5 ||
+    #|            column.visible || emitted.visible || filament.material.emissive.getHex()) {
+    #|          throw new Error('IM-09 assembly must separate the filament and cover while the source is off');
+    #|        }
+    #|        animate(0,'run',.115);
+    #|        if (!filament.material.emissive.getHex() || column.visible || electron.visible || emitted.visible || gas.visible) {
+    #|          throw new Error('IM-09 filament preheat must precede gas, arc and extraction in the demonstration');
+    #|        }
+    #|        animate(0,'run',.32);
+    #|        const electrode = (part) => part.getWorldPosition(new Vector3());
+    #|        const axis = electrode(repeller).sub(electrode(cathode)).normalize();
+    #|        if (!column.visible || !electron.visible || !gas.visible || emitted.visible || Math.abs(axis.dot(along))>.0001) {
+    #|          throw new Error('IM-09 arc discharge must form between the opposed electrodes before side extraction');
+    #|        }
+    #|        animate(0,'run',.55);
+    #|        const earlier = emitted.position.x;
+    #|        animate(0,'run',.57);
+    #|        if (!emitted.visible || emitted.position.x<=earlier || !column.visible || Math.abs(emitted.position.z)>.027) {
+    #|          throw new Error('IM-09 extracted ions must follow the central slit axis');
+    #|        }
+    #|        animate(0,'run',.975);
+    #|        if (gas.visible || electron.visible || emitted.visible || column.visible || filament.material.emissive.getHex()) {
+    #|          throw new Error('IM-09 source witnesses must clear when the cycle ends');
+    #|        }
+    #|        const limits = root.getObjectsByProperty('name','Scan limit');
+    #|        animate(2,'run',.125);
+    #|        const last = trace.count-1;
+    #|        if (!limits.every(limit=>limit.visible) || good.visible || Math.abs(trace.getZ(0))>1e-5 ||
+    #|            trace.getZ(Math.round(last*.55))<.35 || Math.abs(trace.getZ(last)-trace.getZ(last-3))>1e-5 ||
+    #|            Math.abs(trace.getZ(last)-.71)>1e-5) throw new Error('IM-09 scanner must deflect the beam and the corrector must produce a parallel exit');
+    #|        animate(3,'run',.125);
+    #|        if (limits.some(limit=>limit.visible) || Math.abs(trace.getZ(last)-trace.getZ(last-3))>1e-5 ||
+    #|            Math.abs(trace.getZ(last)-.71)>1e-5) throw new Error('IM-09 terminal view must retain the same corrected trajectory');
+    #|        animate(4,'run',.0625);
+    #|        root.updateMatrixWorld(true);
+    #|        const catcher = root.getObjectByName('Undeflected neutral catcher');
+    #|        const neutral = root.getObjectByName('Neutral path through deceleration gap');
+    #|        const neutralPath = neutral.geometry.attributes.position;
+    #|        const start = neutral.localToWorld(new Vector3().fromBufferAttribute(neutralPath,0));
+    #|        const neutralHit = new Raycaster(start,new Vector3(1,0,0),0,1).intersectObject(catcher)[0];
+    #|        const terminal = root.getObjectByName('Terminal scan beam');
+    #|        const finish = terminal.localToWorld(new Vector3().fromBufferAttribute(trace,last));
+    #|        if (!neutral.visible || !neutralHit || !good.visible || !spot.visible || finish.y>=neutralHit.point.y-.22 ||
+    #|            Math.abs(finish.y-spot.getWorldPosition(new Vector3()).y)>1e-5) {
+    #|          throw new Error('IM-09 the unbent neutral must stop above the deflected accepted beam');
+    #|        }
+    #|      }
+    #|      if (id === 'CP-10') {
+    #|        const sample = root.getObjectByName('CMP face-down wafer');
+    #|        const ring = root.getObjectByName('CMP retaining ring');
+    #|        const pad = root.getObjectByName('CMP pad contact surface');
+    #|        const y = object => object.getWorldPosition(new Vector3()).y;
+    #|        const padPlane = y(pad) + .1995;
+    #|        animate(1,'run',.29);
+    #|        if (Math.abs(y(ring)-.497-padPlane) > .0001 || y(sample)-.0145 <= padPlane) throw new Error('CP-10 ring must seat before the wafer makes contact');
+    #|        animate(1,'run',.54);
+    #|        if (Math.abs(y(sample)-.0145-padPlane) > .0001 || Math.abs(y(ring)-.497-padPlane) > .0001 ||
+    #|            root.getObjectByName('Rotating pressure zones').rotation.y <= 0 || pad.parent.rotation.y >= 0) throw new Error('CP-10 head and pad must rotate in opposite directions at the common contact plane');
+    #|        animate(1,'run',1);
+    #|        if (y(sample)-.0145 <= padPlane || y(ring)-.497 <= padPlane) throw new Error('CP-10 must release both surfaces from the pad');
+    #|        const wear = root.getObjectByName('CMP removable polymer ring');
+    #|        const steel = root.getObjectByName('CMP steel backer with mounting bores');
+    #|        const witnesses = root.getObjectsByProperty('name','CMP slurry through ring groove');
+    #|        const grooveParts = wear.children.filter(piece=>piece.isMesh);
+    #|        animate(5,'assemble',.46);
+    #|        if (wear.rotation.x!==0 || wear.position.z<.8) throw new Error('CP-10 withdraw the polymer ring before turning it over');
+    #|        animate(5,'assemble',.14);
+    #|        if (wear.rotation.x>=-1.6 || wear.position.z<1.09 || witnesses.some(dot=>dot.visible)) {
+    #|          throw new Error('CP-10 underside inspection must flip the detached ring with slurry off');
+    #|        }
+    #|        root.updateMatrixWorld(true);
+    #|        const steelRay = (r,angle) => {
+    #|          const from = steel.parent.localToWorld(new Vector3(r*Math.cos(angle),.172,r*Math.sin(angle)));
+    #|          return new Raycaster(from,new Vector3(0,-1,0),0,.074).intersectObject(steel).length;
+    #|        };
+    #|        if (steelRay(.585,Math.PI/12) || !steelRay(.585,Math.PI/12+.067)) throw new Error('CP-10 the backer needs actual mounting bores');
+    #|        animate(5,'run',.29);
+    #|        if (witnesses.some(dot=>dot.visible)) throw new Error('CP-10 must keep slurry off until both surfaces are seated');
+    #|        animate(5,'run',.56);
+    #|        root.updateMatrixWorld(true);
+    #|        const alignedRay = (height,offset) => {
+    #|          const a = wear.localToWorld(new Vector3(.685+offset,height,-.059+offset));
+    #|          const b = wear.localToWorld(new Vector3(.457+offset,height,.169+offset));
+    #|          return new Raycaster(a,b.clone().sub(a).normalize(),0,a.distanceTo(b)).intersectObjects(grooveParts).length;
+    #|        };
+    #|        if (alignedRay(.012,0) || !alignedRay(.012,.044) || alignedRay(.036,0) ||
+    #|            !alignedRay(.036,.012) || !alignedRay(.055,0) ||
+    #|            witnesses.length!==36 || witnesses.some(dot=>!dot.visible || Math.abs(y(dot)-padPlane-.012)>.0001)) {
+    #|          throw new Error('CP-10 the whole slanted path must open below an arched ceiling and carry slurry just above the pad');
+    #|        }
+    #|        const flowPoint = witnesses[0].position.clone();
+    #|        animate(5,'run',.58);
+    #|        if (witnesses[0].position.distanceTo(flowPoint)<.005) throw new Error('CP-10 slurry must travel through the rotating ring');
+    #|        animate(5,'run',.93);
+    #|        if (witnesses.some(dot=>dot.visible) || y(wear)<=padPlane) throw new Error('CP-10 slurry must stop as the ring lifts');
+    #|        const upper = root.getObjectByName('Upper PVA brush');
+    #|        const lower = root.getObjectByName('Lower PVA brush');
+    #|        const edge = root.getObjectByName('Brush bay edge drive');
+    #|        const washWafer = root.getObjectByName('Post-polish wafer');
+    #|        const water = root.getObjectByName('Upper PVA brush water supply witness');
+    #|        animate(3,'run',.29);
+    #|        if (washWafer.position.z !== -.14 || washWafer.rotation.y !== 0 || water.visible || edge.position.x < .59) throw new Error('CP-10 wafer must arrive before scrubbing');
+    #|        animate(3,'run',.56);
+    #|        if (Math.abs(upper.parent.position.y-.175-(washWafer.position.y+.0145)) > .0001 ||
+    #|            Math.abs(lower.parent.position.y+.175-(washWafer.position.y-.0145)) > .0001 ||
+    #|            sample.parent!==washWafer || !water.visible || Math.abs(edge.rotation.y*.099+washWafer.rotation.y*.515) > .0001 ||
+    #|            Math.abs(Math.hypot(edge.position.x,edge.position.z-washWafer.position.z) - .614) > .0001 ||
+    #|            upper.rotation.x <= 0 || upper.rotation.x + lower.rotation.x !== 0) throw new Error('CP-10 both brushes and edge drive must contact and rotate the wafer together');
+    #|        animate(3,'run',.815);
+    #|        if (washWafer.position.z !== -.14 || upper.parent.position.y < .64 || lower.parent.position.y > .03 || water.visible) throw new Error('CP-10 brushes must separate before unload');
+    #|        animate(3,'run',.13);
+    #|        if (sample.parent.name!=='CMP polish-to-brush fork') throw new Error('CP-10 must carry the actual polished wafer on the transfer fork');
+    #|        const disk = root.getObjectByName('CMP diamond abrasive disk');
+    #|        const grit = root.getObjectByName('Diamond grit working face');
+    #|        const cup = root.getObjectByName('Conditioner rinse cup');
+    #|        const spray = cup.getObjectByName('Dresser cup spray');
+    #|        const rotor = root.getObjectByName('Conditioner drive spindle');
+    #|        const arm = root.getObjectByName('Conditioner swing arm');
+    #|        const location = object=>object.getWorldPosition(new Vector3());
+    #|        const padCenter = location(pad);
+    #|        const radius = (first,second)=>Math.hypot(first.x-second.x,first.z-second.z);
+    #|        const close = (a,b)=>Math.abs(a-b)<1e-5;
+    #|        animate(2,'run',.18);
+    #|        const movingY = y(grit)-.008;
+    #|        if (movingY<padPlane+.18 || spray.children.some(drop=>drop.visible)) throw new Error('CP-10 dresser must clear the pad edge before lowering');
+    #|        animate(2,'run',.32);
+    #|        const edgeRadius = radius(location(disk),padCenter);
+    #|        animate(2,'run',.46);
+    #|        if (!close(y(grit)-.008,padPlane) || radius(location(disk),padCenter)>edgeRadius-.5 ||
+    #|            edgeRadius+.223>1.255 || rotor.rotation.y<=0 || pad.parent.rotation.y>=0 ||
+    #|            spray.children.some(drop=>drop.visible)) throw new Error('CP-10 diamond tips must contact the pad throughout the radial sweep');
+    #|        animate(2,'run',.82);
+    #|        if (y(grit)-.008<padPlane+.18 || arm.rotation.y>=-.17 || spray.children.some(drop=>drop.visible)) {
+    #|          throw new Error('CP-10 dresser must lift before returning to the rinse cup');
+    #|        }
+    #|        animate(2,'run',.93);
+    #|        if (radius(location(disk),location(cup))>.001 || !spray.children.every(drop=>drop.visible) ||
+    #|            radius(location(disk),padCenter)<1.255+.223) throw new Error('CP-10 rinse runs only with the disk docked in its off-pad cup');
+    #|        const slurry = root.getObjectsByProperty('name','CMP slurry drop');
+    #|        const rinse = root.getObjectsByProperty('name','CMP rinse drop');
+    #|        animate(4,'run',.32);
+    #|        const slurryColor = slurry[0].material.color.getHex();
+    #|        if (!slurry.every(drop=>drop.visible) || rinse.some(drop=>drop.visible) ||
+    #|            !slurry.every(drop=>y(drop)>padPlane && radius(location(drop),padCenter)<1.20)) {
+    #|          throw new Error('CP-10 each slurry outlet must feed the pad while the rinse row stays dry');
+    #|        }
+    #|        animate(4,'run',.75);
+    #|        if (!rinse.every(drop=>drop.visible) || !slurry.every(drop=>drop.visible && drop.material===rinse[0].material) ||
+    #|            slurry[0].material.color.getHex()===slurryColor) throw new Error('CP-10 rinse must flush the slurry row as well as the independent rinse row');
+    #|        animate(4,'run',1);
+    #|        if ([...slurry,...rinse].some(drop=>drop.visible)) throw new Error('CP-10 flush must shut off at the end of the cycle');
+    #|        const opticalRay = root.getObjectByName('CMP gated incidence and reflectance');
+    #|        const window = root.getObjectByName('CMP rotating flush optical window');
+    #|        const plateBore = root.getObjectByName('CMP platen with optical bore');
+    #|        const padBore = root.getObjectByName('CMP pad band with optical bore');
+    #|        animate(6,'run',.34);
+    #|        if (opticalRay.visible) throw new Error('CP-10 light stays off before the wafer seats');
+    #|        const fixedSensor = location(opticalRay);
+    #|        animate(6,'run',.64);
+    #|        root.updateMatrixWorld(true);
+    #|        const center = location(window);
+    #|        const up = point=>new Raycaster(point,new Vector3(0,1,0),0,.44).intersectObjects([plateBore,padBore]).length;
+    #|        const origin = location(opticalRay);
+    #|        if (!opticalRay.visible || radius(center,origin)>.03 || origin.distanceTo(fixedSensor)>1e-5 ||
+    #|            !close(y(sample)-.0145,padPlane) || up(origin) || !up(origin.clone().add(new Vector3(.07,0,0)))) {
+    #|          throw new Error('CP-10 the flush window and true platen bore align with the stationary light only during contact');
+    #|        }
+    #|        animate(6,'run',.72);
+    #|        if (opticalRay.visible) throw new Error('CP-10 solid platen must block the sampling path after the optical window passes');
+    #|      }
+    #|      if (id === 'IN-05') {
+    #|        const ports = shell.getObjectsByProperty('name','Wafer pod docking plate');
+    #|        const pods = shell.getObjectsByProperty('name','YieldStar compatible dimensioned FOUP');
+    #|        root.updateMatrixWorld(true);
+    #|        const podBounds = object => new Box3().setFromObject(object);
+    #|        if (ports.length!==3 || pods.length!==2 || pods.some(pod=>{
+    #|          const box = podBounds(pod);
+    #|          const size = box.getSize(new Vector3()).multiplyScalar(300/.92);
+    #|          const seats = pod.parent.getObjectsByProperty('name','YieldStar pod seating pin');
+    #|          return size.distanceTo(new Vector3(416,335,333))>1e-4 || seats.length!==3 ||
+    #|            seats.some(pin=>Math.abs(podBounds(pin).max.y-box.min.y)>1e-6);
+    #|        })) throw new Error('IN-05 two compatible dimensioned pods must seat on three pins beside the open third port');
+    #|        const find = name => root.getObjectByName('Inspection '+name);
+    #|        const xAxis = find('X carriage');
+    #|        const zAxis = find('Z carriage');
+    #|        const datum = find('isolated platen');
+    #|        const floor = find('isolator input');
+    #|        const piston = find('isolator piston');
+    #|        const wafer = find('raster wafer');
+    #|        for (const axis of ['X','Z']) {
+    #|          const carriage = find(axis+' carriage');
+    #|          const bed = find(axis+' fixed bed');
+    #|          const cage = find(axis+' cross-roller cage 1');
+    #|          const rollers = cage.children.find(child=>child.isInstancedMesh);
+    #|          const dir = i => {
+    #|            const matrix = new Matrix4();
+    #|            rollers.getMatrixAt(i,matrix);
+    #|            return new Vector3(0,1,0).transformDirection(matrix);
+    #|          };
+    #|          if (find(axis+' magnet track').parent !== bed || find(axis+' encoder scale').parent !== bed ||
+    #|              find(axis+' encoder readhead').parent !== carriage || Math.abs(dir(0).dot(dir(1))) > .0001) {
+    #|            throw new Error('IN-05 each guided axis needs a fixed motor track and scale, moving readhead and orthogonal rollers');
+    #|          }
+    #|        }
+    #|        animate(0,'run',.04);
+    #|        if (piston.parent !== datum || Math.abs(floor.position.y+.425) < .02 ||
+    #|            Math.abs(datum.position.y) >= .30*Math.abs(floor.position.y+.425)) {
+    #|          throw new Error('IN-05 the isolated platen must attenuate the illustrated floor pulse');
+    #|        }
+    #|        const sampleAt = () => wafer.getWorldPosition(new Vector3());
+    #|        animate(0,'run',.15);
+    #|        const along = sampleAt();
+    #|        animate(0,'run',.21);
+    #|        const end = sampleAt();
+    #|        animate(0,'run',.27);
+    #|        const indexed = sampleAt();
+    #|        if (end.x-along.x < .10 || Math.abs(end.z-along.z) > .0001 ||
+    #|            indexed.z-end.z < .10 || Math.abs(indexed.x-end.x) > .0001 ||
+    #|            Math.abs(find('X cross-roller cage 1').position.x-xAxis.position.x/2)>.0001 ||
+    #|            Math.abs(find('Z cross-roller cage 1').position.x-zAxis.position.x/2)>.0001) {
+    #|          throw new Error('IN-05 wafer must raster along independent axes with half-travel roller cages');
+    #|        }
+    #|        const lift = find('focus lift platen');
+    #|        const piezo = find('piezo stack');
+    #|        const aperture = find('AF slit mask');
+    #|        const lens = find('AF projection lens cell');
+    #|        const reflected = find('AF specular return');
+    #|        const incident = find('AF slit illumination');
+    #|        const relay = find('AF return through receiver');
+    #|        const reflector = find('AF visible paths');
+    #|        const sensor = find('detector slit image');
+    #|        const status = find('focus confirmed');
+    #|        const beam = find('focus beam');
+    #|        const endpoint = (part, tip) => part.localToWorld(new Vector3(0,tip*.5,0));
+    #|        animate(1,'assemble',.23);
+    #|        if (lens.position.y >= -.15 || aperture.parent.position.y <= .41 || reflector.visible || sensor.visible || beam.visible) {
+    #|          throw new Error('IN-05 slit and lens assemblies must separate with the illumination off');
+    #|        }
+    #|        animate(1,'run',.24);
+    #|        const slitHit = endpoint(incident,1);
+    #|        const inward = slitHit.clone().sub(endpoint(incident,-1)).normalize();
+    #|        const outward = endpoint(reflected,1).sub(endpoint(reflected,-1)).normalize();
+    #|        const displaced = sampleAt();
+    #|        const rayThrough = x => {
+    #|          const from = aperture.localToWorld(new Vector3(x,0,.08));
+    #|          const direction = aperture.localToWorld(new Vector3(x,0,-.08)).sub(from).normalize();
+    #|          return new Raycaster(from,direction,0,.16).intersectObject(aperture).length;
+    #|        };
+    #|        if (rayThrough(0) || !rayThrough(.06) || !reflector.visible || !sensor.visible || beam.visible || status.visible ||
+    #|            sensor.position.x >= -.12 || lift.position.y < .10 || piezo.scale.y < 2 ||
+    #|            Math.abs(slitHit.y-find('focus datum').getWorldPosition(new Vector3()).y-.011)>.0001 ||
+    #|            slitHit.distanceTo(endpoint(reflected,-1))>.0001 ||
+    #|            inward.setY(-inward.y).distanceTo(outward)>.0001 ||
+    #|            endpoint(relay,1).distanceTo(sensor.getWorldPosition(new Vector3()))>.0001) {
+    #|          throw new Error('IN-05 the physical slit and specular return must reveal the focus error before measurement');
+    #|        }
+    #|        animate(1,'run',.75);
+    #|        const focusedWafer = sampleAt();
+    #|        const targetPoint = find('focus datum').localToWorld(new Vector3(0,.5,0));
+    #|        if (!beam.visible || !status.visible || !sensor.visible || Math.abs(sensor.position.x)>.001 ||
+    #|            Math.abs(focusedWafer.x-displaced.x)>.0001 || Math.abs(focusedWafer.z-displaced.z)>.0001 ||
+    #|            Math.abs(displaced.y-focusedWafer.y-.102)>.0001 ||
+    #|            Math.abs(endpoint(beam,1).distanceTo(targetPoint)-.008)>.0001) {
+    #|          throw new Error('IN-05 correct the same wafer vertically and center the reflected slit before metrology');
+    #|        }
+    #|        const incidentDark = root.getObjectByName('Dark-field incident at wafer');
+    #|        const zeroOrder = root.getObjectByName('Zero-order ray to stop');
+    #|        animate(2,'run',.30);
+    #|        const inc = endpoint(incidentDark,1).sub(endpoint(incidentDark,-1)).normalize();
+    #|        const reflectedDark = endpoint(zeroOrder,1).sub(endpoint(zeroOrder,-1)).normalize();
+    #|        if (inc.reflect(new Vector3(0,1,0)).distanceTo(reflectedDark)>1e-5 ||
+    #|            endpoint(incidentDark,1).distanceTo(endpoint(zeroOrder,-1))>1e-5 ||
+    #|            !root.getObjectByName('Negative order transmitted').visible || root.getObjectByName('Positive order transmitted').visible) {
+    #|          throw new Error('IN-05 zero-order and transmitted first order must follow the common objective and selector');
+    #|        }
+    #|        const raster = root.getObjectByName('Inspection raster wafer');
+    #|        const stage = raster.parent;
+    #|        animate(3,'run',.71);
+    #|        if (raster.parent.name!=='Metrology transfer fork') throw new Error('IN-05 transfer must carry the same metrology wafer');
+    #|        animate(3,'run',.95);
+    #|        if (raster.parent!==stage) throw new Error('IN-05 transfer must seat the same wafer before withdrawing');
+    #|        const specimen = root.getObjectByName('Prealigner wafer with cut notch');
+    #|        const reader = root.getObjectByName('Transmissive edge reader');
+    #|        const pixels = reader.getObjectsByProperty('name','Prealigner receiving pixel');
+    #|        const verified = reader.getObjectByName('Prealigner notch verified');
+    #|        const hit = (x,z) => new Raycaster(
+    #|          reader.localToWorld(new Vector3(x,.8,z)),new Vector3(0,-1,0),
+    #|        ).intersectObject(specimen).length>0;
+    #|        animate(4,'run',.18);
+    #|        root.updateMatrixWorld(true);
+    #|        const beforeCenter = specimen.getWorldPosition(new Vector3());
+    #|        const axis = reader.parent.getWorldPosition(new Vector3());
+    #|        if (Math.hypot(beforeCenter.x-axis.x,beforeCenter.z-axis.z)<.10 || verified.visible) {
+    #|          throw new Error('IN-05 prealigner must scan before applying the offset');
+    #|        }
+    #|        for (const p of [.18,.33,.44,.56,.96]) {
+    #|          animate(4,'run',p);
+    #|          root.updateMatrixWorld(true);
+    #|          if (pixels.some(pixel=>pixel.visible===hit(pixel.position.x,pixel.position.z))) {
+    #|            throw new Error('IN-05 through-beam reading must agree with the actual wafer outline');
+    #|          }
+    #|        }
+    #|        const centered = specimen.getWorldPosition(new Vector3());
+    #|        if (!verified.visible || Math.hypot(centered.x-axis.x,centered.z-axis.z)>.002 ||
+    #|            hit(0,.557-reader.position.z) || !hit(.085,.557-reader.position.z)) {
+    #|          throw new Error('IN-05 must bring the notch to the reader and correct both slide axes');
+    #|        }
+    #|        const stop = root.getObjectByName('Dark-field pupil stop');
+    #|        const negative = root.getObjectByName('Negative order transmitted');
+    #|        const positive = root.getObjectByName('Positive order transmitted');
+    #|        const camera = root.getObjectByName('Dark-field camera exposure');
+    #|        for (const [phase, expected] of [[.28,[true,false]],[.51,[false,false]],[.79,[false,true]]]) {
+    #|          animate(2,'run',phase);
+    #|          root.updateMatrixWorld(true);
+    #|          const center = stop.getWorldPosition(new Vector3());
+    #|          const passes = x => !new Raycaster(new Vector3(center.x+x,center.y+.7,center.z),new Vector3(0,-1,0)).intersectObject(stop).length;
+    #|          if (passes(0) || passes(-.259) !== expected[0] || passes(.259) !== expected[1] ||
+    #|              negative.visible !== expected[0] || positive.visible !== expected[1] || camera.visible !== expected.some(Boolean)) {
+    #|            throw new Error('IN-05 aperture geometry must govern the selected order and shared camera');
+    #|          }
+    #|        }
+    #|      }
+    #|      if (id === 'FT-12') {
+    #|        const parallel = assemblies.findIndex(assembly => assembly.name==='M4871 基础八工位压接');
+    #|        animate(parallel,'run',.68);
+    #|        root.updateMatrixWorld(true);
+    #|        const socketContacts = root.getObjectsByProperty('name','M4871 fixed socket contact');
+    #|        const pressureShoes = root.getObjectsByProperty('name','M4871 pressure shoe');
+    #|        const parallelDevices = root.getObjectsByProperty('name','M4871 seated DUT');
+    #|        const perforated = root.getObjectByName('M4871 carrier with eight open socket bores');
+    #|        if ([socketContacts,pressureShoes,parallelDevices].some(objects=>objects.length!==8) ||
+    #|            parallelDevices.some((device,index)=>{
+    #|              const bottom=device.localToWorld(new Vector3(0,-.5,0));
+    #|              const top=device.localToWorld(new Vector3(0,.5,0));
+    #|              const socket=socketContacts[index].localToWorld(new Vector3(0,.5,0));
+    #|              const shoe=pressureShoes[index].localToWorld(new Vector3(0,-.5,0));
+    #|              return bottom.distanceTo(socket)>1e-6 || top.distanceTo(shoe)>1e-6 ||
+    #|                new Raycaster(top,new Vector3(0,-1,0)).intersectObject(perforated).length;
+    #|            })) throw new Error('FT-12 all eight DUTs must touch socket and shoe through their own open bores');
+    #|        animate(parallel,'run',.96);
+    #|        if (parallelDevices[0].localToWorld(new Vector3(0,-.5,0)).y-
+    #|            socketContacts[0].localToWorld(new Vector3(0,.5,0)).y<.25) {
+    #|          throw new Error('FT-12 the parallel carrier must release all devices after retracting the common head');
+    #|        }
+    #|        const precision = assemblies.findIndex(assembly => assembly.name==='AT93000 测试头对接');
+    #|        const enclosure = root.getObjectByName('AT93000 dimensioned cage enclosure');
+    #|        const lowerDatum = root.getObjectByName('AT93000 lower docking datum');
+    #|        const cageDatum = root.getObjectByName('AT93000 cage bottom datum');
+    #|        const loadboard = root.getObjectByName('AT93000 loadboard bottom datum');
+    #|        const pogo = root.getObjectByName('E8028-PSD populated pogo segment');
+    #|        const board = root.getObjectByName('AT93000 removable DUT loadboard');
+    #|        animate(precision,'run',.39);
+    #|        root.updateMatrixWorld(true);
+    #|        const bounds = node => new Box3().setFromObject(node);
+    #|        if (bounds(enclosure).getSize(new Vector3()).distanceTo(new Vector3(2.08,.64,1.52))>1e-6 ||
+    #|            Math.abs(bounds(cageDatum).min.y-bounds(lowerDatum).max.y)>1e-6 ||
+    #|            bounds(loadboard).min.y-bounds(enclosure).max.y<.60) {
+    #|          throw new Error('FT-12 the dimensioned AT93000 cage must dock on its own before the loadboard seats');
+    #|        }
+    #|        animate(precision,'run',.95);
+    #|        root.updateMatrixWorld(true);
+    #|        if (Math.abs(bounds(loadboard).min.y-bounds(enclosure).max.y)>1e-6 || Math.abs(bounds(pogo).max.y-bounds(board).min.y)>1e-6) {
+    #|          throw new Error('FT-12 final loadboard must seat against the cage and touch the populated pogo segment');
+    #|        }
+    #|        const heatCover = root.getObjectByName('Sealed coolant cover');
+    #|        const shoe = root.getObjectByName('Thermal contact shoe');
+    #|        const heater = root.getObjectByName('Ceramic heater and RTD');
+    #|        const floor = root.getObjectByName('Perforated cold block floor');
+    #|        const streams = [0,1].map(id => root.getObjectByName('Counterflow tracer '+id+' 0'));
+    #|        const apertures = [
+    #|          [-.147,-.112],[.106,-.112],[.147,-.080],[-.106,-.080],
+    #|        ];
+    #|        animate(2,'assemble',0);
+    #|        if (heatCover.position.y < .25 || shoe.position.y >= heater.position.y ||
+    #|            heater.position.y >= 0 || streams.some(stream=>stream.visible)) {
+    #|          throw new Error('FT-12 must separate the dry cover, heater and shoe during assembly');
+    #|        }
+    #|        animate(2,'run',.36);
+    #|        root.updateMatrixWorld(true);
+    #|        for (const [x,z] of apertures) {
+    #|          const at = floor.parent.localToWorld(new Vector3(x,.045,z));
+    #|          if (new Raycaster(at,new Vector3(0,-1,0),0,.035).intersectObject(floor).length) {
+    #|            throw new Error('FT-12 each cold-block feed must pass through a real bore');
+    #|          }
+    #|        }
+    #|        const inFlow = streams.map(stream=>stream.position.clone());
+    #|        animate(2,'run',.385);
+    #|        if (streams.some(stream=>!stream.visible) ||
+    #|            streams[0].position.x <= inFlow[0].x || streams[1].position.x >= inFlow[1].x ||
+    #|            streams.some((stream,i)=>Math.abs(stream.position.z-inFlow[i].z)>.0001)) {
+    #|          throw new Error('FT-12 coolant must counterflow in separate alternating channels');
+    #|        }
+    #|        const chipTop = root.getObjectByName('Tracked BGA 1').getWorldPosition(new Vector3()).y+.028;
+    #|        if (Math.abs(shoe.getWorldPosition(new Vector3()).y-.065-chipTop)>.0001) {
+    #|          throw new Error('FT-12 the thermal shoe must touch the same package the socket compresses');
+    #|        }
+    #|        animate(2,'run',.90);
+    #|        if (streams.some(stream=>stream.visible)) throw new Error('FT-12 must clear the contact demonstration when open');
+    #|        const first = root.getObjectByName('Tracked BGA 1');
+    #|        const second = root.getObjectByName('Tracked BGA 2');
+    #|        const pin = root.getObjectByName('BGA upper plungers');
+    #|        const spring = root.getObjectByName('BGA witness spring');
+    #|        const tested = root.getObjectByName('温控插座');
+    #|        const accepted = root.getObjectByName('合格盘');
+    #|        const review = root.getObjectByName('复核盘');
+    #|        const card = root.getObjectByName('FT-12 service cassette');
+    #|        const guide = root.getObjectByName('FT-12 telescopic service guides');
+    #|        const lock = root.getObjectByName('FT-12 cassette retaining lever');
+    #|        const coldLid = root.getObjectByName('FT-12 cassette cold plate lid');
+    #|        const fixedValve = root.getObjectByName('FT-12 rack supply poppet');
+    #|        const cardValve = root.getObjectByName('FT-12 card supply poppet');
+    #|        const pusherTip = name => root.getObjectByName('FT-12 '+name+' supply pusher').localToWorld(new Vector3(0,-.5,0));
+    #|        const rackCoolant = root.getObjectsByProperty('name','FT-12 instrument coolant tracer');
+    #|        const pulse = root.getObjectByName('FT-12 BGA test pulse');
+    #|        animate(3,'assemble',.12);
+    #|        const rackPort = fixedValve.parent.getWorldPosition(new Vector3());
+    #|        if (card.position.z<.59 || coldLid.position.y<.11 ||
+    #|            Math.abs(guide.position.z+.46-(card.position.z+.46)/2)>.0001 ||
+    #|            fixedValve.position.y!==.011 || cardValve.position.y!==.011 || pulse.visible ||
+    #|            rackCoolant.some(dot=>dot.visible)) throw new Error('FT-12 the withdrawn cassette must expose its cold plate while both valves stay shut');
+    #|        animate(3,'run',.28);
+    #|        if (lock.rotation.x>=-.82 || cardValve.position.y<=.011 || cardValve.position.y>=.055 ||
+    #|            pusherTip('rack').distanceTo(pusherTip('card'))>.0001 ||
+    #|            pulse.visible || rackCoolant.some(dot=>dot.visible)) {
+    #|          throw new Error('FT-12 quick-disconnect poppets may begin to move before locking but must not show operating flow');
+    #|        }
+    #|        animate(3,'run',.42);
+    #|        if (Math.abs(fixedValve.position.y-.055)>.0001 || Math.abs(cardValve.position.y-.055)>.0001 ||
+    #|            cardValve.parent.getWorldPosition(new Vector3()).distanceTo(rackPort)>.0001 ||
+    #|            fixedValve.parent.getWorldPosition(new Vector3()).distanceTo(rackPort)>.0001 ||
+    #|            lock.rotation.x!==0 || !rackCoolant.length || rackCoolant.some(dot=>!dot.visible) || pulse.visible) {
+    #|          throw new Error('FT-12 both couplings must seat before the selected card starts to cool');
+    #|        }
+    #|        animate(3,'run',.663);
+    #|        const pad = first.localToWorld(new Vector3(.063,-.054,.063));
+    #|        if (!pulse.visible || pin.position.y!==-.035 ||
+    #|            pulse.getWorldPosition(new Vector3()).distanceTo(pad)>.0001) {
+    #|          throw new Error('FT-12 the test signal must end on the actual compressed BGA ball');
+    #|        }
+    #|        animate(3,'run',.73);
+    #|        const earlierReturn = pulse.position.clone();
+    #|        animate(3,'run',.755);
+    #|        if (!pulse.visible || pulse.position.x >= earlierReturn.x-.1) throw new Error('FT-12 response must follow the same channel back to the instrument');
+    #|        animate(3,'run',.94);
+    #|        if (rackCoolant.some(dot=>dot.visible) || pulse.visible || pin.position.y!==0 ||
+    #|            cardValve.position.y!==.011 || fixedValve.position.y!==.011) throw new Error('FT-12 disconnect must shut off both sides after the signal and fluid end');
+    #|        animate(1,'run',.305);
+    #|        if (first.position.x !== tested.position.x || first.position.z !== tested.position.z ||
+    #|            pin.position.y !== -.035 || spring.scale.y >= 1 ||
+    #|            Math.abs(first.position.y-.054-tested.position.y-(.239+pin.position.y)) > .0001) {
+    #|          throw new Error('FT-12 BGA solder balls must meet the compressed plungers during the transfer cycle');
+    #|        }
+    #|        const measured = first.getObjectByName('FT-12 package test result 1');
+    #|        if (!pulse.visible || measured.visible || first.userData.testResult!==null) throw new Error('FT-12 must receive the simulated response before assigning a result');
+    #|        animate(1,'run',.322);
+    #|        if (!measured.visible || first.userData.testResult!=='pass') throw new Error('FT-12 the packaged sample must carry the returned result');
+    #|        animate(1,'run',.385);
+    #|        if (pin.position.y !== 0 || spring.scale.y !== 1 || first.position.x !== tested.position.x) throw new Error('FT-12 spring pins must release before pickup');
+    #|        animate(1,'run',.99);
+    #|        if (first.position.x !== accepted.position.x || first.position.z !== accepted.position.z ||
+    #|            second.position.x !== review.position.x || second.position.z !== review.position.z) throw new Error('FT-12 must sort the two tracked samples into different trays');
+    #|        const response = first.userData.simulatedReturn;
+    #|        first.userData.simulatedReturn = .18;
+    #|        animate(1,'run',.49);
+    #|        if (first.position.x !== review.position.x || first.userData.testResult!=='review') {
+    #|          throw new Error('FT-12 changing the measured return must change the same package destination');
+    #|        }
+    #|        animate(1,'run',.99);
+    #|        if (second.position.x!==review.position.x || Math.abs(second.position.z-first.position.z-.22)>1e-5) {
+    #|          throw new Error('FT-12 two matching results must allocate separate pockets in the same tray');
+    #|        }
+    #|        first.userData.simulatedReturn = response;
+    #|        const infeed = root.getObjectByName('Input tray singulator');
+    #|        const tray = root.getObjectByName('上料盘');
+    #|        const elevator = infeed.getObjectByName('Input tray elevator');
+    #|        const stack = infeed.getObjectByName('Retained device trays');
+    #|        const upper = stack.getObjectByName('Upper JEDEC tray');
+    #|        const fingers = infeed.getObjectsByProperty('name','Tray singulator finger');
+    #|        const supportHeight = () => fingers[0].position.y+.023;
+    #|        const close = (a,b) => Math.abs(a-b)<1e-5;
+    #|        animate(0,'run',.28);
+    #|        if (!infeed.visible || !close(elevator.position.y,tray.position.y-.055) ||
+    #|            !close(tray.position.y-.055,supportHeight())) throw new Error('FT-12 lift must take the load before finger withdrawal');
+    #|        animate(0,'run',.42);
+    #|        if (fingers.some(finger=>Math.abs(finger.position.x)<.67) ||
+    #|            !close(upper.position.y+stack.position.y-tray.position.y,.154)) throw new Error('FT-12 the stack must index together with fingers clear');
+    #|        animate(0,'run',.70);
+    #|        if (fingers.some(finger=>Math.abs(finger.position.x)>.52) ||
+    #|            !close(upper.position.y+stack.position.y-.055,supportHeight()) ||
+    #|            !close(tray.position.y-.055,elevator.position.y)) throw new Error('FT-12 fingers must retain the upper stack before the bottom tray descends');
+    #|        animate(0,'run',.95);
+    #|        if (!close(tray.position.y,.96) || tray.position.z<=.75 || !close(first.position.z,tray.position.z) ||
+    #|            !close(second.position.z,tray.position.z+.22) || elevator.position.y>=tray.position.y-.055) {
+    #|          throw new Error('FT-12 the tracked tray and packages must travel together over the roller bed');
+    #|        }
+    #|        animate(1,'run',0);
+    #|        if (infeed.visible || !close(tray.position.z,.96)) throw new Error('FT-12 the infeed must hand off at the existing pickup datum');
+    #|      }
+    #|      if (id === 'LI-03') {
+    #|        const droplet = root.getObjectByName('Tracked target tin droplet');
+    #|        const prepulse = root.getObjectByName('Tin shaping pre-pulse');
+    #|        const main = root.getObjectByName('Tin exciting main pulse');
+    #|        const plasma = root.getObjectByName('EUV plasma at primary focus');
+    #|        const mirror = root.getObjectByName('EUV ellipsoidal collector');
+    #|        const rays = root.getObjectByName('Collector rays to intermediate focus');
+    #|        const port = root.getObjectByName('EUV intermediate focus port');
+    #|        animate(0,'run',.33);
+    #|        if (!droplet.visible || !prepulse.visible || plasma.visible || rays.visible || droplet.scale.x >= droplet.scale.y) throw new Error('LI-03 pre-pulse must reshape the droplet before any EUV is emitted');
+    #|        animate(0,'run',.595);
+    #|        root.updateMatrixWorld(true);
+    #|        const impact = plasma.getWorldPosition(new Vector3());
+    #|        const bore = new Raycaster(impact.clone().add(new Vector3(-1,0,0)),new Vector3(1,0,0));
+    #|        if (!main.visible || droplet.visible || !plasma.visible || !rays.visible || bore.intersectObject(mirror).length) throw new Error('LI-03 main pulse must pass through the collector bore and emit at the primary focus');
+    #|        const focus = port.getWorldPosition(new Vector3());
+    #|        for (const segment of rays.children.slice(1,-1).filter((_,i) => i % 2 === 0)) {
+    #|          if (segment.localToWorld(new Vector3(0,.5,0)).distanceTo(focus) > .0001) throw new Error('LI-03 every reflected ray must reach the intermediate focus');
+    #|        }
+    #|        animate(0,'run',.996);
+    #|        const catcher = root.getObjectByName('Tin droplet catcher');
+    #|        const bypass = root.getObjectByName('Unstruck tin droplet');
+    #|        if (!bypass.visible || bypass.position.x !== catcher.position.x || Math.abs(bypass.position.y-catcher.position.y) > .05 || rays.visible) throw new Error('LI-03 unstruck droplet must reach the catcher without EUV emission');
+    #|        animate(1,'run',0);
+    #|        const reticle = root.getObjectByName('Reflective reticle stage');
+    #|        const stage = root.getObjectByName('Projection wafer stage');
+    #|        const blank = root.getObjectByName('Scanner six-inch reflective mask blank');
+    #|        root.updateMatrixWorld(true);
+    #|        const blankSize = new Box3().setFromObject(blank).getSize(new Vector3()).multiplyScalar(300/.725);
+    #|        if (blankSize.distanceTo(new Vector3(152.4,6.35,152.4))>1e-5 ||
+    #|            Math.abs(blank.localToWorld(new Vector3(0,-.5,0)).y-reticle.getWorldPosition(new Vector3()).y)>1e-6) {
+    #|          throw new Error('LI-03 the six-inch blank must retain its specified thickness and live reflection plane');
+    #|        }
+    #|        const reticleHome = reticle.position.x;
+    #|        const stageHome = stage.position.x;
+    #|        animate(1,'run',.25);
+    #|        if (reticle.position.x === reticleHome || Math.abs(reticle.position.x-reticleHome+4*(stage.position.x-stageHome)) > .0001) {
+    #|          throw new Error('LI-03 reticle and wafer must scan in opposite directions at a 4:1 ratio');
+    #|        }
+    #|        const path = root.getObjectByName('Six-mirror exposure path');
+    #|        const pathDirection = segment => segment.localToWorld(new Vector3(0,.5,0))
+    #|          .sub(segment.localToWorld(new Vector3(0,-.5,0))).normalize();
+    #|        const slit = root.getObjectByName('Arcuate wafer exposure slit');
+    #|        if (!path.visible || !slit.visible || path.children.length !== 8) throw new Error('LI-03 must show illumination, six reflections and the exposure slit');
+    #|        for (let i=1;i<=6;i++) {
+    #|          const surface = root.getObjectByName('Projection mirror M'+i);
+    #|          const surfaceNormal = surface.localToWorld(new Vector3(0,1,0))
+    #|            .sub(surface.getWorldPosition(new Vector3())).normalize();
+    #|          const reflected = pathDirection(path.children[i]).reflect(surfaceNormal);
+    #|          if (reflected.distanceTo(pathDirection(path.children[i+1])) > .0001 ||
+    #|              path.children[i].localToWorld(new Vector3(0,.5,0)).distanceTo(surface.getWorldPosition(new Vector3())) > .0001) {
+    #|            throw new Error('LI-03 each mirror normal must steer the chief ray to the next surface');
+    #|          }
+    #|        }
+    #|        const mirrors = Array.from({length:6},(_,i) => root.getObjectByName('Projection mirror M'+(i+1)).children[0]);
+    #|        for (const [i,segment] of path.children.entries()) {
+    #|          const start = segment.localToWorld(new Vector3(0,-.5,0));
+    #|          const end = segment.localToWorld(new Vector3(0,.5,0));
+    #|          const direction = end.clone().sub(start).normalize();
+    #|          const betweenMirrors = new Raycaster(start,direction,.004,start.distanceTo(end)-.004);
+    #|          const shadow = betweenMirrors.intersectObjects(mirrors)
+    #|            .find(hit => hit.object !== mirrors[i-2] && hit.object !== mirrors[i-1]);
+    #|          if (shadow) throw new Error('LI-03 segment '+i+' is obstructed by '+shadow.object.parent.name);
+    #|          if (i > 0 && betweenMirrors.intersectObject(root.getObjectByName('Bored EUV illumination port')).length) {
+    #|            throw new Error('LI-03 a reflected ray must clear the illuminator body');
+    #|          }
+    #|        }
+    #|        const relay = root.getObjectByName('Intermediate focus to illuminator');
+    #|        const collectorPort = root.getObjectByName('EUV intermediate focus port');
+    #|        if (!relay.visible || !root.getObjectByName('Collector rays to intermediate focus').visible ||
+    #|            relay.children[0].localToWorld(new Vector3(0,-.5,0)).distanceTo(collectorPort.getWorldPosition(new Vector3()))>1e-5 ||
+    #|            relay.children[2].localToWorld(new Vector3(0,.5,0)).distanceTo(path.children[0].localToWorld(new Vector3(0,-.5,0)))>1e-5) {
+    #|          throw new Error('LI-03 source focus and projection entrance must share the illumination relay');
+    #|        }
+    #|        const fixed = root.getObjectByName('Fixed long-stroke stator');
+    #|        const fine = root.getObjectByName('Projection wafer stage short stroke');
+    #|        const fixedHome = fixed.getWorldPosition(new Vector3());
+    #|        animate(2,'run',.29);
+    #|        if (fine.parent !== stage || Math.abs(stage.position.x-stageHome) < .3 ||
+    #|            Math.abs(fine.position.x) < .02 || Math.abs(fine.rotation.z) < .02 ||
+    #|            fixed.getWorldPosition(new Vector3()).distanceTo(fixedHome) > .0001) {
+    #|          throw new Error('LI-03 must move the fine stage relative to the carriage and keep the stator fixed');
+    #|        }
+    #|        const measuring = root.getObjectByName('Measurement wafer stage');
+    #|        animate(2,'run',0);
+    #|        const firstTable = stage.position.clone(), secondTable = measuring.position.clone();
+    #|        for (const p of [.43,.52,.60,.68,.73,.85]) {
+    #|          animate(2,'run',p);
+    #|          if (stage.position.distanceTo(measuring.position)<1.30) throw new Error('LI-03 tables must pass at separate clearances');
+    #|        }
+    #|        animate(2,'run',.94);
+    #|        if (stage.position.distanceTo(secondTable)>1e-5 || measuring.position.distanceTo(firstTable)>1e-5) {
+    #|          throw new Error('LI-03 both physical tables must exchange stations');
+    #|        }
+    #|        const gate = root.getObjectByName('EUV wafer transfer slit valve');
+    #|        const fork = root.getObjectByName('EUV wafer transfer fork');
+    #|        const sample = root.getObjectByName('Measurement wafer stage wafer');
+    #|        const chuck = root.getObjectByName('Measurement wafer stage ceramic chuck');
+    #|        const clamp = root.getObjectByName('Measurement wafer stage clamp indicator');
+    #|        const pins = Array.from({length:6},(_,i) => root.getObjectByName('Measurement wafer stage lift pin '+i));
+    #|        const position = item => item.getWorldPosition(new Vector3());
+    #|        const top = item => item.localToWorld(new Vector3(0,.5,0)).y;
+    #|        animate(3,'run',.25);
+    #|        const openValve = gate.position.y;
+    #|        if (position(sample).distanceTo(position(fork)) > .0001 || clamp.visible) {
+    #|          throw new Error('LI-03 the incoming wafer must ride the fork until transfer');
+    #|        }
+    #|        animate(3,'run',.54);
+    #|        root.updateMatrixWorld(true);
+    #|        const padY = chuck.localToWorld(new Vector3(0,0,.054)).y;
+    #|        for (const pin of pins) {
+    #|          const ray = new Raycaster(position(pin).setY(padY+.02),new Vector3(0,-1,0),0,.08);
+    #|          if (ray.intersectObject(chuck).length || Math.abs(top(pin)-position(sample).y) > .0001) {
+    #|            throw new Error('LI-03 each lift pin must pass through a chuck bore and support the wafer');
+    #|          }
+    #|        }
+    #|        const waferX = position(sample).x;
+    #|        animate(3,'run',.65);
+    #|        if (Math.abs(waferX-position(sample).x) > .0001 || position(fork).x-waferX < .45 || clamp.visible) {
+    #|          throw new Error('LI-03 fork withdrawal must leave the wafer on the pins');
+    #|        }
+    #|        animate(3,'run',.98);
+    #|        if (!clamp.visible || Math.abs(position(sample).y-padY) > .0001 || top(pins[0]) >= padY ||
+    #|            gate.position.y >= openValve-.4) throw new Error('LI-03 wafer must seat before clamping and gate closure');
+    #|        animate(2,'run',0);
+    #|        if (!clamp.visible || Math.abs(position(sample).y-padY) > .0001) throw new Error('LI-03 transfer state must reset when switching assemblies');
+    #|      }
+    #|      if (id === 'TE-06') {
+    #|        const testHead = root.getObjectByName('Movable wafer test head');
+    #|        const cam = root.getObjectByName('Rotary docking cam 1');
+    #|        const track = cam.getObjectByName('Cam slotted plate');
+    #|        const follower = root.getObjectByName('Stationary cam follower 1');
+    #|        const leaf = root.getObjectByName('Docking witness spring');
+    #|        const terminal = root.getObjectByName('Docking contact 7');
+    #|        const contactPad = root.getObjectByName('Probe card docking pad 7');
+    #|        const signal = root.getObjectByName('Docked probe test signal');
+    #|        const position = object => object.getWorldPosition(new Vector3());
+    #|        animate(2,'run',.24);
+    #|        const unlockedHeight = testHead.position.y;
+    #|        const stationary = position(follower);
+    #|        if (cam.rotation.x !== 0 || leaf.scale.y !== 1 || signal.visible) {
+    #|          throw new Error('TE-06 must first align the guides without pressure or test signal');
+    #|        }
+    #|        const bars = root.getObjectsByProperty('name','Bored tester docking bar');
+    #|        root.updateMatrixWorld(true);
+    #|        for (const bar of bars) {
+    #|          for (const z of [-.23,.23]) {
+    #|            const from = bar.parent.localToWorld(new Vector3(0,.13,z));
+    #|            if (new Raycaster(from,new Vector3(0,-1,0),0,.17).intersectObject(bar).length) {
+    #|              throw new Error('TE-06 tester guide pins must enter real bores');
+    #|            }
+    #|          }
+    #|        }
+    #|        for (const phase of [.265,.30,.35,.40,.445]) {
+    #|          animate(2,'run',phase);
+    #|          root.updateMatrixWorld(true);
+    #|          for (let i=0;i<8;i++) {
+    #|            const angle = i*Math.PI/4;
+    #|            const from = stationary.clone().add(new Vector3(.12,.024*Math.cos(angle),.024*Math.sin(angle)));
+    #|            if (new Raycaster(from,new Vector3(-1,0,0),0,.24).intersectObject(track).length) {
+    #|              throw new Error('TE-06 stationary follower left the rotary slot at '+phase);
+    #|            }
+    #|          }
+    #|        }
+    #|        if (testHead.position.y>=unlockedHeight-.10 || leaf.scale.y>=1 || signal.visible ||
+    #|            position(follower).distanceTo(stationary)>.0001 ||
+    #|            position(terminal).add(new Vector3(0,-.013,0)).distanceTo(contactPad.localToWorld(new Vector3(0,.5,0)))>.0001) {
+    #|          throw new Error('TE-06 cam must draw down the head, seat the pogo contact and leave the wafer inactive');
+    #|        }
+    #|        animate(2,'run',.628);
+    #|        const devicePad = root.getObjectsByProperty('name','Aligned wafer contact pad')[7];
+    #|        if (!signal.visible || position(signal).distanceTo(devicePad.localToWorld(new Vector3(0,.5,0)))>.0001) {
+    #|          throw new Error('TE-06 bidirectional test signal must reach the actual wafer pad after contact');
+    #|        }
+    #|        animate(2,'run',.91);
+    #|        if (signal.visible || cam.rotation.x !== 0 || leaf.scale.y !== 1 || testHead.position.y<=unlockedHeight) {
+    #|          throw new Error('TE-06 the head may lift only after the probes and cam release');
+    #|        }
+    #|        const pad = root.getObjectByName('Aligned wafer contact pad');
+    #|        const tip = root.getObjectByName('Vertical probe tip 0');
+    #|        const fiber = root.getObjectByName('Probe flex segment 0');
+    #|        const guide = root.getObjectByName('Lower probe guide plate');
+    #|        const gap = () => tip.getWorldPosition(new Vector3()).y-.009-pad.getWorldPosition(new Vector3()).y-.004;
+    #|        animate(1,'run',.44);
+    #|        const straight = fiber.position.x;
+    #|        const fixedY = guide.getWorldPosition(new Vector3()).y;
+    #|        if (Math.abs(gap()) > .0001) throw new Error('TE-06 initial contact must align the actual tip and pad');
+    #|        animate(1,'run',.63);
+    #|        if (Math.abs(gap()) > .0001 || fiber.position.x <= straight || guide.getWorldPosition(new Vector3()).y !== fixedY) throw new Error('TE-06 overdrive must flex between guides while tracking the pad');
+    #|        animate(1,'run',1);
+    #|        if (gap() <= .05 || fiber.position.x !== straight) throw new Error('TE-06 probe must relax when the wafer retracts');
+    #|        const dock = root.getObjectByName('FOUP docking shuttle');
+    #|        const port = root.getObjectByName('FIMS port door carriage');
+    #|        const door = root.getObjectByName('Removable FOUP door');
+    #|        const fork = root.getObjectByName('Prober wafer transfer fork');
+    #|        const sample = root.getObjectByName('Tracked FOUP slot wafer');
+    #|        const silicon = root.getObjectByName('Prexa 300 mm silicon wafer');
+    #|        root.updateMatrixWorld(true);
+    #|        const siliconSize = new Box3().setFromObject(silicon).getSize(new Vector3()).multiplyScalar(300/.862);
+    #|        if (siliconSize.distanceTo(new Vector3(300,.775,300))>1e-5) {
+    #|          throw new Error('TE-06 the transferred silicon wafer must keep its nominal diameter and thickness');
+    #|        }
+    #|        const keys = root.getObjectsByProperty('name','FIMS latch key');
+    #|        const cams = root.getObjectsByProperty('name','FOUP door latch cam');
+    #|        const bolts = root.getObjectsByProperty('name','FOUP sliding latch bolt');
+    #|        const close = (a,b) => Math.abs(a-b)<1e-5;
+    #|        animate(0,'run',.075);
+    #|        if (Math.abs(root.getObjectByName('Probe X carriage').position.x)<.15 ||
+    #|            root.getObjectByName('Probe Y carriage').position.z<.12) throw new Error('TE-06 must demonstrate both horizontal axes');
+    #|        animate(3,'run',.12);
+    #|        const forkPark = fork.position.x;
+    #|        if (dock.position.x>=0 || keys.some(key=>key.rotation.x!==0) || !close(sample.position.x,dock.position.x-.62)) {
+    #|          throw new Error('TE-06 the closed door and wafer must dock before latch rotation');
+    #|        }
+    #|        animate(3,'run',.35);
+    #|        if (!close(dock.position.x,0) || !close(door.position.x,0) ||
+    #|            keys.some((key,i)=>!close(key.rotation.x,Math.PI/2)||key.rotation.x!==cams[i].rotation.x) ||
+    #|            bolts.some(bolt=>Math.abs(bolt.position.y)<.09)) throw new Error('TE-06 both keys must release the sliding bolts before retracting the door');
+    #|        animate(3,'run',.48);
+    #|        if (!close(port.position.x-door.position.x,.095) || !close(door.position.x,.34) ||
+    #|            !close(door.position.y,.132) || !close(fork.position.x,forkPark)) throw new Error('TE-06 retract before lowering or entering');
+    #|        animate(3,'run',.775);
+    #|        if (door.position.y+.464>=-.428 || !close(sample.position.y,.167) ||
+    #|            !close(fork.position.x,sample.position.x) || fork.position.y+.0065>=sample.position.y-.013) {
+    #|          throw new Error('TE-06 the fork must pass under the wafer after the door clears');
+    #|        }
+    #|        animate(3,'run',.91);
+    #|        if (!close(fork.position.x,sample.position.x) || !close(fork.position.y+.0065,sample.position.y-.013)) {
+    #|          throw new Error('TE-06 the same wafer must leave in contact with the fork pads');
+    #|        }
+    #|        animate(3,'run',.989);
+    #|        const proberChuck = root.getObjectByName('Probe wafer Z carriage');
+    #|        const chuckFace = root.getObjectByName('Prober ceramic chuck').localToWorld(new Vector3(0,.5,0));
+    #|        if (sample.parent!==proberChuck || position(sample).distanceTo(proberChuck.localToWorld(new Vector3(0,.324,0)))>1e-5 ||
+    #|            silicon.localToWorld(new Vector3(0,-.5,0)).distanceTo(chuckFace)>1e-6) {
+    #|          throw new Error('TE-06 the FOUP wafer must land on the real prober chuck');
+    #|        }
+    #|      }
+    #|      if (id === 'CT-08') {
+    #|        const processWafer = root.getObjectByName('Track wafer through all stations');
+    #|        for (const [phase,x,y,z] of [[.14,-.96,1.23,-.52],[.28,.81,1.245,-.50],
+    #|            [.42,.80,2.110,.43],[.56,2.92,1.624,.45],[.70,.81,1.245,-.50],[.84,.80,2.110,.43],[.99,2.49,1.23,-.53]]) {
+    #|          animate(0,'run',phase);
+    #|          if (!processWafer.visible || processWafer.position.distanceTo(new Vector3(x,y,z))>1e-5 ||
+    #|              root.getObjectByName('Transferred wafer').visible) throw new Error('CT-08 the same wafer must land at each track module');
+    #|        }
+    #|        const sample = root.getObjectByName('Tracked bake wafer');
+    #|        const plate = root.getObjectByName('Hotplate with lift-pin bores');
+    #|        const fork = root.getObjectByName('Vertical fork');
+    #|        const lid = root.getObjectByName('Driven hotplate cover');
+    #|        const pins = root.getObjectByName('Three hotplate lift pins');
+    #|        animate(2,'run',.23);
+    #|        root.updateMatrixWorld(true);
+    #|        const boreOrigin = plate.getWorldPosition(new Vector3()).add(new Vector3(.32,.5,0));
+    #|        if (new Raycaster(boreOrigin,new Vector3(0,-1,0)).intersectObject(plate).length) throw new Error('CT-08 pin must travel through a real bore');
+    #|        const receivedY = sample.position.y;
+    #|        animate(2,'run',.32);
+    #|        if (fork.position.z !== -.13 || receivedY !== sample.position.y || lid.position.y !== .66 || sample.position.z !== 0) throw new Error('CT-08 pin handoff must hold the wafer while the fork clears');
+    #|        animate(2,'run',.55);
+    #|        if (Math.abs(sample.position.y-.215) > .0001 || pins.position.y >= .199 || lid.position.y >= .30 || fork.position.z !== -.13) throw new Error('CT-08 cover must close only after seating');
+    #|        animate(2,'run',.98);
+    #|        if (sample.position.z <= 0 || lid.position.y !== .66 || pins.position.y >= .199) throw new Error('CT-08 pickup must follow cover opening and pin release');
+    #|        const coater = root.getObjectByName('Spin coater');
+    #|        const nozzle = coater.getObjectByName('Metered nozzle assembly');
+    #|        animate(1,'run',.35);
+    #|        const centered = coater.worldToLocal(nozzle.localToWorld(new Vector3(0,0,.61)));
+    #|        if (Math.hypot(centered.x,centered.z) > .0001) throw new Error('CT-08 dispense must land at the spindle center');
+    #|        const developer = root.getObjectByName('Developer slit carriage');
+    #|        const rinse = root.getObjectByName('Rinse slit carriage');
+    #|        const developerCurtain = root.getObjectByName('Developer slit carriage curtain');
+    #|        const rinseCurtain = root.getObjectByName('Rinse slit carriage curtain');
+    #|        const puddle = root.getObjectByName('Developer puddle');
+    #|        const rinsed = root.getObjectByName('Rinsed area');
+    #|        const spin = root.getObjectByName('Developer and rinse bowl').getObjectByName('Wafer and spindle');
+    #|        const scanEdges = film => {
+    #|          const xyz = film.geometry.getAttribute('position');
+    #|          return [xyz.getX(0),xyz.getX(xyz.count-1)];
+    #|        };
+    #|        animate(3,'run',.27);
+    #|        if (!developerCurtain.visible || rinseCurtain.visible || !puddle.visible || rinsed.visible || spin.rotation.y!==0 ||
+    #|            Math.abs(scanEdges(puddle)[1]-developer.position.x)>1e-5) throw new Error('CT-08 develop slit must fill only behind its scan line');
+    #|        animate(3,'run',.46);
+    #|        if (developerCurtain.visible || rinseCurtain.visible || !puddle.visible ||
+    #|            Math.abs(scanEdges(puddle)[1]-.552)>1e-5) throw new Error('CT-08 puddle must cover the wafer during dwell');
+    #|        animate(3,'run',.69);
+    #|        if (!rinseCurtain.visible || developerCurtain.visible || !puddle.visible || !rinsed.visible ||
+    #|            rinseCurtain.rotation.z>=0 || Math.abs(scanEdges(rinsed)[1]-rinse.position.x+.053)>1e-5 ||
+    #|            scanEdges(puddle)[0]!==scanEdges(rinsed)[1] || spin.rotation.y!==0) throw new Error('CT-08 rinse must clear the puddle behind a rearward jet');
+    #|        animate(3,'run',.95);
+    #|        if (puddle.visible || rinsed.visible || rinseCurtain.visible || spin.rotation.y<=0) throw new Error('CT-08 must finish by spinning the cleared wafer');
+    #|        const rinseBay = root.getObjectByName('Pro Z alkali-develop backside rinse');
+    #|        const drain = rinseBay.getObjectByName('Developer cup with direct outlet bore');
+    #|        animate(4,'run',.47);
+    #|        root.updateMatrixWorld(true);
+    #|        const drainFrom = rinseBay.localToWorld(new Vector3(.48,.10,.45));
+    #|        if (new Raycaster(drainFrom,new Vector3(0,-1,0),0,.4).intersectObject(drain).length) throw new Error('CT-08 the back rinse needs a through drain');
+    #|        for (const side of [1,2]) {
+    #|          const nozzle = rinseBay.getObjectByName('Fixed backside nozzle '+side);
+    #|          const tip = nozzle.getObjectByName('Through-bore backside nozzle tip');
+    #|          const at = nozzle.getWorldPosition(new Vector3());
+    #|          const axis = nozzle.localToWorld(new Vector3(0,1,0)).sub(at).normalize();
+    #|          const jet = rinseBay.getObjectsByProperty('name','Developer backside spray '+side);
+    #|          const blocked = new Raycaster(at.clone().addScaledVector(axis,-.13),axis,0,.3).intersectObject(tip).length;
+    #|          const deviation = Math.max(...jet.map(dot=>dot.getWorldPosition(new Vector3()).sub(at).cross(axis).length()));
+    #|          if (blocked || jet.some(dot=>!dot.visible) || !Number.isFinite(deviation) || deviation>.0001) {
+    #|            throw new Error('CT-08 backside nozzle '+side+' flow or bore is misaligned: '+[blocked,deviation]);
+    #|          }
+    #|        }
+    #|        animate(4,'run',.92);
+    #|        if ([...rinseBay.getObjectsByProperty('name','Developer backside spray 1'),
+    #|             ...rinseBay.getObjectsByProperty('name','Developer backside spray 2')].some(dot=>dot.visible)) {
+    #|          throw new Error('CT-08 rear jets must stop before the wafer finishes spin drying');
+    #|        }
+    #|      }
     #|      let meshes = 0;
     #|      let shellMeshes = 0;
     #|      root.traverse(object => { meshes += Number(object.isMesh === true); });
@@ -193,7 +2283,10 @@ async fn main {
     #|  const network = await open(page);
     #|  await page.locator('#equipment-inspect').tap();
     #|  const {assemblies} = await visibleCutaway(page, 'ST-01');
+    #|  await page.locator('#equipment-shell').tap();
+    #|  assert.equal(await page.locator('#equipment-shell').getAttribute('aria-pressed'), 'true');
     #|  await assemblies.last().tap();
+    #|  assert.equal(await page.locator('#equipment-shell').getAttribute('aria-pressed'), 'false');
     #|  await page.locator('#equipment-run').tap();
     #|  assert.equal(await page.locator('#equipment-run').getAttribute('aria-pressed'), 'true');
     #|  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -216,7 +2309,7 @@ async fn main {
     #|    await exerciseTrolley(desktop);
     #|    assert.equal(network.requests.filter(name => /^equipment-cutaway-(vacuum|optics|wet|package)/.test(name)).length, 0,
     #|      'An ST-01 inspection must not load other model families');
-    #|    await exerciseRooms(desktop);
+    #|    await exerciseRooms(desktop, network.requests);
     #|    await inspectModelMotion(desktop);
     #|    network.finish();
     #|    await desktop.close();

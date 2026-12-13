@@ -4,17 +4,18 @@ import {compactGraphics,resizeScene} from './scene-resolution.js';
 import {initViewerUI,viewerIcon} from './viewer-ui.js';
 import {buildFab,floorLimit,poseTool,stations,toolReferences,processReferences} from './fab-model.js?v=13';
 import {decks,systems} from './fab-facilities.js';
-import {makeRoute,routeView,startLots,tickRoutes} from './fab-route.js?v=2';
+import {makeRoute,remainingTransportPath,routeView,startLots,tickRoutes} from './fab-route.js?v=3';
 
 const lotNames=['WY-0241','WY-0242','WY-0243'];
 const route=makeRoute(stations),runs=startLots(route);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const $=id=>document.getElementById('fab-'+id);
-const canvas=$('canvas'),stage=$('stage');
+const canvas=$('canvas'),stage=$('stage'),lotPin=$('lot-pin');
 const pressed=new Set(),touches=new Map();
 const point=new THREE.Vector3(),target=new THREE.Vector3(),movement=new THREE.Vector3();
 const viewEuler=new THREE.Euler(0,0,0,'YXZ'),ray=new THREE.Raycaster();
 const mouse=new THREE.Vector2();
+const routeSegment=new THREE.Object3D();
 const clamp=THREE.MathUtils.clamp;
 const lerp=THREE.MathUtils.lerp;
 const ease=t=>t*t*(3-2*t);
@@ -40,7 +41,7 @@ let activeVisit=-1;
 let inspection=null,detailScene;
 let facilityDeck='stack',facilitySystem='';
 let yaw=0,pitch=0,pointer=null;
-let scene,renderer,camera,orbit,model;
+let scene,renderer,camera,orbit,model,transportPath;
 let stationButtons=[],lotStates=[],toolStates=[];
 let disposed=false,contextLost=false;
 let resizeObserver;
@@ -68,8 +69,8 @@ function reset(){
       orbit.target.fromArray(assembly.aim);
       point.fromArray(assembly.direction);
     }else if(index===2){
-      const targets=[[1.66,1.19,-.56],[.05,1.93,-.69],[-.87,2.02,-.74]];
-      const offsets=[[.52,1.30,2.76],[1.05,1.25,7.9],[.68,1.44,4.20]];
+      const targets=[[1.66,1.19,-.56],[.05,1.93,-.69],[.04,1.92,-.52]];
+      const offsets=[[.52,1.30,2.76],[1.05,1.25,7.9],[.38,1.77,8.10]];
       orbit.target.fromArray(targets[step]);
       point.fromArray(offsets[step]);
     }else if(inspection.assemblyOverview){
@@ -123,6 +124,7 @@ function selectMode(next){
   setPressed($('follow'),false);
   camera.fov=mode==='walk'?64:43;
   updateProjection();
+  if(lotStates.length)updateText();
   reset();
 }
 function selectFacility(deck,system=''){
@@ -228,6 +230,12 @@ function updateText(){
   const status=s.queued?'等待通行':s.transfer?(s.packages?'料盘转运':'晶圆盒转运'):
     s.local<1.15?'正在装载':s.local>=4.85?'正在出站':'加工中';
   setText($('lot-status'),status+' · '+s.destination);
+  setText(lotPin,lotNames[lot]);
+  const pinLabel=lotNames[lot]+' · '+s.destination;
+  if(lotPin.title!==pinLabel){
+    lotPin.title=pinLabel;
+    lotPin.setAttribute('aria-label',pinLabel);
+  }
   $('progress').value=s.phase;
   if(activeVisit!==s.destinationIndex){
     itineraryRows[activeVisit]?.removeAttribute('aria-current');
@@ -238,6 +246,7 @@ function updateText(){
   setText($('active'),String(lotNames.length));
   stationButtons.forEach((button,i)=>{
     setText(button.lastChild,toolStates[i]>=0?'运行':'待机');
+    button.toggleAttribute('data-lot-destination',mode==='overview'&&i===route[s.destinationIndex].station);
   });
   if(focused>=0){
     const busy=toolStates[focused];
@@ -365,12 +374,12 @@ function showInspectedMachine(stationIndex,routeIndex){
   $('steps').replaceChildren(...buttons);
   showStep(visit?.chapter??0);
 }
-function openInspection(routeIndex=-1){
+function openInspection(routeIndex=-1,opener){
   if(inspection||(routeIndex<0&&focused<0))return;
   const visit=route[routeIndex];
   const panel=$('lot-panel').closest('aside');
   const routeReturn=visit?{
-    control:itineraryRows[routeIndex].firstElementChild,focused,panel,
+    control:opener??itineraryRows[routeIndex].firstElementChild,focused,panel,
     scrollTop:panel.scrollTop,itineraryTop:$('itinerary').scrollTop,
   }:null;
   inspection={mode,routeReturn,position:camera.position.clone(),rotation:camera.quaternion.clone(),
@@ -383,6 +392,7 @@ function openInspection(routeIndex=-1){
   camera.fov=43;camera.updateProjectionMatrix();
   setInspectionControls(true);
   showInspectedMachine(visit?.station??focused,routeIndex);
+  updateText();
   if(matchMedia('(max-width: 700px)').matches)$('selection').scrollIntoView({block:'start'});
   $('close-tool').focus({preventScroll:true});
 }
@@ -418,6 +428,7 @@ function closeInspection(restoreFocus=true){
   delete stage.dataset.processMotion;
   animateFab();
   updateText();
+  drawLotRoute();
   if(restoreFocus){
     if(saved.routeReturn){
       const {control,panel,scrollTop,itineraryTop}=saved.routeReturn;
@@ -465,6 +476,38 @@ function follow(){
   if(following)frameLot();
   invalidate();
 }
+function drawLotRoute(){
+  const s=lotStates[lot];
+  if(mode!=='overview'){
+    transportPath.visible=false;
+    lotPin.hidden=true;
+    return;
+  }
+  const points=remainingTransportPath(route,runs[lot],s);
+  let count=0;
+  for(let i=1;i<points.length;i++){
+    const [x,y,z]=points[i-1], [nextX,,nextZ]=points[i];
+    const dx=nextX-x,dz=nextZ-z;
+    const length=Math.hypot(dx,dz);
+    if(length<1e-7)continue;
+    routeSegment.position.set(x+dx/2,y,z+dz/2);
+    routeSegment.rotation.y=Math.atan2(dx,dz);
+    routeSegment.scale.z=length;
+    routeSegment.updateMatrix();
+    transportPath.setMatrixAt(count++,routeSegment.matrix);
+  }
+  transportPath.visible=count>0;
+  transportPath.count=count;
+  if(count)transportPath.instanceMatrix.needsUpdate=true;
+  camera.updateMatrixWorld();
+  point.set(s.packages?6.91:s.x,s.packages?1.67:4.48,s.packages?s.packageZ:s.z).project(camera);
+  const left=(point.x+1)*stage.clientWidth/2,top=(1-point.y)*stage.clientHeight/2;
+  lotPin.hidden=point.z<=-1||point.z>=1||left<52||left>stage.clientWidth-52||top<52||top>stage.clientHeight-8;
+  if(lotPin.hidden)return;
+  lotPin.style.left=Math.round(left)+'px';
+  lotPin.style.top=Math.round(top)+'px';
+  lotPin.hidden=false;
+}
 function draw(now){
   frame=0;
   if(disposed||contextLost||document.hidden||$('visit').open)return;
@@ -487,6 +530,7 @@ function draw(now){
     camera.position.add(point.copy(target).sub(orbit.target));
     orbit.target.copy(target);orbit.update();
   }
+  drawLotRoute();
   renderer.render(inspection?detailScene:scene,camera);
   stage.dataset.camera=camera.position.toArray().map(value=>value.toFixed(3)).join(',');
   stage.dataset.pods=lotStates.map(s=>s.x.toFixed(2)+','+s.z.toFixed(2)+','+s.lowering.toFixed(2)).join(';');
@@ -497,7 +541,7 @@ function draw(now){
   stage.dataset.drawCalls=String(renderer.info.render.calls);
   stage.dataset.triangles=String(renderer.info.render.triangles);
   stage.dataset.buffer=renderer.domElement.width+'x'+renderer.domElement.height;
-  if(now-lastText>220){updateText();lastText=now;}
+  if(now-lastText>220||activeVisit!==lotStates[lot].destinationIndex){updateText();lastText=now;}
   if(playing||pressed.size||touches.size||inspection&&inspection.opening<1)invalidate();
   if(!frame)lastFrame=0;
 }
@@ -543,6 +587,7 @@ function bind(){
     visit.showModal();
   };
   $('visit-close').onclick=()=>visit.close();
+  lotPin.onclick=()=>openInspection(lotStates[lot].destinationIndex,lotPin);
   $('close-tool').onclick=()=>closeInspection();
   const previous=$('route-prev'),next=$('route-next');
   previous.onclick=()=>advanceInspectionVisit(-1,previous,next);
@@ -667,6 +712,7 @@ function bind(){
   addEventListener('pagehide',event=>{
     if(event.persisted)return;
     disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();orbit.dispose();renderer.dispose();
+    transportPath.geometry.dispose();transportPath.material.dispose();transportPath.dispose();
   });
 }
 function start(){
@@ -689,6 +735,12 @@ function start(){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xd3e0e2,roughness:.84}));
   floor.rotation.x=-Math.PI/2;detailScene.add(floor);
   model=buildFab();scene.add(model.root);
+  const geometry=new THREE.BoxGeometry(.24,.032,1);
+  const material=new THREE.MeshBasicMaterial({color:0xffb84f,toneMapped:false});
+  transportPath=new THREE.InstancedMesh(geometry,material,5);
+  transportPath.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  transportPath.frustumCulled=false;
+  scene.add(transportPath);
   camera=new THREE.PerspectiveCamera(64,1,.07,170);
   orbit=new OrbitControls(camera,canvas);
   orbit.minDistance=3;orbit.maxDistance=95;orbit.maxPolarAngle=Math.PI*.49;

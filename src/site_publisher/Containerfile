@@ -1,0 +1,8 @@
+# Provide a digest-pinned Debian Bookworm-compatible base used by the Linux build.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends libarchive13 && rm -rf /var/lib/apt/lists/*
+COPY _build/native/release/build/main/main.exe /opt/site-publisher/publisher
+COPY web/ /opt/site-publisher/web/
+USER 1000:1000
+ENTRYPOINT ["/opt/site-publisher/publisher"]
