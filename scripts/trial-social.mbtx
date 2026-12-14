@@ -1,0 +1,201 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Reuse three already published questions, never a live private log.
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail(
+      "Set MOONTOWN_DISCOVERY_HOME and pass --live (up to 18 model calls, 20 with --probe)",
+    )
+  }
+  let repo = @fs.realpath(".")
+  let town = repo +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let book = repo +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
+  let claw = repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
+  let docs = repo + "/docs/project/"
+  let data = @fs.read_file(docs + "social-trial-inputs.json").text()
+  let inputs : Map[String, Array[String]] = @json.from_json(@json.parse(data))
+  guard @json.parse(@fs.read_file(docs + "learning-trial-results.json").text())
+    is Array(trials) &&
+    trials[4] is Array(rounds) &&
+    rounds[3] is Array(readings) else {
+    fail("Phase 4 results")
+  }
+  let ids = ["u2", "u3", "u5"]
+  let interests : Map[String, String] = Map([])
+  for entry in readings {
+    guard entry
+      is {
+        "reading": {
+          "book_id": String(id),
+          "reflection": { "question": String(q), .. },
+          ..
+        },
+        ..
+      } else {
+      fail("Reading")
+    }
+    if ids.contains(id) {
+      interests[id] = q
+    }
+  }
+  let protocol = ToJson::to_json(interests).stringify() + "\n" + data
+  let continuing = args.contains("--resume")
+  let tmp = if continuing {
+    @fs.realpath(args.last().unwrap())
+  } else {
+    @fs.realpath(@fs.tmpdir(prefix="town-social-"))
+  }
+  println(tmp)
+  let env = Map([
+    ("MOONTOWN_DISCOVERY_HOME", home),
+    ("MOONTOWN_SUITE_ROOT", tmp),
+    ("MOONSUITE_ROOT", tmp),
+    ("MOONTOWN_MOONBOOK_BIN", book),
+    ("MOONTOWN_MOONCLAW_BIN", claw),
+  ])
+  async fn run(args : Array[String]) -> String {
+    let result = @shell.Cmd(town, args, cwd=tmp, env~).output()
+    result.check()
+    result.stdout()
+  }
+  if !continuing {
+    @fs.write_file(tmp + "/protocol", protocol, create_mode=CreateNew)
+    ignore(run(["headless", "init"]))
+    ignore(run(["discovery", "open", "19"]))
+    for id in ids {
+      let path = tmp + "/books/" + id
+      @shell.Cmd(book, ["wiki", "init", path], cwd=tmp, env~).output().check()
+      let entry : Json = {
+        "book_id": id,
+        "workspace_root": path,
+        "title": id,
+        "purpose": "Neighborhood observations",
+      }
+      @fs.write_file(tmp + "/" + id + ".json", entry.stringify())
+      ignore(run(["headless", "book", "register", tmp + "/" + id + ".json"]))
+      @fs.write_file(path + "/raw/private.md", "UNSHARED-" + id)
+      @fs.write_file(path + "/raw/shared.md", "")
+      ignore(run(["discovery", "socialize", id, "raw/shared.md"]))
+    }
+  }
+  guard @fs.read_file(tmp + "/protocol").text() == protocol else {
+    fail("Protocol changed")
+  }
+  let status = ["discovery", "status"]
+  let groups = ["discovery", "groups"]
+  let tick = ["headless", "--with", "discovery", "daemon", "tick"]
+  let dir = tmp + "/.moonsuite/products/moontown/discovery"
+  let probe = args.contains("--probe")
+  let count = if probe { 4 } else { 3 }
+  for round in 0..<count {
+    let snapshot = tmp + "/round-\{round}.json"
+    if @fs.exists(snapshot) {
+      continue
+    }
+    if round == 3 {
+      // Added after the initial three rounds. Does the previous relationship
+      // alone cause u5 to invent a connection to the exhibition?
+      let material = "旧花圃的一张纸条上写着白玉兰初花，三月二十一日。没有注明年份和地点。"
+      if @json.parse(run(status)) is { "limit": 19, .. } {
+        ignore(run(["discovery", "budget", "21"]))
+      }
+      @fs.write_file(
+        tmp + "/books/u5/raw/shared.md",
+        material,
+        create_mode=CreateOrTruncate,
+      )
+    } else {
+      for id in ids {
+        let observation = "上次的疑问：" +
+          interests[id] +
+          "\n新观察：" +
+          inputs[id][round]
+        @fs.write_file(
+          tmp + "/books/" + id + "/raw/shared.md",
+          observation,
+          create_mode=CreateOrTruncate,
+        )
+      }
+    }
+    let mut settled = false
+    for _ in 0..<600 {
+      ignore(run(tick))
+      guard @json.parse(run(status)) is { "work": Array(work), .. } else {
+        fail("Bad journal")
+      }
+      let expected = if round == 3 { 10 } else { (round + 1) * 3 }
+      if work.filter(w => w is { "mode": "invite", .. }).length() == expected &&
+        work
+        .iter()
+        .all(w => !(w is { "stage": "running" | "queued" | "writing", .. })) {
+        settled = true
+        break
+      }
+      @async.sleep(450)
+    }
+    guard settled else { fail("Timeout") }
+    let before = run(status)
+    let result = run(groups)
+    for _ in 0..<4 {
+      ignore(run(tick))
+    }
+    guard run(status) == before && run(groups) == result else {
+      fail("Idle drift")
+    }
+    guard @json.parse(before) is { "work": Array(work), .. } else {
+      fail("Journal")
+    }
+    for w in work {
+      guard w
+        is {
+          "receiver": String(id),
+          "key": String(key),
+          "attempts": 1,
+          "stage": String(stage),
+          "receipt": String(receipt),
+          ..
+        } else {
+        fail("Replay")
+      }
+      let packet = @fs.read_file(dir + "/" + key + "/packet.json").text()
+      guard !packet.contains("UNSHARED-") else { fail("Private material") }
+      if stage != "review" {
+        println("\{stage} \{key}")
+        continue
+      }
+      let events = tmp + "/books/" + id + "/events"
+      let hits = @fs.readdir(events).filter(n => n.contains(key))
+      guard hits.length() == 1 &&
+        @json.parse(@fs.read_file(events + "/" + hits[0]).text())
+        is {
+          "book_id": String(owner),
+          "result_id": String(actual),
+          "evidence_id": String(evidence),
+          "requires_review": true,
+          "accepted": false,
+          "notify_town": false,
+          ..
+        } &&
+        owner == id &&
+        actual == key &&
+        evidence == receipt else {
+        fail("Missing review receipt")
+      }
+    }
+    @fs.write_file(snapshot, result, create_mode=CreateNew)
+    println("Round \{round+1} settled, \{work.length()} total tasks")
+  }
+}

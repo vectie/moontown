@@ -1,6 +1,6 @@
 # Headless MoonTown
 
-Headless core and Phase 4 discovery · 2026-12-14 · main
+Headless core and Phase 5 discovery · 2026-12-14 · main
 
 [Portfolio follow-up](moonsuite-lunanexus-inventory.md) · Luna Nexus is the full `luna*` family. References to LunaNexa below concern account and compute management only. Integrate the existing MoonFlow capability lifecycle before adding new scheduling mechanisms.
 
@@ -9,6 +9,8 @@ The companion [autonomous discovery proposal](moonsuite-autonomous-discovery.md)
 **Give MoonTown a lasting responsibility, close every screen, and come back to an outcome.** The operator should see what changed, the evidence, what happens next, and any decision that needs them. The town should also know when to do nothing.
 
 ## What runs today
+
+The [Phase 5 experiment](social-trial.md) lets Books choose who to invite, challenge a proposed test, decline, or stay quiet. `discovery socialize` enrolls a distinct shared page in conversations. `discovery groups` reconstructs candidate groups from repeated two-sided exchanges under active grants. Membership confers no authority or access. Existing circle members keep their original scope.
 
 The [Phase 4 experiment](learning-trial.md) follows a Book's own line of inquiry. `discovery learn` authorizes a private observation log. `discovery interests` shows its current question, tentative explanation, test and counterevidence. No private material enters the shared board. The discovery phase numbers track experiments separately from the migration table below.
 

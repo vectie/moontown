@@ -1,0 +1,198 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+/// Audit raw calls locally. Export only the public conversations and
+/// receipt references. No workspace paths, packet logs or provider state.
+async fn main {
+  let tmp = @fs.realpath(@env.args().last().unwrap())
+  let root = tmp + "/.moonsuite/products/moontown/discovery"
+  guard read(root + "/journal.json") is { "work": Array(work), .. } else {
+    fail("Missing journal")
+  }
+  let runs : Array[Json] = []
+  let seen : Set[String] = Set([])
+  for item in work {
+    guard item
+      is {
+        "mode": String(mode),
+        "attempts": 1,
+        "key": String(key),
+        "receiver": String(id),
+        "stage": String(stage),
+        "receipt": String(receipt),
+        ..
+      } &&
+      !seen.contains(key) else {
+      fail("Missing or duplicate run")
+    }
+    seen.insert(key)
+    let run = "run-oneoff-" + key
+    let dir = root + "/" + key
+    let job = dir + "/workspace/.moonsuite/products/moonclaw/jobs/" + run
+    guard read(dir + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json")
+      is {
+        "runs": [
+          {
+            "id": String(r),
+            "status": "Succeeded",
+            "attempt": 1,
+            "started_at": Number(start, ..),
+            "finished_at": Number(end, ..),
+            ..
+          },
+        ],
+        ..
+      } &&
+      r == run &&
+      read(job + "/result.json") is { "model": String(model), .. } &&
+      read(dir + "/packet.json") is { "request_text": String(prompt), .. } &&
+      read(job + "/input/observations.json") is Array(pages) &&
+      pages.length() == (if mode == "invite" { 3 } else { 2 }) &&
+      pages[0] is { "book_id": String(owner), .. } &&
+      owner == id else {
+      fail("Wrong sources or run")
+    }
+    let report = @fs.read_file(job + "/report.md").text().trim().to_owned()
+    let mut requests = 0
+    let mut answers = 0
+    for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
+      guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+        is { "event": { "desc": desc, .. }, .. } else {
+        continue
+      }
+      match desc {
+        { "msg": "UserMessage", "content": String(message), .. } => {
+          guard message.has_prefix(prompt) &&
+            !message.contains("UNSHARED-") &&
+            !message.contains("/books/") else {
+            fail("Context")
+          }
+          requests += 1
+        }
+        { "msg": "AssistantMessage", "content": String(answer), .. } => {
+          guard answer.trim() == report else { fail("Response") }
+          answers += 1
+        }
+        _ => ()
+      }
+    }
+    guard requests == 1 && answers == 1 else { fail("Model calls") }
+    let events = tmp + "/books/" + id + "/events"
+    let files = @fs.readdir(events).filter(n => n.contains(key))
+    if stage == "quiet" {
+      guard report == "PASS" && files.is_empty() else {
+        fail("Unexpected quiet write")
+      }
+    } else {
+      guard stage == "review" &&
+        files.length() == 1 &&
+        read(dir + "/exchange.json") == @json.parse(report) &&
+        read(events + "/" + files[0])
+        is {
+          "book_id": String(book),
+          "evidence_id": String(ev),
+          "accepted": false,
+          "requires_review": true,
+          "notify_town": false,
+          "result_id": String(actual),
+          "summary": String(summary),
+          "artifacts": [String(source), _, _],
+          ..
+        } &&
+        source == run &&
+        book == id &&
+        actual == key &&
+        ev == receipt &&
+        @json.parse(report)
+        is {
+          "question": String(q),
+          "challenge": String(c),
+          "experiment": String(e),
+          ..
+        } &&
+        summary.contains(q) &&
+        summary.contains(c) &&
+        summary.contains(e) else {
+        fail("Book event mismatch")
+      }
+    }
+    runs.push({
+      "key": key,
+      "book_id": id,
+      "mode": mode,
+      "stage": stage,
+      "receipt": receipt,
+      "model": model,
+      "duration_ms": end - start,
+    })
+  }
+  let rounds : Array[Json] = []
+  let mut total = 0
+  for n in 0..<4 {
+    let file = tmp + "/round-\{n}.json"
+    if !@fs.exists(file) {
+      break
+    }
+    guard read(file)
+      is { "links": links, "groups": groups, "exchanges": Array(all), .. } else {
+      fail("Snapshot")
+    }
+    let fresh : Array[Json] = []
+    for i in total..<all.length() {
+      let entry = all[i]
+      guard entry
+        is {
+          "invitation": String(a),
+          "response": String(b),
+          "proposal": proposal,
+          "reply": reply,
+          ..
+        } &&
+        seen.contains(a) &&
+        seen.contains(b) &&
+        read(root + "/" + a + "/exchange.json") == proposal &&
+        read(root + "/" + b + "/exchange.json") == reply &&
+        work
+        .iter()
+        .any(w => {
+          w is { "key": String(k), "response": String(v), .. } &&
+          k == a &&
+          v == b
+        }) &&
+        work
+        .iter()
+        .any(w => {
+          w is { "key": String(k), "parent": String(v), .. } && k == b && v == a
+        }) else {
+        fail("Unmatched exchange")
+      }
+      fresh.push(entry)
+    }
+    total = all.length()
+    rounds.push({
+      "round": n + 1,
+      "groups": groups,
+      "links": links,
+      "new_exchanges": fresh,
+    })
+  }
+  guard work
+    .filter(w => w is { "mode": "reply", "stage": "review", .. })
+    .length() ==
+    total else {
+    fail("Missing conversations")
+  }
+  let result : Json = { "rounds": rounds, "runs": runs }
+  println(result.stringify(indent=2))
+}

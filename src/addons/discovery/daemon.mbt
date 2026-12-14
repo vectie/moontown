@@ -172,13 +172,12 @@ async fn tick(root : String, catalog : String) -> Array[String] {
     }
     match item.stage {
       "queued" => {
-        // A stalled private reading must not prevent other Books from
-        // thinking. Keep one launch per tick, at most three independent
-        // readers, and preserve the existing serial collaboration path.
+        // One launch per tick. Up to three independent readers, with
+        // the original pair and circle workflows remaining serial.
         if state.paused ||
           i >= state.limit ||
           reading >= 3 ||
-          (reading > 0 && item.mode != "learn") {
+          (reading > 0 && !independent(item.mode)) {
           continue
         }
         next = launch(dir, item)
@@ -222,6 +221,9 @@ async fn tick(root : String, catalog : String) -> Array[String] {
     if next.stage == "review" && next.mode == "seek" {
       next = { ..next, response: Some(challenge(root, state, next)), }
     }
+    if next.stage == "review" && next.mode == "invite" {
+      next = { ..next, response: Some(request_reply(root, state, next)), }
+    }
     if next.stage == "review" && next.mode == "learn" {
       let learners = state.learners.unwrap()
       let learner = learners[next.receiver]
@@ -234,7 +236,7 @@ async fn tick(root : String, catalog : String) -> Array[String] {
       changes.push(next.key + " " + next.receiver + " " + next.stage)
     }
     if next.stage == "running" {
-      if item.stage == "queued" || item.mode != "learn" {
+      if item.stage == "queued" || !independent(item.mode) {
         break
       }
     } else if item.stage == "running" {
@@ -284,7 +286,7 @@ pub async fn command(args : Array[String]) -> String {
       )
       "Discovery circle opened"
     }
-    ["join", ..] | ["leave", ..] => {
+    ["join" | "socialize" | "leave", ..] => {
       guard args.length() >= 2 else { fail("Specify a registered Book") }
       membership(root, @moonbook.default_catalog_path(), args)
       "Updated discovery membership for " + args[1]
@@ -294,11 +296,19 @@ pub async fn command(args : Array[String]) -> String {
       let current = board(state, @moonbook.default_catalog_path())
       let response : Json = {
         "active": current.pages.map(o => o.book_id),
+        "social": social_pages(state, current.pages).map(o => o.book_id),
         "unavailable": current.unavailable,
       }
       response.stringify()
     }
     ["findings"] => findings(root, load(root)).stringify(indent=2)
+    ["groups"] => {
+      let state = load(root)
+      let current = board(state, @moonbook.default_catalog_path())
+      groups(root, state, social_pages(state, current.pages)).stringify(
+        indent=2,
+      )
+    }
     ["enable", file, amount] => {
       guard @fs.exists(snapshot) else { fail("Initialize headless first") }
       let pair : Array[Keeper] = @json.from_json(
@@ -352,7 +362,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
       )
   }
 }

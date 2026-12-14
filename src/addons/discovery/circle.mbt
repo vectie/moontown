@@ -15,7 +15,7 @@ async fn membership(
   }
   let id = args[1]
   match args {
-    ["join", _, source] | ["join", _, source, _] => {
+    ["join" | "socialize", _, source] | ["join" | "socialize", _, source, _] => {
       guard !expiry.contains(id) && state.keepers.length() < 8 else {
         fail("Already enrolled or this circle has eight Books")
       }
@@ -45,7 +45,13 @@ async fn membership(
         book_id: id,
         workspace_root: entry.workspace_root,
         source,
-        share_with: "@circle",
+        // Rejoining starts a new relationship history. No earlier packet
+        // can have been scheduled at or after this journal position.
+        share_with: if args[0] == "socialize" {
+          "@social/" + state.work.length().to_string()
+        } else {
+          "@circle"
+        },
       }
       ignore(read_page(keeper, entries, 4096))
       state.keepers.push(keeper)
@@ -66,7 +72,10 @@ async fn membership(
       expiry.remove(id)
       save(root, { ..state, keepers, last, })
     }
-    _ => fail("Use join <book-id> <raw/page> [until-ms] or leave <book-id>")
+    _ =>
+      fail(
+        "Use join or socialize <book-id> <raw/page> [until-ms] or leave <book-id>",
+      )
   }
 }
 
@@ -89,7 +98,7 @@ async fn board(state : Journal, catalog : String) -> Board {
     let id = keeper.book_id
     guard expiry.get(id) is Some(until) &&
       (until == 0L || until > @env.now().reinterpret_as_int64()) &&
-      keeper.share_with == "@circle" else {
+      (keeper.share_with == "@circle" || keeper.social()) else {
       unavailable.push(id)
       continue
     }
@@ -164,6 +173,7 @@ fn circle_key(
   inquiry : Inquiry,
   mode : String,
   keepers : Array[Keeper],
+  parent~ : String? = None,
 ) -> String raise {
   let grants : Array[Keeper] = []
   for item in inquiry.observations {
@@ -172,9 +182,15 @@ fn circle_key(
     }
     grants.push(k)
   }
+  let kind = if mode == "reply" {
+    guard parent is Some(key) else { fail("Missing invitation") }
+    "reply/" + key
+  } else {
+    mode
+  }
   "circle-" +
   digest(
-    ToJson::to_json(("discovery-circle-v1", mode, grants, inquiry)).stringify(),
+    ToJson::to_json(("discovery-circle-v1", kind, grants, inquiry)).stringify(),
   )
 }
 
@@ -188,7 +204,7 @@ async fn enqueue(
   parent~ : String? = None,
 ) -> String {
   let key = if state.circle is Some(_) {
-    circle_key(inquiry, mode, state.keepers)
+    circle_key(inquiry, mode, state.keepers, parent~)
   } else {
     inquiry.key(state.keepers)
   }
@@ -216,7 +232,14 @@ async fn schedule_circle(
   state : Journal,
   pages : Array[Observation],
 ) -> Unit {
-  let pending = circle_branches(state, pages)
+  let social = social_pages(state, pages)
+  if !social.is_empty() {
+    schedule_social(root, state, social)
+  }
+  let pending = circle_branches(
+    state,
+    pages.filter(o => !social.iter().any(s => s.book_id == o.book_id)),
+  )
   if pending.is_empty() {
     return
   }
@@ -311,12 +334,18 @@ async fn current_grants(
   .all(o => {
     pages
     .iter()
-    .any(p => p.book_id == o.book_id && p.path == o.path && p.sha256 == o.sha256)
+    .any(p => {
+      p.book_id == o.book_id &&
+      p.path == o.path &&
+      p.sha256 == o.sha256 &&
+      p.text == o.text
+    })
   }) &&
   circle_key(
     { receiver: work.receiver, observations, },
     work.mode,
     state.keepers,
+    parent=work.parent,
   ) ==
   work.key
 }

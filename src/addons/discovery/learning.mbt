@@ -159,6 +159,12 @@ async fn authorized(
   pages : Array[Observation],
   personal : Map[String, Observation],
 ) -> Bool {
+  if work.mode == "reply" {
+    guard state.work.iter().find_first(w => work.answers(w)) is Some(parent) &&
+      current_grants(dir + "/../" + parent.key, state, parent, pages) else {
+      return false
+    }
+  }
   if work.mode != "learn" {
     return current_grants(dir, state, work, pages)
   }

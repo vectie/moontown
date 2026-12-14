@@ -1,5 +1,10 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Invitations and provisional groups
+
+- [Phase 5 runbook and trial](social-trial.md). Two reciprocal invitations over one pair of pages are one observation of cooperation. Include the invitation ID in reply identity, but ignore direction, unrelated Books and surrounding whitespace when counting repeat evidence. A decline resets the link. A quiet reading cannot cast a vote.
+- Keep ordinary circle grants, opt-in conversations and personal logs separate. Verify the invitation is still authorized before dispatching its reply. After completion, count history under both original participant grants, even as their source pages change. A fresh enrollment must not revive the previous grant's links.
+
 ## 2026-12-14 · Personal inquiry
 
 - [Phase 4 runbook and controlled trials](learning-trial.md). A short history alone still yielded five near-identical questions. Preserve an untested interest separately from the latest explanation. Keep material from private logs out of circle grants and peer jobs. A new receipt may advance its own parent only.

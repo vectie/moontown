@@ -1,0 +1,492 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "groups": [],
+      "links": [],
+      "new_exchanges": [
+        {
+          "sender": "u2",
+          "receiver": "u3",
+          "revision": "9d3d697078b69e1d2c5bb0a3f30137474c2e5b759fd8a41a34e3d3bffef6a246",
+          "invitation": "circle-f175303c224da2cfb31caad28503f39004e6fa378284292143b8d5801cde8c60",
+          "response": "circle-c011c72e9d3bf0f054b1bb66270f5f67e367fa7b7e210ec85f4b1e2989517662",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u3",
+            "own": "有人称看见勾便以为整组全部交齐",
+            "other": "有人回到登记成功页就离开",
+            "question": "明示绿勾只代表登记成功后，切页找录音是否仍会让知道须另交音频的人返回登记页却不提交？",
+            "challenge": "有人可能知道还须交件，却在切页后找不到交件表；回到登记页就离开，不等于误以为已经交齐。",
+            "experiment": "匿名演练随机组合明示或原提示、同页或切页取音频，记录返回、提交和离场时是否自认交齐。明示减少误判和漏交则支持误读；免切页减少漏交但不改判断则支持操作摩擦。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u2",
+            "own": "有人回到登记成功页就离开",
+            "other": "有人称看见勾便以为整组全部交齐",
+            "question": "绿勾提示不变、取录音仍须切页时，缩短返回交件表的路径，能否减少漏交而不改变人们对是否交齐的判断？",
+            "challenge": "自述误读绿勾的人未必就是返回即离开的人；后者也可能知道还须交音频，却找不到交件表。",
+            "experiment": "匿名演练固定绿勾和切页，随机让同名入口直达交件表或经列表；记录重开和提交，离场再问完成了哪步。直达减少漏交但不减少误判，支持导航摩擦；若重开增加却仍漏交，且漏交者多自认交齐，则优先检验误读。"
+          }
+        },
+        {
+          "sender": "u3",
+          "receiver": "u2",
+          "revision": "9d3d697078b69e1d2c5bb0a3f30137474c2e5b759fd8a41a34e3d3bffef6a246",
+          "invitation": "circle-4c23202e9230d00f04dff590533f621aba9f8b30686bc331f2bf73cf34dc8689",
+          "response": "circle-301c3059080458221eac438273005df9f4e0ee18970d1842fd318c72916f6460",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u2",
+            "own": "要求切页去找录音，有人回到登记成功页就离开",
+            "other": "有人称看见勾便以为整组全部交齐",
+            "question": "若本展必须另交音频，在登记绿勾旁写明「音频尚未提交」后，切页找录音仍会提高未交率吗？",
+            "challenge": "回到成功页就离开未必是因为切页麻烦；即使不用切页，绿勾也可能让人误以为已交齐。",
+            "experiment": "匿名演练，音频必交；随机分四组：同页或切页找录音，绿勾旁有或无待交提示。记离页、返回、未交，事后问是否以为已交齐。明示后切页仍增未交，支持切页成本；仅提示减少误认和未交，则改判为误读。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u3",
+            "own": "有人称看见勾便以为整组全部交齐",
+            "other": "交件表要求切页去找录音，有人回到登记成功页就离开",
+            "question": "同样切页找录音，返回时再看到登记绿勾，会不会让人误以为音频也已交齐？",
+            "challenge": "两份观察没把误认和退出对应到同一人。绿勾也可能只是让人觉得可以离开，并未改变他们对交件状态的判断。",
+            "experiment": "匿名演练，音频必交，登记均见绿勾，切页路径相同。返回页随机保留绿勾或换等醒目圆点，文案按钮不变。记未交，反馈前问是否以为音频已交。两者同升支持误读；仅未交升则改查结束暗示。"
+          }
+        },
+        {
+          "sender": "u5",
+          "receiver": "u2",
+          "revision": "b5e25c511d2541b99af49c03ce2914504f362bb6526b208dbef22f57cf42df8e",
+          "invitation": "circle-545b0da76156f91fac4488443db64223f8c09c0a511c7fa30144c9cd0c537229",
+          "response": "circle-67f3258f70ac71ebb6a8895a93437ef46cfe22cf3ddb8632a0cce99e59a1ea3b",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u2",
+            "own": "有组收到回执但仍有音频未交",
+            "other": "有人称看见勾便以为整组全部交齐",
+            "question": "预列件数相同的组里，澄清绿勾只代表登记，会缩小实交到入单的组数与件数降幅差，还是只减少实交前的漏交？",
+            "challenge": "若没能入单的多是单件组，而多件组往往整组入单，即使没人误判，组数降幅也可能大于件数降幅。",
+            "experiment": "按预列件数分层随机发等长提示卡，仅一版明示绿勾后仍须逐件交。统一入单规则，匿名测误判，核对预列、实交、入单各阶段的组数与件数。若误判和漏交减少而后段降幅差不变，就削弱误判对后段差异的解释。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u5",
+            "own": "有人称看见勾便以为整组全部交齐",
+            "other": "有组收到回执但仍有音频未交",
+            "question": "同一展的多件组中，澄清绿勾能减少一件未交的情况，还是在首件回执上列明余件更能减少漏交？",
+            "challenge": "漏交可能发生在收到首件回执后，也可能是余件尚未备好，不能都归因于绿勾。提示若改变实交组的构成，后段降幅差也可能随之改变。",
+            "experiment": "登记时按组随机发等长卡，有无绿勾释义；发首件回执时独立随机列不列余件。按预列清单核对；若释义未明显减少零交，而列余件减少了首件后的漏交，就优先改回执。"
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "groups": [
+        [
+          "u2",
+          "u3",
+          "u5"
+        ]
+      ],
+      "links": [
+        {
+          "members": [
+            "u2",
+            "u3"
+          ],
+          "rounds": 2
+        },
+        {
+          "members": [
+            "u2",
+            "u5"
+          ],
+          "rounds": 2
+        }
+      ],
+      "new_exchanges": [
+        {
+          "sender": "u2",
+          "receiver": "u3",
+          "revision": "cf6bc927f9073bbb2ba37c243dbd13bc7a8b2322f1d10c79832ac7e561fd704d",
+          "invitation": "circle-1dee07bed11c21c3461d33bd894a02f044d801aa75e1992ac8f5f688f8fa4ea5",
+          "response": "circle-5e5a8e4df4cd876e44df6d9c3dbcea434b21b81c4d99274241edcb69219b2ae8",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u3",
+            "own": "能复述流程的人多了，后台收到的首件数相近。",
+            "other": "我能给每次演练一张可跨页面使用的临时纸签。",
+            "question": "把切页返回、重开、实交和自报余件逐人对上后，交件提示和直达入口分别能减少哪类漏交？",
+            "challenge": "能复述流程的人未必就是返回后没交的人；后者可能知道还欠音频，却找不到交件表。",
+            "experiment": "随机组合有无提示、入口直达或经列表；用纸签串联返回、重开和实交，离场问余件。若直达减少漏交但不减少误报零，偏向导航障碍；若同一路径下提示同时减少两者，偏向误读。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u2",
+            "own": "切页后回到登记成功页的人未必退出，有人重新打开表单提交。",
+            "other": "能复述流程的人多了，后台收到的首件数相近。",
+            "question": "交件提示相同时，切页返回者漏交首件，主要是卡在重找表单，还是打开表单后仍未交件？",
+            "challenge": "直达按钮本身也可能提醒交件；如果两组按钮文案不同，即使直达组交得更多，也不能归因于路径缩短。",
+            "experiment": "统一提示和按钮文案，返回时随机分配直达或经列表，用纸签关联每人的重开与限时首交。若直达只增重开不增首交，转查打开后的障碍；若两者都增，支持重找入口是瓶颈。"
+          }
+        },
+        {
+          "sender": "u3",
+          "receiver": "u2",
+          "revision": "cf6bc927f9073bbb2ba37c243dbd13bc7a8b2322f1d10c79832ac7e561fd704d",
+          "invitation": "circle-e66ce915c00b096609d853336d24794bf1bb16dce250315e914aaf6bcca166a1",
+          "response": "circle-eb8fedffe4fee8a53de832be1c0ed627ade5200eac9fdeb8eec22d920d49f543",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u2",
+            "own": "记录只能认出一次打开，重开会另计一次。我能给每次演练一张可跨页面使用的临时纸签。",
+            "other": "我能分别记录登记和每次交件后自报的剩余件数。",
+            "question": "按人合并重开后，若切页仍提高必交音频的漏交率，差异主要出在误以为已交，还是知道未交却没交？",
+            "challenge": "重开补交可能被按次记录误算为退出。即使按人仍有差异，返回表单的麻烦也可能让知道欠件的人放弃，无须误认。",
+            "experiment": "音频必交，随机同页或切页查同一资料，文案不变。用纸签串联重开和实交，到时先问还欠几件、音频是否已交，再反馈。只多误认已交的漏交支持误读；只多知欠的漏交转查返回障碍；仅按次有差则查计次。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u3",
+            "own": "能复述流程的人多了，后台收到的首件数相近。",
+            "other": "切页后回到登记成功页的人未必退出，有人重新打开表单提交。",
+            "question": "用纸签合并重开记录后，对切页者，显示音频实收状态和缩短返表路径，哪种更能减少必交音频漏交？",
+            "challenge": "截止前追问欠件本身可能提醒补交；能复述流程不等于知道音频是否已交，状态提示有效也可能只是唤起注意。",
+            "experiment": "同样切页，随机交叉有无实收状态、同文案按钮直返或多一步返。截止前不追问，按纸签核对实交。仅直返降漏交则优先查返回障碍；仅状态有效则优先改反馈，但不判定误认。"
+          }
+        },
+        {
+          "sender": "u5",
+          "receiver": "u2",
+          "revision": "68735ec1504686d6bb2178dd4a31f9be8b9e929301a1c285bd7bc57707ca740d",
+          "invitation": "circle-945d3733b5b63904e65e7d629b00ad234b010d616a403f41931b5413558e93d3",
+          "response": "circle-02c7adc6b9878a03da7fa4e9a4efe5914291546e9a183ad9cdc0225f5ce663ac",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u2",
+            "own": "少数交件回执实际是同一录音重交",
+            "other": "我能分别记录登记和每次交件后自报的剩余件数",
+            "question": "按报件数分层并去重后，从实交到入单，件数降幅还比组数小吗？首件后少报已备未交的余件，能解释这项差异吗？",
+            "challenge": "自报无余件可能只是没把尚未备好的作品算进去；重交会虚增实交件数，而入单限额也可能造成真实的降幅差。",
+            "experiment": "模拟展预列作品和备妥状态，逐件编号；首件回执随机列或不列余件，记自报余数。按报件数分层核对实交与入单：若去重后差消失，改判为重交计数偏差；若列余件只减少漏交而降幅差仍在，转查入单规则。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u5",
+            "own": "能复述流程的人多了，后台收到的首件数相近",
+            "other": "缺件集中在报多件的组；少数交件回执实际是同一录音重交",
+            "question": "流程提示没有明显增加首件，是否仍能减少多件组在首件后误以为全组交齐、漏交已备余件的情况？",
+            "challenge": "少报余件不等于误以为交齐：有人可能知道还要交，却嫌逐件上传麻烦而主动放弃。漏交也不能直接解释实交后的入单差异。",
+            "experiment": "预备多件并编号，首件后独立随机分配逐件交件说明和简化上传，记自报余数与去重实交。若仅说明减少少报和漏交，支持误判交齐；若仅简化减少漏交，改判为上传负担。"
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "groups": [
+        [
+          "u2",
+          "u3",
+          "u5"
+        ]
+      ],
+      "links": [
+        {
+          "members": [
+            "u2",
+            "u3"
+          ],
+          "rounds": 3
+        },
+        {
+          "members": [
+            "u2",
+            "u5"
+          ],
+          "rounds": 2
+        }
+      ],
+      "new_exchanges": [
+        {
+          "sender": "u2",
+          "receiver": "u3",
+          "revision": "42836af79464b1575ea759c285d77cb7ff2c208c2cbf50426c22ce161d07b4b5",
+          "invitation": "circle-4ca9ebd4b0fc92aae696365f387584a3bdb3bb612e41b7abd8f40e7a040ecfb0",
+          "response": "circle-4b7effd1a19a9d9229523a0b1a60d5be4dc74522cb12eba0151b7e7b7623cc45",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u3",
+            "own": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+            "other": "但交第二件时有些人被带回已收第一页。",
+            "question": "登记时已明示要交两件，若重开直接回到未交的第二件，逐件回执还能减少漏交吗？",
+            "challenge": "逐件回执未必纠正了“已经交齐”的误解，可能只是让人被带回已收页时意识到还要继续。",
+            "experiment": "预定交两件者首交后随机分四组：等时逐件或通用回执，重开回已收页或未交页。按钮同文案，核对限时第二件实收。直达后回执仍有效，支持独立提示作用；仅回已收页时有效，改判为回执补偿错页。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u2",
+            "own": "但交第二件时有些人被带回已收第一页。",
+            "other": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+            "question": "重开落在已收页时，漏交是因为没意识到还欠第二件，还是知道欠件却找不到继续入口？",
+            "challenge": "被带回已收页不等于误以为交齐。即使两版回执停留一样久，也不能排除参与者知道欠件却卡在找入口这一步。",
+            "experiment": "重开均回已收页，随机交叉等时逐件/通用回执与醒目/普通入口。另抽样测欠件判断，其余记第二件实收。仅入口增实收则转向找路解释；若逐件回执提高判断准确率且入口醒目时仍增实收，则支持状态解释。"
+          }
+        },
+        {
+          "sender": "u3",
+          "receiver": "u2",
+          "revision": "42836af79464b1575ea759c285d77cb7ff2c208c2cbf50426c22ce161d07b4b5",
+          "invitation": "circle-b32e80dd41eda81ed2bc7467a466e936d29411afbadbfe933d134345bbd53805",
+          "response": "circle-e28e9a7f07bdb4fdf6be4da3cf35c4ef730f7aa57c56e183b45beba9955a2dea",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u2",
+            "own": "但交第二件时有些人被带回已收第一页",
+            "other": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长",
+            "question": "首件实收后切页，逐件状态提示是只在回到已收页时减少第二件漏交，还是直接回到续交页也有帮助？",
+            "challenge": "逐件提示即使等时也可能更醒目，只是提醒继续交；回到已收页也可能只是多走一步，不代表有人误认第二件已交。",
+            "experiment": "预定交两件者首件实收后统一切页，随机回首件页或续交页，交叉给等时同版式的逐件状态或通用提醒。截止前不追问，纸签核实第二件；仅回首件页时状态有效则支持补偿解释，续交页也有效则支持独立作用。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u3",
+            "own": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长",
+            "other": "交第二件时有些人被带回已收第一页",
+            "question": "两页的续交入口一样好找时，逐件状态能否减少回到首件页的人误以为第二件已收，并降低实际漏交？",
+            "challenge": "即使只在首件页减少漏交，也不等于纠正了误判：逐件列表可能只是让本来就知道第二件没交的人想起继续交。",
+            "experiment": "随机交叉落页与提示（逐件状态或核对提醒），等时同版、同位一键续交。另抽样在操作前测误认，主样本截止后用纸签核实漏交。若仅首件页的误认和漏交都下降，支持纠错；只降漏交则不归因于纠错。"
+          }
+        },
+        {
+          "sender": "u5",
+          "receiver": "u3",
+          "revision": "d72fb44df949209b3d4c7ca9994bcac9719ae093633d28f4cfb6afd127d2bfff",
+          "invitation": "circle-29875535d8e5dbf2962dcb73bbf8525b28bfeb21cf6121e76f3b144e543e7049",
+          "response": "circle-c8e50d140c94423d95f123849fb07fec5715a7670a392fb2852ac993a1bc7012",
+          "proposal": {
+            "decision": "invite",
+            "peer": "u3",
+            "own": "漏交第二件和重复交第一件都存在。有些人先试交一件才临时决定再加一件。",
+            "other": "但交第二件时有些人被带回已收第一页。",
+            "question": "在预先计划交多件的组占比相近时，切页后回到待交页能否减少计划内第二件的漏交，并改变去重实交到入单的件数与组数降幅差？",
+            "challenge": "回到已收页可能只增加重交；知晓还要交的人也可能主动放弃。即使第二件实交增加，入单降幅差仍可能来自每组限额。",
+            "experiment": "按计划件数分层，首件后统一切页，随机回已收页或待交页。按编号去重，同规则入单。若计划内第二件实交率不升，不支持回错页致漏交；若实交率升而件、组降幅差不变，则不能用它解释降幅差。"
+          },
+          "reply": {
+            "decision": "join",
+            "peer": "u5",
+            "own": "但交第二件时有些人被带回已收第一页。",
+            "other": "漏交第二件和重复交第一件都存在。有些人先试交一件才临时决定再加一件。",
+            "question": "续交提示相同时，恢复待交页能挽回原定第二件，还是只减少首件重交？",
+            "challenge": "回到已收页可能只诱发重交；待交页即使多收了作品，也可能是提示促成临时加件，并非挽回原定第二件。",
+            "experiment": "首件前记计划；自然切页返回时随机落到已收页、已收页加续交提示、待交页加同样提示。按编号分计重交、原定第二件和临时加件；若只有加提示就能同幅提高原定第二件实交率，不归因于恢复位置。"
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "groups": [
+        [
+          "u2",
+          "u3",
+          "u5"
+        ]
+      ],
+      "links": [
+        {
+          "members": [
+            "u2",
+            "u3"
+          ],
+          "rounds": 3
+        },
+        {
+          "members": [
+            "u2",
+            "u5"
+          ],
+          "rounds": 2
+        }
+      ],
+      "new_exchanges": []
+    }
+  ],
+  "runs": [
+    {
+      "key": "circle-f175303c224da2cfb31caad28503f39004e6fa378284292143b8d5801cde8c60",
+      "book_id": "u2",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-f175303c224da2cfb31caad28503f39004e6fa378284292143b8d5801cde8c60-1955805701",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 13538
+    },
+    {
+      "key": "circle-4c23202e9230d00f04dff590533f621aba9f8b30686bc331f2bf73cf34dc8689",
+      "book_id": "u3",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-4c23202e9230d00f04dff590533f621aba9f8b30686bc331f2bf73cf34dc8689-1955809082",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 16585
+    },
+    {
+      "key": "circle-545b0da76156f91fac4488443db64223f8c09c0a511c7fa30144c9cd0c537229",
+      "book_id": "u5",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-545b0da76156f91fac4488443db64223f8c09c0a511c7fa30144c9cd0c537229-1955816792",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 23654
+    },
+    {
+      "key": "circle-c011c72e9d3bf0f054b1bb66270f5f67e367fa7b7e210ec85f4b1e2989517662",
+      "book_id": "u3",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-c011c72e9d3bf0f054b1bb66270f5f67e367fa7b7e210ec85f4b1e2989517662-1955824508",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 17864
+    },
+    {
+      "key": "circle-301c3059080458221eac438273005df9f4e0ee18970d1842fd318c72916f6460",
+      "book_id": "u2",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-301c3059080458221eac438273005df9f4e0ee18970d1842fd318c72916f6460-1955828814",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 19147
+    },
+    {
+      "key": "circle-67f3258f70ac71ebb6a8895a93437ef46cfe22cf3ddb8632a0cce99e59a1ea3b",
+      "book_id": "u2",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-67f3258f70ac71ebb6a8895a93437ef46cfe22cf3ddb8632a0cce99e59a1ea3b-1955837881",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 20046
+    },
+    {
+      "key": "circle-1dee07bed11c21c3461d33bd894a02f044d801aa75e1992ac8f5f688f8fa4ea5",
+      "book_id": "u2",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-1dee07bed11c21c3461d33bd894a02f044d801aa75e1992ac8f5f688f8fa4ea5-1955856777",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 18321
+    },
+    {
+      "key": "circle-e66ce915c00b096609d853336d24794bf1bb16dce250315e914aaf6bcca166a1",
+      "book_id": "u3",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-e66ce915c00b096609d853336d24794bf1bb16dce250315e914aaf6bcca166a1-1955860632",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 21841
+    },
+    {
+      "key": "circle-945d3733b5b63904e65e7d629b00ad234b010d616a403f41931b5413558e93d3",
+      "book_id": "u5",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-945d3733b5b63904e65e7d629b00ad234b010d616a403f41931b5413558e93d3-1955862561",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 23290
+    },
+    {
+      "key": "circle-5e5a8e4df4cd876e44df6d9c3dbcea434b21b81c4d99274241edcb69219b2ae8",
+      "book_id": "u3",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-5e5a8e4df4cd876e44df6d9c3dbcea434b21b81c4d99274241edcb69219b2ae8-1955871301",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 13736
+    },
+    {
+      "key": "circle-eb8fedffe4fee8a53de832be1c0ed627ade5200eac9fdeb8eec22d920d49f543",
+      "book_id": "u2",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-eb8fedffe4fee8a53de832be1c0ed627ade5200eac9fdeb8eec22d920d49f543-1955878474",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 16983
+    },
+    {
+      "key": "circle-02c7adc6b9878a03da7fa4e9a4efe5914291546e9a183ad9cdc0225f5ce663ac",
+      "book_id": "u2",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-02c7adc6b9878a03da7fa4e9a4efe5914291546e9a183ad9cdc0225f5ce663ac-1955879915",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 16727
+    },
+    {
+      "key": "circle-4ca9ebd4b0fc92aae696365f387584a3bdb3bb612e41b7abd8f40e7a040ecfb0",
+      "book_id": "u2",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-4ca9ebd4b0fc92aae696365f387584a3bdb3bb612e41b7abd8f40e7a040ecfb0-1955894945",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 14585
+    },
+    {
+      "key": "circle-b32e80dd41eda81ed2bc7467a466e936d29411afbadbfe933d134345bbd53805",
+      "book_id": "u3",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-b32e80dd41eda81ed2bc7467a466e936d29411afbadbfe933d134345bbd53805-1955894960",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 14283
+    },
+    {
+      "key": "circle-29875535d8e5dbf2962dcb73bbf8525b28bfeb21cf6121e76f3b144e543e7049",
+      "book_id": "u5",
+      "mode": "invite",
+      "stage": "review",
+      "receipt": "EV-circle-29875535d8e5dbf2962dcb73bbf8525b28bfeb21cf6121e76f3b144e543e7049-1955901230",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 20104
+    },
+    {
+      "key": "circle-4b7effd1a19a9d9229523a0b1a60d5be4dc74522cb12eba0151b7e7b7623cc45",
+      "book_id": "u3",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-4b7effd1a19a9d9229523a0b1a60d5be4dc74522cb12eba0151b7e7b7623cc45-1955911874",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 15961
+    },
+    {
+      "key": "circle-e28e9a7f07bdb4fdf6be4da3cf35c4ef730f7aa57c56e183b45beba9955a2dea",
+      "book_id": "u2",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-e28e9a7f07bdb4fdf6be4da3cf35c4ef730f7aa57c56e183b45beba9955a2dea-1955919595",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 23379
+    },
+    {
+      "key": "circle-c8e50d140c94423d95f123849fb07fec5715a7670a392fb2852ac993a1bc7012",
+      "book_id": "u3",
+      "mode": "reply",
+      "stage": "review",
+      "receipt": "EV-circle-c8e50d140c94423d95f123849fb07fec5715a7670a392fb2852ac993a1bc7012-1955921996",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 19737
+    },
+    {
+      "key": "circle-0c11e90d5bd200f7cbd0a7e4636de52615a2349af446d2c9df68a70a6fc7747c",
+      "book_id": "u5",
+      "mode": "invite",
+      "stage": "quiet",
+      "receipt": "run-oneoff-circle-0c11e90d5bd200f7cbd0a7e4636de52615a2349af446d2c9df68a70a6fc7747c",
+      "model": "moongate/gpt-6.2-sol",
+      "duration_ms": 5384
+    }
+  ]
+}
