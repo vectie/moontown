@@ -1,0 +1,278 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Release only the question drafts of the synthetic Phase 7 Books to a
+/// closed local circle. No production log, general publish or group grant.
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Use --live [--cold] <phase7 trial> (up to nine calls)")
+  }
+  let tmp = @fs.realpath(args.last().unwrap())
+  let fixture = @fs.read_file("docs/project/phase7-inputs.json").text()
+  guard @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + fixture)
+    is Some(endpoint) &&
+    @json.parse(fixture)
+    is { "histories": Array(histories), "common": [_, String(material)], .. } else {
+    fail("Wrong fixture")
+  }
+  let cold = args.contains("--cold")
+  let n = if cold { 1 } else { 7 }
+  let cwd = tmp + "/forum-\{n}"
+  let root = cwd + "/.moonsuite/products/moontown/discovery"
+  let books = tmp + (if cold { "/control-1" } else { "/books" })
+  let base = @fs.realpath(".")
+  let env = Map([
+    ("MOONTOWN_DISCOVERY_HOME", home),
+    ("MOONTOWN_SUITE_ROOT", cwd),
+    ("MOONSUITE_ROOT", cwd),
+    (
+      "MOONTOWN_MOONCLAW_BIN",
+      base + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe",
+    ),
+    (
+      "MOONTOWN_MOONBOOK_BIN",
+      base +
+      "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe",
+    ),
+  ])
+  async fn run(argv : Array[String]) -> String {
+    let p = @shell.Cmd(
+      base + "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe",
+      argv,
+      cwd~,
+      env~,
+    ).output()
+    p.check()
+    p.stdout()
+  }
+  let expected = read(tmp + "/round-\{n}.json")
+  let interests = ["discovery", "interests"]
+  let ids = ["u1", "u2", "u5"]
+  let tick = ["headless", "--with", "discovery", "daemon", "tick"]
+  let status = ["discovery", "status"]
+  if !@fs.exists(cwd) {
+    @fs.mkdir(cwd)
+    ignore(run(["headless", "init"]))
+    ignore(run(["discovery", "open", "9"]))
+    for id in ids {
+      guard @fs.realpath(books + "/" + id) == books + "/" + id &&
+        @fs.read_file(books + "/" + id + "/raw/other.md").text() ==
+        "UNSHARED-" + id &&
+        read(tmp + "/town-\{n}/" + id + ".json")
+        is { "workspace_root": String(bound), .. } &&
+        bound == books + "/" + id else {
+        fail("Unknown participant")
+      }
+      ignore(
+        run(["headless", "book", "register", tmp + "/town-\{n}/" + id + ".json"]),
+      )
+      ignore(run(["discovery", "learn", id, "raw/log.md", "--memory"]))
+    }
+    ignore(run(tick))
+    guard @json.parse(run(interests)) == expected &&
+      @json.parse(run(status)) is { "work": [], .. } else {
+      fail("Recall")
+    }
+    for id in ids {
+      let draft = run(["discovery", "question", id]).trim().to_owned()
+      guard !draft.contains("UNSHARED-") &&
+        !draft.contains("短期感受") &&
+        !draft.contains("行为记录") else {
+        fail("Leak")
+      }
+      for h in histories {
+        guard h is Array(lines) else { fail("Training") }
+        for s in lines {
+          if s is String(t) && draft.contains(t) {
+            fail("History in question")
+          }
+        }
+      }
+      @fs.write_file(
+        books + "/" + id + "/raw/proposal.md",
+        material + "\n" + draft,
+        create_mode=CreateNew,
+      )
+      ignore(run(["discovery", "join", id, "raw/proposal.md"]))
+    }
+  }
+  let mut finished = false
+  for _ in 0..<640 {
+    guard read(home + "/.moonsuite/suite-status.json")
+      is { "manifest": { "baseUrl": String(u), .. }, .. } &&
+      u == endpoint.to_owned() &&
+      read(home + "/.moonsuite/products/moonclaw/moonclaw.json")
+      is {
+        "agents": {
+          "defaults": { "model": { "primary": "moongate/gpt-6.2-sol", .. }, .. },
+          ..
+        },
+        ..
+      } else {
+      fail("Route")
+    }
+    ignore(run(tick))
+    guard @json.parse(run(status)) is { "work": Array(work), .. } else {
+      fail("No journal")
+    }
+    if work
+      .iter()
+      .any(w => w is { "stage": "queued" | "running" | "writing", .. }) {
+      @async.sleep(480)
+      continue
+    }
+    if work.length() < 9 &&
+      work.iter().find_first(w => w is { "stage": "failed", .. })
+      is Some({ "key": String(key), .. }) {
+      ignore(run(["discovery", "retry-empty", key]))
+      continue
+    }
+    finished = true
+    break
+  }
+  let before = run(status)
+  ignore(run(tick))
+  guard finished &&
+    before == run(status) &&
+    @json.parse(run(interests)) == expected &&
+    @json.parse(before)
+    is {
+      "work": Array(work),
+      "gateway": { "model": "moongate/gpt-6.2-sol", "url": String(url), .. },
+      ..
+    } &&
+    url == endpoint.to_owned() else {
+    fail("Unsettled or moved")
+  }
+  let audit : Array[Json] = []
+  for w in work {
+    guard w
+      is {
+        "key": String(key),
+        "mode": String(mode),
+        "stage": String(stage),
+        "receiver": String(id),
+        "receipt": String(receipt),
+        "attempts": 1,
+        ..
+      } &&
+      ["seek", "challenge", "empty"].contains(mode) else {
+      fail("Unexpected job")
+    }
+    let dir = root + "/" + key
+    let runid = "run-oneoff-" + (if stage == "empty" { receipt } else { key })
+    let job = dir + "/workspace/.moonsuite/products/moonclaw/jobs/" + runid
+    let result = if stage == "empty" && !@fs.exists(job + "/result.json") {
+      let store = dir + "/store/.moonsuite/products/moonclaw/jobs/runs/" + runid
+      @fs.readdir(store + "/steps") is [file] &&
+      read(store + "/steps/" + file)
+      is { "error": "Analysis agent failed: ReaderClosed", .. } &&
+      !@fs.exists(job + "/report.md")
+    } else {
+      read(job + "/result.json") is { "model": "moongate/gpt-6.2-sol", .. }
+    }
+    guard result &&
+      ["empty", "review", "quiet", "invalid"].contains(stage) &&
+      read(job + "/.moonsuite/suite-status.json")
+      is { "manifest": { "baseUrl": String(used), .. }, .. } &&
+      used == url &&
+      read(
+        dir +
+        "/store/.moonsuite/products/moonclaw/jobs/runs/" +
+        runid +
+        "/request.json",
+      )
+      is {
+        "workflow": {
+          "steps": [{ "config": { "model": "moongate/gpt-6.2-sol", .. }, .. }],
+          ..
+        },
+        ..
+      } &&
+      read(dir + "/workspace/input/observations.json") is Array(pages) &&
+      pages.length() >= 2 else {
+      fail("Missing receipt")
+    }
+    for o in pages {
+      guard o
+        is {
+          "book_id": String(owner),
+          "path": "raw/proposal.md",
+          "text": String(text),
+          ..
+        } &&
+        ids.contains(owner) &&
+        @fs.read_file(books + "/" + owner + "/raw/proposal.md").text() == text else {
+        fail("Unshared input")
+      }
+    }
+    if stage == "review" {
+      let mut calls = 0
+      for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
+        guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+          is {
+            "event": {
+              "desc": { "msg": "UserMessage", "content": String(text), .. },
+              ..
+            },
+            ..
+          } else {
+          continue
+        }
+        guard !text.contains("UNSHARED-") &&
+          !text.contains("raw/log.md") &&
+          !text.contains("短期感受") &&
+          !text.contains("行为记录") &&
+          !text.contains("未经验证的直觉") else {
+          fail("Unexpected history")
+        }
+        calls += 1
+      }
+      guard calls == 1 else { fail("Unverified request") }
+      let events = books + "/" + id + "/events"
+      let hits = @fs.readdir(events).filter(name => name.contains(key))
+      guard hits is [event] &&
+        read(events + "/" + event)
+        is {
+          "result_id": String(k),
+          "evidence_id": String(e),
+          "book_id": String(b),
+          "accepted": false,
+          "requires_review": true,
+          "notify_town": false,
+          ..
+        } &&
+        k == key &&
+        b == id &&
+        e == receipt &&
+        read(job + "/report.md") == read(dir + "/finding.json") else {
+        fail("Pending record")
+      }
+    }
+    audit.push({ "owner": id, "mode": mode, "stage": stage })
+  }
+  let result : Json = {
+    "material": material,
+    "round": n,
+    "model": "moongate/gpt-6.2-sol",
+    "runs": work.length(),
+    "audit": audit,
+    "findings": @json.parse(run(["discovery", "findings"])),
+  }
+  println(result.stringify(indent=2))
+}

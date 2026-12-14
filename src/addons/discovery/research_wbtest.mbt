@@ -44,6 +44,25 @@ fn forecast_example() -> Forecast {
 }
 
 ///|
+test "individual and group choices share the feedback rule without sharing a private reading" {
+  let policy = research_feedback_guidance()
+  let personal = choice_prompt({ "个人记忆": "private-reading" })
+  let solo = learning_prompt("fresh", Json::null())
+  let public = research_prompt(
+    example_study(),
+    { receiver: "cafe", observations: [], },
+    [],
+  )
+  assert_true(personal.contains("private-reading"))
+  assert_false(
+    public.contains("private-reading") || public.contains("个人记忆"),
+  )
+  for prompt in [personal, solo, public] {
+    assert_true(prompt.contains(policy))
+  }
+}
+
+///|
 test "paired panels evaluate declared contrasts at an exact boundary without reading adjacent metrics" {
   let panel = parse_panel(ToJson::to_json(tiny_panel()).stringify(), 4)
   let f = forecast_example()

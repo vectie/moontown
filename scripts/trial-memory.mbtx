@@ -15,7 +15,9 @@ async fn main {
   let args = @env.args()
   guard args.contains("--live") &&
     @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
-    fail("Use --live with MOONTOWN_DISCOVERY_HOME (up to 63 calls)")
+    fail(
+      "Use --live with MOONTOWN_DISCOVERY_HOME (63 calls or 72 with --phase7, plus budgeted empty replies with --retry-empty)",
+    )
   }
   let base = @fs.realpath(".")
   let town = base +
@@ -29,7 +31,14 @@ async fn main {
     @fs.realpath(@fs.tmpdir(prefix="town-memory-"))
   }
   println(tmp)
-  let data = @fs.read_file("docs/project/learning-trial-inputs.json").text()
+  let evolving = args.contains("--phase7")
+  let data = @fs.read_file(
+    if evolving {
+      "docs/project/phase7-inputs.json"
+    } else {
+      "docs/project/learning-trial-inputs.json"
+    },
+  ).text()
   guard @json.parse(data)
     is { "histories": Array(past), "common": Array(common), .. } &&
     @json.parse(@fs.read_file(home + "/.moonsuite/suite-status.json").text())
@@ -44,7 +53,7 @@ async fn main {
   guard @fs.read_file(tmp + "/protocol").text() == protocol else {
     fail("Protocol changed")
   }
-  for n in 0..<7 {
+  for n in 0..<(if evolving { 8 } else { 7 }) {
     let snapshot = tmp + "/round-\{n}.json"
     if @fs.exists(snapshot) {
       continue
@@ -74,7 +83,17 @@ async fn main {
     if !@fs.exists(cwd) {
       @fs.mkdir(cwd)
       ignore(run(["headless", "init"]))
-      ignore(run(["discovery", "open", "10"]))
+      ignore(
+        run([
+          "discovery",
+          "open",
+          if args.contains("--retry-empty") {
+            "12"
+          } else {
+            "10"
+          },
+        ]),
+      )
       for id in ids {
         let path = books + "/" + id
         if n <= 2 {
@@ -139,10 +158,20 @@ async fn main {
         fail("Route changed")
       }
       ignore(run(tick))
-      guard @json.parse(run(status)) is { "work": Array(work), .. } &&
-        work.length() >= 3 &&
-        work.length() <= 9 else {
+      guard @json.parse(run(status)) is { "work": Array(jobs), .. } else {
         fail("Work")
+      }
+      let work = jobs.filter(j => !(j is { "stage": "empty", .. }))
+      if work.iter().any(w => w is { "stage": "running", .. }) {
+        @async.sleep(450)
+        continue
+      }
+      if args.contains("--retry-empty") &&
+        jobs.length() - work.length() < 3 &&
+        work.iter().find_first(w => w is { "stage": "failed", .. })
+        is Some({ "key": String(key), .. }) {
+        ignore(run(["discovery", "retry-empty", key]))
+        continue
       }
       for w in work {
         guard w

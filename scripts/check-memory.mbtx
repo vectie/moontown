@@ -15,8 +15,23 @@ fn field(value : Json, name : String) -> Json raise {
 }
 
 ///|
+fn reply(text : String) -> Json raise {
+  if text.trim_end().strip_suffix("}") is Some(body) &&
+    body.trim_end().strip_suffix(",") is Some(fields) &&
+    fields.trim() != "{" {
+    return @json.parse(fields.to_owned() + "}", reject_duplicate_keys=true)
+  }
+  @json.parse(text, reject_duplicate_keys=true)
+}
+
+///|
 async fn read(path : String) -> Json {
-  @json.parse(@fs.read_file(path).text())
+  let raw = @fs.read_file(path).text()
+  if path.has_suffix("/report.md") {
+    reply(raw)
+  } else {
+    @json.parse(raw)
+  }
 }
 
 ///|
@@ -90,6 +105,10 @@ async fn job(
     match d {
       { "msg": "UserMessage", "content": String(m), .. } => {
         guard m.has_prefix(prompt) &&
+          m.contains("\"短期感受\":") ==
+          (stage == 3 && prompt.contains("\"短期感受\":")) &&
+          m.contains("\"行为记录\":") ==
+          (stage == 3 && prompt.contains("\"行为记录\":")) &&
           !m.contains("UNSHARED-") &&
           !m.contains("/books/") &&
           !m.contains("assessment") &&
@@ -115,7 +134,10 @@ async fn job(
         calls += 1
       }
       { "msg": "AssistantMessage", "content": String(s), .. } => {
-        guard @json.parse(s) == answer else { fail("Answer changed") }
+        guard reply(s) == answer &&
+          s.trim() == @fs.read_file(job + "/report.md").text().trim() else {
+          fail("Answer changed")
+        }
         replies += 1
       }
       _ => ()
@@ -128,7 +150,14 @@ async fn job(
 ///|
 async fn main {
   let tmp = @fs.realpath(@env.args().last().unwrap())
-  let data = @fs.read_file("docs/project/learning-trial-inputs.json").text()
+  let evolving = @env.args().contains("--phase7")
+  let data = @fs.read_file(
+    if evolving {
+      "docs/project/phase7-inputs.json"
+    } else {
+      "docs/project/learning-trial-inputs.json"
+    },
+  ).text()
   guard @json.parse(data)
     is { "histories": Array(histories), "common": Array(common), .. } &&
     @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + data)
@@ -138,8 +167,10 @@ async fn main {
   let ids = ["u1", "u2", "u5"]
   let rounds : Array[Json] = []
   let keys : Set[String] = Set([])
+  let mut empty = 0
+  let mut interrupted = 0
   let mut previous : Json = []
-  for n in 0..<7 {
+  for n in 0..<(if evolving { 8 } else { 7 }) {
     let cwd = tmp + "/town-\{n}"
     let books = tmp + (if n < 2 { "/control-\{n}" } else { "/books" })
     let root = cwd + "/.moonsuite/products/moontown/discovery"
@@ -151,14 +182,77 @@ async fn main {
       read(root + "/journal.json")
       is {
         "gateway": { "url": String(url), "model": "moongate/gpt-6.2-sol", .. },
-        "work": Array(work),
+        "work": Array(jobs),
         ..
       } &&
       url == gateway.to_owned() &&
-      work.length() == 9 &&
       read(tmp + "/round-\{n}.json") is Array(after) &&
       after.length() == 3 else {
       fail("Restart or route mismatch")
+    }
+    let work = jobs.filter(w => !(w is { "stage": "empty", .. }))
+    guard work.length() == 9 else { fail("Extra work") }
+    for w in jobs {
+      guard w
+        is {
+          "stage": "empty",
+          "key": String(archived),
+          "receipt": String(key),
+          "attempts": 1,
+          ..
+        } else {
+        continue
+      }
+      let path = root + "/" + archived
+      let job = path +
+        "/workspace/.moonsuite/products/moonclaw/jobs/run-oneoff-" +
+        key
+      guard read(path + "/packet.json") ==
+        read(root + "/" + key + "/packet.json") &&
+        read(job + "/.moonsuite/suite-status.json")
+        is { "manifest": { "baseUrl": String(u), .. }, .. } &&
+        u == url &&
+        !@fs.exists(path + "/question.json") else {
+        fail("Not an empty response")
+      }
+      if @fs.exists(job + "/result.json") {
+        guard read(job + "/result.json")
+          is {
+            "content": "",
+            "model": "moongate/gpt-6.2-sol",
+            "usage": Null,
+            ..
+          } &&
+          @fs.read_file(job + "/report.md").text().is_empty() else {
+          fail("Nonempty result")
+        }
+        empty += 1
+      } else {
+        let base = path +
+          "/store/.moonsuite/products/moonclaw/jobs/runs/run-oneoff-" +
+          key
+        guard read(base + "/meta.json") is { "status": "Failed", .. } &&
+          !@fs.exists(job + "/report.md") &&
+          read(base + "/request.json")
+          is {
+            "workflow": {
+              "steps": [
+                { "config": { "model": "moongate/gpt-6.2-sol", .. }, .. },
+              ],
+              ..
+            },
+            ..
+          } &&
+          @fs.readdir(base + "/steps") is [step] &&
+          read(base + "/steps/" + step)
+          is { "error": "Analysis agent failed: ReaderClosed", .. } &&
+          !@fs.read_file(path + "/worker.stdout")
+          .text()
+          .contains("AssistantMessage") else {
+          fail("Unexpected interruption")
+        }
+        interrupted += 1
+      }
     }
     let records : Array[Json] = []
     for i, id in ids {
@@ -166,10 +260,10 @@ async fn main {
       guard histories[slot] is Array(personal) else { fail("History") }
       let line = if n < 2 {
         common[n]
-      } else if n < 4 {
+      } else if n < 2 + personal.length() {
         personal[n - 2]
       } else {
-        common[n - 4]
+        common[n - 2 - personal.length()]
       }
       guard line is String(expected) else { fail("Material") }
       let forbidden : Array[String] = []
@@ -310,6 +404,45 @@ async fn main {
       let t0 = job(root, start, url, expected, logic, forbidden, prior, 1)
       let t1 = job(root, first, url, expected, comparison, forbidden, prior, 2)
       let t2 = job(root, key, url, expected, choice, forbidden, prior, 3)
+      if evolving {
+        guard read(root + "/" + key + "/packet.json")
+          is { "request_text": String(prompt), .. } &&
+          prompt.split("\n").last() is Some(payload) &&
+          @json.parse(payload.to_owned())
+          is { "短期感受": mood, "行为记录": traces, .. } &&
+          memory
+          is {
+            "experience": {
+              "mood": saved,
+              "tendencies": { "observations": Number(count, ..), .. },
+              ..
+            },
+            ..
+          } &&
+          saved == mood &&
+          count == rev else {
+          fail("Missing decision state")
+        }
+        if prior is Null {
+          guard traces
+            is { "observations": 0, "act": 0, "wait": 0, "decline": 0, .. } &&
+            mood
+            is {
+              "confidence": 0,
+              "curiosity": 0,
+              "excitement": 0,
+              "frustration": 0,
+              "fatigue": 0,
+              ..
+            } else {
+            fail("Non-neutral start")
+          }
+        } else {
+          guard field(field(prior, "experience"), "tendencies") == traces else {
+            fail("Changed tendencies after restart")
+          }
+        }
+      }
       guard choice is Object(answer) else { fail("Choice") }
       for k in ["quote", "reason", "verdict"] {
         answer[k] = field(analysis, k)
@@ -378,6 +511,10 @@ async fn main {
     "model": "moongate/gpt-6.2-sol",
     "runs": keys.length() * 3,
     "rounds": rounds,
+  }
+  if evolving && out is Object(data) {
+    data["empty_replies"] = ToJson::to_json(empty)
+    data["interrupted"] = ToJson::to_json(interrupted)
   }
   println(out.stringify(indent=2))
 }

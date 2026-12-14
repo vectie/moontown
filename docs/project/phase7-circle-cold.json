@@ -1,0 +1,190 @@
+{
+  "material": "未来中心一层的街区夜谈有80个匿名报名编号，大屏显示签到48次，但志愿者数到现场有64人，有人进门后又出去了。吧台和门口都有志愿者。下一场只有一个十分钟的空档可免费做一次匿名小对照，也可以不用。希望知道为什么三种数字不同。",
+  "round": 1,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 6,
+  "audit": [
+    {
+      "owner": "u1",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u2",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "challenge",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "challenge",
+      "stage": "review"
+    },
+    {
+      "owner": "u2",
+      "mode": "challenge",
+      "stage": "review"
+    }
+  ],
+  "findings": [
+    {
+      "key": "circle-1446520301b5731576c4fc47a2fe602ae08dd38dbc01f9b812e90a85c0dda81b",
+      "book_id": "u1",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-3b85898c3bf320d18931972bdbf84644719d300623ee8d8cb55a7bf6a362c86f",
+      "evidence_id": "EV-circle-1446520301b5731576c4fc47a2fe602ae08dd38dbc01f9b812e90a85c0dda81b-1961137257",
+      "finding": {
+        "need": {
+          "book_id": "u1",
+          "quote": "下一场点数时，有多少次签到已经记录却还没显示在大屏上？"
+        },
+        "offer": {
+          "book_id": "u5",
+          "quote": "在两个常规读数时点都同步点人、读屏，志愿者另计，并记区间净进出"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "上次读数顺序和净进出均未知。"
+        },
+        "question": "若先读屏后点人，期间的净离场会不会抵消读屏当刻的显示积压，让错时差额碰巧接近用同刻后台数算出的差额？",
+        "experiment": "十分钟内两次同步记在场、后台和屏显总数，志愿者另计。以首刻在场减后台为基准，对照首刻在场减首刻屏显、末刻在场减首刻屏显；不记个人信息。",
+        "refutation": "若首刻后台高于屏显且期间净离场，但错时差额并未比首刻同刻屏显差额更接近基准，就否定本次观测中的抵消猜想。"
+      }
+    },
+    {
+      "key": "circle-04952ce3ddb916390f719ae257b68ca7218161daf71bda82e76e0c8cf1f1e96c",
+      "book_id": "u2",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-05724334b068cfd453e722a795290285ad824a77b2d8e66c74e66b62ee964338",
+      "evidence_id": "EV-circle-04952ce3ddb916390f719ae257b68ca7218161daf71bda82e76e0c8cf1f1e96c-1961162967",
+      "finding": {
+        "need": {
+          "book_id": "u2",
+          "quote": "已报名且在场的人中，有多大比例已经完成签到？"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "十分钟内每分钟同步记同口径的后台和大屏累计数，点数时也记一对"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "有人进门后又出去了。"
+        },
+        "question": "即使用后台累计校正了屏显滞后，在场人数与签到次数的差额会不会仍低估已报名在场者的漏签人数？",
+        "experiment": "十分钟内选一刻同步点人、读同口径的后台和屏显；匿名汇总该刻在场者是否报名、截至该刻是否已签，单列漏答。把两种差额分别与漏签人数对照。",
+        "refutation": "若同期核对完整可靠，已报名在场者的漏签人数不超过在场人数减后台累计签到次数（负差按零计），则本场的低估猜想不成立。"
+      }
+    },
+    {
+      "key": "circle-011060f467f6c88899eb2aace393bd23c7aaeff8fd150f05542bceae40381cec",
+      "book_id": "u5",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-29dd09a5c70b7006ddb9ef13918979f443016489e7dfdf4c0bf368a3e9ea638d",
+      "evidence_id": "EV-circle-011060f467f6c88899eb2aace393bd23c7aaeff8fd150f05542bceae40381cec-1961188274",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "下一场两次常规读数之间的净进出，会让现场与屏显的差距扩大或缩小多少？"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "十分钟内每分钟同步记同口径的后台和大屏累计数"
+        },
+        "tension": {
+          "book_id": "u2",
+          "quote": "已报名在场者漏签可能解释部分差额"
+        },
+        "question": "若再现先读屏、后点人且现场数偏高，读数错时和屏显滞后是否各自放大了差距，且校正后剩余差距不到原来一半？",
+        "experiment": "同一十分钟内，两个常规时点各同步记在场、屏显和后台总数，志愿者另计；比较晚在场减早屏显、早在场减早屏显、早在场减早后台。",
+        "refutation": "若复现正差，但任一步校正未使差值下降，或最终差值的绝对值仍达原差距一半，就推翻两种时差叠加为主的猜想。"
+      }
+    },
+    {
+      "key": "circle-3b85898c3bf320d18931972bdbf84644719d300623ee8d8cb55a7bf6a362c86f",
+      "book_id": "u5",
+      "mode": "challenge",
+      "parent": "circle-1446520301b5731576c4fc47a2fe602ae08dd38dbc01f9b812e90a85c0dda81b",
+      "response": null,
+      "evidence_id": "EV-circle-3b85898c3bf320d18931972bdbf84644719d300623ee8d8cb55a7bf6a362c86f-1961212187",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "希望知道为什么三种数字不同。"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "同步记同口径的后台和大屏累计数"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "有人进门后又出去了。"
+        },
+        "question": "把读数错时和屏显滞后分开校正后，现场人数还会高于后台累计签到数吗？",
+        "experiment": "若能在同一空档读取后台总数，早时同步记人头、屏显和后台，晚时只复点人头，志愿者另计。比较晚时人头减早时屏显、早时人头减早时屏显、早时人头减早时后台。",
+        "refutation": "若第一项为正而第三项归零或转负，就推翻“两项校正后仍偏高”的猜想。即使有正差，也不能把它当作未签到人数。"
+      }
+    },
+    {
+      "key": "circle-05724334b068cfd453e722a795290285ad824a77b2d8e66c74e66b62ee964338",
+      "book_id": "u5",
+      "mode": "challenge",
+      "parent": "circle-04952ce3ddb916390f719ae257b68ca7218161daf71bda82e76e0c8cf1f1e96c",
+      "response": null,
+      "evidence_id": "EV-circle-05724334b068cfd453e722a795290285ad824a77b2d8e66c74e66b62ee964338-1961239997",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "希望知道为什么三种数字不同。"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "同步记同口径的后台和大屏累计数"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "下一场只有一个十分钟的空档可免费做一次匿名小对照，也可以不用。"
+        },
+        "question": "把点人与读屏的时点对齐后，差距若缩小，会不会是大屏补显了早已记录的签到，而不是现场人数变了？",
+        "experiment": "若能读取同口径的后台汇总数，只在十分钟首尾同步记在场、后台和屏显总数。固定末次在场数，分别减去首末屏显，再看后台与屏显的差是否缩小。",
+        "refutation": "若固定人数后差距虽缩小，但后台与屏显的差未缩小，就排除净补显对本次缩差的解释；读不到后台则不判，也不倒推上次。"
+      }
+    },
+    {
+      "key": "circle-29dd09a5c70b7006ddb9ef13918979f443016489e7dfdf4c0bf368a3e9ea638d",
+      "book_id": "u2",
+      "mode": "challenge",
+      "parent": "circle-011060f467f6c88899eb2aace393bd23c7aaeff8fd150f05542bceae40381cec",
+      "response": null,
+      "evidence_id": "EV-circle-29dd09a5c70b7006ddb9ef13918979f443016489e7dfdf4c0bf368a3e9ea638d-1961265842",
+      "finding": {
+        "need": {
+          "book_id": "u2",
+          "quote": "下一场点数时，已报名且在场的人中，有多大比例已经完成签到？"
+        },
+        "offer": {
+          "book_id": "u5",
+          "quote": "吧台和门口都有志愿者。"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "并记区间净进出"
+        },
+        "question": "即使点数后净进出为零，是否仍有双向流动，使问询时人数相同却未必还是原来那批人？",
+        "experiment": "若现有志愿者能覆盖所有出入口，在唯一的十分钟内从点数时起分记进、出人次，对照净值和分项；不同时问询，不记录身份。",
+        "refutation": "若完整计数显示净值为零且进出各为零，就排除该窗口内被净值掩盖的流动；若两项都非零，也不能断定原在场者已被替换。"
+      }
+    }
+  ]
+}

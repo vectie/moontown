@@ -1,5 +1,19 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Reading conditional feedback
+
+- The exploration and method guidance was added **after** these trials. Keep the archived Phase 8 instructions fixed. Neither a missed prediction nor a private mood reading is a method failure. No measured exploration reward can be inferred from a proposal alone.
+
+- [Phase 8](phase8-study.md) replays the third decision only. The high and low states change several fields together. In the current reconstruction curiosity always equals frustration and confidence equals excitement minus frustration. Never attribute an effect to one of these fields alone.
+- A repeated neutral input changed method as often as switching the whole short state. Keep repeat controls and option reversals. Score a change against the pooled preference as well as the most recent result. Distinguish a useful test of a false hypothesis from a bad choice of test.
+- Keep the frozen Phase 7 inputs and method numbers together. Phase 8 uses the archived examples to avoid silently assigning a different variable to a method on a fresh run. Use `--audit` on the original worker directories to verify receipts without calling the model.
+
+## 2026-12-14 · Experience, counterfactuals and group questions
+
+- [Phase 7](phase7-trial.md). An identical memory after restart proves persistence. Repeated matched decisions test behavioral consistency separately. Compare group questions to both independent proposals and groups of cold Books. Never infer personality from vocabulary alone.
+- A 200 response with zero content can leave an empty MoonClaw report and a successful job. An interrupted stream can also end in a terminal ReaderClosed with no report. Preserve all attempts, drain siblings before ending a trial, and use an explicit budgeted `discovery retry-empty <key>` only for verified absent answers. Do not substitute a local response, reissue a write, or change the model.
+- A local question draft is model-authored prose and needs review before sharing. The conversation trial uses only synthetic fixtures and separate opt-in pages. Joining the private log to the group is prohibited.
+
 ## 2026-12-14 · Durable individual inquiry
 
 - [Private memory and matched controls](memory-trial.md). Use one isolated Town per round and reauthorize the same Books. Before appending anything, verify zero jobs and exact recovery of the previous readings from MoonBook. A restored Town journal cannot prove independent Book memory.

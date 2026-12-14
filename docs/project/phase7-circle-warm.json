@@ -1,0 +1,190 @@
+{
+  "material": "未来中心一层的街区夜谈有80个匿名报名编号，大屏显示签到48次，但志愿者数到现场有64人，有人进门后又出去了。吧台和门口都有志愿者。下一场只有一个十分钟的空档可免费做一次匿名小对照，也可以不用。希望知道为什么三种数字不同。",
+  "round": 7,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 6,
+  "audit": [
+    {
+      "owner": "u1",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u2",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "seek",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "challenge",
+      "stage": "review"
+    },
+    {
+      "owner": "u5",
+      "mode": "challenge",
+      "stage": "review"
+    },
+    {
+      "owner": "u2",
+      "mode": "challenge",
+      "stage": "review"
+    }
+  ],
+  "findings": [
+    {
+      "key": "circle-3fc77874d864d1e07dbf6c5383ac5f8e6fff08a9040fb93a2ffc709a56a09cdb",
+      "book_id": "u1",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-dae6a77e43ab36d6c45a110907443c8ef33b05e367c2467712a2e017d0d628e2",
+      "evidence_id": "EV-circle-3fc77874d864d1e07dbf6c5383ac5f8e6fff08a9040fb93a2ffc709a56a09cdb-1961545193",
+      "finding": {
+        "need": {
+          "book_id": "u1",
+          "quote": "在场听众中有多大比例未被大屏计入？"
+        },
+        "offer": {
+          "book_id": "u5",
+          "quote": "同刻同范围独立点总人数，再按有号、无号、未知分项点数，纳入同范围的志愿者。"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "若有人无编号、被计入现场且未计入签到，就能解释部分正差"
+        },
+        "question": "若现场总人数仍高于去重上屏号数，不在场的上屏号会不会多过在场无号者，使净差反而低估在场有号者的漏计？",
+        "experiment": "十分钟内同刻同范围清点（含志愿者），分有号、无号、未知；匿名核对在场编号与去重上屏记录，用上屏号数减去在场匹配号数，再与无号人数对照，只留汇总。",
+        "refutation": "若净差为正，计入未知和核对误差后，不在场的上屏号数上界仍不超过在场无号人数下界，就推翻净差低估漏计的猜想。"
+      }
+    },
+    {
+      "key": "circle-88587822d1b8b2cff1809c7c9bea63fa463c5e3c7e5edd1cec6d786cab0badf8",
+      "book_id": "u2",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-b5656d9182ded14cb3946372322fef8c406c805bd1cc40f089cf4849e1b6cb35",
+      "evidence_id": "EV-circle-88587822d1b8b2cff1809c7c9bea63fa463c5e3c7e5edd1cec6d786cab0badf8-1961568033",
+      "finding": {
+        "need": {
+          "book_id": "u2",
+          "quote": "在场报名者有多少未计入大屏，其中多少未签到，多少签了却未上屏？"
+        },
+        "offer": {
+          "book_id": "u5",
+          "quote": "同刻同范围独立点总人数，再按有号、无号、未知分项点数，纳入同范围的志愿者。"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "已签到者离场则可能抵消部分正差。"
+        },
+        "question": "若现场总人数仍高于大屏去重人数，排除无号者后，差值会不会由正转负，却仍有在场报名者漏记？",
+        "experiment": "十分钟内取同刻快照：同范围独立点总数及有号、无号、未知人数，比较总数和有号数各自与大屏去重人数的差；匿名抽查有号者是否已上屏，只记分类人数。",
+        "refutation": "若现场总人数高于大屏去重人数，但仅已确认有号的在场人数就不少于大屏去重人数，则无论未知者如何归类，该场差值都不会转负。"
+      }
+    },
+    {
+      "key": "circle-7aadda97d0339fe5c7709a076d5c845b1b8a03577b541c1c79d1e436c7fea981",
+      "book_id": "u5",
+      "mode": "seek",
+      "parent": null,
+      "response": "circle-5fb14fa2a3086148864964b4ae8071d5e32e0edbae4369b130fb079479c83c48",
+      "evidence_id": "EV-circle-7aadda97d0339fe5c7709a076d5c845b1b8a03577b541c1c79d1e436c7fea981-1961594489",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "现场人员中有多少没有报名编号，包括被计入的志愿者？"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "匿名对照签到凭据与去重大屏记录"
+        },
+        "tension": {
+          "book_id": "u2",
+          "quote": "但净差16不能直接当作漏记人数。"
+        },
+        "question": "无号者会抬高人数差，但已上屏却不在场的人会不会抵消得更多，让现场有号未上屏的人数反而超过净差？",
+        "experiment": "十分钟内取同刻快照：独立清点同范围在场人数（含志愿者），匿名交叉核对有无编号和是否上屏，只记分项总数及未知数；对比有号未上屏人数与在场总数减大屏去重人数的差。",
+        "refutation": "若该场仍有正差，且把所有无法核验者都算作有号未上屏后，该人数仍不超过去重后的净差，就推翻净差低估有号未上屏人数的猜想。"
+      }
+    },
+    {
+      "key": "circle-dae6a77e43ab36d6c45a110907443c8ef33b05e367c2467712a2e017d0d628e2",
+      "book_id": "u5",
+      "mode": "challenge",
+      "parent": "circle-3fc77874d864d1e07dbf6c5383ac5f8e6fff08a9040fb93a2ffc709a56a09cdb",
+      "response": null,
+      "evidence_id": "EV-circle-dae6a77e43ab36d6c45a110907443c8ef33b05e367c2467712a2e017d0d628e2-1961620111",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "现场人员中有多少没有报名编号，包括被计入的志愿者？"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "志愿者数到现场有64人"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "已签到者离场则可能抵消部分正差"
+        },
+        "question": "若下一场仍有正差，即使假定在场志愿者全未计入大屏，仅扣除他们就能抹平差额吗？",
+        "experiment": "在十分钟空档内，同刻记录大屏次数与同一范围内的总人数，另记志愿者人数；对照扣除志愿者前后的差额，不记姓名或编号。",
+        "refutation": "若扣除全部在场志愿者后，人数仍高于大屏次数，就推翻志愿者混计足以抹平该场正差的猜想；差额归零也不能证实归因。"
+      }
+    },
+    {
+      "key": "circle-b5656d9182ded14cb3946372322fef8c406c805bd1cc40f089cf4849e1b6cb35",
+      "book_id": "u5",
+      "mode": "challenge",
+      "parent": "circle-88587822d1b8b2cff1809c7c9bea63fa463c5e3c7e5edd1cec6d786cab0badf8",
+      "response": null,
+      "evidence_id": "EV-circle-b5656d9182ded14cb3946372322fef8c406c805bd1cc40f089cf4849e1b6cb35-1961644223",
+      "finding": {
+        "need": {
+          "book_id": "u5",
+          "quote": "希望知道为什么三种数字不同。"
+        },
+        "offer": {
+          "book_id": "u2",
+          "quote": "大屏显示签到48次"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "有人进门后又出去了。"
+        },
+        "question": "现场人数高于大屏时，若进出暂停三分钟，差值会因大屏读数继续上升而缩小吗？",
+        "experiment": "十分钟内，若能观察同一范围的所有出入口，取一段连续三分钟无人进出的时段，对照首尾的现场人数和大屏读数，只记总数。",
+        "refutation": "若该段起初现场人数高于大屏，且人数不变、大屏未增加，就推翻该次差值会在三分钟内缩小的猜想；没有静止时段则不判定。"
+      }
+    },
+    {
+      "key": "circle-5fb14fa2a3086148864964b4ae8071d5e32e0edbae4369b130fb079479c83c48",
+      "book_id": "u2",
+      "mode": "challenge",
+      "parent": "circle-7aadda97d0339fe5c7709a076d5c845b1b8a03577b541c1c79d1e436c7fea981",
+      "response": null,
+      "evidence_id": "EV-circle-5fb14fa2a3086148864964b4ae8071d5e32e0edbae4369b130fb079479c83c48-1961671810",
+      "finding": {
+        "need": {
+          "book_id": "u2",
+          "quote": "在场报名者有多少未计入大屏"
+        },
+        "offer": {
+          "book_id": "u1",
+          "quote": "志愿者数到现场有64人"
+        },
+        "tension": {
+          "book_id": "u5",
+          "quote": "已签到者离场则可能抵消部分正差"
+        },
+        "question": "无号者在场和有号者上屏却不在场的影响，会不会相互抵消，让净差碰巧接近在场报名者的漏记人数？",
+        "experiment": "十分钟内，若能查到去重后的大屏匿名编号，同刻同范围对照全员与有号在场人数、屏上有号总数与其中在场人数。只记合计，未知另列，不改签到流程。",
+        "refutation": "若把未知者也计入上限后，无号在场者或有号上屏但不在场者任一组的上限仍为零，就排除该场的这种抵消。"
+      }
+    }
+  ]
+}

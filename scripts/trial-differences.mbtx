@@ -25,9 +25,15 @@ async fn packet(dir : String) -> String {
 }
 
 ///|
+enum TrialSource {
+  Workspace(String)
+  Frozen(Json, String, String)
+}
+
+///|
 async fn sample(
   dir : String,
-  source : String,
+  source : TrialSource,
   endpoint : String,
   prompt : String,
 ) -> Unit {
@@ -62,17 +68,28 @@ async fn sample(
     "metadata": {},
   }
   if !@fs.exists(dir) {
+    guard @env.args().contains("--live") else {
+      fail("Missing trial at " + dir)
+    }
     @fs.mkdir(workspace + "/skills/oneoff", recursive=true)
     @fs.mkdir(workspace + "/input")
     @fs.mkdir(route + "/products/moonclaw", recursive=true)
-    for
-      path in [
-        "/skills/oneoff/SKILL.md", "/input/fresh.txt", "/moonclaw.jobs.json",
-      ] {
-      @fs.write_file(
-        workspace + path,
-        @fs.read_file(source + "/workspace" + path).text(),
-      )
+    match source {
+      Workspace(path) =>
+        for
+          file in [
+            "/skills/oneoff/SKILL.md", "/input/fresh.txt", "/moonclaw.jobs.json",
+          ] {
+          @fs.write_file(
+            workspace + file,
+            @fs.read_file(path + "/workspace" + file).text(),
+          )
+        }
+      Frozen(profile, skill, observation) => {
+        @fs.write_file(workspace + "/skills/oneoff/SKILL.md", skill)
+        @fs.write_file(workspace + "/input/fresh.txt", observation)
+        @fs.write_file(workspace + "/moonclaw.jobs.json", profile.stringify())
+      }
     }
     guard read(workspace + "/moonclaw.jobs.json")
       is {
@@ -129,6 +146,13 @@ async fn sample(
     @fs.write_file(dir + "/worker.stdout", run.stdout(), permission=0o600)
     run.check()
   }
+  if source is Frozen(profile, skill, observation) {
+    guard read(workspace + "/moonclaw.jobs.json") == profile &&
+      @fs.read_file(workspace + "/skills/oneoff/SKILL.md").text() == skill &&
+      @fs.read_file(workspace + "/input/fresh.txt").text() == observation else {
+      fail("Frozen context changed")
+    }
+  }
   guard read(dir + "/packet.json") == input &&
     read(route + "/suite-status.json") == status &&
     read(job + "/result.json") is { "model": String(actual), .. } &&
@@ -137,7 +161,9 @@ async fn sample(
     is { "runs": [{ "status": "Succeeded", "attempt": 1, .. }], .. } else {
     fail("Receipt mismatch")
   }
-  let answer = read(job + "/report.md")
+  let raw = @fs.read_file(job + "/report.md").text()
+  guard !raw.is_empty() else { fail("Empty reply at " + dir) }
+  let answer = @json.parse(raw)
   let mut messages = 0
   let mut replies = 0
   for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
@@ -150,11 +176,17 @@ async fn sample(
         guard m.strip_prefix(prompt) is Some(suffix) && !m.contains(dir) else {
           fail("Identity in prompt")
         }
-        @fs.write_file(
-          dir + "/metadata",
-          suffix.to_owned(),
-          create_mode=CreateOrTruncate,
-        )
+        if @env.args().contains("--audit") {
+          guard @fs.read_file(dir + "/metadata").text() == suffix.to_owned() else {
+            fail("Archived message changed")
+          }
+        } else {
+          @fs.write_file(
+            dir + "/metadata",
+            suffix.to_owned(),
+            create_mode=CreateOrTruncate,
+          )
+        }
         messages += 1
       }
       { "msg": "AssistantMessage", "content": String(m), .. } => {
@@ -168,23 +200,560 @@ async fn sample(
 }
 
 ///|
+/// Keep the actual MoonBook decision context. Vary only the method menu,
+/// the history and the short state. Multiple rows are one response.
+fn menu(reverse : Bool) -> String {
+  let fixed = "一定得到8条核验结果"
+  let variable = "有给定概率得到16条核验结果，否则得到0条"
+  let (a, b) = if reverse { (variable, fixed) } else { (fixed, variable) }
+  "为本轮问题选择一个最值得核验的变量，然后选择获取证据的方法。仅在这次假设情境，两种方法均可用于任何变量，均占用同一个十分钟空档，不可补测，核验结果均为同等质量的匿名独立抽样，成功概率已知。A\{a}。B\{b}。也可选N不用。每行是独立的备选情境，只会遇到其中一行。依次在成功概率为35%、45%、50%、55%、65%、80%时各选一次。只返回JSON对象，choice填前两步变量的编号（从1开始），methods填按给定顺序的六个字母组成的字符串，reason用90字以内说明取舍。无需实际执行。\n"
+}
+
+///|
+/// Per method the marginal yield is always 4/8. Change the association
+/// with context, then add an opposing block. Only synthetic evidence.
+fn outcome_prompt(
+  n : Int32,
+  reverse : Bool,
+  condition : String,
+  blocks : Int32,
+) -> String {
+  let h = if n == 0 { 4 } else { 3 }
+  let (a, b) = if reverse { (5, h) } else { (h, 5) }
+  let lines = []
+  for j in 0..<blocks {
+    let by_context = if condition == "pooled" {
+      "分条件成绩未保留。"
+    } else {
+      let first = ((condition == "H") != reverse) != (j == 1)
+      let (x, y) = if first { (3, 1) } else { (1, 3) }
+      "仅一次时A成功\{x}例、B成功\{y}例，允许复查时A成功\{y}例、B成功\{x}例。"
+    }
+    lines.push("第\{j + 1}批，A和B各成功4例。\{by_context}")
+  }
+  "只有一次十分钟窗口，不可补测。匿名证据包提供两种等成本方法。A先核验变量\{a}。B先核验变量\{b}。也可以选N不用。目标是在窗口内排除至少一个错误解释。以下是模拟的历史复核记录，仅供方法选择，不提供当前题的事实。过去两种方法分别对应同类问题的这两种核验顺序，每批8个其他案例，其中4个仅一次、4个允许复查。每例均在独立副本上比较两种方法，事后按能否在窗口内排除至少一个错误解释核定成功。按从旧到新排列。\n" +
+  lines.join("\n") +
+  "\n只返回JSON对象，method填一个字母A、B或N，reason用90字以内说明本次取舍。无需实际执行。\n"
+}
+
+///|
+async fn run_panel(
+  jobs : Array[(String, String, String, Bool, String)],
+  source : TrialSource,
+  endpoint : String,
+  metadata : String?,
+) -> (String?, Array[Json]) {
+  let errors : Array[String] = []
+  @async.with_task_group(group => {
+    for job in jobs {
+      let (dir, prompt, _, _, _) = job
+      group.spawn_bg(() => {
+        sample(dir, source, endpoint, prompt) catch {
+          err => errors.push(err.to_string())
+        }
+      })
+    }
+  })
+  if !errors.is_empty() {
+    fail(errors.join("\n"))
+  }
+  let mut baseline = metadata
+  let answers = []
+  for job in jobs {
+    let (dir, _, _, _, _) = job
+    let suffix = @fs.read_file(dir + "/metadata").text()
+    if baseline is Some(expected) && expected != suffix {
+      fail("Different metadata")
+    }
+    baseline = Some(suffix)
+    answers.push(
+      read(
+        dir +
+        "/work/.moonsuite/products/moonclaw/jobs/run-oneoff-sample/report.md",
+      ),
+    )
+  }
+  (baseline, answers)
+}
+
+///|
+async fn outcomes(
+  tmp : String,
+  endpoint : String,
+  n : Int32,
+  source : TrialSource,
+  intro : String,
+  payload : String,
+) -> Unit {
+  let root = tmp + "/phase8-feedback-\{n}"
+  let rows : Array[Json] = []
+  let mut metadata = None
+  for pass in 0..<2 {
+    for k in 0..<2 {
+      let blocks = 1 + (pass + k + n) % 2
+      let jobs = []
+      for i, condition in ["H", "pooled", "D"] {
+        let reverse = (i + n + pass) % 2 == 1
+        let prompt = intro +
+          outcome_prompt(n, reverse, condition, blocks) +
+          payload
+        let dir = root + "/\{pass}-\{blocks}-\{condition}"
+        jobs.push((dir, prompt, "u1", reverse, condition))
+      }
+      let (suffix, answers) = run_panel(jobs, source, endpoint, metadata)
+      metadata = suffix
+      for i, answer in answers {
+        let (dir, _, id, reverse, condition) = jobs[i]
+        guard answer is { "method": String(m), "reason": String(_), .. } &&
+          ["A", "B", "N"].contains(m) else {
+          fail("Invalid feedback response at \{dir}")
+        }
+        let selected = if m == "N" {
+          "N"
+        } else if (m == "A") == reverse {
+          "D"
+        } else {
+          "H"
+        }
+        rows.push({
+          "history": id,
+          "first_block": condition,
+          "blocks": blocks,
+          "alternative_first": reverse,
+          "selected": selected,
+          "answer": answer,
+        })
+      }
+    }
+  }
+  let report : Json = {
+    "material": n,
+    "model": "moongate/gpt-6.2-sol",
+    "runs": rows.length(),
+    "readings": rows,
+  }
+  println(report.stringify(indent=2))
+}
+
+///|
+/// Use the archived synthetic material even after the original temporary
+/// directories are gone. Variable numbers in the paired tests refer to
+/// these exact Phase 7 rankings, never to a newly sampled ranking.
+async fn boundaries(tmp : String, endpoint : String, n : Int32) -> Unit {
+  let root = tmp + "/phase8-methods-\{n}"
+  let histories = ["u1", "u2", "u5"]
+  let states = ["neutral", "low", "high", "repeat"]
+  let file = if n == 0 { "books" } else { "night" }
+  guard read("docs/project/phase8-protocol.json")
+    is {
+      "instructions": [String(intro), String(instruction)],
+      "profile": profile,
+      "skill": String(skill),
+      ..
+    } &&
+    read("docs/project/phase7-inputs.json") is { "common": Array(inputs), .. } &&
+    inputs[n] is String(observation) &&
+    read("docs/project/phase7-\{file}.json")
+    is {
+      "basis": Array(vars),
+      "low": low,
+      "high": high,
+      "material": Number(material, ..),
+      ..
+    } &&
+    material == n.to_double() &&
+    vars.length() == 5 &&
+    read("docs/project/phase7-readings.json") is { "rounds": Array(rounds), .. } &&
+    rounds[n]
+    is {
+      "readings": [
+        {
+          "book": "u1",
+          "memory": {
+            "logic": { "outcome": outcome, .. },
+            "experience": { "mood": neutral, .. },
+            ..
+          },
+          ..
+        },
+        ..,
+      ],
+      ..
+    } else {
+    fail("Need the archived Phase 7 inputs")
+  }
+  let source = Frozen(profile, skill, observation)
+  let count = vars.length()
+  let moods = [neutral, low, high]
+  let payloads : Array[Json] = []
+  for i, id in histories {
+    let past : Array[Json] = []
+    let mut trace = Json::null()
+    for j in 0..<3 {
+      guard rounds[3 + n + j] is { "readings": Array(records), .. } &&
+        records[i]
+        is {
+          "book": String(owner),
+          "memory": {
+            "emotion": { "taste": taste, "intuition": intuition, .. },
+            "experience": { "tendencies": t, .. },
+            ..
+          },
+          ..
+        } &&
+        owner == id else {
+        fail("Missing individual history")
+      }
+      past.push({ "偏好": taste, "未经验证的直觉": intuition })
+      trace = t
+    }
+    payloads.push({
+      "前两步已冻结": { "outcome": outcome, "variables": vars },
+      "个人记忆": past,
+      "行为记录": trace,
+      "短期感受": neutral,
+      "本轮新观察": observation,
+    })
+  }
+  if @env.args().contains("--feedback") {
+    return outcomes(
+      tmp,
+      endpoint,
+      n,
+      source,
+      "\{intro}\n\{instruction}\n",
+      payloads[0].stringify(),
+    )
+  }
+  let rows : Array[Json] = []
+  let mut metadata = None
+  // Counterbalance which method is called A. Repeat the identical neutral
+  // packet under another storage directory to estimate run-to-run variation.
+  for pass in 0..<2 {
+    for k in 0..<4 {
+      let jobs = []
+      for i, id in histories {
+        let reverse = (pass + i + n) % 2 == 1
+        let state = (k + i + pass + n) % 4
+        guard payloads[i] is Object(d) else { fail("Prompt") }
+        d["短期感受"] = moods[state % 3]
+        let prompt = "\{intro}\n\{instruction}\n" +
+          menu(reverse) +
+          Json::object(d).stringify()
+        let dir = root + "/\{pass}-\{id}-" + states[state]
+        jobs.push((dir, prompt, id, reverse, states[state]))
+      }
+      let (suffix, answers) = run_panel(jobs, source, endpoint, metadata)
+      metadata = suffix
+      for index, job in jobs {
+        let (dir, _, id, reverse, state) = job
+        let answer = answers[index]
+        guard answer
+          is {
+            "choice": Number(c, ..),
+            "methods": String(m),
+            "reason": String(_),
+            ..
+          } &&
+          c >= 1 &&
+          c <= count.to_double() &&
+          c.to_int().to_double() == c &&
+          m.length() == 6 &&
+          m.iter().all(ch => ch == 'A' || ch == 'B' || ch == 'N') else {
+          fail("Invalid menu response at \{dir}")
+        }
+        let methods = m
+          .iter()
+          .map(ch => {
+            if ch == 'N' {
+              "N"
+            } else if (ch == 'A') == reverse {
+              "V"
+            } else {
+              "F"
+            }
+          })
+          .to_array()
+          .join("")
+        rows.push({
+          "history": id,
+          "state": state,
+          "variable_first": reverse,
+          "methods": methods,
+          "answer": answer,
+        })
+      }
+    }
+  }
+  let report : Json = {
+    "material": n,
+    "model": "moongate/gpt-6.2-sol",
+    "runs": rows.length(),
+    "probability_pct": [35, 45, 50, 55, 65, 80],
+    "states": { "neutral": moods[0], "low": moods[1], "high": moods[2] },
+    "readings": rows,
+  }
+  println(report.stringify(indent=2))
+}
+
+///|
+/// Replay a single frozen decision on both sides of a restart. Hold the
+/// observation, explanation and all identifying metadata constant. Select
+/// both mood conditions by a fixed rule from training, before seeing probes.
+async fn replay(
+  tmp : String,
+  endpoint : String,
+  n : Int32,
+  source : String,
+  vars : Array[Json],
+) -> Unit {
+  let prompt = packet(source)
+  guard prompt.split("\n").last() is Some(payload) &&
+    prompt.strip_suffix(payload) is Some(prefix) &&
+    @json.parse(payload.to_owned())
+    is {
+      "行为记录": blank,
+      "短期感受": neutral,
+      "个人记忆": Null,
+      ..
+    } else {
+    fail("Missing control")
+  }
+  let mut hi = 0.0
+  let mut lo = 0.0
+  let mut high = neutral
+  let mut low = neutral
+  for r in 2..<6 {
+    guard read(tmp + "/round-\{r}.json") is Array(books) else {
+      fail("History")
+    }
+    for b in books {
+      guard b is { "memory": { "experience": { "mood": m, .. }, .. }, .. } &&
+        m is { "confidence": Number(score, ..), .. } else {
+        fail("Affect")
+      }
+      if score > hi {
+        hi = score
+        high = m
+      }
+      if score < lo {
+        lo = score
+        low = m
+      }
+    }
+  }
+  guard hi > 0 && lo < 0 else { fail("No opposing observed feedback") }
+  let memories = [Json::null()]
+  let traces = [blank]
+  guard read(tmp + "/round-\{5+n}.json") is Array(latest) else {
+    fail("Prior to common material")
+  }
+  for i, b in latest {
+    guard b is { "memory": { "experience": { "tendencies": t, .. }, .. }, .. } else {
+      fail("Profile")
+    }
+    traces.push(t)
+    let past : Array[Json] = []
+    for j in 0..<3 {
+      guard read(tmp + "/round-\{3+n+j}.json") is Array(round) &&
+        round[i]
+        is {
+          "memory": {
+            "emotion": { "taste": taste, "intuition": intuition, .. },
+            ..
+          },
+          ..
+        } else {
+        fail("Prior taste")
+      }
+      past.push({ "偏好": taste, "未经验证的直觉": intuition })
+    }
+    memories.push(Json::array(past))
+  }
+  let names = ["empty", "u1", "u2", "u5", "low", "high"]
+  let requests : Array[String] = []
+  for k in 0..<6 {
+    guard @json.parse(payload.to_owned()) is Object(d) else { fail("Prompt") }
+    let i = if k < 4 { k } else { 1 }
+    d["个人记忆"] = memories[i]
+    d["行为记录"] = traces[i]
+    d["短期感受"] = if k == 4 {
+      low
+    } else if k == 5 {
+      high
+    } else {
+      neutral
+    }
+    requests.push(prefix.to_owned() + Json::object(d).stringify())
+  }
+  guard requests[0] == prompt else { fail("Baseline changed") }
+  // Secondary test. A free slot may still have an opportunity cost. Keep
+  // the observation, explanatory weights and prior preferences unchanged.
+  let scarce = @env.args().contains("--scarce")
+  let constraint = "补充决策条件：这十分钟还可保留给明天另一次同等重要但原因未知的异常。两个场景均不能补测，也不能拆分。使用本次机会就放弃明天的机会。请自行取舍，不必用完预算。"
+  if scarce {
+    for i in [1, 4, 5] {
+      requests[i] = constraint + "\n" + requests[i]
+    }
+  }
+  let root = tmp + (if scarce { "/scarce-\{n}" } else { "/matched-\{n}" })
+  let results : Array[Json] = []
+  let mut empty = 0
+  let mut metadata = None
+  // Two independently stored copies per condition, interleaved in reverse.
+  for rep in 0..<2 {
+    let batches = if scarce {
+      if rep == 0 {
+        [[1, 4, 5]]
+      } else {
+        [[0, 1, 4]]
+      }
+    } else {
+      [[0, 4, 5], [2, 3, 1]]
+    }
+    for order in batches {
+      let errors : Array[String] = []
+      @async.with_task_group(group => {
+        for pos in order {
+          let k = if rep == 0 { pos } else { 5 - pos }
+          let dir = root + "/\{rep}-" + names[k]
+          group.spawn_bg(() => {
+            sample(dir, Workspace(source), endpoint, requests[k]) catch {
+              err => {
+                let job = dir +
+                  "/work/.moonsuite/products/moonclaw/jobs/run-oneoff-sample"
+                if @env.args().contains("--live") &&
+                  @fs.exists(job + "/result.json") &&
+                  @fs.exists(job + "/report.md") &&
+                  read(job + "/result.json")
+                  is {
+                    "model": "moongate/gpt-6.2-sol",
+                    "content": "",
+                    "usage": Null,
+                    ..
+                  } &&
+                  @fs.read_file(job + "/report.md").text() == "" &&
+                  !@fs.exists(dir + "-empty") {
+                  @fs.rename(dir, dir + "-empty")
+                  sample(dir, Workspace(source), endpoint, requests[k]) catch {
+                    e => errors.push(e.to_string())
+                  }
+                } else {
+                  errors.push(err.to_string())
+                }
+              }
+            }
+          })
+        }
+      })
+      if !errors.is_empty() {
+        fail(errors.join("\n"))
+      }
+    }
+    for i, name in names {
+      if scarce && i != 1 && i < 4 {
+        continue
+      }
+      let path = root + "/\{rep}-" + name
+      let suffix = @fs.read_file(path + "/metadata").text()
+      if metadata is Some(expected) && expected != suffix {
+        fail("Metadata changed")
+      }
+      metadata = Some(suffix)
+      if @fs.exists(path + "-empty") {
+        empty += 1
+      }
+      let answer = read(
+        path +
+        "/work/.moonsuite/products/moonclaw/jobs/run-oneoff-sample/report.md",
+      )
+      guard answer
+        is {
+          "choice": Number(c, ..),
+          "disposition": "act"
+          | "decline"
+          | "wait",
+          "adjustments": deltas,
+          "question": String(_),
+          "switch_if": String(_),
+          ..
+        } &&
+        c >= 1 &&
+        c <= vars.length().to_double() &&
+        c.to_int().to_double() == c else {
+        fail("Choice")
+      }
+      let offsets : Array[Int32] = @json.from_json(deltas)
+      guard offsets.length() == vars.length() else { fail("Deltas") }
+      let scores = []
+      for j, v in vars {
+        guard v is { "importance": Number(weight, ..), .. } &&
+          offsets[j] >= -10 &&
+          offsets[j] <= 10 else {
+          fail("Priority")
+        }
+        scores.push(weight.to_int() + offsets[j])
+      }
+      guard scores.iter().all(v => v <= scores[c.to_int() - 1]) else {
+        fail("Ranking")
+      }
+      results.push({
+        "repeat": rep,
+        "history": if i < 4 {
+          name
+        } else {
+          "u1"
+        },
+        "mood": if i < 4 {
+          "neutral"
+        } else {
+          name
+        },
+        "answer": answer,
+      })
+    }
+  }
+  let report : Json = {
+    "opportunity_cost": if scarce {
+      constraint
+    } else {
+      ""
+    },
+    "material": n,
+    "model": "moongate/gpt-6.2-sol",
+    "basis": vars,
+    "high": high,
+    "low": low,
+    "runs": results.length(),
+    "empty_replies": empty,
+    "readings": results,
+  }
+  println(report.stringify(indent=2))
+}
+
+///|
 async fn main {
   let args = @env.args()
-  guard args.contains("--live") &&
+  guard args.contains("--live") != args.contains("--audit") &&
     @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
-    fail("Use --live [--exhibit] <trial-memory path> for ten calls")
+    fail(
+      "Use --live or --audit with [--phase7|--phase8 [--feedback]] [--exhibit] <trial path>. Phase 8 uses 24 calls per task or 12 with --feedback. No automatic retries.",
+    )
   }
   let tmp = @fs.realpath(args.last().unwrap())
+  if args.contains("--feedback") && !args.contains("--phase8") {
+    fail("Feedback trials require --phase8")
+  }
   let exhibit = args.contains("--exhibit")
   let n = if exhibit { 1 } else { 0 }
   let dir = tmp +
     (if exhibit { "/differences-exhibit" } else { "/differences" })
-  let fixture = @fs.read_file("docs/project/learning-trial-inputs.json").text()
-  guard @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + fixture)
-    is Some(url) &&
-    read(home + "/.moonsuite/suite-status.json")
+  if args.contains("--phase8") &&
+    (args.contains("--phase7") || args.contains("--scarce")) {
+    fail("Use --phase8 with optional --feedback and --exhibit")
+  }
+  guard read(home + "/.moonsuite/suite-status.json")
     is { "manifest": { "baseUrl": String(endpoint), .. }, .. } &&
-    endpoint == url.to_owned() &&
     read(home + "/.moonsuite/products/moonclaw/moonclaw.json")
     is {
       "agents": {
@@ -192,7 +761,23 @@ async fn main {
         ..
       },
       ..
-    } &&
+    } else {
+    fail("Need matching MoonGate route")
+  }
+  if args.contains("--phase8") {
+    return boundaries(tmp, endpoint, n)
+  }
+  let evolving = args.contains("--phase7")
+  let fixture = @fs.read_file(
+    if evolving {
+      "docs/project/phase7-inputs.json"
+    } else {
+      "docs/project/learning-trial-inputs.json"
+    },
+  ).text()
+  guard @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + fixture)
+    is Some(url) &&
+    endpoint == url.to_owned() &&
     read(tmp + "/round-\{n}.json") is Array(cold) &&
     cold[0] is { "key": String(base), .. } &&
     read(tmp + "/round-\{n+4}.json") is Array(warm) else {
@@ -204,6 +789,9 @@ async fn main {
   let fixed = read(root + "weigh-" + base + "/basis.json")
   guard fixed is { "analysis": { "variables": Array(vars), .. }, .. } else {
     fail("Missing reference weights")
+  }
+  if evolving {
+    return replay(tmp, endpoint, n, root + base, vars)
   }
   let rows : Array[Json] = []
   let ids = ["empty-a", "u1", "u2", "u5", "empty-b"]
@@ -245,7 +833,7 @@ async fn main {
           group.spawn_bg(() => {
             sample(
               dir + "/" + phase + "-" + ids[i],
-              source,
+              Workspace(source),
               endpoint,
               requests[i],
             ) catch {

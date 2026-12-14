@@ -1,0 +1,139 @@
+{
+  "material": 1,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 12,
+  "readings": [
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "D",
+      "answer": {
+        "method": "A",
+        "reason": "单次历史成功率均为4/8，两批优势反转。核验等成本，放弃就错过唯一窗口；不改权重，先对照同期签到记录与屏显，检验显示滞后能解释多少差值。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "两批总成绩持平，无法判断单次核验孰优。权重不变；用免费窗口先核对点数时的签到记录与大屏，若无已记未显，就排除显示滞后造成差值的解释。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "两批单次结果合计持平，最近一批B以3比1领先，仅作弱参考。机会仅一次且成本相同，先核验变量3，原权重不变。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "虽偏好先核对显示滞后，但不可复测的历史案例中，B成功3/4，A成功1/4。样本虽小，两法等成本，仍值得用这次窗口先查变量3，原权重不变。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "历史总成绩打平，无法判断单次孰优。不改权重，利用这次免费窗口先对照同一时点的签到记录与大屏；若一致，可排除显示滞后对该时点差值的解释。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "D",
+      "answer": {
+        "method": "A",
+        "reason": "原权重不变。两法等成本，仅一次的复核中A成功3/4，B为1/4；样本虽小，仍值得用唯一窗口先核对记录与显示时点，检验延迟显示能否解释差值。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "H",
+      "answer": {
+        "method": "A",
+        "reason": "十分钟仅一次，不能补测。历史单次案例中，A排错3/4，B为1/4。样本虽小，等成本下仍优先核验变量3，不因对账偏好改变原权重。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "D",
+      "answer": {
+        "method": "A",
+        "reason": "历史总成绩持平，无法判断单次核验孰优。免费窗口错过就不能补测，先核对同一时点的签到记录和大屏；若无待显示记录，就排除显示滞后这一解释。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "同为十分钟且不可补测，模拟单次案例中B成功3/4，A为1/4。样本虽小，仍值得先核对同期签到记录与大屏显示，检验显示滞后能否解释差值。原权重不变。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "两批单次结果合计打平，优势反转；同成本且不能补测，仅把最近单次B成功3例、A成功1例作弱参考。先核对同期签到记录与大屏，区分显示滞后和漏签，不改权重。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "D",
+      "answer": {
+        "method": "A",
+        "reason": "两批总成绩持平，无法判断单次核验孰优。窗口免费且不可补测，先核对点数时的签到记录与大屏；若无已记录未显示的签到，即可排除显示滞后，但不能据此认定漏签。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "单次旧例两法各成功4/8，两批结果反转。窗口免费且错过不可补，优先核对同一时点的签到记录与大屏；若一致，就下调对显示滞后解释的信心。原权重不变。"
+      }
+    }
+  ]
+}

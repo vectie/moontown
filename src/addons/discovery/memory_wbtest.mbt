@@ -1,4 +1,21 @@
 ///|
+test "comparison accepts a terminal comma but never repairs values" {
+  assert_true(
+    comparison_json("{\"reason\":\"a,}\",\n}\n") is { "reason": "a,}", .. },
+  )
+  for
+    malformed in [
+      "{,}", "{\"a\":1,,}", "{\"a\":,}", "{\"a\":1,\"a\":2}", "{\"a\":[1,]}",
+    ] {
+    try comparison_json(malformed) catch {
+      _ => ()
+    } noraise {
+      _ => fail("Unexpected repair")
+    }
+  }
+}
+
+///|
 test "comparison only supplies contrasts and weights for the identified variables" {
   let x : Json = {
     "quote": "source",
@@ -124,5 +141,66 @@ async test "a personal choice may change the ranking but not the evidence or pro
     _ => ()
   } noraise {
     _ => fail("Changed comparison")
+  }
+}
+
+///|
+async test "only missing answers consume an explicit retry slot and keep the frozen request" {
+  let root = @fs.realpath(@fs.tmpdir(prefix="discovery-empty-"))
+  defer @fs.rmdir(root, recursive=true)
+  let gate : Gateway = { url: "http://localhost", model: "moongate/current", }
+  let key = "learn-a"
+  let work : Work = {
+    key,
+    receiver: "a",
+    mode: "learn",
+    parent: None,
+    response: Some("sealed"),
+    receipt: "Invalid contribution size",
+    pid: 1,
+    attempts: 1,
+    stage: "failed",
+  }
+  let journal : Journal = {
+    gateway: Some(gate),
+    limit: 2,
+    paused: false,
+    work: [work],
+    keepers: [],
+    last: [],
+    learners: None,
+    study: None,
+    circle: Some({}),
+  }
+  save(root, journal)
+  let workspace = root + "/" + key + "/workspace"
+  route(gate, workspace, key)
+  let job = job_dir(workspace, key)
+  write(root + "/" + key + "/packet.json", "request")
+  write(
+    job + "/result.json",
+    "{\"content\":\"\",\"usage\":null,\"model\":\"moongate/current\"}",
+  )
+  write(job + "/report.md", "PASS")
+  try retry_empty(root, key) catch {
+    _ => ()
+  } noraise {
+    _ => fail("Retried a response")
+  }
+  write(job + "/report.md", "")
+  retry_empty(root, key)
+  assert_true(
+    load(root).work
+    is [
+      { stage: "empty", attempts: 1, .. },
+      { stage: "queued", attempts: 0, response: Some("sealed"), .. },
+    ],
+  )
+  assert_eq(@fs.read_file(root + "/" + key + "/packet.json").text(), "request")
+  assert_true(@fs.exists(root + "/empty-1-" + key + "/packet.json"))
+  try retry_empty(root, key) catch {
+    _ => ()
+  } noraise {
+    _ => fail("Exceeded budget")
   }
 }

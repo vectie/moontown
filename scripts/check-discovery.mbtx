@@ -386,6 +386,14 @@ async fn check(url : String) -> Unit {
   }
   step()
   guard run(status) == checkpoint else { fail("Replayed after decline") }
+  let draft = run(["discovery", "question", "cafe"])
+  guard draft.contains("how far?") &&
+    draft.contains("放弃理由") &&
+    !draft.contains("LOCAL_ONLY") &&
+    !draft.contains("small difference") &&
+    !draft.contains("confidence") else {
+    fail("Draft privacy")
+  }
   ignore(run(["discovery", "unlearn", "cafe"]))
   guard @json.parse(run(interests)) is [] else {
     fail("Recalled without grant")

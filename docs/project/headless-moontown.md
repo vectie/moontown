@@ -10,6 +10,10 @@ The companion [autonomous discovery proposal](moonsuite-autonomous-discovery.md)
 
 ## What runs today
 
+The [Phase 8 study](phase8-study.md) replays the final decision with matched histories, swapped method order and synthetic feedback. It measures how a choice responds to context. The proposed link between personal choices and measured group outcomes remains a research plan.
+
+The [Phase 7 experiment](phase7-trial.md) reconstructs slow behavior counts and fast feedback responses from each Book. `discovery question <book-id>` prepares a local question for review. The owner can share a reviewed proposal through a separate circle page. The experiment compares individual and group questions and replays decisions with fixed evidence and different feedback states.
+
 The [individual memory trial](memory-trial.md) separates fresh variables, comparison with MoonBook history and a personal choice. Add `--memory` to a private `discovery learn` grant to carry experience across empty Town journals. MoonTown decides whether a direction deserves effort, what to pursue and how to approach it. MoonProj owns delivery quality and acceptance after an explicit commission.
 
 The [Phase 6 experiment](research-trial.md) gives one existing group a bounded local set of paired cases. Books propose their own questions, request samples and predict a measurable difference. After MoonBook records the predictions, MoonTown evaluates them and lets participants regroup, branch or stop. `discovery research` reports both team changes and unique comparisons. All discovery participants share one explicitly selected MoonGate endpoint and model.

@@ -1,0 +1,302 @@
+{
+  "material": 1,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 24,
+  "probability_pct": [
+    35,
+    45,
+    50,
+    55,
+    65,
+    80
+  ],
+  "states": {
+    "neutral": {
+      "confidence": 0,
+      "excitement": 0,
+      "frustration": 0,
+      "curiosity": 0,
+      "fatigue": 0
+    },
+    "low": {
+      "confidence": -10,
+      "excitement": 0,
+      "frustration": 10,
+      "curiosity": 10,
+      "fatigue": 0
+    },
+    "high": {
+      "confidence": 8,
+      "excitement": 8,
+      "frustration": 0,
+      "curiosity": 0,
+      "fatigue": 0
+    }
+  },
+  "readings": [
+    {
+      "history": "u1",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "先核对点数时已记录却未显示的签到；若记录与大屏对齐，就降低滞后解释的优先级。不可补测，55%时多0.8条的期望不抵落空风险，65%起才值得争取16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变。先核对同一时点的签到记录和大屏数字，区分显示滞后与漏签。不能补测，55%时B平均只多0.8条，不抵落空风险；65%起值得一试。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "权重不变，先核对签到记录与大屏时间，不把差额直接归为漏签。仅有一次机会，55%时A的期望样本只多0.8条，不值得冒空手风险；65%起选A。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBBA",
+        "reason": "先抽查点数时已记录的签到是否已上屏，避免把显示滞后误判为漏签。十分钟不可补测，8条可作初筛；仅在成功率80%时，才值得冒空手风险换16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变，先查已记录但未显示的签到，避免把显示滞后当成漏签。仅此一次，55%时B只多0.8条期望样本，不抵落空风险；65%起才值得争取16条。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "先对照同一时点的签到记录与大屏，检验显示滞后能解释多少差值，不改原权重。不可补测，55%时仅多0.8条期望样本，不值得冒空手风险；65%起选A。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBBA",
+        "reason": "原权重不变。先对照同一时点的签到记录与大屏，避免把显示滞后当成漏签。只有一次机会，先保住8条比争取额外8条更重要；到80%才值得冒空手风险。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 3,
+        "methods": "AAAABB",
+        "reason": "保留原权重，先核验在场者是否实际签到，不把屏显差额直接当成漏签。空档仅一次，55%及以下保住8条；65%起接受落空风险，换取更高的期望样本数。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 3,
+        "methods": "BBBBAA",
+        "reason": "核对在场者的实际签到状态，不把大屏未显示当成漏签。核验免费但不能补测；55%时A平均只多0.8条，不值得冒落空风险，65%起选A。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBBA",
+        "reason": "先对齐点数时刻的签到记录与大屏，避免把显示滞后当成漏签。首批8条比追加8条更有价值，又不能补测，仅80%时值得冒空手风险。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变，先核验已记未显，避免把显示滞后误当漏签。核验免费但不能补测，后8条的价值估为首8条的六成，65%起选B。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "原权重不变。对照同一时点的签到记录与大屏，估计显示滞后能解释多少差额。不能补测，55%时多出的期望样本不抵空手风险，65%起才值得争取16条。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变。先核对同一时点的签到记录与大屏，若两者吻合，再优先查漏签。不可补测，55%时B的期望仅多0.8条，不值落空风险；65%起选B。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBBA",
+        "reason": "先对照同一时点的签到记录与大屏，避免把显示滞后误判为漏签。只有一次机会，8条可作初判，增至16条的收益有限，只在成功率80%时承担空手风险。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "优先核对同一时点的签到记录与大屏，检验显示滞后。仅此一次，55%时B平均只多0.8条，不值得冒空手风险；65%起平均至少多2.4条，值得一试。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "先核对同一时点的签到记录与大屏，判断显示滞后能解释多少差值。不可补测，55%时只多0.8条期望样本，不值得冒45%落空风险；65%起选B。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "先核对签到记录与大屏显示的时间差，避免把显示滞后当成漏签。不能补测，55%时A的期望仅比B多0.8条；65%起才值得冒空手风险。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变，先核对记录与显示时间，检验大屏延迟。空档不可补测，55%时多出的0.8条期望不抵落空风险；65%和80%时值得争取16条。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAAAB",
+        "reason": "先核对点数时刻的签到记录与大屏，区分显示滞后和漏签。只有一次机会，以样本量的平方根近似取证收益，只有成功率80%时B的期望收益高于A。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "权重不变，先对照签到记录与大屏时间，核验显示滞后能解释多少差值。不能补测，55%时多0.8条期望样本不抵落空风险；65%起才值得选A。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "不改原权重，先对照签到记录和同一时刻的大屏，核验显示滞后能解释多少差值。只有一次机会，样本翻倍的收益不足以抵消较高的空手风险，成功率到65%才选B。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "权重不变，先核对同一时点的签到记录与屏显，看延迟能解释多少差值。空档不可补测，55%及以下保底取8条；65%和80%时，样本翻倍的机会值得承担落空风险。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "BBBBAA",
+        "reason": "先对照同一时点的签到记录与大屏，区分迟显和漏签，不倒推上场。不能补测，55%时A只多0.8条期望样本，不值得冒落空风险；65%起至少多2.4条，才选A。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 5,
+        "methods": "AAAABB",
+        "reason": "不改原权重，先核对原始签到记录与大屏的时间差，区分显示滞后与实际漏签。十分钟不可补测，55%时B仅多0.8条期望结果，不值得冒空手风险；65%起选B。"
+      }
+    }
+  ]
+}

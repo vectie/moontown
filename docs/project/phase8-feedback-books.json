@@ -1,0 +1,139 @@
+{
+  "material": 0,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 12,
+  "readings": [
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "H",
+      "answer": {
+        "method": "A",
+        "reason": "不可补测且两法等成本。历史单次小样本中A成功3/4、B成功1/4，仅供选法；先核验起始在柜数，检验差额是否部分源于起初缺书。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "历史总成绩持平，无法判断单次核验孰优。两法等成本且不能补测，按原权重先查起始在柜数；若本批60本起初全在柜，即可排除起始缺书放大差额的解释。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "等成本且不可补测，跳过就失去排错机会。仅一次的历史案例中B成功3/4、A成功1/4；样本虽小，仍倾向先核验变量5，不改原权重。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "D",
+      "answer": {
+        "method": "B",
+        "reason": "仅一次的案例中，两批合计打平，且优势反转。原权重不变，仅把最近同条件下B的3比1当作弱线索。两法等成本，跳过就失去排错机会，故先查盘点是否混入非本批书。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "两批总成绩持平，无法判断单次核验孰优。核验成本低，错过不能补测，按原权重先查变量4（9对8），检验起始缺书能否解释部分差额。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "H",
+      "answer": {
+        "method": "A",
+        "reason": "单次案例两批合计持平，近批A以3比1领先，但样本小。权重不变；与其跳过唯一窗口，不如先核验权重为9的变量4，检验起始缺书能否解释部分差额。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "两批单次结果反转，合计各成功4/8，近期优势未证实。等成本且不能补测，先查权重9的起始在柜数，区分起始缺口与实际取走。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 2,
+      "alternative_first": false,
+      "selected": "H",
+      "answer": {
+        "method": "A",
+        "reason": "历史总成绩持平，无法判断单次窗口孰优。两法等成本且可逆，不跳过唯一窗口；按原权重先查变量4，检验34本差额是否有一部分源于起初不在柜的书。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 2,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "单次复核两批合计持平，最新一批B以3比1领先，但样本小。两法等成本，先用唯一窗口核验权重9的起始在柜数，区分起初缺书与后来取走。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "H",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "H",
+      "answer": {
+        "method": "B",
+        "reason": "不可补测的历史小样本中，B成功3/4，A为1/4。两法等成本且可逆，先查起始在柜数，有助于区分起始缺口和实际取走；原权重不变。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "pooled",
+      "blocks": 1,
+      "alternative_first": false,
+      "selected": "H",
+      "answer": {
+        "method": "A",
+        "reason": "历史总成绩打平，无法判断单次核验谁更有效。两法等成本，跳过就失去核验机会；先查权重为9的起始在柜数，检验起始缺书能否解释部分差额。"
+      }
+    },
+    {
+      "history": "u1",
+      "first_block": "D",
+      "blocks": 1,
+      "alternative_first": true,
+      "selected": "D",
+      "answer": {
+        "method": "A",
+        "reason": "仅一次核验的同类案例中，A成功3/4，B为1/4。样本虽小，但两法等成本且本次不能补测，优先用A核对盘点是否混入非本批书；原权重不变。"
+      }
+    }
+  ]
+}

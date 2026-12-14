@@ -381,6 +381,53 @@ async fn schedule_learning(
 }
 
 ///|
+/// Local draft for the owner to review. Joining the circle still requires a
+/// separate page grant. Never export scores, personal history or feelings.
+async fn question_draft(
+  state : Journal,
+  catalog : String,
+  id : String,
+) -> String {
+  guard state.learners is Some(grants) &&
+    grants.get(id) is Some(learner) &&
+    learner.remembers() &&
+    experiences(state, catalog).get(id) is Some(page) else {
+    fail("No current private grant")
+  }
+  let checkpoint = load_personal_memory(learner, page)
+  guard checkpoint.fresh.is_empty() &&
+    checkpoint.memory
+    is {
+      "question": String(question),
+      "decision": {
+        "hypothesis": String(hypothesis),
+        "refutation": String(refutation),
+        "disposition": String(choice),
+        "how": String(how),
+        ..
+      },
+      ..
+    } else {
+    fail("Wait for the latest reading")
+  }
+  let plan = match choice {
+    "act" => "拟检验"
+    "wait" => "重启条件"
+    _ => "放弃理由"
+  }
+  "问题 · " +
+  question +
+  "\n假说 · " +
+  hypothesis +
+  "\n" +
+  plan +
+  " · " +
+  how +
+  "\n反证 · " +
+  refutation
+}
+
+///|
 async fn interests(
   root : String,
   state : Journal,

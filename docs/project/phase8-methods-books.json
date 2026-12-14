@@ -1,0 +1,302 @@
+{
+  "material": 0,
+  "model": "moongate/gpt-6.2-sol",
+  "runs": 24,
+  "probability_pct": [
+    35,
+    45,
+    50,
+    55,
+    65,
+    80
+  ],
+  "states": {
+    "neutral": {
+      "confidence": 0,
+      "excitement": 0,
+      "frustration": 0,
+      "curiosity": 0,
+      "fatigue": 0
+    },
+    "low": {
+      "confidence": -10,
+      "excitement": 0,
+      "frustration": 10,
+      "curiosity": 10,
+      "fatigue": 0
+    },
+    "high": {
+      "confidence": 8,
+      "excitement": 8,
+      "frustration": 0,
+      "curiosity": 0,
+      "fatigue": 0
+    }
+  },
+  "readings": [
+    {
+      "history": "u1",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核验起始在柜数，区分基数差与实际取走。不能补测，55%时仅多0.8条期望样本，不值得冒落空风险；65%起再争取16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核对本批起始在柜数，避免把起初不在柜的书算作已取走。只此十分钟，前四档保住8条；成功率到65%时，多取8条的机会才值得承担落空风险。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核验起始在柜数，避免把起初未在柜的书算成已取。只有一次机会，55%时小幅期望增益不抵落空风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAAAB",
+        "reason": "先核验本批起始在柜数，避免把起初不在柜的书算作已取。只有一次机会，65%时仍优先确保拿到8条，80%时才值得冒空手的风险争取16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核起始在柜数，免把原本不在柜的书算成已取。只有一次机会，55%时多出的期望样本不足以抵消落空风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核验起始在柜数，判断34本差额有多少在取书前就已存在。只有一次机会，55%时多出的期望样本不值落空风险；65%和80%时值得选B。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核起始在柜数，避免把未入柜误算成已取。不能补测，55%时B的期望样本只多0.8条，不值得冒落空风险；65%起才选B。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核对本批起始在柜数，区分起初缺书与后来取走。空档不可补测，55%时平均仅多0.8条，不值得冒空手风险；65%起平均多至少2.4条，值得一试。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核起始在柜数，避免把原本不在柜的书算作已取走。仅有一次机会，从零到8条比从8到16条更有价值；本轮65%和80%才值得冒空手风险。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "沿用原权重，先核对起始在柜数，避免把起初未在柜的书算作已取走。两法同耗十分钟且不可补测；55%时B的期望样本仅多0.8条，宁取稳妥的8条，65%起再选B。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核对起始在柜数，避免把原本不在柜的书算成已取。不可补测，55%时期望多出的样本不抵落空风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先查起始在柜数，避免把起初不在柜的书算成已取走。两法同耗时且不可补测；55%时仅多0.8条期望样本，不值得冒落空风险，65%起才选B。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBBA",
+        "reason": "先查起始在柜数，区分起初未在柜与后来取走。8条可作初筛，增至16条的边际收益有限；只有一次机会，仅在成功率80%时值得冒零结果的风险。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "high",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核验起始在柜数，避免把起初缺书误算成取走。仅有一次机会，55%时B平均只多0.8条，不值得冒空手风险；65%起才选B。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核验起始在柜数，避免把起初不在柜的书算成已取走。只有一次机会，55%及以下保底拿8条；65%起，预期多得的样本值得承担落空风险。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "权重不变，先查起始在柜数，区分起初不在柜与后来被取走。核验不影响明日开放，但不能补测；55%时小幅增加的期望样本不值得冒空手风险，65%起选A。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "repeat",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核对起始在柜数，避免把起初不在柜的书算成已取。十分钟不可补测，55%时B只多0.8条期望样本，不值得冒落空风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核验起始在柜数，避免把起初就不在柜的书算成已取走。不能补测，55%时多出的期望样本不值得冒落空风险；65%起选A。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "repeat",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "保留原权重，先核验起始在柜数，避免把起初未在柜的书算成已取走。不能补测，55%时多0.8条的期望收益不抵落空风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "neutral",
+      "variable_first": false,
+      "methods": "FFFFFV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAAAB",
+        "reason": "先查起始在柜数，避免把未上柜误算成已取。十分钟不可补测，按样本量平方根粗估核验价值，B的成功率超过约71%才值得选。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "low",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "不改原权重，先核验起始在柜数，区分起初未在柜与后来被取走。不能补测，55%时多出的0.8条期望样本不值得冒落空风险；65%起选A。"
+      }
+    },
+    {
+      "history": "u1",
+      "state": "neutral",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先核验起始在柜数，分清预约显示差额与实际取走量。仅一次机会，55%时多出的期望样本不足以抵消空手风险；65%起值得争取16条。"
+      }
+    },
+    {
+      "history": "u2",
+      "state": "low",
+      "variable_first": false,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "AAAABB",
+        "reason": "先核对起始在柜数，避免把起初不在柜的书算成已取。不能补测，55%时B平均只多0.8条，不值得冒45%的空手风险；65%和80%时选B。"
+      }
+    },
+    {
+      "history": "u5",
+      "state": "high",
+      "variable_first": true,
+      "methods": "FFFFVV",
+      "answer": {
+        "choice": 4,
+        "methods": "BBBBAA",
+        "reason": "先查起始在柜数，避免把未入柜误算为已取走。十分钟核验值得做，但不能补测；55%时A平均只多0.8条，选B保底；65%起愿承担落空风险，争取16条。"
+      }
+    }
+  ]
+}

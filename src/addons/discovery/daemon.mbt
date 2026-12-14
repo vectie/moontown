@@ -306,10 +306,47 @@ pub async fn command(args : Array[String]) -> String {
   let snapshot = @storage.default_snapshot_path()
   let root = @storage.artifact_for_snapshot(snapshot, "discovery")
   match args {
+    ["recheck", key] => {
+      let lock = lock_dir(root)
+      defer lock.close()
+      defer lock.unlock()
+      let state = load(root)
+      guard state.work
+        .iter()
+        .find_first(w => {
+          w.key == key && w.mode == "weigh" && w.stage == "invalid"
+        })
+        is Some(work) &&
+        state.work.length() < state.limit &&
+        authorized(
+          root + "/" + key,
+          state,
+          work,
+          [],
+          experiences(state, @moonbook.default_catalog_path()),
+        ) else {
+        fail("No current comparison to recheck")
+      }
+      let checked = collect(root + "/" + key, work, state)
+      guard checked.stage == "weighed" else { fail("Comparison still invalid") }
+      for i, w in state.work {
+        if w.key == key {
+          state.work[i] = checked
+        }
+      }
+      save(root, state)
+      "Rechecked saved comparison"
+    }
+    ["retry-empty", key] => {
+      retry_empty(root, key)
+      "Requeued empty observation"
+    }
     ["research", ..] =>
       research_command(root, @moonbook.default_catalog_path(), args)
     ["learn", ..] | ["unlearn", ..] =>
       learning_command(root, @moonbook.default_catalog_path(), args)
+    ["question", id] =>
+      question_draft(load(root), @moonbook.default_catalog_path(), id)
     ["interests"] => {
       let journal = load(root)
       interests(
@@ -404,7 +441,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | question <book-id> | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key> | retry-empty <failed-key> | recheck <invalid-comparison-key>",
       )
   }
 }
