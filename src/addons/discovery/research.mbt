@@ -121,6 +121,32 @@ async fn research_command(
   defer lock.unlock()
   let state = load(root)
   match args {
+    ["research", "remember", id] | ["research", "remember", id, _] => {
+      guard state.study is Some(current) && !state.paused else {
+        fail("No active grant")
+      }
+      let study = if args.length() == 4 {
+        let name = args[3]
+        guard name.has_prefix("study-") &&
+          name.length() == 70 &&
+          name[6:].iter().all(c => "0123456789abcdef".contains(c.to_string())) else {
+          fail("Invalid archive")
+        }
+        let archived : Study = @json.from_json(
+          @json.parse(@fs.read_file(root + "/" + name + ".json").text()),
+        )
+        guard archived.id == name else { fail("Archive mismatch") }
+        archived
+      } else {
+        current
+      }
+      let response = remember_study(root, catalog, state, study, id)
+      if args.length() == 3 {
+        study.mark_remembered(id)
+        save(root, state)
+      }
+      response.stringify()
+    }
     ["research", "retry"] => {
       guard state.study is Some(s) &&
         s.status == "blocked" &&
@@ -182,7 +208,7 @@ async fn research_command(
       guard ToJson::to_json(s) is Object(report) else { fail("Missing study") }
       report["summary"] = ToJson::to_json(s.progress())
       if s.executor is Some(_) {
-        report["feedback"] = s.feedback()
+        report["feedback"] = prior_discoveries(root, state, s).feedback()
       }
       if state.gateway is Some(gate) {
         report["model"] = Json::string(gate.model)
@@ -285,14 +311,21 @@ async fn research_command(
         spent: 0,
         rounds: [],
         executor,
-        known: state.study.map(old => old.retain_discoveries()),
+        known: Some(
+          match state.study {
+            Some(old) =>
+              prior_discoveries(root, state, old).retain_discoveries()
+            None => []
+          },
+        ),
+        remembered: None,
       }
       save(root, { ..state, study: Some(study), gateway: Some(gate), })
       id
     }
     _ =>
       fail(
-        "Use discovery research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | retry | stop]",
+        "Use discovery research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | remember <member> [study-id] | retry | stop]",
       )
   }
 }

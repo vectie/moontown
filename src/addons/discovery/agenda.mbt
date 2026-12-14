@@ -55,6 +55,7 @@ priv struct Study {
   rounds : Array[StudyRound]
   executor : String?
   known : Array[String]?
+  mut remembered : Array[String]?
 }
 
 ///|

@@ -21,7 +21,8 @@ priv struct Interest {
 ///|
 /// A private log grant on its own does not authorize long-term retention.
 fn Learner::remembers(self : Learner) -> Bool {
-  self.grant.share_with == "@self-memory"
+  self.grant.share_with == "@self-memory" ||
+  self.grant.share_with == "@self-research"
 }
 
 ///|
@@ -58,9 +59,15 @@ async fn learning_command(
     }
     ["learn", id, source]
     | ["learn", id, source, _]
-    | ["learn", id, source, _, "--memory"] => {
-      let durable = args.length() >= 4 && args.last() == Some("--memory")
-      let until = if args.length() == 5 || (args.length() == 4 && !durable) {
+    | ["learn", id, source, _, "--memory"]
+    | ["learn", id, source, "--memory", "--research"]
+    | ["learn", id, source, _, "--memory", "--research"] => {
+      let research = args.length() >= 5 && args.last() == Some("--research")
+      let durable = research ||
+        (args.length() >= 4 && args.last() == Some("--memory"))
+      let until = if args.length() == 6 ||
+        (args.length() == 5 && !research) ||
+        (args.length() == 4 && !durable) {
         @string.parse_int64(args[3])
       } else {
         0L
@@ -86,7 +93,9 @@ async fn learning_command(
         book_id: id,
         workspace_root: entry.workspace_root,
         source,
-        share_with: if durable {
+        share_with: if research {
+          "@self-research"
+        } else if durable {
           "@self-memory"
         } else {
           "@self"
@@ -307,6 +316,9 @@ async fn schedule_learning(
     let mut required_route = None
     if learner.remembers() {
       let checkpoint = load_personal_memory(learner, page)
+      if checkpoint.research is Some({ "route": String(route), .. }) {
+        required_route = Some(route)
+      }
       fresh = checkpoint.fresh
       request = Some(checkpoint.prompt)
       comparison = Some(checkpoint.comparison_prompt)

@@ -25,7 +25,8 @@ async fn main {
   let book = base +
     "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
   let claw = base + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
-  let tmp = if args.contains("--resume") {
+  let feedback = args.contains("--feedback")
+  let tmp = if args.contains("--resume") || feedback {
     @fs.realpath(args.last().unwrap())
   } else {
     @fs.realpath(@fs.tmpdir(prefix="town-memory-"))
@@ -33,7 +34,9 @@ async fn main {
   println(tmp)
   let evolving = args.contains("--phase7")
   let data = @fs.read_file(
-    if evolving {
+    if feedback {
+      "docs/project/phase8-observations.json"
+    } else if evolving {
       "docs/project/phase7-inputs.json"
     } else {
       "docs/project/learning-trial-inputs.json"
@@ -45,7 +48,12 @@ async fn main {
     is { "manifest": { "baseUrl": String(endpoint), .. }, .. } else {
     fail("Inputs")
   }
-  let ids = ["u1", "u2", "u5"]
+  let ids = if feedback { ["u2", "u3", "u5"] } else { ["u1", "u2", "u5"] }
+  if feedback {
+    guard @fs.exists(tmp + "/isolated-phase8") && !evolving else {
+      fail("Use isolated copies of the research Books")
+    }
+  }
   let protocol = endpoint + "\n" + data
   if !args.contains("--resume") {
     @fs.write_file(tmp + "/protocol", protocol, create_mode=CreateNew)
@@ -53,13 +61,15 @@ async fn main {
   guard @fs.read_file(tmp + "/protocol").text() == protocol else {
     fail("Protocol changed")
   }
-  for n in 0..<(if evolving { 8 } else { 7 }) {
+  for
+    n in 0..<(if feedback { common.length() } else if evolving { 8 } else { 7 }) {
     let snapshot = tmp + "/round-\{n}.json"
     if @fs.exists(snapshot) {
       continue
     }
     let cwd = tmp + "/town-\{n}"
-    let books = tmp + (if n < 2 { "/control-\{n}" } else { "/books" })
+    let books = tmp +
+      (if n < 2 && !feedback { "/control-\{n}" } else { "/books" })
     let env = Map([
       ("MOONTOWN_DISCOVERY_HOME", home),
       ("MOONTOWN_SUITE_ROOT", cwd),
@@ -75,7 +85,7 @@ async fn main {
     let tick = ["headless", "--with", "discovery", "daemon", "tick"]
     let status = ["discovery", "status"]
     let interests = ["discovery", "interests"]
-    let prior = if n > 2 {
+    let prior = if n > 2 || (feedback && n > 0) {
       @json.parse(@fs.read_file(tmp + "/round-\{n-1}.json").text())
     } else {
       Json::array([])
@@ -96,10 +106,12 @@ async fn main {
       )
       for id in ids {
         let path = books + "/" + id
-        if n <= 2 {
+        if n <= 2 && !feedback {
           @shell.Cmd(book, ["wiki", "init", path], cwd~, env~).output().check()
           @fs.write_file(path + "/raw/log.md", "")
           @fs.write_file(path + "/raw/other.md", "UNSHARED-" + id)
+        } else if feedback && n == 0 && !@fs.exists(path + "/raw/log.md") {
+          @fs.write_file(path + "/raw/log.md", "", create_mode=CreateNew)
         }
         let entry : Json = {
           "book_id": id,
@@ -122,10 +134,16 @@ async fn main {
     }
     for i, id in ids {
       let ix = [0, 1, 4][i]
-      guard past[ix] is Array(history) else { fail("History") }
-      let steps = if n < 2 { [common[n]] } else { [..history, ..common] }
+      let steps = if feedback {
+        common
+      } else if n < 2 {
+        [common[n]]
+      } else {
+        guard past[ix] is Array(history) else { fail("History") }
+        [..history, ..common]
+      }
       let lines : Array[String] = []
-      for j in 0..<=(if n < 2 { 0 } else { n - 2 }) {
+      for j in 0..<=(if feedback { n } else if n < 2 { 0 } else { n - 2 }) {
         guard steps[j] is String(line) else { fail("Observation") }
         lines.push(line)
       }

@@ -69,6 +69,8 @@ pub async fn reconcile_mooncode_book_result_sidecars(BookCatalogEntry, moonbook_
 
 pub async fn remember_inquiry(String, String, String) -> @json.Json
 
+pub async fn remember_research(String, String) -> @json.Json
+
 pub async fn report_health(BookCatalogEntry) -> BookHealthReport
 
 pub fn research_lane_topics(String) -> Array[String]

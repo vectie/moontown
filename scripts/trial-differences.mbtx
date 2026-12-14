@@ -732,6 +732,98 @@ async fn replay(
 }
 
 ///|
+async fn keeper_panel(tmp : String, endpoint : String) -> Unit {
+  // Freeze the exact first decision prompt from control u2 for all arms.
+  // Vary only the owner's research field. No identifiers enter the prompt.
+  let suffix = "/town-0/.moonsuite/products/moontown/discovery/"
+  guard read(tmp + "/before/round-0.json") is [{ "key": String(key), .. }, ..] &&
+    read(tmp + "/after/round-0.json") is Array(owners) &&
+    owners.length() == 3 else {
+    fail("Missing paired trial")
+  }
+  let path = tmp + "/before" + suffix + key
+  let prompt = packet(path)
+  guard prompt.split("\n").last() is Some(body) &&
+    prompt.strip_suffix(body) is Some(prefix) else {
+    fail("No frozen choice")
+  }
+  let label = "个人研究经历（发现可激发探索，退步只提醒检查方法，自主决定是否沿用直觉）"
+  let records : Array[Json] = []
+  let mut meta = None
+  for arm in ["control", "observations", "full"] {
+    let jobs = []
+    for row in owners {
+      guard row is { "book_id": String(id), "key": String(k), .. } &&
+        packet(tmp + "/after" + suffix + k).split("\n").last() is Some(last) &&
+        @json.parse(last.to_owned()) is Object(context) &&
+        context[label] is Object(experience) &&
+        @json.parse(body.to_owned()) is Object(base) &&
+        !base.contains(label) else {
+        fail("Unexpected context")
+      }
+      if arm != "control" {
+        if arm == "observations" {
+          experience.remove("曾做对后又出错的次数")
+          experience.remove("复核次数")
+          experience.remove("复核方法")
+        }
+        base[label] = Json::object(experience)
+      }
+      let request = prefix.to_owned() + Json::object(base).stringify()
+      if arm == "control" && request != prompt {
+        fail("Control drift")
+      }
+      jobs.push((tmp + "/fixed-" + arm + "-" + id, request, id, false, arm))
+    }
+    let (next, answers) = run_panel(jobs, Workspace(path), endpoint, meta)
+    meta = next
+    for i, a in answers {
+      guard a
+        is {
+          "choice": Number(ch, ..),
+          "adjustments": v,
+          "intuition": String(_),
+          ..
+        } &&
+        @json.parse(body.to_owned())
+        is { "前两步已冻结": { "variables": Array(vars), .. }, .. } else {
+        fail("Decision")
+      }
+      let adjustments : Array[Int32] = @json.from_json(v)
+      let mut best = -100
+      let mut selected = -101
+      guard adjustments.length() == vars.length() else { fail("Dimension") }
+      for j, item in vars {
+        guard item is { "importance": Number(w, ..), .. } &&
+          adjustments[j] >= -10 &&
+          adjustments[j] <= 10 else {
+          fail("Weight")
+        }
+        let score = w.to_int() + adjustments[j]
+        if score > best {
+          best = score
+        }
+        if ch.to_int() == j + 1 {
+          selected = score
+        }
+      }
+      records.push({
+        "arm": arm,
+        "book": jobs[i].2,
+        "valid": selected == best,
+        "answer": a,
+      })
+    }
+  }
+  let output : Json = {
+    "model": "moongate/gpt-6.2-sol",
+    "input": @json.parse(body.to_owned()),
+    "records": records,
+  }
+  println(output.stringify(indent=2))
+}
+
+///|
 async fn main {
   let args = @env.args()
   guard args.contains("--live") != args.contains("--audit") &&
@@ -763,6 +855,9 @@ async fn main {
       ..
     } else {
     fail("Need matching MoonGate route")
+  }
+  if args.contains("--keeper") {
+    return keeper_panel(tmp, endpoint)
   }
   if args.contains("--phase8") {
     return boundaries(tmp, endpoint, n)

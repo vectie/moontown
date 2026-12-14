@@ -9,6 +9,7 @@ priv struct PersonalMemory {
   prompt : String
   comparison_prompt : String
   memory : Json
+  research : Json?
 }
 
 ///|
@@ -48,10 +49,12 @@ async fn route_allowed(
     return false
   }
   if private_mode(item.mode) &&
-    item.parent is Some(_) &&
     state.learners is Some(learners) &&
     learners[item.receiver].remembers() {
     let path = dir + "/required-route"
+    if item.parent is None && !@fs.exists(path) {
+      return true
+    }
     return @fs.exists(path) && @fs.read_file(path).text() == gate.fingerprint()
   }
   true

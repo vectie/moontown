@@ -25,6 +25,7 @@ fn example_study() -> Study {
     rounds: [],
     executor: None,
     known: None,
+    remembered: None,
     status: "running",
   }
 }

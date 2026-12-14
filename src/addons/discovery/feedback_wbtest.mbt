@@ -178,6 +178,28 @@ async test "replay both real research panels with discovery retention and no mod
   let next : Study = @json.from_json(b)
   assert_true(first.feedback() is { "reward": 3, "loss": 2, .. })
   let second = { ..next, known: Some(first.retain_discoveries()), }
+  for id in first.members {
+    let records = first.own_experience(id)
+    assert_eq(records.length(), 5)
+    for r in records {
+      guard r is { "result": String(k), "evidence": String(ev), .. } else {
+        fail("Owner")
+      }
+      assert_true(
+        first.rounds
+        .iter()
+        .any(round => {
+          round.entries
+          .iter()
+          .any(e => e.key == k && e.owner == id && e.receipt == ev)
+        }),
+      )
+    }
+    let discoveries = [..records, ..second.own_experience(id)].filter(x => {
+      !(x is { "discovery": "", .. })
+    })
+    assert_eq(discoveries.length(), if id == "u3" { 4 } else { 2 })
+  }
   guard second.feedback()
     is {
       "reward": 3,

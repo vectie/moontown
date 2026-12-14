@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Private research memory](phase8-memory-trace.md)
+
+Recover discovery keys in study order before replaying older panels. Older archives can repeat a conclusion under a different member. Never add personal participation counts to compute group reward. Test clean Town restarts with copies of Books, preserving their original input and receipts.
+
 ## 2026-12-14 · Phase 8 experiment ownership
 
 - [Paired experiments](phase8-experiments.md) use the MoonProj executable for measurements and method loss. Keep the executor bound through retry. A blocked settlement with complete Book receipts needs no new model calls. Never replay a pending or ambiguous Book write.

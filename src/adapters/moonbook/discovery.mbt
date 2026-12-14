@@ -17,6 +17,12 @@ pub async fn recall_inquiry(workspace : String, source : String) -> Json {
 }
 
 ///|
+/// Import the owner's event-bound research through moonbook wiki keeper research.
+pub async fn remember_research(workspace : String, file : String) -> Json {
+  discovery_command(["wiki", "keeper", "research", workspace, file])
+}
+
+///|
 /// Ask the owner to check frozen variables before disclosing private taste.
 pub async fn consider_inquiry(workspace : String, file : String) -> Json {
   discovery_command(["wiki", "keeper", "consider", workspace, file])

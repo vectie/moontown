@@ -131,6 +131,24 @@ async fn tick(root : String, catalog : String) -> Array[String] {
   defer lock.unlock()
   let state = load(root)
   let admitting = !state.paused && state.work.length() < state.limit
+  if !state.paused &&
+    state.study is Some(s) &&
+    s.completed_experiment() &&
+    state.learners is Some(learners) {
+    for id in s.members {
+      if learners.get(id) is Some(l) &&
+        l.grant.share_with == "@self-research" &&
+        !s.remembered.unwrap_or([]).contains(id) &&
+        !reading_in_flight(state, id) &&
+        (l.until == 0L || l.until > @env.now().reinterpret_as_int64()) &&
+        s.bound(state, board(state, catalog).pages) {
+        ignore(remember_study(root, catalog, state, s, id))
+        s.mark_remembered(id)
+        save(root, state)
+        return ["Research memory recorded for " + id]
+      }
+    }
+  }
   let researching = !state.paused &&
     state.study is Some({ status: "running", .. })
   if !admitting &&
@@ -441,7 +459,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | question <book-id> | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key> | retry-empty <failed-key> | recheck <invalid-comparison-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory [--research]] | unlearn <book-id> | interests | question <book-id> | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | remember <member> [study-id] | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key> | retry-empty <failed-key> | recheck <invalid-comparison-key>",
       )
   }
 }
