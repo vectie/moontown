@@ -76,11 +76,7 @@ fn Study::progress(self : Study) -> Array[Json] raise {
     for e in r.entries {
       guard e.measured is Some(m) else { continue }
       let c = e.forecast.contrast(self.design)
-      let mut mask = 0
-      for n in c.fixed_on {
-        mask = mask | (1 << (n - 1))
-      }
-      seen.insert((c.factor, mask, c.metric))
+      seen.insert((c.factor, c.mask(), c.metric))
       tested += 1
       if m.verdict == "met" {
         met += 1
@@ -134,6 +130,21 @@ async fn research_command(
       let pending = s
         .batch(state)
         .filter(w => ["invalid", "failed"].contains(w.stage))
+      if pending.is_empty() && s.executor == Some(PROJECT_EXECUTOR) {
+        let batch = s.batch(state)
+        guard batch.map(w => w.receiver) == s.active() &&
+          batch
+          .iter()
+          .all(w => {
+            w.stage == "quiet" || (w.stage == "review" && !w.receipt.is_empty())
+          }) else {
+          fail("Unresolved Book receipt")
+        }
+        s.status = "running"
+        settle_research(root, s, batch, board(state, catalog).pages)
+        save(root, state)
+        return s.status
+      }
       guard !pending.is_empty() &&
         state.limit - state.work.length() >= pending.length() else {
         fail("No retryable requests or insufficient run budget")
@@ -170,6 +181,9 @@ async fn research_command(
       guard state.study is Some(s) else { return "null" }
       guard ToJson::to_json(s) is Object(report) else { fail("Missing study") }
       report["summary"] = ToJson::to_json(s.progress())
+      if s.executor is Some(_) {
+        report["feedback"] = s.feedback()
+      }
       if state.gateway is Some(gate) {
         report["model"] = Json::string(gate.model)
       }
@@ -183,7 +197,14 @@ async fn research_command(
       save(root, state)
       s.status
     }
-    ["research", "start", anchor, file, units, turns] => {
+    ["research", "start", anchor, file, units, turns]
+    | ["research", "start", anchor, file, units, turns, "--moonproj"] => {
+      let executor = if args.length() == 7 {
+        ignore(project_binary())
+        Some(PROJECT_EXECUTOR)
+      } else {
+        None
+      }
       let allowance = @string.parse_int(units)
       let limit = @string.parse_int(turns)
       guard limit >= 1 &&
@@ -263,13 +284,15 @@ async fn research_command(
         status: "running",
         spent: 0,
         rounds: [],
+        executor,
+        known: state.study.map(old => old.retain_discoveries()),
       }
       save(root, { ..state, study: Some(study), gateway: Some(gate), })
       id
     }
     _ =>
       fail(
-        "Use discovery research [start <member> <panel.json> <pairs> <rounds> | retry | stop]",
+        "Use discovery research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | retry | stop]",
       )
   }
 }
@@ -310,10 +333,22 @@ async fn settle_research(
       own,
       study,
     )
-    guard @json.parse(@fs.read_file(dir + "/question.json").text())
-      is { "summary": String(summary), .. } &&
+    let question = @json.parse(@fs.read_file(dir + "/question.json").text())
+    guard question is { "summary": String(summary), .. } &&
       summary == forecast.summary(study).replace(old="\n", new=" ") else {
       fail("Changed forecast")
+    }
+    let method_check = if study.executor is Some(executor) {
+      let commitment = "forecast:" +
+        digest(ToJson::to_json(forecast).stringify())
+      guard executor == PROJECT_EXECUTOR &&
+        question is { "artifacts": Array(refs), .. } &&
+        refs.contains(Json::string(commitment)) else {
+        fail("Missing frozen forecast")
+      }
+      project_check(dir, w, study, forecast)
+    } else {
+      None
     }
     let (allocation, measured) = if forecast.action == "stop" {
       ("retired", None)
@@ -322,7 +357,11 @@ async fn settle_research(
       if contrast.pairs > study.allowance - offset {
         ("denied", None)
       } else {
-        let result = measure(p, contrast, offset)
+        let result = if study.executor is Some(_) {
+          project_measure(dir, w, p, contrast, offset)
+        } else {
+          measure(p, contrast, offset)
+        }
         offset += contrast.pairs
         ("granted", Some(result))
       }
@@ -337,6 +376,7 @@ async fn settle_research(
       forecast,
       allocation,
       measured,
+      method_check,
     })
   }
   let (teams, changes) = regroup(study.teams(), entries)

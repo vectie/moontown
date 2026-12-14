@@ -65,16 +65,17 @@ priv struct Measurement {
   variant : Int32
   pairs : Int32
   verdict : String
+  split : Array[Int32]?
 }
 
 ///|
 /// Use exact integer comparisons. A directional miss is not a proof
 /// against the mechanism. Do not re-use a case for another allocation.
-fn measure(
+fn assigned_pairs(
   panel : Panel,
   contrast : Contrast,
   offset : Int32,
-) -> Measurement raise {
+) -> Array[String] raise {
   guard offset >= 0 &&
     contrast.pairs >= 1 &&
     contrast.pairs <= panel.design.ceiling &&
@@ -87,14 +88,37 @@ fn measure(
   }
   let treatment = base | (1 << (contrast.factor - 1))
   let width = panel.design.metrics.length()
-  let mut control = 0
-  let mut variant = 0
+  let rows = []
   for i in offset..<(offset + contrast.pairs) {
     let row = panel.rows[i]
-    if row[base * width + contrast.metric - 1] == '1' {
+    let off = if row[base * width + contrast.metric - 1] == '1' {
+      "1"
+    } else {
+      "0"
+    }
+    let on = if row[treatment * width + contrast.metric - 1] == '1' {
+      "1"
+    } else {
+      "0"
+    }
+    rows.push(off + on)
+  }
+  rows
+}
+
+///|
+fn measure(
+  panel : Panel,
+  contrast : Contrast,
+  offset : Int32,
+) -> Measurement raise {
+  let mut control = 0
+  let mut variant = 0
+  for row in assigned_pairs(panel, contrast, offset) {
+    if row[0] == '1' {
       control += 1
     }
-    if row[treatment * width + contrast.metric - 1] == '1' {
+    if row[1] == '1' {
       variant += 1
     }
   }
@@ -108,5 +132,5 @@ fn measure(
   } else {
     "missed"
   }
-  { offset, control, variant, pairs: contrast.pairs, verdict, }
+  { offset, control, variant, pairs: contrast.pairs, verdict, split: None, }
 }

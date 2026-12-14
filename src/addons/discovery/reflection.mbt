@@ -29,7 +29,7 @@ fn Reflection::perspective(self : Reflection) -> Json {
 /// Share the same decision principle without exposing individual history
 /// in group prompts. A verdict updates a hypothesis, not a researcher's rank.
 fn research_feedback_guidance() -> String {
-  "优先探索能用新证据区分解释、发现适用边界或引出可检验新问题的方向。严谨的反证同样有价值。预测落空只更新判断，只有对照失当、证据不足却下定论等方法问题才需纠正。不要追求猜中率、问题数量或单纯的新奇。"
+  "优先探索能用新证据区分解释、发现适用边界的方向。只有新结论带来探索奖励，严谨的反证同样有价值。只有同等条件下曾经做对的方法再次做错才记为退步。初次失败、预测落空、条件变化、证据不足均不扣分。不要追求猜中率、问题数量或单纯的新奇。"
 }
 
 ///|

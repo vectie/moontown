@@ -441,7 +441,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | question <book-id> | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key> | retry-empty <failed-key> | recheck <invalid-comparison-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | question <book-id> | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key> | retry-empty <failed-key> | recheck <invalid-comparison-key>",
       )
   }
 }

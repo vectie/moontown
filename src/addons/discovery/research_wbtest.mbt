@@ -23,6 +23,8 @@ fn example_study() -> Study {
     limit: 3,
     spent: 0,
     rounds: [],
+    executor: None,
+    known: None,
     status: "running",
   }
 }
@@ -40,6 +42,7 @@ fn forecast_example() -> Forecast {
     metric: "1",
     target_pp: "50",
     pairs: "4",
+    readback: None,
   }
 }
 
@@ -133,6 +136,7 @@ fn vote(owner : String, action : String, basis : String) -> Entry {
     forecast: { ..forecast_example(), action, basis, },
     allocation: "assessment",
     measured: None,
+    method_check: None,
   }
 }
 

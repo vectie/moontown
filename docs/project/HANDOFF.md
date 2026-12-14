@@ -1,5 +1,12 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Phase 8 experiment ownership
+
+- [Paired experiments](phase8-experiments.md) use the MoonProj executable for measurements and method loss. Keep the executor bound through retry. A blocked settlement with complete Book receipts needs no new model calls. Never replay a pending or ambiguous Book write.
+- Pool all observations of a contrast before awarding a discovery. R1-1 had no switches and R1-3 had four under identical settings. No switches alone cannot establish a null effect. A prediction hit and a new discovery answer different questions.
+- Old numerical answers in the feedback prompt coincided with stale readback fields even when prose described the right counts. Keep the correction private, omit the old answer and check the selected basis. The two trials used different synthetic cases. Run the offline regression fixture for cross-panel novelty.
+- The portable HTTP partial-stream test observed zero writes once at default parallelism. Its 100 ms sleep leaves only 50 ms before the idle timeout. It passed in isolation, in the package and in the full native suite with `-j 4`. Keep the oneoff fixture and Book outcome binary configured for the full suite. Never use the fixture for live research.
+
 ## 2026-12-14 · Reading conditional feedback
 
 - The exploration and method guidance was added **after** these trials. Keep the archived Phase 8 instructions fixed. Neither a missed prediction nor a private mood reading is a method failure. No measured exploration reward can be inferred from a proposal alone.

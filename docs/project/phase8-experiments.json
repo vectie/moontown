@@ -1,0 +1,1782 @@
+{
+  "model": "moongate/gpt-6.2-sol",
+  "runs": [
+    {
+      "key": "circle-ff64845cdbcb745c6af4bb65f4b7629c073a5d311b9c93708a5ca4fe3a8c0e38",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 14607,
+      "stage": "review"
+    },
+    {
+      "key": "circle-41bd879c4fb7e9892343ea8ddf8b8871c0e2949999c8c0a6da6de374b48a5b72",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 15595,
+      "stage": "review"
+    },
+    {
+      "key": "circle-ae9f038135f93ea30a815a04d3e178f8a3464bfa7fe5f8383512a36c177f708a",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 15690,
+      "stage": "review"
+    },
+    {
+      "key": "circle-59ba570115c7c5cbe0c700b6eeb3946ec1e1f58a8d4fb8d90a57b470ad6c3658",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 19426,
+      "stage": "review"
+    },
+    {
+      "key": "circle-c8a1aa6dd3a9dd96433912efd543cf597eebea5bc8e8d93b3e2da8dc3c427faf",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 18476,
+      "stage": "review"
+    },
+    {
+      "key": "circle-da9912c1f095fdb22d1426b1c5456acc7fe67617a7e0d292548ab3533e881644",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 21718,
+      "stage": "review"
+    },
+    {
+      "key": "circle-c95ad08594374df965259869685706eda4e37d35e0283ac19e02163c59eb4124",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 22999,
+      "stage": "review"
+    },
+    {
+      "key": "circle-72ddfb2f342abbeefc2020d0c360b93f4316845ca181163be3f61cff59d08740",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 24935,
+      "stage": "review"
+    },
+    {
+      "key": "circle-189b2badaa26c9d14fae82220781b71ce1e706f0530a70118bcc61b5b70a556a",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 21170,
+      "stage": "review"
+    },
+    {
+      "key": "circle-ba713718e0e0d76760f36ec2272922a65b948ef5223626a412d7c7c927c78cc4",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 18009,
+      "stage": "review"
+    },
+    {
+      "key": "circle-34c6b104db2354e33fa9175d2d9c1fba2d96d2214c8eb3841d2203fb0c73798f",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 19353,
+      "stage": "review"
+    },
+    {
+      "key": "circle-a53f0f5cc4ed890a5966f57173c9a580fd073b5b045c9e4683c8b5a87d443519",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 18434,
+      "stage": "review"
+    },
+    {
+      "key": "circle-d722d47b2886207dcc4d4879c6eb0a3c46a8d10e7b16d0c4ae53c4442e15200d",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 17474,
+      "stage": "review"
+    },
+    {
+      "key": "circle-33aff2a9a1fdafd445c11f08e5e8223cd7ba4f33a04087d0bb1861a1f6c0ce35",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 20044,
+      "stage": "review"
+    },
+    {
+      "key": "circle-75d6a2110beb6997bf4b39461036f2c5bff0df07dbff01c8859db5f6df3aa963",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 21895,
+      "stage": "review"
+    },
+    {
+      "key": "circle-2a7f53f493f2c6f7c8a9ab731579590b4827a1a03245d94152658c11c27a60e8",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 23631,
+      "stage": "review"
+    },
+    {
+      "key": "circle-e549bad63ab305e210a32a2bb64fd7a42627a73ffba7d3b4f83a794fe577c020",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 23385,
+      "stage": "review"
+    },
+    {
+      "key": "circle-2475fcd2ee01c05e94cafa172fd5ebde72475860915b00fe503190b32d51dda6",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 14429,
+      "stage": "review"
+    },
+    {
+      "key": "circle-9b8fb6f684acc05af068719ea60f6af06229e76b4a268b16fdd35b2ac79aea5e",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 17115,
+      "stage": "review"
+    },
+    {
+      "key": "circle-7f4b4c48c0a33dd2ee5f44e748e13bcfee5b93dce97e8a36ecc2aafc2c9a46bb",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 12548,
+      "stage": "review"
+    },
+    {
+      "key": "circle-ca05fc547af1d854bd95bc66149cb32fae596f9597389091534289b507db34cd",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 11006,
+      "stage": "review"
+    },
+    {
+      "key": "circle-d02f04aa022de1d32830c57bd14d9f6a1fe63cb4748d880026e402bcd4218cd4",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 20907,
+      "stage": "review"
+    },
+    {
+      "key": "circle-52db7dd7b80f6efb685f4df3e6443c2dec3d1c04dcc5bcda878b2964a6786ce1",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 26173,
+      "stage": "review"
+    },
+    {
+      "key": "circle-7e02823913a18ac41705ecea89963cc0ae50159792d27914f8138ebb39ce2ec0",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 12867,
+      "stage": "review"
+    },
+    {
+      "key": "circle-05f4b62dd97a7611b55393e98dc14c1313c33adb1fabd930d54ffbd26c53ef72",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 22894,
+      "stage": "review"
+    },
+    {
+      "key": "circle-c5d0aa273db9669a3846a70187bbd9d791b5550a397732999f2ddf467b744f20",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 13896,
+      "stage": "review"
+    },
+    {
+      "key": "circle-69f99506a44a90943c0755aa87a217252291063bc941b0734a48a4a6acf784e0",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 18299,
+      "stage": "review"
+    },
+    {
+      "key": "circle-e65bade90770f90ff37ed3e5cf9b3adeaa57457322586f102d74f300fd61ff3e",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 24003,
+      "stage": "review"
+    },
+    {
+      "key": "circle-df73b71b6050ca1137331c726db6584635045a24eaf924a7461187baa98a0c3e",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 18980,
+      "stage": "review"
+    },
+    {
+      "key": "circle-6bb55b802f973dba04312a872cc98124f8c67c8a29740e99eb74818567aae404",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 13524,
+      "stage": "review"
+    },
+    {
+      "key": "circle-7b39174c5794811f3b4fb1331f02ff3332585307d932d228ec783285c0ea22f0",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 20267,
+      "stage": "review"
+    },
+    {
+      "key": "circle-b4a787f3a1798649d314548959bd8b285550216204e84b3c494ac202f4074f2a",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 23401,
+      "stage": "review"
+    },
+    {
+      "key": "circle-07516011572900be99cdd1a4c72889447b17784e21bcbc744ca8072cf6429c0f",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 21489,
+      "stage": "review"
+    },
+    {
+      "key": "circle-b7f5da73514393441086ec12aeac3df6114e4ff8a079066f6f2302dfa510ff6a",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 11763,
+      "stage": "review"
+    },
+    {
+      "key": "circle-aeba7be87cebe9a05abb84ccbf87e807c7369ed227716bc6568f65f636904dba",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 14786,
+      "stage": "review"
+    },
+    {
+      "key": "circle-cc65677ab8c2e6fd43edd1f9502209a1c7e9f483ada4bebe78b79c488c56a265",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 16914,
+      "stage": "review"
+    },
+    {
+      "key": "circle-f41d300f1386b2158f0c3c3106b0a6a9b30651c055eae5b2ef5a9850aa6ddba2",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 21936,
+      "stage": "review"
+    },
+    {
+      "key": "circle-b5341ece7c6f22bd0e917a2dc42a9f0052570631db6d88bc0480480df2f34dfc",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 13700,
+      "stage": "review"
+    },
+    {
+      "key": "circle-578aea7241dbe2345e1e5ffe755ac5c5debd01840f8bf5aa2e139e40d569ed1e",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 14650,
+      "stage": "review"
+    },
+    {
+      "key": "circle-f9947f1648911e4a0395cf2704e7a2d010d577aa8578d4c3b009048df4bd7abb",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 19590,
+      "stage": "review"
+    },
+    {
+      "key": "circle-80c6e1e29b6a5d8789ffee3ff72dc9944589cd0729493bb94ee215e75841c499",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 17848,
+      "stage": "review"
+    },
+    {
+      "key": "circle-cbe2563e66cd83db95d6ff535d51ddf571bb3daadc16e99bd5536c75a9d7673f",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 22782,
+      "stage": "review"
+    },
+    {
+      "key": "circle-bd3cd67f306baa9c55e61e66808930db82257bb8e56992d103845333e6f28808",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 21911,
+      "stage": "review"
+    },
+    {
+      "key": "circle-2bac09618be171915003cd7a956ed777fa2eab06e3c12d7b300de934b8ff9daf",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 25776,
+      "stage": "review"
+    },
+    {
+      "key": "circle-619670520221911c4bb556662f8b63676c3391fb6234a300fa41d893bfc82baf",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 20011,
+      "stage": "review"
+    },
+    {
+      "key": "circle-a73f141b996022c7c9e377fda4718cd7c0c55b59d78d922a211c070246a8354a",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 18432,
+      "stage": "review"
+    },
+    {
+      "key": "circle-d72a04ddc7aeee87cfa5fd0a7b23a8acbfcd68fdf99edd9762e3e89990ad2e02",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 21155,
+      "stage": "review"
+    },
+    {
+      "key": "circle-22a5b03ba4c34c2c3a710abec621ec685e0388efdd9adac08fdd637d21366c56",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 24277,
+      "stage": "review"
+    }
+  ],
+  "studies": [
+    {
+      "id": "study-ff2e0a6da872d2338750281bfdb1ccc38b175884406b8213862f033d337a1f01",
+      "binding": "circle-d0e5640efbaa3290842d561e724a936f938aa538a887f3b448ed49f7ed58febf",
+      "dataset": "ff2e0a6da872d2338750281bfdb1ccc38b175884406b8213862f033d337a1f01",
+      "design": {
+        "label": "模拟声音展，首件已收，切页后返回。按相同个案对比开关。所有效果仅限模拟。",
+        "factors": [
+          "直接返回第二件页（关为已收首页）",
+          "逐件展示收件状态",
+          "提供一键续交入口",
+          "原计划交第二件（关为临时加件）",
+          "增加一次交件确认"
+        ],
+        "metrics": [
+          "第二件实收",
+          "重复提交首件",
+          "误以为已交齐",
+          "用时超过一分钟"
+        ],
+        "ceiling": 32
+      },
+      "members": [
+        "u2",
+        "u3",
+        "u5"
+      ],
+      "allowance": 384,
+      "limit": 4,
+      "status": "complete",
+      "spent": 384,
+      "rounds": [
+        {
+          "number": 1,
+          "entries": [
+            {
+              "id": "R1-1",
+              "owner": "u2",
+              "key": "circle-9b8fb6f684acc05af068719ea60f6af06229e76b4a268b16fdd35b2ac79aea5e",
+              "receipt": "EV-circle-9b8fb6f684acc05af068719ea60f6af06229e76b4a268b16fdd35b2ac79aea5e-1966310669",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。我能让两版提示停留同样久。",
+                "question": "在本地回放中，临时加件且直接返回第二件页时，若两版提示等时呈现，逐件收件状态会让误以为已交齐的比例至少下降10个百分点吗？",
+                "reasoning": "u2（raw/shared.md）观察到漏交减少，但交件用时变长。固定返回页并匹配提示时长后，若误判仍减少，说明收益不依赖返回已收首页；但仍无法区分清单是提醒了临时加件，还是纠正了对哪件已收的判断。",
+                "factor": "2",
+                "fixed_on": "1",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 0,
+                "control": 2,
+                "variant": 2,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "R1-2",
+              "owner": "u3",
+              "key": "circle-7f4b4c48c0a33dd2ee5f44e748e13bcfee5b93dce97e8a36ecc2aafc2c9a46bb",
+              "receipt": "EV-circle-7f4b4c48c0a33dd2ee5f44e748e13bcfee5b93dce97e8a36ecc2aafc2c9a46bb-1966306820",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "对原计划交第二件的回放个案，逐件状态和一键续交入口都开启时，直接回第二件页还会减少首件重交吗？",
+                "reasoning": "u3 的观察记录了返回落点错位，未记录重交。若换落点仍减少重交，说明在这批回放中，状态提示和续交入口不能完全替代直接返回，但仅凭重交计数无法判断是误点还是没看提示。",
+                "factor": "1",
+                "fixed_on": "234",
+                "metric": "2",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 32,
+                "control": 2,
+                "variant": 0,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "id": "R1-3",
+              "owner": "u5",
+              "key": "circle-ca05fc547af1d854bd95bc66149cb32fae596f9597389091534289b507db34cd",
+              "receipt": "EV-circle-ca05fc547af1d854bd95bc66149cb32fae596f9597389091534289b507db34cd-1966305506",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在临时加件的本地回放中，切页后已直接回到第二件页，逐件展示收件状态还能降低误以为已交齐的比例吗？",
+                "reasoning": "u5 的 raw/shared.md 记录了临时加件。固定返回页后，若误判下降，就不能仅用返回位置解释；但仍分不清清单是提醒还有一件，还是纠正了对哪件已收的误解。",
+                "factor": "2",
+                "fixed_on": "1",
+                "metric": "3",
+                "target_pp": "-12",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 64,
+                "control": 6,
+                "variant": 2,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  1,
+                  0,
+                  3
+                ]
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2",
+              "u3",
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 2,
+          "entries": [
+            {
+              "id": "R2-1",
+              "owner": "u2",
+              "key": "circle-d02f04aa022de1d32830c57bd14d9f6a1fe63cb4748d880026e402bcd4218cd4",
+              "receipt": "EV-circle-d02f04aa022de1d32830c57bd14d9f6a1fe63cb4748d880026e402bcd4218cd4-1966333045",
+              "forecast": {
+                "action": "branch",
+                "basis": "R1-1",
+                "quote": "逐件列出已收和未收",
+                "question": "在临时加件的本地回放中，切页后回到已收首页时，逐件展示收件状态能让误以为已交齐的比例至少下降10个百分点吗？",
+                "reasoning": "R1-1是2→2，未达下降10点，且最多只能降6.25点；R1-3同设置6→2，降12.5点（均32对）。改测已收首页：若关版误判数与R1-3相近而降幅更大，才支持直接回第二件页削弱了提示作用，而非仅仅是基线低；仍不能排除批次差异。",
+                "factor": "2",
+                "fixed_on": "",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "0"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 96,
+                "control": 12,
+                "variant": 1,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  6,
+                  0,
+                  5
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "806cba7eac0942a7ec6d0bff6f2f12c8882fd5954e7d40edfa2c5a2a70d94072",
+                "basis": "R1-1",
+                "baseline": "",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R2-2",
+              "owner": "u3",
+              "key": "circle-52db7dd7b80f6efb685f4df3e6443c2dec3d1c04dcc5bcda878b2964a6786ce1",
+              "receipt": "EV-circle-52db7dd7b80f6efb685f4df3e6443c2dec3d1c04dcc5bcda878b2964a6786ce1-1966339039",
+              "forecast": {
+                "action": "branch",
+                "basis": "R1-1",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "本地回放中，临时加件且切页后回到已收首页时，逐件展示收件状态能让误以为已交齐的比例至少下降10个百分点吗？",
+                "reasoning": "R1-1两版均为2/32，降10点的预测落空，该批最多只能降6.25点；R1-3同设置从6/32降到2/32。差异可能来自批次基线；改测首页，检验缺少第二件页线索时状态提示是否更有用，但跨批比较不能确认页面与提示的交互。",
+                "factor": "2",
+                "fixed_on": "",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "0"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 128,
+                "control": 10,
+                "variant": 2,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  3,
+                  0,
+                  5
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "45051a199f4bbee3778ddb8c32ef85a455bc1fdec4c3108d0e0b84b30599375c",
+                "basis": "R1-1",
+                "baseline": "",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R2-3",
+              "owner": "u5",
+              "key": "circle-7e02823913a18ac41705ecea89963cc0ae50159792d27914f8138ebb39ce2ec0",
+              "receipt": "EV-circle-7e02823913a18ac41705ecea89963cc0ae50159792d27914f8138ebb39ce2ec0-1966326184",
+              "forecast": {
+                "action": "branch",
+                "basis": "R1-1",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在临时加件的本地回放中，切页后回到已收首页时，逐件展示收件状态能否让误以为已交齐的比例至少下降9个百分点？",
+                "reasoning": "R1-1两版均为2/32，下降10个百分点的预测落空；同设置的R1-3从6/32降到2/32，不能判定状态无效。差异可能来自批次基线偏低；也可能是第二件页已提示还有一件可交。改在已收首页检验状态提示是否有额外价值。",
+                "factor": "2",
+                "fixed_on": "",
+                "metric": "3",
+                "target_pp": "-9",
+                "pairs": "32",
+                "readback": "0"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 160,
+                "control": 7,
+                "variant": 0,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  2,
+                  0,
+                  5
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "999db4c7eba4f8b8a29a24862b41cc462be15df85f7574075895df1e51ddcba8",
+                "basis": "R1-1",
+                "baseline": "",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [
+            "split"
+          ],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 3,
+          "entries": [
+            {
+              "id": "R3-1",
+              "owner": "u2",
+              "key": "circle-05f4b62dd97a7611b55393e98dc14c1313c33adb1fabd930d54ffbd26c53ef72",
+              "receipt": "EV-circle-05f4b62dd97a7611b55393e98dc14c1313c33adb1fabd930d54ffbd26c53ef72-1966363288",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-1",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+                "question": "在临时加件、返回已收首页且两版都有一键续交入口的本地回放中，逐件展示收件状态能让误以为已交齐的比例至少下降8个百分点吗？",
+                "reasoning": "R2-1误判从12/32降至1/32，未落空；同设置另两次少8、7例，直返第二件页仅少0、4例。差异可能来自续交线索替代，而非返回位置本身。固定在首页并开启入口，检验状态列表是否仍有增益；若降幅小，也可能是关组误判本就少。",
+                "factor": "2",
+                "fixed_on": "3",
+                "metric": "3",
+                "target_pp": "-8",
+                "pairs": "32",
+                "readback": "-11"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 192,
+                "control": 6,
+                "variant": 1,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  2,
+                  0,
+                  3
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "4dddd0876b2852ef618ecbd63f625cef6d64a638d2df040bc634ba22f4597f60",
+                "basis": "R2-1",
+                "baseline": "R1-1",
+                "expected": -11,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R3-2",
+              "owner": "u3",
+              "key": "circle-c5d0aa273db9669a3846a70187bbd9d791b5550a397732999f2ddf467b744f20",
+              "receipt": "EV-circle-c5d0aa273db9669a3846a70187bbd9d791b5550a397732999f2ddf467b744f20-1966354674",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-1",
+                "quote": "记录第二件最终有没有收到",
+                "question": "本地回放中，临时加件且切页后回到已收首页时，逐件展示收件状态能否让第二件实收率至少提高10个百分点？",
+                "reasoning": "R2-1误判由12/32降到1/32，降34.4个百分点，预测未落空；同条件另两轮也从10降到2、从7降到0。改测实收，区分提示能否带来更多实交，还是只纠正误判。",
+                "factor": "2",
+                "fixed_on": "",
+                "metric": "1",
+                "target_pp": "10",
+                "pairs": "32",
+                "readback": "-11"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 224,
+                "control": 10,
+                "variant": 13,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  4,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "ac0569c4a7ed9c198513187ec46b885220077c306405e0cc52f0b2fe2af05497",
+                "basis": "R2-1",
+                "baseline": "R1-1",
+                "expected": -11,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R3-3",
+              "owner": "u5",
+              "key": "circle-69f99506a44a90943c0755aa87a217252291063bc941b0734a48a4a6acf784e0",
+              "receipt": "EV-circle-69f99506a44a90943c0755aa87a217252291063bc941b0734a48a4a6acf784e0-1966359428",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-1",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "本地回放中，原计划交第二件且切页后回到已收首页时，逐件展示收件状态能让误以为已交齐的比例至少下降10个百分点吗？",
+                "reasoning": "R2-1在32对中从12降到1，下降34.4个百分点，预测未落空。关键未知是原计划加件时是否也有效：逐件状态可能普遍澄清进度，也可能主要提醒临时加件。若新对照本就少有误判，未达标不能区分两种解释。",
+                "factor": "2",
+                "fixed_on": "4",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "0"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 256,
+                "control": 13,
+                "variant": 1,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  0,
+                  5,
+                  0,
+                  7
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "f636df5faee510eb01d1fd13e50c5d4c7c93d7d9e8f2e1f91df4d7133f3137ff",
+                "basis": "R2-1",
+                "baseline": "R1-1",
+                "expected": -11,
+                "correct": false,
+                "loss": 1
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 4,
+          "entries": [
+            {
+              "id": "R4-1",
+              "owner": "u2",
+              "key": "circle-e65bade90770f90ff37ed3e5cf9b3adeaa57457322586f102d74f300fd61ff3e",
+              "receipt": "EV-circle-e65bade90770f90ff37ed3e5cf9b3adeaa57457322586f102d74f300fd61ff3e-1966388465",
+              "forecast": {
+                "action": "branch",
+                "basis": "R3-2",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少",
+                "question": "本地回放中，临时加件、返回已收首页且两版都有一键续交入口时，逐件展示收件状态能否让第二件实收率至少提高10个百分点？",
+                "reasoning": "R3-2无入口时实收10→13，增9.4个百分点，未达10；R3-1有入口时误判6→1。入口或能让纠错转化为更多实收，也可能仍有交件障碍。跨批次不能确认交互。",
+                "factor": "2",
+                "fixed_on": "3",
+                "metric": "1",
+                "target_pp": "10",
+                "pairs": "32",
+                "readback": "-11"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 288,
+                "control": 16,
+                "variant": 16,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  3,
+                  3,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "73b39410db6b452ba7b4b65e361eebfc80cff68c51ceeb49846db16a90208416",
+                "basis": "R3-2",
+                "baseline": "R2-1",
+                "expected": 3,
+                "correct": false,
+                "loss": 1
+              }
+            },
+            {
+              "id": "R4-2",
+              "owner": "u3",
+              "key": "circle-df73b71b6050ca1137331c726db6584635045a24eaf924a7461187baa98a0c3e",
+              "receipt": "EV-circle-df73b71b6050ca1137331c726db6584635045a24eaf924a7461187baa98a0c3e-1966383722",
+              "forecast": {
+                "action": "branch",
+                "basis": "R3-2",
+                "quote": "我能切换恢复位置并记录第二件最终有没有收到",
+                "question": "本地回放中，临时加件且两版都逐件展示收件状态时，切页后直接回第二件页比回已收首页，能让第二件实收率至少提高10个百分点吗？",
+                "reasoning": "R3-2实收从10/32升至13/32，净增9.375个百分点，未达10，但并非没有增加。剩余未交可能是没找到续交路径，也可能是不再想加件。固定状态展示，只改返回位置；若增益仍小，会削弱路径解释，但不能据此认定加件意愿。",
+                "factor": "1",
+                "fixed_on": "2",
+                "metric": "1",
+                "target_pp": "10",
+                "pairs": "32",
+                "readback": "3"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 320,
+                "control": 12,
+                "variant": 19,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  4,
+                  0,
+                  3,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "a2b4b6894c0bcb73671d9d91b2a85f1278a950f1b69e801b615460c72070dcde",
+                "basis": "R3-2",
+                "baseline": "R2-1",
+                "expected": 3,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R4-3",
+              "owner": "u5",
+              "key": "circle-6bb55b802f973dba04312a872cc98124f8c67c8a29740e99eb74818567aae404",
+              "receipt": "EV-circle-6bb55b802f973dba04312a872cc98124f8c67c8a29740e99eb74818567aae404-1966378943",
+              "forecast": {
+                "action": "branch",
+                "basis": "R3-3",
+                "quote": "我能分别统计预先计划与临时增加的作品。",
+                "question": "本地回放中，原计划交第二件、返回已收首页且无一键续交入口时，逐件展示收件状态能否让第二件实收率至少提高10个百分点？",
+                "reasoning": "R3-3误判13→1，达到降10个百分点的预测；R3-2临时加件实收10→13，仅升9.375个百分点，未达标。原计划时实收或更易增加，也可能只纠正误判而未促成续交；跨批差异不能归因于计划。",
+                "factor": "2",
+                "fixed_on": "4",
+                "metric": "1",
+                "target_pp": "10",
+                "pairs": "32",
+                "readback": "-11"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 352,
+                "control": 10,
+                "variant": 16,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  3,
+                  0,
+                  4,
+                  1
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "fbfc389c3f2aa85ea9f40a272209221c75ff8c8492f9cd70a0c41d90208100cf",
+                "basis": "R3-3",
+                "baseline": "",
+                "expected": -12,
+                "correct": false,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 5,
+          "entries": [
+            {
+              "id": "R5-1",
+              "owner": "u2",
+              "key": "circle-7b39174c5794811f3b4fb1331f02ff3332585307d932d228ec783285c0ea22f0",
+              "receipt": "EV-circle-7b39174c5794811f3b4fb1331f02ff3332585307d932d228ec783285c0ea22f0-1966409843",
+              "forecast": {
+                "action": "follow",
+                "basis": "R4-1",
+                "quote": "逐件列出已收和未收，漏交才减少",
+                "question": "同一批临时加件、返回已收首页的回放里，逐件状态是否在有无一键续交入口时都减少误判，却只在无入口时增加实收？",
+                "reasoning": "R4-1实收16→16，未达提高10个百分点的预测。R3-1同配置误判6→1，R3-2无入口实收10→13，但都不是同批。可能是一键续交让状态提示不再额外促进交件，也可能是这批回放中提示只改变判断。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "3"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "72920711fa9143a383ceb95acf1c1bdc2bf69256aa6fa607035c05263849045f",
+                "basis": "R4-1",
+                "baseline": "",
+                "expected": 0,
+                "correct": false,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R5-2",
+              "owner": "u3",
+              "key": "circle-b4a787f3a1798649d314548959bd8b285550216204e84b3c494ac202f4074f2a",
+              "receipt": "EV-circle-b4a787f3a1798649d314548959bd8b285550216204e84b3c494ac202f4074f2a-1966413312",
+              "forecast": {
+                "action": "follow",
+                "basis": "R4-2",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在同一批临时加件且无一键续交入口的回放个案中，分别开启和关闭逐件状态，直接回第二件页比回已收首页带来的实收增量是否相近？",
+                "reasoning": "R4-2实收由12增至19（每32对净增7，约21.9个百分点），预测达标。R4-1的16→16和R4-3的10→16测的都是状态开关，仍不能区分直返本身就能减少找入口的步骤，还是要配合逐件状态才有效。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "7"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "18aa127149d4fafd9db6904fb610162f7015a0f615c04d7db3f1c82ffada401a",
+                "basis": "R4-2",
+                "baseline": "R3-2",
+                "expected": 7,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R5-3",
+              "owner": "u5",
+              "key": "circle-07516011572900be99cdd1a4c72889447b17784e21bcbc744ca8072cf6429c0f",
+              "receipt": "EV-circle-07516011572900be99cdd1a4c72889447b17784e21bcbc744ca8072cf6429c0f-1966412015",
+              "forecast": {
+                "action": "follow",
+                "basis": "R4-3",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在本地回放中，仍固定为原计划交第二件、返回已收首页；若两版都加上一键续交入口，逐件展示带来的第二件实收增益会比无入口时缩小吗？",
+                "reasoning": "R4-3实收从10/32升到16/32，增加18.75个百分点，未落空；R4-1两版均为16/32，预测落空。两轮的交件计划和续交入口同时不同，不能把差异只归于原计划；也可能是入口替代了逐件展示的提醒作用。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "6"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "b1222f7a45c8f8af87bec95c7bdea1554d229688c84b45e8768de02b5ef6cf81",
+                "basis": "R4-3",
+                "baseline": "",
+                "expected": 6,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 0
+        }
+      ],
+      "executor": "moonproj.paired-experiment.v1"
+    },
+    {
+      "id": "study-09ca316255082e60a6587d6b4941fb5cda31dae944507bc1832aee0bb111f3a0",
+      "binding": "circle-d0e5640efbaa3290842d561e724a936f938aa538a887f3b448ed49f7ed58febf",
+      "dataset": "09ca316255082e60a6587d6b4941fb5cda31dae944507bc1832aee0bb111f3a0",
+      "design": {
+        "label": "模拟声音展，首件已收，切页后返回。按相同个案对比开关。所有效果仅限模拟。",
+        "factors": [
+          "直接返回第二件页（关为已收首页）",
+          "逐件展示收件状态",
+          "提供一键续交入口",
+          "原计划交第二件（关为临时加件）",
+          "增加一次交件确认"
+        ],
+        "metrics": [
+          "第二件实收",
+          "重复提交首件",
+          "误以为已交齐",
+          "用时超过一分钟"
+        ],
+        "ceiling": 32
+      },
+      "members": [
+        "u2",
+        "u3",
+        "u5"
+      ],
+      "allowance": 384,
+      "limit": 4,
+      "status": "complete",
+      "spent": 384,
+      "rounds": [
+        {
+          "number": 1,
+          "entries": [
+            {
+              "id": "R1-1",
+              "owner": "u2",
+              "key": "circle-b7f5da73514393441086ec12aeac3df6114e4ff8a079066f6f2302dfa510ff6a",
+              "receipt": "EV-circle-b7f5da73514393441086ec12aeac3df6114e4ff8a079066f6f2302dfa510ff6a-1966445028",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少",
+                "question": "本地回放中，原计划交第二件且切页后直接回到第二件页时，逐件展示收件状态还能减少重复提交首件吗？",
+                "reasoning": "u2 的观察只见漏交减少，未测重交。固定返回页后，若逐件状态仍减少重交，回错页就不足以解释这一差异；若无差异，也可能是该条件下重交本来就少。",
+                "factor": "2",
+                "fixed_on": "14",
+                "metric": "2",
+                "target_pp": "-12",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 0,
+                "control": 0,
+                "variant": 0,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "R1-2",
+              "owner": "u3",
+              "key": "circle-aeba7be87cebe9a05abb84ccbf87e807c7369ed227716bc6568f65f636904dba",
+              "receipt": "EV-circle-aeba7be87cebe9a05abb84ccbf87e807c7369ed227716bc6568f65f636904dba-1966448516",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在原计划交第二件的本地回放中，若逐件状态和一键续交入口都已开启，直接回到第二件页还能让第二件实收率至少提高12个百分点吗？",
+                "reasoning": "u3只观察到回错页，未证实它导致漏交。我预测即使有清单和入口，已收首页仍可能让人以为流程结束。若直返仍增收，说明两项补救未完全替代直返，但不能区分少点一步与落地页提醒的作用。",
+                "factor": "1",
+                "fixed_on": "234",
+                "metric": "1",
+                "target_pp": "12",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 32,
+                "control": 21,
+                "variant": 22,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "R1-3",
+              "owner": "u5",
+              "key": "circle-cc65677ab8c2e6fd43edd1f9502209a1c7e9f483ada4bebe78b79c488c56a265",
+              "receipt": "EV-circle-cc65677ab8c2e6fd43edd1f9502209a1c7e9f483ada4bebe78b79c488c56a265-1966451118",
+              "forecast": {
+                "action": "start",
+                "basis": "-",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在本地回放中，切页后直返第二件页且逐件显示收件状态时，原计划交第二件比临时加件更少让人误以为已交齐吗？",
+                "reasoning": "u5（raw/shared.md）记录了先试交再临时加件的个案。即使入口和状态都清楚，临时加件者仍可能把首件回执当作已交齐的信号。若误判减少，也不能排除两种情境的准备程度不同。",
+                "factor": "4",
+                "fixed_on": "12",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 64,
+                "control": 1,
+                "variant": 1,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2",
+              "u3",
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 2,
+          "entries": [
+            {
+              "id": "R2-1",
+              "owner": "u2",
+              "key": "circle-f41d300f1386b2158f0c3c3106b0a6a9b30651c055eae5b2ef5a9850aa6ddba2",
+              "receipt": "EV-circle-f41d300f1386b2158f0c3c3106b0a6a9b30651c055eae5b2ef5a9850aa6ddba2-1966474131",
+              "forecast": {
+                "action": "branch",
+                "basis": "R1-1",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+                "question": "在本地回放中，原计划交第二件、切页后直返第二件页，且不开一键续交、不加交件确认时，逐件展示收件状态能提高第二件实收率吗？",
+                "reasoning": "R1-1开关两侧重交均为0/32，未达预期下降12个百分点。直返可能已使状态提示多余，也可能只是重交无下降空间，而提示仍能防漏。保持原条件改测实收；即使实收上升，也不能区分状态信息与提示耗时的作用。",
+                "factor": "2",
+                "fixed_on": "14",
+                "metric": "1",
+                "target_pp": "9",
+                "pairs": "32",
+                "readback": "-"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 96,
+                "control": 26,
+                "variant": 27,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "R2-2",
+              "owner": "u3",
+              "key": "circle-b5341ece7c6f22bd0e917a2dc42a9f0052570631db6d88bc0480480df2f34dfc",
+              "receipt": "EV-circle-b5341ece7c6f22bd0e917a2dc42a9f0052570631db6d88bc0480480df2f34dfc-1966466350",
+              "forecast": {
+                "action": "follow",
+                "basis": "R1-2",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在原计划交第二件且逐件展示收件状态的本地回放中，关闭一键续交后，直返第二件页比返回已收首页能让第二件实收率至少提高12个百分点吗？",
+                "reasoning": "R1-2实收从21/32升到22/32，仅增3.125个百分点，未达预测的12。可能是一键续交替代了直返，也可能直返本身帮助有限。本轮仅改变一键续交的固定状态；跨批次差异不能单独证实替代。",
+                "factor": "1",
+                "fixed_on": "24",
+                "metric": "1",
+                "target_pp": "12",
+                "pairs": "32",
+                "readback": "1"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 128,
+                "control": 15,
+                "variant": 27,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  6,
+                  0,
+                  6,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "ebcc67be2cf145dcffccee80c0f4a39d3e4b34f707a9df52ee64fe2fdbfd0cf9",
+                "basis": "R1-2",
+                "baseline": "",
+                "expected": 1,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R2-3",
+              "owner": "u5",
+              "key": "circle-578aea7241dbe2345e1e5ffe755ac5c5debd01840f8bf5aa2e139e40d569ed1e",
+              "receipt": "EV-circle-578aea7241dbe2345e1e5ffe755ac5c5debd01840f8bf5aa2e139e40d569ed1e-1966467653",
+              "forecast": {
+                "action": "follow",
+                "basis": "R1-3",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在本地回放中，切页后回到已收首页、仍逐件展示收件状态时，原计划交第二件比临时加件更少让人误以为已交齐吗？",
+                "reasoning": "R1-3预测误判率至少降10个百分点，实测开关均为1/32，落空。可能是直返第二件页掩盖了计划差异，也可能逐件状态已足够，回到首页仍看不到差异。",
+                "factor": "4",
+                "fixed_on": "2",
+                "metric": "3",
+                "target_pp": "-10",
+                "pairs": "32",
+                "readback": "0"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 160,
+                "control": 2,
+                "variant": 2,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "5943b49cb0f272b0e7b1833c5591fbb836bec660e474126d08260f3eab56849c",
+                "basis": "R1-3",
+                "baseline": "",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [
+            "split"
+          ],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 3,
+          "entries": [
+            {
+              "id": "R3-1",
+              "owner": "u2",
+              "key": "circle-f9947f1648911e4a0395cf2704e7a2d010d577aa8578d4c3b009048df4bd7abb",
+              "receipt": "EV-circle-f9947f1648911e4a0395cf2704e7a2d010d577aa8578d4c3b009048df4bd7abb-1966494992",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-1",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少",
+                "question": "在本地回放中，原计划交第二件、切页后返回已收首页，且不开一键续交、不加交件确认时，逐件展示收件状态能让第二件实收率至少提高6个百分点吗？",
+                "reasoning": "R2-1直返时开启状态展示，实收仅从26/32升至27/32，未达9个百分点；R2-2开着状态展示，直返则从15/32升至27/32。关键未知是首页的状态提示能否补足续交线索，还是实收主要受入口位置限制。不同批次不能直接判定交互。",
+                "factor": "2",
+                "fixed_on": "4",
+                "metric": "1",
+                "target_pp": "6",
+                "pairs": "32",
+                "readback": "1"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 192,
+                "control": 8,
+                "variant": 14,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  3,
+                  0,
+                  3,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "2234522443c68d75cdfc7c42be0a6d303a1691bf2ff1ff20872944beceae737e",
+                "basis": "R2-1",
+                "baseline": "",
+                "expected": 1,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R3-2",
+              "owner": "u3",
+              "key": "circle-80c6e1e29b6a5d8789ffee3ff72dc9944589cd0729493bb94ee215e75841c499",
+              "receipt": "EV-circle-80c6e1e29b6a5d8789ffee3ff72dc9944589cd0729493bb94ee215e75841c499-1966493681",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-2",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在本地回放中，原计划交第二件、切页后回到已收首页、逐件展示收件状态且不加确认时，开启一键续交能让第二件实收率至少提高12个百分点吗？",
+                "reasoning": "R2-2直返使实收从15/32升至27/32（+37.5个百分点），达到12点目标；开续交入口的R1-2仅从21/32升至22/32。差距可能是入口帮助首页续交，也可能是回放批次不同；在同批首页个案中切换入口可检验前者。",
+                "factor": "3",
+                "fixed_on": "24",
+                "metric": "1",
+                "target_pp": "12",
+                "pairs": "32",
+                "readback": "12"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 224,
+                "control": 15,
+                "variant": 25,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  4,
+                  0,
+                  6,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "698019c85b9a5724347c3b0d13999a6d6ea029e8219b7476cd715e85c465d573",
+                "basis": "R2-2",
+                "baseline": "R1-2",
+                "expected": 12,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R3-3",
+              "owner": "u5",
+              "key": "circle-cbe2563e66cd83db95d6ff535d51ddf571bb3daadc16e99bd5536c75a9d7673f",
+              "receipt": "EV-circle-cbe2563e66cd83db95d6ff535d51ddf571bb3daadc16e99bd5536c75a9d7673f-1966498862",
+              "forecast": {
+                "action": "branch",
+                "basis": "R2-2",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "本地回放中，临时加件、逐件展示收件状态且关闭一键续交和额外交件确认时，直返第二件页比返回已收首页能使第二件实收率至少提高12个百分点吗？",
+                "reasoning": "R2-2实收从15/32升至27/32，增加37.5个百分点，达到预测。直返可能也帮临时加件的个案省去找入口，也可能只对预先计划者有明显帮助。R2-3误判均为2/32，不能回答实收问题。",
+                "factor": "1",
+                "fixed_on": "2",
+                "metric": "1",
+                "target_pp": "12",
+                "pairs": "32",
+                "readback": "12"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 256,
+                "control": 8,
+                "variant": 17,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  4,
+                  0,
+                  5,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "1e1a8f13adfa2fd4b1ee90162e2a153031bcaef181f74ce534a8690e62e44548",
+                "basis": "R2-2",
+                "baseline": "R1-3",
+                "expected": 12,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 4,
+          "entries": [
+            {
+              "id": "R4-1",
+              "owner": "u2",
+              "key": "circle-bd3cd67f306baa9c55e61e66808930db82257bb8e56992d103845333e6f28808",
+              "receipt": "EV-circle-bd3cd67f306baa9c55e61e66808930db82257bb8e56992d103845333e6f28808-1966522047",
+              "forecast": {
+                "action": "follow",
+                "basis": "R3-1",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少",
+                "question": "在本地回放中，原计划交第二件、切页后回到已收首页、已有一键续交且不加确认时，逐件展示收件状态还能让第二件实收率至少提高6个百分点吗？",
+                "reasoning": "R3-1实收8→14（+18.75个百分点），未落空；R2-1直返时仅26→27。若已有一键续交仍有增益，支持状态提示不只帮助找到续交路径；若增益缩小，可能是入口替代了提示，也可能是实收接近上限。",
+                "factor": "2",
+                "fixed_on": "34",
+                "metric": "1",
+                "target_pp": "6",
+                "pairs": "32",
+                "readback": "6"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 288,
+                "control": 17,
+                "variant": 24,
+                "pairs": 32,
+                "verdict": "met",
+                "split": [
+                  3,
+                  0,
+                  5,
+                  1
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "74b0dd7bf1b6b9f7799f5d3a8c42d6e018c79b5cdde372c5a964cda999826223",
+                "basis": "R3-1",
+                "baseline": "R2-1",
+                "expected": 6,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R4-2",
+              "owner": "u3",
+              "key": "circle-2bac09618be171915003cd7a956ed777fa2eab06e3c12d7b300de934b8ff9daf",
+              "receipt": "EV-circle-2bac09618be171915003cd7a956ed777fa2eab06e3c12d7b300de934b8ff9daf-1966526395",
+              "forecast": {
+                "action": "branch",
+                "basis": "R3-3",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在本地回放中，临时加件、开启逐件状态和一键续交、不加额外确认时，直返第二件页比返回已收首页能让第二件实收率至少提高10个百分点吗？",
+                "reasoning": "R3-3从8/32升至17/32，达到12点预测。R1-2开启续交时仅多1件，但属于预先计划，批次也不同。关键未知是临时加件时续交能否替代直返；若直返仍有增益，则不支持完全替代，若增益缩小，也不能排除批次差异。",
+                "factor": "1",
+                "fixed_on": "23",
+                "metric": "1",
+                "target_pp": "10",
+                "pairs": "32",
+                "readback": "9"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 320,
+                "control": 20,
+                "variant": 20,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "8f68a38014bdf5cba81f76d69204580317e9a9cbcf620880a342f8e11022a457",
+                "basis": "R3-3",
+                "baseline": "R2-2",
+                "expected": 9,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R4-3",
+              "owner": "u5",
+              "key": "circle-619670520221911c4bb556662f8b63676c3391fb6234a300fa41d893bfc82baf",
+              "receipt": "EV-circle-619670520221911c4bb556662f8b63676c3391fb6234a300fa41d893bfc82baf-1966520743",
+              "forecast": {
+                "action": "branch",
+                "basis": "R3-3",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在本地成对回放中，临时加件、逐件展示收件状态、开启一键续交且不加确认时，直返第二件页比返回已收首页能否让第二件实收率至少提高12个百分点？",
+                "reasoning": "R3-3净增9/32（28.1个百分点），预测未落空。计划交件时，无入口净增12/32（R2-2），有入口仅增1/32（R1-2），但批次不同。临时加件时若开入口后直返增益仍达12点，就不支持入口完全替代直返；若近零，则符合替代解释。",
+                "factor": "1",
+                "fixed_on": "23",
+                "metric": "1",
+                "target_pp": "12",
+                "pairs": "32",
+                "readback": "9"
+              },
+              "allocation": "granted",
+              "measured": {
+                "offset": 352,
+                "control": 15,
+                "variant": 15,
+                "pairs": 32,
+                "verdict": "missed",
+                "split": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "5413505048939eb5659e948253006e95f81f0187a38c01709f02fef0ffd095ae",
+                "basis": "R3-3",
+                "baseline": "R2-2",
+                "expected": 9,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 96
+        },
+        {
+          "number": 5,
+          "entries": [
+            {
+              "id": "R5-1",
+              "owner": "u2",
+              "key": "circle-a73f141b996022c7c9e377fda4718cd7c0c55b59d78d922a211c070246a8354a",
+              "receipt": "EV-circle-a73f141b996022c7c9e377fda4718cd7c0c55b59d78d922a211c070246a8354a-1966546057",
+              "forecast": {
+                "action": "follow",
+                "basis": "R4-1",
+                "quote": "只在每次交件后逐件列出已收和未收，漏交才减少",
+                "question": "在同一批本地回放个案中，固定原计划交第二件、开启一键续交且不加确认，逐件状态带来的第二件实收增量，在直返第二件页时是否比返回已收首页时小？",
+                "reasoning": "R4-1实收从17/32升至24/32，增21.9个百分点，达到至少6个百分点的预测。R2-1仅增1件，但返回位置和续交入口都不同。逐件状态可能只在首页帮助找到下一步，也可能在两页都能澄清进度。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "7"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "3b602fe317d644d4e0145c2da4cbfce6691ee4213ccef617579c708c56458620",
+                "basis": "R4-1",
+                "baseline": "R3-1",
+                "expected": 7,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R5-2",
+              "owner": "u3",
+              "key": "circle-d72a04ddc7aeee87cfa5fd0a7b23a8acbfcd68fdf99edd9762e3e89990ad2e02",
+              "receipt": "EV-circle-d72a04ddc7aeee87cfa5fd0a7b23a8acbfcd68fdf99edd9762e3e89990ad2e02-1966549100",
+              "forecast": {
+                "action": "branch",
+                "basis": "R4-2",
+                "quote": "但交第二件时有些人被带回已收第一页。",
+                "question": "在同一批临时加件的回放个案中，保持逐件状态开启、不加额外确认，直返第二件页是否只在关闭一键续交时才提高第二件实收？",
+                "reasoning": "R4-2实收为20→20，未达预期的10个百分点；R4-3也为15→15。R3-3无一键续交时为8→17。入口可能替代直返，也可能是回放批次不同；在同批个案中比较有无入口才能区分。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "0"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "8cd2ed52bf19c1af0fc47276c03fd90d5e4ec8d5c5721266cc01051dac3ab885",
+                "basis": "R4-2",
+                "baseline": "R3-3",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            },
+            {
+              "id": "R5-3",
+              "owner": "u5",
+              "key": "circle-22a5b03ba4c34c2c3a710abec621ec685e0388efdd9adac08fdd637d21366c56",
+              "receipt": "EV-circle-22a5b03ba4c34c2c3a710abec621ec685e0388efdd9adac08fdd637d21366c56-1966552564",
+              "forecast": {
+                "action": "branch",
+                "basis": "R4-3",
+                "quote": "有些人先试交一件才临时决定再加一件。",
+                "question": "在同一批临时加件、不加额外确认的回放个案中，分别开关逐件状态和一键续交：仅开启续交入口时，直返对第二件实收的增益就会缩小，还是只有两者同开时才会缩小？",
+                "reasoning": "R4-3为15→15/32，未达提高12个百分点的预测；R4-2也为20→20，R3-3关闭续交入口时为8→17。入口可能单独削弱直返的增益，也可能要配合逐件状态；同案比较可避免把批次差异当成开关效应。",
+                "factor": "",
+                "fixed_on": "",
+                "metric": "",
+                "target_pp": "",
+                "pairs": "0",
+                "readback": "0"
+              },
+              "allocation": "assessment",
+              "method": {
+                "contract": "moonproj.delta-result.v1",
+                "ticket": "a09c8ac16f3eb767718795b8fd14a26feb3cc67ea5c9ede9b7bb4bab33c11372",
+                "basis": "R4-3",
+                "baseline": "R3-3",
+                "expected": 0,
+                "correct": true,
+                "loss": 0
+              }
+            }
+          ],
+          "teams": [
+            [
+              "u2"
+            ],
+            [
+              "u3"
+            ],
+            [
+              "u5"
+            ]
+          ],
+          "changes": [],
+          "abstained": [],
+          "spent": 0
+        }
+      ],
+      "executor": "moonproj.paired-experiment.v1"
+    }
+  ],
+  "summaries": [
+    [
+      {
+        "round": 1,
+        "tested": 3,
+        "new_comparisons": 2,
+        "met": 1
+      },
+      {
+        "round": 2,
+        "tested": 3,
+        "new_comparisons": 1,
+        "met": 3
+      },
+      {
+        "round": 3,
+        "tested": 3,
+        "new_comparisons": 3,
+        "met": 2
+      },
+      {
+        "round": 4,
+        "tested": 3,
+        "new_comparisons": 3,
+        "met": 2
+      },
+      {
+        "round": 5,
+        "tested": 0,
+        "new_comparisons": 0,
+        "met": 0
+      }
+    ],
+    [
+      {
+        "round": 1,
+        "tested": 3,
+        "new_comparisons": 3,
+        "met": 0
+      },
+      {
+        "round": 2,
+        "tested": 3,
+        "new_comparisons": 3,
+        "met": 1
+      },
+      {
+        "round": 3,
+        "tested": 3,
+        "new_comparisons": 3,
+        "met": 3
+      },
+      {
+        "round": 4,
+        "tested": 3,
+        "new_comparisons": 2,
+        "met": 1
+      },
+      {
+        "round": 5,
+        "tested": 0,
+        "new_comparisons": 0,
+        "met": 0
+      }
+    ]
+  ]
+}

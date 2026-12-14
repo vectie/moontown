@@ -207,6 +207,7 @@ fn recount(
       seen.insert("\{base}/\{factor}/\{metric}")
       let mut x = 0
       let mut y = 0
+      let split = [0, 0, 0, 0]
       for i in used..<(used + pairs.to_int()) {
         guard rows[i] is String(row) else { fail("Case") }
         if row[width * base + metric] == '1' {
@@ -214,6 +215,21 @@ fn recount(
         }
         if row[width * (base + factor) + metric] == '1' {
           y += 1
+        }
+        if row[width * base + metric] != row[width * (base + factor) + metric] {
+          let start = if i - used < pairs.to_int() / 2 { 0 } else { 2 }
+          let k = if row[width * base + metric] == '0' {
+            start
+          } else {
+            start + 1
+          }
+          split[k] = split[k] + 1
+        }
+      }
+      if study is { "executor": "moonproj.paired-experiment.v1", .. } {
+        guard e is { "measured": { "split": observed, .. }, .. } &&
+          observed == ToJson::to_json(split) else {
+          fail("Wrong paired switches")
         }
       }
       let pp = @string.parse_int(target)
@@ -223,7 +239,14 @@ fn recount(
       } else {
         diff <= pp * pairs.to_int()
       }
-      guard a.to_int() == x && b.to_int() == y && (verdict == "met") == met else {
+      let expected = if met {
+        "met"
+      } else if diff * pp < 0 {
+        "opposite"
+      } else {
+        "missed"
+      }
+      guard a.to_int() == x && b.to_int() == y && verdict == expected else {
         fail("Measurement mismatch")
       }
       used += pairs.to_int()
@@ -246,18 +269,12 @@ fn recount(
 }
 
 ///|
-async fn main {
-  let tmp = @fs.realpath(@env.args().last().unwrap())
-  let root = tmp + "/.moonsuite/products/moontown/discovery"
-  guard read(root + "/journal.json")
-    is {
-      "gateway": { "model": String(model), "url": String(endpoint), .. },
-      "work": Array(work),
-      "study": study,
-      ..
-    } &&
-    model == "moongate/gpt-6.2-sol" &&
-    study
+async fn verify_study(
+  root : String,
+  study : Json,
+  work : Array[Json],
+) -> Array[Json] {
+  guard study
     is {
       "id": String(id),
       "status": "complete"
@@ -270,10 +287,7 @@ async fn main {
     is { "rows": Array(rows), "design": { "metrics": Array(metrics), .. }, .. } else {
     fail("Missing pinned trial")
   }
-  let runs : Array[Json] = []
-  for item in work {
-    runs.push(audit(tmp, root, item, model, endpoint))
-  }
+  let results : Map[String, Int32] = Map([])
   for round in rounds {
     guard round is { "entries": Array(entries), .. } else { fail("No entries") }
     for item in entries {
@@ -303,11 +317,108 @@ async fn main {
         }) else {
         fail("Unconfirmed forecast")
       }
+      if study is { "executor": "moonproj.paired-experiment.v1", .. } {
+        let dir = root + "/" + key
+        if item
+          is {
+            "id": String(ref_id),
+            "measured": {
+              "control": Number(x, ..),
+              "variant": Number(y, ..),
+              "pairs": Number(size, ..),
+              ..
+            },
+            ..
+          } {
+          guard read(dir + "/assignment.json")
+            is { "ticket": String(ticket), "rows": Array(batch), .. } &&
+            batch.length() == size.to_int() &&
+            read(dir + "/assignment.result.json")
+            is {
+              "contract": "moonproj.paired-result.v1",
+              "ticket": String(returned),
+              "control": Number(a, ..),
+              "variant": Number(b, ..),
+              ..
+            } &&
+            ticket == returned &&
+            a == x &&
+            b == y else {
+            fail("Wrong execution receipt")
+          }
+          results[ref_id] = (y - x).to_int()
+        }
+        guard plan is { "readback": String(reply), "basis": String(basis), .. } else {
+          fail("Missing method input")
+        }
+        if reply != "-" {
+          guard item is { "method": check, .. } &&
+            read(dir + "/method.result.json") == check &&
+            check
+            is {
+              "ticket": String(ticket),
+              "contract": "moonproj.delta-result.v1",
+              "expected": Number(expected, ..),
+              "correct": True
+              | False,
+              ..
+            } &&
+            read(dir + "/method.json") is { "ticket": String(sent), .. } &&
+            sent == ticket &&
+            results[basis] == expected.to_int() &&
+            (check is { "correct": true, .. }) ==
+            (@string.parse_int(reply) == results[basis]) else {
+            fail("Wrong method receipt")
+          }
+        } else if item is { "method": Object(_), .. } {
+          fail("Unexpected method check")
+        }
+      }
     }
+  }
+  recount(study, rows, metrics.length())
+}
+
+///|
+async fn main {
+  let tmp = @fs.realpath(@env.args().last().unwrap())
+  let root = tmp + "/.moonsuite/products/moontown/discovery"
+  guard read(root + "/journal.json")
+    is {
+      "gateway": { "model": String(model), "url": String(endpoint), .. },
+      "work": Array(work),
+      "study": study,
+      ..
+    } &&
+    model == "moongate/gpt-6.2-sol" else {
+    fail("Missing pinned trial")
+  }
+  let runs : Array[Json] = []
+  for item in work {
+    runs.push(audit(tmp, root, item, model, endpoint))
+  }
+  let summary = verify_study(root, study, work)
+  if @env.args().contains("--phase8") {
+    guard @fs.readdir(root).filter(n => {
+        n.has_prefix("study-") && n.has_suffix(".json")
+      })
+      is [file] else {
+      fail("Use two consecutive panels in one isolated trial")
+    }
+    let prior = read(root + "/" + file)
+    let first = verify_study(root, prior, work)
+    let replay : Json = {
+      "model": model,
+      "runs": runs,
+      "studies": [prior, study],
+      "summaries": [first, summary],
+    }
+    println(replay.stringify(indent=2))
+    return
   }
   let output : Json = {
     "model": model,
-    "summary": recount(study, rows, metrics.length()),
+    "summary": summary,
     "study": study,
     "runs": runs,
   }

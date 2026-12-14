@@ -10,7 +10,7 @@ The companion [autonomous discovery proposal](moonsuite-autonomous-discovery.md)
 
 ## What runs today
 
-The [Phase 8 study](phase8-study.md) replays the final decision with matched histories, swapped method order and synthetic feedback. It measures how a choice responds to context. The proposed link between personal choices and measured group outcomes remains a research plan.
+The [Phase 8 pilot](phase8-study.md) replays the final decision with matched histories. [Paired experiments](phase8-experiments.md) now run through MoonProj when enabled with `discovery research start <member> <panel> <pairs> <rounds> --moonproj`. MoonTown recognizes new group findings and selects the next question. MoonProj measures the approved pairs and checks for regressions against prior correct work. Each Book receives its own review request. No automatic promotion into private long-term memory.
 
 The [Phase 7 experiment](phase7-trial.md) reconstructs slow behavior counts and fast feedback responses from each Book. `discovery question <book-id>` prepares a local question for review. The owner can share a reviewed proposal through a separate circle page. The experiment compares individual and group questions and replays decisions with fixed evidence and different feedback states.
 

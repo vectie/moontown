@@ -465,6 +465,11 @@ async fn collect(dir : String, work : Work, state : Journal) -> Work {
     run,
     ..cited.map(o => o.book_id + "/" + o.path + "#" + o.sha256),
   ]
+  if work.mode == "research" && state.study is Some({ executor: Some(_), .. }) {
+    artifacts.push(
+      "forecast:" + digest(@fs.read_file(dir + "/forecast.json").text()),
+    )
+  }
   if learning &&
     state.learners is Some(learners) &&
     learners[work.receiver].remembers() {

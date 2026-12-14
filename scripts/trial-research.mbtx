@@ -45,6 +45,13 @@ async fn trial(home : String, tmp : String) -> Unit {
       repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe",
     ),
   ])
+  let project = @env.args().contains("--moonproj")
+  if project {
+    guard @env.get_env_var("MOONTOWN_MOONPROJ_BIN") is Some(bin) else {
+      fail("Build MoonProj paired_experiment and set MOONTOWN_MOONPROJ_BIN")
+    }
+    env["MOONTOWN_MOONPROJ_BIN"] = @fs.realpath(bin)
+  }
   async fn run(argv : Array[String]) -> String {
     let result = @shell.Cmd(town, argv, cwd=tmp, env~).output()
     result.check()
@@ -88,15 +95,11 @@ async fn trial(home : String, tmp : String) -> Unit {
       ignore(run(["discovery", "budget", (work.length() + 15).to_string()]))
     }
     let panel = if second { "/second.json" } else { "/panel.json" }
-    let id = run([
-      "discovery",
-      "research",
-      "start",
-      "u2",
-      tmp + panel,
-      "384",
-      "4",
-    ])
+    let args = ["discovery", "research", "start", "u2", tmp + panel, "384", "4"]
+    if project {
+      args.push("--moonproj")
+    }
+    let id = run(args)
     if second {
       @fs.write_file(tmp + "/second.id", id, create_mode=CreateNew)
     }
@@ -119,6 +122,9 @@ async fn trial(home : String, tmp : String) -> Unit {
       println("\{count} rounds, \{spent} pairs")
     }
     if state != "running" {
+      if project && !(@json.parse(snapshot) is { "feedback": Object(_), .. }) {
+        fail("No MoonProj trial")
+      }
       println(state)
       guard ["complete", "dissolved", "unfunded"].contains(state) else {
         fail("Check receipts")
