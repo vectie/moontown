@@ -166,3 +166,31 @@ test "reject unordered inputs and missing signals in a peer market" {
     is { "513100": { "absent": 1, .. }, "holdout_screen_pass": false, .. },
   )
 }
+
+///|
+test "the discovery screen requires both halves, no reversals and six switches" {
+  let c : Choice = { factor: 0, base: 0, metric: 0, }
+  let rows = Array::make(24, "00000000")
+  for i in [0, 1, 2, 3, 12] {
+    rows[i] = "00001000"
+  }
+  assert_true(c.outcome(rows) is { "event": false, .. })
+  rows[13] = "00001000"
+  assert_true(
+    c.outcome(rows) is { "event": true, "up": [4, 2], "down": [0, 0], .. },
+  )
+  rows[23] = "10000000"
+  assert_true(c.outcome(rows) is { "event": false, .. })
+}
+
+///|
+test "new questions cannot recycle an old contrast, even with the fixed factors permuted" {
+  let f : Json = { "factor": "2", "fixed_on": "31", "metric": "1" }
+  let archive : Json = {
+    "examples": [{ "answer": f.stringify(), "measurement": {} }],
+  }
+  let pool = choice_pool([archive])
+  assert_eq(pool.length(), 127)
+  assert_false(pool.iter().any(c => c.id() == "1-5-0"))
+  assert_eq(Set(pool.map(c => c.id())).length(), 127)
+}

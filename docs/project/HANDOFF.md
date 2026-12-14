@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Qwen4 decision policy on Spark](phase9-qwen4.md)
+
+- Use the reviewed local 33-shard snapshot, including shard 31 verified from a read-only mount. Pin the runtime, manifest and prompt tokens. The adapter targets shard 32 of that exact revision. A projected score can differ from the reloaded BF16 model by almost four percentage points on an individual action.
+- GLM occupies both hosts. During an authorized maintenance window, retain the timed recovery until both ranks are stable and an actual completion succeeds. The first restart reported active, then rank 0 stopped and rank 1 exited. Check the pair again after loading. Never change the managed model files.
+- The four arms share trajectories, prompts and market dates. Count cases separately from permutations and draws. Include uniform selection as a discovery control. Check for repeated arithmetic pairs and tied maxima. LunaFlux greedy takes the first tied token, while jq max_by takes the last. The holdout is now observed. Archive inputs, outputs, factors and checksums privately before removing temporary shard copies.
+
 ## 2026-12-15 · [MoonFish and Phase 9](phase9-moonfish.md)
 
 - MoonFish timestamps identify bar ends. The 10:30 simulated entry uses the 11:00 bar open. A matching daily calendar does not imply usable intraday coverage. The second ETF lacked 92 of 126 opening bars.

@@ -1,0 +1,25 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/math",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "vectie/lunaflux/contracts/inference",
+  "vectie/lunaflux/sampling",
+  "vectie/lunarein/contracts/experiment",
+  "vectie/lunarein/contracts/identity",
+  "vectie/lunarein/contracts/reward",
+  "vectie/lunarein/contracts/trajectory",
+  "vectie/lunarein/algorithms/advantage",
+  "vectie/lunarein/adapters/publication_fs",
+  "vectie/lunagrad/training",
+  "vectie/lunagrad/ir",
+  "vectie/lunagrad/optim",
+  "vectie/lunagrad/tensor",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

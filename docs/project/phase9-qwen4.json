@@ -1,0 +1,638 @@
+{
+  "schema": "moonfish.qwen4.comparison.v1",
+  "date": "2026-12-15",
+  "market_selection": "02c7f5ca76d929f54f348049b725899ccb14028ecbc829bee8f53c99702ce196",
+  "benchmark": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+  "queries": "76725a510a64c07701f75fb256ad03bfcffbf5d4ec0ec3fc2f3cf90a03b59abf",
+  "base": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+  "projection": [
+    94,
+    4
+  ],
+  "rollout": {
+    "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+    "actor": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+    "source": "8bab37fe1582bbcbf705cd93373a82ea3fac605f0a8095a818c4b82f0cb0cf3b",
+    "draws_per_query": 32,
+    "temperature": 1.5,
+    "sha256": "b189584fbeac79af0b84f1dc35b397ca600d25e85fdad372be3d46137fc54c2f",
+    "by_channel": [
+      {
+        "channel": "check",
+        "groups": 40,
+        "informative": 9,
+        "eligible": 420,
+        "draws": 1280,
+        "positive": 0,
+        "negative": 84
+      },
+      {
+        "channel": "discover",
+        "groups": 48,
+        "informative": 42,
+        "eligible": 1536,
+        "draws": 1536,
+        "positive": 646,
+        "negative": 0
+      }
+    ]
+  },
+  "forward": {
+    "queries_per_actor": 180,
+    "prompt_tokens_per_actor": 50224,
+    "provider": "vLLM 0.35.0rc1.dev309+g0905896b6",
+    "snapshot": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "image": "sha256:fe5c4ec086fb328cecf5bef9204dbc1225e7c4ed182c2281268f4c3719104092"
+  },
+  "holdout": {
+    "sampling_temperature": 1,
+    "draws_per_rotation": 32,
+    "discover_valid_options": [
+      3,
+      1,
+      3,
+      1,
+      2,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2,
+      1
+    ],
+    "check_unique_operand_pairs": 8
+  },
+  "posthoc_diagnostic": {
+    "factor_order": ["reverse", "threshold_35bp", "later_exit", "body_filter"],
+    "training_options": [9, 15, 9, 15],
+    "training_supported": [0, 7, 0, 15],
+    "holdout_options": [13, 12, 9, 14],
+    "holdout_supported": [0, 5, 0, 13],
+    "holdout_increases": 0,
+    "holdout_decreases": 18,
+    "base_top_choices_over_rotations": [17, 8, 15, 8],
+    "uniform_expected": 0.375,
+    "train_factor_rate_expected_by_question": [1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
+    "train_factor_rate_expected": 0.9166666666666666
+  },
+  "holdout_tie_sensitivity": {
+    "argmax_rule": "first_maximum",
+    "arm_order": ["original", "discover", "check", "joint"],
+    "discovery_tied_maxima": [5, 3, 3, 2],
+    "check_tied_maxima": [0, 0, 1, 1],
+    "discovery_hits_split_credit": [8.5, 9.5, 8.5, 8.5],
+    "check_hits_split_credit": [41, 40, 41.5, 41.5]
+  },
+  "arms": {
+    "original": {
+      "model": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+      "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+      "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+      "changes": 0,
+      "unconstrained_changes": 0,
+      "max_unchanged_log_odds_drift": 0,
+      "max_action_log_odds_drift": 0,
+      "projection_probability_mae": 0,
+      "projection_probability_max": 0,
+      "training": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 18,
+          "valid_unconstrained": 39,
+          "success_unconstrained": 13,
+          "sampled_success": 617,
+          "sampled_draws": 1536,
+          "expected": 0.3976608864700391,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 10,
+          "rotations": 40,
+          "conditional_argmax": 33,
+          "valid_unconstrained": 40,
+          "success_unconstrained": 33,
+          "sampled_success": 1053,
+          "sampled_draws": 1280,
+          "expected": 0.817363741396598,
+          "prior_successes": 445,
+          "regressions": 87,
+          "expected_loss": 0.2021729383850428
+        }
+      },
+      "holdout": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 9,
+          "valid_unconstrained": 38,
+          "success_unconstrained": 5,
+          "sampled_success": 335,
+          "sampled_draws": 1536,
+          "expected": 0.22237437746787478,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 11,
+          "rotations": 44,
+          "conditional_argmax": 41,
+          "valid_unconstrained": 44,
+          "success_unconstrained": 41,
+          "sampled_success": 1283,
+          "sampled_draws": 1408,
+          "expected": 0.907199583841155,
+          "prior_successes": 1201,
+          "regressions": 103,
+          "expected_loss": 0.09310892930173066
+        }
+      },
+      "forward_sha256": "8bab37fe1582bbcbf705cd93373a82ea3fac605f0a8095a818c4b82f0cb0cf3b",
+      "evaluation_sha256": "a01465c9f57e5fbb255ed064baee1a6ae052a3404ce698716fd434030029c0e7",
+      "open_response": {
+        "finish": "length",
+        "tokens": 190,
+        "identical_to_base": true
+      },
+      "holdout_sensitivity": {
+        "check_pair_macro": 0.9142170300820837,
+        "regressions_by_check": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          15,
+          5,
+          7,
+          21,
+          24,
+          29
+        ],
+        "discovery_deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "check_deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "discover": {
+      "model": "7712f52eae7483122e714f13bde54535839eb76bba62547536fb38dfcb82eb4e",
+      "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+      "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+      "changes": 19,
+      "unconstrained_changes": 14,
+      "max_unchanged_log_odds_drift": 0.0000019073486328125,
+      "max_action_log_odds_drift": 0.6250019073486328,
+      "projection_probability_mae": 0.003094373194615356,
+      "projection_probability_max": 0.031154934127589573,
+      "training": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 17,
+          "valid_unconstrained": 38,
+          "success_unconstrained": 13,
+          "sampled_success": 618,
+          "sampled_draws": 1536,
+          "expected": 0.41021456822630675,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 10,
+          "rotations": 40,
+          "conditional_argmax": 33,
+          "valid_unconstrained": 40,
+          "success_unconstrained": 33,
+          "sampled_success": 1055,
+          "sampled_draws": 1280,
+          "expected": 0.815946902814718,
+          "prior_successes": 445,
+          "regressions": 83,
+          "expected_loss": 0.1929251494609765
+        }
+      },
+      "holdout": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 9,
+          "valid_unconstrained": 38,
+          "success_unconstrained": 6,
+          "sampled_success": 356,
+          "sampled_draws": 1536,
+          "expected": 0.2290034692978595,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 11,
+          "rotations": 44,
+          "conditional_argmax": 40,
+          "valid_unconstrained": 44,
+          "success_unconstrained": 40,
+          "sampled_success": 1266,
+          "sampled_draws": 1408,
+          "expected": 0.8961132812425056,
+          "prior_successes": 1201,
+          "regressions": 115,
+          "expected_loss": 0.1010750667881681
+        }
+      },
+      "forward_sha256": "b0517524b9db3acba47a1e0d25649ea2e125e70dc79f8365d95d6c0b4dce37fb",
+      "evaluation_sha256": "a15a3718678cf4b15468da3a1fbcbf3390da1d5be9ed33a969f237f2c7472a42",
+      "open_response": {
+        "finish": "length",
+        "tokens": 190,
+        "identical_to_base": true
+      },
+      "holdout_sensitivity": {
+        "check_pair_macro": 0.901540932759858,
+        "regressions_by_check": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          22,
+          9,
+          8,
+          22,
+          26,
+          24
+        ],
+        "discovery_deltas": [
+          -0.03867141,
+          0.03926856,
+          0.02386101,
+          0.00086656,
+          0.01556728,
+          -0.03666088,
+          0.01102519,
+          0.00332002,
+          0,
+          -0.00300227,
+          0.04221397,
+          0.02176107
+        ],
+        "check_deltas": [
+          0.00003783,
+          0.00001953,
+          -0.04754947,
+          -0.00007084,
+          -0.00011494,
+          -0.05277337,
+          -0.01644586,
+          -0.01214266,
+          0.00039853,
+          -0.01892736,
+          0.02561928
+        ]
+      },
+      "trainer": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+        "evidence": "b189584fbeac79af0b84f1dc35b397ca600d25e85fdad372be3d46137fc54c2f",
+        "mode": "discover",
+        "groups": 42,
+        "step": 8,
+        "kl": 0.023008870031522962,
+        "gradient": 0.057046970494637986
+      },
+      "install": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "adapter": "baf914960a4754748ba8bf3cd0db9b6f5347972b82e952ccab2aab611b3ca7ed",
+        "source": "7ad456cde15e2595153a58985c5fc7adc7173f0d848b1b80d83d8cb65d4c82b7",
+        "shard": "d79c07e964a63cd2ffce4857de157f5959fac4b391fa05a9dccbf7f102378879",
+        "changed_bf16": 7410,
+        "offset": 192024,
+        "length": 16384,
+        "patch": "035440d8aab62a7ce76e28c38c1881748fe3c0cb69cbd304cc85c30ed36a1f1e"
+      },
+      "loaded_shard": "d79c07e964a63cd2ffce4857de157f5959fac4b391fa05a9dccbf7f102378879"
+    },
+    "check": {
+      "model": "a2132c703fa0bdba2ed0384ded71e3d7fa5dbe500567d089db0b46c6c89cdd39",
+      "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+      "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+      "changes": 6,
+      "unconstrained_changes": 5,
+      "max_unchanged_log_odds_drift": 0.0000019073486328125,
+      "max_action_log_odds_drift": 0.6250001601874828,
+      "projection_probability_mae": 0.003566427324513965,
+      "projection_probability_max": 0.03146261861954669,
+      "training": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 17,
+          "valid_unconstrained": 39,
+          "success_unconstrained": 13,
+          "sampled_success": 593,
+          "sampled_draws": 1536,
+          "expected": 0.4013981018341634,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 10,
+          "rotations": 40,
+          "conditional_argmax": 34,
+          "valid_unconstrained": 40,
+          "success_unconstrained": 34,
+          "sampled_success": 1075,
+          "sampled_draws": 1280,
+          "expected": 0.8394535743900706,
+          "prior_successes": 445,
+          "regressions": 76,
+          "expected_loss": 0.16220888976130937
+        }
+      },
+      "holdout": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 9,
+          "valid_unconstrained": 38,
+          "success_unconstrained": 5,
+          "sampled_success": 323,
+          "sampled_draws": 1536,
+          "expected": 0.21439628061438162,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 11,
+          "rotations": 44,
+          "conditional_argmax": 42,
+          "valid_unconstrained": 44,
+          "success_unconstrained": 42,
+          "sampled_success": 1312,
+          "sampled_draws": 1408,
+          "expected": 0.9240480727134049,
+          "prior_successes": 1201,
+          "regressions": 74,
+          "expected_loss": 0.07431292112297941
+        }
+      },
+      "forward_sha256": "3f94e287ade0f9fc3139a670a91b1771e15c003a964bd8d122fa7bf3a22c7efb",
+      "evaluation_sha256": "92c9d9ac661c9a5af6ffa8a36b15a9b5b6daea9c86c544f4011ae082ce349b91",
+      "open_response": {
+        "finish": "length",
+        "tokens": 190,
+        "identical_to_base": true
+      },
+      "holdout_sensitivity": {
+        "check_pair_macro": 0.930015304117857,
+        "regressions_by_check": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          14,
+          1,
+          3,
+          16,
+          19,
+          19
+        ],
+        "discovery_deltas": [
+          -0.00227677,
+          -0.00859552,
+          -0.01281736,
+          -0.01834211,
+          -0.00045515,
+          -0.00598803,
+          -0.00777053,
+          -0.00083581,
+          0,
+          -0.01595447,
+          -0.01512088,
+          -0.00758055
+        ],
+        "check_deltas": [
+          0.00038873,
+          0.00004269,
+          0.01106548,
+          -0.00002055,
+          0.00014742,
+          0.02399954,
+          0.01862831,
+          0.02446115,
+          0.03565675,
+          0.02820773,
+          0.04275613
+        ]
+      },
+      "trainer": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+        "evidence": "b189584fbeac79af0b84f1dc35b397ca600d25e85fdad372be3d46137fc54c2f",
+        "mode": "check",
+        "groups": 9,
+        "step": 0.5,
+        "kl": 0.010962011063061116,
+        "gradient": 0.4489698150435443
+      },
+      "install": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "adapter": "1f53c852fc83064443c09dfc3c8decc4a0d90ecc0851d49d167d421595d9f683",
+        "source": "7ad456cde15e2595153a58985c5fc7adc7173f0d848b1b80d83d8cb65d4c82b7",
+        "shard": "c30178181f9f327d8d1024f5e13ed8d409b9f8fa1fc853708b5089f7330991ac",
+        "changed_bf16": 5760,
+        "offset": 192024,
+        "length": 16384,
+        "patch": "b82c084553015538d4c3929eb3a04585b8f3499806acc6a610adc4113620d6c2"
+      },
+      "loaded_shard": "c30178181f9f327d8d1024f5e13ed8d409b9f8fa1fc853708b5089f7330991ac"
+    },
+    "joint": {
+      "model": "aa681c5221578d78db05f8546cbcd8e211baa65e8caa28d882256498df1e18e8",
+      "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+      "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+      "changes": 9,
+      "unconstrained_changes": 8,
+      "max_unchanged_log_odds_drift": 0.0000019073486328125,
+      "max_action_log_odds_drift": 0.6249997839331627,
+      "projection_probability_mae": 0.003691434803323783,
+      "projection_probability_max": 0.03873045651273799,
+      "training": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 18,
+          "valid_unconstrained": 39,
+          "success_unconstrained": 14,
+          "sampled_success": 592,
+          "sampled_draws": 1536,
+          "expected": 0.4025402068023773,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 10,
+          "rotations": 40,
+          "conditional_argmax": 34,
+          "valid_unconstrained": 40,
+          "success_unconstrained": 34,
+          "sampled_success": 1077,
+          "sampled_draws": 1280,
+          "expected": 0.8405137953843548,
+          "prior_successes": 445,
+          "regressions": 74,
+          "expected_loss": 0.1600614120875003
+        }
+      },
+      "holdout": {
+        "discovery": {
+          "questions": 12,
+          "rotations": 48,
+          "conditional_argmax": 9,
+          "valid_unconstrained": 38,
+          "success_unconstrained": 5,
+          "sampled_success": 326,
+          "sampled_draws": 1536,
+          "expected": 0.21737794496629678,
+          "prior_successes": 0,
+          "regressions": 0,
+          "expected_loss": null
+        },
+        "check": {
+          "questions": 11,
+          "rotations": 44,
+          "conditional_argmax": 42,
+          "valid_unconstrained": 44,
+          "success_unconstrained": 42,
+          "sampled_success": 1312,
+          "sampled_draws": 1408,
+          "expected": 0.9226635494325058,
+          "prior_successes": 1201,
+          "regressions": 74,
+          "expected_loss": 0.07585985667753063
+        }
+      },
+      "forward_sha256": "eb87db1b85bd13e7e51a72d986cef6d8636ec266447b4317936b2ff6dedee3dd",
+      "evaluation_sha256": "b2503a0416c8be90a120d13bc2ad07b41ea2ac26b8ae05b4ac7392199b4a6cc4",
+      "open_response": {
+        "finish": "length",
+        "tokens": 190,
+        "identical_to_base": true
+      },
+      "holdout_sensitivity": {
+        "check_pair_macro": 0.9287108443529289,
+        "regressions_by_check": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          14,
+          1,
+          3,
+          16,
+          19,
+          19
+        ],
+        "discovery_deltas": [
+          -0.00221466,
+          -0.00126517,
+          -0.01355392,
+          -0.00414261,
+          0.00157819,
+          -0.00461373,
+          -0.00210761,
+          0.00019982,
+          0,
+          -0.02121712,
+          -0.01695129,
+          0.00433088
+        ],
+        "check_deltas": [
+          0.00038586,
+          0.00004258,
+          0.01106548,
+          -0.00002098,
+          0.00015986,
+          0.01680413,
+          0.01862831,
+          0.02429959,
+          0.02828172,
+          0.02854418,
+          0.04191288
+        ]
+      },
+      "trainer": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "dataset": "02aead5b5d00292cc7af551f7f5928f1b081215f791ac131fcb529510bc18854",
+        "evidence": "b189584fbeac79af0b84f1dc35b397ca600d25e85fdad372be3d46137fc54c2f",
+        "mode": "joint",
+        "groups": 51,
+        "step": 1,
+        "kl": 0.011495603316052844,
+        "gradient": 0.22663882686475795
+      },
+      "install": {
+        "parent": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "adapter": "cdef4f92d4b01d5c105e11a6aeb5b5590027017775730de1e62fbf15b6e4c952",
+        "source": "7ad456cde15e2595153a58985c5fc7adc7173f0d848b1b80d83d8cb65d4c82b7",
+        "shard": "971ac26b4a0b802154aa3d879ffdc2574aec640214c5c6df373234c2d22f8641",
+        "changed_bf16": 5704,
+        "offset": 192024,
+        "length": 16384,
+        "patch": "2df18494a99eb7932fb79b89815efcaa5febc9f33a0970de9598f3f21ad8fd0c"
+      },
+      "loaded_shard": "971ac26b4a0b802154aa3d879ffdc2574aec640214c5c6df373234c2d22f8641"
+    }
+  },
+  "example": {
+    "case_id": "1-R5-3-check",
+    "rotation": 1,
+    "joint_maxima": [-4, -5],
+    "control": 7,
+    "variant": 3,
+    "original": {
+      "answer": -5,
+      "correct_probability": 0.2922083939060024,
+      "regressions": 24
+    },
+    "joint": {
+      "answer": -4,
+      "correct_probability": 0.4588687853496411,
+      "regressions": 15
+    },
+    "prior_successes": 32
+  }
+}

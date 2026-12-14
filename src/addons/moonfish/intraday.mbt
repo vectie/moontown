@@ -37,23 +37,25 @@ fn simulate(day : Session, arm : Int32) -> Fill raise {
 }
 
 ///|
+fn outcome_bits(day : Session) -> String raise {
+  let bits = StringBuilder()
+  for arm in 0..<16 {
+    let bp = match simulate(day, arm) {
+      Closed(gross) => gross - 10.0
+      Cash => 0.0
+      _ => fail("Incomplete discovery session " + day.date)
+    }
+    for yes in [bp > 0.0, bp < 0.0, bp <= -50.0, bp > 10.0] {
+      bits.write_string(if yes { "1" } else { "0" })
+    }
+  }
+  bits.to_string()
+}
+
+///|
 fn board(days : Array[Session]) -> Json raise {
   guard days.length() == 288 else { fail("Need 288 pre-validation sessions") }
-  let rows = []
-  for day in days {
-    let bits = StringBuilder()
-    for arm in 0..<16 {
-      let bp = match simulate(day, arm) {
-        Closed(gross) => gross - 10.0
-        Cash => 0.0
-        _ => fail("Incomplete discovery session " + day.date)
-      }
-      for yes in [bp > 0.0, bp < 0.0, bp <= -50.0, bp > 10.0] {
-        bits.write_string(if yes { "1" } else { "0" })
-      }
-    }
-    rows.push(bits.to_string())
-  }
+  let rows = policy_rows(days)
   {
     "design": {
       "label": "513130 沪市恒生科技跨境ETF。10点首半小时阳线做多，10:30入、13:30出，无信号空仓，往返10基点。分母含现金日，少亏可能仅因少交易，不能据此推断盈利。",
@@ -132,6 +134,8 @@ fn entry_board(days : Array[Session]) -> Json raise {
 ///|
 pub async fn command(args : Array[String]) -> String {
   match args {
+    ["policy", dir, lock, approved, first, second, out] =>
+      policy_benchmark(dir, lock, approved, first, second, out)
     ["entry", dir, out] => {
       let (_, days) = archive(dir, "513130")
       let content = entry_board(discovery_days(days)).stringify()
@@ -235,7 +239,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest>",
+        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark>",
       )
   }
 }
