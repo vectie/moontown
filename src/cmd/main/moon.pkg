@@ -1,4 +1,5 @@
 import {
+  "vectie/moontown/addons/discovery",
   "vectie/moontown/headless_cli",
   "vectie/moontown/addons/standard",
   "vectie/moontown/storage",

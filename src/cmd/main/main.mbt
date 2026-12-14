@@ -8,14 +8,15 @@ async fn main {
 async fn render_cli_command(args : Array[String]) -> String {
   match args {
     ["headless", "--with", names, .. rest] => {
-      let addons = @standard.addons().select(
+      let addons = @standard.addons(optional=true).select(
         names.split(",").map(name => name.trim().to_owned()).collect(),
       )
       @headless_cli.run(rest.to_owned(), addons~)
     }
     ["headless", .. rest] => @headless_cli.run(rest.to_owned())
+    ["discovery", .. rest] => @discovery.command(rest.to_owned())
     ["addons", .. rest] =>
-      @standard.addons().command(
+      @standard.addons(optional=true).command(
         rest.to_owned(),
         @storage.default_snapshot_path(),
       )

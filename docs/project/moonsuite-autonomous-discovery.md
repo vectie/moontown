@@ -6,6 +6,8 @@ Strategy proposal · 2026-12-14 · companion to [Headless MoonTown](headless-moo
 
 ## Return to the original design
 
+The [first two-Book run](headless-discovery.md) opened questions directly from observations without commissioning a problem. New counterevidence weakened the initial explanation and led to a different question. Keep the initial and later questions together. MoonProj can accept a commitment separately while the Books continue investigating alternatives. A finished project should never be the stopping condition for a town.
+
 The [original MoonTown vision](../../FUTURE.md) gives each Book two responsibilities. **Execute** the current policy when work is due. **Tend** the Book by questioning that policy as experience accumulates. Headless operation helps both. On its own it does little to restore the second responsibility.
 
 Start with two opt-in Keepers. Give each a local policy, a private record of observations, a small exploration allowance and read access to a scoped shared catalog. A Keeper can publish a need, an offer, a finding or a failed attempt. Another Keeper can independently find it, challenge it, combine it with local evidence or reuse the method. A contribution carries its origin, permitted audience, evidence reference and expiry. Age obsolete hints out of discovery while retaining required decision records. The catalog holds references and permissions, with no global participant database or general access to private Books.
@@ -120,4 +122,4 @@ Reviewed locally on 2026-12-14. References outside this repository use their own
 - `moonproj/config/moonsuite-engineering.json`, `moonproj/docs/ADR_TOP_DOWN_COMPANY_EXECUTION.md` and `moonproj/docs/PRODUCT_IN_GATE.md` define the portfolio, accountability and adoption requirements.
 - `moonbook/docs/GOVERNED_METACOGNITION.md`, `moonlib/docs/MOONSUITE_PLATFORM_ITERATION_3_QUALIFICATION.md` and the MoonFlow, MoonClaw and MoonGate product contracts define learning and execution boundaries.
 - `lunanexa/PRODUCT.md` and `lunanexa/docs/PRODUCT_CONTRACT.md` describe service identity, account scope, request receipts and infrastructure ownership.
-- [MoonTown product contract](../PRODUCT_CONTRACT.md) separates observed evidence, synthesis and acceptance. The proposed integrations and pilots have not been executed.
+- [MoonTown product contract](../PRODUCT_CONTRACT.md) separates observed evidence, synthesis and acceptance. The headless two-Book crossing runs locally. Wider portfolio integrations, field pilots and measured adoption remain open.

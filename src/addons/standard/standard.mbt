@@ -1,8 +1,13 @@
 ///|
 /// Compatibility profile for the existing operator CLI and town facade.
-pub fn addons() -> @town_host.Addons raise {
+pub fn addons(optional~ : Bool = false) -> @town_host.Addons raise {
   @town_host.Addons::new(
     [
+      ..if optional {
+        [@discovery.addon()]
+      } else {
+        []
+      },
       @gate.addon(),
       ..@services.jobs(),
       @planbook.addon(),

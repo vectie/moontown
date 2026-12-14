@@ -1,0 +1,22 @@
+import {
+  "vectie/moonlib/moonsuite",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/crypto",
+  "vectie/moontown/adapters/moonbook",
+  "vectie/moontown/adapters/moonclaw",
+  "vectie/moontown/integration",
+  "vectie/moontown/material_watch_plan",
+  "vectie/moontown/moonbook_contracts",
+  "vectie/moontown/town_host",
+  "vectie/moontown/storage",
+  "vectie/moontown/core",
+}
+
+supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

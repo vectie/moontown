@@ -94,7 +94,7 @@ async fn execute(
       require_workspace(snapshot_path, book_catalog_path, paths.goal_path)
       let body = @fs.read_file(file).text()
       if args[0] == "book" {
-        app.register_existing_book(body).stringify()
+        app.register_existing_book(body, allow_native_wiki=true).stringify()
       } else {
         app.submit_standing_watch(body).stringify()
       }

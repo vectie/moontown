@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Discovery across two Books
+
+- [Discovery runbook and live test](headless-discovery.md). The headless CLI accepts a native `wiki init` directory with both TOML markers and a wiki index. The service registration default still checks `book.json`. Register the physical root and use the same canonical path in the sharing grant.
+- MoonClaw resolves MoonGate inside each job workspace. Supplying a configuration home alone produced `model_configuration_required` in the isolated test. Forward only the service discovery fields. Use the same frozen packet, workspace and store on rejoin. A runner that tears down its entire process group can kill a pending launch before the first index entry. Test worker restart separately from this failure.
+- MoonBook extension persist appends before emitting its event. Store the write intent first, reconcile by result ID and exact pending event on restart, and leave incomplete writes visible. Do not replay a missing acknowledgement as a new request. Never put discovery output in the watched raw page.
+
 ## 2026-12-14 · Portfolio and experiment ownership
 
 - Luna Nexus names the whole `luna*` family. LunaNexa owns cluster and service management. The website catalog, MoonProj definitions and active MoonFlow operations are different inventories. Check the [pinned repository review](moonsuite-lunanexus-inventory.md) before treating a new product page as executable integration.

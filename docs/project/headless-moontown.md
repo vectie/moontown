@@ -1,6 +1,6 @@
 # Headless MoonTown
 
-Phase 1 implementation and roadmap · 2026-12-14 · main
+Headless core and first Phase 2 crossing · 2026-12-14 · main
 
 [Portfolio follow-up](moonsuite-lunanexus-inventory.md) · Luna Nexus is the full `luna*` family. References to LunaNexa below concern account and compute management only. Integrate the existing MoonFlow capability lifecycle before adding new scheduling mechanisms.
 
@@ -9,6 +9,8 @@ The companion [autonomous discovery proposal](moonsuite-autonomous-discovery.md)
 **Give MoonTown a lasting responsibility, close every screen, and come back to an outcome.** The operator should see what changed, the evidence, what happens next, and any decision that needs them. The town should also know when to do nothing.
 
 ## What runs today
+
+The [Phase 2 discovery add-on](headless-discovery.md) listens to a pair of explicitly shared raw pages. It can open independent questions without a goal or commission, retain opposing explanations and revisit a prior question when fresh evidence appears. MoonProj owns commitments and acceptance. MoonTown keeps exploring after a delivery ends.
 
 The first refactor ships one native worker and a linked add-on interface in this repository. The existing desktop, maps, 3D assets and account boundaries stay in place. The [core entry point](../../src/cmd/headless/main.mbt) links no Town UI, product facade, dashboard, visual projection or add-on package. It accepts existing Books and watches, records evidence and runs the existing supervisor cycle. The [full entry point](../../src/cmd/main/main.mbt) can run the same commands with selected extensions. Both use the same files. Run one writer per workspace.
 
@@ -45,7 +47,7 @@ moon run src/cmd/headless -- daemon run --once
 
 ### Follow a real source
 
-For a local dry run, create an isolated Book directory with its own `book.json` marker and a text source. In normal use supply an existing MoonBook directory. The shared registration path checks its basename and marker. The Book owner remains responsible for its contents.
+For a local dry run, create an isolated Book directory with its own `book.json` marker and a text source. The local headless CLI also recognizes a matching native MoonBook directory with `book.toml`, `wiki.toml` and `wiki/index.md`. The Book owner remains responsible for its contents.
 
 ```sh
 book="$MOONTOWN_SUITE_ROOT/workshop"
@@ -86,11 +88,12 @@ moon run src/cmd/headless -- daemon tick
 
 The second command rebuilds the view without advancing work. The third activates two extensions for one invocation. The fourth leaves both detached. Selection never deletes prior artifacts. Their contents remain at the last rendered revision. A detached projection path in legacy metadata is a location, not a freshness signal.
 
-| Boundary | Installed IDs in the standard profile | Behavior |
+| Boundary | Available IDs | Behavior |
 | --- | --- | --- |
 | Startup | `moongate` | Probe the configured bridge at worker startup. Selecting this alone grants no model access. |
 | Scheduled job | `civic-pattern`, `civic-service`, `book-quality`, `book-quality-review`, `book-template-request`, `code-schedule` | Run only matching due handlers. Persisted intervals survive removal. The scheduler retains the existing 30-second tick conversion. |
 | Tick | `planbook` | Run the existing PlanBook phase and return its events. |
+| Tick, explicit selection only | `discovery` | Observe two Books and open reviewable questions. Detached in both default profiles. |
 | Report | `live` | Generate the journal, live summary and digest after a successful tick. |
 | View | `visual` | Rebuild the scene from a saved snapshot. Run once after the final checkpoint or on explicit refresh. |
 
@@ -103,7 +106,7 @@ To add a linked extension, export a typed [Addon](../../src/town_host/host.mbt) 
 - `moon run scripts/check-headless.mbtx` stages the reachable local sources and unmodified package manifests, including test dependency resolution. It excludes the Town UI, all add-ons, the facade and the assets. It builds the executable and runs an isolated bounded worker. The workspace still uses MoonLib, MoonChat and the installed dependencies.
 - The process test registered a Book, started a local watch, rejected a concurrent worker, killed the first worker after tick 1 and restarted it for tick 2. The second receipt was `NoChange`. There were no tasks, executions, UI files or live digests. Attaching the visual view left the hashes of all 12 existing files unchanged. One tick with both output extensions wrote one journal row. A detached tick left both outputs unchanged.
 - On this Mac the clean native debug build took 4.25 s. The isolated executable was 8.15 MiB and the full CLI was 15.64 MiB. Ten local subprocess calls per case gave medians of 3.37 ms for status, 17.92 ms for a detached tick and 24.92 ms with live and visual enabled. These are small-workspace smoke measurements with warm caches and a growing ledger. They do not predict provider latency, production capacity or board performance.
-- The first cut retains existing task execution, civic routing and research/build adapters inside the runtime graph. The long-term installation choices and scenarios below are targets. The next proof is one authorized changed-source dispatch, a real Book receipt and restart recovery across the dispatch boundary.
+- The first cut retains existing task execution, civic routing and research/build adapters inside the runtime graph. The long-term installation choices and scenarios below are targets. The [two-Book trial](headless-discovery.md) covers changed-source dispatch, real pending Book receipts and restart during execution. A pending question is a discovery result. Project delivery and acceptance require separate evidence.
 
 ## Target demonstration
 
@@ -204,7 +207,7 @@ Maintain a checked inventory of every existing command, route, job and surface w
 | --- | --- | --- |
 | 0 · Baseline | Inventory and isolated copy of a representative workspace. Capture the current goal, packet, approval, outcome and performance traces. | A read-only comparison can identify missing, changed and duplicate results. No live dispatch during replay. |
 | 1 · Sever rendering | Extract the native executable, checkpoint boundary, optional projection subscriber and shared status commands. | Build and run with the UI tree excluded. Complete a standing watch, kill and restart, then attach a viewer. Identical outcome IDs and no visual writes while detached. |
-| 2 · Autonomy | Persist due times and signal cursors. Bind budgets, verified capabilities and results to the existing supervisor. Deliver the unattended research digest. | One real configured worker, one result, zero work on identical input. Exercise cancellation, provider outage, budget exhaustion and restart after uncertain dispatch. |
+| 2 · Autonomy | Start with independent questions, fresh evidence and peer challenges. Keep execution of committed goals in MoonProj. Extend the initial pair with broader capability discovery and elapsed deadlines. | The [first crossing](headless-discovery.md) covers two Keepers, real pending results, idle checks and restart. Verify generalized deadlines, grants, expiry and later uptake separately. |
 | 3 · Real operations | Build the workshop example above. Expose review, revision, pause and resume through the same shared commands. | Run across two event cycles. Verify separate accounts, withdrawal, missing evidence and no duplicate publication. |
 | 4 · Extract remaining add-ons | Migrate job families one at a time. Move UI assets, release steps and special routes to their owners. | Every inventory row has a tested destination. Remove each optional pack, run unrelated work and reattach it without losing history. |
 | 5 · Cut over | Run a 72-hour unattended trial with authorized workloads, restart, backup restore and rollback. | Reconcile every issued operation. Compare cost and latency with phase 0. Switch a single writer per workspace after verification. |

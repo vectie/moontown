@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/addons/discovery"
+
+import {
+  "vectie/moontown/town_host",
+}
+
+// Values
+pub fn addon() -> @town_host.Addon
+
+pub async fn command(Array[String]) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

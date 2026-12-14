@@ -1,0 +1,189 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// The actual MoonBook CLI and MoonClaw's production oneoff lifecycle with
+/// a local deterministic provider. Keep this crossing independent of accounts.
+async fn main {
+  let repo = @fs.realpath(".")
+  let temp = @fs.realpath(@fs.tmpdir(prefix="discovery-check-"))
+  defer @fs.rmdir(temp, recursive=true)
+  let town = repo +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let book = repo +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
+  let claw = repo +
+    "/../moonclaw/_build/native/debug/build/cmd/oneoff_fixture/oneoff_fixture.exe"
+  for exe in [town, book, claw] {
+    guard @fs.exists(exe) else { fail("Build " + exe) }
+  }
+  let env = Map([
+    ("MOONTOWN_SUITE_ROOT", temp),
+    ("MOONSUITE_ROOT", temp),
+    ("MOONTOWN_DISCOVERY_HOME", temp),
+    ("MOONTOWN_MOONCLAW_BIN", claw),
+    ("MOONTOWN_MOONBOOK_BIN", book),
+  ])
+  async fn run(args : Array[String]) -> String {
+    @shell.Cmd(town, args, cwd=temp, env~).output().stdout()
+  }
+  async fn step() -> Unit {
+    ignore(run(["headless", "--with", "discovery", "daemon", "tick"]))
+  }
+  ignore(run(["headless", "init"]))
+  let pair : Array[Json] = []
+  for id in ["cafe", "lab"] {
+    let root = temp + "/books/" + id
+    ignore(@shell.Cmd(book, ["wiki", "init", root], cwd=temp, env~).output())
+    let entry : Json = {
+      "book_id": id,
+      "workspace_root": root,
+      "title": id,
+      "purpose": "Local observations",
+    }
+    @fs.write_file(temp + "/" + id + ".json", entry.stringify())
+    ignore(run(["headless", "book", "register", temp + "/" + id + ".json"]))
+    @fs.write_file(root + "/raw/note.md", id)
+    pair.push({
+      "book_id": id,
+      "workspace_root": root,
+      "source": "raw/note.md",
+      "share_with": if id == "cafe" {
+        "lab"
+      } else {
+        "cafe"
+      },
+    })
+  }
+  let grants = temp + "/pair.json"
+  @fs.write_file(grants, ToJson::to_json(pair).stringify())
+  ignore(run(["discovery", "enable", grants, "1"]))
+  step()
+  let status = ["discovery", "status"]
+  guard @json.parse(run(status)) is { "work": [], .. } else {
+    fail("baseline launched work")
+  }
+  let page = temp + "/books/cafe/raw/note.md"
+  @fs.write_file(
+    page,
+    "SLOW_PARTICIPANT_FIXTURE New observation",
+    create_mode=CreateOrTruncate,
+  )
+  step()
+  let started = run(status)
+  guard @json.parse(started)
+    is {
+      "work": [
+        { "stage": "running", "key": String(key), .. },
+        { "stage": "queued", .. },
+      ],
+      ..
+    } else {
+    fail(started)
+  }
+  for _ in 0..<80 {
+    step()
+    if @json.parse(run(status))
+      is { "work": [{ "stage": "review", .. }, ..], .. } {
+      break
+    }
+    @async.sleep(75)
+  }
+  let limited = run(status)
+  guard @json.parse(limited)
+    is {
+      "work": [
+        { "stage": "review", "attempts": 1, "key": String(same), .. },
+        { "attempts": 0, .. },
+      ],
+      ..
+    } &&
+    same == key else {
+    fail(limited)
+  }
+  ignore(run(["discovery", "pause"]))
+  ignore(run(["discovery", "budget", "6"]))
+  step()
+  guard @json.parse(run(status)) is { "work": [_, { "attempts": 0, .. }], .. } else {
+    fail("Pause ignored")
+  }
+  ignore(run(["discovery", "resume"]))
+  for _ in 0..<80 {
+    step()
+    if @json.parse(run(status))
+      is { "work": [_, { "stage": "review", .. }], .. } {
+      break
+    }
+    @async.sleep(75)
+  }
+  let settled = run(status)
+  guard @json.parse(settled)
+    is {
+      "work": [
+        { "stage": "review", .. },
+        { "stage": "review", "attempts": 1, .. },
+      ],
+      ..
+    } else {
+    fail(settled)
+  }
+  for _ in 0..<5 {
+    step()
+  }
+  guard run(status) == settled else { fail("idle journal changed") }
+  for id in ["cafe", "lab"] {
+    let root = temp + "/books/" + id
+    let event = @json.parse(@fs.read_file(root + "/events/latest.json").text())
+    guard event
+      is {
+        "accepted": false,
+        "requires_review": true,
+        "notify_town": false,
+        "book_id": String(receiver),
+        ..
+      } &&
+      receiver == id &&
+      @fs.readdir(root + "/events").length() == 2 else {
+      fail("Expected exactly one pending event per Book")
+    }
+  }
+  @fs.write_file(page, "FAIL_PARTICIPANT_FIXTURE", create_mode=CreateOrTruncate)
+  step()
+  guard @json.parse(run(status))
+    is { "work": [_, _, _, { "key": String(cancel), .. }], .. } else {
+    fail("Missing new branch")
+  }
+  ignore(run(["discovery", "cancel", cancel]))
+  for _ in 0..<80 {
+    step()
+    if @json.parse(run(status))
+      is { "work": [_, _, { "stage": "failed", .. }, _], .. } {
+      break
+    }
+    @async.sleep(75)
+  }
+  let failed = run(status)
+  guard @json.parse(failed)
+    is {
+      "work": [
+        _,
+        _,
+        { "stage": "failed", "attempts": 1, .. },
+        { "stage": "cancelled", "attempts": 0, .. },
+      ],
+      ..
+    } else {
+    fail(failed)
+  }
+  step()
+  guard run(status) == failed else { fail("provider failure caused replay") }
+  println(
+    "Discovery passed · two pending Book events, bounded dispatch, restart, idle, pause, cancellation and provider failure",
+  )
+}

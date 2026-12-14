@@ -1,4 +1,5 @@
 import {
+  "vectie/moontown/addons/discovery",
   "vectie/moontown/live_autonomy_runtime",
   "vectie/moontown/runtime_status",
   "vectie/moontown/addons/gate",

@@ -19,7 +19,7 @@ pub struct RequestApplication {
   catalog_path : String
 }
 pub async fn RequestApplication::queue_evidence_book(Self, String) -> @json.Json
-pub async fn RequestApplication::register_existing_book(Self, String) -> @json.Json
+pub async fn RequestApplication::register_existing_book(Self, String, allow_native_wiki? : Bool) -> @json.Json
 pub async fn RequestApplication::submit_standing_watch(Self, String) -> @json.Json
 
 // Type aliases

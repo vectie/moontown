@@ -71,6 +71,8 @@ pub async fn save_catalog_file(String, Array[BookCatalogEntry]) -> Unit
 
 pub fn should_parallelize_goal(String) -> Bool
 
+pub async fn submit_inquiry(String, String) -> PersistResultOutcome
+
 pub async fn summarize_state(BookCatalogEntry) -> BookStateSummary
 
 pub fn validate_native_wenyu_review_resolution(NativeWenyuReviewResolution, BookCatalogEntry, String, String, String, String) -> Unit raise

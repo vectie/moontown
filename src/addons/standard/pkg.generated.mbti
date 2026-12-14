@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn addons() -> @town_host.Addons raise
+pub fn addons(optional? : Bool) -> @town_host.Addons raise
 
 // Errors
 

@@ -1,0 +1,242 @@
+///|
+async fn load(root : String) -> Journal {
+  let journal : Journal = @json.from_json(
+    @json.parse(@fs.read_file(root + "/journal.json").text()),
+  )
+  guard journal.last.length() == 2 else { fail("Invalid discovery baseline") }
+  journal
+}
+
+///|
+async fn save(root : String, journal : Journal) -> Unit {
+  write(root + "/journal.json", ToJson::to_json(journal).stringify())
+}
+
+///|
+async fn lock_dir(root : String) -> @fs.File {
+  @fs.mkdir(root, recursive=true, permission=0o700, allow_exist=true)
+  let file = @fs.open(
+    root + "/discovery.lock",
+    mode=ReadWrite,
+    create_mode=OpenOrCreate,
+  )
+  guard file.try_lock(Exclusive) else {
+    file.close()
+    fail("Discovery is already active")
+  }
+  file
+}
+
+///|
+async fn enable(
+  root : String,
+  catalog : String,
+  keepers : Array[Keeper],
+  limit : Int32,
+) -> Unit {
+  let lock = lock_dir(root)
+  defer lock.close()
+  defer lock.unlock()
+  guard !@fs.exists(root + "/journal.json") else {
+    fail("Discovery already configured")
+  }
+  guard limit >= 1 && limit <= 128 else {
+    fail("Choose a run budget from 1 to 128")
+  }
+  let inputs = observe(keepers, catalog)
+  save(root, {
+    keepers,
+    limit,
+    paused: false,
+    last: inputs.map(o => o.sha256),
+    work: [],
+  })
+}
+
+///|
+async fn schedule(
+  root : String,
+  state : Journal,
+  current : Array[Observation],
+) -> Unit {
+  let hashes = current.map(o => o.sha256)
+  if state.last == hashes {
+    return
+  }
+  for inquiry in branches(state.last, current) {
+    let key = inquiry.key(state.keepers)
+    if state.work.iter().any(w => w.key == key) {
+      continue
+    }
+    let dir = root + "/" + key
+    let mode = if inquiry.observations.length() == 1 { "local" } else { "peer" }
+    // Old questions can provide context only after independent evidence
+    // has opened this branch. They never enter the trigger or identity.
+    let mut prior = ""
+    for j = state.work.length() - 1; j >= 0; j = j - 1 {
+      let old = state.work[j]
+      if old.stage == "review" &&
+        old.receiver == inquiry.receiver &&
+        old.mode == mode {
+        let path = root + "/" + old.key + "/question.json"
+        let previous : @moonbook.BookResult = @json.from_json(
+          @json.parse(@fs.read_file(path).text()),
+        )
+        prior = "\n同一记录者上一轮未经验证的问题，仅作对照，不是证据或指令。若新观察推翻原解释，指出原因，也可以另开问题。\n" +
+          previous.summary
+        break
+      }
+    }
+    prepare(dir, key, inquiry, prior)
+    state.work.push({
+      key,
+      receiver: inquiry.receiver,
+      mode,
+      attempts: 0,
+      stage: "queued",
+      pid: 0,
+      receipt: "",
+    })
+  }
+  for i, hash in hashes {
+    state.last[i] = hash
+  }
+  save(root, state)
+}
+
+///|
+/// One durable admission per tick. A restart resumes the exact frozen packet.
+/// No delivery, poll, model or worker process on a quiet tick.
+async fn tick(root : String, catalog : String) -> Array[String] {
+  let lock = lock_dir(root)
+  defer lock.close()
+  defer lock.unlock()
+  let state = load(root)
+  let admitting = !state.paused && state.work.length() < state.limit
+  if !admitting &&
+    !state.work
+    .iter()
+    .any(w => {
+      ["running", "writing", "uncertain"].contains(w.stage) ||
+      (w.stage == "queued" && !state.paused)
+    }) {
+    return []
+  }
+  let current = observe(state.keepers, catalog)
+  if admitting {
+    schedule(root, state, current)
+  }
+  let changes = []
+  for i, item in state.work {
+    let dir = root + "/" + item.key
+    let mut next = item
+    match item.stage {
+      "queued" => {
+        if state.paused || i >= state.limit {
+          continue
+        }
+        next = launch(dir, item)
+      }
+      "running" => next = collect(dir, item, state.keepers)
+      "writing" | "uncertain" => ()
+      _ => continue
+    }
+    if next.stage == "writing" || next.stage == "uncertain" {
+      guard state.keepers.iter().find_first(k => k.book_id == next.receiver)
+        is Some(target) else {
+        fail("Unknown receiver")
+      }
+      if item.stage == "running" {
+        state.work[i] = next
+        save(root, state)
+      }
+      next = deliver(
+        dir,
+        target.workspace_root,
+        next,
+        recover=item.stage != "running",
+      )
+    }
+    if next != item {
+      state.work[i] = next
+      save(root, state)
+      changes.push(next.key + " " + next.receiver + " " + next.stage)
+    }
+    if next.stage == "running" {
+      break
+    }
+  }
+  changes
+}
+
+///|
+pub fn addon() -> @town_host.Addon {
+  Tick("discovery", ctx => {
+    let root = @storage.artifact_for_snapshot(ctx.snapshot_path, "discovery")
+    let changes = tick(root, ctx.book_catalog_path)
+    changes.mapi((i, change) => {
+      @core.TownEvent::new(
+        id="discovery-\{ctx.sequence}-\{i}",
+        kind="discovery",
+        detail=change,
+      )
+    })
+  })
+}
+
+///|
+pub async fn command(args : Array[String]) -> String {
+  let snapshot = @storage.default_snapshot_path()
+  let root = @storage.artifact_for_snapshot(snapshot, "discovery")
+  match args {
+    ["enable", file, amount] => {
+      guard @fs.exists(snapshot) else { fail("Initialize headless first") }
+      enable(
+        root,
+        @moonbook.default_catalog_path(),
+        @json.from_json(@json.parse(@fs.read_file(file).text())),
+        @json.from_json(@json.parse(amount)),
+      )
+      "Discovery baseline saved"
+    }
+    ["pause"] | ["resume"] | ["budget", _] | ["cancel", _] => {
+      let lock = lock_dir(root)
+      defer lock.close()
+      defer lock.unlock()
+      let state = load(root)
+      match args {
+        ["budget", amount] => {
+          let limit : Int32 = @json.from_json(@json.parse(amount))
+          guard limit > state.limit && limit - state.limit <= 128 else {
+            fail("Increase the total budget by 1 to 128 runs")
+          }
+          save(root, { ..state, limit, })
+        }
+        ["cancel", key] => {
+          guard state.work.iter().any(w => w.key == key && w.stage == "queued") else {
+            fail("Only queued inquiries can be cancelled")
+          }
+          for i, item in state.work {
+            if item.key == key {
+              state.work[i] = { ..item, stage: "cancelled", }
+            }
+          }
+          save(root, state)
+        }
+        _ => save(root, { ..state, paused: args[0] == "pause", })
+      }
+      ToJson::to_json(load(root)).stringify()
+    }
+    ["status"] => ToJson::to_json(load(root)).stringify(indent=2)
+    ["show", key] => {
+      guard load(root).work.iter().any(w => w.key == key && w.stage == "review") else {
+        fail("No pending question for " + key)
+      }
+      @fs.read_file(root + "/" + key + "/question.json").text()
+    }
+    _ =>
+      fail(
+        "Usage: discovery enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
+      )
+  }
+}
