@@ -1,0 +1,74 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Reproducible synthetic cases, never participant records. Draw the same
+/// underlying case for both arms. The generator stays outside MoonTown.
+fn main {
+  let mut seed = if @env.args().contains("--second") {
+    927623U
+  } else {
+    723561U
+  }
+  fn draw() -> Int32 {
+    seed = seed ^ (seed << 13)
+    seed = seed ^ (seed >> 17)
+    seed = seed ^ (seed << 5)
+    (seed % 100U).reinterpret_as_int()
+  }
+  let rows : Array[String] = []
+  for _ in 0..<384 {
+    let belief = draw()
+    let nav = draw()
+    let time = draw()
+    let retry = draw()
+    let intent = draw()
+    let row = StringBuilder()
+    for mask in 0..<32 {
+      let restore = (mask & 1) != 0
+      let itemized = (mask & 2) != 0
+      let shortcut = (mask & 4) != 0
+      let planned = (mask & 8) != 0
+      let confirm = (mask & 16) != 0
+      let thinks_done = belief <
+        (if itemized { 6 } else if restore { 12 } else { 37 })
+      let lost = nav < (if restore { 5 } else if shortcut { 11 } else { 38 })
+      let delayed = time <
+        12 +
+        (if confirm { 27 } else { 0 }) +
+        (if itemized { 9 } else { 0 }) +
+        (if lost { 36 } else { 0 })
+      let duplicate = !thinks_done &&
+        !restore &&
+        retry < (if confirm { 3 } else if lost { 60 } else { 9 })
+      let sent = !thinks_done &&
+        !lost &&
+        (planned || intent >= 31) &&
+        !(delayed && time < 16)
+      for value in [sent, duplicate, thinks_done, delayed] {
+        row.write_string(if value { "1" } else { "0" })
+      }
+    }
+    rows.push(row.to_string())
+  }
+  let panel : Json = {
+    "design": {
+      "label": "模拟声音展，首件已收，切页后返回。按相同个案对比开关。所有效果仅限模拟。",
+      "factors": [
+        "直接返回第二件页（关为已收首页）", "逐件展示收件状态",
+        "提供一键续交入口", "原计划交第二件（关为临时加件）",
+        "增加一次交件确认",
+      ],
+      "metrics": [
+        "第二件实收", "重复提交首件", "误以为已交齐", "用时超过一分钟",
+      ],
+      "ceiling": 32,
+    },
+    "rows": rows,
+  }
+  println(panel.stringify())
+}

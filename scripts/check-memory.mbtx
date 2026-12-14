@@ -1,0 +1,383 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(value : Json, name : String) -> Json raise {
+  guard value is Object(data) && data.get(name) is Some(item) else {
+    fail("Missing " + name)
+  }
+  item
+}
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+/// Check *submitted messages* and result metadata, not just configuration.
+async fn job(
+  root : String,
+  key : String,
+  url : String,
+  expected : String,
+  answer : Json,
+  forbidden : Array[String],
+  prior : Json,
+  stage : Int32,
+) -> Int32 {
+  let run = "run-oneoff-" + key
+  let dir = root + "/" + key
+  let store = dir + "/store/.moonsuite/products/moonclaw/jobs"
+  let job = dir + "/workspace/.moonsuite/products/moonclaw/jobs/" + run
+  let model = "moongate/gpt-6.2-sol"
+  guard read(store + "/index/runs.json")
+    is {
+      "runs": [
+        {
+          "id": String(r),
+          "status": "Succeeded",
+          "attempt": 1,
+          "started_at": Number(start, ..),
+          "finished_at": Number(end, ..),
+          ..
+        },
+      ],
+      ..
+    } &&
+    r == run &&
+    read(store + "/runs/" + run + "/request.json")
+    is {
+      "workflow": {
+        "steps": [{ "config": { "model": String(request), .. }, .. }],
+        ..
+      },
+      ..
+    } &&
+    read(job + "/result.json") is { "model": String(result), .. } &&
+    request == model &&
+    result == model &&
+    read(job + "/.moonsuite/suite-status.json")
+    is { "manifest": { "baseUrl": String(endpoint), .. }, .. } &&
+    endpoint == url &&
+    @fs.read_file(job + "/input/fresh.txt").text() == expected &&
+    read(dir + "/packet.json") is { "request_text": String(prompt), .. } &&
+    prompt.contains(expected) &&
+    read(job + "/report.md") == answer else {
+    fail("Unexpected worker input or result " + key)
+  }
+  // The task instruction for X must be identical across Books. The
+  // remaining message metadata (path, job and run IDs) varies by worker.
+  if stage == 1 {
+    let current : Json = { "本轮新观察": expected }
+    guard prompt.split("\n").to_array() is [_, payload] &&
+      @json.parse(payload.to_owned()) == current else {
+      fail("History in the observed variables")
+    }
+  }
+  let mut calls = 0
+  let mut replies = 0
+  for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
+    guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+      is { "event": { "desc": d, .. }, .. } else {
+      continue
+    }
+    match d {
+      { "msg": "UserMessage", "content": String(m), .. } => {
+        guard m.has_prefix(prompt) &&
+          !m.contains("UNSHARED-") &&
+          !m.contains("/books/") &&
+          !m.contains("assessment") &&
+          forbidden.iter().all(s => !m.contains(s)) else {
+          fail("Foreign or unshared evidence")
+        }
+        if prior
+          is {
+            "emotion": {
+              "taste": String(taste),
+              "intuition": String(intuition),
+              ..
+            },
+            "comparison": { "lesson": String(lesson), .. },
+            ..
+          } {
+          guard m.contains(Json::string(taste).stringify()) == (stage == 3) &&
+            m.contains(Json::string(intuition).stringify()) == (stage == 3) &&
+            m.contains(Json::string(lesson).stringify()) == (stage == 2) else {
+            fail("Personal history in wrong pass")
+          }
+        }
+        calls += 1
+      }
+      { "msg": "AssistantMessage", "content": String(s), .. } => {
+        guard @json.parse(s) == answer else { fail("Answer changed") }
+        replies += 1
+      }
+      _ => ()
+    }
+  }
+  guard calls == 1 && replies == 1 else { fail("Replay") }
+  (end - start).to_int()
+}
+
+///|
+async fn main {
+  let tmp = @fs.realpath(@env.args().last().unwrap())
+  let data = @fs.read_file("docs/project/learning-trial-inputs.json").text()
+  guard @json.parse(data)
+    is { "histories": Array(histories), "common": Array(common), .. } &&
+    @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + data)
+    is Some(gateway) else {
+    fail("Protocol")
+  }
+  let ids = ["u1", "u2", "u5"]
+  let rounds : Array[Json] = []
+  let keys : Set[String] = Set([])
+  let mut previous : Json = []
+  for n in 0..<7 {
+    let cwd = tmp + "/town-\{n}"
+    let books = tmp + (if n < 2 { "/control-\{n}" } else { "/books" })
+    let root = cwd + "/.moonsuite/products/moontown/discovery"
+    if n <= 2 {
+      previous = Json::array([])
+    }
+    guard read(cwd + "/before.json") == previous &&
+      previous is Array(before) &&
+      read(root + "/journal.json")
+      is {
+        "gateway": { "url": String(url), "model": "moongate/gpt-6.2-sol", .. },
+        "work": Array(work),
+        ..
+      } &&
+      url == gateway.to_owned() &&
+      work.length() == 9 &&
+      read(tmp + "/round-\{n}.json") is Array(after) &&
+      after.length() == 3 else {
+      fail("Restart or route mismatch")
+    }
+    let records : Array[Json] = []
+    for i, id in ids {
+      let slot = [0, 1, 4][i]
+      guard histories[slot] is Array(personal) else { fail("History") }
+      let line = if n < 2 {
+        common[n]
+      } else if n < 4 {
+        personal[n - 2]
+      } else {
+        common[n - 4]
+      }
+      guard line is String(expected) else { fail("Material") }
+      let forbidden : Array[String] = []
+      for j, h in histories {
+        if (n < 2 || j != slot) && h is Array(lines) {
+          for s in lines {
+            if s is String(t) {
+              forbidden.push(t)
+            }
+          }
+        }
+      }
+      let prior = if before.is_empty() {
+        Json::null()
+      } else {
+        field(before[i], "memory")
+      }
+      guard after[i]
+        is {
+          "book_id": String(owner),
+          "key": String(key),
+          "evidence_id": String(evidence),
+          "memory": memory,
+          ..
+        } &&
+        owner == id &&
+        !keys.contains(key) &&
+        memory
+        is {
+          "revisions": Number(rev, ..),
+          "parent": String(parent),
+          "decision": {
+            "choice": Number(c, ..),
+            "variable": String(winner),
+            ..
+          },
+          "emotion": { "priorities": scores, "adjustments": adjustments, .. },
+          "comparison": { "weights": Array(weights), .. },
+          ..
+        } &&
+        rev.to_int() == (if n <= 2 { 1 } else { n - 1 }) else {
+        fail("Owner or revision")
+      }
+      if prior is Null {
+        guard parent == "" else { fail("Unexpected prior") }
+      } else {
+        guard field(prior, "result_id") == Json::string(parent) else {
+          fail("Broken chain")
+        }
+      }
+      keys.insert(key)
+      let first = "weigh-" + key
+      let start = "variables-" + key
+      guard work
+        .iter()
+        .any(w => {
+          w
+          is {
+            "attempts": 1,
+            "key": String(k),
+            "stage": "identified",
+            "response": String(p),
+            "receiver": String(b),
+            ..
+          } &&
+          k == start &&
+          p == first &&
+          b == id
+        }) &&
+        work
+        .iter()
+        .any(w => {
+          w
+          is {
+            "attempts": 1,
+            "key": String(k),
+            "stage": "weighed",
+            "response": String(p),
+            "receiver": String(b),
+            ..
+          } &&
+          k == first &&
+          p == key &&
+          b == id
+        }) &&
+        work
+        .iter()
+        .any(w => {
+          w
+          is {
+            "attempts": 1,
+            "key": String(k),
+            "stage": "review",
+            "receipt": String(e),
+            "receiver": String(b),
+            ..
+          } &&
+          k == key &&
+          e == evidence &&
+          b == id
+        }) else {
+        fail("Unverified stages")
+      }
+      let pair = read(root + "/" + key + "/reading.json")
+      let basis = read(root + "/" + first + "/basis.json")
+      let logic = read(root + "/" + start + "/logic.json")
+      let comparison = read(
+        root +
+        "/" +
+        first +
+        "/workspace/.moonsuite/products/moonclaw/jobs/run-oneoff-" +
+        first +
+        "/report.md",
+      )
+      let choice = read(
+        root +
+        "/" +
+        key +
+        "/workspace/.moonsuite/products/moonclaw/jobs/run-oneoff-" +
+        key +
+        "/report.md",
+      )
+      guard field(pair, "basis") == basis &&
+        basis is { "analysis": analysis, .. } &&
+        analysis is { "variables": Array(variables), .. } &&
+        variables.length() == weights.length() &&
+        logic is { "variables": Array(xs), .. } &&
+        xs.length() == variables.length() &&
+        field(analysis, "quote") == field(logic, "quote") &&
+        field(analysis, "outcome") == field(logic, "outcome") &&
+        comparison is { "weights": Array(ws), .. } &&
+        ws.length() == variables.length() &&
+        field(comparison, "lesson") == field(analysis, "lesson") &&
+        field(comparison, "reason") == field(analysis, "reason") &&
+        field(comparison, "verdict") == field(analysis, "verdict") else {
+        fail("Changed comparison")
+      }
+      let t0 = job(root, start, url, expected, logic, forbidden, prior, 1)
+      let t1 = job(root, first, url, expected, comparison, forbidden, prior, 2)
+      let t2 = job(root, key, url, expected, choice, forbidden, prior, 3)
+      guard choice is Object(answer) else { fail("Choice") }
+      for k in ["quote", "reason", "verdict"] {
+        answer[k] = field(analysis, k)
+      }
+      guard choice == field(pair, "reading") else { fail("Changed decision") }
+      let events = books + "/" + id + "/events"
+      let hits = @fs.readdir(events).filter(s => s.contains(key))
+      let checkpoints = books + "/" + id + "/memory/inquiry"
+      guard hits.length() == 1 &&
+        read(events + "/" + hits[0])
+        is {
+          "book_id": String(b),
+          "evidence_id": String(e),
+          "result_id": String(k),
+          "notify_town": false,
+          "accepted": false,
+          "requires_review": true,
+          ..
+        } &&
+        b == id &&
+        e == evidence &&
+        k == key &&
+        @fs.readdir(checkpoints).filter(s => s.has_suffix(".json")) is [path] &&
+        read(checkpoints + "/" + path) is { "episodes": Array(episodes), .. } &&
+        episodes[rev.to_int() - 1]
+        is { "input": archived, "evidence_id": String(ev), .. } &&
+        archived == pair &&
+        ev == evidence else {
+        fail("Missing memory or pending receipt")
+      }
+      let offsets : Array[Int32] = @json.from_json(adjustments)
+      let priorities : Array[Int32] = @json.from_json(scores)
+      let mut top = 0
+      let mut selected = 0
+      for j, v in variables {
+        guard v is { "name": String(name), "importance": Number(score, ..), .. } &&
+          field(xs[j], "name") == field(v, "name") &&
+          field(xs[j], "effect") == field(v, "effect") &&
+          field(ws[j], "contrast") == field(v, "contrast") &&
+          field(ws[j], "importance") == field(v, "importance") &&
+          field(weights[j], "name") == Json::string(name) &&
+          field(weights[j], "importance") == field(v, "importance") &&
+          priorities[j] == score.to_int() + offsets[j] &&
+          priorities[j] <= priorities[c.to_int() - 1] else {
+          fail("Changed score")
+        }
+        if top < score.to_int() {
+          top = score.to_int()
+        }
+        if j == c.to_int() - 1 {
+          guard name == winner else { fail("Selected different factor") }
+          selected = score.to_int()
+        }
+      }
+      records.push({
+        "book": id,
+        "memory": memory,
+        "elapsed_ms": [t0, t1, t2],
+        "overtook_higher_weight": selected < top,
+      })
+    }
+    rounds.push({ "round": n, "readings": records })
+    previous = Json::array(after)
+  }
+  let out : Json = {
+    "model": "moongate/gpt-6.2-sol",
+    "runs": keys.length() * 3,
+    "rounds": rounds,
+  }
+  println(out.stringify(indent=2))
+}

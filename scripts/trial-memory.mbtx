@@ -1,0 +1,188 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Every round uses a new Town and independent process. The three continuing
+/// Books live outside all of them. Cold controls never meet the training logs.
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Use --live with MOONTOWN_DISCOVERY_HOME (up to 63 calls)")
+  }
+  let base = @fs.realpath(".")
+  let town = base +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let book = base +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
+  let claw = base + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
+  let tmp = if args.contains("--resume") {
+    @fs.realpath(args.last().unwrap())
+  } else {
+    @fs.realpath(@fs.tmpdir(prefix="town-memory-"))
+  }
+  println(tmp)
+  let data = @fs.read_file("docs/project/learning-trial-inputs.json").text()
+  guard @json.parse(data)
+    is { "histories": Array(past), "common": Array(common), .. } &&
+    @json.parse(@fs.read_file(home + "/.moonsuite/suite-status.json").text())
+    is { "manifest": { "baseUrl": String(endpoint), .. }, .. } else {
+    fail("Inputs")
+  }
+  let ids = ["u1", "u2", "u5"]
+  let protocol = endpoint + "\n" + data
+  if !args.contains("--resume") {
+    @fs.write_file(tmp + "/protocol", protocol, create_mode=CreateNew)
+  }
+  guard @fs.read_file(tmp + "/protocol").text() == protocol else {
+    fail("Protocol changed")
+  }
+  for n in 0..<7 {
+    let snapshot = tmp + "/round-\{n}.json"
+    if @fs.exists(snapshot) {
+      continue
+    }
+    let cwd = tmp + "/town-\{n}"
+    let books = tmp + (if n < 2 { "/control-\{n}" } else { "/books" })
+    let env = Map([
+      ("MOONTOWN_DISCOVERY_HOME", home),
+      ("MOONTOWN_SUITE_ROOT", cwd),
+      ("MOONSUITE_ROOT", cwd),
+      ("MOONTOWN_MOONCLAW_BIN", claw),
+      ("MOONTOWN_MOONBOOK_BIN", book),
+    ])
+    async fn run(argv : Array[String]) -> String {
+      let result = @shell.Cmd(town, argv, cwd~, env~).output()
+      result.check()
+      result.stdout()
+    }
+    let tick = ["headless", "--with", "discovery", "daemon", "tick"]
+    let status = ["discovery", "status"]
+    let interests = ["discovery", "interests"]
+    let prior = if n > 2 {
+      @json.parse(@fs.read_file(tmp + "/round-\{n-1}.json").text())
+    } else {
+      Json::array([])
+    }
+    if !@fs.exists(cwd) {
+      @fs.mkdir(cwd)
+      ignore(run(["headless", "init"]))
+      ignore(run(["discovery", "open", "10"]))
+      for id in ids {
+        let path = books + "/" + id
+        if n <= 2 {
+          @shell.Cmd(book, ["wiki", "init", path], cwd~, env~).output().check()
+          @fs.write_file(path + "/raw/log.md", "")
+          @fs.write_file(path + "/raw/other.md", "UNSHARED-" + id)
+        }
+        let entry : Json = {
+          "book_id": id,
+          "workspace_root": path,
+          "title": id,
+          "purpose": "Neighborhood observations",
+        }
+        @fs.write_file(cwd + "/" + id + ".json", entry.stringify())
+        ignore(run(["headless", "book", "register", cwd + "/" + id + ".json"]))
+        ignore(run(["discovery", "learn", id, "raw/log.md", "--memory"]))
+      }
+      ignore(run(tick))
+      guard @json.parse(run(status)) is { "work": [], .. } else {
+        fail("Old material replayed")
+      }
+      guard @json.parse(run(interests)) == prior else {
+        fail("Recall on empty Town")
+      }
+      @fs.write_file(cwd + "/before.json", run(interests))
+    }
+    for i, id in ids {
+      let ix = [0, 1, 4][i]
+      guard past[ix] is Array(history) else { fail("History") }
+      let steps = if n < 2 { [common[n]] } else { [..history, ..common] }
+      let lines : Array[String] = []
+      for j in 0..<=(if n < 2 { 0 } else { n - 2 }) {
+        guard steps[j] is String(line) else { fail("Observation") }
+        lines.push(line)
+      }
+      @fs.write_file(
+        books + "/" + id + "/raw/log.md",
+        lines.join("\n") + "\n",
+        create_mode=CreateOrTruncate,
+      )
+    }
+    let mut settled = false
+    for _ in 0..<520 {
+      guard @json.parse(
+          @fs.read_file(home + "/.moonsuite/products/moonclaw/moonclaw.json").text(),
+        )
+        is {
+          "agents": {
+            "defaults": {
+              "model": { "primary": "moongate/gpt-6.2-sol", .. },
+              ..
+            },
+            ..
+          },
+          ..
+        } &&
+        @json.parse(
+          @fs.read_file(home + "/.moonsuite/suite-status.json").text(),
+        )
+        is { "manifest": { "baseUrl": String(url), .. }, .. } &&
+        url == endpoint else {
+        fail("Route changed")
+      }
+      ignore(run(tick))
+      guard @json.parse(run(status)) is { "work": Array(work), .. } &&
+        work.length() >= 3 &&
+        work.length() <= 9 else {
+        fail("Work")
+      }
+      for w in work {
+        guard w
+          is {
+            "stage": "queued"
+            | "running"
+            | "review"
+            | "writing"
+            | "weighed"
+            | "identified",
+            ..
+          } else {
+          fail(w.stringify())
+        }
+      }
+      if work.length() == 9 &&
+        work
+        .iter()
+        .all(w => {
+          w
+          is { "stage": "review" | "weighed" | "identified", "attempts": 1, .. }
+        }) {
+        settled = true
+        break
+      }
+      @async.sleep(450)
+    }
+    guard settled else { fail("Timeout") }
+    let stable = run(status)
+    let memory = run(interests)
+    guard @json.parse(memory) is Array(found) && found.length() == 3 else {
+      fail("Missing memory")
+    }
+    for _ in 0..<4 {
+      ignore(run(tick))
+    }
+    guard stable == run(status) && memory == run(interests) else {
+      fail("Idle drift")
+    }
+    @fs.write_file(snapshot, memory, create_mode=CreateNew)
+    println("Round \{n} passed")
+  }
+}

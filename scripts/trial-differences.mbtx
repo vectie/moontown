@@ -1,0 +1,332 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Read-only follow-up to trial-memory. Change only the history segment of
+/// the comparison, or only the personal segment of the choice. Use identical
+/// packet names, Run IDs and relative paths in disjoint MoonClaw stores.
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+async fn packet(dir : String) -> String {
+  guard read(dir + "/packet.json") is { "request_text": String(prompt), .. } else {
+    fail("Missing prompt")
+  }
+  prompt
+}
+
+///|
+async fn sample(
+  dir : String,
+  source : String,
+  endpoint : String,
+  prompt : String,
+) -> Unit {
+  let key = "sample"
+  let model = "moongate/gpt-6.2-sol"
+  let workspace = dir + "/work"
+  let job = workspace + "/.moonsuite/products/moonclaw/jobs/run-oneoff-" + key
+  let route = job + "/.moonsuite"
+  let status : Json = {
+    "service": "moongate",
+    "contract": "moon.suite.status.v2",
+    "manifest": {
+      "contract": "moon.suite.service.v1",
+      "service": "moongate",
+      "baseUrl": endpoint,
+    },
+  }
+  let config : Json = {
+    "agents": { "defaults": { "model": { "primary": model } } },
+  }
+  let input : Json = {
+    "packet_id": key,
+    "title": "Observation",
+    "summary": "Independent inquiry",
+    "request_text": prompt,
+    "profile": "town_discovery",
+    "output_contract": "JSON or PASS",
+    "context_pages": ["input/fresh.txt"],
+    "skill_paths": ["skills/oneoff/SKILL.md"],
+    "notes": [],
+    "tags": [],
+    "metadata": {},
+  }
+  if !@fs.exists(dir) {
+    @fs.mkdir(workspace + "/skills/oneoff", recursive=true)
+    @fs.mkdir(workspace + "/input")
+    @fs.mkdir(route + "/products/moonclaw", recursive=true)
+    for
+      path in [
+        "/skills/oneoff/SKILL.md", "/input/fresh.txt", "/moonclaw.jobs.json",
+      ] {
+      @fs.write_file(
+        workspace + path,
+        @fs.read_file(source + "/workspace" + path).text(),
+      )
+    }
+    guard read(workspace + "/moonclaw.jobs.json")
+      is {
+        "jobs": {
+          "profiles": {
+            "town_discovery": {
+              "steps": [
+                {
+                  "metadata": {
+                    "model": String(actual),
+                    "enable_tools": false,
+                    "retry_max_attempts": 1,
+                    ..
+                  },
+                  ..
+                },
+              ],
+              ..
+            },
+            ..
+          },
+          ..
+        },
+        ..
+      } &&
+      actual == model else {
+      fail("Wrong profile")
+    }
+    @fs.write_file(route + "/suite-status.json", status.stringify())
+    @fs.write_file(
+      route + "/products/moonclaw/moonclaw.json",
+      config.stringify(),
+    )
+    @fs.write_file(dir + "/packet.json", input.stringify())
+    let claw = @fs.realpath(
+      "../moonclaw/_build/native/debug/build/cmd/main/main.exe",
+    )
+    let run = @shell.Cmd(
+      claw,
+      [
+        "proposal",
+        "oneoff",
+        "packet.json",
+        "--json",
+        "--home",
+        workspace,
+        "--cwd",
+        workspace,
+        "--store-home",
+        dir + "/store",
+      ],
+      cwd=dir,
+    ).output(max_output_bytes=4194304)
+    @fs.write_file(dir + "/worker.stdout", run.stdout(), permission=0o600)
+    run.check()
+  }
+  guard read(dir + "/packet.json") == input &&
+    read(route + "/suite-status.json") == status &&
+    read(job + "/result.json") is { "model": String(actual), .. } &&
+    actual == model &&
+    read(dir + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json")
+    is { "runs": [{ "status": "Succeeded", "attempt": 1, .. }], .. } else {
+    fail("Receipt mismatch")
+  }
+  let answer = read(job + "/report.md")
+  let mut messages = 0
+  let mut replies = 0
+  for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
+    guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+      is { "event": { "desc": d, .. }, .. } else {
+      continue
+    }
+    match d {
+      { "msg": "UserMessage", "content": String(m), .. } => {
+        guard m.strip_prefix(prompt) is Some(suffix) && !m.contains(dir) else {
+          fail("Identity in prompt")
+        }
+        @fs.write_file(
+          dir + "/metadata",
+          suffix.to_owned(),
+          create_mode=CreateOrTruncate,
+        )
+        messages += 1
+      }
+      { "msg": "AssistantMessage", "content": String(m), .. } => {
+        guard @json.parse(m) == answer else { fail("Unmatched reply") }
+        replies += 1
+      }
+      _ => ()
+    }
+  }
+  guard messages == 1 && replies == 1 else { fail("Unexpected message count") }
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Use --live [--exhibit] <trial-memory path> for ten calls")
+  }
+  let tmp = @fs.realpath(args.last().unwrap())
+  let exhibit = args.contains("--exhibit")
+  let n = if exhibit { 1 } else { 0 }
+  let dir = tmp +
+    (if exhibit { "/differences-exhibit" } else { "/differences" })
+  let fixture = @fs.read_file("docs/project/learning-trial-inputs.json").text()
+  guard @fs.read_file(tmp + "/protocol").text().strip_suffix("\n" + fixture)
+    is Some(url) &&
+    read(home + "/.moonsuite/suite-status.json")
+    is { "manifest": { "baseUrl": String(endpoint), .. }, .. } &&
+    endpoint == url.to_owned() &&
+    read(home + "/.moonsuite/products/moonclaw/moonclaw.json")
+    is {
+      "agents": {
+        "defaults": { "model": { "primary": "moongate/gpt-6.2-sol", .. }, .. },
+        ..
+      },
+      ..
+    } &&
+    read(tmp + "/round-\{n}.json") is Array(cold) &&
+    cold[0] is { "key": String(base), .. } &&
+    read(tmp + "/round-\{n+4}.json") is Array(warm) else {
+    fail("Need completed common material and matching route")
+  }
+  let root = tmp + "/town-\{n}/.moonsuite/products/moontown/discovery/"
+  let other = tmp + "/town-\{n+4}/.moonsuite/products/moontown/discovery/"
+  let logic = @fs.read_file(root + "variables-" + base + "/logic.json").text()
+  let fixed = read(root + "weigh-" + base + "/basis.json")
+  guard fixed is { "analysis": { "variables": Array(vars), .. }, .. } else {
+    fail("Missing reference weights")
+  }
+  let rows : Array[Json] = []
+  let ids = ["empty-a", "u1", "u2", "u5", "empty-b"]
+  for phase in ["weigh", "choose"] {
+    let source = root + (if phase == "weigh" { "weigh-" } else { "" }) + base
+    let reference = packet(source)
+    let requests = [reference]
+    for w in warm {
+      guard w is { "key": String(key), .. } else { fail("Missing Book") }
+      if phase == "weigh" {
+        let p = packet(other + "weigh-" + key)
+        let prior = @fs.read_file(
+          other + "variables-" + key + "/comparison.txt",
+        ).text()
+        guard p.has_prefix(prior) && reference.has_suffix(logic) else {
+          fail("Missing cognitive history")
+        }
+        requests.push(prior + logic)
+      } else {
+        let p = packet(other + key)
+        guard p.split("\n").last() is Some(last) &&
+          @json.parse(last.to_owned()) is { "个人记忆": Array(past), .. } &&
+          reference.contains("\"个人记忆\":null") else {
+          fail("Missing taste")
+        }
+        requests.push(
+          reference.replace(
+            old="\"个人记忆\":null",
+            new="\"个人记忆\":" + Json::array(past).stringify(),
+          ),
+        )
+      }
+    }
+    requests.push(reference)
+    let errors : Array[String] = []
+    for start in [0, 3] {
+      @async.with_task_group(group => {
+        for i in start..<(if start == 0 { 3 } else { 5 }) {
+          group.spawn_bg(() => {
+            sample(
+              dir + "/" + phase + "-" + ids[i],
+              source,
+              endpoint,
+              requests[i],
+            ) catch {
+              err => errors.push(err.to_string())
+            }
+          })
+        }
+      })
+      if !errors.is_empty() {
+        fail(errors.join("\n"))
+      }
+    }
+    let suffix = @fs.read_file(dir + "/" + phase + "-empty-a/metadata").text()
+    for id in ids {
+      let path = dir + "/" + phase + "-" + id
+      guard @fs.read_file(path + "/metadata").text() == suffix else {
+        fail("Different metadata across subjects")
+      }
+      let response = read(
+        path +
+        "/work/.moonsuite/products/moonclaw/jobs/run-oneoff-sample/report.md",
+      )
+      if phase == "weigh" {
+        guard response is { "weights": Array(ws), .. } &&
+          ws.length() == vars.length() &&
+          ws
+          .iter()
+          .all(w => {
+            w is { "importance": Number(v, ..), .. } &&
+            v >= 0 &&
+            v <= 10 &&
+            v.to_int().to_double() == v
+          }) else {
+          fail("Weight mismatch")
+        }
+      } else {
+        guard response
+          is {
+            "choice": Number(c, ..),
+            "adjustments": a,
+            "disposition": "act"
+            | "decline"
+            | "wait",
+            "switch_if": String(_),
+            ..
+          } &&
+          c.to_int().to_double() == c &&
+          c >= 1 &&
+          c <= vars.length().to_double() else {
+          fail("Invalid choice")
+        }
+        let offset : Array[Int32] = @json.from_json(a)
+        guard offset.length() == vars.length() else {
+          fail("Missing adjustment")
+        }
+        let scores = []
+        for i, v in vars {
+          guard v is { "importance": Number(n, ..), .. } &&
+            offset[i] >= -10 &&
+            offset[i] <= 10 else {
+            fail("Wrong score")
+          }
+          scores.push(n.to_int() + offset[i])
+        }
+        guard scores.iter().all(n => n <= scores[c.to_int() - 1]) else {
+          fail("Choice mismatch")
+        }
+      }
+      rows.push({ "phase": phase, "history": id, "answer": response })
+    }
+  }
+  let out : Json = {
+    "material": if exhibit {
+      "exhibit"
+    } else {
+      "tools"
+    },
+    "model": "moongate/gpt-6.2-sol",
+    "runs": rows.length(),
+    "basis": vars,
+    "readings": rows,
+  }
+  println(out.stringify(indent=2))
+}

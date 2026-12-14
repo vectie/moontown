@@ -67,6 +67,8 @@ async fn enable(
   save(root, {
     keepers,
     learners: None,
+    study: None,
+    gateway: None,
     circle: if keepers.is_empty() {
       Some({})
     } else {
@@ -129,7 +131,10 @@ async fn tick(root : String, catalog : String) -> Array[String] {
   defer lock.unlock()
   let state = load(root)
   let admitting = !state.paused && state.work.length() < state.limit
+  let researching = !state.paused &&
+    state.study is Some({ status: "running", .. })
   if !admitting &&
+    !researching &&
     !state.work
     .iter()
     .any(w => {
@@ -144,6 +149,12 @@ async fn tick(root : String, catalog : String) -> Array[String] {
     observe(state.keepers, catalog)
   }
   let personal = experiences(state, catalog)
+  let changes = []
+  if researching &&
+    state.study is Some(study) &&
+    advance_research(root, state, study, current) is Some(change) {
+    changes.push(change)
+  }
   if admitting {
     schedule_learning(root, state, personal)
     if state.circle is Some(_) {
@@ -152,7 +163,6 @@ async fn tick(root : String, catalog : String) -> Array[String] {
       schedule(root, state, current)
     }
   }
-  let changes = []
   let mut reading = state.work.filter(w => w.stage == "running").length()
   for i in 0..<state.work.length() {
     let item = state.work[i]
@@ -180,9 +190,26 @@ async fn tick(root : String, catalog : String) -> Array[String] {
           (reading > 0 && !independent(item.mode)) {
           continue
         }
-        next = launch(dir, item)
+        let home = @env.get_env_var("MOONTOWN_DISCOVERY_HOME").unwrap_or(
+          @storage.moontown_active_workspace_root(),
+        )
+        let route = configured_gateway(home) catch { _ => None }
+        guard route is Some(gate) && route_allowed(dir, item, state, gate) else {
+          let reason = "Paused before launch: restore the shared MoonGate endpoint and primary model"
+          if item.receipt != reason {
+            state.work[i] = { ..item, receipt: reason, }
+            save(root, state)
+            changes.push(item.key + " " + reason)
+          }
+          break
+        }
+        if state.gateway is None {
+          state.gateway = Some(gate)
+          save(root, state)
+        }
+        next = launch(dir, item, gate)
       }
-      "running" => next = collect(dir, item, state.keepers)
+      "running" => next = collect(dir, item, state)
       "writing" | "uncertain" => ()
       _ => continue
     }
@@ -228,7 +255,20 @@ async fn tick(root : String, catalog : String) -> Array[String] {
       let learners = state.learners.unwrap()
       let learner = learners[next.receiver]
       // A late receipt cannot roll back a newer observation.
-      learners[next.receiver] = learner.advance(next, read_reflection(dir))
+      if learner.remembers() {
+        learners[next.receiver] = commit_reading(dir, learner, next) catch {
+          _ => {
+            next = {
+              ..next,
+              stage: "uncertain",
+              receipt: "Check pending MoonBook inquiry memory",
+            }
+            learner
+          }
+        }
+      } else {
+        learners[next.receiver] = learner.advance(next, read_reflection(dir))
+      }
     }
     if next != item {
       state.work[i] = next
@@ -266,6 +306,8 @@ pub async fn command(args : Array[String]) -> String {
   let snapshot = @storage.default_snapshot_path()
   let root = @storage.artifact_for_snapshot(snapshot, "discovery")
   match args {
+    ["research", ..] =>
+      research_command(root, @moonbook.default_catalog_path(), args)
     ["learn", ..] | ["unlearn", ..] =>
       learning_command(root, @moonbook.default_catalog_path(), args)
     ["interests"] => {
@@ -362,7 +404,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] [--memory] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | socialize <book-id> <raw/page> [until-ms] | groups | research [start <member> <panel.json> <pairs> <rounds> | retry | stop] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
       )
   }
 }

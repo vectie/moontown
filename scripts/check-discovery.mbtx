@@ -3,14 +3,116 @@ import {
   "moonbitlang/async@0.22.11",
   "moonbitlang/async@0.22.11/fs",
   "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/async@0.22.11/io",
+  "moonbitlang/async@0.22.11/socket",
   "moonbitlang/core/json",
 }
 ----
 
 ///|
-/// The actual MoonBook CLI and MoonClaw's production oneoff lifecycle with
-/// a local deterministic provider. Keep this crossing independent of accounts.
+/// Local HTTP contract only. The real MoonClaw must request the exact
+/// configured model. This test has no external model or provider account.
+async fn contract(
+  request : @http.Request,
+  body : &@io.Reader,
+  conn : @http.ServerConnection,
+) -> Unit {
+  let model = "discovery-test"
+  if request.path == "/openclaw/v1/models" {
+    let result : Json = { "models": [{ "slug": model }] }
+    conn.send_response(200, "OK", extra_headers={
+      "Content-Type": "application/json",
+    })
+    conn.write_string(result.stringify())
+    conn.end_response()
+    return
+  }
+  let raw = body.read_all().text()
+  guard request.path == "/openclaw/v1/chat/completions" &&
+    @json.parse(raw) is { "model": String(actual), "stream": true, .. } &&
+    actual == model else {
+    fail("Wrong MoonGate request")
+  }
+  if raw.contains("FAIL_PARTICIPANT_FIXTURE") {
+    conn.send_response(400, "Bad Request")
+    conn.end_response()
+    return
+  }
+  let answer = if raw.contains("LOCAL_ONLY") {
+    let reply : Json = if raw.contains("switch_if") {
+      {
+        "taste": "look for alternatives",
+        "intuition": "small difference",
+        "switch_if": "if it persists check again",
+        "adjustments": [0, 2],
+        "choice": 2,
+        "disposition": "decline",
+        "action": "drop this direction",
+        "experiment": "the cost exceeds the value",
+        "interest": "distance",
+        "hypothesis": "too far",
+        "question": "how far?",
+        "refutation": "nearby",
+      }
+    } else if raw.contains("importance") {
+      {
+        "weights": [
+          { "contrast": "late", "importance": 5 },
+          { "contrast": "near", "importance": 4 },
+        ],
+        "verdict": "first",
+        "lesson": "compare arrivals",
+        "reason": "observed a delay",
+      }
+    } else {
+      {
+        "quote": "LOCAL_ONLY",
+        "outcome": "arrival",
+        "variables": [
+          { "name": "time", "effect": "later" },
+          { "name": "route", "effect": "further" },
+        ],
+      }
+    }
+    reply.stringify()
+  } else {
+    "Can the two arrival counts be checked separately?"
+  }
+  let result : Json = {
+    "id": "discovery-test",
+    "model": model,
+    "created": 1,
+    "object": "chat.completion.chunk",
+    "choices": [
+      {
+        "index": 0,
+        "delta": { "role": "assistant", "content": answer },
+        "finish_reason": "stop",
+      },
+    ],
+  }
+  conn.send_response(200, "OK", extra_headers={
+    "Content-Type": "text/event-stream",
+  })
+  conn.write_string("data: " + result.stringify() + "\n\ndata: [DONE]\n\n")
+  conn.end_response()
+}
+
+///|
 async fn main {
+  let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
+  defer server.close()
+  @async.with_task_group(group => {
+    group.spawn_bg(no_wait=true, () => {
+      server.run_forever(contract, max_connections=4)
+    })
+    check("http://" + server.addr.to_string())
+  })
+}
+
+///|
+async fn check(url : String) -> Unit {
   let repo = @fs.realpath(".")
   let temp = @fs.realpath(@fs.tmpdir(prefix="discovery-check-"))
   defer @fs.rmdir(temp, recursive=true)
@@ -18,8 +120,7 @@ async fn main {
     "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
   let book = repo +
     "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
-  let claw = repo +
-    "/../moonclaw/_build/native/debug/build/cmd/oneoff_fixture/oneoff_fixture.exe"
+  let claw = repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
   for exe in [town, book, claw] {
     guard @fs.exists(exe) else { fail("Build " + exe) }
   }
@@ -31,7 +132,9 @@ async fn main {
     ("MOONTOWN_MOONBOOK_BIN", book),
   ])
   async fn run(args : Array[String]) -> String {
-    @shell.Cmd(town, args, cwd=temp, env~).output().stdout()
+    let result = @shell.Cmd(town, args, cwd=temp, env~).output()
+    result.check()
+    result.stdout()
   }
   async fn step() -> Unit {
     ignore(run(["headless", "--with", "discovery", "daemon", "tick"]))
@@ -76,6 +179,51 @@ async fn main {
     create_mode=CreateOrTruncate,
   )
   step()
+  guard @json.parse(run(status))
+    is { "work": [{ "stage": "queued", "attempts": 0, .. }, _], .. } else {
+    fail("An unconfigured worker must not auto-detect a provider")
+  }
+  let config_dir = temp + "/.moonsuite/products/moonclaw"
+  @fs.mkdir(config_dir, recursive=true, allow_exist=true)
+  async fn endpoint(base : String) -> Unit {
+    let gateway : Json = {
+      "service": "moongate",
+      "contract": "moon.suite.status.v2",
+      "manifest": {
+        "service": "moongate",
+        "contract": "moon.suite.service.v1",
+        "baseUrl": base,
+      },
+    }
+    @fs.write_file(
+      temp + "/.moonsuite/suite-status.json",
+      gateway.stringify(),
+      create_mode=CreateOrTruncate,
+    )
+  }
+  endpoint(url)
+  step()
+  guard @json.parse(run(status))
+    is { "work": [{ "stage": "queued", "attempts": 0, .. }, _], .. } else {
+    fail("An endpoint alone must not trigger automatic model selection")
+  }
+  async fn configure(model : String) -> Unit {
+    let profile : Json = {
+      "agents": { "defaults": { "model": { "primary": model } } },
+    }
+    @fs.write_file(
+      config_dir + "/moonclaw.json",
+      profile.stringify(),
+      create_mode=CreateOrTruncate,
+    )
+  }
+  configure("codex/gpt-5.6-sol")
+  step()
+  guard @json.parse(run(status)) is { "work": [{ "attempts": 0, .. }, _], .. } else {
+    fail("Direct provider launched")
+  }
+  configure("moongate/discovery-test")
+  step()
   let started = run(status)
   guard @json.parse(started)
     is {
@@ -114,6 +262,20 @@ async fn main {
     fail("Pause ignored")
   }
   ignore(run(["discovery", "resume"]))
+  configure("moongate/other")
+  step()
+  guard @json.parse(run(status))
+    is { "work": [_, { "stage": "queued", "attempts": 0, .. }], .. } else {
+    fail("Changed model accepted")
+  }
+  configure("moongate/discovery-test")
+  endpoint(url + "/changed")
+  step()
+  guard @json.parse(run(status))
+    is { "work": [_, { "stage": "queued", "attempts": 0, .. }], .. } else {
+    fail("Changed endpoint accepted")
+  }
+  endpoint(url)
   for _ in 0..<80 {
     step()
     if @json.parse(run(status))
@@ -183,7 +345,60 @@ async fn main {
   }
   step()
   guard run(status) == failed else { fail("provider failure caused replay") }
+  ignore(run(["discovery", "open", "4"]))
+  @fs.write_file(temp + "/books/cafe/raw/log.md", "LOCAL_ONLY")
+  ignore(run(["discovery", "learn", "cafe", "raw/log.md", "--memory"]))
+  for _ in 0..<100 {
+    step()
+    if @json.parse(run(status))
+      is {
+        "work": [
+          _,
+          _,
+          _,
+          _,
+          { "stage": "identified", .. },
+          { "stage": "weighed", .. },
+          { "stage": "review", .. },
+        ],
+        ..
+      } {
+      break
+    }
+    @async.sleep(75)
+  }
+  let checkpoint = run(status)
+  let interests = ["discovery", "interests"]
+  guard @json.parse(run(interests))
+    is [
+      {
+        "book_id": "cafe",
+        "memory": {
+          "revisions": 1,
+          "emotion": { "priorities": [5, 6], .. },
+          "decision": { "disposition": "decline", "variable": "route", .. },
+          ..
+        },
+        ..
+      },
+    ] else {
+    fail(checkpoint)
+  }
+  step()
+  guard run(status) == checkpoint else { fail("Replayed after decline") }
+  ignore(run(["discovery", "unlearn", "cafe"]))
+  guard @json.parse(run(interests)) is [] else {
+    fail("Recalled without grant")
+  }
+  ignore(run(["discovery", "learn", "cafe", "raw/log.md", "--memory"]))
+  step()
+  guard @json.parse(run(interests))
+    is [{ "memory": { "revisions": 1, .. }, .. }] &&
+    @json.parse(run(status)) is { "work": Array(work), .. } &&
+    work.length() == 7 else {
+    fail("Replayed after restoring grant")
+  }
   println(
-    "Discovery passed · two pending Book events, bounded dispatch, restart, idle, pause, cancellation and provider failure",
+    "Discovery passed · pinned MoonGate and model, pending events, bounded dispatch, restart, idle, pause, cancellation, provider failure, private decision, withdrawal and recall",
   )
 }

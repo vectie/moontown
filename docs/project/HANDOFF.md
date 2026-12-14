@@ -1,5 +1,17 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Durable individual inquiry
+
+- [Private memory and matched controls](memory-trial.md). Use one isolated Town per round and reauthorize the same Books. Before appending anything, verify zero jobs and exact recovery of the previous readings from MoonBook. A restored Town journal cannot prove independent Book memory.
+- Recalling quotes during variable extraction blends information and cognition. Keep the first input fresh, then retrieve historical weights and evidence. A preference can change a choice without altering its explanation. Wait and decline are valid decisions and do not create work for MoonProj.
+- Budget three runs per completed reading. Match the three submitted messages and receipts, the original comparison and the final event binding. Job metadata varies in normal runs. For comparisons with frozen inputs use isolated stores and the same relative packet filename and ID, and check the actual message suffix. The model can vary even then.
+
+## 2026-12-14 · Shared MoonGate route and research groups
+
+- [Phase 6 evidence and replay](research-trial.md). Copying only the MoonGate address into a one-off workspace left the model unspecified. MoonClaw selected its Codex OAuth default. Set an explicit `moongate/<catalog-id>` in the step, pin the same endpoint and model in the discovery journal, and check the result before interpreting even a PASS. Keep missing or changed configuration queued. Starting research also checks the invitation and reply receipts behind the group.
+- Three branches can ask the same question. Count distinct comparisons by changed factor, fixed conditions and outcome, independently of group membership, wording or target. Keep outcome rows local until predictions are recorded. A missing receipt blocks allocation. It is never a vote to disband.
+- A discovery receipt confirms a pending event only. In the Phase 6 trial all 33 submissions had empty `memory_candidates`. Each Book had research summaries in `keeper/WORKING.md` and no entries in `keeper/MEMORY.md`. Round continuity came from Town's study journal. Check for later recall from the Book itself before claiming durable learning. MoonBook's information, recognition and decisiveness gaps do not implement the ordered logic, comparison and execution/emotion review described in MoonPoly.
+
 ## 2026-12-14 · Invitations and provisional groups
 
 - [Phase 5 runbook and trial](social-trial.md). Two reciprocal invitations over one pair of pages are one observation of cooperation. Include the invitation ID in reply identity, but ignore direction, unrelated Books and surrounding whitespace when counting repeat evidence. A decline resets the link. A quiet reading cannot cast a vote.

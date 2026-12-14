@@ -1,0 +1,138 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Continue a real social trial. Each tick and status query uses a fresh
+/// native Town process. Keep the parent alive until all workers have settled.
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") else {
+    fail("Pass --live <isolated social trial root> (up to 15 additional calls)")
+  }
+  let tmp = @fs.realpath(args.last().unwrap())
+  guard @fs.exists(tmp + "/round-2.json") && @fs.exists(tmp + "/protocol") else {
+    fail("Use a completed social trial")
+  }
+  guard @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Configure a model home")
+  }
+  trial(home, tmp)
+}
+
+///|
+async fn trial(home : String, tmp : String) -> Unit {
+  let repo = @fs.realpath(".")
+  let town = repo +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let env = Map([
+    ("MOONTOWN_DISCOVERY_HOME", home),
+    ("MOONTOWN_SUITE_ROOT", tmp),
+    ("MOONSUITE_ROOT", tmp),
+    (
+      "MOONTOWN_MOONBOOK_BIN",
+      repo +
+      "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe",
+    ),
+    (
+      "MOONTOWN_MOONCLAW_BIN",
+      repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe",
+    ),
+  ])
+  async fn run(argv : Array[String]) -> String {
+    let result = @shell.Cmd(town, argv, cwd=tmp, env~).output()
+    result.check()
+    result.stdout()
+  }
+  let status = ["discovery", "research"]
+  let tick = ["headless", "--with", "discovery", "daemon", "tick"]
+  let expected = "moongate/gpt-6.2-sol"
+  guard @json.parse(
+      @fs.read_file(home + "/.moonsuite/products/moonclaw/moonclaw.json").text(),
+    )
+    is {
+      "agents": {
+        "defaults": { "model": { "primary": String(primary), .. }, .. },
+        ..
+      },
+      ..
+    } &&
+    primary == expected &&
+    @json.parse(run(["discovery", "status"]))
+    is { "gateway": { "model": String(bound), "url": String(url), .. }, .. } &&
+    bound == expected &&
+    @json.parse(@fs.read_file(home + "/.moonsuite/suite-status.json").text())
+    is { "manifest": { "baseUrl": String(endpoint), .. }, .. } &&
+    endpoint == url else {
+    fail("Use the original MoonGate endpoint and model for this trial")
+  }
+  let second = @env.args().contains("--second")
+  let prior = @json.parse(run(status))
+  if prior is Null ||
+    (
+      second &&
+      prior is { "status": "complete" | "dissolved" | "unfunded", .. } &&
+      !@fs.exists(tmp + "/second.id")
+    ) {
+    guard @json.parse(run(["discovery", "status"]))
+      is { "limit": Number(limit, ..), "work": Array(work), .. } else {
+      fail("Journal")
+    }
+    if limit.to_int() - work.length() < 15 {
+      ignore(run(["discovery", "budget", (work.length() + 15).to_string()]))
+    }
+    let panel = if second { "/second.json" } else { "/panel.json" }
+    let id = run([
+      "discovery",
+      "research",
+      "start",
+      "u2",
+      tmp + panel,
+      "384",
+      "4",
+    ])
+    if second {
+      @fs.write_file(tmp + "/second.id", id, create_mode=CreateNew)
+    }
+  }
+  let mut count = 0
+  for _ in 0..<1500 {
+    ignore(run(tick))
+    let snapshot = run(status)
+    guard @json.parse(snapshot)
+      is {
+        "rounds": Array(rounds),
+        "status": String(state),
+        "spent": Number(spent, ..),
+        ..
+      } else {
+      fail("No study")
+    }
+    if rounds.length() != count {
+      count = rounds.length()
+      println("\{count} rounds, \{spent} pairs")
+    }
+    if state != "running" {
+      println(state)
+      guard ["complete", "dissolved", "unfunded"].contains(state) else {
+        fail("Check receipts")
+      }
+      let before = run(["discovery", "status"])
+      for _ in 0..<5 {
+        ignore(run(tick))
+      }
+      guard before == run(["discovery", "status"]) && snapshot == run(status) else {
+        fail("Idle drift")
+      }
+      return
+    }
+    @async.sleep(400)
+  }
+  fail("Timeout")
+}

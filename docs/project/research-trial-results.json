@@ -1,0 +1,763 @@
+{
+  "model": "moongate/gpt-6.2-sol",
+  "summary": [
+    {
+      "round": 1,
+      "tested": 3,
+      "new_comparisons": 3,
+      "met": 1
+    },
+    {
+      "round": 2,
+      "tested": 3,
+      "new_comparisons": 3,
+      "met": 2
+    },
+    {
+      "round": 3,
+      "tested": 3,
+      "new_comparisons": 1,
+      "met": 3
+    },
+    {
+      "round": 4,
+      "tested": 3,
+      "new_comparisons": 1,
+      "met": 0
+    },
+    {
+      "round": 5,
+      "tested": 0,
+      "new_comparisons": 0,
+      "met": 0
+    }
+  ],
+  "study": {
+    "id": "study-ff2e0a6da872d2338750281bfdb1ccc38b175884406b8213862f033d337a1f01",
+    "binding": "circle-39d5ae83bcdd4e1d2b94adb6dda6cbe74d596065a2418793dfde92924b76bbe9",
+    "dataset": "ff2e0a6da872d2338750281bfdb1ccc38b175884406b8213862f033d337a1f01",
+    "design": {
+      "label": "模拟声音展，首件已收，切页后返回。按相同个案对比开关。所有效果仅限模拟。",
+      "factors": [
+        "直接返回第二件页（关为已收首页）",
+        "逐件展示收件状态",
+        "提供一键续交入口",
+        "原计划交第二件（关为临时加件）",
+        "增加一次交件确认"
+      ],
+      "metrics": [
+        "第二件实收",
+        "重复提交首件",
+        "误以为已交齐",
+        "用时超过一分钟"
+      ],
+      "ceiling": 32
+    },
+    "members": [
+      "u2",
+      "u3",
+      "u5"
+    ],
+    "allowance": 384,
+    "limit": 4,
+    "status": "complete",
+    "spent": 384,
+    "rounds": [
+      {
+        "number": 1,
+        "entries": [
+          {
+            "id": "R1-1",
+            "owner": "u2",
+            "key": "circle-01ac2ec2993d7304c600b743c6794524ed6d56b83046ac7d86064ee91a089f47",
+            "receipt": "EV-circle-01ac2ec2993d7304c600b743c6794524ed6d56b83046ac7d86064ee91a089f47-1957555165",
+            "forecast": {
+              "action": "start",
+              "basis": "-",
+              "quote": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+              "question": "在本地回放中，原计划交第二件的个案回到已收首页后，若已逐件显示收件状态，加上一键续交能否让第二件实收率至少提高12个百分点？",
+              "reasoning": "逐件列状态时漏交减少，但交件用时变长。我猜看见待交件后，找入口仍可能是障碍。不过一键入口本身也可能起提醒作用，实收率上升不能单独证明是操作变少带来的。",
+              "factor": "3",
+              "fixed_on": "24",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 0,
+              "control": 18,
+              "variant": 26,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          },
+          {
+            "id": "R1-2",
+            "owner": "u3",
+            "key": "circle-796393983389e9a8995073fec1b27f5de86ed6a7d395cd8e50cd03f4d64ec0e6",
+            "receipt": "EV-circle-796393983389e9a8995073fec1b27f5de86ed6a7d395cd8e50cd03f4d64ec0e6-1957553018",
+            "forecast": {
+              "action": "start",
+              "basis": "-",
+              "quote": "但交第二件时有些人被带回已收第一页。",
+              "question": "在原计划交第二件、且已开启逐件状态和一键续交的本地回放中，直接回到第二件页，能否比回到已收首页多收至少12个百分点的第二件？",
+              "reasoning": "观察只显示有人被带回首件页，不证明这会导致漏交。我预测即使有状态提示和一键入口，仍有个案会停在首页而未续交；若入口已足够醒目，直接返回的增益就可能达不到预测。",
+              "factor": "1",
+              "fixed_on": "234",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 32,
+              "control": 27,
+              "variant": 28,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          },
+          {
+            "id": "R1-3",
+            "owner": "u5",
+            "key": "circle-c120466d30b0363a572d8d4a64af6ffaab3237de347c47f2eb2d4d16c0d68580",
+            "receipt": "EV-circle-c120466d30b0363a572d8d4a64af6ffaab3237de347c47f2eb2d4d16c0d68580-1957553883",
+            "forecast": {
+              "action": "start",
+              "basis": "-",
+              "quote": "有些人先试交一件才临时决定再加一件。",
+              "question": "在本地回放的临时加件个案中，切页后回到已收首页、且已逐件显示收件状态时，增加一键续交入口还能提高第二件实收率吗？",
+              "reasoning": "u5的观察提供了临时加件这一情境。看见第二件未收，不等于容易找到续交入口。我预测实收率会上升，但这次比较不能区分是入口更好找，还是按钮本身起了提醒作用。",
+              "factor": "3",
+              "fixed_on": "2",
+              "metric": "1",
+              "target_pp": "15",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 64,
+              "control": 12,
+              "variant": 15,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          }
+        ],
+        "teams": [
+          [
+            "u2",
+            "u3",
+            "u5"
+          ]
+        ],
+        "changes": [],
+        "abstained": [],
+        "spent": 96
+      },
+      {
+        "number": 2,
+        "entries": [
+          {
+            "id": "R2-1",
+            "owner": "u2",
+            "key": "circle-340565b4df52a13d0524ac36aee79a0ea16415f57e7633d4d1d9b14a17bd1010",
+            "receipt": "EV-circle-340565b4df52a13d0524ac36aee79a0ea16415f57e7633d4d1d9b14a17bd1010-1957576797",
+            "forecast": {
+              "action": "branch",
+              "basis": "R1-2",
+              "quote": "只在每次交件后逐件列出已收和未收，漏交才减少，但交件用时变长。",
+              "question": "本地回放中，原计划交第二件的个案返回已收首页且已有一键续交入口时，开启逐件收件状态能否让误以为已交齐的比例至少下降12个百分点？",
+              "reasoning": "R1-2实收从27/32到28/32，仅增3.1个百分点，未达12点；R1-1增8件，R1-3增3件。先不押注直返，改查入口已开时逐件状态能否额外减少误判；也可能入口本身已提示未交齐。实收数无法区分。",
+              "factor": "2",
+              "fixed_on": "34",
+              "metric": "3",
+              "target_pp": "-12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 96,
+              "control": 12,
+              "variant": 1,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          },
+          {
+            "id": "R2-2",
+            "owner": "u3",
+            "key": "circle-29f0be726280a03bdb1abb473b0ce24cb6600a2355e262ee0e8ba5853570f92a",
+            "receipt": "EV-circle-29f0be726280a03bdb1abb473b0ce24cb6600a2355e262ee0e8ba5853570f92a-1957570317",
+            "forecast": {
+              "action": "follow",
+              "basis": "R1-2",
+              "quote": "但交第二件时有些人被带回已收第一页。",
+              "question": "在本地回放中，原计划交第二件、已逐件显示状态但无一键续交时，直接回第二件页比回已收首页能否让第二件实收率至少提高12个百分点？",
+              "reasoning": "R1-2直返仅多收1/32（3.1个百分点），未达12；续交入口在R1-1多收8/32，在R1-3仅多收3/32。不能据此判定直返作用小：入口可能已替代直返，也可能直返在没有入口时仍作用小。",
+              "factor": "1",
+              "fixed_on": "24",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 128,
+              "control": 14,
+              "variant": 24,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          },
+          {
+            "id": "R2-3",
+            "owner": "u5",
+            "key": "circle-7a12ad76d6d75dd63b246b2837ba1b404515e0b4bda303b9836f071e9641cd72",
+            "receipt": "EV-circle-7a12ad76d6d75dd63b246b2837ba1b404515e0b4bda303b9836f071e9641cd72-1957572921",
+            "forecast": {
+              "action": "branch",
+              "basis": "R1-3",
+              "quote": "有些人先试交一件才临时决定再加一件。",
+              "question": "临时加件的一键续交增益偏小，是因为仍需从首页主动续交，还是因为加件意愿较弱？在本地回放中，保留逐件状态和一键入口，直接返回第二件页能否让实收率至少提高12个百分点？",
+              "reasoning": "R1-3实收从12/32升至15/32，增9.4个百分点，未达15；R1-1增25个百分点，R1-2直返仅净增1件。先检验临时加件是否仍受首页跳转阻碍；若直返增益也小，意愿较弱仍是可能解释，但分批结果不能证实。",
+              "factor": "1",
+              "fixed_on": "23",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 160,
+              "control": 15,
+              "variant": 16,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          }
+        ],
+        "teams": [
+          [
+            "u2"
+          ],
+          [
+            "u3"
+          ],
+          [
+            "u5"
+          ]
+        ],
+        "changes": [
+          "split"
+        ],
+        "abstained": [],
+        "spent": 96
+      },
+      {
+        "number": 3,
+        "entries": [
+          {
+            "id": "R3-1",
+            "owner": "u2",
+            "key": "circle-45897b71715e13fe2ffc40f50b94cb8c1c7a018533e805b773ff5f1480ccaced",
+            "receipt": "EV-circle-45897b71715e13fe2ffc40f50b94cb8c1c7a018533e805b773ff5f1480ccaced-1957595452",
+            "forecast": {
+              "action": "follow",
+              "basis": "R2-3",
+              "quote": "逐件列出已收和未收，漏交才减少",
+              "question": "本地回放中，临时加件、保留逐件收件状态且无一键续交入口时，直接返回第二件页比返回已收首页能否让第二件实收率至少提高12个百分点？",
+              "reasoning": "R2-3从15/32到16/32，仅增3.1个百分点，未达12。原计划个案有入口时也仅增1/32（R1-2），无入口时增10/32（R2-2）。关键未知是临时加件去掉入口后直返增益是否回升：回升支持入口替代，仍小也不能证实意愿弱。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 192,
+              "control": 10,
+              "variant": 18,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          },
+          {
+            "id": "R3-2",
+            "owner": "u3",
+            "key": "circle-0edcac06b8992dff2d01c27e470ec52778ed6298fcb3d3ba3f7691bee0f9a264",
+            "receipt": "EV-circle-0edcac06b8992dff2d01c27e470ec52778ed6298fcb3d3ba3f7691bee0f9a264-1957602763",
+            "forecast": {
+              "action": "follow",
+              "basis": "R2-3",
+              "quote": "但交第二件时有些人被带回已收第一页",
+              "question": "本地回放中，临时加件时保留逐件收件状态、关闭一键续交，直接返回第二件页比返回已收首页能否让第二件实收率至少提高12个百分点？",
+              "reasoning": "R2-3实收15→16/32，仅升3.1个百分点，未达12。原计划时，直返无入口14→24（R2-2），有入口27→28（R1-2）。入口可能替代直返，也可能是临时加件意愿较弱；跨批差异只作线索，R2-1测的是误判。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 224,
+              "control": 13,
+              "variant": 20,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          },
+          {
+            "id": "R3-3",
+            "owner": "u5",
+            "key": "circle-c3df5d750c9fb327b004cf069f38808a9db83d6db95fa40d89675cf7298617b8",
+            "receipt": "EV-circle-c3df5d750c9fb327b004cf069f38808a9db83d6db95fa40d89675cf7298617b8-1957595024",
+            "forecast": {
+              "action": "follow",
+              "basis": "R2-3",
+              "quote": "我能分别统计预先计划与临时增加的作品。",
+              "question": "本地回放中，临时加件、逐件显示收件状态且无一键续交入口时，直接返回第二件页比回已收首页能否让第二件实收率至少提高12个百分点？",
+              "reasoning": "R2-3实收15→16/32（+3.1点），未达12点。原计划组有入口27→28/32（R1-2），无入口14→24/32（R2-2）。改判：入口可能已替代直返；若临时加件去掉入口后直返增益仍小，则更符合意愿较弱，但未直接测意愿。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "1",
+              "target_pp": "12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 256,
+              "control": 10,
+              "variant": 19,
+              "pairs": 32,
+              "verdict": "met"
+            }
+          }
+        ],
+        "teams": [
+          [
+            "u2",
+            "u3",
+            "u5"
+          ]
+        ],
+        "changes": [
+          "merge"
+        ],
+        "abstained": [],
+        "spent": 96
+      },
+      {
+        "number": 4,
+        "entries": [
+          {
+            "id": "R4-1",
+            "owner": "u2",
+            "key": "circle-90d1d845f3d40ccaedde134c988b67b6232994a4464f5598c99619f8389fb1df",
+            "receipt": "EV-circle-90d1d845f3d40ccaedde134c988b67b6232994a4464f5598c99619f8389fb1df-1957624519",
+            "forecast": {
+              "action": "follow",
+              "basis": "R3-1",
+              "quote": "逐件列出已收和未收，漏交才减少",
+              "question": "本地回放中，临时加件、保留逐件收件状态且无一键续交入口时，直接返回第二件页比返回已收首页，能否让误以为已交齐的比例至少下降10个百分点？",
+              "reasoning": "R3-1实收从10/32升至18/32（+25点），+12点预测未落空。R2-2原计划交件也多收10件，R2-3有续交入口仅多收1件，不宜把增益归于临时加件。关键未知是直返能否减少误判；也可能只是省了找入口的步骤。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "3",
+              "target_pp": "-10",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 288,
+              "control": 2,
+              "variant": 2,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          },
+          {
+            "id": "R4-2",
+            "owner": "u3",
+            "key": "circle-bfd97916a2cd1683f536b506bff3c1aa9918624d14e1a380bb544fc9cfcdff39",
+            "receipt": "EV-circle-bfd97916a2cd1683f536b506bff3c1aa9918624d14e1a380bb544fc9cfcdff39-1957625823",
+            "forecast": {
+              "action": "branch",
+              "basis": "R3-3",
+              "quote": "但交第二件时有些人被带回已收第一页。",
+              "question": "本地回放中，临时加件、保留逐件收件状态、关闭一键续交且不加确认时，直接回第二件页而非已收首页，能否让误以为已交齐的比例至少下降12个百分点？",
+              "reasoning": "上轮三次实收增21.9至28.1点，R3-3从10/32升至19/32，12点预测未落空；有续交入口的R2-3仅增3.1点。直达可能只是省去找路，也可能纠正已交齐的误判；关键未知量是误判率是否也下降。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "3",
+              "target_pp": "-12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 320,
+              "control": 2,
+              "variant": 2,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          },
+          {
+            "id": "R4-3",
+            "owner": "u5",
+            "key": "circle-54e32094cd86bbdff4b304f36afba0ab575bb8aef2660a5962d04d3ca3ca5ad8",
+            "receipt": "EV-circle-54e32094cd86bbdff4b304f36afba0ab575bb8aef2660a5962d04d3ca3ca5ad8-1957630566",
+            "forecast": {
+              "action": "branch",
+              "basis": "R3-1",
+              "quote": "有些人先试交一件才临时决定再加一件。",
+              "question": "本地回放中，临时加件、逐件显示收件状态、关闭一键续交和额外确认时，直返第二件页比回已收首页能否让误以为已交齐的比例至少降低12个百分点？",
+              "reasoning": "R3-1实收从10/32升至18/32（+25个百分点），预测未落空；另两轮升21.9和28.1个百分点。开续交入口的R2-3只升3.1个百分点。直返可能只是省了找入口，也可能纠正了已交齐的误判；实收分不出，故改测误判。",
+              "factor": "1",
+              "fixed_on": "2",
+              "metric": "3",
+              "target_pp": "-12",
+              "pairs": "32"
+            },
+            "allocation": "granted",
+            "measured": {
+              "offset": 352,
+              "control": 0,
+              "variant": 0,
+              "pairs": 32,
+              "verdict": "missed"
+            }
+          }
+        ],
+        "teams": [
+          [
+            "u2"
+          ],
+          [
+            "u3"
+          ],
+          [
+            "u5"
+          ]
+        ],
+        "changes": [
+          "split"
+        ],
+        "abstained": [],
+        "spent": 96
+      },
+      {
+        "number": 5,
+        "entries": [
+          {
+            "id": "R5-1",
+            "owner": "u2",
+            "key": "circle-68ec226fe7ba425f8844a053c2b53e55aee2985c196849a740cf6e061a035d65",
+            "receipt": "EV-circle-68ec226fe7ba425f8844a053c2b53e55aee2985c196849a740cf6e061a035d65-1957652267",
+            "forecast": {
+              "action": "branch",
+              "basis": "R4-2",
+              "quote": "每次交件后逐件列出已收和未收，漏交才减少",
+              "question": "本地回放中，临时加件、无一键续交和额外确认时，关闭逐件状态会让回已收首页的误判增多吗？若增多，直返第二件页能减少误判吗？",
+              "reasoning": "R4-2误判2→2（32对），降12个百分点的预测落空，基线最多容许降6.25个百分点；另两轮2→2、0→0。逐件状态可能压低基线（R2-1在不同设置下12→1）；直返也可能只方便续交（R3-2实收13→20）。",
+              "factor": "",
+              "fixed_on": "",
+              "metric": "",
+              "target_pp": "",
+              "pairs": "0"
+            },
+            "allocation": "assessment"
+          },
+          {
+            "id": "R5-2",
+            "owner": "u3",
+            "key": "circle-1713524843e73881e314e29786f3f680aa68952bc843fdfe01da6f5d53346106",
+            "receipt": "EV-circle-1713524843e73881e314e29786f3f680aa68952bc843fdfe01da6f5d53346106-1957650096",
+            "forecast": {
+              "action": "branch",
+              "basis": "R4-2",
+              "quote": "但交第二件时有些人被带回已收第一页。",
+              "question": "本地回放中，只在直返时实收第二件的配对个案，回首页时是明知未交齐却没能续交，还是误以为已交齐？",
+              "reasoning": "R4三轮误判为2→2、2→2、0→0（各32对）。R4-2降0点，基线最多可降6.25点，未达12点。R3-1实收10→18，值得转查续交阻碍；但误判总数持平也可能掩盖个案的双向变化。",
+              "factor": "",
+              "fixed_on": "",
+              "metric": "",
+              "target_pp": "",
+              "pairs": "0"
+            },
+            "allocation": "assessment"
+          },
+          {
+            "id": "R5-3",
+            "owner": "u5",
+            "key": "circle-12fad99ad88e30932d44116fd2fc4dc4964074dbf1749de94f11f35fe82da7be",
+            "receipt": "EV-circle-12fad99ad88e30932d44116fd2fc4dc4964074dbf1749de94f11f35fe82da7be-1957650108",
+            "forecast": {
+              "action": "branch",
+              "basis": "R4-2",
+              "quote": "有些人先试交一件才临时决定再加一件。",
+              "question": "本地回放中，临时加件时，仅在直返版收到第二件的配对个案里，有多少在两版都未误以为已交齐？",
+              "reasoning": "R4-2两版均2/32，降12个百分点的预测落空，基线最多可降6.25个百分点；另两批也持平。R3三批实收各多7至9件，直返可能省去找入口，也可能纠正了少数误判。旧结果未把两项指标对到同一配对个案，无法区分。",
+              "factor": "",
+              "fixed_on": "",
+              "metric": "",
+              "target_pp": "",
+              "pairs": "0"
+            },
+            "allocation": "assessment"
+          }
+        ],
+        "teams": [
+          [
+            "u2"
+          ],
+          [
+            "u3"
+          ],
+          [
+            "u5"
+          ]
+        ],
+        "changes": [],
+        "abstained": [],
+        "spent": 0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "key": "circle-0f914adee86c0e48301f42c66d9d76d0726f6aa397ed4afff753c5e8fd82b23a",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 14171,
+      "stage": "review"
+    },
+    {
+      "key": "circle-7e5c6ea919434d5872ccbd7c5d987c83aa673a538fd036fdeb2690e33bbc0cba",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 16370,
+      "stage": "review"
+    },
+    {
+      "key": "circle-feccf5fbd4f159970ae8135c3cfde7aff8f93859818bd0a51a355c6478449afa",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 17140,
+      "stage": "review"
+    },
+    {
+      "key": "circle-a5ba97520a77092c8946539394d3b983b07e72d8f850a257c53329d7e9611d43",
+      "author": "u5",
+      "mode": "reply",
+      "elapsed_ms": 15095,
+      "stage": "review"
+    },
+    {
+      "key": "circle-dcdc283e4942569d1bbf317a73dd7ea57f1eca9fae7c9afdfaf0af3d0bdd262e",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 15701,
+      "stage": "review"
+    },
+    {
+      "key": "circle-65743ac6b20a120acb94f0c5a3ab1a799a3e81e018227d7a2472009e49e93795",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 17300,
+      "stage": "review"
+    },
+    {
+      "key": "circle-3a0026eb8d03b831c5e23e3d5e531e11f18cbac9703a976cb146640ee5414676",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 22424,
+      "stage": "review"
+    },
+    {
+      "key": "circle-17a5ea84ea461ae7af8032eabf947f9363af962c3d264dde7dc2f529274b2026",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 17016,
+      "stage": "review"
+    },
+    {
+      "key": "circle-6705599f3c3297939850492500de84db341b35a24d0f29ae8ecaa533171f016f",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 24890,
+      "stage": "review"
+    },
+    {
+      "key": "circle-390669f96fb549caee6d4dc9476e163265d372919451871c35f5faeb5f04e8da",
+      "author": "u5",
+      "mode": "reply",
+      "elapsed_ms": 18626,
+      "stage": "review"
+    },
+    {
+      "key": "circle-e947d2a602536865bd4e827877fcf2e48f1a651c324f740dbd5a8b68815b621d",
+      "author": "u5",
+      "mode": "reply",
+      "elapsed_ms": 19810,
+      "stage": "review"
+    },
+    {
+      "key": "circle-a8b00bd6fc74e8360a026c980a9c4735783c1d13bca461b048c8ff43e309af7a",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 16538,
+      "stage": "review"
+    },
+    {
+      "key": "circle-dd1b73b7d173f80db2c16459bc04f6461996ab59c1254a23ae756c22675a19e3",
+      "author": "u2",
+      "mode": "invite",
+      "elapsed_ms": 16798,
+      "stage": "review"
+    },
+    {
+      "key": "circle-0b2300e368cfa725c8afa9e1d2468a39097fc8155fe55e4a69e881b187b4b509",
+      "author": "u3",
+      "mode": "invite",
+      "elapsed_ms": 13882,
+      "stage": "review"
+    },
+    {
+      "key": "circle-2350d3a3d6bce390bd76fdc906ef9d0e97f3ce8ad944d3c8fb72cce48daffd36",
+      "author": "u5",
+      "mode": "invite",
+      "elapsed_ms": 24200,
+      "stage": "review"
+    },
+    {
+      "key": "circle-fd107be47ff46f8107d9b2e9f1413cc3f47c4f8d237192e49974075dc1854280",
+      "author": "u2",
+      "mode": "reply",
+      "elapsed_ms": 19097,
+      "stage": "review"
+    },
+    {
+      "key": "circle-5ef6d4b5594818e9de1fe90ad179f2ae12512bf2b27f17b62efaeaab8c0ab6f2",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 15038,
+      "stage": "review"
+    },
+    {
+      "key": "circle-567031986e7c4236b5440ccef13ddeb2372a0727f4c2266d602572eafe56876e",
+      "author": "u3",
+      "mode": "reply",
+      "elapsed_ms": 15775,
+      "stage": "review"
+    },
+    {
+      "key": "circle-01ac2ec2993d7304c600b743c6794524ed6d56b83046ac7d86064ee91a089f47",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 12933,
+      "stage": "review"
+    },
+    {
+      "key": "circle-796393983389e9a8995073fec1b27f5de86ed6a7d395cd8e50cd03f4d64ec0e6",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 10515,
+      "stage": "review"
+    },
+    {
+      "key": "circle-c120466d30b0363a572d8d4a64af6ffaab3237de347c47f2eb2d4d16c0d68580",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 11126,
+      "stage": "review"
+    },
+    {
+      "key": "circle-340565b4df52a13d0524ac36aee79a0ea16415f57e7633d4d1d9b14a17bd1010",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 20411,
+      "stage": "review"
+    },
+    {
+      "key": "circle-29f0be726280a03bdb1abb473b0ce24cb6600a2355e262ee0e8ba5853570f92a",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 13371,
+      "stage": "review"
+    },
+    {
+      "key": "circle-7a12ad76d6d75dd63b246b2837ba1b404515e0b4bda303b9836f071e9641cd72",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 15642,
+      "stage": "review"
+    },
+    {
+      "key": "circle-45897b71715e13fe2ffc40f50b94cb8c1c7a018533e805b773ff5f1480ccaced",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 17589,
+      "stage": "review"
+    },
+    {
+      "key": "circle-0edcac06b8992dff2d01c27e470ec52778ed6298fcb3d3ba3f7691bee0f9a264",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 24360,
+      "stage": "review"
+    },
+    {
+      "key": "circle-c3df5d750c9fb327b004cf069f38808a9db83d6db95fa40d89675cf7298617b8",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 16265,
+      "stage": "review"
+    },
+    {
+      "key": "circle-90d1d845f3d40ccaedde134c988b67b6232994a4464f5598c99619f8389fb1df",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 20544,
+      "stage": "review"
+    },
+    {
+      "key": "circle-bfd97916a2cd1683f536b506bff3c1aa9918624d14e1a380bb544fc9cfcdff39",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 21436,
+      "stage": "review"
+    },
+    {
+      "key": "circle-54e32094cd86bbdff4b304f36afba0ab575bb8aef2660a5962d04d3ca3ca5ad8",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 25626,
+      "stage": "review"
+    },
+    {
+      "key": "circle-68ec226fe7ba425f8844a053c2b53e55aee2985c196849a740cf6e061a035d65",
+      "author": "u2",
+      "mode": "research",
+      "elapsed_ms": 20348,
+      "stage": "review"
+    },
+    {
+      "key": "circle-1713524843e73881e314e29786f3f680aa68952bc843fdfe01da6f5d53346106",
+      "author": "u3",
+      "mode": "research",
+      "elapsed_ms": 17790,
+      "stage": "review"
+    },
+    {
+      "key": "circle-12fad99ad88e30932d44116fd2fc4dc4964074dbf1749de94f11f35fe82da7be",
+      "author": "u5",
+      "mode": "research",
+      "elapsed_ms": 17316,
+      "stage": "review"
+    }
+  ]
+}

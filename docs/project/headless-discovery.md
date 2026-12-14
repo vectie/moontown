@@ -2,7 +2,7 @@
 
 Local Phase 2 trial · 2026-12-14 · main
 
-For new work use the [Phase 3 circle](discovery-circle.md) to let each Book select partners. This page documents the original paired mode, which still runs unchanged. Its grants never become shared circle membership automatically.
+For new work use the [Phase 3 circle](discovery-circle.md) to let each Book select partners. This page documents the original paired mode. Its grants never become shared circle membership automatically.
 
 MoonTown should find questions nobody assigned. A useful result can be a tempting explanation that another observer manages to rule out. MoonProj owns delivery after someone commits to a goal. MoonFlow handles declared workflows. This experiment uses MoonClaw for one-off analysis and MoonBook for the record of each unresolved question. It creates no project, publishes nothing and makes no commitment on a person's behalf.
 
@@ -32,17 +32,19 @@ The test used a one-second poll and a temporary suite. It left no live worker or
 
 The core and compatibility profile leave discovery off by default. The full executable can select the [discovery add-on](../../src/addons/discovery/daemon.mbt) without launching a UI. Use an operator account authorized to share both selected pages with each other and with the configured provider.
 
-From the MoonTown repository, build the native commands and run the repeatable offline crossing. It uses the real MoonBook CLI and MoonClaw's one-off lifecycle with a deterministic local provider. The script creates and removes its own Books. It also covers pause, queued cancellation, budget exhaustion, process restarts and a provider failure.
+From the MoonTown repository, build the native commands and run the repeatable offline check. It uses the real MoonBook and MoonClaw CLIs with a local HTTP server that simulates the MoonGate catalog and streaming response. The script creates and removes its own Books. It covers route selection, pause, queued cancellation, budget exhaustion, process restarts and a provider failure.
 
 ```sh
 moon build --target native src/cmd/main
 moon -C ../moonbook build --target native cmd/main
-moon -C ../moonclaw build --target native cmd/oneoff_fixture
+moon -C ../moonclaw build --target native cmd/main
 moon run scripts/check-discovery.mbtx
 moon run scripts/check-headless.mbtx
 ```
 
 For a live run with the local MoonGate configuration, use a new suite and a running, configured gateway. The commands below can use up to four analysis jobs. Keep the environment in the same terminal for each invocation. For an existing town skip initialization and use existing registered roots instead of creating new Books.
+
+Under `MOONTOWN_DISCOVERY_HOME`, discovery reads `.moonsuite/suite-status.json` for MoonGate's `manifest.baseUrl` and `.moonsuite/products/moonclaw/moonclaw.json` for `agents.defaults.model.primary`. Use an exact `moongate/<catalog-id>`. The first launch pins both values across all discovery modes. An absent selector, a direct provider or a changed route leaves new work queued. Inspect `discovery status` and restore the original settings to resume. Use a separate discovery workspace to compare a different model. See the [Phase 6 run](research-trial.md) for the verification procedure.
 
 ```sh
 moon -C ../moonclaw build --target native cmd/main

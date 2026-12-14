@@ -210,8 +210,12 @@ async test "one late arrival can open a new question, an exact copy cannot" {
   assert_eq(pending.length(), 1)
   assert_eq(pending[0].receiver, "hidden")
   assert_eq(pending[0].observations.length(), 4)
-  assert_true(profile(true).stringify().contains("system_prompt"))
-  assert_false(profile(false).stringify().contains("system_prompt"))
+  assert_true(
+    profile(true, "moongate/test").stringify().contains("system_prompt"),
+  )
+  assert_false(
+    profile(false, "moongate/test").stringify().contains("system_prompt"),
+  )
   try
     parse_finding(
       "A plausible story with no machine-readable quotes",

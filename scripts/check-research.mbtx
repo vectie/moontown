@@ -1,0 +1,315 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+/// Require the same MoonGate selector on every actual launch and response,
+/// including the social jobs that determined group membership.
+async fn audit(
+  tmp : String,
+  root : String,
+  w : Json,
+  model : String,
+  endpoint : String,
+) -> Json {
+  guard w
+    is {
+      "key": String(key),
+      "receiver": String(owner),
+      "mode": String(kind),
+      "attempts": 1,
+      "stage": String(stage),
+      "receipt": String(receipt),
+      ..
+    } &&
+    ["quiet", "review"].contains(stage) else {
+    fail("Unsettled work")
+  }
+  let dir = root + "/" + key
+  let run = "run-oneoff-" + key
+  let job = dir + "/workspace/.moonsuite/products/moonclaw/jobs/" + run
+  let jobs = dir + "/store/.moonsuite/products/moonclaw/jobs"
+  guard read(jobs + "/index/runs.json")
+    is {
+      "runs": [
+        {
+          "id": String(id),
+          "attempt": 1,
+          "status": "Succeeded",
+          "started_at": Number(start, ..),
+          "finished_at": Number(end, ..),
+          ..
+        },
+      ],
+      ..
+    } &&
+    id == run &&
+    read(jobs + "/runs/" + run + "/request.json")
+    is {
+      "workflow": {
+        "steps": [{ "config": { "model": String(requested), .. }, .. }],
+        ..
+      },
+      ..
+    } &&
+    read(job + "/.moonsuite/suite-status.json")
+    is { "service": "moongate", "manifest": { "baseUrl": String(url), .. }, .. } &&
+    read(job + "/result.json") is { "model": String(actual), .. } &&
+    model == requested &&
+    model == actual &&
+    url == endpoint else {
+    fail("Wrong route or missing run " + key)
+  }
+  let report = @fs.read_file(job + "/report.md").text().trim().to_owned()
+  guard read(dir + "/packet.json") is { "request_text": String(prompt), .. } &&
+    read(job + "/input/observations.json")
+    is [{ "book_id": String(author), .. }, ..] &&
+    author == owner else {
+    fail("Wrong author")
+  }
+  let mut requests = 0
+  let mut replies = 0
+  for line in @fs.read_file(dir + "/worker.stdout").text().split("\n") {
+    guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+      is { "event": { "desc": d, .. }, .. } else {
+      continue
+    }
+    match d {
+      { "msg": "UserMessage", "content": String(message), .. } => {
+        guard message.has_prefix(prompt) &&
+          !message.contains("UNSHARED-") &&
+          !message.contains("\"rows\":") else {
+          fail("Unexpected context")
+        }
+        requests += 1
+      }
+      { "msg": "AssistantMessage", "content": String(answer), .. } => {
+        guard answer.trim() == report else { fail("Wrong report") }
+        replies += 1
+      }
+      _ => ()
+    }
+  }
+  guard requests == 1 && replies == 1 else { fail("Unexpected call count") }
+  let events = tmp + "/books/" + owner + "/events"
+  let files = @fs.readdir(events).filter(n => n.contains(key))
+  if stage == "quiet" {
+    guard files.is_empty() && report == "PASS" else {
+      fail("Unexpected quiet event")
+    }
+  } else {
+    guard files.length() == 1 &&
+      read(events + "/" + files[0])
+      is {
+        "book_id": String(book),
+        "result_id": String(result),
+        "evidence_id": String(evidence),
+        "summary": String(summary),
+        "requires_review": true,
+        "accepted": false,
+        "notify_town": false,
+        ..
+      } &&
+      book == owner &&
+      result == key &&
+      evidence == receipt &&
+      read(dir + "/question.json") is { "summary": String(note), .. } &&
+      note == summary else {
+      fail("Unexpected Book receipt")
+    }
+    let file = if kind == "research" {
+      "/forecast.json"
+    } else {
+      "/exchange.json"
+    }
+    guard read(dir + file) == @json.parse(report) else {
+      fail("Changed report")
+    }
+  }
+  {
+    "key": key,
+    "author": owner,
+    "mode": kind,
+    "elapsed_ms": end - start,
+    "stage": stage,
+  }
+}
+
+///|
+/// Recount the paired outcomes independently from the raw panel. A
+/// replication changes the case range but does not count as a new test.
+fn recount(
+  study : Json,
+  rows : Array[Json],
+  width : Int32,
+) -> Array[Json] raise {
+  guard study
+    is {
+      "rounds": Array(rounds),
+      "spent": Number(spent, ..),
+      "allowance": Number(cap, ..),
+      ..
+    } else {
+    fail("Study")
+  }
+  let mut used = 0
+  let seen : Set[String] = Set([])
+  let summary : Array[Json] = []
+  for r in rounds {
+    guard r is { "entries": Array(entries), "number": Number(n, ..), .. } else {
+      fail("Round")
+    }
+    let mut count = 0
+    let mut hits = 0
+    let before = seen.length()
+    for e in entries {
+      guard e is { "allocation": "granted", .. } else { continue }
+      guard e
+        is {
+          "forecast": {
+            "factor": String(f),
+            "metric": String(m),
+            "fixed_on": String(fixed),
+            "target_pp": String(target),
+            "pairs": String(size),
+            ..
+          },
+          "measured": {
+            "offset": Number(offset, ..),
+            "control": Number(a, ..),
+            "variant": Number(b, ..),
+            "pairs": Number(pairs, ..),
+            "verdict": String(verdict),
+            ..
+          },
+          ..
+        } &&
+        used == offset.to_int() &&
+        pairs.to_int() == @string.parse_int(size) else {
+        fail("Missing allocation")
+      }
+      let mut base = 0
+      for c in fixed {
+        base += 1 << (@string.parse_int(c.to_string()) - 1)
+      }
+      let factor = 1 << (@string.parse_int(f) - 1)
+      let metric = @string.parse_int(m) - 1
+      seen.insert("\{base}/\{factor}/\{metric}")
+      let mut x = 0
+      let mut y = 0
+      for i in used..<(used + pairs.to_int()) {
+        guard rows[i] is String(row) else { fail("Case") }
+        if row[width * base + metric] == '1' {
+          x += 1
+        }
+        if row[width * (base + factor) + metric] == '1' {
+          y += 1
+        }
+      }
+      let pp = @string.parse_int(target)
+      let diff = 100 * (y - x)
+      let met = if pp > 0 {
+        diff >= pp * pairs.to_int()
+      } else {
+        diff <= pp * pairs.to_int()
+      }
+      guard a.to_int() == x && b.to_int() == y && (verdict == "met") == met else {
+        fail("Measurement mismatch")
+      }
+      used += pairs.to_int()
+      if met {
+        hits += 1
+      }
+      count += 1
+    }
+    summary.push({
+      "round": n,
+      "tested": count,
+      "new_comparisons": seen.length() - before,
+      "met": hits,
+    })
+  }
+  guard used == spent.to_int() && used <= cap.to_int() else {
+    fail("Budget mismatch")
+  }
+  summary
+}
+
+///|
+async fn main {
+  let tmp = @fs.realpath(@env.args().last().unwrap())
+  let root = tmp + "/.moonsuite/products/moontown/discovery"
+  guard read(root + "/journal.json")
+    is {
+      "gateway": { "model": String(model), "url": String(endpoint), .. },
+      "work": Array(work),
+      "study": study,
+      ..
+    } &&
+    model == "moongate/gpt-6.2-sol" &&
+    study
+    is {
+      "id": String(id),
+      "status": "complete"
+      | "dissolved"
+      | "unfunded",
+      "rounds": Array(rounds),
+      ..
+    } &&
+    read(root + "/" + id + ".panel")
+    is { "rows": Array(rows), "design": { "metrics": Array(metrics), .. }, .. } else {
+    fail("Missing pinned trial")
+  }
+  let runs : Array[Json] = []
+  for item in work {
+    runs.push(audit(tmp, root, item, model, endpoint))
+  }
+  for round in rounds {
+    guard round is { "entries": Array(entries), .. } else { fail("No entries") }
+    for item in entries {
+      guard item
+        is {
+          "key": String(key),
+          "receipt": String(receipt),
+          "owner": String(owner),
+          "forecast": plan,
+          ..
+        } &&
+        read(root + "/" + key + "/forecast.json") == plan &&
+        work
+        .iter()
+        .any(w => {
+          w
+          is {
+            "key": String(k),
+            "receipt": String(r),
+            "receiver": String(b),
+            "mode": "research",
+            ..
+          } &&
+          k == key &&
+          r == receipt &&
+          b == owner
+        }) else {
+        fail("Unconfirmed forecast")
+      }
+    }
+  }
+  let output : Json = {
+    "model": model,
+    "summary": recount(study, rows, metrics.length()),
+    "study": study,
+    "runs": runs,
+  }
+  println(output.stringify(indent=2))
+}

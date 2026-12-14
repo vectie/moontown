@@ -19,6 +19,12 @@ priv struct Interest {
 }
 
 ///|
+/// A private log grant on its own does not authorize long-term retention.
+fn Learner::remembers(self : Learner) -> Bool {
+  self.grant.share_with == "@self-memory"
+}
+
+///|
 /// An untested question is not a reason to discard a line of inquiry.
 /// An observed result can refine it, or retire it in favour of a new one.
 fn Learner::advance(self : Learner, work : Work, view : Reflection) -> Learner {
@@ -50,8 +56,11 @@ async fn learning_command(
       guard learners.contains(id) else { fail("No local learner") }
       learners.remove(id)
     }
-    ["learn", id, source] | ["learn", id, source, _] => {
-      let until = if args.length() == 4 {
+    ["learn", id, source]
+    | ["learn", id, source, _]
+    | ["learn", id, source, _, "--memory"] => {
+      let durable = args.length() >= 4 && args.last() == Some("--memory")
+      let until = if args.length() == 5 || (args.length() == 4 && !durable) {
         @string.parse_int64(args[3])
       } else {
         0L
@@ -77,7 +86,11 @@ async fn learning_command(
         book_id: id,
         workspace_root: entry.workspace_root,
         source,
-        share_with: "@self",
+        share_with: if durable {
+          "@self-memory"
+        } else {
+          "@self"
+        },
       }
       ignore(read_page(grant, entries, 16384))
       learners[id] = {
@@ -89,7 +102,10 @@ async fn learning_command(
         focus: None,
       }
     }
-    _ => fail("Use learn <book-id> <raw/log> [until-ms] or unlearn <book-id>")
+    _ =>
+      fail(
+        "Use learn <book-id> <raw/log> [until-ms] [--memory] or unlearn <book-id>",
+      )
   }
   save(root, { ..state, learners: Some(learners), })
   "Updated private discovery for " + args[1]
@@ -109,7 +125,7 @@ async fn experiences(
   for id, learner in learners {
     let k = learner.grant
     if k.book_id != id ||
-      k.share_with != "@self" ||
+      (k.share_with != "@self" && !learner.remembers()) ||
       (
         learner.until != 0L &&
         learner.until <= @env.now().reinterpret_as_int64()
@@ -159,13 +175,22 @@ async fn authorized(
   pages : Array[Observation],
   personal : Map[String, Observation],
 ) -> Bool {
+  if work.mode == "research" {
+    guard state.study is Some(study) &&
+      study.status == "running" &&
+      study.bound(state, pages) &&
+      study.owns(work) &&
+      study.active().contains(work.receiver) else {
+      return false
+    }
+  }
   if work.mode == "reply" {
     guard state.work.iter().find_first(w => work.answers(w)) is Some(parent) &&
       current_grants(dir + "/../" + parent.key, state, parent, pages) else {
       return false
     }
   }
-  if work.mode != "learn" {
+  if !private_mode(work.mode) {
     return current_grants(dir, state, work, pages)
   }
   guard state.learners is Some(learners) &&
@@ -174,7 +199,11 @@ async fn authorized(
     captured_experience(dir) is [captured] else {
     return false
   }
-  l.key(captured) == work.key &&
+  (if work.mode != "learn" {
+    l.remembers() && work.mode + "-" + l.key(captured) == work.key
+  } else {
+    l.key(captured) == work.key
+  }) &&
   captured.book_id == work.receiver &&
   captured.sha256 == digest(captured.text) &&
   (l.until == 0L || l.until > @env.now().reinterpret_as_int64()) &&
@@ -258,17 +287,35 @@ async fn schedule_learning(
     if state.work
       .iter()
       .any(w => {
-        w.mode == "learn" &&
+        private_mode(w.mode) &&
         w.receiver == id &&
-        ["queued", "running", "writing"].contains(w.stage)
+        ["queued", "running", "writing", "uncertain"].contains(w.stage)
       }) {
       continue
     }
-    let key = learner.key(page)
+    let mode = if learner.remembers() { "variables" } else { "learn" }
+    let key = if learner.remembers() {
+      "variables-" + learner.key(page)
+    } else {
+      learner.key(page)
+    }
     let mut parent = None
     let mut fresh = page.text.trim().to_owned()
     let mut previous = Json::null()
-    if learner.head is Some(head) &&
+    let mut request = None
+    let mut comparison = None
+    let mut required_route = None
+    if learner.remembers() {
+      let checkpoint = load_personal_memory(learner, page)
+      fresh = checkpoint.fresh
+      request = Some(checkpoint.prompt)
+      comparison = Some(checkpoint.comparison_prompt)
+      if checkpoint.memory
+        is { "result_id": String(prior), "route": String(route), .. } {
+        parent = Some(prior)
+        required_route = Some(route)
+      }
+    } else if learner.head is Some(head) &&
       state.work
       .iter()
       .any(w => {
@@ -289,7 +336,7 @@ async fn schedule_learning(
       ..learner,
       last: page.sha256,
       head: parent,
-      focus: if parent is None {
+      focus: if parent is None || learner.remembers() {
         None
       } else {
         learner.focus
@@ -303,14 +350,23 @@ async fn schedule_learning(
       root + "/" + key,
       key,
       inquiry,
-      learning_prompt(fresh, previous),
-      mode="learn",
+      match request {
+        Some(prompt) => prompt
+        None => learning_prompt(fresh, previous)
+      },
+      mode~,
     )
+    if required_route is Some(route) {
+      write(root + "/" + key + "/required-route", route)
+    }
+    if comparison is Some(template) {
+      write(root + "/" + key + "/comparison.txt", template)
+    }
     write(root + "/" + key + "/workspace/input/fresh.txt", fresh)
     state.work.push({
       key,
       receiver: id,
-      mode: "learn",
+      mode,
       parent,
       response: None,
       attempts: 0,
@@ -333,6 +389,26 @@ async fn interests(
   let result : Array[Json] = []
   guard state.learners is Some(learners) else { return [] }
   for id, learner in learners {
+    if learner.remembers() {
+      guard pages.get(id) is Some(page) else { continue }
+      let memory = load_personal_memory(learner, page).memory
+      if memory
+        is {
+          "result_id": String(key),
+          "evidence_id": String(receipt),
+          "focus": focus,
+          ..
+        } {
+        result.push({
+          "book_id": id,
+          "key": key,
+          "evidence_id": receipt,
+          "focus": focus,
+          "memory": memory,
+        })
+      }
+      continue
+    }
     guard learner.head is Some(key) &&
       state.work
       .iter()

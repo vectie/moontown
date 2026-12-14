@@ -45,6 +45,8 @@ priv struct Journal {
   keepers : Array[Keeper]
   circle : Map[String, Int64]?
   learners : Map[String, Learner]?
+  study : Study?
+  mut gateway : Gateway?
   limit : Int32
   paused : Bool
   last : Array[String]

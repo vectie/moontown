@@ -182,9 +182,9 @@ fn circle_key(
     }
     grants.push(k)
   }
-  let kind = if mode == "reply" {
-    guard parent is Some(key) else { fail("Missing invitation") }
-    "reply/" + key
+  let kind = if mode == "reply" || mode == "research" {
+    guard parent is Some(key) else { fail("Missing invitation or study round") }
+    mode + "/" + key
   } else {
     mode
   }

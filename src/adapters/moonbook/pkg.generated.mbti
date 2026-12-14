@@ -17,6 +17,8 @@ pub async fn build_workspace(BookCatalogEntry, moonbook_root? : String) -> Strin
 
 pub fn catalog_to_book_refs(Array[BookCatalogEntry]) -> Array[@core.BookRef]
 
+pub async fn consider_inquiry(String, String) -> @json.Json
+
 pub fn decode_book_result_payload(@json.Json) -> BookResult?
 
 pub fn default_catalog() -> Array[BookCatalogEntry]
@@ -61,7 +63,11 @@ pub async fn product_outcome_operation(BookCatalogEntry, String, String) -> @jso
 
 pub async fn read_native_wenyu_review(BookCatalogEntry, String, String, String, String, moonbook_root? : String) -> NativeWenyuReviewResolution
 
+pub async fn recall_inquiry(String, String) -> @json.Json
+
 pub async fn reconcile_mooncode_book_result_sidecars(BookCatalogEntry, moonbook_root? : String) -> Array[MoonCodeBookResultImport]
+
+pub async fn remember_inquiry(String, String, String) -> @json.Json
 
 pub async fn report_health(BookCatalogEntry) -> BookHealthReport
 

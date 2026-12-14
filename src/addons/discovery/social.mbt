@@ -10,7 +10,7 @@ fn social_mode(mode : String) -> Bool {
 
 ///|
 fn independent(mode : String) -> Bool {
-  mode == "learn" || social_mode(mode)
+  private_mode(mode) || mode == "research" || social_mode(mode)
 }
 
 ///|
