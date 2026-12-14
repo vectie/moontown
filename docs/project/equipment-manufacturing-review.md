@@ -43,7 +43,7 @@
 #### PK-11 实机依据
 
 - **DFD6363 自动换刀**。旧模型是四向换刀头加矩形刀架。同型号原厂近照确认应为竖直圆盘、平行刀轴、侧板与指示灯。新版沿圆盘放置六个备刀位，验证旧刀交接、新刀沿同轴回装和撤回后的透射检查。分度角、轴向行程、紧固与安装坐标仍为示意，尚未取得带尺寸的安装图。[DISCO DFD6363 近照](https://disco.co.jp/eg/products/dicer/img/dfd6363_1.jpg) · [原厂技术说明第 18 页](https://www.discousa.com/jp/ir/movie/doc/E_Tech_Briefing_2023.pdf#page=18)
-- **AD830 Plus 固晶头与砧座**。同型号近照支持旋转吸嘴的阶梯轮廓和亮色接环。按原厂的快换磁座说明把砧座做成可拆件。验证吸嘴中心通孔和环形接触面、芯片吸附与落座、砧座与引线框贴合。磁座内件、吸嘴孔径和装配公差仍为示意。[ASMPT 型号说明](https://semi.asmpt.com/en/products/opto-photonics/die-bonding/da/ad830plus/) · [同型号固晶头近照](https://cdn.caeonline.com/images/asm_ad-830-plus_7494675.webp)
+- **AD830 Plus 固晶头与砧座**。同型号近照支持旋转吸嘴的阶梯轮廓和亮色接环。按原厂的快换磁座说明，将砧座做成可拆件。验证吸嘴中心通孔和环形接触面、芯片吸附与落座、砧座与引线框贴合。磁座内件、吸嘴孔径和装配公差仍为示意。[ASMPT 型号说明](https://semi.asmpt.com/en/products/opto-photonics/die-bonding/da/ad830plus/) · [同型号固晶头近照](https://cdn.caeonline.com/images/asm_ad-830-plus_7494675.webp)
 - **AD830 Plus 维修舱**。按同一实机照片还原两组三列抽屉、上部四个插头、线槽和底部橙色线。独立后视可查看六束主线，模型验证 12 个插接端点。线槽之后及其它舱段的实际走线和接线图仍缺。[实机开舱照](https://cdn.caeonline.com/images/asm_ad-830-plus_7494673.jpg) · [同机铭牌](https://cdn.caeonline.com/images/asm_ad-830-plus_7494672.jpg)
 
 PK-11 距 90 还差 4 分。设备内部机构项权重 20，从 4 到 5 可补足这一差距。需要更多可核实的机内安装和部件资料，包括 DFD6363 原厂换刀组件的安装基准，以及 AD830 Plus 的固晶头、磁吸砧座装配图。

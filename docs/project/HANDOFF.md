@@ -735,7 +735,7 @@ existing `/book-output/qiji-company-research/book/site/generated/index.html` URL
   wafer and the independent rear jet aims at the wafer underside.
   [TEL internal-mixing section](https://patents.google.com/patent/US7803230B2/en)
   · [TEL spray sweep and back-side flow](https://patents.google.com/patent/US20250046627A1/en)
-- Derive both jet endpoints from the mounted wafer rather than using a
+- Derive both jet endpoints from the mounted wafer instead of using a
   fixed animation length. In the demonstration, clear all fluid tracers
   before spin-dry. The particle spread and stage timing are illustrative.
 
@@ -854,7 +854,7 @@ existing `/book-output/qiji-company-research/book/site/generated/index.html` URL
   it, and the corrector returns the slope to zero. The scan and wafer-end
   views share that same geometric path, including both dose cups. Pole
   profiles, curvature, and animation speed are schematic and represent
-  beam direction rather than a calculated field or a process recipe.
+  beam direction instead of a calculated field or a process recipe.
   [Axcelis Purion H figure 1](https://www.axcelis.com/wp-content/uploads/2023/01/Ion_Implanter_Beam_Optics_Design_Using_Global_Optimization_Techniques.pdf#page=2)
 
 ## 2026-12-02 · FOUP door and tray singulation
@@ -920,7 +920,7 @@ existing `/book-output/qiji-company-research/book/site/generated/index.html` URL
 - ET-04 uses a sectioned upstream butterfly and three rotor/stator pairs.
   Keep the stator fixed; only the rotating shaft carries the alternating
   rotor rows. Downstream tracers require an open passage. The animation
-  illustrates routing rather than predicting flow or pressure.
+  illustrates routing instead of predicting flow or pressure.
   [Leybold sectional drawing](https://www.leybold.com/en/knowledge/vacuum-fundamentals/vacuum-generation/how-does-a-turbomolecular-pump-work)
 - CP-10 seats a horizontal wafer, brings both brush carriages in, then
   starts the edge drive and opposite brush rotation. Open both carriages
