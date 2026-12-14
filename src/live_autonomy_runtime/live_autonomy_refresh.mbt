@@ -1,5 +1,6 @@
 ///|
 pub async fn refresh_live_autonomy_spine(
+  addons~ : @town_host.Addons = @town_host.Addons::empty(),
   snapshot_path~ : String = @storage.default_snapshot_path(),
 ) -> String {
   match @storage.load_snapshot_file(snapshot_path) {
@@ -8,16 +9,13 @@ pub async fn refresh_live_autonomy_spine(
         snapshot_path,
         snapshot.town,
       )
-      @visual_projection_runtime.persist_visual_projection(
-        snapshot.town,
-        snapshot_path,
-      )
       let spine = write_live_autonomy_refresh_spine(
         snapshot.town,
         snapshot_path,
         inputs,
         "manual live autonomy refresh",
       )
+      addons.publish(snapshot_path)
       live_autonomy_refresh_message(spine, snapshot_path, true)
     }
     None => {
@@ -72,6 +70,29 @@ fn empty_live_autonomy_state() -> @core.TownState {
     @core.TownConfig::new(
       id="moontown-live-autonomy",
       name="MoonTown Live Autonomy",
+    ),
+  )
+}
+
+///|
+/// Called by the standard reporter only, after the final town checkpoint.
+pub async fn record_saved_tick(
+  snapshot_path : String,
+  sequence : Int32,
+  summary : String,
+) -> Unit {
+  guard @storage.load_snapshot_file(snapshot_path) is Some(snapshot) else {
+    fail("Cannot read committed town at " + snapshot_path)
+  }
+  let inputs = load_live_autonomy_watch_inputs(snapshot_path)
+  ignore(
+    write_live_autonomy_spine(
+      snapshot.town,
+      snapshot_path~,
+      standing_goals=inputs.standing_goals,
+      watcher_records=inputs.watcher_records,
+      tick_summary=summary,
+      daemon_tick=Some(sequence),
     ),
   )
 }

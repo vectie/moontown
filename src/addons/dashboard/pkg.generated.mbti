@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/addons/dashboard"
+
+import {
+  "vectie/moontown/core",
+}
+
+// Values
+pub fn render_state_dashboard(@core.TownState) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

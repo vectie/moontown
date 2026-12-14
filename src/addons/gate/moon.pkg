@@ -1,0 +1,6 @@
+import {
+  "vectie/moontown/plugin/moongate",
+  "vectie/moontown/town_host",
+}
+
+supported_targets = "native"

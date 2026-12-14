@@ -5,14 +5,15 @@ import {
   "vectie/moontown/adapters/moonbook",
   "vectie/moontown/core",
   "vectie/moontown/roles",
+  "vectie/moontown/town_host",
 }
 
 // Values
-pub async fn daemon_run_saved_town(snapshot_path? : String, book_catalog_path? : String, max_ticks? : Int32, sleep_ms? : Int32, preserve_supervisor? : Bool, inline_under_supervisor? : Bool) -> String
+pub async fn daemon_run_saved_town(addons? : @town_host.Addons, allow_bootstrap? : Bool, snapshot_path? : String, book_catalog_path? : String, max_ticks? : Int32, sleep_ms? : Int32, preserve_supervisor? : Bool, inline_under_supervisor? : Bool) -> String
 
-pub async fn daemon_supervise_saved_town(snapshot_path? : String, command? : String, max_checks? : Int32, sleep_ms? : Int32, stale_after_ms? : UInt64) -> String
+pub async fn daemon_supervise_saved_town(addons? : @town_host.Addons, allow_bootstrap? : Bool, snapshot_path? : String, command? : String, max_checks? : Int32, sleep_ms? : Int32, stale_after_ms? : UInt64) -> String
 
-pub async fn daemon_tick_saved_town(snapshot_path? : String, book_catalog_path? : String, respect_runtime_lock? : Bool) -> String
+pub async fn daemon_tick_saved_town(addons? : @town_host.Addons, allow_bootstrap? : Bool, snapshot_path? : String, book_catalog_path? : String, respect_runtime_lock? : Bool) -> String
 
 pub fn default_mayor() -> @roles.Mayor
 
@@ -20,11 +21,7 @@ pub async fn load_or_create_modeled_state(path? : String, book_catalog_path? : S
 
 pub async fn[Provider : @core.BookProvider] load_or_create_modeled_state_with_provider(Provider, path? : String) -> @core.TownState
 
-pub async fn load_or_create_saved_dashboard(path? : String, book_catalog_path? : String) -> String
-
 pub async fn load_or_create_saved_state(path? : String, book_catalog_path? : String) -> @core.TownState
-
-pub fn modeled_dashboard() -> String
 
 pub fn modeled_state() -> @core.TownState
 
@@ -34,13 +31,9 @@ pub fn[Provider : @core.BookProvider] modeled_state_with_provider(Provider) -> @
 
 pub async fn reconcile_native_wenyu_review(@core.TownState, @moonbook.BookCatalogEntry, String, Int32) -> Unit
 
-pub async fn render_goal_run(String, book_id? : String?, task_limit_per_book? : Int32, snapshot_path? : String, book_catalog_path? : String, wenyu_execution? : String, wenyu_model? : String, wenyu_allow_no_change? : Bool) -> String
-
-pub fn render_state_dashboard(@core.TownState) -> String
-
 pub async fn run_goal(String, book_id? : String?, task_limit_per_book? : Int32, snapshot_path? : String, book_catalog_path? : String, wenyu_execution? : String, wenyu_model? : String, wenyu_allow_no_change? : Bool) -> @core.TownState
 
-pub async fn supervise_saved_town(snapshot_path? : String, book_catalog_path? : String) -> String
+pub async fn supervise_saved_state(snapshot_path? : String, book_catalog_path? : String) -> @core.TownState?
 
 // Errors
 

@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/headless_cli"
+
+import {
+  "vectie/moontown/town_host",
+}
+
+// Values
+pub async fn run(Array[String], addons? : @town_host.Addons) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

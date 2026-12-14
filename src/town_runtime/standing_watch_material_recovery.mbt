@@ -23,6 +23,7 @@ async fn restore_material_watch_executions(
       if !lock.try_lock(Exclusive) {
         continue
       }
+      defer lock.unlock()
       reconcile_material_watch_receipts(directory)
       guard load_material_watch_journal(directory) is Some(journal) else {
         continue
@@ -72,6 +73,7 @@ async fn retain_material_watch_observation(
   if !lock.try_lock(Exclusive) {
     return execution
   }
+  defer lock.unlock()
   reconcile_material_watch_receipts(directory)
   guard load_material_watch_journal(directory) is Some(journal) else {
     return execution

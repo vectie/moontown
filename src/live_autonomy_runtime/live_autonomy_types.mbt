@@ -5,9 +5,6 @@ pub type LiveAutonomySpine = @live_autonomy_policy.LiveAutonomySpine
 type LiveAutonomyMetricCounts = @live_autonomy_policy.LiveAutonomyMetricCounts
 
 ///|
-type LiveAutonomyJournalTick = @live_autonomy_policy.LiveAutonomyJournalTick
-
-///|
 type LiveAutonomyStabilityProbe = @live_autonomy_policy.LiveAutonomyStabilityProbe
 
 ///|

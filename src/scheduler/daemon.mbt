@@ -12,6 +12,7 @@ pub fn plan_daemon_tick(
   town : @core.TownState,
   report : @health.HealthReport,
   standing_goals~ : Array[@core.StandingGoal] = [],
+  jobs~ : Array[ScheduledJob] = merge_default_daemon_jobs(daemon.jobs),
 ) -> (DaemonState, SchedulerTick, Array[SchedulerAction]) {
   let next_sequence = daemon.tick_sequence + 1
   let actions = plan_tick(town, report)
@@ -26,7 +27,6 @@ pub fn plan_daemon_tick(
   ) {
     goal.id
   })
-  let jobs = merge_default_daemon_jobs(daemon.jobs)
   let next_daemon = {
     ..daemon,
     tick_sequence: next_sequence,

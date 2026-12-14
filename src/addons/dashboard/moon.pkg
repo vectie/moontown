@@ -1,0 +1,10 @@
+import {
+  "vectie/moontown/core",
+  "vectie/moontown/health",
+  "vectie/moontown/roles",
+  "vectie/moontown/scheduler",
+  "vectie/moontown/storage",
+  "vectie/moontown/ui",
+}
+
+supported_targets = "native"

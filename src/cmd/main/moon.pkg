@@ -1,4 +1,7 @@
 import {
+  "vectie/moontown/headless_cli",
+  "vectie/moontown/addons/standard",
+  "vectie/moontown/storage",
   "vectie/moontown/native_work",
   "vectie/moontown/build_pipeline_runtime",
   "vectie/moontown/goal_run_arguments",

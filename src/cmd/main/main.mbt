@@ -7,6 +7,18 @@ async fn main {
 ///|
 async fn render_cli_command(args : Array[String]) -> String {
   match args {
+    ["headless", "--with", names, .. rest] => {
+      let addons = @standard.addons().select(
+        names.split(",").map(name => name.trim().to_owned()).collect(),
+      )
+      @headless_cli.run(rest.to_owned(), addons~)
+    }
+    ["headless", .. rest] => @headless_cli.run(rest.to_owned())
+    ["addons", .. rest] =>
+      @standard.addons().command(
+        rest.to_owned(),
+        @storage.default_snapshot_path(),
+      )
     ["run", .. rest] => render_run_command(rest.to_owned())
     ["supervise"] => @moontown.supervise_saved_town()
     ["status"] => @runtime_status.render_saved_town_status()

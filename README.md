@@ -2,6 +2,8 @@
 
 [中文文档](README_CN.md)
 
+[Headless core and add-ons](docs/project/headless-moontown.md) · [Autonomous discovery](docs/project/moonsuite-autonomous-discovery.md) · [MoonSuite and Luna Nexus inventory](docs/project/moonsuite-lunanexus-inventory.md)
+
 > **Domain platform · experimental local alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for civic ownership, runtime
 > boundaries, capability status and release gates.

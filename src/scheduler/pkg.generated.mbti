@@ -37,6 +37,8 @@ pub fn code_schedule_job_kind() -> String
 
 pub fn collect_due_tasks(@core.TownState) -> Array[@core.TownTask]
 
+pub fn core_daemon_jobs() -> Array[ScheduledJob]
+
 pub fn default_daemon_jobs() -> Array[ScheduledJob]
 
 pub fn due_standing_goals(Array[@core.StandingGoal], Int32) -> Array[@core.StandingGoal]
@@ -45,13 +47,13 @@ pub fn health_job_id() -> String
 
 pub fn health_job_kind() -> String
 
-pub fn merge_default_daemon_jobs(Array[ScheduledJob]) -> Array[ScheduledJob]
+pub fn merge_default_daemon_jobs(Array[ScheduledJob], defaults? : Array[ScheduledJob]) -> Array[ScheduledJob]
 
 pub fn next_tick(Int32, Array[SchedulerAction]) -> SchedulerTick
 
 pub fn persist_result_action_kind() -> String
 
-pub fn plan_daemon_tick(DaemonState, @core.TownState, @health.HealthReport, standing_goals? : Array[@core.StandingGoal]) -> (DaemonState, SchedulerTick, Array[SchedulerAction])
+pub fn plan_daemon_tick(DaemonState, @core.TownState, @health.HealthReport, standing_goals? : Array[@core.StandingGoal], jobs? : Array[ScheduledJob]) -> (DaemonState, SchedulerTick, Array[SchedulerAction])
 
 pub fn plan_standing_goal_actions(Array[@core.StandingGoal], Int32) -> Array[SchedulerAction]
 

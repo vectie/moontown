@@ -6,7 +6,6 @@ pub async fn RequestApplication::register_existing_book(
   self : RequestApplication,
   body : String,
 ) -> Json {
-  ignore(self)
   let parsed = @json.parse(body)
   let fields = match parsed {
     Object(fields) => fields
@@ -39,7 +38,7 @@ pub async fn RequestApplication::register_existing_book(
     tags=json_string_list_field(fields, "tags"),
     skills=json_string_list_field(fields, "skills"),
   )
-  let catalog_path = @moonbook.default_catalog_path()
+  let catalog_path = self.catalog_path
   let catalog = @moonbook.load_or_create_catalog(path=catalog_path).filter(existing => {
     existing.id != book_id
   })

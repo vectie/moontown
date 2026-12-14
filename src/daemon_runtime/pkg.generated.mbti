@@ -5,6 +5,7 @@ import {
   "vectie/moontown/core",
   "vectie/moontown/daemon_runtime_policy",
   "vectie/moontown/scheduler",
+  "vectie/moontown/town_host",
 }
 
 // Values
@@ -18,6 +19,8 @@ pub async fn daemon_current_process_pid(String) -> Int32
 
 pub async fn daemon_doctor_saved_town(snapshot_path? : String, stale_after_ms? : UInt64) -> String
 
+pub fn daemon_rebased_to_tick_floor(@scheduler.DaemonState, Int32) -> @scheduler.DaemonState
+
 pub async fn daemon_restart_requested(String) -> Bool
 
 pub fn daemon_run_id(String) -> String
@@ -29,6 +32,8 @@ pub async fn daemon_stop_requested(String) -> Bool
 pub async fn daemon_stop_saved_town(snapshot_path? : String) -> String
 
 pub fn daemon_supervisor_should_run_inline_worker() -> Bool
+
+pub async fn daemon_tick_floor(String, String, @scheduler.DaemonState, Array[@core.StandingGoal], Array[@core.WatcherRunRecord], @core.TownState) -> Int32
 
 pub fn daemon_tick_log_line(String, Int32) -> String
 
@@ -54,7 +59,17 @@ pub fn default_standing_goal_state_path(String) -> String
 
 pub async fn inspect_daemon_runtime(snapshot_path? : String, stale_after_ms? : UInt64) -> @daemon_runtime_policy.DaemonRuntimeHealth
 
+pub fn installed_schedules(@scheduler.DaemonState, @town_host.Addons, legacy? : Bool) -> Array[@scheduler.ScheduledJob]
+
 pub async fn latest_daemon_log_sequence(String) -> Int32
+
+pub fn latest_execution_task_tick(@core.TownState) -> Int32
+
+pub async fn latest_live_autonomy_journal_tick(String) -> Int32
+
+pub fn latest_standing_goal_tick(Array[@core.StandingGoal]) -> Int32
+
+pub fn latest_watcher_record_tick(Array[@core.WatcherRunRecord]) -> Int32
 
 pub async fn load_daemon_runtime_state(String) -> @daemon_runtime_policy.DaemonRuntimeState?
 
@@ -72,7 +87,7 @@ pub async fn mark_daemon_worker_reload_requested(String, String) -> Unit
 
 pub async fn mark_daemon_worker_started(String, Int32, String, clear_supervisor? : Bool) -> Unit
 
-pub async fn run_daemon_scheduled_jobs(@core.TownState, Array[@scheduler.ScheduledJob], String, String, Int32, String) -> Unit
+pub async fn run_daemon_scheduled_jobs(@core.TownState, Array[@scheduler.ScheduledJob], @town_host.TickContext, String, @town_host.Addons) -> Unit
 
 pub async fn save_daemon_state(String, @scheduler.DaemonState) -> Unit
 

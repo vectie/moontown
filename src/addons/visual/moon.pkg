@@ -1,0 +1,7 @@
+import {
+  "vectie/moontown/storage",
+  "vectie/moontown/visual_projection_runtime",
+  "vectie/moontown/town_host",
+}
+
+supported_targets = "native"

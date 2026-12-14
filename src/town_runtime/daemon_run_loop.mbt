@@ -1,5 +1,7 @@
 ///|
 pub async fn daemon_run_saved_town(
+  addons~ : @town_host.Addons = @town_host.Addons::empty(),
+  allow_bootstrap~ : Bool = false,
   snapshot_path~ : String = @storage.default_snapshot_path(),
   book_catalog_path~ : String = @moonbook.default_catalog_path(),
   max_ticks~ : Int32 = 0,
@@ -61,10 +63,13 @@ pub async fn daemon_run_saved_town(
     log_path,
     "worker loop entered run=\{worker_run_id} pid=\{worker_pid} max_ticks=\{max_ticks} sleep_ms=\{sleep_ms}",
   )
-  let moongate_status = moongate_daemon_startup_status()
-  @daemon_runtime.append_daemon_log(log_path, moongate_status)
+  let startup = addons.startup()
+  for message in startup {
+    @daemon_runtime.append_daemon_log(log_path, message)
+  }
   let mut ticks = 0
   let mut latest = ""
+  let mut failed = false
   while max_ticks <= 0 || ticks < max_ticks {
     if @daemon_runtime.daemon_stop_requested(snapshot_path) {
       latest = "daemon stop requested"
@@ -76,8 +81,9 @@ pub async fn daemon_run_saved_town(
     }
     @daemon_runtime.mark_daemon_tick_started(snapshot_path, worker_run_id)
     let (ok, tick_summary) = run_daemon_tick_with_heartbeat(
-      snapshot_path, book_catalog_path,
+      addons, allow_bootstrap, snapshot_path, book_catalog_path,
     )
+    failed = !ok
     latest = tick_summary
     @daemon_runtime.mark_daemon_tick_finished(snapshot_path, ok, latest)
     @daemon_runtime.append_daemon_log(
@@ -119,53 +125,32 @@ pub async fn daemon_run_saved_town(
       "worker completed bounded run=\{worker_run_id}",
     )
   }
-  "MoonTown daemon run completed ticks=\{ticks}\n\{moongate_status}\n\{latest}"
-}
-
-///|
-fn moongate_daemon_ready_message(base_url : String) -> String {
-  "MoonGate available at \{base_url}; town usage/statistics bridge enabled"
-}
-
-///|
-fn moongate_daemon_unavailable_message(
-  base_url : String,
-  error : String,
-) -> String {
-  "MoonGate unavailable at \{base_url}; continuing as standalone MoonTown: \{error}"
-}
-
-///|
-async fn moongate_daemon_startup_status() -> String {
-  let client = @moongate.discover()
-  match client.health() {
-    Ok(_) => moongate_daemon_ready_message(client.base_url())
-    Err(error) => moongate_daemon_unavailable_message(client.base_url(), error)
+  if failed && max_ticks == 1 && !allow_bootstrap {
+    fail(latest)
   }
+  ["MoonTown daemon run completed ticks=\{ticks}", ..startup, latest].join("\n")
 }
 
 ///|
 async fn run_daemon_tick_with_heartbeat(
+  addons : @town_host.Addons,
+  allow_bootstrap : Bool,
   snapshot_path : String,
   book_catalog_path : String,
 ) -> (Bool, String) {
   @async.with_task_group(group => {
-    let mut done = false
-    let heartbeat = group.spawn(() => {
-      while !done {
+    group.spawn_bg(no_wait=true, () => {
+      while true {
         @async.sleep(
           @system_settings.current_system_settings().daemon_heartbeat_interval_ms,
         )
-        if !done {
-          @daemon_runtime.touch_daemon_heartbeat(
-            snapshot_path,
-            status="ticking",
-          )
-        }
+        @daemon_runtime.touch_daemon_heartbeat(snapshot_path, status="ticking")
       }
     })
     let mut ok = true
     let summary = daemon_tick_saved_town(
+      addons~,
+      allow_bootstrap~,
       snapshot_path~,
       book_catalog_path~,
       respect_runtime_lock=false,
@@ -175,8 +160,6 @@ async fn run_daemon_tick_with_heartbeat(
         "daemon tick failed: \{error}"
       }
     }
-    done = true
-    heartbeat.wait()
     (ok, summary)
   })
 }

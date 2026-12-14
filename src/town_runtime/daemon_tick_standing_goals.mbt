@@ -16,7 +16,7 @@ async fn run_daemon_standing_goal_phase(
     state, mayor, catalog, after_supervision, tick, snapshot_path,
   )
   let merged_goals = merge_standing_goal_updates(
-    @storage.load_or_create_standing_goals(path=paths.goal_path),
+    existing_standing_goals(paths.goal_path),
     updated_goals,
   )
   @storage.save_standing_goals_file(paths.goal_path, merged_goals)
@@ -25,7 +25,7 @@ async fn run_daemon_standing_goal_phase(
   )
   reconcile_persisted_non_review_outputs(state, snapshot_path)
   reconcile_transient_dependency_failures(state)
-  @storage.load_or_create_standing_goals(path=paths.goal_path)
+  existing_standing_goals(paths.goal_path)
 }
 
 ///|
@@ -36,9 +36,17 @@ async fn reconcile_and_save_standing_goals_after_supervision(
 ) -> Array[@core.StandingGoal] {
   let goals = reconcile_budget_deferred_standing_goal_state(
     state,
-    @storage.load_or_create_standing_goals(path=goal_path),
+    existing_standing_goals(goal_path),
     snapshot_path,
   )
   @storage.save_standing_goals_file(goal_path, goals)
+  goals
+}
+
+///|
+async fn existing_standing_goals(path : String) -> Array[@core.StandingGoal] {
+  guard @storage.load_standing_goals_file(path) is Some(goals) else {
+    fail("Missing or invalid standing goals at \{path}")
+  }
   goals
 }

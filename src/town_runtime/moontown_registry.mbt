@@ -9,9 +9,14 @@ fn register_town_books(
 }
 
 ///|
-fn register_town_workers(state : @core.TownState) -> Unit {
+fn register_town_workers(
+  state : @core.TownState,
+  require_book~ : Bool = false,
+) -> Unit {
   for worker in @roles.town_workers_for_books(state.books) {
-    register_worker_if_missing(state, worker)
+    if !require_book || state.books.any(book => book.id == worker.book_id) {
+      register_worker_if_missing(state, worker)
+    }
   }
 }
 

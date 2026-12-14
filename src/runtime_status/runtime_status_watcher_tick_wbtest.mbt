@@ -98,8 +98,8 @@ test "daemon tick floor uses observed watcher and standing goal time" {
       last_run_tick=Some(15888),
     ),
   ]
-  assert_eq(latest_watcher_record_tick(records), 15877)
-  assert_eq(latest_standing_goal_tick(goals), 15888)
+  assert_eq(@daemon_runtime.latest_watcher_record_tick(records), 15877)
+  assert_eq(@daemon_runtime.latest_standing_goal_tick(goals), 15888)
 }
 
 ///|
@@ -151,7 +151,7 @@ test "daemon tick floor includes execution task tick" {
     @core.tick_from_task_id("standing-watch-opc-news-tick-15949"),
     15949,
   )
-  assert_eq(latest_execution_task_tick(state), 15949)
+  assert_eq(@daemon_runtime.latest_execution_task_tick(state), 15949)
 }
 
 ///|

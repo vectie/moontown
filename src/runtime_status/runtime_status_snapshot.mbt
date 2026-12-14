@@ -7,9 +7,9 @@ pub async fn inspect_saved_town(
       let daemon = @daemon_runtime.load_daemon_state(
         @daemon_runtime.default_daemon_state_path(snapshot_path),
       )
-      let goals = @storage.load_or_create_standing_goals(
-        path=@daemon_runtime.default_standing_goal_state_path(snapshot_path),
-      )
+      let goals = @storage.load_standing_goals_file(
+        @daemon_runtime.default_standing_goal_state_path(snapshot_path),
+      ).unwrap_or([])
       let watcher_records = load_watcher_records_for_goals(snapshot_path, goals)
       let template_request_status = @book_templates_runtime.inspect_book_template_request_status(
         request_path=@book_templates.request_path_for_snapshot(snapshot_path),

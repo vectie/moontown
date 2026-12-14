@@ -37,29 +37,6 @@ fn latest_preferred_watcher_record(
 }
 
 ///|
-fn latest_watcher_record_tick(records : Array[@core.WatcherRunRecord]) -> Int32 {
-  let mut tick = 0
-  for record in records {
-    if record.tick > tick {
-      tick = record.tick
-    }
-  }
-  tick
-}
-
-///|
-fn latest_standing_goal_tick(goals : Array[@core.StandingGoal]) -> Int32 {
-  let mut tick = 0
-  for goal in goals {
-    match goal.last_run_tick {
-      Some(last_run_tick) => if last_run_tick > tick { tick = last_run_tick }
-      None => ()
-    }
-  }
-  tick
-}
-
-///|
 fn current_goal_next_due_tick(
   goal_id : String,
   goals : Array[@core.StandingGoal],

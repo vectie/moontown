@@ -1,0 +1,20 @@
+import {
+  "vectie/moontown/live_autonomy_runtime",
+  "vectie/moontown/runtime_status",
+  "vectie/moontown/addons/gate",
+  "vectie/moontown/addons/planbook",
+  "vectie/moontown/addons/services",
+  "vectie/moontown/addons/visual",
+  "vectie/moontown/town_host",
+}
+
+supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "vectie/moontown/core",
+  "vectie/moontown/storage",
+  "vectie/moontown/adapters/moonbook",
+  "vectie/moontown/town_runtime",
+} for "wbtest"

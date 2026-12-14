@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/town_host"
+
+import {
+  "vectie/moontown/core",
+  "vectie/moontown/scheduler",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Addon {
+  Startup(String, async () -> String)
+  Job(String, async (TickContext, @scheduler.ScheduledJob) -> @core.TownEvent?)
+  Tick(String, async (TickContext) -> Array[@core.TownEvent])
+  Report(String, async (String, @scheduler.SchedulerTick) -> String)
+  View(String, async (String) -> Unit)
+}
+
+pub struct Addons {
+  // private fields
+}
+pub async fn Addons::command(Self, Array[String], String) -> String
+pub fn Addons::empty() -> Self
+pub fn Addons::ids(Self) -> Array[String]
+pub fn Addons::job(Self, String) -> (async (TickContext, @scheduler.ScheduledJob) -> @core.TownEvent?)?
+pub fn Addons::new(Array[Addon]) -> Self raise
+pub async fn Addons::publish(Self, String) -> Unit
+pub async fn Addons::refresh(Self, String, String) -> Unit
+pub async fn Addons::report(Self, String, @scheduler.SchedulerTick) -> String
+pub async fn Addons::run_tick(Self, TickContext) -> Array[@core.TownEvent]
+pub fn Addons::select(Self, Array[String]) -> Self raise
+pub async fn Addons::startup(Self) -> Array[String]
+
+pub(all) struct TickContext {
+  snapshot_path : String
+  book_catalog_path : String
+  sequence : Int32
+  has_live_execution : Bool
+}
+
+// Type aliases
+
+// Traits

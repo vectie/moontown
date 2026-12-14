@@ -1,0 +1,7 @@
+import {
+  "vectie/moontown/core",
+  "vectie/moontown/town_host",
+  "vectie/moontown/planbook_runtime",
+}
+
+supported_targets = "native"

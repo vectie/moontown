@@ -20,18 +20,14 @@ test "daemon tick paths keep runtime files beside snapshot" {
 }
 
 ///|
-test "daemon planbook duplicate repair message is stable" {
-  assert_eq(
-    @planbook_runtime.planbook_daemon_repair_duplicate_message(),
-    "PlanBook repair already active; daemon did not create a duplicate repair task.",
-  )
-}
-
-///|
 async test "daemon tick context prepares isolated first tick" {
   let snapshot_path = "/tmp/moontown-daemon-tick-context/town.json"
   let catalog_path = "/tmp/moontown-daemon-tick-context/books.json"
-  let context = prepare_daemon_tick_context(snapshot_path, catalog_path)
+  let context = prepare_daemon_tick_context(
+    snapshot_path,
+    catalog_path,
+    allow_bootstrap=true,
+  )
   assert_eq(
     context.paths.daemon_path,
     "/tmp/moontown-daemon-tick-context/daemon.json",
@@ -47,7 +43,11 @@ async test "daemon tick context prepares isolated first tick" {
 async test "daemon context phase logger uses context sequence" {
   let snapshot_path = "/tmp/moontown-daemon-context-phase-log/town.json"
   let catalog_path = "/tmp/moontown-daemon-context-phase-log/books.json"
-  let context = prepare_daemon_tick_context(snapshot_path, catalog_path)
+  let context = prepare_daemon_tick_context(
+    snapshot_path,
+    catalog_path,
+    allow_bootstrap=true,
+  )
   append_daemon_context_phase_log(context, "custom-phase")
   assert_true(
     @support.read_text_or_empty(context.paths.log_path).contains(

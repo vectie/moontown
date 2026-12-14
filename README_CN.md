@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[无界面核心与扩展](docs/project/headless-moontown.md) · [自主发现](docs/project/moonsuite-autonomous-discovery.md) · [MoonSuite 和 Luna Nexus 仓库清单](docs/project/moonsuite-lunanexus-inventory.md)
+
 > **领域平台 · 实验性本地 Alpha。** 公民服务归属、运行时边界、能力成熟度与发布门禁，详见[产品契约](docs/PRODUCT_CONTRACT.md)。
 
 > MoonBit 原生城镇控制面 + 嵌入式策略角色 + 编译式 Energy Valley + Rabbita 运维界面

@@ -1,10 +1,11 @@
 ///|
 pub async fn render_live_autonomy_status(
+  addons~ : @town_host.Addons = @town_host.Addons::empty(),
   snapshot_path~ : String = @storage.default_snapshot_path(),
 ) -> String {
   let path = default_live_autonomy_path(snapshot_path~)
   if !@fs.exists(path) {
-    ignore(refresh_live_autonomy_spine(snapshot_path~))
+    ignore(refresh_live_autonomy_spine(snapshot_path~, addons~))
     if !@fs.exists(path) {
       return "No live autonomy spine exists at \{path}. Run `moon run src/cmd/main -- daemon tick` or `moon run src/cmd/main -- live refresh`."
     }
@@ -16,7 +17,7 @@ pub async fn render_live_autonomy_status(
   let decoded = match decode_live_autonomy_spine(parsed) {
     Some(value) => value
     None => {
-      ignore(refresh_live_autonomy_spine(snapshot_path~))
+      ignore(refresh_live_autonomy_spine(snapshot_path~, addons~))
       let refreshed = @json.parse(@fs.read_file(path).text()) catch {
         _ =>
           return "Live autonomy spine exists at \{path}, but it is not valid JSON after refresh."

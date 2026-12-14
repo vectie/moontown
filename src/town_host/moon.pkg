@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/async/stdio",
+  "vectie/moontown/core",
+  "vectie/moontown/scheduler",
+}
+
+supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

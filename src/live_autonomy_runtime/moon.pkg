@@ -1,4 +1,6 @@
 import {
+  "vectie/moontown/daemon_runtime",
+  "vectie/moontown/town_host",
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
@@ -11,12 +13,9 @@ import {
   "vectie/moontown/live_autonomy_policy",
   "vectie/moontown/runtime_status_policy",
   "vectie/moontown/adapters/moonbook",
-  "vectie/moontown/scheduler",
   "vectie/moontown/standing_watch_policy",
   "vectie/moontown/storage",
   "vectie/moontown/support",
-  "vectie/moontown/visual_projection",
-  "vectie/moontown/visual_projection_runtime",
 }
 
 supported_targets = "native"

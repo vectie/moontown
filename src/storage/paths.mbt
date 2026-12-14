@@ -156,3 +156,13 @@ fn safe_watcher_goal_id(goal_id : String) -> String {
     value
   }
 }
+
+///|
+pub fn artifact_for_snapshot(snapshot_path : String, name : String) -> String {
+  let base = snapshot_base_dir(snapshot_path)
+  if base == moontown_product_state_dir() {
+    moontown_product_artifact(name)
+  } else {
+    "\{base}/\{name}"
+  }
+}

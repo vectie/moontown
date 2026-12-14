@@ -1,5 +1,22 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Portfolio and experiment ownership
+
+- Luna Nexus names the whole `luna*` family. LunaNexa owns cluster and service management. The website catalog, MoonProj definitions and active MoonFlow operations are different inventories. Check the [pinned repository review](moonsuite-lunanexus-inventory.md) before treating a new product page as executable integration.
+- MoonFlow records observations under an activation. The Town evaluator needs an experiment ID as well as the scope. Resolve it from the activation's experiment reference and verify the plan before comparing versions. Component tests alone do not prove repeated scheduling.
+
+## 2026-12-14 · Interpreting civic emergence
+
+- A qualified round can select a commissioned winner while retaining another unseeded contribution and dissent. The evaluator receives a question. Track the origin of the problem, the winning proposal and its later adoption separately. The July digital mission is historical evidence for scoped unattended execution. See the [discovery proposal](moonsuite-autonomous-discovery.md).
+
+## 2026-12-14 · Headless core
+
+- [Runbook and roadmap](headless-moontown.md). Use `src/cmd/headless` for an empty profile. The root facade and `src/cmd/main` still opt into the original bootstrap. Never exercise that bootstrap against an operator workspace as a smoke test.
+- Moon resolves blackbox imports even during a plain build. A Mayor test used the full facade, pulling UI into dependency resolution. Run `moon run scripts/check-headless.mbtx` to catch this regression. Keep optional output after the final checkpoint. The old visual path ran four times per tick.
+- The PID probe is a direct child. Walking up two levels recorded the launcher and blocked recovery after the real worker died. A background heartbeat must end with the tick. Waiting for the next heartbeat delayed bounded runs. Keep per-watch unlock explicit for immediately adjacent checks.
+- Respect the requested catalog and resolve the accepted-request ledger beside each snapshot. Loading a missing goal registry through the legacy helper creates a web watch. Headless operation must never synthesize one.
+- Scheduled jobs still convert intervals at 30 seconds per tick. The poll duration is configurable and follows work. Check elapsed deadlines separately during phase 2.
+
 ## 2026-12-13 · Equipment workshop transfers
 
 Consecutive steps can use the same dock. When the transfer starts and ends

@@ -151,8 +151,18 @@ pub fn default_daemon_jobs() -> Array[ScheduledJob] {
 }
 
 ///|
+pub fn core_daemon_jobs() -> Array[ScheduledJob] {
+  default_daemon_jobs().filter(job => {
+    scheduled_job_is_supervision(job) ||
+    scheduled_job_is_standing_goal(job) ||
+    scheduled_job_is_health(job)
+  })
+}
+
+///|
 pub fn merge_default_daemon_jobs(
   jobs : Array[ScheduledJob],
+  defaults~ : Array[ScheduledJob] = default_daemon_jobs(),
 ) -> Array[ScheduledJob] {
   let merged : Array[ScheduledJob] = []
   for job in jobs {
@@ -160,7 +170,7 @@ pub fn merge_default_daemon_jobs(
       merged.push(job)
     }
   }
-  for job in default_daemon_jobs() {
+  for job in defaults {
     if !merged.any(fn(existing) { existing.id == job.id }) {
       merged.push(job)
     }

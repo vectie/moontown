@@ -15,8 +15,14 @@ async fn render_run_command(args : Array[String]) -> String {
 ///|
 async fn render_live_command(args : Array[String]) -> String {
   match args {
-    ["status"] => @live_autonomy_runtime.render_live_autonomy_status()
-    ["refresh"] => @live_autonomy_runtime.refresh_live_autonomy_spine()
+    ["status"] =>
+      @live_autonomy_runtime.render_live_autonomy_status(
+        addons=@standard.addons(),
+      )
+    ["refresh"] =>
+      @live_autonomy_runtime.refresh_live_autonomy_spine(
+        addons=@standard.addons(),
+      )
     _ => @moontown.load_or_create_saved_dashboard()
   }
 }

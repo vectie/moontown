@@ -31,7 +31,7 @@ pub fn modeled_state() -> @core.TownState {
 
 ///|
 pub fn modeled_dashboard() -> String {
-  @town_runtime.modeled_dashboard()
+  render_state_dashboard(modeled_state())
 }
 
 ///|
@@ -63,12 +63,12 @@ pub async fn load_or_create_saved_dashboard(
   path~ : String = @storage.default_snapshot_path(),
   book_catalog_path~ : String = @moonbook.default_catalog_path(),
 ) -> String {
-  @town_runtime.load_or_create_saved_dashboard(path~, book_catalog_path~)
+  render_state_dashboard(load_or_create_saved_state(path~, book_catalog_path~))
 }
 
 ///|
 pub fn render_state_dashboard(state : @core.TownState) -> String {
-  @town_runtime.render_state_dashboard(state)
+  @dashboard.render_state_dashboard(state)
 }
 
 ///|
@@ -82,7 +82,7 @@ pub async fn run_goal(
   wenyu_model~ : String = "",
   wenyu_allow_no_change~ : Bool = false,
 ) -> @core.TownState {
-  @town_runtime.run_goal(
+  let state = @town_runtime.run_goal(
     goal,
     book_id~,
     task_limit_per_book~,
@@ -92,6 +92,8 @@ pub async fn run_goal(
     wenyu_model~,
     wenyu_allow_no_change~,
   )
+  @standard.addons().publish(snapshot_path)
+  state
 }
 
 ///|
@@ -105,7 +107,7 @@ pub async fn render_goal_run(
   wenyu_model~ : String = "",
   wenyu_allow_no_change~ : Bool = false,
 ) -> String {
-  @town_runtime.render_goal_run(
+  let state = run_goal(
     goal,
     book_id~,
     task_limit_per_book~,
@@ -115,6 +117,7 @@ pub async fn render_goal_run(
     wenyu_model~,
     wenyu_allow_no_change~,
   )
+  render_state_dashboard(state)
 }
 
 ///|
@@ -122,7 +125,14 @@ pub async fn supervise_saved_town(
   snapshot_path~ : String = @storage.default_snapshot_path(),
   book_catalog_path~ : String = @moonbook.default_catalog_path(),
 ) -> String {
-  @town_runtime.supervise_saved_town(snapshot_path~, book_catalog_path~)
+  match
+    @town_runtime.supervise_saved_state(snapshot_path~, book_catalog_path~) {
+    Some(state) => {
+      @standard.addons().publish(snapshot_path)
+      render_state_dashboard(state)
+    }
+    None => "No saved town snapshot exists at \{snapshot_path}."
+  }
 }
 
 ///|
@@ -132,6 +142,8 @@ pub async fn daemon_tick_saved_town(
   respect_runtime_lock~ : Bool = true,
 ) -> String {
   @town_runtime.daemon_tick_saved_town(
+    addons=@standard.addons(),
+    allow_bootstrap=true,
     snapshot_path~,
     book_catalog_path~,
     respect_runtime_lock~,
@@ -147,6 +159,8 @@ pub async fn daemon_supervise_saved_town(
   stale_after_ms~ : UInt64 = 120000,
 ) -> String {
   @town_runtime.daemon_supervise_saved_town(
+    addons=@standard.addons(),
+    allow_bootstrap=true,
     snapshot_path~,
     command~,
     max_checks~,
@@ -165,6 +179,8 @@ pub async fn daemon_run_saved_town(
   inline_under_supervisor~ : Bool = false,
 ) -> String {
   @town_runtime.daemon_run_saved_town(
+    addons=@standard.addons(),
+    allow_bootstrap=true,
     snapshot_path~,
     book_catalog_path~,
     max_ticks~,

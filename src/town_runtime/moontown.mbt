@@ -101,11 +101,6 @@ pub fn modeled_state() -> @core.TownState {
 }
 
 ///|
-pub fn modeled_dashboard() -> String {
-  render_state_dashboard(modeled_state())
-}
-
-///|
 pub async fn load_or_create_saved_state(
   path~ : String = @storage.default_snapshot_path(),
   book_catalog_path~ : String = @moonbook.default_catalog_path(),
@@ -142,13 +137,4 @@ pub async fn[Provider : @core.BookProvider] load_or_create_modeled_state_with_pr
     modeled_state_with_provider(provider)
   })
   snapshot.town
-}
-
-///|
-pub async fn load_or_create_saved_dashboard(
-  path~ : String = @storage.default_snapshot_path(),
-  book_catalog_path~ : String = @moonbook.default_catalog_path(),
-) -> String {
-  let state = load_or_create_saved_state(path~, book_catalog_path~)
-  render_state_dashboard(state)
 }

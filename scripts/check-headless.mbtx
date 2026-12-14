@@ -1,0 +1,113 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+}
+----
+
+///|
+/// Stage only the local package graph. Moon resolves test imports even on build.
+/// Leave production manifests untouched so an accidental UI edge fails here.
+async fn stage(
+  root : String,
+  dest : String,
+  name : String,
+  seen : Set[String],
+) -> Unit {
+  if seen.contains(name) {
+    return
+  }
+  guard !name.contains("..") &&
+    !name.has_prefix("/") &&
+    !name.has_prefix("ui") &&
+    !name.has_prefix("addons/") &&
+    !name.has_prefix("visual_projection") &&
+    name != "spatial_assets" &&
+    name != "cmd/main" &&
+    name != "cmd/desktop_server" else {
+    fail("Headless import reached " + name)
+  }
+  seen.insert(name)
+  let from = root + "/src/" + name
+  let into = dest + "/src/" + name
+  @fs.mkdir(into, recursive=true)
+  for file in @fs.readdir(from) {
+    if file == "moon.pkg" ||
+      (
+        file.has_suffix(".mbt") &&
+        !file.has_suffix("_wbtest.mbt") &&
+        !file.has_suffix("_test.mbt")
+      ) {
+      @fs.write_file(
+        into + "/" + file,
+        @fs.read_file(from + "/" + file).binary(),
+        create_mode=CreateNew,
+      )
+    }
+  }
+  let prefix = "vectie/moontown/"
+  for token in @fs.read_file(from + "/moon.pkg").text().split("\"") {
+    guard token != "vectie/moontown" else {
+      fail("Headless import reached the full facade from " + name)
+    }
+    if token.has_prefix(prefix) {
+      stage(root, dest, token[prefix.length():].to_owned(), seen)
+    }
+  }
+}
+
+///|
+async fn main {
+  let root = @fs.realpath(".")
+  let temp = @fs.tmpdir(prefix="moontown-minimal-")
+  defer @fs.rmdir(temp, recursive=true)
+  let dest = temp + "/moontown"
+  @fs.mkdir(dest)
+  for file in ["moon.mod", "moon.work"] {
+    @fs.write_file(
+      dest + "/" + file,
+      @fs.read_file(root + "/" + file).binary(),
+      create_mode=CreateNew,
+    )
+  }
+  @fs.symlink(target=root + "/../moonlib", temp + "/moonlib")
+  defer @fs.remove(temp + "/moonlib")
+  @fs.symlink(target=root + "/../moonchat", temp + "/moonchat")
+  defer @fs.remove(temp + "/moonchat")
+  @fs.symlink(target=root + "/.mooncakes", dest + "/.mooncakes")
+  defer @fs.remove(dest + "/.mooncakes")
+  stage(root, dest, "cmd/headless", Set([]))
+  @shell.Cmd(
+    "moon",
+    ["build", "--target", "native", "src/cmd/headless"],
+    cwd=dest,
+  ).run()
+  let bin = dest +
+    "/_build/native/debug/build/vectie/moontown/cmd/headless/headless.exe"
+  let env = Map([
+    ("MOONTOWN_SUITE_ROOT", temp + "/suite"),
+    ("MOONSUITE_ROOT", temp + "/suite"),
+  ])
+  let snapshot = @shell.Cmd(bin, ["init"], cwd=temp, env~)
+    .output()
+    .stdout()
+    .trim()
+    .to_owned()
+  guard snapshot.has_prefix(temp + "/suite/") && @fs.exists(snapshot) else {
+    fail("Expected an isolated workspace")
+  }
+  @shell.Cmd(bin, ["daemon", "run", "--once"], cwd=temp, env~).run()
+  let result = @shell.Cmd(bin, ["status"], cwd=temp, env~).output().stdout()
+  guard result.contains("\"tick\":1") && result.contains("\"addons\":[]") else {
+    fail(result)
+  }
+  let dir = snapshot[:snapshot.length() - "town.json".length()].to_owned()
+  for
+    name in [
+      "visual-projection.json", "live-autonomy.json", "live-digest.md", "town-journal.jsonl",
+    ] {
+    guard !@fs.exists(dir + name) else { fail("Unexpected output " + name) }
+  }
+  println("Headless build and isolated tick passed")
+}

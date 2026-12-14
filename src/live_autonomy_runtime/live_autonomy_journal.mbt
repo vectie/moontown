@@ -1,35 +1,6 @@
 ///|
 pub async fn latest_live_autonomy_journal_tick(snapshot_path : String) -> Int32 {
-  let mut latest = 0
-  let journal_path = default_town_journal_path(snapshot_path~)
-  if @fs.exists(journal_path) {
-    for line in @fs.read_file(journal_path).text().split("\n") {
-      let trimmed = line.trim()
-      if trimmed == "" {
-        continue
-      }
-      let parsed = @json.parse(trimmed) catch { _ => continue }
-      let spine : LiveAutonomyJournalTick = @json.from_json(parsed) catch {
-        _ => continue
-      }
-      if spine.tick > latest {
-        latest = spine.tick
-      }
-    }
-  }
-  let live_path = default_live_autonomy_path(snapshot_path~)
-  if @fs.exists(live_path) {
-    let parsed = @json.parse(@fs.read_file(live_path).text()) catch {
-      _ => return latest
-    }
-    let spine : LiveAutonomyJournalTick = @json.from_json(parsed) catch {
-      _ => return latest
-    }
-    if spine.tick > latest {
-      latest = spine.tick
-    }
-  }
-  latest
+  @daemon_runtime.latest_live_autonomy_journal_tick(snapshot_path)
 }
 
 ///|

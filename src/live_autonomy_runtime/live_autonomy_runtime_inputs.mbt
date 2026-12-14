@@ -11,15 +11,16 @@ async fn load_live_autonomy_runtime_inputs(
   state : @core.TownState,
 ) -> LiveAutonomyRuntimeInputs {
   let loaded = load_live_autonomy_watch_inputs(snapshot_path)
-  let daemon = load_daemon_state(
+  let daemon = @daemon_runtime.load_daemon_state(
     @daemon_runtime_policy.daemon_state_path_for_snapshot(snapshot_path),
   )
-  let daemon_tick = effective_daemon_tick(
+  let daemon_tick = @daemon_runtime.daemon_tick_floor(
     snapshot_path,
+    @daemon_runtime.default_daemon_log_path(snapshot_path~),
     daemon,
-    state,
     loaded.standing_goals,
     loaded.watcher_records,
+    state,
   )
   {
     standing_goals: loaded.standing_goals,
@@ -33,7 +34,7 @@ async fn load_live_autonomy_runtime_inputs_without_snapshot(
   snapshot_path : String,
 ) -> LiveAutonomyRuntimeInputs {
   let loaded = load_live_autonomy_watch_inputs(snapshot_path)
-  let daemon = load_daemon_state(
+  let daemon = @daemon_runtime.load_daemon_state(
     @daemon_runtime_policy.daemon_state_path_for_snapshot(snapshot_path),
   )
   {
@@ -53,9 +54,9 @@ priv struct LiveAutonomyWatchInputs {
 async fn load_live_autonomy_watch_inputs(
   snapshot_path : String,
 ) -> LiveAutonomyWatchInputs {
-  let standing_goals = @storage.load_or_create_standing_goals(
-    path=live_autonomy_standing_goal_path(snapshot_path),
-  )
+  let standing_goals = @storage.load_standing_goals_file(
+    live_autonomy_standing_goal_path(snapshot_path),
+  ).unwrap_or([])
   let watcher_records = load_live_autonomy_watcher_records(
     snapshot_path, standing_goals,
   )

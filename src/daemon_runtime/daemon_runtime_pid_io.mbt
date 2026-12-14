@@ -18,23 +18,17 @@ fn daemon_parse_positive_int(text : String) -> Int32 {
 }
 
 ///|
-pub async fn daemon_current_process_pid(snapshot_path : String) -> Int32 {
-  let tmp_path = "\{@daemon_runtime_policy.daemon_base_dir_for_snapshot(snapshot_path)}/daemon-current.pid.tmp"
-  @support.ensure_parent_directory(tmp_path) catch {
+/// The probe is a direct child. Its grandparent may be a shell, service
+/// manager or another operator process that stays alive after the worker exits.
+pub async fn daemon_current_process_pid(_snapshot_path : String) -> Int32 {
+  let output = @shell.Cmd("sh", ["-c", "printf '%s' \"$PPID\""]).output() catch {
     _ => return 0
   }
-  let status = @process.run("sh", [
-    "-c", "ppid=\"$PPID\"; gpid=\"$(ps -o ppid= -p \"$ppid\" | tr -d ' ')\"; if [ -n \"$gpid\" ] && [ \"$gpid\" != \"0\" ]; then printf '%s\\n' \"$gpid\" > \"$1\"; else printf '%s\\n' \"$ppid\" > \"$1\"; fi",
-    "moontown-pid", tmp_path,
-  ]) catch {
-    _ => return 0
+  if output.exit_code() == 0 {
+    daemon_parse_positive_int(output.stdout())
+  } else {
+    0
   }
-  if status != 0 {
-    return 0
-  }
-  let text = @fs.read_file(tmp_path).text() catch { _ => return 0 }
-  remove_file_if_exists(tmp_path)
-  daemon_parse_positive_int(text)
 }
 
 ///|

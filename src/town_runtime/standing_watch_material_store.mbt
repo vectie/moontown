@@ -170,5 +170,6 @@ async fn retain_material_watch_book_receipt(
   if !lock.try_lock(Exclusive) {
     return
   }
+  defer lock.unlock()
   reconcile_material_watch_receipts(directory)
 }

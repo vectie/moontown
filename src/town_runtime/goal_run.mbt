@@ -104,39 +104,14 @@ async fn run_goal_into_state(
     state, goal, plan, snapshot_path,
   )
   persist_town_checkpoint(state, snapshot_path)
-  @storage.save_snapshot_file(snapshot_path, @storage.snapshot_of(state))
   state
 }
 
 ///|
-pub async fn render_goal_run(
-  goal : String,
-  book_id~ : String? = None,
-  task_limit_per_book~ : Int32 = 1,
+pub async fn supervise_saved_state(
   snapshot_path~ : String = @storage.default_snapshot_path(),
   book_catalog_path~ : String = @moonbook.default_catalog_path(),
-  wenyu_execution~ : String = "native",
-  wenyu_model~ : String = "",
-  wenyu_allow_no_change~ : Bool = false,
-) -> String {
-  let state = run_goal(
-    goal,
-    book_id~,
-    task_limit_per_book~,
-    snapshot_path~,
-    book_catalog_path~,
-    wenyu_execution~,
-    wenyu_model~,
-    wenyu_allow_no_change~,
-  )
-  render_state_dashboard(state)
-}
-
-///|
-pub async fn supervise_saved_town(
-  snapshot_path~ : String = @storage.default_snapshot_path(),
-  book_catalog_path~ : String = @moonbook.default_catalog_path(),
-) -> String {
+) -> @core.TownState? {
   let snapshot = @storage.load_snapshot_file(snapshot_path)
   let catalog = @moonbook.load_or_create_catalog(path=book_catalog_path)
   let mayor = default_mayor()
@@ -145,8 +120,8 @@ pub async fn supervise_saved_town(
       let state = saved.town
       run_supervision_cycle(state, mayor, catalog, snapshot_path~)
       persist_town_checkpoint(state, snapshot_path)
-      render_state_dashboard(state)
+      Some(state)
     }
-    None => "No saved town snapshot exists at \{snapshot_path}."
+    None => None
   }
 }

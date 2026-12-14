@@ -12,6 +12,8 @@ pub async fn append_watcher_run_record(String, @core.WatcherRunRecord, dir? : St
 
 pub async fn append_watcher_run_record_file(String, @core.WatcherRunRecord) -> Unit
 
+pub fn artifact_for_snapshot(String, String) -> String
+
 pub fn consecutive_no_change_count(Array[@core.WatcherRunRecord]) -> Int32
 
 pub fn default_snapshot_path() -> String

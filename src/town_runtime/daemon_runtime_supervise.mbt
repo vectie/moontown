@@ -1,5 +1,7 @@
 ///|
 pub async fn daemon_supervise_saved_town(
+  addons~ : @town_host.Addons = @town_host.Addons::empty(),
+  allow_bootstrap~ : Bool = false,
   snapshot_path~ : String = @storage.default_snapshot_path(),
   command~ : String = "",
   max_checks~ : Int32 = 0,
@@ -35,6 +37,8 @@ pub async fn daemon_supervise_saved_town(
       "launchd supervisor running worker loop inline",
     )
     return daemon_run_saved_town(
+      addons~,
+      allow_bootstrap~,
       snapshot_path~,
       max_ticks=0,
       sleep_ms~,

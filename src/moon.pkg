@@ -1,4 +1,6 @@
 import {
+  "vectie/moontown/addons/dashboard",
+  "vectie/moontown/addons/standard",
   "vectie/moontown/core",
   "vectie/moontown/adapters/moonbook",
   "vectie/moontown/flow_adapter",

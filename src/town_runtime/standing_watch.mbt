@@ -51,6 +51,7 @@ async fn run_standing_goal_watch_cycle(
     if !lock.try_lock(Exclusive) {
       return goal.mark_watcher_decision(tick, Deferred)
     }
+    defer lock.unlock()
     reconcile_material_watch_receipts(directory)
     guard @moonbook.entry_for_book_id(catalog, target_book_id) is Some(entry) else {
       fail("Material-watch target Book is unavailable: " + target_book_id)
@@ -161,7 +162,7 @@ async fn run_standing_goal_watch_cycle_unlocked(
       )
   }
   register_town_books(state, [entry.to_book_ref()])
-  register_town_workers(state)
+  register_town_workers(state, require_book=true)
   let task = standing_watch_task(goal, target_book_id, tick, no_change_streak)
   let task = match material_change {
     Some(change) =>
