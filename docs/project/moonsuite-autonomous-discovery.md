@@ -6,6 +6,8 @@ Strategy proposal · 2026-12-14 · companion to [Headless MoonTown](headless-moo
 
 ## Return to the original design
 
+The [Phase 3 trial](discovery-circle.md) exposed a second way to converge too early. Several independent observers gravitated toward the same source. Preserve the original ideas and, when fresh evidence and budget allow, compare one reading with that recurrent source withheld. An alternative finding can suggest a different experiment. Agreement alone establishes neither accuracy nor adoption.
+
 The [first two-Book run](headless-discovery.md) opened questions directly from observations without commissioning a problem. New counterevidence weakened the initial explanation and led to a different question. Keep the initial and later questions together. MoonProj can accept a commitment separately while the Books continue investigating alternatives. A finished project should never be the stopping condition for a town.
 
 The [original MoonTown vision](../../FUTURE.md) gives each Book two responsibilities. **Execute** the current policy when work is due. **Tend** the Book by questioning that policy as experience accumulates. Headless operation helps both. On its own it does little to restore the second responsibility.

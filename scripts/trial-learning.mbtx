@@ -1,0 +1,191 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Isolated real Town processes, MoonClaw jobs and MoonBook receipts.
+/// Reopen a run with --resume <path>. Never rebuild lost samples from scratch.
+async fn main {
+  let args = @env.args()
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail(
+      "Set MOONTOWN_DISCOVERY_HOME and pass --live (25 calls, or 5 with --control)",
+    )
+  }
+  let repo = @fs.realpath(".")
+  let town = repo +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let book = repo +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
+  let claw = repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
+  let data = @fs.read_file(repo + "/docs/project/learning-trial-inputs.json").text()
+  guard @json.parse(data)
+    is { "histories": Array(past), "common": Array(common), .. } else {
+    fail("Inputs")
+  }
+  let continuing = args.contains("--resume")
+  let control = args.contains("--control")
+  let tmp = if continuing {
+    @fs.realpath(args.last().unwrap())
+  } else {
+    @fs.realpath(@fs.tmpdir(prefix="town-learning-"))
+  }
+  println(tmp)
+  let env = Map([
+    ("MOONTOWN_DISCOVERY_HOME", home),
+    ("MOONTOWN_SUITE_ROOT", tmp),
+    ("MOONSUITE_ROOT", tmp),
+    ("MOONTOWN_MOONBOOK_BIN", book),
+    ("MOONTOWN_MOONCLAW_BIN", claw),
+  ])
+  async fn run(args : Array[String]) -> String {
+    let result = @shell.Cmd(town, args, cwd=tmp, env~).output()
+    result.check()
+    result.stdout()
+  }
+  let ids = ["u1", "u2", "u3", "u4", "u5"]
+  let mut total = if control { 1 } else { 5 }
+  let frozen = total.to_string() + "\n" + data
+  if !continuing {
+    @fs.write_file(tmp + "/protocol", frozen, create_mode=CreateNew)
+    ignore(run(["headless", "init"]))
+    ignore(run(["discovery", "open", (total * 5 + 1).to_string()]))
+    for id in ids {
+      let path = tmp + "/books/" + id
+      @shell.Cmd(book, ["wiki", "init", path], cwd=tmp, env~).output().check()
+      let entry : Json = {
+        "book_id": id,
+        "workspace_root": path,
+        "title": id,
+        "purpose": "Neighborhood observations",
+      }
+      @fs.write_file(tmp + "/" + id + ".json", entry.stringify())
+      ignore(run(["headless", "book", "register", tmp + "/" + id + ".json"]))
+      @fs.write_file(path + "/raw/private.md", "UNSHARED-" + id)
+      @fs.write_file(path + "/raw/log.md", "")
+      ignore(run(["discovery", "learn", id, "raw/log.md"]))
+    }
+  }
+  guard @fs.read_file(tmp + "/protocol").text() == frozen else {
+    fail("Changed protocol")
+  }
+  let status = ["discovery", "status"]
+  if args.contains("--countercheck") {
+    guard continuing && !control && @fs.exists(tmp + "/round-4.json") else {
+      fail(
+        "Use --countercheck --resume <completed five-round trial> for five further samples",
+      )
+    }
+    let extra = @fs.read_file(repo + "/docs/project/learning-countercheck.json").text()
+    if !@fs.exists(tmp + "/countercheck") {
+      @fs.write_file(tmp + "/countercheck", extra, create_mode=CreateNew)
+    }
+    guard @fs.read_file(tmp + "/countercheck").text() == extra &&
+      @json.parse(extra) is { "observation": String(note), .. } else {
+      fail("Countercheck changed")
+    }
+    if @json.parse(run(status)) is { "limit": 26, .. } {
+      ignore(run(["discovery", "budget", "31"]))
+    }
+    common.push(Json::string(note))
+    total = 6
+  }
+  let tick = ["headless", "--with", "discovery", "daemon", "tick"]
+  let dir = tmp + "/.moonsuite/products/moontown/discovery"
+  for round in 0..<total {
+    let snapshot = tmp + "/round-\{round}.json"
+    if @fs.exists(snapshot) {
+      continue
+    }
+    for i, id in ids {
+      guard past[i] is Array(history) else { fail("History") }
+      let steps = if control { [common[0]] } else { [..history, ..common] }
+      let lines : Array[String] = []
+      for n in 0..<=round {
+        guard steps[n] is String(line) else { fail("Observation") }
+        lines.push(line)
+      }
+      @fs.write_file(
+        tmp + "/books/" + id + "/raw/log.md",
+        lines.join("\n") + "\n",
+        create_mode=CreateOrTruncate,
+      )
+    }
+    let mut settled = false
+    for _ in 0..<500 {
+      ignore(run(tick))
+      guard @json.parse(run(status)) is { "work": Array(work), .. } else {
+        fail("Bad journal")
+      }
+      if work.length() == 5 * (round + 1) &&
+        work
+        .iter()
+        .all(w => !(w is { "stage": "running" | "queued" | "writing", .. })) {
+        settled = true
+        break
+      }
+      @async.sleep(350)
+    }
+    guard settled else { fail("Timeout") }
+    let before = run(status)
+    let interests = run(["discovery", "interests"])
+    for _ in 0..<4 {
+      ignore(run(tick))
+    }
+    guard run(status) == before && run(["discovery", "interests"]) == interests else {
+      fail("Idle drift")
+    }
+    guard @json.parse(before) is { "work": Array(work), .. } else {
+      fail("Journal")
+    }
+    for j in (round * 5)..<((round + 1) * 5) {
+      guard work[j]
+        is {
+          "receiver": String(id),
+          "attempts": 1,
+          "key": String(key),
+          "stage": String(stage),
+          "receipt": String(receipt),
+          ..
+        } else {
+        fail("Check replay")
+      }
+      let job = dir + "/" + key
+      let packet = @fs.read_file(job + "/packet.json").text()
+      guard !packet.contains("UNSHARED-") && !packet.contains("assessment") else {
+        fail("Unexpected evidence")
+      }
+      if stage == "review" {
+        let events = tmp + "/books/" + id + "/events"
+        let hits = @fs.readdir(events).filter(n => n.contains(key))
+        guard hits.length() == 1 &&
+          @json.parse(@fs.read_file(events + "/" + hits[0]).text())
+          is {
+            "book_id": String(owner),
+            "result_id": String(result),
+            "evidence_id": String(evidence),
+            "requires_review": true,
+            "accepted": false,
+            "notify_town": false,
+            ..
+          } &&
+          owner == id &&
+          key == result &&
+          receipt == evidence else {
+          fail("Missing Book receipt")
+        }
+      } else {
+        println("\{id} \{stage} \{key}")
+      }
+    }
+    @fs.write_file(snapshot, interests, create_mode=CreateNew)
+    println("Round \{round + 1} settled")
+  }
+}

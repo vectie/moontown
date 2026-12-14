@@ -2,6 +2,8 @@
 
 Local Phase 2 trial · 2026-12-14 · main
 
+For new work use the [Phase 3 circle](discovery-circle.md) to let each Book select partners. This page documents the original paired mode, which still runs unchanged. Its grants never become shared circle membership automatically.
+
 MoonTown should find questions nobody assigned. A useful result can be a tempting explanation that another observer manages to rule out. MoonProj owns delivery after someone commits to a goal. MoonFlow handles declared workflows. This experiment uses MoonClaw for one-off analysis and MoonBook for the record of each unresolved question. It creates no project, publishes nothing and makes no commitment on a person's behalf.
 
 ## What happened in the live trial

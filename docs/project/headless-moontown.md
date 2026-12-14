@@ -1,6 +1,6 @@
 # Headless MoonTown
 
-Headless core and first Phase 2 crossing · 2026-12-14 · main
+Headless core and Phase 4 discovery · 2026-12-14 · main
 
 [Portfolio follow-up](moonsuite-lunanexus-inventory.md) · Luna Nexus is the full `luna*` family. References to LunaNexa below concern account and compute management only. Integrate the existing MoonFlow capability lifecycle before adding new scheduling mechanisms.
 
@@ -9,6 +9,10 @@ The companion [autonomous discovery proposal](moonsuite-autonomous-discovery.md)
 **Give MoonTown a lasting responsibility, close every screen, and come back to an outcome.** The operator should see what changed, the evidence, what happens next, and any decision that needs them. The town should also know when to do nothing.
 
 ## What runs today
+
+The [Phase 4 experiment](learning-trial.md) follows a Book's own line of inquiry. `discovery learn` authorizes a private observation log. `discovery interests` shows its current question, tentative explanation, test and counterevidence. No private material enters the shared board. The discovery phase numbers track experiments separately from the migration table below.
+
+The [Phase 3 circle](discovery-circle.md) lets registered Books find partners without a pairing file. Each Book opts in with one shareable observation page. The operator limits the audience and run budget. The model chooses the relevant need, capability and conflicting evidence. The daemon verifies citations and can invite an independent reading.
 
 The [Phase 2 discovery add-on](headless-discovery.md) listens to a pair of explicitly shared raw pages. It can open independent questions without a goal or commission, retain opposing explanations and revisit a prior question when fresh evidence appears. MoonProj owns commitments and acceptance. MoonTown keeps exploring after a delivery ends.
 
@@ -93,7 +97,7 @@ The second command rebuilds the view without advancing work. The third activates
 | Startup | `moongate` | Probe the configured bridge at worker startup. Selecting this alone grants no model access. |
 | Scheduled job | `civic-pattern`, `civic-service`, `book-quality`, `book-quality-review`, `book-template-request`, `code-schedule` | Run only matching due handlers. Persisted intervals survive removal. The scheduler retains the existing 30-second tick conversion. |
 | Tick | `planbook` | Run the existing PlanBook phase and return its events. |
-| Tick, explicit selection only | `discovery` | Observe two Books and open reviewable questions. Detached in both default profiles. |
+| Tick, explicit selection only | `discovery` | Observe a circle or a legacy pair and open reviewable questions. Detached in both default profiles. |
 | Report | `live` | Generate the journal, live summary and digest after a successful tick. |
 | View | `visual` | Rebuild the scene from a saved snapshot. Run once after the final checkpoint or on explicit refresh. |
 

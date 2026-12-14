@@ -1,0 +1,153 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Deliberately separate from the offline checks. A fresh isolated suite is
+/// retained for receipt verification. Use the real configured model only
+/// when explicitly requested. Each tick runs in a fresh native Town process.
+async fn main {
+  guard @env.args().contains("--live") else {
+    fail("Use --live for up to 14 model jobs")
+  }
+  let root = @fs.realpath(".")
+  let tmp = @fs.realpath(@fs.tmpdir(prefix="town-circle-live-"))
+  let town = root +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  let book = root +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
+  let claw = root + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
+  guard @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Specify MOONTOWN_DISCOVERY_HOME")
+  }
+  let env = Map([
+    ("MOONTOWN_DISCOVERY_HOME", home),
+    ("MOONTOWN_SUITE_ROOT", tmp),
+    ("MOONSUITE_ROOT", tmp),
+    ("MOONTOWN_MOONBOOK_BIN", book),
+    ("MOONTOWN_MOONCLAW_BIN", claw),
+  ])
+  async fn run(args : Array[String]) -> String {
+    @shell.Cmd(town, args, cwd=tmp, env~).output().stdout()
+  }
+  let data = @fs.read_file(root + "/docs/project/discovery-trial-inputs.json").text()
+  guard @json.parse(data)
+    is {
+      "initial": Object(initial),
+      "rounds": Array(rounds),
+      "holdout": String(secret),
+      ..
+    } else {
+    fail("Check trial inputs")
+  }
+  @fs.write_file(tmp + "/trial.json", data)
+  println(tmp)
+  ignore(run(["headless", "init"]))
+  ignore(run(["discovery", "open", "14"]))
+  let ids = initial.keys().collect()
+  ids.sort()
+  for id in [..ids, "holdout"] {
+    let path = tmp + "/books/" + id
+    ignore(@shell.Cmd(book, ["wiki", "init", path], cwd=tmp, env~).output())
+    let entry : Json = {
+      "book_id": id,
+      "workspace_root": path,
+      "title": id,
+      "purpose": "Neighborhood observations",
+    }
+    @fs.write_file(tmp + "/" + id + ".json", entry.stringify())
+    ignore(run(["headless", "book", "register", tmp + "/" + id + ".json"]))
+    @fs.write_file(path + "/raw/private.md", secret)
+    if initial.get(id) is Some(String(note)) {
+      @fs.write_file(path + "/raw/note.md", note)
+      ignore(run(["discovery", "join", id, "raw/note.md"]))
+    }
+  }
+  let dir = tmp + "/.moonsuite/products/moontown/discovery"
+  let status = ["discovery", "status"]
+  let step = ["headless", "--with", "discovery", "daemon", "tick"]
+  for round in 0..<=rounds.length() {
+    if round > 0 && rounds[round - 1] is Object(changes) {
+      for id, note in changes {
+        guard ids.contains(id) && note is String(text) else {
+          fail("Unknown trial source")
+        }
+        @fs.write_file(
+          tmp + "/books/" + id + "/raw/note.md",
+          text,
+          create_mode=CreateOrTruncate,
+        )
+      }
+    }
+    let mut settled = false
+    for _ in 0..<1100 {
+      ignore(run(step))
+      guard @json.parse(run(status)) is { "work": Array(work), .. } else {
+        fail("Bad journal")
+      }
+      if work.length() > 0 &&
+        work
+        .iter()
+        .all(w => !(w is { "stage": "running" | "queued" | "writing", .. })) {
+        settled = true
+        break
+      }
+      @async.sleep(750)
+    }
+    guard settled else { fail("Timed out") }
+    let before = run(status)
+    @fs.write_file(tmp + "/round-\{round}.json", before)
+    @fs.write_file(
+      tmp + "/findings-\{round}.json",
+      run(["discovery", "findings"]),
+    )
+    for _ in 0..<5 {
+      ignore(run(step))
+    }
+    guard run(status) == before else { fail("Unexpected work on idle tick") }
+    println("Round \{round+1} settled")
+  }
+  guard @json.parse(run(status)) is { "work": Array(work), .. } else {
+    fail("Bad journal")
+  }
+  for w in work {
+    guard w
+      is {
+        "key": String(key),
+        "receiver": String(id),
+        "attempts": 1,
+        "stage": String(stage),
+        ..
+      } else {
+      fail("Check replay")
+    }
+    guard !@fs.read_file(dir + "/" + key + "/packet.json")
+      .text()
+      .contains(secret) else {
+      fail("Unshared content exposed")
+    }
+    if stage == "review" {
+      let events = tmp + "/books/" + id + "/events"
+      let hits = @fs.readdir(events).filter(name => name.contains(key))
+      guard hits.length() == 1 &&
+        @json.parse(@fs.read_file(events + "/" + hits[0]).text())
+        is {
+          "accepted": false,
+          "requires_review": true,
+          "notify_town": false,
+          "result_id": String(result_id),
+          ..
+        } &&
+        result_id == key else {
+        fail("Check MoonBook receipt")
+      }
+    }
+  }
+  println("\{work.length()} jobs · 15 idle checks · receipts verified")
+}

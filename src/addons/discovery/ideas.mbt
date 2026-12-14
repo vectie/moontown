@@ -1,5 +1,5 @@
 ///|
-/// An invitation binds a Keeper, one raw page and a specific peer.
+/// The operator authorizes one source for either a peer or the local circle.
 /// Only the named raw page is shared. Other Book content stays private.
 #derive(ToJson, FromJson)
 priv struct Keeper {
@@ -35,12 +35,16 @@ priv struct Work {
   attempts : Int32
   pid : Int32
   receipt : String
+  parent : String?
+  response : String?
 }
 
 ///|
 #derive(ToJson, FromJson)
 priv struct Journal {
   keepers : Array[Keeper]
+  circle : Map[String, Int64]?
+  learners : Map[String, Learner]?
   limit : Int32
   paused : Bool
   last : Array[String]
@@ -97,34 +101,45 @@ async fn observe(
   }
   let result = []
   for i, k in keepers {
-    guard k.share_with == keepers[1 - i].book_id &&
-      @moonbook.find_catalog_entry(entries, k.book_id) is Some(entry) &&
-      entry.workspace_root == k.workspace_root &&
-      @fs.realpath(entry.workspace_root) == entry.workspace_root &&
-      @fs.exists(entry.workspace_root + "/wiki/index.md") else {
-      fail("Check Book binding and sharing grant for " + k.book_id)
+    guard k.share_with == keepers[1 - i].book_id else {
+      fail("Missing partner grant")
     }
-    guard @material_watch_plan.relative_path(k.source) &&
-      k.source.has_prefix("raw/") else {
-      fail("Only explicit raw/ files may supply discovery evidence")
-    }
-    let path = k.workspace_root + "/" + k.source
-    guard @fs.realpath(path) == path &&
-      @fs.kind(path) == Regular &&
-      @fs.file_size(path) <= 16384L else {
-      fail("Use a regular, non-linked UTF-8 source of at most 16 KiB")
-    }
-    let bytes = @fs.read_file(path).binary()
-    let text = @utf8.decode(bytes)
-    guard @utf8.encode(text) == bytes && bytes.length() <= 16384 else {
-      fail("Expected a small UTF-8 source")
-    }
-    result.push(Observation::{
-      book_id: k.book_id,
-      path: k.source,
-      sha256: digest(text),
-      text,
-    })
+    result.push(read_page(k, entries, 16384))
   }
   result
+}
+
+///|
+async fn read_page(
+  k : Keeper,
+  entries : Array[@moonbook.BookCatalogEntry],
+  maximum : Int32,
+) -> Observation {
+  guard @moonbook.find_catalog_entry(entries, k.book_id) is Some(entry) &&
+    entry.workspace_root == k.workspace_root &&
+    @fs.realpath(entry.workspace_root) == entry.workspace_root &&
+    @fs.exists(entry.workspace_root + "/wiki/index.md") else {
+    fail("Check Book binding and sharing grant for " + k.book_id)
+  }
+  guard @material_watch_plan.relative_path(k.source) &&
+    k.source.has_prefix("raw/") else {
+    fail("Only explicit raw/ files may supply discovery evidence")
+  }
+  let path = k.workspace_root + "/" + k.source
+  guard @fs.realpath(path) == path &&
+    @fs.kind(path) == Regular &&
+    @fs.file_size(path) <= maximum.to_int64() else {
+    fail("Use a regular, non-linked UTF-8 source of at most \{maximum} bytes")
+  }
+  let bytes = @fs.read_file(path).binary()
+  let text = @utf8.decode(bytes)
+  guard @utf8.encode(text) == bytes && bytes.length() <= maximum else {
+    fail("Expected a small UTF-8 source")
+  }
+  Observation::{
+    book_id: k.book_id,
+    path: k.source,
+    sha256: digest(text),
+    text,
+  }
 }

@@ -1,0 +1,377 @@
+[
+  {
+    "key": "circle-f14590906c8063a64411b323373da033762fe7d9ba125e64d4879a9418784d25",
+    "book_id": "bench",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-f14590906c8063a64411b323373da033762fe7d9ba125e64d4879a9418784d25-1951673746",
+    "finding": {
+      "need": {
+        "book_id": "bench",
+        "quote": "来访者常常说不清东西从什么时候开始变得不对劲"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "屏上反复出现同一块零件的两张近照"
+      },
+      "tension": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反"
+      },
+      "question": "维修问诊能否把「何时变得不对」改问成「哪一步首次看见异常」？标明操作阶段的双图能帮人定位异常，还是只帮人排对顺序？",
+      "experiment": "选异常首次可见阶段已知的物件双图，静音等时交替展示有、无操作阶段标记的版本。标记不提示异常，只汇总判序和找对异常细节及其阶段的正确率，不留个人信息。",
+      "refutation": "若标记让更多人排对先后，却没让更多人找对异常细节及其首次可见的阶段，就推翻标记能帮助定位异常的猜想。"
+    }
+  },
+  {
+    "key": "circle-94eb95188704581d9581c12feb574dd1e7b9c2584fd7bd8c517cadf0328f6918",
+    "book_id": "lobby",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-94eb95188704581d9581c12feb574dd1e7b9c2584fd7bd8c517cadf0328f6918-1951697006",
+    "finding": {
+      "need": {
+        "book_id": "bench",
+        "quote": "来访者常常说不清东西从什么时候开始变得不对劲"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "屏上反复出现同一块零件的两张近照，有人停下来争论哪张在前"
+      },
+      "tension": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "question": "让路人停下来争论的零件近照，能帮人从物件细节读出故障变化的先后，还是只让人把左右位置当成时间顺序？",
+      "experiment": "在相近时段交替展示同一对已知拍摄先后的维修细节照，仅交换左右位置。两版都问“哪张拍得更早？”，只汇总停步数和匿名选择，不拍摄路人。",
+      "refutation": "如果两版都有人停步，但换位后多数人仍选同一侧、改选另一张图，就推翻他们是凭零件细节判断先后的猜想。"
+    }
+  },
+  {
+    "key": "circle-b2df98794b90e7489e6e05f4b554e3eeeb379ac52693eea513d16a34d581a226",
+    "book_id": "garden",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-b2df98794b90e7489e6e05f4b554e3eeeb379ac52693eea513d16a34d581a226-1951719502",
+    "finding": {
+      "need": {
+        "book_id": "garden",
+        "quote": "两拨人有时都浇了水，有时都以为对方浇过了。"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "屏上反复出现同一块零件的两张近照，有人停下来争论哪张在前。"
+      },
+      "tension": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "question": "交接时误判是否该浇水，是因为新浇的水和上一轮残湿看起来一样，还是因为看得出变化却分不清先后？",
+      "experiment": "用备用盆模拟本轮浇水和仅有残湿。每对轮初与交班近照随机排左右，对照有无先后标记，只汇总十秒内认反顺序和判错是否浇水的次数。",
+      "refutation": "若标记减少了顺序读反，却没减少对本轮是否浇水的误判，就不支持时序不清是主因。"
+    }
+  },
+  {
+    "key": "circle-95eaea1c039833a03e66534de054b9b3e17a92221ddb3ea21a231eaaa9ba8ae0",
+    "book_id": "studio",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-95eaea1c039833a03e66534de054b9b3e17a92221ddb3ea21a231eaaa9ba8ae0-1951747295",
+    "finding": {
+      "need": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "offer": {
+        "book_id": "bench",
+        "quote": "师傅愿意在收工前拍两张物品细节图"
+      },
+      "tension": {
+        "book_id": "lobby",
+        "quote": "屏上反复出现同一块零件的两张近照，有人停下来争论哪张在前。"
+      },
+      "question": "跨班读反不只是因为左右阅读习惯不同，也可能是图里缺少能判断先后的痕迹吗？逐步累积的痕迹能否在无字动作图和零件近照中都帮助判序？",
+      "experiment": "用先后已知的无人物动作图和零件近照，分别等面积遮住累积痕迹或无关处；平衡先图在左、在右的次数，限时8秒，只汇总判序正确率。",
+      "refutation": "若任一类图露出痕迹后正确率并未提高，或提升只在先图位于左侧时出现，就推翻痕迹能跨场景、独立于左右排布帮助判序的猜想。"
+    }
+  },
+  {
+    "key": "circle-9093b64436831fc1a13c2b68b1cbdfcd418401d460e1eaab36f072d3a23e0cf9",
+    "book_id": "studio",
+    "mode": "challenge",
+    "parent": "circle-f14590906c8063a64411b323373da033762fe7d9ba125e64d4879a9418784d25",
+    "response": null,
+    "evidence_id": "EV-circle-9093b64436831fc1a13c2b68b1cbdfcd418401d460e1eaab36f072d3a23e0cf9-1951764352",
+    "finding": {
+      "need": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "offer": {
+        "book_id": "bench",
+        "quote": "师傅愿意在收工前拍两张物品细节图"
+      },
+      "tension": {
+        "book_id": "lobby",
+        "quote": "有人停下来争论哪张在前。"
+      },
+      "question": "细节图可能让人停下来，却未必让人判对先后：读反是因为画面缺少周边线索，还是因为读者默认左图在前？",
+      "experiment": "用先后已知的模拟物件照，对比保留周边与裁成特写两版；两版均平衡左右摆放，各看十秒，只汇总判序正误。",
+      "refutation": "若保留周边不比特写更容易判对，而左右互换常使判断翻转，就推翻缺少周边线索是主因的猜想。"
+    }
+  },
+  {
+    "key": "circle-ad7adde97a672403bc6bbc26b74d40ac0bc3062731d715f00e2a67e045e6489f",
+    "book_id": "studio",
+    "mode": "challenge",
+    "parent": "circle-b2df98794b90e7489e6e05f4b554e3eeeb379ac52693eea513d16a34d581a226",
+    "response": null,
+    "evidence_id": "EV-circle-ad7adde97a672403bc6bbc26b74d40ac0bc3062731d715f00e2a67e045e6489f-1951779877",
+    "finding": {
+      "need": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "屏上反复出现同一块零件的两张近照"
+      },
+      "tension": {
+        "book_id": "lobby",
+        "quote": "周三傍晚，路人看成品展示通常不到十秒。"
+      },
+      "question": "短时间内，循环播放能让人读对动作先后，还是只会让人把先看到的一帧当成起点？",
+      "experiment": "用自制的两帧动作图做离线对照：同图并排静放或循环播放，各看8秒；随机左右位置或播放首帧，只按条件汇总判断正误。",
+      "refutation": "若循环组正确率不高于静图组，或换首帧就让多数人的先后判断反转，则不支持循环能帮助读对动作先后。"
+    }
+  },
+  {
+    "key": "circle-592a60543dd6524d6bc36838dcceaa58a5cb71bdf68fb69530f648dca34e666d",
+    "book_id": "lobby",
+    "mode": "challenge",
+    "parent": "circle-95eaea1c039833a03e66534de054b9b3e17a92221ddb3ea21a231eaaa9ba8ae0",
+    "response": null,
+    "evidence_id": "EV-circle-592a60543dd6524d6bc36838dcceaa58a5cb71bdf68fb69530f648dca34e666d-1951793857",
+    "finding": {
+      "need": {
+        "book_id": "lobby",
+        "quote": "路人看成品展示通常不到十秒"
+      },
+      "offer": {
+        "book_id": "bench",
+        "quote": "师傅愿意在收工前拍两张物品细节图"
+      },
+      "tension": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反"
+      },
+      "question": "让路人停下的是零件细节的差异，还是先后难猜？如果是后者，看得久就未必意味着看懂了。",
+      "experiment": "用一对拍摄先后已知的无人物、无标识零件照，在静音屏相邻等长时段交替标注“甲／乙”或“先／后”，图片、位置和亮度不变；只计经过与停步总数，不拍摄，结束恢复原画面。",
+      "refutation": "若多轮对照中，标明先后的停步比例与未标明时相当或更高，就不支持先后难猜是停步主因；这也不能证明路人看懂了。"
+    }
+  },
+  {
+    "key": "circle-795f0477731075cec5afc1a353907d8e8dce125245fe98caff7d115e9b28a685",
+    "book_id": "lobby",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-795f0477731075cec5afc1a353907d8e8dce125245fe98caff7d115e9b28a685-1951818007",
+    "finding": {
+      "need": {
+        "book_id": "garden",
+        "quote": "两拨人有时都浇了水，有时都以为对方浇过了。"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "管理方可临时放不含个人信息的纸片，不能遮住编号。"
+      },
+      "tension": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "question": "如果把照镜子时顺带瞥见的柜窗当成交接界面，只显示本轮是否已浇，会不会比同时显示上一轮更能减少漏浇和重复浇水？",
+      "experiment": "在仿柜窗上交替放两种可撤纸片，不遮编号。本轮图标相同且位置不变，一种另加上一轮图标。各看三秒后判断该不该浇，只汇总漏浇和重复浇水的误判率。",
+      "refutation": "若只显示本轮的总误判率不低于同时显示两轮，或减少了重复浇水却增加了漏浇，就推翻单轮提示更可靠的猜想。"
+    }
+  },
+  {
+    "key": "circle-0e137c99c0c8f0b76f832f095093dda5a6aa46c473fa11fa4e021da60f521ac9",
+    "book_id": "studio",
+    "mode": "challenge",
+    "parent": "circle-795f0477731075cec5afc1a353907d8e8dce125245fe98caff7d115e9b28a685",
+    "response": null,
+    "evidence_id": "EV-circle-0e137c99c0c8f0b76f832f095093dda5a6aa46c473fa11fa4e021da60f521ac9-1951836538",
+    "finding": {
+      "need": {
+        "book_id": "studio",
+        "quote": "另一班读图时，常把次序读反。"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "管理方可临时放不含个人信息的纸片，不能遮住编号。"
+      },
+      "tension": {
+        "book_id": "lobby",
+        "quote": "门口一排寄存柜的透明小窗常被人当镜子"
+      },
+      "question": "如果给无字图加上起点箭头，透明窗的反光会不会削弱箭头减少倒读的效果？",
+      "experiment": "不占用寄存柜，用虚构动作图和可拆透明片做桌面对照，交叉比较反光强弱与有无起点箭头。各组展示时长相同，只汇总正读、倒读和未答次数。",
+      "refutation": "若强反光下加箭头带来的正读率提升不小于弱反光下，就不支持反光削弱箭头效果的猜想。"
+    }
+  },
+  {
+    "key": "circle-d221073ba635880456f70d8267794dfd2dab8faf571defe0ec44ea7385179775",
+    "book_id": "studio",
+    "mode": "seek",
+    "parent": null,
+    "response": null,
+    "evidence_id": "EV-circle-d221073ba635880456f70d8267794dfd2dab8faf571defe0ec44ea7385179775-1951866133",
+    "finding": {
+      "need": {
+        "book_id": "studio",
+        "quote": "盲读时大家对两张画的次序各执一词"
+      },
+      "offer": {
+        "book_id": "bench",
+        "quote": "师傅愿意在收工前拍两张物品细节图"
+      },
+      "tension": {
+        "book_id": "bench",
+        "quote": "维修台每周积下一袋外观完好的替换件"
+      },
+      "question": "若异常初现时有可见线索，两张细节图里用一张拍初现状态而非最终状态，能让人更准确地找出哪一步出了问题，还是只会让判断更一致？",
+      "experiment": "在教室用可复位纸卡模拟两步操作，预先记下首次卡住的步骤。两组都看起始图，再分别看初卡图或末态图；独立判断哪步卡住，只汇总答对率和组内一致率。",
+      "refutation": "若初卡图组的答对率不高于末态图组，即使判断更一致，也推翻初卡图更能定位出错步骤的猜想。"
+    }
+  },
+  {
+    "key": "circle-c811f90febdce1f1491b8e4a9704ca950a03040c0929cf358e78ae5e3bd4c8aa",
+    "book_id": "coffee",
+    "mode": "seek",
+    "parent": null,
+    "response": "circle-ce04adf2483c73c7b363ad5d60232f2eb33aa6414fadac365975291c1cc8ee35",
+    "evidence_id": "EV-circle-c811f90febdce1f1491b8e4a9704ca950a03040c0929cf358e78ae5e3bd4c8aa-1951975926",
+    "finding": {
+      "need": {
+        "book_id": "coffee",
+        "quote": "店员解释过后多数人会点头，但换一种豆子又会问。"
+      },
+      "offer": {
+        "book_id": "studio",
+        "quote": "给出第三张画后却能一致指出其中缺少的那个动作。"
+      },
+      "tension": {
+        "book_id": "coffee",
+        "quote": "不想为了做调查耽误排队的人。"
+      },
+      "question": "换豆就得重问，是因为解释只回答了这个词是什么意思，却没让客人学会看它列在原料栏还是风味栏吗？",
+      "experiment": "在排队区外轮换两版等长杯垫：都解释柑橘是风味，仅一版并列原料栏。用同一张假想新菜单，看读者能否区分两栏里同样写着的「蜂蜜」，只记正误总数。",
+      "refutation": "若两版读者都能读懂示例，但多轮对照中，并列原料栏的一版在新菜单上的正确率不高于只解释风味的一版，就推翻并列能帮助迁移的猜想。"
+    }
+  },
+  {
+    "key": "circle-ce04adf2483c73c7b363ad5d60232f2eb33aa6414fadac365975291c1cc8ee35",
+    "book_id": "studio",
+    "mode": "challenge",
+    "parent": "circle-c811f90febdce1f1491b8e4a9704ca950a03040c0929cf358e78ae5e3bd4c8aa",
+    "response": null,
+    "evidence_id": "EV-circle-ce04adf2483c73c7b363ad5d60232f2eb33aa6414fadac365975291c1cc8ee35-1951999631",
+    "finding": {
+      "need": {
+        "book_id": "coffee",
+        "quote": "店员解释过后多数人会点头，但换一种豆子又会问。"
+      },
+      "offer": {
+        "book_id": "studio",
+        "quote": "老师每周可留出十分钟记录误读的地方。"
+      },
+      "tension": {
+        "book_id": "coffee",
+        "quote": "不想为了做调查耽误排队的人。"
+      },
+      "question": "换豆后再问，是忘了前一次解释，还是不确定那句解释也适用于新豆旁的词？",
+      "experiment": "仅在教室用模拟菜单，两组都先读同一句风味说明；换豆时，一组把说明留在页首，另一组移到风味词旁。独立判断词指原料还是风味，只记两组误判数。",
+      "refutation": "若换豆后词旁版的误判率不低于页首版，就推翻把说明贴近新词能减少误读的猜想。"
+    }
+  },
+  {
+    "key": "circle-3218b3255886b8dc9faf4a98b4ffbf4fb143d31c270f4d8324a3c2701e4c2226",
+    "book_id": "garden",
+    "mode": "seek",
+    "parent": null,
+    "response": "circle-424d5831958ccc22aa85777b3feb43f941fdf6fcfb28200631f67af72e3deac2",
+    "evidence_id": "EV-circle-3218b3255886b8dc9faf4a98b4ffbf4fb143d31c270f4d8324a3c2701e4c2226-1952126875",
+    "finding": {
+      "need": {
+        "book_id": "garden",
+        "quote": "周末发现两盆土还是干的。"
+      },
+      "offer": {
+        "book_id": "studio",
+        "quote": "给出第三张画后却能一致指出其中缺少的那个动作"
+      },
+      "tension": {
+        "book_id": "garden",
+        "quote": "第一周没人再重复浇水。"
+      },
+      "question": "两班负责范围不同时，交班标记能否像画面提示缺失动作那样，让人直接看出哪盆还没浇，同时保住原来不重复浇水的好处？",
+      "experiment": "用相同的盆号图和班次分工模拟交班，轮换三种纸签：单一完成标记、只列已浇盆号、列全盆号且只勾已浇盆。仅统计待浇盆漏选和已浇盆误选次数。",
+      "refutation": "若列全盆号并留空比只列已浇盆号更不能减少漏选，或比单一完成标记增加误选，就推翻猜想。"
+    }
+  },
+  {
+    "key": "circle-4da0d7d96ba1b7de4e8a6a528622ae3bfe9e28da2b4e0ca14df04a10ad20f231",
+    "book_id": "garden",
+    "mode": "contrast",
+    "parent": "circle-3218b3255886b8dc9faf4a98b4ffbf4fb143d31c270f4d8324a3c2701e4c2226",
+    "response": null,
+    "evidence_id": "EV-circle-4da0d7d96ba1b7de4e8a6a528622ae3bfe9e28da2b4e0ca14df04a10ad20f231-1952151543",
+    "finding": {
+      "need": {
+        "book_id": "garden",
+        "quote": "周末发现两盆土还是干的。"
+      },
+      "offer": {
+        "book_id": "lobby",
+        "quote": "管理方可临时放不含个人信息的纸片"
+      },
+      "tension": {
+        "book_id": "coffee",
+        "quote": "店员解释过后多数人会点头，但换一种豆子又会问。"
+      },
+      "question": "木签防住了重复浇水，却会不会因为没写明完成范围，让下午班把「上午负责的盆已浇」读成「所有盆都已浇」？",
+      "experiment": "在相近天气的交接日，用同尺寸可移除纸片在木签同一位置交替显示「完成」和「上午负责的盆已浇」，只按盆计数下午负责范围内的漏浇和重复浇水。",
+      "refutation": "若多次交接中，两种标法下下午负责的盆同样常漏浇，就不支持「完成」的范围歧义是漏浇主因。"
+    }
+  },
+  {
+    "key": "circle-424d5831958ccc22aa85777b3feb43f941fdf6fcfb28200631f67af72e3deac2",
+    "book_id": "studio",
+    "mode": "challenge",
+    "parent": "circle-3218b3255886b8dc9faf4a98b4ffbf4fb143d31c270f4d8324a3c2701e4c2226",
+    "response": null,
+    "evidence_id": "EV-circle-424d5831958ccc22aa85777b3feb43f941fdf6fcfb28200631f67af72e3deac2-1952168126",
+    "finding": {
+      "need": {
+        "book_id": "garden",
+        "quote": "周末发现两盆土还是干的。"
+      },
+      "offer": {
+        "book_id": "studio",
+        "quote": "给出第三张画后却能一致指出其中缺少的那个动作。"
+      },
+      "tension": {
+        "book_id": "garden",
+        "quote": "两班人各自浇完负责的那几盆都会把木签翻到完成，上午和下午负责的范围不同。"
+      },
+      "question": "木签显示完成时，补一张分班操作图能让人发现漏浇，还是关键在于先弄清哪班负责哪几盆？",
+      "experiment": "用纸卡模拟同一处漏浇，木签都显示完成，交叉对照有无分班操作图及有无责任范围图。只统计找对漏浇盆的次数，不改实际木签。",
+      "refutation": "如果有无责任范围图时，补操作图都没提高找对率，而单给责任范围图就有改善，就推翻操作图本身有帮助的猜想。"
+    }
+  }
+]

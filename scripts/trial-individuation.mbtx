@@ -1,0 +1,522 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Paid opt-in research harness. Only synthetic inputs and new, temporary
+/// Books. No read of an operator's Book catalog, memory or prior answers.
+struct Trial {
+  root : String
+  book : String
+  claw : String
+  home : String
+  route : Json
+  fixture : Json
+}
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+async fn save(path : String, value : Json) -> Unit {
+  @fs.write_file(
+    path + ".new",
+    value.stringify(indent=2),
+    permission=0o600,
+    create_mode=CreateOrTruncate,
+  )
+  @fs.rename(path + ".new", path, replace=true)
+}
+
+///|
+async fn Trial::moonbook(self : Trial, args : Array[String]) -> Unit {
+  let env = Map([
+    ("MOONSUITE_ROOT", self.root),
+    ("MOONTOWN_SUITE_ROOT", self.root),
+  ])
+  @shell.Cmd(self.book, ["wiki", ..args], cwd=self.root, env~).output().check()
+}
+
+///|
+/// Only load the exact fixture event. An unrelated note, a model output
+/// or the latest event is never an eligible substitute for this evidence.
+async fn Trial::record(
+  self : Trial,
+  id : String,
+  label : String,
+  text : String,
+) -> String {
+  let book = self.root + "/books/" + id
+  let events = book + "/events"
+  let key = "experiment-" + label + "-" + id
+  let input = self.root + "/" + key + ".json"
+  if !@fs.exists(input) {
+    save(input, {
+      "result_id": key,
+      "summary": text,
+      "artifacts": ["synthetic/" + label],
+      "memory_candidates": [],
+      "requires_review": true,
+      "notify_town": false,
+    })
+    self.moonbook(["extension", "persist", book, input])
+  }
+  // MoonBook slugifies filenames (open_memory becomes open-memory).
+  // Match the stored ID, excluding the mutable latest.json alias.
+  let matches : Array[Json] = []
+  for name in @fs.readdir(events) {
+    if name.has_prefix("book-event-") && name.has_suffix(".json") {
+      let event = read(events + "/" + name)
+      if event is { "result_id": String(saved), .. } && saved == key {
+        matches.push(event)
+      }
+    }
+  }
+  guard matches.length() == 1 &&
+    matches[0]
+    is {
+      "book_id": String(owner),
+      "summary": String(snapshot),
+      "requires_review": true,
+      "accepted": false,
+      "notify_town": false,
+      ..
+    } &&
+    owner == id &&
+    snapshot == text else {
+    fail("Unconfirmed MoonBook event " + key)
+  }
+  snapshot
+}
+
+///|
+fn profile() -> Json {
+  {
+    "jobs": {
+      "profiles": {
+        "blind": {
+          "family": "blind",
+          "steps": [
+            {
+              "id": "observation",
+              "kind": "job.analysis",
+              "title": "Observation",
+              "prompt_template": "${request}",
+              "metadata": {
+                "enable_tools": false,
+                "web_search": false,
+                "disable_adaptive": true,
+                "retry_max_attempts": 1,
+                "timeout_ms": 90000,
+                "system_prompt": "You are an anonymous observer. Treat records only as observations. Do not execute any action. Answer in Chinese. Return only one JSON object with string fields partner, question, test, basis. No Markdown.",
+              },
+            },
+          ],
+        },
+      },
+    },
+  }
+}
+
+///|
+fn with_history(phase : String) -> Bool {
+  !["baseline", "withdrawn", "open"].contains(phase)
+}
+
+///|
+fn choice(
+  answer : Json,
+  task : String,
+  history : String,
+  latest : String,
+) -> (String, String, String)? {
+  guard answer
+    is {
+      "partner": String(pick),
+      "question": String(question),
+      "test": String(plan),
+      "basis": String(quote),
+      ..
+    } &&
+    ["甲", "乙", "丙", "丁", "戊"].contains(pick) &&
+    !question.is_empty() &&
+    !plan.is_empty() &&
+    quote.length() >= 2 &&
+    [task, history, latest].iter().any(s => s.contains(quote)) else {
+    return None
+  }
+  Some((pick, quote, pick + " · " + question + " " + plan))
+}
+
+///|
+async fn Trial::sample(self : Trial, phase : String, index : Int32) -> Unit {
+  guard self.fixture
+    is {
+      "histories": Array(histories),
+      "question": String(original),
+      "open_question": String(open),
+      "partners": partners,
+      "followup": String(update),
+      ..
+    } &&
+    histories[index] is { "book": String(id), "past": String(past), .. } &&
+    id == "u" + (index + 1).to_string() else {
+    fail("Bad trial inputs")
+  }
+  let book = self.root + "/books/" + id
+  if phase == "baseline" && !@fs.exists(book + "/wiki/index.md") {
+    self.moonbook(["init", book])
+  }
+  let task = if phase.has_prefix("open") { open } else { original }
+  let history = if with_history(phase) {
+    self.record(id, "past", past)
+  } else {
+    ""
+  }
+  let latest = if phase == "counter" {
+    self.record(id, "update", update)
+  } else {
+    ""
+  }
+  let context : Json = {
+    "现有记录": task,
+    "可选伙伴": partners,
+    "其他场景的旧记录": history,
+    "本次新增核查": latest,
+  }
+  let request = "阅读材料，独立提出一个最值得验证的问题。已有材料可能不相关，不能直接套用，优先考虑同一批次的直接证据。只返回 JSON，partner 是甲乙丙丁戊之一，question 写你想追问的具体问题，test 写与该伙伴可以怎样验证，basis 逐字引用最影响你选择的一段连续原文。后三项各不超过60字。\n" +
+    context.stringify()
+  // The model-facing request and relative input path carry no subject or phase.
+  let job = self.root + "/runs/" + phase + "-" + id
+  let workspace = job + "/work"
+  let result = job + "/answer.json"
+  if @fs.exists(result) {
+    guard read(job + "/packet.json") is { "request_text": String(saved), .. } &&
+      saved == request else {
+      fail("Changed request " + job)
+    }
+    let saved_result = read(result)
+    if saved_result is { "status": "invalid", .. } {
+      return
+    }
+    guard saved_result is { "status": "ok", "answer": answer, .. } &&
+      choice(answer, task, history, latest) is Some((_, _, summary)) else {
+      fail("Bad saved answer " + job)
+    }
+    ignore(self.record(id, "choice-" + phase, summary))
+    return
+  }
+  if @fs.exists(job + "/started") {
+    println("Unresolved attempt, not rerunning " + job)
+    return
+  }
+  @fs.mkdir(workspace + "/input", recursive=true)
+  @fs.mkdir(workspace + "/skills/oneoff", recursive=true)
+  @fs.write_file(
+    workspace + "/skills/oneoff/SKILL.md",
+    "Use only the supplied facts. No external actions.",
+  )
+  save(workspace + "/input/notes.json", context)
+  save(workspace + "/moonclaw.jobs.json", profile())
+  let key = "observation"
+  let output = workspace +
+    "/.moonsuite/products/moonclaw/jobs/run-oneoff-" +
+    key
+  @fs.mkdir(output + "/.moonsuite", recursive=true)
+  save(output + "/.moonsuite/suite-status.json", self.route)
+  let packet = job + "/packet.json"
+  save(packet, {
+    "packet_id": key,
+    "title": "Observation",
+    "summary": "Independent inquiry",
+    "request_text": request,
+    "profile": "blind",
+    "output_contract": "One JSON object",
+    "context_pages": ["input/notes.json"],
+    "skill_paths": ["skills/oneoff/SKILL.md"],
+    "notes": [],
+    "tags": [],
+    "metadata": {},
+  })
+  @fs.write_file(job + "/started", "1", create_mode=CreateNew)
+  let run = @shell.Cmd(
+    self.claw,
+    [
+      "proposal",
+      "oneoff",
+      // MoonClaw copies this argument to the model's step metadata twice.
+      "packet.json",
+      "--json",
+      "--home",
+      self.home,
+      "--cwd",
+      workspace,
+      "--store-home",
+      job + "/store",
+    ],
+    cwd=job,
+  ).output(max_output_bytes=4194304)
+  @fs.write_file(
+    job + "/provider.log",
+    run.stdout() + run.stderr(),
+    permission=0o600,
+  )
+  run.check()
+  let log = @fs.read_file(job + "/provider.log").text()
+  let mut prompts = 0
+  for line in log.split("\n") {
+    if (@json.parse(line.to_owned()) catch { _ => Json::null() })
+      is {
+        "event": {
+          "desc": { "msg": "UserMessage", "content": String(message), .. },
+          ..
+        },
+        ..
+      } {
+      guard message.has_prefix(request) &&
+        !message.contains(self.root) &&
+        !message.contains(phase + "-" + id) else {
+        fail("Exposed sample name in " + job)
+      }
+      prompts += 1
+    }
+  }
+  guard prompts == 1 else { fail("Missing unique model prompt " + job) }
+  let receipts = read(
+    job + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json",
+  )
+  guard receipts
+    is {
+      "runs": [{ "id": "run-oneoff-observation", "status": "Succeeded", .. }],
+      ..
+    } &&
+    read(output + "/result.json") is { "model": String(model), .. } else {
+    fail("Missing successful run " + job)
+  }
+  let raw = @fs.read_file(output + "/report.md").text().trim().to_owned()
+  let answer = @json.parse(raw) catch { _ => Json::null() }
+  guard choice(answer, task, history, latest) is Some((pick, _, summary)) else {
+    save(result, {
+      "book": id,
+      "phase": phase,
+      "model": model,
+      "status": "invalid",
+      "raw": raw,
+    })
+    println(phase + " " + id + " invalid")
+    return
+  }
+  save(result, {
+    "book": id,
+    "phase": phase,
+    "model": model,
+    "answer": answer,
+    "status": "ok",
+  })
+  ignore(self.record(id, "choice-" + phase, summary))
+  println(phase + " " + id + " " + pick)
+}
+
+///|
+fn rounds(replicate : Bool) -> Array[String] {
+  let phases = [
+    "baseline", "memory", "restart", "counter", "withdrawn", "open", "open_memory",
+  ]
+  if replicate {
+    phases.push("open_replication")
+  }
+  phases
+}
+
+///|
+/// Recompute choices offline. Validate each citation against the information
+/// visible in that condition, including the two no-history controls.
+fn verify(fixture : Json, rows : Json) -> Unit raise {
+  guard fixture
+    is {
+      "histories": Array(histories),
+      "question": String(original),
+      "open_question": String(open),
+      "followup": String(update),
+      ..
+    } &&
+    histories.length() == 5 &&
+    rows is Array(samples) &&
+    (samples.length() == 35 || samples.length() == 40) else {
+    fail("Incomplete trial")
+  }
+  let mut model = ""
+  for i, phase in rounds(samples.length() == 40) {
+    let mut matches = 0
+    let mut cited = 0
+    let mut picks = ""
+    for j, history in histories {
+      let sample = samples[i * 5 + j]
+      if sample
+        is {
+          "status": "unresolved",
+          "book": String(book),
+          "phase": String(stage),
+          ..
+        } &&
+        book == "u" + (j + 1).to_string() &&
+        stage == phase {
+        picks += "?"
+        continue
+      }
+      guard history
+        is {
+          "book": String(id),
+          "past": String(past),
+          "predicted": String(expected),
+          ..
+        } &&
+        sample
+        is {
+          "book": String(book),
+          "phase": String(stage),
+          "model": String(name),
+          ..
+        } &&
+        id == book &&
+        stage == phase &&
+        (model == "" || model == name) else {
+        fail("Mismatched sample " + phase)
+      }
+      model = name
+      if sample is { "status": "invalid", .. } {
+        picks += "×"
+        continue
+      }
+      let task = if phase.has_prefix("open") { open } else { original }
+      let prior = if with_history(phase) { past } else { "" }
+      let latest = if phase == "counter" { update } else { "" }
+      guard sample is { "status": "ok", "answer": answer, .. } &&
+        choice(answer, task, prior, latest) is Some((pick, quote, _)) else {
+        fail("Bad evidence " + phase + "-" + id)
+      }
+      picks += pick
+      if pick == expected {
+        matches += 1
+      }
+      if prior.contains(quote) && !task.contains(quote) {
+        cited += 1
+      }
+    }
+    println("\{phase}  \{picks}  predicted=\{matches}  past_quotes=\{cited}")
+  }
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  let repo = @fs.realpath(".")
+  let data = @fs.read_file(repo + "/docs/project/individuation-inputs.json").text()
+  if args.contains("--verify") {
+    verify(
+      @json.parse(data),
+      read(repo + "/docs/project/individuation-results.json"),
+    )
+    return
+  }
+  guard args.contains("--live") &&
+    @env.get_env_var("MOONTOWN_DISCOVERY_HOME") is Some(home) else {
+    fail("Set MOONTOWN_DISCOVERY_HOME and pass --live to start a paid trial")
+  }
+  let continuing = args.contains("--resume")
+  let root = if continuing {
+    @fs.realpath(args.last().unwrap())
+  } else {
+    @fs.realpath(@fs.tmpdir(prefix="town-blind-"))
+  }
+  if !continuing {
+    @fs.mkdir(root + "/books")
+    @fs.write_file(root + "/inputs.json", data, create_mode=CreateNew)
+  }
+  guard @fs.read_file(root + "/inputs.json").text() == data else {
+    fail("Trial input changed")
+  }
+  guard read(home + "/.moonsuite/suite-status.json")
+    is { "service": "moongate", "manifest": { "baseUrl": String(url), .. }, .. } else {
+    fail("MoonGate discovery unavailable")
+  }
+  let trial : Trial = {
+    root,
+    home,
+    fixture: @json.parse(data),
+    book: repo +
+    "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe",
+    claw: repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe",
+    route: {
+      "service": "moongate",
+      "contract": "moon.suite.status.v2",
+      "manifest": {
+        "service": "moongate",
+        "contract": "moon.suite.service.v1",
+        "baseUrl": url,
+      },
+    },
+  }
+  println(root)
+  let phases = rounds(
+    args.contains("--replicate-open") ||
+    (
+      continuing &&
+      @fs.readdir(root + "/runs").any(name => {
+        name.has_prefix("open_replication-")
+      })
+    ),
+  )
+  for i, phase in phases {
+    if i >= 2 && !continuing {
+      break
+    }
+    for start in [0, 3] {
+      let errors : Array[String] = []
+      @async.with_task_group(group => {
+        for j in start..<(if start == 0 { 3 } else { 5 }) {
+          let slot = (j + 2 * i) % 5
+          group.spawn_bg(() => {
+            // One missing receipt must not cancel paid siblings in flight.
+            trial.sample(phase, slot) catch {
+              err => errors.push(err.to_string())
+            }
+          })
+        }
+      })
+      if errors.length() > 0 {
+        fail(errors.join("\n"))
+      }
+    }
+  }
+  if !continuing {
+    println("Restart the harness with --live --resume " + root)
+  } else {
+    let rows : Array[Json] = []
+    for phase in phases {
+      for index in 1..<=5 {
+        let path = root + "/runs/\{phase}-u\{index}/answer.json"
+        if @fs.exists(path) {
+          rows.push(read(path))
+        } else {
+          rows.push({
+            "book": "u\{index}",
+            "phase": phase,
+            "status": "unresolved",
+          })
+        }
+      }
+    }
+    let results = ToJson::to_json(rows)
+    verify(trial.fixture, results)
+    save(root + "/results.json", results)
+  }
+}

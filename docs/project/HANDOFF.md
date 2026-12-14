@@ -1,5 +1,21 @@
 # MoonTown handoff notes
 
+## 2026-12-14 · Personal inquiry
+
+- [Phase 4 runbook and controlled trials](learning-trial.md). A short history alone still yielded five near-identical questions. Preserve an untested interest separately from the latest explanation. Keep material from private logs out of circle grants and peer jobs. A new receipt may advance its own parent only.
+- MoonClaw rejects a one-off with no context pages before model execution. Attach the fresh observation only. MoonBit's generic JSON encoding of a present option produces an array. Encode a parent ID explicitly as a string or null in CLI results.
+
+## 2026-12-14 · Anonymous Book experiments
+
+- [Individuation trial](individuation-test.md). MoonClaw includes the packet path in the actual prompt. Use an identical relative path per isolated job and compare the emitted messages. Replaying one observation does not establish a learned preference.
+- MoonBook normalizes underscores in event filenames. Match the exact stored result ID, owner and content, excluding the latest alias. A failed receipt check should not cancel independent in-flight siblings. Keep unresolved attempts visible without resubmission.
+
+## 2026-12-14 · Unpaired Book discovery
+
+- [Circle runbook and experiment](discovery-circle.md). A paired grant names only one other Book. Opening a circle preserves settled work and enrolls nobody. Each member explicitly shares one small raw page with present and future participants in this local audience. Check the catalog binding, expiry and frozen revision again before launching and writing.
+- MoonClaw's default analysis system prompt requests normal prose. A conflicting JSON request in the user prompt produced one rejected response in the live trial. The circle profile now sets its own system prompt. Keep exact quote checks and a separate invalid stage. Do not automatically retry or accept prose.
+- The same three sources can attract several initiators. Deduplicate identical independent readings and keep the link from each initiator. A frequent source can also crowd out alternative directions. The optional comparison drops a single shared source on a fresh change with spare budget. It cannot trigger another round.
+
 ## 2026-12-14 · Discovery across two Books
 
 - [Discovery runbook and live test](headless-discovery.md). The headless CLI accepts a native `wiki init` directory with both TOML markers and a wiki index. The service registration default still checks `book.json`. Register the physical root and use the same canonical path in the sharing grant.

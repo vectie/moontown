@@ -1,0 +1,300 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn read(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text())
+}
+
+///|
+/// Read receipts in place. No external jobs and no disclosure of provider
+/// logs, credentials or local paths in the export.
+async fn collect(tmp : String, count : Int32, data : Json) -> Json {
+  guard data is { "histories": Array(histories), "common": Array(common), .. } else {
+    fail("Protocol")
+  }
+  let root = tmp + "/.moonsuite/products/moontown/discovery"
+  guard read(root + "/journal.json") is { "work": Array(work), .. } &&
+    work.length() == count * 5 else {
+    fail("Incomplete run")
+  }
+  let rounds : Array[Json] = []
+  for n in 0..<count {
+    guard read(tmp + "/round-\{n}.json") is Array(items) else { fail("Round") }
+    let rows : Array[Json] = []
+    for i, raw in items {
+      // Early trial snapshots used the generic Option encoder for the link.
+      if raw is Object(fields) && fields.get("parent") is Some([String(key)]) {
+        fields["parent"] = Json::string(key)
+      }
+      let item = raw
+      guard item
+        is {
+          "key": String(key),
+          "book_id": String(id),
+          "evidence_id": String(ev),
+          "reflection": reflection,
+          "parent": parent,
+          ..
+        } &&
+        work
+        .iter()
+        .any(w => {
+          let link = if w is { "parent": p, .. } { p } else { Json::null() }
+          w
+          is {
+            "key": String(k),
+            "receiver": String(owner),
+            "receipt": String(e),
+            "stage": "review",
+            "mode": "learn",
+            "attempts": 1,
+            ..
+          } &&
+          k == key &&
+          id == owner &&
+          ev == e &&
+          link == parent
+        }) else {
+        fail("No verified reading at \{tmp} / \{n}")
+      }
+      let dir = root + "/" + key
+      let run = "run-oneoff-" + key
+      let job = dir + "/workspace/.moonsuite/products/moonclaw/jobs/" + run
+      guard read(
+          dir + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json",
+        )
+        is {
+          "runs": [
+            {
+              "id": String(r),
+              "attempt": 1,
+              "status": "Succeeded",
+              "started_at": Number(start, ..),
+              "finished_at": Number(end, ..),
+              ..
+            },
+          ],
+          ..
+        } &&
+        r == run &&
+        read(job + "/result.json") is { "model": String(model), .. } &&
+        read(job + "/report.md") == reflection &&
+        read(dir + "/packet.json") is { "request_text": String(prompt), .. } else {
+        fail("Missing successful oneoff")
+      }
+      let log = @fs.read_file(dir + "/worker.stdout").text()
+      guard histories[i] is Array(own) else { fail("Personal history") }
+      let expected = if count == 1 {
+        common[0]
+      } else if n < 2 {
+        own[n]
+      } else {
+        common[n - 2]
+      }
+      guard expected is String(fresh) &&
+        prompt.contains(fresh) &&
+        @fs.read_file(job + "/input/fresh.txt").text() == fresh else {
+        fail("Wrong new observation")
+      }
+      for j, history in histories {
+        if history is Array(lines) && (j != i || count == 1) {
+          for line in lines {
+            if line is String(s) && prompt.contains(s) {
+              fail("Foreign record")
+            }
+          }
+        }
+      }
+      let mut requests = 0
+      let mut responses = 0
+      for line in log.split("\n") {
+        guard (@json.parse(line.to_owned()) catch { _ => Json::null() })
+          is { "event": { "desc": desc, .. }, .. } else {
+          continue
+        }
+        match desc {
+          { "msg": "AssistantMessage", "content": String(answer), .. } => {
+            guard @json.parse(answer) == reflection else {
+              fail("Assistant mismatch")
+            }
+            responses += 1
+          }
+          { "msg": "UserMessage", "content": String(message), .. } => {
+            guard message.has_prefix(prompt) &&
+              !message.contains("UNSHARED-") &&
+              !message.contains("assessment") &&
+              !message.contains("/books/") else {
+              fail("Unexpected model context")
+            }
+            requests += 1
+          }
+          _ => ()
+        }
+      }
+      let events = tmp + "/books/" + id + "/events"
+      let hits = @fs.readdir(events).filter(name => name.contains(key))
+      guard requests == 1 &&
+        responses == 1 &&
+        hits.length() == 1 &&
+        read(events + "/" + hits[0])
+        is {
+          "book_id": String(owner),
+          "result_id": String(result),
+          "evidence_id": String(receipt),
+          "accepted": false,
+          "requires_review": true,
+          "notify_town": false,
+          "summary": String(summary),
+          ..
+        } &&
+        owner == id &&
+        key == result &&
+        ev == receipt &&
+        reflection is { "question": String(q), .. } &&
+        summary.contains(q) else {
+        fail("Provider or Book receipt mismatch")
+      }
+      rows.push({ "reading": item, "model": model, "duration_ms": end - start })
+    }
+    rounds.push(ToJson::to_json(rows))
+  }
+  ToJson::to_json(rounds)
+}
+
+///|
+fn verify(data : Json, samples : Json) -> Unit raise {
+  guard samples is Array(groups) &&
+    groups.length() == 5 &&
+    data is { "common": Array(common), "histories": Array(past), .. } else {
+    fail("Unexpected inputs")
+  }
+  let keys : Set[String] = Set([])
+  for group, value in groups {
+    let control = group == 0 || group == 2
+    guard value is Array(rounds) &&
+      rounds.length() == (if control { 1 } else if group == 4 { 6 } else { 5 }) else {
+      fail("Missing round")
+    }
+    let heads : Map[String, Json] = Map([])
+    let focuses : Map[String, Json] = Map([])
+    for n, rows in rounds {
+      guard rows is Array(items) && items.length() == 5 else {
+        fail("Missing reading")
+      }
+      for i, row in items {
+        let id = "u" + (i + 1).to_string()
+        guard past[i] is Array(history) else { fail("Inputs") }
+        let input = if control {
+          common[0]
+        } else if n < 2 {
+          history[n]
+        } else {
+          common[n - 2]
+        }
+        guard input is String(fresh) &&
+          row
+          is {
+            "reading": {
+              "key": String(key),
+              "book_id": String(owner),
+              "parent": parent,
+              "reflection": {
+                "verdict": String(verdict),
+                "quote": String(quote),
+                "question": String(question),
+                ..
+              },
+              ..
+            },
+            "duration_ms": Number(ms, ..),
+            "model": String(model),
+            ..
+          } &&
+          id == owner &&
+          !keys.contains(key) &&
+          parent == heads.get(id).unwrap_or(Json::null()) &&
+          model == "moongate/gpt-6.2-sol" &&
+          ms > 0 &&
+          !question.is_empty() &&
+          quote.length() >= 2 &&
+          fresh.contains(quote) &&
+          (n == 0) == (verdict == "first") else {
+          fail(
+            "Bad owner, parent or evidence at group \{group} round \{n} / \{id}",
+          )
+        }
+        heads[id] = Json::string(key)
+        if group == 4 {
+          guard row
+            is {
+              "reading": {
+                "focus": focus,
+                "reflection": { "interest": String(interest), .. },
+                ..
+              },
+              ..
+            } else {
+            fail("Missing research interest")
+          }
+          if verdict != "open" {
+            focuses[id] = { "origin": key, "relation": interest }
+          }
+          guard focuses.get(id) == Some(focus) else {
+            fail("Lost interest on restart")
+          }
+        }
+        keys.insert(key)
+      }
+    }
+  }
+  println(
+    "\{keys.length()} unique readings across 5 suites · owner, fresh quotes, interests and parent chains verified",
+  )
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  let data = read("docs/project/learning-trial-inputs.json")
+  guard data is { "common": Array(common), .. } &&
+    read("docs/project/learning-countercheck.json")
+    is { "observation": String(note), .. } else {
+    fail("Inputs")
+  }
+  common.push(Json::string(note))
+  let path = "docs/project/learning-trial-results.json"
+  if args.contains("--collect") {
+    let groups : Array[Json] = []
+    guard args.length() >= 6 else { fail("Expected five suite roots") }
+    for i in 0..<5 {
+      groups.push(
+        collect(
+          args[args.length() - 5 + i],
+          if i == 0 || i == 2 {
+            1
+          } else if i == 4 {
+            6
+          } else {
+            5
+          },
+          data,
+        ),
+      )
+    }
+    let results = ToJson::to_json(groups)
+    verify(data, results)
+    @fs.write_file(
+      path,
+      results.stringify(indent=2) + "\n",
+      create_mode=CreateNew,
+    )
+  } else {
+    verify(data, read(path))
+  }
+}

@@ -3,7 +3,10 @@ async fn load(root : String) -> Journal {
   let journal : Journal = @json.from_json(
     @json.parse(@fs.read_file(root + "/journal.json").text()),
   )
-  guard journal.last.length() == 2 else { fail("Invalid discovery baseline") }
+  guard journal.last.length() == journal.keepers.length() &&
+    (journal.circle is Some(_) || journal.last.length() == 2) else {
+    fail("Invalid discovery baseline")
+  }
   journal
 }
 
@@ -37,15 +40,38 @@ async fn enable(
   let lock = lock_dir(root)
   defer lock.close()
   defer lock.unlock()
-  guard !@fs.exists(root + "/journal.json") else {
-    fail("Discovery already configured")
-  }
   guard limit >= 1 && limit <= 128 else {
     fail("Choose a run budget from 1 to 128")
   }
-  let inputs = observe(keepers, catalog)
+  // Opening a circle does not upgrade a pair's previous sharing consent.
+  // Keep the completed history accessible without enrolling either party.
+  if @fs.exists(root + "/journal.json") {
+    let previous = load(root)
+    guard keepers.is_empty() &&
+      previous.circle is None &&
+      previous.work
+      .iter()
+      .all(w => !["queued", "running", "writing", "uncertain"].contains(w.stage)) else {
+      fail("Discovery already configured or work still pending")
+    }
+    save(root, {
+      ..previous,
+      keepers: [],
+      last: [],
+      circle: Some({}),
+      limit: previous.work.length() + limit,
+    })
+    return
+  }
+  let inputs = if keepers.is_empty() { [] } else { observe(keepers, catalog) }
   save(root, {
     keepers,
+    learners: None,
+    circle: if keepers.is_empty() {
+      Some({})
+    } else {
+      None
+    },
     limit,
     paused: false,
     last: inputs.map(o => o.sha256),
@@ -68,7 +94,6 @@ async fn schedule(
     if state.work.iter().any(w => w.key == key) {
       continue
     }
-    let dir = root + "/" + key
     let mode = if inquiry.observations.length() == 1 { "local" } else { "peer" }
     // Old questions can provide context only after independent evidence
     // has opened this branch. They never enter the trigger or identity.
@@ -87,16 +112,7 @@ async fn schedule(
         break
       }
     }
-    prepare(dir, key, inquiry, prior)
-    state.work.push({
-      key,
-      receiver: inquiry.receiver,
-      mode,
-      attempts: 0,
-      stage: "queued",
-      pid: 0,
-      receipt: "",
-    })
+    ignore(enqueue(root, state, inquiry, mode, prior~))
   }
   for i, hash in hashes {
     state.last[i] = hash
@@ -122,17 +138,47 @@ async fn tick(root : String, catalog : String) -> Array[String] {
     }) {
     return []
   }
-  let current = observe(state.keepers, catalog)
+  let current = if state.circle is Some(_) {
+    board(state, catalog).pages
+  } else {
+    observe(state.keepers, catalog)
+  }
+  let personal = experiences(state, catalog)
   if admitting {
-    schedule(root, state, current)
+    schedule_learning(root, state, personal)
+    if state.circle is Some(_) {
+      schedule_circle(root, state, current)
+    } else {
+      schedule(root, state, current)
+    }
   }
   let changes = []
-  for i, item in state.work {
+  let mut reading = state.work.filter(w => w.stage == "running").length()
+  for i in 0..<state.work.length() {
+    let item = state.work[i]
     let dir = root + "/" + item.key
     let mut next = item
+    if state.circle is Some(_) &&
+      ["queued", "running"].contains(item.stage) &&
+      !authorized(dir, state, item, current, personal) {
+      state.work[i] = {
+        ..item,
+        stage: "superseded",
+        receipt: "Changed or withdrawn evidence",
+      }
+      save(root, state)
+      changes.push(item.key + " superseded")
+      continue
+    }
     match item.stage {
       "queued" => {
-        if state.paused || i >= state.limit {
+        // A stalled private reading must not prevent other Books from
+        // thinking. Keep one launch per tick, at most three independent
+        // readers, and preserve the existing serial collaboration path.
+        if state.paused ||
+          i >= state.limit ||
+          reading >= 3 ||
+          (reading > 0 && item.mode != "learn") {
           continue
         }
         next = launch(dir, item)
@@ -142,10 +188,26 @@ async fn tick(root : String, catalog : String) -> Array[String] {
       _ => continue
     }
     if next.stage == "writing" || next.stage == "uncertain" {
-      guard state.keepers.iter().find_first(k => k.book_id == next.receiver)
-        is Some(target) else {
-        fail("Unknown receiver")
+      if state.circle is Some(_) &&
+        !authorized(dir, state, item, current, personal) {
+        // A write already in progress may have committed. Never submit
+        // again, and never invite another peer after revocation.
+        if item.stage != "uncertain" {
+          state.work[i] = {
+            ..item,
+            stage: "uncertain",
+            receipt: "Grant changed during write",
+          }
+          save(root, state)
+        }
+        continue
       }
+      let destination = if item.mode == "learn" {
+        state.learners.unwrap().get(item.receiver).map(l => l.grant)
+      } else {
+        state.keepers.iter().find_first(k => k.book_id == next.receiver)
+      }
+      guard destination is Some(target) else { fail("Unknown receiver") }
       if item.stage == "running" {
         state.work[i] = next
         save(root, state)
@@ -157,13 +219,26 @@ async fn tick(root : String, catalog : String) -> Array[String] {
         recover=item.stage != "running",
       )
     }
+    if next.stage == "review" && next.mode == "seek" {
+      next = { ..next, response: Some(challenge(root, state, next)), }
+    }
+    if next.stage == "review" && next.mode == "learn" {
+      let learners = state.learners.unwrap()
+      let learner = learners[next.receiver]
+      // A late receipt cannot roll back a newer observation.
+      learners[next.receiver] = learner.advance(next, read_reflection(dir))
+    }
     if next != item {
       state.work[i] = next
       save(root, state)
       changes.push(next.key + " " + next.receiver + " " + next.stage)
     }
     if next.stage == "running" {
-      break
+      if item.stage == "queued" || item.mode != "learn" {
+        break
+      }
+    } else if item.stage == "running" {
+      reading -= 1
     }
   }
   changes
@@ -189,12 +264,53 @@ pub async fn command(args : Array[String]) -> String {
   let snapshot = @storage.default_snapshot_path()
   let root = @storage.artifact_for_snapshot(snapshot, "discovery")
   match args {
-    ["enable", file, amount] => {
+    ["learn", ..] | ["unlearn", ..] =>
+      learning_command(root, @moonbook.default_catalog_path(), args)
+    ["interests"] => {
+      let journal = load(root)
+      interests(
+        root,
+        journal,
+        experiences(journal, @moonbook.default_catalog_path()),
+      ).stringify(indent=2)
+    }
+    ["open", amount] => {
       guard @fs.exists(snapshot) else { fail("Initialize headless first") }
       enable(
         root,
         @moonbook.default_catalog_path(),
-        @json.from_json(@json.parse(@fs.read_file(file).text())),
+        [],
+        @json.from_json(@json.parse(amount)),
+      )
+      "Discovery circle opened"
+    }
+    ["join", ..] | ["leave", ..] => {
+      guard args.length() >= 2 else { fail("Specify a registered Book") }
+      membership(root, @moonbook.default_catalog_path(), args)
+      "Updated discovery membership for " + args[1]
+    }
+    ["members"] => {
+      let state = load(root)
+      let current = board(state, @moonbook.default_catalog_path())
+      let response : Json = {
+        "active": current.pages.map(o => o.book_id),
+        "unavailable": current.unavailable,
+      }
+      response.stringify()
+    }
+    ["findings"] => findings(root, load(root)).stringify(indent=2)
+    ["enable", file, amount] => {
+      guard @fs.exists(snapshot) else { fail("Initialize headless first") }
+      let pair : Array[Keeper] = @json.from_json(
+        @json.parse(@fs.read_file(file).text()),
+      )
+      guard pair.length() == 2 else {
+        fail("Specify exactly two paired grants or open a circle")
+      }
+      enable(
+        root,
+        @moonbook.default_catalog_path(),
+        pair,
         @json.from_json(@json.parse(amount)),
       )
       "Discovery baseline saved"
@@ -236,7 +352,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Usage: discovery enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
+        "Usage: discovery open <total-runs> | learn <book-id> <raw/log> [until-ms] | unlearn <book-id> | interests | join <book-id> <raw/page> [until-ms] | leave <book-id> | members | findings | enable <pair.json> <total-runs> | status | show <key> | pause | resume | budget <total-runs> | cancel <queued-key>",
       )
   }
 }
