@@ -98,7 +98,20 @@ async fn trial(home : String, tmp : String) -> Unit {
       ignore(run(["discovery", "budget", (work.length() + 15).to_string()]))
     }
     let panel = if second { "/second.json" } else { "/panel.json" }
-    let args = ["discovery", "research", "start", "u2", tmp + panel, "384", "4"]
+    let allowance = if @env.args().contains("--moonfish") {
+      "288"
+    } else {
+      "384"
+    }
+    let args = [
+      "discovery",
+      "research",
+      "start",
+      "u2",
+      tmp + panel,
+      allowance,
+      "4",
+    ]
     if project {
       args.push("--moonproj")
     }

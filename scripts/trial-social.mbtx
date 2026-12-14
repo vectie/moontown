@@ -25,30 +25,43 @@ async fn main {
     "/../moonbook/_build/native/debug/build/vectie/moonbook/cmd/main/main.exe"
   let claw = repo + "/../moonclaw/_build/native/debug/build/cmd/main/main.exe"
   let docs = repo + "/docs/project/"
-  let data = @fs.read_file(docs + "social-trial-inputs.json").text()
+  let fish = @env.get_env_var("MOONTOWN_FISH_INPUTS")
+  let data = @fs.read_file(fish.unwrap_or(docs + "social-trial-inputs.json")).text()
   let inputs : Map[String, Array[String]] = @json.from_json(@json.parse(data))
-  guard @json.parse(@fs.read_file(docs + "learning-trial-results.json").text())
-    is Array(trials) &&
-    trials[4] is Array(rounds) &&
-    rounds[3] is Array(readings) else {
-    fail("Phase 4 results")
-  }
   let ids = ["u2", "u3", "u5"]
   let interests : Map[String, String] = Map([])
-  for entry in readings {
-    guard entry
-      is {
-        "reading": {
-          "book_id": String(id),
-          "reflection": { "question": String(q), .. },
-          ..
-        },
-        ..
-      } else {
-      fail("Reading")
+  if fish is Some(_) {
+    guard !args.contains("--probe") &&
+      ids.iter().all(id => inputs.get(id) is Some([_, _, _])) else {
+      fail("Expected three MoonFish windows")
     }
-    if ids.contains(id) {
-      interests[id] = q
+    for id in ids {
+      interests[id] = "沪市跨境ETF日内做多，哪些可观测条件在计入交易成本后仍值得复验？"
+    }
+  } else {
+    guard @json.parse(
+        @fs.read_file(docs + "learning-trial-results.json").text(),
+      )
+      is Array(trials) &&
+      trials[4] is Array(rounds) &&
+      rounds[3] is Array(readings) else {
+      fail("Phase 4 results")
+    }
+    for entry in readings {
+      guard entry
+        is {
+          "reading": {
+            "book_id": String(id),
+            "reflection": { "question": String(q), .. },
+            ..
+          },
+          ..
+        } else {
+        fail("Reading")
+      }
+      if ids.contains(id) {
+        interests[id] = q
+      }
     }
   }
   let protocol = ToJson::to_json(interests).stringify() + "\n" + data
@@ -82,7 +95,11 @@ async fn main {
         "book_id": id,
         "workspace_root": path,
         "title": id,
-        "purpose": "Neighborhood observations",
+        "purpose": if fish is Some(_) {
+          "MoonFish historical research"
+        } else {
+          "Neighborhood observations"
+        },
       }
       @fs.write_file(tmp + "/" + id + ".json", entry.stringify())
       ignore(run(["headless", "book", "register", tmp + "/" + id + ".json"]))

@@ -1,0 +1,356 @@
+{
+  "run": "phase9-moonfish-20261215",
+  "input": {
+    "input": "eec77f9565253b24b2a8448953cc05d7ecdecd205d68c09eadd2c81516665101",
+    "panel": "6652e98a717e7aa681ecee9fb83c80d1a26274a4ead4db193e61fd01f75e77a4",
+    "prelude_days": 76,
+    "discovery_days": 288,
+    "from": "2024-09-20",
+    "through": "2025-11-28"
+  },
+  "traces": [
+    {
+      "dataset": "bdd5c3d850d7294c0ab1a3ec38ca1bd7d8ae2e98bb7cae35c0438fc5c76c0bf0",
+      "target": "Qwen4-35B-A3B",
+      "prompts": 15,
+      "checks": 9,
+      "loss": 0,
+      "reward": 0,
+      "replications": 0,
+      "policy_rollouts": 0
+    },
+    {
+      "dataset": "a1f914711fdaa6d5ef65cdc1071658e6055f0018cdcdbde3799b18ecfad208e6",
+      "target": "Qwen4-35B-A3B",
+      "prompts": 15,
+      "checks": 12,
+      "loss": 0,
+      "reward": 1,
+      "replications": 0,
+      "policy_rollouts": 0
+    }
+  ],
+  "selection_digest": "02c7f5ca76d929f54f348049b725899ccb14028ecbc829bee8f53c99702ce196",
+  "selection": {
+    "schema": "moonfish.selection.v1",
+    "panel": "6652e98a717e7aa681ecee9fb83c80d1a26274a4ead4db193e61fd01f75e77a4",
+    "evidence": [
+      "bdd5c3d850d7294c0ab1a3ec38ca1bd7d8ae2e98bb7cae35c0438fc5c76c0bf0",
+      "a1f914711fdaa6d5ef65cdc1071658e6055f0018cdcdbde3799b18ecfad208e6"
+    ],
+    "arm": 2,
+    "qualified": false,
+    "tested": [
+      {
+        "arm": 0,
+        "discovery": {
+          "days": 288,
+          "trades": 127,
+          "wins": 60,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -16.406736839051206,
+          "stress_pct": -26.394957106958085,
+          "drawdown_pct": 19.964799691173763
+        },
+        "validation": {
+          "days": 118,
+          "trades": 50,
+          "wins": 18,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -7.206896623005954,
+          "stress_pct": -11.741405495327118,
+          "drawdown_pct": 8.058484141399024
+        },
+        "qualified": false
+      },
+      {
+        "arm": 1,
+        "discovery": {
+          "days": 288,
+          "trades": 134,
+          "wins": 50,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -22.530803065784212,
+          "stress_pct": -32.26853570503042,
+          "drawdown_pct": 30.579896596120637
+        },
+        "validation": {
+          "days": 118,
+          "trades": 63,
+          "wins": 20,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -11.972117321671938,
+          "stress_pct": -17.36005154517106,
+          "drawdown_pct": 12.745923213176159
+        },
+        "qualified": false
+      },
+      {
+        "arm": 2,
+        "discovery": {
+          "days": 288,
+          "trades": 82,
+          "wins": 44,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -0.6524010853893203,
+          "stress_pct": -8.478528036730527,
+          "drawdown_pct": 5.263517246673366
+        },
+        "validation": {
+          "days": 118,
+          "trades": 22,
+          "wins": 7,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -5.279946022380955,
+          "stress_pct": -7.347148402921178,
+          "drawdown_pct": 5.593818972252251
+        },
+        "qualified": false
+      },
+      {
+        "arm": 3,
+        "discovery": {
+          "days": 288,
+          "trades": 84,
+          "wins": 27,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -19.30860134376943,
+          "stress_pct": -25.82917943213261,
+          "drawdown_pct": 23.760015135812516
+        },
+        "validation": {
+          "days": 118,
+          "trades": 39,
+          "wins": 12,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -7.685393591598089,
+          "stress_pct": -11.225272312235546,
+          "drawdown_pct": 9.658418457484952
+        },
+        "qualified": false
+      },
+      {
+        "arm": 5,
+        "discovery": {
+          "days": 288,
+          "trades": 134,
+          "wins": 47,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -35.02647817055813,
+          "stress_pct": -43.2036071060992,
+          "drawdown_pct": 38.023087471774865
+        },
+        "validation": {
+          "days": 118,
+          "trades": 63,
+          "wins": 23,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -13.617199021630832,
+          "stress_pct": -18.906025057545506,
+          "drawdown_pct": 14.293138472959066
+        },
+        "qualified": false
+      },
+      {
+        "arm": 7,
+        "discovery": {
+          "days": 288,
+          "trades": 84,
+          "wins": 29,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -29.440004465280012,
+          "stress_pct": -35.15066202311188,
+          "drawdown_pct": 31.869967345932647
+        },
+        "validation": {
+          "days": 118,
+          "trades": 39,
+          "wins": 15,
+          "absent": 0,
+          "unresolved": [],
+          "net_pct": -8.79614819165172,
+          "stress_pct": -12.29453379236829,
+          "drawdown_pct": 9.941488336331794
+        },
+        "qualified": false
+      }
+    ],
+    "validation_from": "2025-12-01",
+    "validation_to": "2026-05-29",
+    "holdout_from": "2026-06-01",
+    "round_trip_bp": [
+      10,
+      20
+    ],
+    "primary_input": "eec77f9565253b24b2a8448953cc05d7ecdecd205d68c09eadd2c81516665101",
+    "cross_input": "1e7931aa72d495b1702cff347f93ed5a10bed68cb86a5679f8f656c8b059184f"
+  },
+  "evaluation": {
+    "selection": "02c7f5ca76d929f54f348049b725899ccb14028ecbc829bee8f53c99702ce196",
+    "primary_input": "eec77f9565253b24b2a8448953cc05d7ecdecd205d68c09eadd2c81516665101",
+    "cross_input": "1e7931aa72d495b1702cff347f93ed5a10bed68cb86a5679f8f656c8b059184f",
+    "result": {
+      "from": "2026-06-01",
+      "through": "2026-12-02",
+      "arm": 2,
+      "validation_pass": false,
+      "holdout_screen_pass": false,
+      "513130": {
+        "days": 126,
+        "trades": 42,
+        "wins": 16,
+        "absent": 0,
+        "unresolved": [],
+        "net_pct": -6.893084653309689,
+        "stress_pct": -10.731066759811947,
+        "drawdown_pct": 10.657307443038476
+      },
+      "513100": {
+        "days": 126,
+        "trades": 5,
+        "wins": 0,
+        "absent": 92,
+        "unresolved": [],
+        "net_pct": -2.7668989426781643,
+        "stress_pct": -3.25482139858857,
+        "drawdown_pct": 2.7668989426781643
+      },
+      "unconditional_1030_1330": {
+        "days": 126,
+        "trades": 126,
+        "wins": 44,
+        "absent": 0,
+        "unresolved": [],
+        "net_pct": -21.266221498234295,
+        "stress_pct": -30.608450620879967,
+        "drawdown_pct": 24.46513746565294
+      },
+      "windows": [
+        {
+          "from": "2026-06-01",
+          "through": "2026-07-29",
+          "result": {
+            "days": 42,
+            "trades": 21,
+            "wins": 7,
+            "absent": 0,
+            "unresolved": [],
+            "net_pct": -7.6016038659120095,
+            "stress_pct": -9.529956298149001,
+            "drawdown_pct": 8.340131798642158
+          }
+        },
+        {
+          "from": "2026-07-30",
+          "through": "2026-09-28",
+          "result": {
+            "days": 42,
+            "trades": 11,
+            "wins": 4,
+            "absent": 0,
+            "unresolved": [],
+            "net_pct": -1.1219756689746285,
+            "stress_pct": -2.2053378961934267,
+            "drawdown_pct": 2.17803706341535
+          }
+        },
+        {
+          "from": "2026-09-29",
+          "through": "2026-12-02",
+          "result": {
+            "days": 42,
+            "trades": 10,
+            "wins": 5,
+            "absent": 0,
+            "unresolved": [],
+            "net_pct": 1.9102168318474222,
+            "stress_pct": 0.897497408015302,
+            "drawdown_pct": 4.119306401322875
+          }
+        }
+      ]
+    }
+  },
+  "probe": {
+    "framework": "LunaRein ccb39db / LunaGrad bb60107",
+    "device": "Spark CPU",
+    "steps": 24,
+    "fit": {
+      "checkpoint": "aa11f2b71fcca9b1c377949e27b155b9af89c2fc114dab5e7f72d23a8c421652",
+      "training": {
+        "dataset": "1ac92e7beea0de55b96d15fb6ed9559d07074b90c85bb357ea1f06931f652b66",
+        "held_out": false,
+        "checks": 11,
+        "training_input": "1c353886ffbce3ccbc10f730479f44b0d0e4663f9ce6f375493a66a8cbe9666d",
+        "discovery": {
+          "n": 11,
+          "events": 6,
+          "evaluated": true,
+          "zero_init_brier": 0.25,
+          "frozen_brier": 0.23262682767708903
+        },
+        "regression": {
+          "n": 8,
+          "events": 0,
+          "evaluated": false
+        }
+      }
+    },
+    "evaluations": [
+      {
+        "dataset": "bdd5c3d850d7294c0ab1a3ec38ca1bd7d8ae2e98bb7cae35c0438fc5c76c0bf0",
+        "held_out": true,
+        "checks": 9,
+        "training_input": "1c353886ffbce3ccbc10f730479f44b0d0e4663f9ce6f375493a66a8cbe9666d",
+        "discovery": {
+          "n": 7,
+          "events": 0,
+          "evaluated": true,
+          "zero_init_brier": 0.25,
+          "frozen_brier": 0.26958438676083646
+        },
+        "regression": {
+          "n": 6,
+          "events": 0,
+          "evaluated": false
+        }
+      },
+      {
+        "dataset": "a1f914711fdaa6d5ef65cdc1071658e6055f0018cdcdbde3799b18ecfad208e6",
+        "held_out": true,
+        "checks": 12,
+        "training_input": "1c353886ffbce3ccbc10f730479f44b0d0e4663f9ce6f375493a66a8cbe9666d",
+        "discovery": {
+          "n": 6,
+          "events": 1,
+          "evaluated": true,
+          "zero_init_brier": 0.25,
+          "frozen_brier": 0.28430991000976297
+        },
+        "regression": {
+          "n": 9,
+          "events": 0,
+          "evaluated": false
+        }
+      }
+    ],
+    "weighted_brier": 0.2763807821064948
+  },
+  "actor": {
+    "target": "Qwen4-35B-A3B-FP8",
+    "sampled": 0,
+    "updates": 0,
+    "comparison": null
+  }
+}

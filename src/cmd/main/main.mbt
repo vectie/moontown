@@ -15,6 +15,7 @@ async fn render_cli_command(args : Array[String]) -> String {
     }
     ["headless", .. rest] => @headless_cli.run(rest.to_owned())
     ["discovery", .. rest] => @discovery.command(rest.to_owned())
+    ["moonfish", .. rest] => @moonfish.command(rest.to_owned())
     ["addons", .. rest] =>
       @standard.addons(optional=true).command(
         rest.to_owned(),

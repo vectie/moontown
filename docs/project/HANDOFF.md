@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [MoonFish and Phase 9](phase9-moonfish.md)
+
+- MoonFish timestamps identify bar ends. The 10:30 simulated entry uses the 11:00 bar open. A matching daily calendar does not imply usable intraday coverage. The second ETF lacked 92 of 126 opening bars.
+- Freeze before evaluation, including the archive hashes. A diagnostic winner can still have `qualified=false`. The two discovery panels reuse dates. The original holdout is now observed and cannot support another independent round of tuning.
+- The two Spark hosts share an enterprise GLM workload. Idle GPU utilization does not release its unified memory. A local directory listing of 33 FP8 shards did not imply read access to all of them. Compare to the exact upstream revision, including MTP. A feedback predictor cannot be counted as a Qwen4 rollout or a policy update.
+
 ## 2026-12-15 · [Trace export](phase8-memory-trace.md)
 
 The local legacy gateway can return 200 without a retained round key. Collect fresh traces through a compatible MoonGate before exporting. Export the settled study before starting another one or evicting its rows from the 500-request window. Freeze the trace artifact with the forecast. When building JSON by hand omit optional checks and unwrap the split array. Direct serialization of an Option can introduce an extra list around the counts.
