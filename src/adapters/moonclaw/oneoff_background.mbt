@@ -8,6 +8,7 @@ pub async fn launch_oneoff(
   cwd~ : String,
   log_prefix~ : String,
   store_home~ : String,
+  trace_dir? : String,
 ) -> Int32 {
   let (command, args) = moonclaw_runtime_invocation(moonclaw_root, [
     "proposal", "oneoff", packet_path, "--json", "--home", home, "--cwd", cwd, "--store-home",
@@ -25,5 +26,6 @@ pub async fn launch_oneoff(
     create_mode=OpenOrCreate,
     permission=0o600,
   )
-  @process.spawn_orphan(command, args, stdout~, stderr~)
+  let extra_env = { "MOONCLAW_TRACE_DIR": trace_dir.unwrap_or("") }
+  @process.spawn_orphan(command, args, stdout~, stderr~, extra_env~)
 }

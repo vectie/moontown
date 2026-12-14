@@ -121,6 +121,9 @@ async fn research_command(
   defer lock.unlock()
   let state = load(root)
   match args {
+    ["research", "trace", usage]
+    | ["research", "trace", usage, "--reviewed", _, _] =>
+      export_trace(root, catalog, state, usage, args)
     ["research", "remember", id] | ["research", "remember", id, _] => {
       guard state.study is Some(current) && !state.paused else {
         fail("No active grant")
@@ -325,7 +328,7 @@ async fn research_command(
     }
     _ =>
       fail(
-        "Use discovery research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | remember <member> [study-id] | retry | stop]",
+        "Use discovery research [start <member> <panel.json> <pairs> <rounds> [--moonproj] | remember <member> [study-id] | trace <usage-store> [--reviewed <sha256> <new-file>] | retry | stop]",
       )
   }
 }

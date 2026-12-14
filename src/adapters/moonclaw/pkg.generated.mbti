@@ -37,7 +37,7 @@ pub fn keeper_profile_for_task(@moonbook.BookTask) -> String
 
 pub fn keeper_runtime(@core.BookRef) -> EmbeddedMoonclawRuntime
 
-pub async fn launch_oneoff(String, moonclaw_root~ : String, home~ : String, cwd~ : String, log_prefix~ : String, store_home~ : String) -> Int32
+pub async fn launch_oneoff(String, moonclaw_root~ : String, home~ : String, cwd~ : String, log_prefix~ : String, store_home~ : String, trace_dir? : String) -> Int32
 
 pub async fn load_packet_file(String) -> ExternalProposalPacket?
 

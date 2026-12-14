@@ -46,6 +46,9 @@ async fn trial(home : String, tmp : String) -> Unit {
     ),
   ])
   let project = @env.args().contains("--moonproj")
+  if @env.args().contains("--trace") {
+    env["MOONTOWN_TRACE"] = "1"
+  }
   if project {
     guard @env.get_env_var("MOONTOWN_MOONPROJ_BIN") is Some(bin) else {
       fail("Build MoonProj paired_experiment and set MOONTOWN_MOONPROJ_BIN")

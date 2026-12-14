@@ -246,7 +246,16 @@ async fn launch(dir : String, work : Work, gate : Gateway) -> Work {
       independent=independent(work.mode),
     ).stringify(),
   )
+  let trace_dir = if @env.get_env_var("MOONTOWN_TRACE") == Some("1") &&
+    work.mode == "research" {
+    let path = dir + "/trace-" + (work.attempts + 1).to_string()
+    @fs.mkdir(path, permission=0o700, allow_exist=true)
+    Some(@fs.realpath(path))
+  } else {
+    None
+  }
   let pid = @moonclaw.launch_oneoff(
+    trace_dir?,
     dir + "/packet.json",
     moonclaw_root=@env.get_env_var("MOONTOWN_MOONCLAW_ROOT").unwrap_or(
       "../moonclaw",
@@ -469,6 +478,9 @@ async fn collect(dir : String, work : Work, state : Journal) -> Work {
     artifacts.push(
       "forecast:" + digest(@fs.read_file(dir + "/forecast.json").text()),
     )
+    if trace_artifact(dir, work) is Some(link) {
+      artifacts.push(link)
+    }
   }
   if learning &&
     state.learners is Some(learners) &&

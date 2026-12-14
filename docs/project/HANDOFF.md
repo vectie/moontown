@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Trace export](phase8-memory-trace.md)
+
+The local legacy gateway can return 200 without a retained round key. Collect fresh traces through a compatible MoonGate before exporting. Export the settled study before starting another one or evicting its rows from the 500-request window. Freeze the trace artifact with the forecast. When building JSON by hand omit optional checks and unwrap the split array. Direct serialization of an Option can introduce an extra list around the counts.
+
 ## 2026-12-15 · [Private research memory](phase8-memory-trace.md)
 
 Recover discovery keys in study order before replaying older panels. Older archives can repeat a conclusion under a different member. Never add personal participation counts to compute group reward. Test clean Town restarts with copies of Books, preserving their original input and receipts.
