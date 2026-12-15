@@ -3157,3 +3157,5 @@ intentionally leaves the account scope unset.
 ## 2026-12-15 · MoonChat delivery
 
 The private inbox watcher still consumes local MoonChat envelopes. Network delivery is a separate per-user mirror in the sibling MoonChat repository. Do not point MoonTown at the server filesystem or re-enable the old local listener. Check both the directory watcher and the mirror's last successful sync when diagnosing a delayed reply. A Wi-Fi request to the HTTPS endpoint and an empty ADB reverse list distinguish public delivery from local forwarding.
+
+MoonChat 0.5.0 subscribes to mirror changes over HTTPS. Distinguish publication, mirror arrival, handset fetch and OS notification timestamps. A notification appearing when the user reopens the app only proves catch-up. On STEPX Neo the wait disconnected during background and screen-off tests. See the MoonChat private channel guide for the device evidence.
