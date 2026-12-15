@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Resident-authored MoonBit](phase21-book-moonbit.md)
+
+Use the corresponding Desk, Town and Fish binaries together. A source draft alone proves nothing about execution. Keep both the pinned examples and the two MoonProj receipts. A retrospective report sees the complete panel and must never supply a signal. Identical snapshot hashes and signal dates say nothing about final eligibility after filtering. The old four-round launcher did not include the toolchain path. The full native test suite needs the MoonClaw oneoff_fixture binary, not the installed live Claw binary.
+
 ## 2026-12-15 · [Wiki and Code research extensions](phase20-book-extensions.md)
 
 Raising a round count without renewing the installed launchd schedule leaves the old effective limit. Reload only the explore agent and install matching Desk, Find, Fish and Town CLIs. A diagnostic counts stock-days. Read its dated denominator before comparing a daily mean with an aggregate. Never treat a provider hit, a source draft or a tool run as a discovery. Old unfiltered Wiki events retain their original receipts but subsequent prompts use the screened revision.

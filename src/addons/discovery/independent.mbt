@@ -18,6 +18,7 @@ pub async fn independent_question(
   dir : String,
   question : String,
   route_lock : String,
+  source_reply~ : Bool = false,
 ) -> Json {
   guard configured_gateway(home) is Some(gate) else {
     fail("Configure a MoonGate model in the discovery home")
@@ -98,7 +99,10 @@ pub async fn independent_question(
       guard model_matches(output, gate) else { fail("Unverified model route") }
       let text = @fs.read_file(output + "/report.md").text().trim().to_owned()
       guard !text.is_empty() else { fail("Empty MoonClaw study report") }
-      guard text.length() <= 4096 else { fail("No bounded model response") }
+      // A source-bearing draft includes escaped code, examples and the
+      // research question. Leave ordinary discussion at its original limit.
+      let limit = if source_reply { 16384 } else { 4096 }
+      guard text.length() <= limit else { fail("No bounded model response") }
       return {
         "model": gate.model,
         "run": run,

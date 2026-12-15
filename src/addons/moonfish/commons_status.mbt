@@ -54,7 +54,21 @@ fn open_counts(log : Array[Json]) -> Json {
     .filter(e => e is { "public": { "status": "leads" | "empty", .. }, .. })
     .length(),
     "code_tools": log
-    .filter(e => e is { "public": { "status": "tool", .. }, .. })
+    .filter(e => e is { "public": { "status": "tool" | "report", .. }, .. })
+    .length(),
+    "moonbit_tools": log
+    .filter(e => {
+      e
+      is {
+        "public": {
+          "status": "tool"
+          | "report",
+          "measurement": { "language": "moonbit", .. },
+          ..
+        },
+        ..
+      }
+    })
     .length(),
     "cross_resident": links,
     "blocked": retries,
@@ -118,7 +132,9 @@ async fn open_status(root : String) -> Json {
 
 ///|
 fn open_wake(events : Array[Json]) -> Bool {
-  events.any(x => x is { "status": "replayed" | "ask" | "leads" | "tool", .. })
+  events.any(x => {
+    x is { "status": "replayed" | "ask" | "leads" | "tool" | "report", .. }
+  })
 }
 
 ///|

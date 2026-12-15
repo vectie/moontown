@@ -70,6 +70,7 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       dir,
       prompt,
       lock,
+      source_reply=id.has_prefix("choice-") || id.has_prefix("fix-score-"),
     )
     persist(file, result.stringify())
     result

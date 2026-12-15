@@ -4,7 +4,16 @@
 let open_authoring : String =
   #|你还可以在同一本研究 Book 中自己扩展知识或工具。可以接续 board 中任何问题，引用其 parent，不要求配额。试验、提问、退出仍然可选。先检查已有工具与线索；无进展可以 pass。公开问题和观察可以提出，不要公开个人笔记。
   #|action=wiki：自行起草知识缺口、检索方法并通过 MoonDesk Wiki 请求 MoonFind 检索。沿用 topic,why,need,refute,parent，另写 query，限80字以内的公开搜索词，仅中英文、数字、空格、连字符。只搜公开概念或论文，禁止账户、私人内容、文件名、密钥。可用英文论文题词。返回标题仅供追踪，未经核验绝不能当作数据。检索不到请换思路。
-  #|action=code：自行设计可复用的金融诊断工具，通过 MoonDesk Code 提交给 MoonFish。沿用 topic,why,need,refute,parent 和 test 的 history,h,cross,program，另写 split 取 top（score前20%）或 positive（score大于0）。仅测量，不填 schedule、pair。返回逐日两组的数量、score均值、次开或到期日线缺失数。用它检查变量分布、覆盖或选择偏差；日线缺失不能直接推断停牌。其他人可用 action=test，parent 指向状态 tool 的 id，另写 reuse=true 和 schedule 复用整个公式，允许增配 pair。只有列明的日线可用。不可执行任意代码。不要把工具、检索命中或同一结果当作新发现。
+  #|action=code：自行写可复用的 MoonBit 研究工具，通过 MoonDesk Code 提交给 MoonFish。沿用 topic,why,need,refute,parent,history,h，另写 split 取 top（分数前20%）或 positive（分数大于0）。写 moonbit 源码和 examples，不写 program,cross,schedule,pair。可实现自定义算法、循环、排序、状态转换、辅助函数。可针对原有工具无法解决的问题写新方法。
+  #|返回逐日两组的数量、分数均值、次开或到期日线缺失数。日线缺失不能推断停牌。自己或其他人可用 action=test，parent 指向状态 tool 的 id，另写 reuse=true 和 schedule 复用已有的 MoonBit 或公式工具，允许增配 pair。不要把工具、检索命中或同一结果当作新发现。
+
+///|
+let moonbit_contract : String =
+  #|moonbit 是完整源码字符串，无代码围栏。入口 pub fn score(b : Array[Array[Double]]) -> Double? { ... }，b 是单股连续 history 日从旧到新，每行按 [开,高,低,收,量,额] 顺序，列编号0到5，最后一行是信号日。返回 Some(数值) 或 None 排除该股票。纯 MoonBit，限8192字符，无导入、字符串、IO、外部调用、属性和 unsafe。可用 let mut x = 0.0 和 for i in 1..<b.length() { ... }。整数转 Double 用 i.to_double()。examples 是自行事先算好的两项期望值数组，排除写 null。两例均为 history 行，第 i 行（从0开始）为 [p,p,p,p,100.0,p*100.0]，第一例 p 恒等于10.0，第二例 p=10.0+i。两例先通过才会跑行情。
+
+///|
+let report_contract : String =
+  #|若单股逐日打分无法解决问题，可改写跨股票或跨日的纯历史分析。action=code, split=report，沿用 topic,why,need,refute,parent，另给 moonbit,metrics,examples，不填 history,h,program,cross。入口 pub fn report(x : Array[Array[Array[Double]]]) -> Array[Double]。x[匿名股票序号][交易日序号][列号]，全窗每只股票固定85个日期位置，从0到84由旧到新，缺日为 []，非空时列顺序同 score。重建旧工具时要沿用完整 history 窗口过滤，原诊断的信号日 t 从55到83-h（含）。metrics 为1到128个唯一短名称，数值分项返回，不要把多个计数编码成一个数，结果数组按对应顺序返回有限数值。examples 是两个期望结果数组，各用一只股票85天，分别为上述恒价和递增样例。此工具返回汇总，只能做历史核对，不能当预测因子或用 test 复用。无须重复追问已有字段可以计算的问题。
 
 ///|
 fn public_query(q : String) -> Bool {
@@ -71,6 +80,18 @@ async fn desk_draft(
     m == mode &&
     p == product else {
     fail("Unbound Book proposal")
+  }
+  if settings is { "moonbit": String(src), .. } {
+    let file = if settings is { "entry": "report", .. } {
+      "/report.mbt"
+    } else {
+      "/score.mbt"
+    }
+    guard receipt is { "source": String(path), .. } &&
+      path == "inbox/" + hash + file &&
+      @fs.read_file(book + "/" + path).text() == src else {
+      fail("MoonDesk did not stage the exact source")
+    }
   }
   persist(input + ".receipt", receipt.stringify())
   receipt
@@ -234,25 +255,44 @@ async fn code_trial(
   plan : Json,
   tape : Json,
 ) -> Json {
-  guard plan
-    is {
-      "topic": String(topic),
-      "history": w,
-      "h": h,
-      "program": program,
-      "cross": cross,
-      "split": split,
-      ..
-    } else {
+  guard plan is { "topic": String(topic), "split": split, .. } else {
     fail("Missing diagnostic")
   }
-  let spec : Json = {
-    "operation": "diagnostic",
-    "program": program,
-    "h": h,
-    "history": w,
-    "cross": cross,
-    "split": split,
+  let spec : Json = match plan {
+    {
+      "split": "report",
+      "moonbit": String(src),
+      "examples": examples,
+      "metrics": metrics,
+      ..
+    } =>
+      {
+        "operation": "diagnostic",
+        "entry": "report",
+        "moonbit": src,
+        "examples": examples,
+        "metrics": metrics,
+        "split": split,
+      }
+    { "moonbit": String(src), "examples": examples, "history": w, "h": h, .. } =>
+      {
+        "operation": "diagnostic",
+        "moonbit": src,
+        "examples": examples,
+        "h": h,
+        "history": w,
+        "split": split,
+      }
+    { "program": program, "cross": cross, "history": w, "h": h, .. } =>
+      {
+        "operation": "diagnostic",
+        "program": program,
+        "h": h,
+        "history": w,
+        "cross": cross,
+        "split": split,
+      }
+    _ => fail("Missing Code source")
   }
   let request = desk_draft(dir, "code", id, topic, spec, "")
   guard request is { "draft": tool, "path": path, "digest": digest, .. } else {
@@ -263,19 +303,41 @@ async fn code_trial(
     "diagnostic": tool,
     "tape": tape,
   })
+  if report is { "rejected": String(reason), .. } {
+    return { "mode": "code", "draft": path, "rejected": reason }
+  }
   guard report is { "audit": summary, "records": Array(rows), .. } &&
     !rows.is_empty() else {
     fail("No diagnostic")
   }
   persist(dir + "/diagnostic.json", report.stringify())
-  {
+  let record = desk_draft(
+    dir,
+    "code",
+    id,
+    topic,
+    { "operation": "diagnostic-result", "tool": digest, "output": report },
+    "",
+  )
+  persist(dir + "/readback.json", record.stringify())
+  let summary_record : Json = {
     "mode": "code",
     "draft": path,
     "digest": digest,
     "result": sha(report.stringify()),
     "audit": summary,
-    "units": "两列分别为选中组和其余组，按股票日期计数。缺失为两个开盘端点至少一个无日线，非停牌证明。",
+    "units": if split is "report" {
+      "匿名历史汇总，不可作为信号。"
+    } else {
+      "两列分别为选中组和其余组，按股票日期计数。缺失为两个开盘端点至少一个无日线，非停牌证明。"
+    },
   }
+  if request is { "source": String(source), .. } &&
+    summary_record is Object(fields) {
+    fields["source"] = Json::string(source)
+    fields["language"] = "moonbit"
+  }
+  summary_record
 }
 
 ///|
@@ -285,6 +347,9 @@ fn extension_signature(plan : Json) -> String raise {
   }
   guard plan is { "action": "code", "split": String(split), .. } else {
     fail("Unsupported extension")
+  }
+  if split == "report" && plan is { "moonbit": String(src), .. } {
+    return sha("report-v1:" + src)
   }
   sha("tool:" + split + ":" + open_signature(plan))
 }

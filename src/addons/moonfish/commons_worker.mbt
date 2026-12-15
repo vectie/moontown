@@ -1,6 +1,11 @@
 ///|
 /// Scientific identity follows the expression graph, not the proposed title.
 fn open_signature(plan : Json) -> String raise {
+  if plan is { "moonbit": String(src), "history": w, "h": h, .. } &&
+    valid_source_plan(plan) {
+    let pair = if plan is { "pair": p, .. } { p } else { Json::null() }
+    return sha((["moonbit-v1", src, w, h, pair] : Json).stringify())
+  }
   guard plan is { "program": Array(steps), "h": h, "history": w, .. } &&
     steps.all(x => x is [String(_), String(_), _, ..]) else {
     fail("Invalid program rows")
@@ -35,6 +40,10 @@ async fn open_compute(dir : String, job : Json) -> Json {
     job is { "tape": { "day": String(d), .. }, .. } &&
     d == day else {
     fail("Unbound trial")
+  }
+  if result is { "rejected": String(_), .. } {
+    @fs.remove(path)
+    return result
   }
   persist(check, raw)
   guard supervised_result(check) == result else {
@@ -120,39 +129,62 @@ async fn open_process(
         id == parent &&
         state == required
       })
-      is [{ "folder": String(f), .. }] &&
-      read_daily(root + "/commons/" + f + "/evidence.json")
-      is { "plan": Object(original), .. } else {
+      is [{ "folder": String(f), "book": String(book), .. }] else {
       fail("Unknown comparison source")
     }
-    let merged = fields.copy()
-    for field in ["history", "program", "h", "cross"] {
-      merged[field] = original[field]
+    let evidence = read_daily(root + "/commons/" + f + "/evidence.json")
+    guard book == "idea" + sha(evidence.stringify())[:20].to_owned() &&
+      evidence is { "plan": Object(original), .. } else {
+      fail("Changed comparison source")
     }
-    plan = Json::object(merged)
+    plan = inherit_method(fields, original)
   }
   if action is ("wiki" | "code") {
-    signature = extension_signature(plan)
-    let id = sha(relative + signature)[:16].to_owned()
-    if log.any(e => {
-        e
-        is {
-          "day": String(at),
-          "fingerprint": String(fp),
-          "public": { "status": "leads" | "empty" | "tool", .. },
-          ..
-        } &&
-        fp == signature &&
-        (at == day || action == "code")
-      }) {
-      status = "duplicate"
-    } else if action == "wiki" {
-      let (outcome, note) = wiki_trial(root, dir, day, id, plan)
-      status = outcome
-      finding = note
-    } else {
+    for attempt in 0..<2 {
+      signature = extension_signature(plan)
+      let id = sha(relative + signature)[:16].to_owned()
+      if log.any(e => {
+          e
+          is {
+            "day": String(at),
+            "fingerprint": String(fp),
+            "public": { "status": "leads" | "empty" | "tool" | "report", .. },
+            ..
+          } &&
+          fp == signature &&
+          (at == day || action == "code")
+        }) {
+        status = "duplicate"
+        break
+      }
+      if action == "wiki" {
+        let (outcome, note) = wiki_trial(root, dir, day, id, plan)
+        status = outcome
+        finding = note
+        break
+      }
       finding = code_trial(dir, id, plan, tape)
-      status = "tool"
+      guard finding is { "rejected": String(detail), .. } else {
+        status = if plan is { "split": "report", .. } {
+          "report"
+        } else {
+          "tool"
+        }
+        break
+      }
+      status = "blocked"
+      persist(
+        dir + "/rejected-" + attempt.to_string() + ".json",
+        finding.stringify(),
+      )
+      if attempt > 0 {
+        break
+      }
+      guard repair_source(root + "/commons/" + folder, name, plan, detail)
+        is Some(repaired) else {
+        break
+      }
+      plan = repaired
     }
   }
   if action is ("test" | "match") {
@@ -169,6 +201,11 @@ async fn open_process(
           "tape": tape,
         }
         let result = open_compute(dir, input)
+        if result is { "rejected": String(detail), .. } {
+          status = "blocked"
+          finding = { "rejected": detail }
+          break
+        }
         proof = sha(result.stringify())
         persist(dir + "/experiment.json", result.stringify())
         finding = open_brief(result)

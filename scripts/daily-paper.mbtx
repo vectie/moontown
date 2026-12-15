@@ -23,6 +23,11 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
     fail("Install daily-paper first")
   }
   let env=base.copy()
+  let tools = @env.get_env_var("MOONFISH_MOON_BIN").unwrap_or(@env.get_env_var("HOME").unwrap()+"/.moon/bin")
+  guard @fs.can_execute(tools+"/moon") && @fs.can_execute(tools+"/moonrun") else {
+    fail("Set MOONFISH_MOON_BIN to the directory containing moon and moonrun")
+  }
+  env["MOONFISH_MOON_BIN"]=Json::string(tools)
   env["MOONTOWN_MOONDESK_BIN"]=Json::string(root+"/bin/desk")
   env["MOONTOWN_RESEARCH_ROUNDS"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_ROUNDS").unwrap_or("24"))
   let slots : Array[Json] = []

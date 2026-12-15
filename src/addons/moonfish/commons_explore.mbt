@@ -126,6 +126,7 @@ async fn open_inputs(
   }
   let methods : Array[Json] = []
   let feedback : Array[Json] = []
+  let historical_inputs : Array[Json] = []
   let recent = log[(log.length() - 12).max(0):].to_owned()
   for i in 0..<3 {
     for previous in open_backlog(log, study_voice(i)) {
@@ -133,8 +134,22 @@ async fn open_inputs(
     }
   }
   let experiments = log.filter(x => {
-    x is { "public": { "status": "replayed" | "tool", .. }, .. }
+    x is { "public": { "status": "replayed" | "tool" | "report", .. }, .. }
   })
+  // Include the source of a cited tool even after the original question
+  // falls out of the feed. Restrict the expansion to one extra generation.
+  let cited = experiments.filter(e => {
+    e is { "public": { "id": String(id), .. }, .. } &&
+    recent.any(x => {
+      x is { "public": { "parent": String(k), .. }, .. } && k == id
+    })
+  })
+  for e in cited {
+    if !recent.contains(e) {
+      recent.push(e)
+    }
+  }
+  let snapshots : Map[String, Json] = Map([])
   // A question may outlive the feed. Keep the cited experiment reachable.
   for item in experiments {
     guard item
@@ -189,17 +204,46 @@ async fn open_inputs(
       book == "idea" + sha(evidence.stringify())[:20].to_owned() else {
       fail("Changed published method")
     }
-    if evidence
+    if item
       is {
-        "plan": {
-          "program": program,
-          "cross": cross,
-          "history": history,
-          "h": h,
+        "day": String(as_of),
+        "public": {
+          "measurement": {
+            "mode": "code",
+            "digest": String(digest),
+            "result": String(output),
+            ..
+          },
           ..
         },
         ..
       } {
+      let manifest = method_sample(root, dir, as_of, digest, output, snapshots)
+      if !(manifest is Null) {
+        historical_inputs.push({ "id": id, "verified_input": manifest })
+      }
+    }
+    if evidence
+      is {
+        "plan": {
+          "split": "report",
+          "metrics": metrics,
+          "moonbit": src,
+          "examples": examples,
+          ..
+        },
+        ..
+      } {
+      methods.push({
+        "id": id,
+        "split": "report",
+        "metrics": metrics,
+        "moonbit": src,
+        "examples": examples,
+      })
+    } else if evidence is { "plan": Object(definition), .. } &&
+      definition.contains("history") &&
+      definition.contains("h") {
       let pairs = if evidence
         is { "plan": { "pair": Object(_), .. }, "proof": String(proof), .. } {
         let report = read_daily(dir + "/experiment.json")
@@ -223,14 +267,16 @@ async fn open_inputs(
       } else {
         Json::null()
       }
-      methods.push({
-        "id": id,
-        "program": program,
-        "cross": cross,
-        "history": history,
-        "h": h,
+      let public_method : Map[String, Json] = {
+        "id": Json::string(id),
         "pair_days": pairs,
-      })
+      }
+      for key in method_fields {
+        if definition.get(key) is Some(value) {
+          public_method[key] = value
+        }
+      }
+      methods.push(Json::object(public_method))
     }
   }
   for item in recent {
@@ -263,6 +309,7 @@ async fn open_inputs(
     "published_methods": methods,
     "watch_updates_leads_only": desk_refresh(root, day, log),
     "prospective": feedback,
+    "historical_inputs": historical_inputs,
     "workbench": workbench,
   }
 }
@@ -297,8 +344,14 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
   if action == "wiki" {
     return x is { "query": String(q), .. } && public_query(q)
   }
+  if x is { "split": "report", .. } {
+    return action == "code" && valid_source_plan(x)
+  }
   if action == "code" && !(x is { "split": "positive" | "top", .. }) {
     return false
+  }
+  if x is { "moonbit": _, .. } {
+    return action == "code" && valid_source_plan(x)
   }
   if action == "test" && x is { "reuse": true, .. } {
     return board.any(p => {
@@ -349,7 +402,8 @@ async fn open_choose(
         "by": String(author),
         "folder": String(folder),
         "public": {
-          "status": "tool",
+          "status": "tool"
+          | "report",
           "id": String(id),
           "topic": String(t),
           "measurement": {
@@ -448,6 +502,9 @@ async fn open_choose(
     open_methods +
     open_options +
     open_authoring +
+    moonbit_contract +
+    report_contract +
+    "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。筛选后的合格组由各工具单独决定，不能据此认定相同。" +
     "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
     mode +
     material.stringify()

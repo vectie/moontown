@@ -1,0 +1,193 @@
+///|
+fn example_book_tool() -> Json {
+  {
+    "action": "code",
+    "topic": "path",
+    "why": "study",
+    "refute": "zero",
+    "need": "",
+    "parent": "",
+    "history": 6,
+    "h": 2,
+    "split": "positive",
+    "examples": [0, 5],
+    "moonbit": "pub fn score(b : Array[Array[Double]]) -> Double? { Some(b[5][3]-b[0][3]) }",
+  }
+}
+
+///|
+test "MoonBit source is bound to the protocol and repair cannot edit the expected answers" {
+  let proposal = example_book_tool()
+  assert_true(valid_open_proposal(proposal, { "board": [] }))
+  guard revised_source(proposal, {
+      "moonbit": "repaired",
+      "examples": [1, 2],
+      "h": 5,
+      "history": 10,
+    })
+    is Some(next) else {
+    fail("repair")
+  }
+  assert_true(
+    next
+    is { "h": 2, "history": 6, "examples": [0, 5], "moonbit": "repaired", .. },
+  )
+  assert_true(extension_signature(proposal) != extension_signature(next))
+  assert_true(revised_source(proposal, { "moonbit": "" }) is None)
+  guard proposal is Object(fields) else { fail("missing tool") }
+  fields["program"] = []
+  assert_false(valid_open_proposal(proposal, { "board": [] }))
+  fields.remove("program")
+  fields["action"] = "test"
+  assert_false(valid_open_proposal(proposal, { "board": [] }))
+}
+
+///|
+test "peer reuse is bound to the published method without mixed formula fields" {
+  guard example_book_tool() is Object(fields) else { fail("tool") }
+  let copy = inherit_method(
+    {
+      "action": "test",
+      "cross": [],
+      "program": [],
+      "history": 40,
+      "h": 4,
+      "examples": [],
+    },
+    fields,
+  )
+  assert_true(valid_source_plan(copy))
+  assert_eq(open_signature(copy), open_signature(example_book_tool()))
+  let formula = inherit_method(fields, {
+    "program": [["score", "id", 0]],
+    "cross": [],
+    "history": 8,
+    "h": 2,
+  })
+  assert_false(formula is { "moonbit": _, .. })
+  assert_false(formula is { "examples": _, .. })
+}
+
+///|
+async test "real Book, supervision, replay and reuse of the generated MoonBit score" {
+  guard @env.get_env_var("MOONTOWN_BOOK_TAPE_TEST") is Some(snapshot) else {
+    return
+  }
+  let root = @fs.tmpdir(prefix="town-score")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/wiki")
+  @fs.write_file(root + "/book.json", "{\"id\":\"scratch\"}")
+  let saved = @env.get_env_var("MOONTOWN_RESEARCH_WIKI")
+  @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/wiki")
+  defer (if saved is Some(value) {
+    @env.set_env_var("MOONTOWN_RESEARCH_WIKI", value)
+  } else {
+    @env.unset_env_var("MOONTOWN_RESEARCH_WIKI")
+  })
+  let tape = read_daily(snapshot)
+  let plan = example_book_tool()
+  let result = code_trial(root, "test", plan, tape)
+  guard result
+    is {
+      "language": "moonbit",
+      "source": String(path),
+      "audit": { "sessions": 27, .. },
+      ..
+    } else {
+    fail(result.stringify())
+  }
+  assert_true(@fs.exists(root + "/" + path))
+  let second = code_trial(root, "test", plan, tape)
+  assert_eq(result, second)
+  guard result is { "digest": String(key), "result": String(output), .. } &&
+    tape is { "day": String(at), .. } else {
+    fail("unbound result")
+  }
+  daily_dir(root + "/studies/market")
+  let file = root + "/studies/market/" + at + ".json"
+  let raw = tape.stringify()
+  persist(file, raw)
+  persist(file + ".sha", sha(raw))
+  assert_true(
+    method_sample(root, root, at, key, output, Map([]))
+    is { "signals": Array(dates), .. } &&
+    dates.length() == 27,
+  )
+  let report = open_compute(root, {
+    "contract": "moonfish.factor.v1",
+    "tape": tape,
+    "plan": plan,
+  })
+  assert_true(
+    report
+    is {
+      "freeze": { "lead": Array(names), .. },
+      "early": _,
+      "late": _,
+      "scored": false,
+      "orders_enabled": false,
+      ..
+    } &&
+    names.length() > 0,
+  )
+  daily_dir(root + "/panel")
+  let panel = code_trial(root + "/panel", "coverage", panel_example(), tape)
+  assert_true(
+    panel
+    is {
+      "source": String(file),
+      "audit": {
+        "retrospective": true,
+        "metrics": { "sessions": 85, "symbols": Number(n, ..), .. },
+        ..
+      },
+      ..
+    } &&
+    n >= 2800 &&
+    file.has_suffix("/report.mbt"),
+    msg=panel.stringify(),
+  )
+}
+
+///|
+fn panel_example() -> Json {
+  {
+    "topic": "coverage",
+    "need": "",
+    "parent": "",
+    "why": "check",
+    "refute": "zero",
+    "action": "code",
+    "split": "report",
+    "metrics": ["symbols", "sessions"],
+    "moonbit": "pub fn report(x : Array[Array[Array[Double]]]) -> Array[Double] { [x.length().to_double(), x[0].length().to_double()] }",
+    "examples": [[1, 85], [1, 85]],
+  }
+}
+
+///|
+test "a historical panel report must not be inherited as a prediction" {
+  let plan = panel_example()
+  assert_true(valid_open_proposal(plan, { "board": [] }))
+  let reuse : Json = {
+    "action": "test",
+    "reuse": true,
+    "parent": "p",
+    "topic": "q",
+    "why": "w",
+    "refute": "no",
+    "need": "",
+  }
+  assert_false(
+    valid_open_proposal(reuse, { "board": [{ "id": "p", "status": "report" }] }),
+  )
+  guard plan is Object(fields) else { fail("plan") }
+  fields["metrics"] = ["x", "x"]
+  assert_false(valid_open_proposal(plan, { "board": [] }))
+  let series : Array[Json] = Array::make(81, 0)
+  fields["examples"] = [series, series]
+  fields["metrics"] = Json::array(
+    Array::makei(81, i => Json::string(i.to_string())),
+  )
+  assert_true(valid_open_proposal(plan, { "board": [] }))
+}
