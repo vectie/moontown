@@ -159,14 +159,39 @@ async fn readback(
   history : Array[Json],
 ) -> Json {
   guard last is Some(w) && answer != "-" else { return Json::null() }
+  read_delta(
+    run,
+    id,
+    basis,
+    scope,
+    w.size,
+    w.control,
+    w.variant,
+    answer,
+    history,
+  )
+}
+
+///|
+async fn read_delta(
+  run : String,
+  id : String,
+  basis : String,
+  scope : String,
+  size : Int32,
+  control : Int32,
+  variant : Int32,
+  answer : String,
+  history : Array[Json],
+) -> Json {
   let v = @string.parse_int(answer) catch { _ => return Json::null() }
   guard v >= -64 && v <= 64 else { return Json::null() }
   history.push({
     "scope": scope,
     "basis": basis,
-    "pairs": w.size,
-    "control": w.control,
-    "variant": w.variant,
+    "pairs": size,
+    "control": control,
+    "variant": variant,
     "answer": v,
   })
   let ticket = sha(ToJson::to_json(history).stringify())

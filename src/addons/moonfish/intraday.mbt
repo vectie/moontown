@@ -134,6 +134,7 @@ fn entry_board(days : Array[Session]) -> Json raise {
 ///|
 pub async fn command(args : Array[String]) -> String {
   match args {
+    ["characters", tape, root] => character_study(tape, root)
     ["regimes", tape, root] => regime_study(tape, root)
     ["daily", .. options] => daily_command(options.to_owned())
     ["explore", dir, run] => explore(dir, run)
@@ -252,7 +253,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Use moonfish regimes <committed tape> <study directory> | daily replay, verify, collect or tick | earnings <filings> <quotes> <run directory> | prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory> | scout <archive> <run directory> | invent or audit <archive> <run directory> <brief> | information or information-audit <archive> <run directory> <feeds> | depth <archive> <run directory> <feeds> <snapshots>",
+        "Use moonfish characters <committed tape> <study directory> | regimes <committed tape> <study directory> | daily replay, verify, collect or tick | earnings <filings> <quotes> <run directory> | prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory> | scout <archive> <run directory> | invent or audit <archive> <run directory> <brief> | information or information-audit <archive> <run directory> <feeds> | depth <archive> <run directory> <feeds> <snapshots>",
       )
   }
 }

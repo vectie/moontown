@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 16 autonomous stock studies](phase16-characters.md)
+
+- The three Agents author their own formulas. Keep the anonymous trailing examples and the last two mature five-day blocks isolated per researcher. Never pass an untrimmed job result to the next revision. The as-of date includes the signal close.
+- Match identical stocks on identical dates before comparing revisions. Ending a state, a change of price direction and a confirmed opposite signal have separate clocks. Purge the final h+1 signals before the next fixed interaction-test window, before filtering missing entries.
+- Preserve the private tape, route and model answers for replay. Reuse the release MoonFish worker for the full board. A release compiled before this study cannot evaluate these contracts. The Phase 14 account remains separate.
+
 ## 2026-12-15 · [Phase 15 market participation](phase15-regimes.md)
 
 - A majority of plausible individual rules can be impossible in every market. Check the Boolean support and compare with cash and shifted entry dates. Keep paused openings, absent signals and end-of-day flat accounts separate. Round 2 was structurally all cash.
