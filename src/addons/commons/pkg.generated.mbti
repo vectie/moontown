@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/addons/commons"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn held(@json.Json, String, String) -> Bool
+
+pub fn observe(Array[Bulletin], Array[String], Array[String]) -> @json.Json
+
+pub fn valid(Bulletin, Array[String]) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Bulletin {
+  resident : String
+  action : String
+  topic : String
+  peer : String
+  evidence : String
+  text : String
+}
+
+// Type aliases
+
+// Traits

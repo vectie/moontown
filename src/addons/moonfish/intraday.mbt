@@ -134,6 +134,21 @@ fn entry_board(days : Array[Session]) -> Json raise {
 ///|
 pub async fn command(args : Array[String]) -> String {
   match args {
+    ["station", "inbox", root] => station_inbox(root).stringify()
+    ["station", "share", root] => station_share(root).stringify()
+    ["station", "coverage", root] => station_coverage(root).stringify()
+    ["station", "tick", root] => station_tick(root).stringify()
+    ["station", "forum", root] => resident_forum(root).stringify()
+    ["station", "seed", root, source] =>
+      resident_seed(root + "/research", source).stringify()
+    ["station", "research", root, feeds] => {
+      guard read_daily(configured("MOONFISH_RESEARCH_INDEX"))
+        is { "source": { "through": String(day), .. }, .. } &&
+        day <= daily_clock().0 else {
+        fail("Check MoonFish publication")
+      }
+      resident_research(root + "/research", feeds, day).stringify()
+    }
     ["lab", tape, filings, extra, root] => lab_study(tape, filings, extra, root)
     ["lab-status", root] => lab_status(root)
     ["characters", tape, root] => character_study(tape, root)

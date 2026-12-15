@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Resident forum and private channel](phase18-commons.md)
+
+Start a study from a verified seed once. Preserve the model route and sealed plans across restarts. The supplemental close can lead the reconciled feed. Never attach old resident votes to a new slate. Use a separate channel and private home when testing replies. The mayor consumes published summaries only. The mobile module and its native build live in MoonChat and Loppia.
+
 ## 2026-12-15 · [Phase 17 independent research](phase17-lab.md)
 
 - Use `moonfish lab-status DIR` to observe a run. The `lab` command can dispatch work and resume unfinished steps. A partial checkpoint does not establish that the worker is alive. Keep the original frozen input, gateway and run directory.

@@ -9,6 +9,8 @@ import {
   "moonbitlang/x/time",
   "vectie/moontown/integration",
   "vectie/moontown/addons/discovery",
+  "vectie/moonchat/channel" @bus,
+  "vectie/moontown/addons/commons",
 }
 
 supported_targets = "native"

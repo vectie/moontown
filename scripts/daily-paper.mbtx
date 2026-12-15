@@ -15,7 +15,7 @@ async fn exec(bin : String, args : Array[String]) -> String {
 }
 
 ///|
-/// Install the five already-built native CLIs in a private user runtime.
+/// Install the already-built native CLIs in a private user runtime.
 /// Keep research journals outside the source tree and independent of builds.
 async fn main {
   guard @env.args() is [_, op] && op is ("install" | "remove" | "status") else {
@@ -28,12 +28,18 @@ async fn main {
   let plist = home + "/Library/LaunchAgents/" + name + ".plist"
   let domain = "gui/" + exec("/usr/bin/id", ["-u"])
   let label = domain + "/" + name
+  let inbox=name+"-inbox"
+  let watch=home+"/Library/LaunchAgents/"+inbox+".plist"
   let ctl = "/bin/launchctl"
   if op == "status" {
     println(exec(ctl, ["print", label]))
+    if @fs.exists(watch) { println(exec(ctl,["print",domain+"/"+inbox])) }
     return
   }
   if op == "remove" {
+    let (active,_,_)=@process.collect_output(ctl,["print",domain+"/"+inbox])
+    if active==0 {ignore(exec(ctl,["bootout",domain+"/"+inbox]))}
+    @fs.remove(watch,allow_missing=true)
     let (status, _, _) = @process.collect_output(ctl, ["print", label])
     if status == 0 {
       ignore(exec(ctl, ["bootout", label]))
@@ -42,7 +48,7 @@ async fn main {
     println("Stopped. Kept journal at " + root)
     return
   }
-  guard !@fs.exists(plist) else {
+  guard !@fs.exists(plist) && !@fs.exists(watch) else {
     fail("Already installed. Remove the agent before updating binaries.")
   }
   guard exec("/bin/date", ["+%z"]) == "+0800" else {
@@ -55,13 +61,14 @@ async fn main {
   let nas = suites + "/nas-archive/datasets/LightGBM_Alpha300"
   let results = @fs.realpath(product + "/backups/../cycle-research/results")
   let index = product + "/data/research-index.json"
+  let channel=suites+"/products/moonchat/town"
   let commands = [
     ("town", repo + build + "vectie/moontown/cmd/main/main.exe"),
     (
       "fish",
       repo +
       "/../moonfish" +
-      build +
+      "/_build/native/release/build/" +
       "vectie/moonfish/cmd/moonfish_experiment/moonfish_experiment.exe",
     ),
     (
@@ -72,6 +79,8 @@ async fn main {
       "cmd/paired_experiment/paired_experiment.exe",
     ),
     ("find", repo + "/../moonfind" + build + "cmd/main/main.exe"),
+    ("claw",repo+"/../moonclaw"+build+"cmd/main/main.exe"),
+    ("notify",repo+"/../moonclaw"+build+"cmd/private_notify/private_notify.exe"),
     (
       "book",
       repo + "/../moonbook" + build + "vectie/moonbook/cmd/main/main.exe",
@@ -90,6 +99,7 @@ async fn main {
   }
   @fs.mkdir(bin, recursive=true, allow_exist=true, permission=0o700)
   @fs.chmod(root, 0o700)
+  @fs.mkdir(channel+"/messages",recursive=true,permission=0o700,allow_exist=true)
   for (key, src) in commands {
     ignore(exec("/usr/bin/install", ["-m", "700", src, bin + key]))
   }
@@ -99,24 +109,44 @@ async fn main {
       intervals.push({ "Weekday": weekday, "Hour": h, "Minute": m })
     }
   }
-  let config : Json = {
-    "Label": name,
-    "ProgramArguments": [bin + "town", "moonfish", "daily", "tick", root],
-    "StartCalendarInterval": intervals,
-    "WorkingDirectory": root,
-    "StandardOutPath": root + "/daily.log",
-    "StandardErrorPath": root + "/error.log",
-    "EnvironmentVariables": {
+  let env : Json = {
       "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
       "MOONPROJ_WORKER_MOONFISH": bin + "fish",
       "MOONTOWN_MOONPROJ_BIN": bin + "proj",
       "MOONTOWN_MOONBOOK_BIN": bin + "book",
       "MOONTOWN_MOONFIND_BIN": bin + "find",
+      "MOONTOWN_CHANNEL": channel,
+      "MOONTOWN_MOONCLAW_BIN": bin+"claw",
+      "MOONTOWN_NOTICE_BIN": bin+"notify",
+      "MOONTOWN_DISCOVERY_HOME": home+"/moonsuite",
+      "MOONTOWN_RESEARCH_WIKI": home+"/moonsuite/books/moonfish-finance/wiki",
       "MOONFISH_QUANTDB": nas,
       "MOONFISH_RESEARCH_INDEX": index,
       "MOONFISH_RESEARCH_RESULTS": results,
-    },
   }
+  let config : Json = {
+    "Label": name,
+    "ProgramArguments": [bin + "town", "moonfish", "station", "tick", root],
+    "StartCalendarInterval": intervals,
+    "WorkingDirectory": root,
+    "StandardOutPath": root + "/daily.log",
+    "StandardErrorPath": root + "/error.log",
+    "EnvironmentVariables": env,
+  }
+  let questions : Json = {
+    "Label": inbox,
+    "ProgramArguments": [bin+"town","moonfish","station","inbox",root],
+    "WatchPaths":[channel+"/messages"],
+    "StartInterval":900,
+    "ThrottleInterval":10,
+    "RunAtLoad":true,
+    "WorkingDirectory": root,
+    "StandardErrorPath": root + "/inbox-error.log",
+    "EnvironmentVariables": env,
+  }
+  @fs.write_file(root+"/inbox.json",questions.stringify(),permission=0o600)
+  ignore(exec("/usr/bin/plutil",["-convert","xml1","-o",watch,root+"/inbox.json"]))
+  @fs.chmod(watch,0o600)
   @fs.write_file(root + "/agent.json", config.stringify(), permission=0o600)
   ignore(
     exec("/usr/bin/plutil", [
@@ -129,6 +159,7 @@ async fn main {
   )
   @fs.chmod(plist, 0o600)
   ignore(exec(ctl, ["bootstrap", domain, plist]))
+  ignore(exec(ctl,["bootstrap",domain,watch]))
   ignore(exec(ctl, ["print", label]))
   println(root)
 }
