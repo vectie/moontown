@@ -120,7 +120,13 @@ async fn open_process(
   let mut finding = Json::null()
   let mut status = action
   let reuse = action == "test" && decision is { "reuse": true, .. }
-  if action == "search" && decision is { "query": q, "category": cat, .. } {
+  if action == "idea" {
+    guard paper_idea(plan, log) is Some(idea) else {
+      fail("Missing reading source")
+    }
+    finding = idea
+  } else if action == "search" &&
+    decision is { "query": q, "category": cat, .. } {
     finding = library_command(
       root,
       "search",
@@ -164,6 +170,15 @@ async fn open_process(
     plan = inherit_method(fields, original)
   }
   if action is ("wiki" | "code") {
+    let search_day = if action == "wiki" {
+      let stamp = dir + "/search-day.txt"
+      if !@fs.exists(stamp) {
+        persist(stamp, daily_clock().0)
+      }
+      @fs.read_file(stamp).text()
+    } else {
+      day
+    }
     for attempt in 0..<2 {
       signature = extension_signature(plan)
       let id = sha(relative + signature)[:16].to_owned()
@@ -176,24 +191,13 @@ async fn open_process(
             ..
           } &&
           fp == signature &&
-          (at == day || action == "code")
+          (action == "code" || wiki_date(e, at) == search_day)
         }) {
         status = "duplicate"
         break
       }
       if action == "wiki" {
-        // Searches may happen days after the sealed tape was published.
-        let stamp = dir + "/search-day.txt"
-        if !@fs.exists(stamp) {
-          persist(stamp, daily_clock().0)
-        }
-        let (outcome, note) = wiki_trial(
-          root,
-          dir,
-          @fs.read_file(stamp).text(),
-          id,
-          plan,
-        )
+        let (outcome, note) = wiki_trial(root, dir, search_day, id, plan)
         status = outcome
         finding = note
         break

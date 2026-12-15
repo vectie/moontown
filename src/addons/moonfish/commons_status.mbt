@@ -50,6 +50,9 @@ fn open_counts(log : Array[Json]) -> Json {
     .length(),
     "experimenters": measured.length(),
     "distinct_results": evidence.length(),
+    "reading_hypotheses": log
+    .filter(e => e is { "public": { "status": "idea", .. }, .. })
+    .length(),
     "wiki_searches": log
     .filter(e => e is { "public": { "status": "leads" | "empty", .. }, .. })
     .length(),

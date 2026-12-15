@@ -48,6 +48,7 @@ async fn open_notes(
   root : String,
   i : Int32,
   log : Array[Json],
+  brief~ : Bool,
 ) -> Array[String] {
   let pages = []
   let who = study_voice(i)
@@ -73,7 +74,9 @@ async fn open_notes(
     }
     let item = log[log.length() - 1 - j]
     if item is { "public": { "measurement": { "mode": "wiki", .. }, .. }, .. } {
-      pages.push(desk_reviewed(root, item).stringify())
+      pages.push(reading_index(desk_reviewed(root, item)).stringify())
+    } else if brief {
+      pages.push(page.split("~~~json").next().unwrap_or("").to_owned())
     } else {
       pages.push(page)
     }
@@ -312,7 +315,7 @@ async fn open_inputs(
       continue
     }
     if item is { "public": _, .. } {
-      questions.push(desk_reviewed(root, item, refresh=true))
+      questions.push(reading_index(desk_reviewed(root, item, refresh=true)))
     }
   }
   let index = read_daily(configured("MOONFISH_RESEARCH_INDEX"))
@@ -367,6 +370,7 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
     | "drop"
     | "match"
     | "wiki"
+    | "idea"
     | "code"
     | "inspect"
     | "use"
@@ -378,6 +382,9 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
       board.any(p => p is { "id": String(id), .. } && id == parent)
     ) else {
     return false
+  }
+  if action == "idea" {
+    return paper_idea(x, board) is Some(_)
   }
   if x is { "version": _, .. } || action is ("inspect" | "use") {
     return library_request(x, inputs)
@@ -529,16 +536,12 @@ async fn open_choose(
     return read_daily(saved)
   }
   let seeking = public is { "wake": { "reason": "seek", .. }, .. }
-  let previous = open_notes(root, i, log)
-  let material : Json = if seeking {
+  let reading = public is { "wake": { "reason": "browse" | "read", .. }, .. }
+  let previous = open_notes(root, i, log, brief=reading || seeking)
+  let material : Json = if seeking || reading {
     // Read the author's actual Book. Do not send embedded source, report
     // tables or repeated private history for a source-finding decision.
-    {
-      "shared": public,
-      "your_recent_pages": previous.map(page => {
-        page.split("~~~json").next().unwrap_or("").to_owned()
-      }),
-    }
+    { "shared": public, "your_recent_pages": previous }
   } else if log.is_empty() {
     {
       "shared": public,
@@ -554,7 +557,15 @@ async fn open_choose(
       "follow_up": open_feedback(root, study_voice(i), log),
     }
   }
-  let question = "居民 " +
+  let contract = if reading {
+    reading_contract +
+    (if public is { "wake": { "reason": "read", .. }, .. } {
+      read_contract
+    } else {
+      browse_contract
+    })
+  } else {
+    "居民 " +
     study_voice(i) +
     "。\n" +
     open_methods +
@@ -565,8 +576,9 @@ async fn open_choose(
     "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。各工具筛选后的合格组可能不同。" +
     "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
     resident_contract +
-    (if seeking { seek_contract } else { "" }) +
-    material.stringify()
+    (if seeking { seek_contract } else { "" })
+  }
+  let question = contract + "\n" + material.stringify()
   let frozen = dir + "/decision.txt"
   if !@fs.exists(frozen) {
     persist(frozen, question)

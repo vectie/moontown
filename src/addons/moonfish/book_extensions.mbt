@@ -117,12 +117,29 @@ fn wiki_leads(snapshot : Json, query : String) -> Array[Json] raise {
       } &&
       url.has_prefix("https://") &&
       !title.trim().is_empty() {
-      leads.push({
+      let lead : Json = {
         "title": title,
         "published": stamp,
         "source": source,
         "url": url,
-      })
+      }
+      // MoonFind stores arXiv abstracts in the screened snapshot. Other
+      // providers may expose only a title or a bibliographic entry.
+      if source == "arxiv" &&
+        url.has_prefix("https://arxiv.org/abs/") &&
+        item
+        is {
+          "access": "free-paper",
+          "summary": String(summary),
+          "revision": revision,
+          ..
+        } &&
+        !summary.is_blank() &&
+        lead is Object(fields) {
+        fields["abstract"] = Json::string(summary)
+        fields["revision"] = revision
+      }
+      leads.push(lead)
     }
     if leads.length() >= 5 {
       break
@@ -469,7 +486,7 @@ async fn desk_refresh(
         },
         ..
       } &&
-      start < day &&
+      wiki_date(item, start) < day &&
       public_query(query) else {
       continue
     }

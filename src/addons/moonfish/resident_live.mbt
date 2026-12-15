@@ -76,15 +76,19 @@ async fn wake_context(
   if @fs.exists(path) {
     return read_daily(path)
   }
-  // A new day's shared Wiki refresh writes one watch per query.
-  h.inputs.acquire()
-  defer h.inputs.release()
   let notice : Json = {
     "reason": s.reason,
     "intent": s.wake.intent,
     "prior_issue": s.issue,
   }
-  let context = open_inputs(h.root, s.day, before, notice)
+  let context = if s.reason is ("browse" | "read") {
+    reading_context(s, before, notice, daily_clock().0)
+  } else {
+    // A new day's shared Wiki refresh writes one watch per query.
+    h.inputs.acquire()
+    defer h.inputs.release()
+    open_inputs(h.root, s.day, before, notice)
+  }
   persist(path, context.stringify())
   context
 }
@@ -120,7 +124,8 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
   if @fs.exists(receipt) {
     return @json.from_json(read_daily(receipt))
   }
-  let next = sleeping(s, wake, minute_now())
+  let now = minute_now()
+  let next = schedule_reading(sleeping(s, wake, now), choice, now)
   persist(receipt, ToJson::to_json(next).stringify())
   next
 }
@@ -128,16 +133,29 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
 ///|
 async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
   let now = minute_now()
-  guard h.day != "" else { return s }
-  let trigger = match wake_reason(s, h.log, h.day, now) {
+  // During a feed outage only reading may continue on the resident's last
+  // verified date. Never create a market observation from the local clock.
+  let day = if h.day == "" { s.day } else { h.day }
+  guard day != "" else { return s }
+  let trigger = match wake_reason(s, h.log, day, now) {
     Some(r) => Some(r)
+    None if h.day == "" => browse_reason(s, now)
     None =>
-      match external_reply(s, h.day, h.updates) {
+      match external_reply(s, day, h.updates) {
         Some(r) => Some(r)
-        None => seek_reason(s, h.day)
+        None =>
+          match seek_reason(s, h.day) {
+            Some(r) => Some(r)
+            None => browse_reason(s, now)
+          }
       }
   }
   guard trigger is Some(reason) else { return s }
+  if h.day == "" &&
+    !(reason is ("browse" | "read")) &&
+    !(reason == "resume" && s.reason is ("browse" | "read")) {
+    return s
+  }
   if quiet_once(s, reason, h.log) is Some(hash) {
     let delayed = {
       ..s,
@@ -149,7 +167,7 @@ async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
     save_life(h.root, delayed)
     return delayed
   }
-  let current = begin_wake(s, reason, h.day, h.log.length())
+  let current = begin_wake(s, reason, day, h.log.length())
   guard reserve_wake(h, current) else { return s }
   let next = live_work(h, i, current) catch {
     e => {

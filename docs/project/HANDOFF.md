@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 24 independent reading](phase24-independent-reading.md)
+
+Close subscriptions previously suppressed all independent work after Phase 23. Preserve the resident's reading deadline across unrelated replies and restarts. Use the actual search day for deduplication and refresh. Using the older tape day repeats overnight results as new evidence at the next close.
+
+MoonFind already returns screened arXiv abstracts. Keep them in the reading packet and the Book, omit the full list from ordinary discussions and bind ideas to captured results. Long Chinese conjunctions returned no relevant records in the trial. Describe the available search sources and let the author choose another approach. A reproducible diagnostic can still fail to distinguish explanations.
+
 ## 2026-12-16 · [Phase 23 independent evidence seeking](phase23-seeking-evidence.md)
 
 Healthy residents can all subscribe only to one another and stop producing evidence. Key each resident's fallback to the sealed market date and persist it before dispatch. Leave timers, explicit rest and close subscriptions intact. Keep the actual Wiki search date separate from the tape date. An empty result should not wake the group.

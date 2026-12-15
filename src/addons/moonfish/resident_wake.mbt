@@ -24,6 +24,7 @@ priv struct Life {
   issue : String
   held : String
   sought : String?
+  read_at : Int32?
 }
 
 ///|
@@ -42,6 +43,7 @@ fn initial_life(name : String) -> Life {
     issue: "",
     held: "",
     sought: None,
+    read_at: None,
   }
 }
 
@@ -70,7 +72,29 @@ fn wake_reason(
   if s.day != day && events.contains("close") {
     return Some("close")
   }
-  for row in log[s.seen.min(log.length()):] {
+  let unread = log[s.seen.min(log.length()):]
+  // Finish reading the requested source even when a peer published first.
+  if events.contains("result") &&
+    unread.any(row => {
+      row
+      is {
+        "public": {
+          "by": String(author),
+          "status": "leads",
+          "measurement": {
+            "leads_only": [_, ..],
+            "selection": "book-terms.v1",
+            ..
+          },
+          ..
+        },
+        ..
+      } &&
+      author == s.name
+    }) {
+    return Some("read")
+  }
+  for row in unread {
     guard row
       is {
         "public": {
@@ -100,6 +124,7 @@ fn wake_reason(
       if events.contains("result") &&
         status
         is ("report"
+        | "idea"
         | "tool"
         | "replayed"
         | "leads"
@@ -119,7 +144,7 @@ fn wake_reason(
       }) {
       return Some("reply")
     }
-    if events.contains("question") && status == "ask" {
+    if events.contains("question") && status is ("ask" | "idea") {
       return Some("question")
     }
     if events.contains("tool") && status is ("tool" | "report") {
