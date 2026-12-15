@@ -22,11 +22,13 @@ async fn check_in_isolation(
   dir : String,
   run : String,
   brief~ : String? = None,
+  calendar~ : String? = None,
 ) -> String {
   let status = @json.parse(
-    match brief {
-      None => explore(dir, run)
-      Some(file) => invent(dir, run, file)
+    match (brief, calendar) {
+      (None, None) => explore(dir, run)
+      (Some(file), None) => invent(dir, run, file)
+      (_, Some(root)) => information(dir, run, root)
     },
   )
   guard status is { "status": "complete", "sha256": String(study), .. } else {

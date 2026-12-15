@@ -54,15 +54,22 @@ async fn drive(
   command : String,
   archive : String,
   run : String,
+  pulses~ : String? = None,
 ) -> Json {
   let requests = match command {
-    "audit" | "readback" => run + "/audit"
+    "audit" | "readback" | "information-audit" => run + "/audit"
     "scout" => run + "/scout"
     _ => run
   }
   let args = ["moonfish", command, archive, run]
   if command is ("invent" | "audit") {
     args.push(run + "/brief.json")
+  }
+  if command is ("information" | "information-audit" | "depth") {
+    args.push(run + "/feeds")
+    if pulses is Some(folder) {
+      args.push(folder)
+    }
   }
   let town = @fs.realpath(".") +
     "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
@@ -161,12 +168,47 @@ async fn collect(scout : Json, run : String, watch : String) -> Unit {
 }
 
 ///|
+async fn freeze_calendar(run : String, cache : String, live : Bool) -> Unit {
+  let folder = run + "/feeds"
+  @fs.mkdir(folder, recursive=true, allow_exist=true, permission=0o700)
+  for name in ["bank", "auto", "sales"] {
+    let path = folder + "/" + name + ".json"
+    if @fs.exists(path) {
+      continue
+    }
+    guard !@fs.exists(run + "/design.json") else {
+      fail("Restore frozen release catalog")
+    }
+    if live {
+      guard @env.get_env_var("MOONTOWN_MOONFIND_BIN") is Some(bin) &&
+        bin.has_prefix("/") else {
+        fail("Set MOONTOWN_MOONFIND_BIN")
+      }
+      @shell.Cmd(bin, ["releases", cache, name])
+      .output(max_output_bytes=4194304)
+      .check()
+    }
+    let data = @fs.read_file(cache + "/" + name + ".json").text()
+    @fs.write_file(path, data, create_mode=CreateNew, permission=0o600)
+  }
+}
+
+///|
 async fn main {
   guard @env.args() is [_, mode, archive, folder, .. args] else {
     fail("Specify mode, archive, run")
   }
   let run = @fs.realpath(folder)
   match (mode, args) {
+    ("--live-information" | "--replay-information", [cache]) => {
+      freeze_calendar(run, cache, mode == "--live-information")
+      println(drive(mode, "information", archive, run).stringify())
+      println(drive(mode, "information-audit", archive, run).stringify())
+    }
+    ("--depth", [folder]) =>
+      println(
+        drive(mode, "depth", archive, run, pulses=Some(folder)).stringify(),
+      )
     ("--live" | "--replay" | "--live-checks" | "--replay-checks", []) =>
       println(
         drive(
@@ -193,7 +235,7 @@ async fn main {
     }
     _ =>
       fail(
-        "Use --live|--replay[-checks] ARCHIVE RUN or --live-discovery|--replay-discovery|--collect ARCHIVE RUN WATCH",
+        "Use --live|--replay[-checks] ARCHIVE RUN, --live-discovery|--replay-discovery|--collect ARCHIVE RUN WATCH, --live-information|--replay-information ARCHIVE RUN CACHE, or --depth ARCHIVE RUN SNAPSHOTS",
       )
   }
 }

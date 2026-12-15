@@ -15,8 +15,7 @@ fn Variable::valid(v : Variable, count : Int32) -> Bool {
   guard f.length() == 4 &&
     v.lookback is (5..<=20) &&
     v.percentile is (25..<=75) &&
-    v.paper > 0 &&
-    v.paper <= count &&
+    ((count == 0 && v.paper == 0) || (v.paper > 0 && v.paper <= count)) &&
     !v.gap.is_blank() &&
     v.gap.length() <= 120 &&
     f.iter().all(k => fields.contains(k)) else {
@@ -143,6 +142,7 @@ async fn execute_market(
   rows : Array[Array[Double]],
   offset : Int32,
   size : Int32,
+  news~ : EventSeries? = None,
 ) -> Window {
   let allocated = rows[offset - 21:offset + size].to_owned()
   let fields : Map[String, Json] = {
@@ -157,6 +157,10 @@ async fn execute_market(
     "formula": ToJson::to_json(v.formula),
     "lookback": Json(v.lookback),
     "percentile": Json(v.percentile),
+  }
+  if news is Some(info) {
+    fields["contract"] = "moonproj.release-interaction.v1"
+    fields["window"] = info.for_job(offset, size)
   }
   let ticket = sha(id + "/" + Json::object(fields).stringify())
   fields["ticket"] = Json(ticket)
@@ -184,7 +188,10 @@ async fn execute_market(
     let day = tape[i]
     let flags = day.flags.copy()
     if p.a == "new" {
-      flags["new"] = custom(v, rows, i)
+      flags["new"] = match news {
+        Some(info) => info.flag(i)
+        None => custom(v, rows, i)
+      }
     }
     guard flags[p.a] == review.mask[i - offset] else {
       fail("Feature disagreement")

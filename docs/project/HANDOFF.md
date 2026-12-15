@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 12 information study](phase12-information.md)
+
+- Keep the original disclosure catalogs under each run. MoonFind refreshes a mutable cache. Even a refresh with no additions advances its observation time. Count a filing only after its full published minute. Keep missing or blocked channels out of historical evidence.
+- Leave the v1 design intact when replaying historical responses. V2 restricts each agent to unused sources and companion flags. Reusing the same dates checks the interface and cannot multiply the evidence. The 616-session archive is intentionally anchored for comparisons. A rolling archive eventually drops the start date and needs a newly registered window.
+- Never infer earlier option totals or depth from a later snapshot. Freeze a daily folder for the unscored pilot. A stable cumulative ratio can prevent the joint trigger entirely. Adjacent changes currently measure support only.
+
 ## 2026-12-15 · [Phase 11 variable discovery](phase11-discovery.md)
 
 - Keep the scout replies even if transport envelopes change. Parse only a whole fenced JSON object. Never patch the proposed formula or infer a missing paper after observing the outcome. New runs request structured responses on both arms. Replays retain the original protocol.

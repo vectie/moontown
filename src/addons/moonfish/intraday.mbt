@@ -140,6 +140,10 @@ pub async fn command(args : Array[String]) -> String {
     ["audit", dir, run, brief] =>
       check_in_isolation(dir, run, brief=Some(brief))
     ["readback", dir, run] => check_in_isolation(dir, run)
+    ["information", dir, run, root] => information(dir, run, root)
+    ["information-audit", dir, run, root] =>
+      check_in_isolation(dir, run, calendar=Some(root))
+    ["depth", dir, run, root, pulses] => depth_pilot(dir, run, root, pulses)
     ["policy", dir, lock, approved, first, second, out] =>
       policy_benchmark(dir, lock, approved, first, second, out)
     ["entry", dir, out] => {
@@ -245,7 +249,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory> | scout <archive> <run directory> | invent or audit <archive> <run directory> <brief>",
+        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory> | scout <archive> <run directory> | invent or audit <archive> <run directory> <brief> | information or information-audit <archive> <run directory> <feeds> | depth <archive> <run directory> <feeds> <snapshots>",
       )
   }
 }

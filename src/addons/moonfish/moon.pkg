@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/string",
   "moonbitlang/core/env",
   "moonbitlang/x/crypto",
+  "moonbitlang/x/time",
   "vectie/moontown/integration",
 }
 
