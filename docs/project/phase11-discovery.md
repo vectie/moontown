@@ -1,5 +1,7 @@
 # Phase 11 · 从缺失变量到独立复核
 
+当前主线从 [Phase 13](phase13-mainboard.md) 起由 MoonProj 调度 MoonFish 完成专业计算。使用下文历史步骤重新计算时，请先按 Phase 13 的复现说明构建并注册 MoonFish 执行程序。
+
 2026-12-15。**能执行的自创实验从 4/12 增至 11/12，最终新增发现仍为 0。** 两次都用了同一批历史行情，第二次只检验接口改进。没有更新模型权重，没有下单。参见[逐项结果与校验摘要](phase11-discovery.json)和[Phase 10 判据](phase10-reward.md)。
 
 ## 观察

@@ -171,6 +171,15 @@ fn rate(k : Int32, n : Int32) -> Double {
 /// event on exactly the proposed dates, stratifying on one signal at a time.
 fn measure(p : Proposal, days : Array[QuoteDay]) -> Window {
   let signals = if p.a == "new" { signals + ["new"] } else { signals }
+  measure_against(p, days.map(d => (d.flags, p.event(d))), signals)
+}
+
+///|
+fn measure_against(
+  p : Proposal,
+  days : Array[(Map[String, Bool], Bool)],
+  signals : Array[String],
+) -> Window {
   let counts = [0, 0, 0, 0]
   let hits = [0, 0, 0, 0]
   let removed = [0, 0]
@@ -179,11 +188,11 @@ fn measure(p : Proposal, days : Array[QuoteDay]) -> Window {
   let chosen = Array::make(signals.length(), 0)
   let mut total = 0
   for i, day in days {
-    let a = day.flags[p.a] == (p.x == 1)
-    let b = day.flags[p.b] == (p.y == 1)
+    let (flags, hit) = day
+    let a = flags[p.a] == (p.x == 1)
+    let b = flags[p.b] == (p.y == 1)
     let cell = (if a { 2 } else { 0 }) + (if b { 1 } else { 0 })
     counts[cell] += 1
-    let hit = p.event(day)
     if hit {
       total += 1
       hits[cell] += 1
@@ -192,7 +201,7 @@ fn measure(p : Proposal, days : Array[QuoteDay]) -> Window {
       }
     }
     for j, key in signals {
-      if day.flags[key] {
+      if flags[key] {
         bins[j] += 1
         if hit {
           positives[j] += 1

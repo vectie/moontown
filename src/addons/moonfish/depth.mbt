@@ -79,17 +79,14 @@ async fn depth_pilot(
       }
       let file = folder + "/" + code + "-" + id
       persist(file, job.stringify())
-      let receipt = if @fs.exists(file + ".receipt") {
+      let receipt = if @fs.exists(file + ".receipt") &&
+        !@fs.exists(file + ".supervision") {
         @json.parse(
           @fs.read_file(file + ".receipt").text(),
           reject_duplicate_keys=true,
         )
       } else {
-        guard @env.get_env_var("MOONTOWN_MOONPROJ_BIN") is Some(bin) &&
-          bin.has_prefix("/") else {
-          fail("Set MOONTOWN_MOONPROJ_BIN")
-        }
-        @integration.run_json(bin, [file])
+        supervised_result(file)
       }
       guard receipt
         is {

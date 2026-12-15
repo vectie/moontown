@@ -167,14 +167,10 @@ async fn execute_market(
   let path = run + "/" + id + ".market"
   persist(path, Json::object(fields).stringify())
   let output = path + ".receipt"
-  let value = if @fs.exists(output) {
+  let value = if @fs.exists(output) && !@fs.exists(path + ".supervision") {
     @json.parse(@fs.read_file(output).text(), reject_duplicate_keys=true)
   } else {
-    guard @env.get_env_var("MOONTOWN_MOONPROJ_BIN") is Some(bin) &&
-      bin.has_prefix("/") else {
-      fail("Set MOONTOWN_MOONPROJ_BIN")
-    }
-    @integration.run_json(bin, [path])
+    supervised_result(path)
   }
   let review : MarketReceipt = @json.from_json(value)
   guard review.contract == "moonproj.market-result.v1" &&

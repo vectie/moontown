@@ -1,5 +1,7 @@
 # Phase 12 · 公开信息能否带来增量发现
 
+当前主线从 [Phase 13](phase13-mainboard.md) 起由 MoonProj 调度 MoonFish 完成专业计算。使用下文历史步骤重新计算时，请先按 Phase 13 的复现说明构建并注册 MoonFish 执行程序。
+
 2026-12-15，上海时间。**新增了可按发布时间检验的变量，有效配对从 5/12 增至 12/12。两次研究均未找到可复现的新结论。** 本次冻结模型权重，未交易。查看[逐项结果与校验摘要](phase12-information.json)、[上一轮](phase11-discovery.md)和[奖励判据](phase10-reward.md)。
 
 ## 实验前后

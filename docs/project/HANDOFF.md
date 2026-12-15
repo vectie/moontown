@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 13 main-board expectations](phase13-mainboard.md)
+
+- MoonTown owns the question, decision to explore and discovery gates. MoonProj supervises configured workers, verifies bindings and organizes receipts. Domain data and calculations stay in MoonFind and MoonFish. Register MOONPROJ_WORKER_MOONFISH when running fresh financial measurements. Historical market protocol names are only compatibility labels.
+- Management guidance and analyst consensus have different provenance. Keep an explicit day-precision assumption for these filings. Use the first exchange session strictly after the printed notice and discard missing bars. Do not advance an issuer to its next tradable day. Prior errors must already be public when new guidance appears.
+- Replay checks must start without old job receipts to exercise dispatch. The MoonClaw oneoff fixture and MoonBook outcome executable require MOONTOWN_MOONCLAW_BIN and MOONTOWN_BOOK_OUTCOME_BIN for the full native suite.
+
 ## 2026-12-15 · [Phase 12 information study](phase12-information.md)
 
 - Keep the original disclosure catalogs under each run. MoonFind refreshes a mutable cache. Even a refresh with no additions advances its observation time. Count a filing only after its full published minute. Keep missing or blocked channels out of historical evidence.
