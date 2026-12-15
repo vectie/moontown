@@ -3153,3 +3153,7 @@ Keep the public_scope_js compiler output under src/account_gateway/src/main
 so source-only gateway staging includes it. The compiler check requires
 exactly one JSON scope literal. The existing platform_scope_js static client
 intentionally leaves the account scope unset.
+
+## 2026-12-15 · MoonChat delivery
+
+The private inbox watcher still consumes local MoonChat envelopes. Network delivery is a separate per-user mirror in the sibling MoonChat repository. Do not point MoonTown at the server filesystem or re-enable the old local listener. Check both the directory watcher and the mirror's last successful sync when diagnosing a delayed reply. A Wi-Fi request to the HTTPS endpoint and an empty ADB reverse list distinguish public delivery from local forwarding.
