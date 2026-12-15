@@ -15,11 +15,41 @@ async fn exec(bin : String, args : Array[String]) -> String {
 }
 
 ///|
+async fn enable_commons(root:String, domain:String, label:String, plist:String) -> Unit {
+  guard !@fs.exists(plist) && exec("/bin/date", ["+%z"]) == "+0800" else {
+    fail("Expected unregistered Shanghai user job")
+  }
+  guard @json.parse(@fs.read_file(root+"/agent.json").text()) is {"EnvironmentVariables":env,..} else {
+    fail("Install daily-paper first")
+  }
+  let slots : Array[Json] = []
+  // A few extra wakeups cover a late close or interrupted agent. The
+  // resident journal decides whether there is any work left to do.
+  for minute in [1160,1200,1240,1280,1320,1360,1400] {
+    slots.push({"Hour":minute/60,"Minute":minute%60})
+  }
+  let job:Json={
+    "Label":label,
+    "ProgramArguments":[root+"/bin/town","moonfish","station","explore",root],
+    "StartCalendarInterval":slots,
+    "RunAtLoad":true,
+    "WorkingDirectory":root,
+    "StandardOutPath":root+"/explore.log",
+    "StandardErrorPath":root+"/explore-error.log",
+    "EnvironmentVariables":env,
+  }
+  @fs.write_file(root+"/explore.json",job.stringify(),permission=0o600)
+  ignore(exec("/usr/bin/plutil",["-convert","xml1","-o",plist,root+"/explore.json"]))
+  @fs.chmod(plist,0o600)
+  ignore(exec("/bin/launchctl",["bootstrap",domain,plist]))
+}
+
+///|
 /// Install the already-built native CLIs in a private user runtime.
 /// Keep research journals outside the source tree and independent of builds.
 async fn main {
-  guard @env.args() is [_, op] && op is ("install" | "remove" | "status") else {
-    fail("Use daily-paper.mbtx install | status | remove from MoonTown")
+  guard @env.args() is [_, op] && op is ("install" | "remove" | "status" | "enable-research" | "disable-research") else {
+    fail("Use daily-paper.mbtx install | status | remove | enable-research | disable-research")
   }
   let name = "com.vectie.moontown.daily-paper"
   let home = @env.get_env_var("HOME").unwrap()
@@ -31,10 +61,23 @@ async fn main {
   let inbox=name+"-inbox"
   let watch=home+"/Library/LaunchAgents/"+inbox+".plist"
   let ctl = "/bin/launchctl"
+  let research=name+"-explore"
+  let worker=home+"/Library/LaunchAgents/"+research+".plist"
+  if op=="enable-research" {
+    enable_commons(root,domain,research,worker)
+    return
+  }
   if op == "status" {
     println(exec(ctl, ["print", label]))
     if @fs.exists(watch) { println(exec(ctl,["print",domain+"/"+inbox])) }
+    if @fs.exists(worker) { println(exec(ctl,["print",domain+"/"+research])) }
     return
+  }
+  if op=="disable-research" || op=="remove" {
+    let (registered,_,_)=@process.collect_output(ctl,["print",domain+"/"+research])
+    if registered==0 {ignore(exec(ctl,["bootout",domain+"/"+research]))}
+    @fs.remove(worker,allow_missing=true)
+    if op=="disable-research" {return}
   }
   if op == "remove" {
     let (active,_,_)=@process.collect_output(ctl,["print",domain+"/"+inbox])
@@ -48,7 +91,7 @@ async fn main {
     println("Stopped. Kept journal at " + root)
     return
   }
-  guard !@fs.exists(plist) && !@fs.exists(watch) else {
+  guard !@fs.exists(plist) && !@fs.exists(watch) && !@fs.exists(worker) else {
     fail("Already installed. Remove the agent before updating binaries.")
   }
   guard exec("/bin/date", ["+%z"]) == "+0800" else {
@@ -160,6 +203,7 @@ async fn main {
   @fs.chmod(plist, 0o600)
   ignore(exec(ctl, ["bootstrap", domain, plist]))
   ignore(exec(ctl,["bootstrap",domain,watch]))
+  enable_commons(root,domain,research,worker)
   ignore(exec(ctl, ["print", label]))
   println(root)
 }

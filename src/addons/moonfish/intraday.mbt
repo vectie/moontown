@@ -143,6 +143,14 @@ pub async fn command(args : Array[String]) -> String {
         daily_clock().0,
       ).stringify()
     ["station", "coverage", root] => station_coverage(root).stringify()
+    ["station", "explore", root] => open_cycle(root).stringify()
+    ["station", "follow", root] =>
+      open_cycle(root, follow_only=true).stringify()
+    ["station", "research-status", root] => open_status(root).stringify()
+    ["station", "study", root, key] => study_run(root, key).stringify()
+    ["station", "study-register", root, key] =>
+      study_prepare(root, key).stringify()
+    ["station", "study-design", root, key] => study_open(root, key).stringify()
     ["station", "opinions", root, key] =>
       station_opinions(root, key, false).stringify()
     ["station", "opinions", root, key, "publish"] =>

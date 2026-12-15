@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Independent resident experiments](phase19-open-research.md)
+
+A scheduled account check can succeed while research waits. Inspect the dated close, the formal source cursor, the journal and the frozen cohorts separately. A MoonClaw completion with an empty report is retryable once. Preserve the original prompt, successful peers and route. A forum test request is only a proposal. A peer reply identifies uptake, and two programs with identical results still supply one historical observation. Keep missing scheduled dates separate from a target count of valid observations. A new close can start exploratory work while formal weights remain frozen.
+
 ## 2026-12-15 · [Close reconciliation and private opinions](phase18-commons.md)
 
 The NAS revision, adjusted research cursor, raw board coverage and individual stock checks answer different questions. A newer weekly revision cannot be inferred from the refresh time. A daily cache can have multiple revisions of the same print and holes before its newest session. Keep the last revision per provider, symbol and session, and report every missing date. A confirmed raw close never changes the formal study, eligibility, Reward or Loss. Install the matching MoonFish worker and MoonTown CLI in the private daily runtime. A successful channel sync proves server persistence only.

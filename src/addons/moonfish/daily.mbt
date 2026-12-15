@@ -128,9 +128,11 @@ async fn remember_paper(
   id : String,
   hash : String,
   text : String,
+  page~ : String? = None,
 ) -> Unit {
   let exe = configured("MOONTOWN_MOONBOOK_BIN")
   let file = id + ".md"
+  let wiki = "wiki/sources/" + page.unwrap_or(file)
   let source = dir + "/" + file
   let raw = book + "/raw/imported/" + file
   persist(source, text)
@@ -140,11 +142,17 @@ async fn remember_paper(
   if @fs.exists(raw) && @fs.read_file(raw).text() != text {
     fail("MoonBook source changed")
   }
-  if !@fs.exists(raw) || !@fs.exists(book + "/wiki/sources/" + file) {
+  if !@fs.exists(raw) || !@fs.exists(book + "/" + wiki) {
     ignore(@integration.run_checked(exe, ["wiki", "ingest", book, source]))
   }
   let query = @integration.run_checked(exe, ["wiki", "query", book, id])
-  guard query.stdout.contains("wiki/sources/" + file) &&
+  guard query.stdout.contains(wiki) &&
+    (
+      page is None ||
+      @fs.read_file(book + "/" + wiki)
+      .text()
+      .contains("../../raw/imported/" + file)
+    ) &&
     @fs.read_file(raw).text() == text else {
     fail("MoonBook readback failed")
   }

@@ -82,7 +82,7 @@ pub async fn independent_question(
   guard receipt.packet_id == key && receipt.run_id == run else {
     fail("Wrong MoonClaw assignment")
   }
-  for _ in 0..<260 {
+  for _ in 0..<420 {
     let state = @moonclaw.poll_run(
       key,
       run,
@@ -97,9 +97,8 @@ pub async fn independent_question(
       let output = job_dir(workspace, key)
       guard model_matches(output, gate) else { fail("Unverified model route") }
       let text = @fs.read_file(output + "/report.md").text().trim().to_owned()
-      guard text.length() is (1..<=4096) else {
-        fail("No bounded model response")
-      }
+      guard !text.is_empty() else { fail("Empty MoonClaw study report") }
+      guard text.length() <= 4096 else { fail("No bounded model response") }
       return {
         "model": gate.model,
         "run": run,
