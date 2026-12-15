@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 14 daily paper research](phase14-daily.md)
+
+- The MoonFish summary only retains a short order-review window. Use the checksummed monthly choices and the full daily OHLC partition, including the exact provisional file if applicable. Reading the old portfolio's decisions would contaminate the horizon comparison.
+- The morning job can bind only the prior close. At recovery settle missed opens and exits in calendar order, and never manufacture new predictions. Historical and prospective runs use separate Books. A positive simulated return alone is ineligible for credit.
+- The private user job runs installed copies. Reinstall it when changing the implementation. Its clock is Shanghai time and it does no work outside the two windows. Test the complete path with a fresh directory and the one-session verifier.
+
 ## 2026-12-15 · [Phase 13 main-board expectations](phase13-mainboard.md)
 
 - MoonTown owns the question, decision to explore and discovery gates. MoonProj supervises configured workers, verifies bindings and organizes receipts. Domain data and calculations stay in MoonFind and MoonFish. Register MOONPROJ_WORKER_MOONFISH when running fresh financial measurements. Historical market protocol names are only compatibility labels.

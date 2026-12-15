@@ -1,0 +1,134 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn exec(bin : String, args : Array[String]) -> String {
+  let (status, out, err) = @process.collect_output(bin, args[:])
+  guard status == 0 else { fail(bin + " " + err.text()) }
+  out.text().trim().to_owned()
+}
+
+///|
+/// Install the five already-built native CLIs in a private user runtime.
+/// Keep research journals outside the source tree and independent of builds.
+async fn main {
+  guard @env.args() is [_, op] && op is ("install" | "remove" | "status") else {
+    fail("Use daily-paper.mbtx install | status | remove from MoonTown")
+  }
+  let name = "com.vectie.moontown.daily-paper"
+  let home = @env.get_env_var("HOME").unwrap()
+  let root = home + "/.moonsuite/products/moontown/daily"
+  let bin = root + "/bin/"
+  let plist = home + "/Library/LaunchAgents/" + name + ".plist"
+  let domain = "gui/" + exec("/usr/bin/id", ["-u"])
+  let label = domain + "/" + name
+  let ctl = "/bin/launchctl"
+  if op == "status" {
+    println(exec(ctl, ["print", label]))
+    return
+  }
+  if op == "remove" {
+    let (status, _, _) = @process.collect_output(ctl, ["print", label])
+    if status == 0 {
+      ignore(exec(ctl, ["bootout", label]))
+    }
+    @fs.remove(plist, allow_missing=true)
+    println("Stopped. Kept journal at " + root)
+    return
+  }
+  guard !@fs.exists(plist) else {
+    fail("Already installed. Remove the agent before updating binaries.")
+  }
+  guard exec("/bin/date", ["+%z"]) == "+0800" else {
+    fail("Use Shanghai local time for CalendarInterval")
+  }
+  let repo = @fs.realpath(".")
+  let build = "/_build/native/debug/build/"
+  let suites = home + "/.moonsuite"
+  let product = suites + "/products/moonfish"
+  let nas = suites + "/nas-archive/datasets/LightGBM_Alpha300"
+  let results = @fs.realpath(product + "/backups/../cycle-research/results")
+  let index = product + "/data/research-index.json"
+  let commands = [
+    ("town", repo + build + "vectie/moontown/cmd/main/main.exe"),
+    (
+      "fish",
+      repo +
+      "/../moonfish" +
+      build +
+      "vectie/moonfish/cmd/moonfish_experiment/moonfish_experiment.exe",
+    ),
+    (
+      "proj",
+      repo +
+      "/../moonproj" +
+      build +
+      "cmd/paired_experiment/paired_experiment.exe",
+    ),
+    ("find", repo + "/../moonfind" + build + "cmd/main/main.exe"),
+    (
+      "book",
+      repo + "/../moonbook" + build + "vectie/moonbook/cmd/main/main.exe",
+    ),
+  ]
+  for (_, src) in commands {
+    guard @fs.exists(src) else { fail("Build " + src) }
+  }
+  guard @fs.exists(index) &&
+    @fs.exists(nas + "/2_base_sector/trading_calendar/trading_days.parquet") &&
+    (
+      @fs.exists("/opt/homebrew/bin/duckdb") ||
+      @fs.exists("/usr/local/bin/duckdb")
+    ) else {
+    fail("Require MoonFish publication, QuantDB and DuckDB")
+  }
+  @fs.mkdir(bin, recursive=true, allow_exist=true, permission=0o700)
+  @fs.chmod(root, 0o700)
+  for (key, src) in commands {
+    ignore(exec("/usr/bin/install", ["-m", "700", src, bin + key]))
+  }
+  let intervals : Array[Json] = []
+  for weekday in 1..<=5 {
+    for (h, m) in [(9, 0), (19, 10)] {
+      intervals.push({ "Weekday": weekday, "Hour": h, "Minute": m })
+    }
+  }
+  let config : Json = {
+    "Label": name,
+    "ProgramArguments": [bin + "town", "moonfish", "daily", "tick", root],
+    "StartCalendarInterval": intervals,
+    "WorkingDirectory": root,
+    "StandardOutPath": root + "/daily.log",
+    "StandardErrorPath": root + "/error.log",
+    "EnvironmentVariables": {
+      "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "MOONPROJ_WORKER_MOONFISH": bin + "fish",
+      "MOONTOWN_MOONPROJ_BIN": bin + "proj",
+      "MOONTOWN_MOONBOOK_BIN": bin + "book",
+      "MOONTOWN_MOONFIND_BIN": bin + "find",
+      "MOONFISH_QUANTDB": nas,
+      "MOONFISH_RESEARCH_INDEX": index,
+      "MOONFISH_RESEARCH_RESULTS": results,
+    },
+  }
+  @fs.write_file(root + "/agent.json", config.stringify(), permission=0o600)
+  ignore(
+    exec("/usr/bin/plutil", [
+      "-convert",
+      "xml1",
+      "-o",
+      plist,
+      root + "/agent.json",
+    ]),
+  )
+  @fs.chmod(plist, 0o600)
+  ignore(exec(ctl, ["bootstrap", domain, plist]))
+  ignore(exec(ctl, ["print", label]))
+  println(root)
+}
