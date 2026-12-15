@@ -64,10 +64,29 @@ fn stock_test_window(
 /// Fingerprint the actual inputs of a and b independently of local names,
 /// operand order of commutative operations, and explanatory prose.
 fn character_pair(plan : Json) -> String raise {
+  let refs = character_terms(plan)
+  guard refs.get("a") is Some(a) && refs.get("b") is Some(b) else {
+    fail("Missing submission")
+  }
+  if a < b {
+    a + "/" + b
+  } else {
+    b + "/" + a
+  }
+}
+
+///|
+fn character_terms(plan : Json) -> Map[String, String] raise {
   guard plan is { "program": Array(program), .. } else {
     fail("Missing formula")
   }
   let refs : Map[String, String] = Map([])
+  if plan is { "cross": Array(columns), .. } {
+    for column in columns {
+      guard column is [String(key), op, source, lag] else { fail("Bad alias") }
+      refs[key] = sha(([op, source, lag] : Json).stringify())
+    }
+  }
   for step in program {
     guard step is [String(name), String(op), ..] && step is Array(args) else {
       fail("Bad program")
@@ -89,14 +108,7 @@ fn character_pair(plan : Json) -> String raise {
       sha(op + "(" + parts.join(",") + ")")
     }
   }
-  guard refs.get("a") is Some(a) && refs.get("b") is Some(b) else {
-    fail("Missing submission")
-  }
-  if a < b {
-    a + "/" + b
-  } else {
-    b + "/" + a
-  }
+  refs
 }
 
 ///|

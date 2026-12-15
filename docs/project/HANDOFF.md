@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 17 independent research](phase17-lab.md)
+
+- Use `moonfish lab-status DIR` to observe a run. The `lab` command can dispatch work and resume unfinished steps. A partial checkpoint does not establish that the worker is alive. Keep the original frozen input, gateway and run directory.
+- A mandatory retirement and a voluntary decision to retire carry different evidence. Pausing produces no directional samples. A past study can remain in the sealed comparison arm, never as the next active proposal under a different name.
+- Requested sources are self-reports, sometimes duplicates of inputs already present. Only a bound, publication-dated feed can add columns. Keep the research batch independent of the daily account and leave a missing observation explicit.
+
 ## 2026-12-15 · [Phase 16 autonomous stock studies](phase16-characters.md)
 
 - The three Agents author their own formulas. Keep the anonymous trailing examples and the last two mature five-day blocks isolated per researcher. Never pass an untrimmed job result to the next revision. The as-of date includes the signal close.

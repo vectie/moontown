@@ -134,6 +134,8 @@ fn entry_board(days : Array[Session]) -> Json raise {
 ///|
 pub async fn command(args : Array[String]) -> String {
   match args {
+    ["lab", tape, filings, extra, root] => lab_study(tape, filings, extra, root)
+    ["lab-status", root] => lab_status(root)
     ["characters", tape, root] => character_study(tape, root)
     ["regimes", tape, root] => regime_study(tape, root)
     ["daily", .. options] => daily_command(options.to_owned())
