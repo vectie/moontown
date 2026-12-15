@@ -61,7 +61,44 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
   daily_dir(dir)
   persist(dir + "/question.txt", prompt)
   let file = dir + "/answer.json"
-  let lock = root + "/route.json"
+  let roles = root + "/roles.json"
+  let coding = id.has_prefix("implement-") ||
+    id.has_prefix("fix-score-") ||
+    id.has_prefix("repair-")
+  let task_model = if @fs.exists(roles) {
+    guard read_daily(roles)
+      is {
+        "coding": String(code),
+        "emergence": String(idea),
+        "thinking": String(thought),
+        ..
+      } else {
+      fail("Invalid MoonGate roles")
+    }
+    Some(
+      if coding {
+        code
+      } else if id.has_prefix("choice-") {
+        idea
+      } else {
+        thought
+      },
+    )
+  } else {
+    None
+  }
+  let lock = root +
+    (if task_model is Some(_) {
+      if coding {
+        "/coding-route.json"
+      } else if id.has_prefix("choice-") {
+        "/emergence-route.json"
+      } else {
+        "/thinking-route.json"
+      }
+    } else {
+      "/route.json"
+    })
   let answer = if @fs.exists(file) {
     read_daily(file)
   } else {
@@ -70,7 +107,9 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       dir,
       prompt,
       lock,
-      source_reply=id.has_prefix("choice-") || id.has_prefix("fix-score-"),
+      source_reply=id.has_prefix("choice-") || coding,
+      task_model?,
+      coding=coding && task_model is Some(_),
     )
     persist(file, result.stringify())
     result

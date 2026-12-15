@@ -109,6 +109,7 @@ async fn resident_research(
   root : String,
   sources : String,
   day : String,
+  observe_only~ : Bool = false,
 ) -> Json {
   let state = root + "/state.json"
   let old = if @fs.exists(state) { read_daily(state) } else { Json::null() }
@@ -176,7 +177,9 @@ async fn resident_research(
     fail("Changed research catalog")
   }
   let mut gate = Json::null()
-  if rounds.last() is Some(start) && first >= start {
+  if rounds.last() is Some(start) &&
+    first >= start &&
+    !(observe_only && @fs.exists(root + "/" + start + ".settled")) {
     let index = pool.length()
     let plans = series.last().unwrap()
     let all = plans.copy()
@@ -211,7 +214,9 @@ async fn resident_research(
         Json).stringify(),
     )
   }
-  if series.length() == reviews.length() {
+  // A live commons owns all new decisions. Older sealed plans remain
+  // measurable for the daily paper channel but cannot spawn another batch.
+  if !observe_only && series.length() == reviews.length() {
     let current = resident_choose(root, catalog, series, reviews, day)
     series.push(current)
     rounds.push(day)

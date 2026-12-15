@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 22 independent residents and shared tools](phase22-resident-tools.md)
+
+A wake consumes only the journal prefix read before dispatch. Advancing the cursor to publication time loses replies arriving during model calls. Count decisions by resident job, never poll ticks. A pass may subscribe to future events. Run the shared Wiki refresh and existing forward observations even when every resident is asleep. A previous global close task could still convene a forum after installing the resident job. Once live state exists it only computes the previously frozen paper methods.
+
+MoonGate roles are JSON, not an executable path. Use its configured discovery home and pin roles per decision. Send MoonBit implementation and repair to the coding route with the captured guide. The MoonFish source store is shared across local Books. A Desk acknowledgement, an MCP integrity check and a fresh MoonProj replay establish different facts.
+
 ## 2026-12-15 · [Resident-authored MoonBit](phase21-book-moonbit.md)
 
 Use the corresponding Desk, Town and Fish binaries together. A source draft alone proves nothing about execution. Keep both the pinned examples and the two MoonProj receipts. A retrospective report sees the complete panel and must never supply a signal. Identical snapshot hashes and signal dates say nothing about final eligibility after filtering. The old four-round launcher did not include the toolchain path. The full native test suite needs the MoonClaw oneoff_fixture binary, not the installed live Claw binary.

@@ -19,9 +19,24 @@ pub async fn independent_question(
   question : String,
   route_lock : String,
   source_reply~ : Bool = false,
+  task_model? : String,
+  coding~ : Bool = false,
 ) -> Json {
-  guard configured_gateway(home) is Some(gate) else {
+  guard configured_gateway(home) is Some(default_gate) else {
     fail("Configure a MoonGate model in the discovery home")
+  }
+  let gate : Gateway = match task_model {
+    None => default_gate
+    Some(slug) => {
+      guard slug.has_prefix("gpt-") &&
+        slug.length() > 4 &&
+        slug
+        .iter()
+        .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '.' | '-' | '_')) else {
+        fail("Invalid task model")
+      }
+      { url: default_gate.url, model: "moongate/" + slug, }
+    }
   }
   let binding = ToJson::to_json(gate).stringify()
   if @fs.exists(route_lock) {
@@ -31,7 +46,30 @@ pub async fn independent_question(
   } else {
     @fs.write_file(route_lock, binding, permission=0o600, create_mode=CreateNew)
   }
-  let key = "study-" + digest(dir + "\n" + question)[:32].to_owned()
+  let skills = ["skills/oneoff/SKILL.md"]
+  let guide = if coding {
+    let snapshot = dir + "/moonbit-agent-guide.md"
+    if !@fs.exists(snapshot) {
+      let src = @env.get_env_var("MOONTOWN_MOONBIT_GUIDE").unwrap_or(
+        @env.get_env_var("HOME").unwrap_or("") +
+        "/.codex/skills/moonbit/moonbit-agent-guide/SKILL.md",
+      )
+      let body = @fs.read_file(src).text()
+      guard body.contains("name: moonbit-agent-guide") else {
+        fail("Missing MoonBit coding guide")
+      }
+      write(snapshot, body)
+    }
+    @fs.read_file(snapshot).text()
+  } else {
+    ""
+  }
+  let salt = if task_model is Some(_) {
+    "\n" + binding + "\n" + digest(guide)
+  } else {
+    ""
+  }
+  let key = "study-" + digest(dir + "\n" + question + salt)[:32].to_owned()
   let workspace = dir + "/workspace"
   @fs.mkdir(
     workspace + "/skills/oneoff",
@@ -48,6 +86,17 @@ pub async fn independent_question(
     workspace + "/input/boundary.txt",
     "All observations are provided in the request. Unobserved outcomes are unknown.",
   )
+  if coding {
+    @fs.mkdir(
+      workspace + "/skills/moonbit-agent-guide",
+      recursive=true,
+      allow_exist=true,
+      permission=0o700,
+    )
+    let skill = "skills/moonbit-agent-guide/SKILL.md"
+    write(workspace + "/" + skill, guide)
+    skills.push(skill)
+  }
   let packet = @moonclaw.ExternalProposalPacket::new(
     packet_id=key,
     title="Independent inquiry",
@@ -56,7 +105,7 @@ pub async fn independent_question(
     profile="town_discovery",
     output_contract="One JSON object",
     context_pages=["input/boundary.txt"],
-    skill_paths=["skills/oneoff/SKILL.md"],
+    skill_paths=skills,
   )
   let path = dir + "/packet.json"
   let body = ToJson::to_json(packet).stringify()

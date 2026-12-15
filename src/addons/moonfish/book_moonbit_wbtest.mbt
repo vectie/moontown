@@ -96,7 +96,8 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
     } else {
     fail(result.stringify())
   }
-  assert_true(@fs.exists(root + "/" + path))
+  assert_true(path.has_prefix("sources/"))
+  assert_eq(@fs.readdir(root + "/inbox"), ["moonfish-tools.json"])
   let second = code_trial(root, "test", plan, tape)
   assert_eq(result, second)
   guard result is { "digest": String(key), "result": String(output), .. } &&
@@ -113,6 +114,42 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
     is { "signals": Array(dates), .. } &&
     dates.length() == 27,
   )
+  // Register only after both receipts, then use from a second scratch Book.
+  let saved_library = @env.get_env_var("MOONFISH_TOOL_HOME")
+  @env.set_env_var("MOONFISH_TOOL_HOME", root + "/shared")
+  defer (if saved_library is Some(v) {
+    @env.set_env_var("MOONFISH_TOOL_HOME", v)
+  } else {
+    @env.unset_env_var("MOONFISH_TOOL_HOME")
+  })
+  let event : Json = {
+    "day": at,
+    "public": {
+      "by": "A",
+      "id": "test",
+      "parent": "",
+      "topic": "trial",
+      "status": "tool",
+      "measurement": result,
+    },
+  }
+  persist(root + "/event.json", event.stringify())
+  let receipt = library_command(root, "register", root)
+  guard receipt is { "registered": true, "version": String(version), .. } else {
+    fail("Missing tool")
+  }
+  assert_eq(library_command(root, "register", root), receipt)
+  daily_dir(root + "/second/wiki")
+  persist(root + "/second/book.json", ({ "id": "second" } : Json).stringify())
+  @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/second/wiki")
+  assert_eq(library_index(root).length(), 1)
+  let verification = verify_library_tool(root, version, at)
+  assert_true(
+    verification
+    is { "replay": { "result": String(out), .. }, "scored": false, .. } &&
+    out == output,
+  )
+  @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/wiki")
   let report = open_compute(root, {
     "contract": "moonfish.factor.v1",
     "tape": tape,
@@ -144,7 +181,7 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
       ..
     } &&
     n >= 2800 &&
-    file.has_suffix("/report.mbt"),
+    file.has_suffix(".mbt"),
     msg=panel.stringify(),
   )
 }

@@ -98,9 +98,6 @@ test "exchange cadence starts after design and pauses on stale or unchanged evid
   assert_true(rule.due(1))
   assert_false(rule.due(2))
   assert_true(rule.due(4))
-  assert_false(open_wake([]))
-  assert_false(open_wake([{ "status": "blocked" }, { "status": "duplicate" }]))
-  assert_true(open_wake([{ "status": "ask" }]))
   let close : Json = {
     "schema": "moontown.daily.v1",
     "through": "2026-12-15",
@@ -132,27 +129,6 @@ test "registration does not match a variable against itself or use a fractional 
       "cut": 0.0,
     }),
   )
-}
-
-///|
-test "a peer request unlocks an optional replication only on the day of the request" {
-  let log : Array[Json] = [
-    {
-      "day": "yesterday",
-      "public": { "by": "A", "id": "a", "status": "replayed", "parent": "" },
-    },
-    {
-      "day": "today",
-      "public": { "by": "A", "id": "b", "status": "ask", "parent": "a" },
-    },
-  ]
-  assert_false(open_peer_reply(log, "today"))
-  log.push({
-    "day": "today",
-    "public": { "by": "B", "id": "c", "status": "ask", "parent": "a" },
-  })
-  assert_true(open_peer_reply(log, "today"))
-  assert_false(open_peer_reply(log, "tomorrow"))
 }
 
 ///|
@@ -196,25 +172,8 @@ test "independent implementations can produce identical evidence and distinct re
 
 ///|
 test "broader budget is distinct from a reason to keep spending it" {
-  assert_eq(research_budget(None), 24)
+  assert_eq(research_budget(None), 72)
   assert_eq(research_budget(Some("10")), 10)
-  assert_true(open_wake([{ "status": "tool" }]))
-  assert_true(open_wake([{ "status": "leads" }]))
-  assert_false(open_wake([{ "status": "empty" }, { "status": "duplicate" }]))
-  let log : Array[Json] = [
-    {
-      "day": "d",
-      "folder": "d-1/A",
-      "public": { "by": "A", "id": "a", "parent": "", "status": "replayed" },
-    },
-    {
-      "day": "d",
-      "folder": "d-2/B",
-      "public": { "by": "B", "id": "b", "parent": "a", "status": "ask" },
-    },
-  ]
-  assert_true(open_peer_reply(log, "d", previous=2))
-  assert_false(open_peer_reply(log, "d", previous=3))
 }
 
 ///|

@@ -120,7 +120,31 @@ async fn open_process(
   let mut finding = Json::null()
   let mut status = action
   let reuse = action == "test" && decision is { "reuse": true, .. }
-  if action == "match" || reuse {
+  if action == "search" && decision is { "query": q, "category": cat, .. } {
+    finding = library_command(
+      root,
+      "search",
+      ({ "query": q, "category": cat } : Json).stringify(),
+    )
+    status = "searched"
+  } else if decision is { "version": String(version), .. } &&
+    action is ("use" | "inspect" | "test") {
+    let spec = load_tool(root, version)
+    if action == "inspect" {
+      status = "inspected"
+      finding = { "version": version, "definition": spec }
+    } else if action == "use" {
+      status = "reused"
+      finding = library_replay(dir, spec, tape)
+    } else {
+      guard decision is Object(fields) &&
+        spec is Object(original) &&
+        !(spec is { "split": "report", .. }) else {
+        fail("Not a score")
+      }
+      plan = inherit_method(fields, original)
+    }
+  } else if action == "match" || reuse {
     let required = if reuse { "tool" } else { "replayed" }
     guard decision is Object(fields) &&
       decision is { "parent": String(parent), .. } &&
@@ -218,6 +242,7 @@ async fn open_process(
       if attempt == 1 ||
         action == "match" ||
         reuse ||
+        decision is { "version": _, .. } ||
         !response.contains("FAILED:") {
         status = "blocked"
         break
@@ -342,7 +367,7 @@ async fn open_history(root : String) -> Array[Json] {
 }
 
 ///|
-async fn open_cycle(root : String, follow_only~ : Bool = false) -> Json {
+async fn follow_close(root : String) -> Json {
   let (day, minutes) = daily_clock()
   if minutes < 1150 {
     return { "status": "await_close" }
@@ -366,93 +391,5 @@ async fn open_cycle(root : String, follow_only~ : Bool = false) -> Json {
     return { "status": "await_close" }
   }
   let log = open_history(root)
-  if follow_only {
-    return open_follow(root, day, log)
-  }
-  let state = base + "/state.json"
-  let mut turn = 1
-  if @fs.exists(state) &&
-    read_daily(state)
-    is { "day": String(prior), "round": Number(n, ..), "changed": changed, .. } &&
-    prior == day {
-    let last = day + "-" + n.to_int().to_string()
-    if read_daily(state) is { "errors": Number(count, ..), .. } &&
-      count > 0 &&
-      !@fs.exists(base + "/" + last + "/recovery.json") {
-      return open_recover(root, last, log)
-    }
-    if changed is false {
-      return { "status": "idle", "day": day }
-    }
-    let budget = research_budget(@env.get_env_var("MOONTOWN_RESEARCH_ROUNDS"))
-    if n >= budget.to_double() {
-      return {
-        "status": "daily_budget",
-        "day": day,
-        "rounds": n,
-        "resume": "next_close",
-      }
-    }
-    turn = n.to_int() + 1
-  }
-  let folder = day + "-" + turn.to_string()
-  let dir = base + "/" + folder
-  let before = log.filter(row => {
-    !(row is { "folder": String(f), .. } && f.has_prefix(folder + "/"))
-  })
-  if turn == 1 && !before.is_empty() {
-    ignore(open_follow(root, day, before))
-  }
-  let choices = open_discuss(
-    root,
-    day,
-    before,
-    dir,
-    turn > 1 && open_peer_reply(before, day, previous=turn - 1),
-  )
-  let tape = if choices.any(x => {
-      x is { "action": "test" | "match" | "code", .. }
-    }) {
-    study_tape(root, day)
-  } else {
-    Json::null()
-  }
-  let summaries : Array[Json] = []
-  let failures : Array[String] = []
-
-  for i, x in choices {
-    if x is { "action": "pass", .. } {
-      continue
-    }
-    if x is { "action": "failed", "why": String(error), .. } {
-      failures.push(error)
-      continue
-    }
-    let event = open_process(root, folder, day, i, x, log, tape) catch {
-      e => {
-        failures.push(e.to_string())
-        continue
-      }
-    }
-    guard event is { "public": msg, .. } else { fail("No evidence") }
-    if !log.contains(event) {
-      log.push(event)
-      resident_write(base + "/log.json", Json::array(log).stringify())
-    }
-    summaries.push(msg)
-  }
-  let result : Json = {
-    "day": day,
-    "round": turn,
-    "changed": open_wake(summaries),
-    "events": summaries,
-    "errors": failures.length(),
-    "orders_enabled": false,
-  }
-  if !failures.is_empty() {
-    resident_write(dir + "/issues.json", ToJson::to_json(failures).stringify())
-  }
-  persist(dir + "/outcome.json", result.stringify())
-  resident_write(state, result.stringify())
-  result
+  open_follow(root, day, log)
 }

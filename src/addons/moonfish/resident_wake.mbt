@@ -1,0 +1,219 @@
+///|
+#derive(ToJson, FromJson)
+priv struct Wake {
+  on : Array[String]
+  after_minutes : Int32
+  intent : String
+}
+
+///|
+/// seen is the length of the snapshot the resident actually read, including
+/// neither its own subsequent result nor events received while at work.
+#derive(ToJson, FromJson)
+priv struct Life {
+  name : String
+  day : String
+  seen : Int32
+  serial : Int32
+  folder : String
+  reason : String
+  status : String
+  wake : Wake
+  due : Int32
+  failures : Int32
+  issue : String
+  held : String
+}
+
+///|
+fn initial_life(name : String) -> Life {
+  {
+    name,
+    day: "",
+    seen: 0,
+    serial: 0,
+    folder: "",
+    reason: "",
+    status: "new",
+    wake: { on: [], after_minutes: 0, intent: "", },
+    due: 0,
+    failures: 0,
+    issue: "",
+    held: "",
+  }
+}
+
+///|
+fn minute_now() -> Int32 {
+  (@env.now().reinterpret_as_int64() / 60000L).to_int()
+}
+
+///|
+fn wake_reason(
+  s : Life,
+  log : Array[Json],
+  day : String,
+  now : Int32,
+) -> String? {
+  if s.status == "new" {
+    return Some("arrival")
+  }
+  if s.status == "working" {
+    return Some("resume")
+  }
+  if s.status == "retry" {
+    return if now >= s.due { Some("resume") } else { None }
+  }
+  let events = s.wake.on
+  if s.day != day && events.contains("close") {
+    return Some("close")
+  }
+  for row in log[s.seen.min(log.length()):] {
+    guard row
+      is {
+        "public": {
+          "by": String(by),
+          "status": String(status),
+          "parent": String(parent),
+          ..
+        },
+        ..
+      } else {
+      continue
+    }
+    if by == s.name {
+      if events.contains("result") &&
+        status
+        is ("report"
+        | "tool"
+        | "replayed"
+        | "leads"
+        | "empty"
+        | "searched"
+        | "inspected"
+        | "reused"
+        | "blocked") {
+        return Some("result")
+      }
+      continue
+    }
+    if status is ("blocked" | "duplicate") {
+      continue
+    }
+    if events.contains("reply") &&
+      parent != "" &&
+      log.any(x => {
+        x is { "public": { "id": String(k), "by": String(author), .. }, .. } &&
+        author == s.name &&
+        k == parent
+      }) {
+      return Some("reply")
+    }
+    if events.contains("question") && status == "ask" {
+      return Some("question")
+    }
+    if events.contains("tool") && status is ("tool" | "report") {
+      return Some("tool")
+    }
+    if events.contains("evidence") &&
+      status is ("replayed" | "leads" | "report" | "reused") {
+      return Some("evidence")
+    }
+  }
+  if s.due > 0 && now >= s.due {
+    Some("timer")
+  } else {
+    None
+  }
+}
+
+///|
+/// The Mayor sees public statements only. Suppress a single self-trigger
+/// on identical recent evidence. Outside news and a new close bypass it.
+fn town_observer(log : Array[Json]) -> Json {
+  let posts : Array[@commons.Bulletin] = []
+  for row in log {
+    guard row
+      is {
+        "public": {
+          "by": String(resident),
+          "status": String(status),
+          "topic": String(topic),
+          "why": String(text),
+          "day": String(day),
+          "measurement": measurement,
+          ..
+        },
+        ..
+      } else {
+      continue
+    }
+    let evidence = sha(([day, measurement] : Json).stringify())
+    posts.push({
+      resident,
+      action: if status == "replayed" {
+        "test"
+      } else {
+        "post"
+      },
+      topic,
+      peer: "",
+      evidence,
+      text,
+    })
+  }
+  @commons.observe(posts, ["A", "B", "C"], [])
+}
+
+///|
+fn quiet_once(s : Life, reason : String, log : Array[Json]) -> String? {
+  guard reason is ("timer" | "result") &&
+    town_observer(log) is { "holds": Array(holds), .. } else {
+    return None
+  }
+  for h in holds {
+    if h is { "resident": String(name), "evidence": String(key), .. } &&
+      name == s.name &&
+      key != s.held {
+      return Some(key)
+    }
+  }
+  None
+}
+
+///|
+fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
+  if reason == "resume" {
+    return { ..s, status: "working", due: 0, }
+  }
+  let serial = s.serial + 1
+  let folder = "wake-" + s.name + "-" + serial.to_string() + "-" + day
+  {
+    ..s,
+    serial,
+    folder,
+    day,
+    seen,
+    reason,
+    status: "working",
+    due: 0,
+    failures: 0,
+    issue: "",
+  }
+}
+
+///|
+fn sleeping(s : Life, wake : Wake, now : Int32) -> Life {
+  {
+    ..s,
+    wake,
+    status: "sleeping",
+    failures: 0,
+    issue: "",
+    due: if wake.after_minutes > 0 {
+      now + wake.after_minutes
+    } else {
+      0
+    },
+  }
+}

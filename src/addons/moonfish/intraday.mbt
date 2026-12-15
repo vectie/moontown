@@ -143,9 +143,17 @@ pub async fn command(args : Array[String]) -> String {
         daily_clock().0,
       ).stringify()
     ["station", "coverage", root] => station_coverage(root).stringify()
-    ["station", "explore", root] => open_cycle(root).stringify()
-    ["station", "follow", root] =>
-      open_cycle(root, follow_only=true).stringify()
+    ["station", "register-tools", root] =>
+      library_migrate(root, open_history(root)).stringify()
+    ["station", "verify-tool", root, version, day] =>
+      verify_library_tool(root, version, day).stringify()
+    ["station", "tools", root] => library_command(root, "list", "").stringify()
+    ["station", "tools", root, query] =>
+      library_command(root, "list", query).stringify()
+    ["station", "tool", root, version] =>
+      library_command(root, "show", version).stringify()
+    ["station", "explore" | "live", root] => live_station(root).stringify()
+    ["station", "follow", root] => follow_close(root).stringify()
     ["station", "research-status", root] => open_status(root).stringify()
     ["station", "study", root, key] => study_run(root, key).stringify()
     ["station", "study-register", root, key] =>

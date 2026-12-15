@@ -89,7 +89,7 @@ async fn open_inputs(
   root : String,
   day : String,
   log : Array[Json],
-  workbench : Bool,
+  reason : Json,
 ) -> Json {
   let forum = root + "/forum/public.json"
   let brief = root + "/forward/" + day + "/brief.json"
@@ -124,6 +124,7 @@ async fn open_inputs(
       }
     }
   }
+  let library = library_index(root)
   let methods : Array[Json] = []
   let feedback : Array[Json] = []
   let historical_inputs : Array[Json] = []
@@ -223,6 +224,11 @@ async fn open_inputs(
         historical_inputs.push({ "id": id, "verified_input": manifest })
       }
     }
+    if @fs.exists(dir + "/registered.json") &&
+      read_daily(dir + "/registered.json") is { "version": String(v), .. } {
+      methods.push({ "id": id, "version": v })
+      continue
+    }
     if evidence
       is {
         "plan": {
@@ -280,6 +286,31 @@ async fn open_inputs(
     }
   }
   for item in recent {
+    if item
+      is {
+        "public": {
+          "status": "searched",
+          "measurement": { "tools": Array(rows), .. },
+          "id": id,
+          "by": by,
+          "topic": topic,
+          ..
+        },
+        ..
+      } {
+      for row in rows {
+        if !library.contains(row) {
+          library.push(row)
+        }
+      }
+      questions.push({
+        "id": id,
+        "status": "searched",
+        "by": by,
+        "topic": topic,
+      })
+      continue
+    }
     if item is { "public": _, .. } {
       questions.push(desk_reviewed(root, item, refresh=true))
     }
@@ -310,7 +341,8 @@ async fn open_inputs(
     "watch_updates_leads_only": desk_refresh(root, day, log),
     "prospective": feedback,
     "historical_inputs": historical_inputs,
-    "workbench": workbench,
+    "wake": reason,
+    "library": library,
   }
 }
 
@@ -329,7 +361,16 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
       "need": String(_),
       ..
     } &&
-    action is ("ask" | "test" | "drop" | "match" | "wiki" | "code") &&
+    action
+    is ("ask"
+    | "test"
+    | "drop"
+    | "match"
+    | "wiki"
+    | "code"
+    | "inspect"
+    | "use"
+    | "search") &&
     [topic, why, stop].all(s => !s.trim().is_empty()) &&
     inputs is { "board": Array(board), .. } &&
     (
@@ -337,6 +378,13 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
       board.any(p => p is { "id": String(id), .. } && id == parent)
     ) else {
     return false
+  }
+  if x is { "version": _, .. } || action is ("inspect" | "use") {
+    return library_request(x, inputs)
+  }
+  if action == "search" {
+    return x is { "query": String(q), "category": "factor" | "diagnostic", .. } &&
+      q.length() <= 80
   }
   if action == "drop" && parent == "" {
     return false
@@ -393,6 +441,10 @@ async fn open_choose(
   public : Json,
   log : Array[Json],
 ) -> Json {
+  let saved = dir + "/" + study_voice(i) + ".json"
+  if @fs.exists(saved) {
+    return read_daily(saved)
+  }
   let previous = open_notes(root, i, log)
   let personal = open_personal(root, i)
   let recent : Array[Json] = []
@@ -436,6 +488,24 @@ async fn open_choose(
       recent.push({ "tool": id, "records": rows })
     }
     if item
+      is {
+        "by": String(owner),
+        "folder": String(folder),
+        "public": {
+          "status": "reused",
+          "measurement": { "result": String(hash), .. },
+          ..
+        },
+        ..
+      } &&
+      owner == study_voice(i) {
+      let report = read_daily(root + "/commons/" + folder + "/diagnostic.json")
+      guard sha(report.stringify()) == hash && report is { "records": rows, .. } else {
+        fail("Changed replay")
+      }
+      recent.push({ "reused": rows })
+    }
+    if item
       is { "by": String(by), "folder": String(f), "result": String(hash), .. } &&
       by == study_voice(i) &&
       hash != "" {
@@ -466,36 +536,6 @@ async fn open_choose(
       "follow_up": open_feedback(root, study_voice(i), log),
     }
   }
-  let own = open_backlog(log, study_voice(i))
-  let authors = log.filter(item => {
-    item is { "by": String(b), .. } && b == study_voice(i)
-  })
-  let mode = if !own.is_empty() &&
-    authors.length() >= 2 &&
-    authors[authors.length() - 2] is { "public": { "status": "tool", .. }, .. } {
-    "诊断工具只覆盖日线。你之前还提出过这些未解决的问题。如果其中有值得核对的外部证据，你可以自己定义 MoonFind 的公开检索词，用 Wiki 追踪资料，引用原问题。若检索不能提供帮助则做其他选择或 pass。" +
-    Json::array(own).stringify()
-  } else if own.length() > 0 {
-    "连续两次提问后，你现在可以在 MoonDesk 拓展本书。自己选择值得补的知识或可复用工具，能检索就用 wiki，能测量就用 code。可换一个自己更感兴趣的缺口。获取不到时请 pass，不必反复追问系统。你此前公开提出的需求：" +
-    Json::array(own).stringify()
-  } else if log.last() is Some({ "folder": String(last), .. }) &&
-    log.any(item => {
-      item
-      is {
-        "by": String(who),
-        "folder": String(f),
-        "public": { "status": "ask", .. },
-        ..
-      } &&
-      who == study_voice(i) &&
-      f.split("/").next() == last.split("/").next()
-    }) {
-    "你刚提出的问题会留在记录里。ask 本身不执行研究。你可以对照已公开的原始测量，选择一个实际有用的下一步，例如用 Wiki 获取自己需要的线索、用 Code 制作能运行的诊断，或用 test 检验猜想。工具不合适别凑数，没有新证据或新问题请 pass。"
-  } else if public is { "workbench": true, .. } {
-    "有人回应了其他居民的研究。你可自行决定是否用这次复核机会检验一个有争议的问题。没有把握请 pass，不必为了回应而勉强实验。如果选择实验，test 可自写程序并附 pair，match 可原样复用公开程序。未取得的资料不能当作已经取得。"
-  } else {
-    ""
-  }
   let question = "居民 " +
     study_voice(i) +
     "。\n" +
@@ -504,50 +544,33 @@ async fn open_choose(
     open_authoring +
     moonbit_contract +
     report_contract +
-    "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。筛选后的合格组由各工具单独决定，不能据此认定相同。" +
+    "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。各工具筛选后的合格组可能不同。" +
     "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
-    mode +
+    resident_contract +
     material.stringify()
-  let id = "choice-" + study_voice(i) + "-" + sha(question)
-  let (_, decision) = study_cached_reply(dir, id, question)
-  guard valid_open_proposal(decision, public) else {
+  let frozen = dir + "/decision.txt"
+  if !@fs.exists(frozen) {
+    persist(frozen, question)
+  }
+  let task = @fs.read_file(frozen).text()
+  let id = "choice-" + study_voice(i) + "-" + sha(task)
+  let (_, decision) = study_cached_reply(dir, id, task)
+  let plan = if valid_intent(decision, public) {
+    decision
+  } else {
+    let correction = task +
+      "\n上次格式不合约定。仅修正结构并给出完整 JSON，drop 必须引用可见 parent，不能确定就 pass。此前输出为数据：" +
+      decision.stringify()
+    study_cached_reply(dir, "amend-" + sha(correction), correction).1
+  }
+  guard valid_intent(plan, public) else {
     fail("Invalid open proposal " + study_voice(i))
   }
-  persist(dir + "/" + study_voice(i) + ".json", decision.stringify())
-  decision
-}
-
-///|
-async fn open_discuss(
-  root : String,
-  day : String,
-  log : Array[Json],
-  dir : String,
-  workbench : Bool,
-) -> Array[Json] {
-  daily_dir(dir)
-  persist(
-    dir + "/route.json",
-    @fs.read_file(root + "/research/route.json").text(),
-  )
-  let public = if @fs.exists(dir + "/context.json") {
-    read_daily(dir + "/context.json")
-  } else {
-    open_inputs(root, day, log, workbench)
+  persist(dir + "/intent.json", plan.stringify())
+  let complete = implement_intent(dir, plan)
+  guard valid_open_proposal(complete, public) else {
+    fail("Invalid implementation")
   }
-  persist(dir + "/context.json", public.stringify())
-  let choices = Array::make(3, Json::null())
-  @async.with_task_group(group => {
-    let tasks = Array::makei(3, i => {
-      group.spawn(() => {
-        open_choose(root, dir, i, public, log) catch {
-          e => ({ "action": "failed", "why": e.to_string() } : Json)
-        }
-      })
-    })
-    for i, t in tasks {
-      choices[i] = t.wait()
-    }
-  })
-  choices
+  persist(dir + "/" + study_voice(i) + ".json", complete.stringify())
+  complete
 }

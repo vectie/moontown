@@ -11,7 +11,7 @@ pub fn addon() -> @town_host.Addon
 
 pub async fn command(Array[String]) -> String
 
-pub async fn independent_question(String, String, String, String, source_reply? : Bool) -> @json.Json
+pub async fn independent_question(String, String, String, String, source_reply? : Bool, task_model? : String, coding? : Bool) -> @json.Json
 
 // Errors
 

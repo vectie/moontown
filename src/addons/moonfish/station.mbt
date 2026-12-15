@@ -345,8 +345,13 @@ async fn station_tick(root : String) -> Json {
     let feeds = root + "/forward/" + through + "/sources"
     if @fs.exists(feeds) &&
       !@fs.exists(root + "/forward/" + through + "/recovery.json") {
-      ignore(resident_research(root + "/research", feeds, through))
-      ignore(station_share(root))
+      let live = @fs.exists(root + "/commons/live")
+      ignore(
+        resident_research(root + "/research", feeds, through, observe_only=live),
+      )
+      if !live {
+        ignore(station_share(root))
+      }
       research = through
     }
   }

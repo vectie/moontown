@@ -1,0 +1,342 @@
+///|
+priv struct Habitat {
+  root : String
+  log : Array[Json]
+  writes : @async.Mutex
+  inputs : @async.Mutex
+  limit : Int32
+  roles : Json
+  mut updates : Array[Json]
+  mut day : String
+}
+
+///|
+async fn save_life(root : String, state : Life) -> Unit {
+  resident_write(
+    root + "/commons/live/" + state.name + ".json",
+    ToJson::to_json(state).stringify(),
+  )
+}
+
+///|
+async fn read_life(root : String, name : String) -> Life {
+  let path = root + "/commons/live/" + name + ".json"
+  if !@fs.exists(path) {
+    return initial_life(name)
+  }
+  let s : Life = @json.from_json(read_daily(path))
+  guard s.name == name else { fail("Wrong resident cursor") }
+  s
+}
+
+///|
+/// Reserve one resident decision, including pass, by immutable job key.
+/// Transport recovery and coding have bounded retries within that job.
+async fn reserve_wake(h : Habitat, s : Life) -> Bool {
+  h.writes.acquire()
+  defer h.writes.release()
+  let ledger = h.root + "/commons/live/budget-" + daily_clock().0 + ".json"
+  let used : Array[String] = if @fs.exists(ledger) {
+    @json.from_json(read_daily(ledger))
+  } else {
+    []
+  }
+  if !used.contains(s.folder) {
+    if used.length() >= h.limit {
+      return false
+    }
+    used.push(s.folder)
+    resident_write(ledger, ToJson::to_json(used).stringify())
+  }
+  save_life(h.root, s)
+  true
+}
+
+///|
+async fn publish_wake(h : Habitat, event : Json) -> Unit {
+  h.writes.acquire()
+  defer h.writes.release()
+  if h.log.contains(event) {
+    return
+  }
+  let next = h.log.copy()
+  next.push(event)
+  resident_write(h.root + "/commons/log.json", Json::array(next).stringify())
+  h.log.push(event)
+}
+
+///|
+async fn wake_context(
+  h : Habitat,
+  dir : String,
+  s : Life,
+  before : Array[Json],
+) -> Json {
+  let path = dir + "/context.json"
+  if @fs.exists(path) {
+    return read_daily(path)
+  }
+  // A new day's shared Wiki refresh writes one watch per query.
+  h.inputs.acquire()
+  defer h.inputs.release()
+  let notice : Json = {
+    "reason": s.reason,
+    "intent": s.wake.intent,
+    "prior_issue": s.issue,
+  }
+  let context = open_inputs(h.root, s.day, before, notice)
+  persist(path, context.stringify())
+  context
+}
+
+///|
+async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
+  let dir = h.root + "/commons/" + s.folder
+  daily_dir(dir)
+  if !@fs.exists(dir + "/roles.json") {
+    persist(dir + "/roles.json", h.roles.stringify())
+  }
+  guard s.seen >= 0 && s.seen <= h.log.length() else {
+    fail("Journal shortened")
+  }
+  let before = h.log[:s.seen].to_owned()
+  let public = wake_context(h, dir, s, before)
+  let choice = open_choose(h.root, dir, i, public, before)
+  guard choice is { "action": String(action), "wake": schedule, .. } else {
+    fail("Missing wake decision")
+  }
+  let wake : Wake = @json.from_json(schedule)
+  if action != "pass" {
+    let tape = if action is ("use" | "test" | "code" | "match") {
+      study_tape(h.root, s.day)
+    } else {
+      Json::null()
+    }
+    let entry = open_process(h.root, s.folder, s.day, i, choice, before, tape)
+    library_register(h.root, entry, Map([]))
+    publish_wake(h, entry)
+  }
+  let receipt = dir + "/lifecycle.json"
+  if @fs.exists(receipt) {
+    return @json.from_json(read_daily(receipt))
+  }
+  let next = sleeping(s, wake, minute_now())
+  persist(receipt, ToJson::to_json(next).stringify())
+  next
+}
+
+///|
+async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
+  let now = minute_now()
+  guard h.day != "" else { return s }
+  let why = wake_reason(s, h.log, h.day, now)
+  let answer = external_reply(s, h.day, h.updates)
+  guard (if why is None { answer } else { why }) is Some(reason) else {
+    return s
+  }
+  if quiet_once(s, reason, h.log) is Some(hash) {
+    let delayed = {
+      ..s,
+      held: hash,
+      due: now + 10,
+      seen: h.log.length(),
+      reason: "mayor_pause",
+    }
+    save_life(h.root, delayed)
+    return delayed
+  }
+  let current = begin_wake(s, reason, h.day, h.log.length())
+  guard reserve_wake(h, current) else { return s }
+  let next = live_work(h, i, current) catch {
+    e => {
+      let failures = current.failures + 1
+      let msg = e.to_string()
+      if failures < 3 {
+        {
+          ..current,
+          failures,
+          issue: msg,
+          status: "retry",
+          due: minute_now() + failures,
+        }
+      } else {
+        let fallback : Wake = {
+          on: ["close", "reply"],
+          after_minutes: 0,
+          intent: current.wake.intent,
+        }
+        { ..current, failures, issue: msg, status: "blocked", wake: fallback, }
+      }
+    }
+  }
+  save_life(h.root, next)
+  next
+}
+
+///|
+/// Publish a reconciled close once. A restart after midnight can still
+/// study its frozen tape but cannot manufacture a new forward observation.
+async fn refresh_close(h : Habitat) -> Unit {
+  let (today, minutes) = daily_clock()
+  // The close cannot change until the next publication window. Avoid
+  // parsing the entire research index while the resident loops are idle.
+  if h.day == today || (h.day != "" && minutes < 1150) {
+    return
+  }
+  guard read_daily(configured("MOONFISH_RESEARCH_INDEX"))
+    is { "as_of": String(day), .. } &&
+    day > h.day &&
+    day <= today &&
+    (day != today || minutes >= 1150) else {
+    return
+  }
+  let base = h.root + "/forward/" + day
+  guard @fs.exists(base + "/report.json") &&
+    open_usable(read_daily(base + "/report.json"), day) &&
+    !@fs.exists(base + "/recovery.json") else {
+    return
+  }
+  let archive = h.root + "/studies/market/" + day + ".json"
+  if day != today && !@fs.exists(archive + ".sha") {
+    return
+  }
+  let receipt = h.root + "/commons/live/close-" + day + ".json"
+  if !@fs.exists(receipt) {
+    ignore(study_tape(h.root, day))
+    let log = h.log.copy()
+    let replies = if day == today && !log.is_empty() {
+      let results = open_follow(h.root, day, log)
+      h.inputs.acquire()
+      defer h.inputs.release()
+      incoming_updates(log, day, results, desk_refresh(h.root, day, log))
+    } else {
+      []
+    }
+    persist(
+      receipt,
+      ({ "day": day, "observed": today == day, "updates": replies } : Json).stringify(),
+    )
+  }
+  h.updates = if read_daily(receipt) is { "updates": Array(events), .. } {
+    events
+  } else {
+    []
+  }
+  h.day = day
+}
+
+///|
+async fn live_station(root : String) -> Json {
+  let base = root + "/commons"
+  daily_dir(base + "/live")
+  let lock = @fs.open(
+    base + "/turn.lock",
+    mode=ReadWrite,
+    create_mode=OpenOrCreate,
+  )
+  defer lock.close()
+  guard lock.try_lock(Exclusive) else { return { "status": "busy" } }
+  let roles = @json.parse(
+    @env.get_env_var("MOONTOWN_TASK_MODELS").unwrap_or("{}"),
+  )
+  guard roles
+    is {
+      "coding": String(_),
+      "thinking": String(_),
+      "emergence": String(_),
+      ..
+    } else {
+    fail("Missing MoonGate roles")
+  }
+  let h : Habitat = {
+    root,
+    updates: [],
+    log: open_history(root),
+    roles,
+    writes: @async.Mutex(),
+    inputs: @async.Mutex(),
+    day: "",
+    limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
+  }
+  @async.with_task_group(group => {
+    for i in 0..<3 {
+      group.spawn_bg(() => {
+        let mut s = read_life(root, study_voice(i))
+        while true {
+          s = live_tick(h, i, s)
+          @async.sleep(5000)
+        }
+      })
+    }
+    while true {
+      refresh_close(h) catch {
+        e => resident_write(base + "/live/close-error.txt", e.to_string())
+      }
+      @async.sleep(30000)
+    }
+  })
+  { "status": "stopped" }
+}
+
+///|
+/// An answer to an author's standing request counts as a reply even while
+/// every peer is asleep. Ignore unsuccessful watches and old marks.
+fn incoming_updates(
+  log : Array[Json],
+  day : String,
+  tracked : Json,
+  watch : Array[Json],
+) -> Array[Json] {
+  let arrivals : Array[Json] = []
+  let observations = if tracked is Array(rows) { rows } else { [] }
+  for row in log {
+    guard row
+      is { "by": String(author), "public": { "id": String(id), .. }, .. } else {
+      continue
+    }
+    if observations.any(r => {
+        r
+        is {
+          "id": String(parent),
+          "at": String(date),
+          "new_outcomes": Number(n, ..),
+          ..
+        } &&
+        id == parent &&
+        date == day &&
+        n > 0
+      }) {
+      arrivals.push({ "by": author, "parent": id, "kind": "settlement" })
+    }
+    if watch.any(r => {
+        r
+        is {
+          "parent": String(parent),
+          "day": String(date),
+          "leads_only": Array(hits),
+          ..
+        } &&
+        id == parent &&
+        date == day &&
+        !hits.is_empty()
+      }) {
+      arrivals.push({ "by": author, "parent": id, "kind": "wiki" })
+    }
+  }
+  arrivals
+}
+
+///|
+fn external_reply(s : Life, day : String, replies : Array[Json]) -> String? {
+  if s.day >= day ||
+    !(s.status is ("sleeping" | "blocked")) ||
+    !(s.wake.on.contains("reply") || s.wake.on.contains("result")) {
+    return None
+  }
+  for row in replies {
+    if row is { "by": String(name), "kind": String(kind), .. } && name == s.name {
+      return Some(kind)
+    }
+  }
+  None
+}

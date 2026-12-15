@@ -4,7 +4,7 @@
 let open_authoring : String =
   #|你还可以在同一本研究 Book 中自己扩展知识或工具。可以接续 board 中任何问题，引用其 parent，不要求配额。试验、提问、退出仍然可选。先检查已有工具与线索；无进展可以 pass。公开问题和观察可以提出，不要公开个人笔记。
   #|action=wiki：自行起草知识缺口、检索方法并通过 MoonDesk Wiki 请求 MoonFind 检索。沿用 topic,why,need,refute,parent，另写 query，限80字以内的公开搜索词，仅中英文、数字、空格、连字符。只搜公开概念或论文，禁止账户、私人内容、文件名、密钥。可用英文论文题词。返回标题仅供追踪，未经核验绝不能当作数据。检索不到请换思路。
-  #|action=code：自行写可复用的 MoonBit 研究工具，通过 MoonDesk Code 提交给 MoonFish。沿用 topic,why,need,refute,parent,history,h，另写 split 取 top（分数前20%）或 positive（分数大于0）。写 moonbit 源码和 examples，不写 program,cross,schedule,pair。可实现自定义算法、循环、排序、状态转换、辅助函数。可针对原有工具无法解决的问题写新方法。
+  #|action=code：设计可复用的 MoonBit 研究工具，通过 MoonDesk Code 提交给 MoonFish。沿用 topic,why,need,refute,parent,history,h，另写 split 取 top（分数前20%）或 positive（分数大于0）。写 implementation 算法规格和 examples，不写 program,cross,schedule,pair。可实现自定义算法、循环、排序、状态转换、辅助函数。可针对原有工具无法解决的问题写新方法。
   #|返回逐日两组的数量、分数均值、次开或到期日线缺失数。日线缺失不能推断停牌。自己或其他人可用 action=test，parent 指向状态 tool 的 id，另写 reuse=true 和 schedule 复用已有的 MoonBit 或公式工具，允许增配 pair。不要把工具、检索命中或同一结果当作新发现。
 
 ///|
@@ -55,6 +55,9 @@ async fn desk_draft(
     "draft": settings,
     "markdown": markdown,
   }
+  if mode == "code" && proposal is Object(fields) {
+    fields["delivery"] = "registry"
+  }
   let input = dir + "/desk-" + sha(proposal.stringify()) + ".json"
   persist(input, proposal.stringify())
   let bin = configured("MOONTOWN_MOONDESK_BIN")
@@ -81,17 +84,10 @@ async fn desk_draft(
     p == product else {
     fail("Unbound Book proposal")
   }
-  if settings is { "moonbit": String(src), .. } {
-    let file = if settings is { "entry": "report", .. } {
-      "/report.mbt"
-    } else {
-      "/score.mbt"
-    }
-    guard receipt is { "source": String(path), .. } &&
-      path == "inbox/" + hash + file &&
-      @fs.read_file(book + "/" + path).text() == src else {
-      fail("MoonDesk did not stage the exact source")
-    }
+  if mode == "code" &&
+    !(receipt
+    is { "delivery": "registry", "path": "inbox/moonfish-tools.json", .. }) {
+    fail("Expected a MoonFish registry handoff")
   }
   persist(input + ".receipt", receipt.stringify())
   receipt
@@ -322,6 +318,7 @@ async fn code_trial(
   persist(dir + "/readback.json", record.stringify())
   let summary_record : Json = {
     "mode": "code",
+    "version": sha(tool.stringify()),
     "draft": path,
     "digest": digest,
     "result": sha(report.stringify()),
@@ -332,9 +329,9 @@ async fn code_trial(
       "两列分别为选中组和其余组，按股票日期计数。缺失为两个开盘端点至少一个无日线，非停牌证明。"
     },
   }
-  if request is { "source": String(source), .. } &&
+  if tool is { "moonbit": String(source), .. } &&
     summary_record is Object(fields) {
-    fields["source"] = Json::string(source)
+    fields["source"] = Json::string("sources/" + sha(source) + ".mbt")
     fields["language"] = "moonbit"
   }
   summary_record
@@ -356,9 +353,9 @@ fn extension_signature(plan : Json) -> String raise {
 
 ///|
 fn research_budget(setting : String?) -> Int32 raise {
-  guard setting is Some(raw) else { return 24 }
+  guard setting is Some(raw) else { return 72 }
   let n = @string.parse_int(raw)
-  guard n > 0 else { fail("MOONTOWN_RESEARCH_ROUNDS must be positive") }
+  guard n > 0 else { fail("MOONTOWN_RESEARCH_BUDGET must be positive") }
   n
 }
 

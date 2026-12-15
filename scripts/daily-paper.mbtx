@@ -29,18 +29,28 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
   }
   env["MOONFISH_MOON_BIN"]=Json::string(tools)
   env["MOONTOWN_MOONDESK_BIN"]=Json::string(root+"/bin/desk")
-  env["MOONTOWN_RESEARCH_ROUNDS"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_ROUNDS").unwrap_or("24"))
-  let slots : Array[Json] = []
-  // A few extra wakeups cover a late close or interrupted agent. The
-  // resident journal decides whether there is any work left to do.
-  for tick in 0..<35 {
-    let minute=1160+tick*8
-    slots.push({"Hour":minute/60,"Minute":minute%60})
-  }
+  env["MOONTOWN_RESEARCH_BUDGET"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET").unwrap_or("72"))
+  guard env.get("MOONTOWN_DISCOVERY_HOME") is Some(String(home)) &&
+    @json.parse(@fs.read_file(home+"/.moonsuite/suite-status.json").text()) is {"service":"moongate","manifest":{"baseUrl":String(url),..},..} &&
+    url.has_prefix("http://127.0.0.1:") else {fail("Missing local MoonGate")}
+  let catalog=@json.parse(exec("/usr/bin/curl",["--max-time","5","-fsS",url+"/openclaw/v1/models"]))
+  guard catalog is {"roles":roles,"models":Array(items),..} &&
+    roles is {"emergence":String(idea),"thinking":String(thought),"coding":String(code),..} &&
+    [idea,thought,code].all(m=> items.any(item=>item is {"slug":String(id),..} && m==id)) else {fail("Configure task models on MoonGate")}
+  env["MOONTOWN_TASK_MODELS"]=Json::string(roles.stringify())
+  let guide=@env.get_env_var("MOONTOWN_MOONBIT_GUIDE").unwrap_or(@env.get_env_var("HOME").unwrap()+"/.codex/skills/moonbit/moonbit-agent-guide/SKILL.md")
+  guard @fs.exists(guide) else {fail("Set MOONTOWN_MOONBIT_GUIDE")}
+  env["MOONTOWN_MOONBIT_GUIDE"]=Json::string(guide)
+  let product=@env.get_env_var("HOME").unwrap()+"/.moonsuite/products/moonfish"
+  let library=@env.get_env_var("MOONFISH_TOOL_HOME").unwrap_or(product+"/research-tools")
+  guard library.has_prefix("/") else { fail("Set an absolute MoonFish library path") }
+  env["MOONFISH_TOOL_HOME"]=Json::string(library)
+  let mcp:Json={"mcpServers":{"moonfish-research":{"command":root+"/bin/fish","args":["research-mcp",library]}}}
+  @fs.write_file(product+"/research-mcp.json",mcp.stringify(indent=2)+"\n",permission=0o600)
   let job:Json={
     "Label":label,
-    "ProgramArguments":[root+"/bin/town","moonfish","station","explore",root],
-    "StartCalendarInterval":slots,
+    "ProgramArguments":[root+"/bin/town","moonfish","station","live",root],
+    "KeepAlive":true,"ThrottleInterval":15,
     "RunAtLoad":true,
     "WorkingDirectory":root,
     "StandardOutPath":root+"/explore.log",

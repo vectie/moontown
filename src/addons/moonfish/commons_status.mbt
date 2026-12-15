@@ -53,6 +53,9 @@ fn open_counts(log : Array[Json]) -> Json {
     "wiki_searches": log
     .filter(e => e is { "public": { "status": "leads" | "empty", .. }, .. })
     .length(),
+    "reused": log
+    .filter(e => e is { "public": { "status": "reused", .. }, .. })
+    .length(),
     "code_tools": log
     .filter(e => e is { "public": { "status": "tool" | "report", .. }, .. })
     .length(),
@@ -79,10 +82,15 @@ fn open_counts(log : Array[Json]) -> Json {
 async fn open_status(root : String) -> Json {
   let log = open_history(root)
   let base = root + "/commons"
-  let current = if @fs.exists(base + "/state.json") {
-    read_daily(base + "/state.json")
+  let residents : Array[Json] = []
+  for i in 0..<3 {
+    residents.push(ToJson::to_json(read_life(root, study_voice(i))))
+  }
+  let path = base + "/live/budget-" + daily_clock().0 + ".json"
+  let used = if @fs.exists(path) && read_daily(path) is Array(keys) {
+    keys.length()
   } else {
-    Json::null()
+    0
   }
   let pending : Array[Json] = []
   let topics : Array[Json] = []
@@ -115,7 +123,9 @@ async fn open_status(root : String) -> Json {
     topics.push(desk_reviewed(root, entry))
   }
   {
-    "last": current,
+    "residents": residents,
+    "decisions_today": used,
+    "mayor": town_observer(log),
     "activity": open_counts(log),
     "tracking_errors": if @fs.exists(base + "/tracking.json") &&
       read_daily(base + "/tracking.json") is Array(reports) {
@@ -131,13 +141,6 @@ async fn open_status(root : String) -> Json {
 }
 
 ///|
-fn open_wake(events : Array[Json]) -> Bool {
-  events.any(x => {
-    x is { "status": "replayed" | "ask" | "leads" | "tool" | "report", .. }
-  })
-}
-
-///|
 fn open_usable(report : Json, day : String) -> Bool {
   report
   is {
@@ -148,46 +151,4 @@ fn open_usable(report : Json, day : String) -> Bool {
     ..
   } &&
   day == stamp
-}
-
-///|
-fn open_peer_reply(
-  log : Array[Json],
-  day : String,
-  previous~ : Int32 = 0,
-) -> Bool {
-  let published : Map[String, String] = Map([])
-  for item in log {
-    guard item
-      is {
-        "day": String(at),
-        "public": {
-          "by": String(who),
-          "id": String(id),
-          "status": String(state),
-          "parent": String(parent),
-          ..
-        },
-        ..
-      } else {
-      continue
-    }
-    if at == day &&
-      (
-        previous == 0 ||
-        (
-          item is { "folder": String(f), .. } &&
-          f.has_prefix(day + "-" + previous.to_string() + "/")
-        )
-      ) &&
-      state == "ask" &&
-      published.get(parent) is Some(by) &&
-      by != who {
-      return true
-    }
-    if state == "replayed" {
-      published[id] = who
-    }
-  }
-  false
 }
