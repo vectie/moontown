@@ -182,7 +182,18 @@ async fn open_process(
         break
       }
       if action == "wiki" {
-        let (outcome, note) = wiki_trial(root, dir, day, id, plan)
+        // Searches may happen days after the sealed tape was published.
+        let stamp = dir + "/search-day.txt"
+        if !@fs.exists(stamp) {
+          persist(stamp, daily_clock().0)
+        }
+        let (outcome, note) = wiki_trial(
+          root,
+          dir,
+          @fs.read_file(stamp).text(),
+          id,
+          plan,
+        )
         status = outcome
         finding = note
         break

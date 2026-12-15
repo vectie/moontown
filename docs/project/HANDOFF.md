@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 23 independent evidence seeking](phase23-seeking-evidence.md)
+
+Healthy residents can all subscribe only to one another and stop producing evidence. Key each resident's fallback to the sealed market date and persist it before dispatch. Leave timers, explicit rest and close subscriptions intact. Keep the actual Wiki search date separate from the tape date. An empty result should not wake the group.
+
+The real Wiki and MoonBit fixtures share a process environment even with `--no-parallelize`. Serialize the two temporary Book selections to avoid writing to the wrong Book. During restart checks compare the newest MoonGate request timestamp as well as the count because the retained log can stay at 500 entries.
+
 ## 2026-12-15 · [Phase 22 independent residents and shared tools](phase22-resident-tools.md)
 
 A wake consumes only the journal prefix read before dispatch. Advancing the cursor to publication time loses replies arriving during model calls. Count decisions by resident job, never poll ticks. A pass may subscribe to future events. Run the shared Wiki refresh and existing forward observations even when every resident is asleep. A previous global close task could still convene a forum after installing the resident job. Once live state exists it only computes the previously frozen paper methods.

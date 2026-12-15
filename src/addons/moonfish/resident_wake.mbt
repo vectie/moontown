@@ -23,6 +23,7 @@ priv struct Life {
   failures : Int32
   issue : String
   held : String
+  sought : String?
 }
 
 ///|
@@ -40,6 +41,7 @@ fn initial_life(name : String) -> Life {
     failures: 0,
     issue: "",
     held: "",
+    sought: None,
   }
 }
 
@@ -81,6 +83,19 @@ fn wake_reason(
       } else {
       continue
     }
+    // A fruitless attempt is recorded without prompting another decision.
+    if status is ("empty" | "blocked" | "duplicate" | "unavailable") ||
+      row
+      is {
+        "public": {
+          "status": "searched",
+          "measurement": { "tools": [], .. },
+          ..
+        },
+        ..
+      } {
+      continue
+    }
     if by == s.name {
       if events.contains("result") &&
         status
@@ -88,16 +103,11 @@ fn wake_reason(
         | "tool"
         | "replayed"
         | "leads"
-        | "empty"
         | "searched"
         | "inspected"
-        | "reused"
-        | "blocked") {
+        | "reused") {
         return Some("result")
       }
-      continue
-    }
-    if status is ("blocked" | "duplicate") {
       continue
     }
     if events.contains("reply") &&
@@ -125,6 +135,22 @@ fn wake_reason(
   } else {
     None
   }
+}
+
+///|
+/// When subscribed work is quiet, the resident may seek evidence
+/// independently. The sealed close, not a poll, supplies the opportunity.
+/// A chosen timer, explicit rest or a pending market close takes priority.
+fn seek_reason(s : Life, day : String) -> String? {
+  guard s.status == "sleeping" &&
+    s.due == 0 &&
+    s.sought != Some(day) &&
+    !s.wake.intent.trim().is_empty() &&
+    !s.wake.on.is_empty() &&
+    !s.wake.on.contains("close") else {
+    return None
+  }
+  Some("seek")
 }
 
 ///|
@@ -195,6 +221,11 @@ fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
     day,
     seen,
     reason,
+    sought: if reason == "seek" {
+      Some(day)
+    } else {
+      s.sought
+    },
     status: "working",
     due: 0,
     failures: 0,

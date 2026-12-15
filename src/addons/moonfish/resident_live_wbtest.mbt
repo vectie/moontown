@@ -238,3 +238,94 @@ async test "simultaneous publication and recovery reserve one decision and one l
     reserve_wake(h, begin_wake(initial_life("C"), "arrival", h.day, 2)),
   )
 }
+
+///|
+test "Phase 22 passive cursors get one independent search per sealed market day" {
+  let before = begin_wake(initial_life("A"), "arrival", "day", 1)
+  let policy : Wake = {
+    on: ["reply", "evidence"],
+    after_minutes: 0,
+    intent: "missing source",
+  }
+  let old = ToJson::to_json(sleeping(before, policy, 1))
+  guard old is Object(fields) else { fail("cursor") }
+  fields.remove("sought")
+  let restored : Life = @json.from_json(old)
+  assert_eq(seek_reason(restored, "day"), Some("seek"))
+  let job = begin_wake(restored, "seek", "day", 1)
+  let resumed = begin_wake(job, "resume", "later", 9)
+  assert_eq(resumed.sought, Some("day"))
+  let done = sleeping(resumed, policy, 2)
+  let restart : Life = @json.from_json(ToJson::to_json(done))
+  assert_eq(seek_reason(restart, "day"), None)
+  let after_reply = sleeping(begin_wake(restart, "reply", "day", 2), policy, 3)
+  assert_eq(seek_reason(after_reply, "day"), None)
+  assert_eq(seek_reason(after_reply, "later"), Some("seek"))
+  for
+    wake in [
+      { ..policy, on: [], },
+      { ..policy, intent: "", },
+      { ..policy, on: ["close", "reply"], },
+      { ..policy, after_minutes: 50, },
+    ] {
+    assert_eq(seek_reason(sleeping(before, wake, 1), "day"), None)
+  }
+  assert_eq(seek_reason({ ..restored, status: "blocked", }, "day"), None)
+}
+
+///|
+test "seeking evidence can skip a gap without repeating it or silencing new facts" {
+  let wake : Wake = {
+    on: ["result", "reply", "evidence"],
+    after_minutes: 0,
+    intent: "seek",
+  }
+  let s = sleeping(begin_wake(initial_life("A"), "seek", "day", 0), wake, 0)
+  let log = [
+    live_post("A", "x", "", "empty"),
+    live_post("A", "y", "", "blocked"),
+    live_post("A", "z", "", "unavailable"),
+  ]
+  assert_eq(wake_reason(s, log, "day", 1000), None)
+  assert_eq(seek_reason(s, "day"), None)
+  log.push(live_post("B", "msg", "x", "ask"))
+  assert_eq(wake_reason(s, log, "day", 1001), Some("reply"))
+  assert_eq(
+    wake_reason(s, [live_post("A", "x", "", "leads")], "day", 1001),
+    Some("result"),
+  )
+}
+
+///|
+async test "idle polling after a skipped search consumes no budget, even after restart" {
+  let root = @fs.tmpdir(prefix="seek-idle")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/commons/live")
+  let h : Habitat = {
+    root,
+    log: [],
+    roles: Json::null(),
+    updates: [],
+    writes: @async.Mutex(),
+    inputs: @async.Mutex(),
+    day: "day",
+    limit: 1,
+  }
+  let wake : Wake = {
+    on: ["reply"],
+    after_minutes: 0,
+    intent: "no observation available",
+  }
+  let state = sleeping(
+    begin_wake(initial_life("B"), "seek", "day", 0),
+    wake,
+    100,
+  )
+  save_life(root, state)
+  let restored = read_life(root, "B")
+  for _ in 0..<3 {
+    let checked = live_tick(h, 1, restored)
+    assert_eq(ToJson::to_json(checked), ToJson::to_json(state))
+  }
+  assert_eq(@fs.readdir(root + "/commons/live"), ["B.json"])
+}

@@ -434,19 +434,11 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
 }
 
 ///|
-async fn open_choose(
+async fn recent_measurements(
   root : String,
-  dir : String,
   i : Int32,
-  public : Json,
   log : Array[Json],
-) -> Json {
-  let saved = dir + "/" + study_voice(i) + ".json"
-  if @fs.exists(saved) {
-    return read_daily(saved)
-  }
-  let previous = open_notes(root, i, log)
-  let personal = open_personal(root, i)
+) -> Array[Json] {
   let recent : Array[Json] = []
   for item in log[(log.length() - 12).max(0):] {
     if item
@@ -521,18 +513,44 @@ async fn open_choose(
       })
     }
   }
-  let material : Json = if log.is_empty() {
+  recent
+}
+
+///|
+async fn open_choose(
+  root : String,
+  dir : String,
+  i : Int32,
+  public : Json,
+  log : Array[Json],
+) -> Json {
+  let saved = dir + "/" + study_voice(i) + ".json"
+  if @fs.exists(saved) {
+    return read_daily(saved)
+  }
+  let seeking = public is { "wake": { "reason": "seek", .. }, .. }
+  let previous = open_notes(root, i, log)
+  let material : Json = if seeking {
+    // Read the author's actual Book. Do not send embedded source, report
+    // tables or repeated private history for a source-finding decision.
     {
       "shared": public,
-      "your_private_case": personal,
+      "your_recent_pages": previous.map(page => {
+        page.split("~~~json").next().unwrap_or("").to_owned()
+      }),
+    }
+  } else if log.is_empty() {
+    {
+      "shared": public,
+      "your_private_case": open_personal(root, i),
       "your_recent_pages": previous,
     }
   } else {
     {
       "shared": public,
-      "your_private_case": personal,
+      "your_private_case": open_personal(root, i),
       "your_recent_pages": previous,
-      "your_measurements": recent,
+      "your_measurements": recent_measurements(root, i, log),
       "follow_up": open_feedback(root, study_voice(i), log),
     }
   }
@@ -547,6 +565,7 @@ async fn open_choose(
     "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。各工具筛选后的合格组可能不同。" +
     "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
     resident_contract +
+    (if seeking { seek_contract } else { "" }) +
     material.stringify()
   let frozen = dir + "/decision.txt"
   if !@fs.exists(frozen) {

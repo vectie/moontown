@@ -157,7 +157,22 @@ async fn wiki_trial(
     is { "draft": { "query": String(q), .. }, "path": request_path, .. } else {
     fail("Invalid watch")
   }
-  let data = desk_watch(root, day, q)
+  let data = desk_watch(root, day, q) catch {
+    e => {
+      guard e.to_string().contains("No provider answered") else { raise e }
+      return (
+        "unavailable",
+        {
+          "mode": "wiki",
+          "draft": request_path,
+          "query": q,
+          "selection": "book-terms.v1",
+          "searched": day,
+          "leads_only": [],
+        },
+      )
+    }
+  }
   let leads = wiki_leads(data, q)
   guard data
     is {
@@ -208,6 +223,8 @@ async fn wiki_trial(
     {
       "mode": "wiki",
       "draft": request_path,
+      "searched": day,
+      "checked": checked,
       "note": path,
       "query": q,
       "selection": "book-terms.v1",

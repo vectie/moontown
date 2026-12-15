@@ -73,6 +73,8 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
   guard @env.get_env_var("MOONTOWN_BOOK_TAPE_TEST") is Some(snapshot) else {
     return
   }
+  scratch_book_lock.acquire()
+  defer scratch_book_lock.release()
   let root = @fs.tmpdir(prefix="town-score")
   defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/wiki")

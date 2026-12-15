@@ -129,11 +129,15 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
 async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
   let now = minute_now()
   guard h.day != "" else { return s }
-  let why = wake_reason(s, h.log, h.day, now)
-  let answer = external_reply(s, h.day, h.updates)
-  guard (if why is None { answer } else { why }) is Some(reason) else {
-    return s
+  let trigger = match wake_reason(s, h.log, h.day, now) {
+    Some(r) => Some(r)
+    None =>
+      match external_reply(s, h.day, h.updates) {
+        Some(r) => Some(r)
+        None => seek_reason(s, h.day)
+      }
   }
+  guard trigger is Some(reason) else { return s }
   if quiet_once(s, reason, h.log) is Some(hash) {
     let delayed = {
       ..s,

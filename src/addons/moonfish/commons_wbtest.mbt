@@ -267,9 +267,17 @@ test "offer the resident's unresolved questions without imposing a topic or expo
 }
 
 ///|
+/// Moon test may overlap async cases in one process. Both live fixtures
+/// temporarily select a different Book via the same environment variable.
+let scratch_book_lock : @async.Mutex = @async.Mutex()
+
+///|
 async test "optional live MoonDesk Wiki to MoonFind bridge, isolated Book and same-day resume" {
   guard @env.get_env_var("MOONTOWN_DESK_LIVE_TEST") == Some("1") else { return }
+  scratch_book_lock.acquire()
+  defer scratch_book_lock.release()
   let root = @fs.tmpdir(prefix="town-desk-bridge")
+  defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/wiki")
   @fs.write_file(root + "/book.json", "{\"id\":\"scratch\"}")
   let previous = @env.get_env_var("MOONTOWN_RESEARCH_WIKI")
@@ -294,6 +302,9 @@ async test "optional live MoonDesk Wiki to MoonFind bridge, isolated Book and sa
   }
   assert_true(@fs.exists(root + "/" + note))
   assert_true(state == "leads" && !leads.is_empty())
+  assert_true(
+    first is { "searched": String(at), "checked": _, .. } && at == test_day,
+  )
   println(
     "MoonFind public leads in isolated Book: " + leads.length().to_string(),
   )
