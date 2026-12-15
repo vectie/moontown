@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Close reconciliation and private opinions](phase18-commons.md)
+
+The NAS revision, adjusted research cursor, raw board coverage and individual stock checks answer different questions. A newer weekly revision cannot be inferred from the refresh time. A daily cache can have multiple revisions of the same print and holes before its newest session. Keep the last revision per provider, symbol and session, and report every missing date. A confirmed raw close never changes the formal study, eligibility, Reward or Loss. Install the matching MoonFish worker and MoonTown CLI in the private daily runtime. A successful channel sync proves server persistence only.
+
 ## 2026-12-15 · [Resident forum and private channel](phase18-commons.md)
 
 Start a study from a verified seed once. Preserve the model route and sealed plans across restarts. The supplemental close can lead the reconciled feed. Never attach old resident votes to a new slate. Use a separate channel and private home when testing replies. The mayor consumes published summaries only. The mobile module and its native build live in MoonChat and Loppia.

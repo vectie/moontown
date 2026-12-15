@@ -329,6 +329,13 @@ async fn station_tick(root : String) -> Json {
   let index = read_daily(configured("MOONFISH_RESEARCH_INDEX"))
   let state = root + "/research/state.json"
   let mut research = "waiting"
+  let board : Json = if window(minute) == "close" {
+    observation_board(root, index, day) catch {
+      e => { "status": "pending", "error": e.to_string() }
+    }
+  } else {
+    Json::null()
+  }
   if window(minute) == "close" &&
     @fs.exists(root + "/research/seed.json") &&
     index is { "source": { "through": String(through), .. }, .. } &&
@@ -367,12 +374,52 @@ async fn station_tick(root : String) -> Json {
         "slate": next,
       } : Json).stringify(),
   )
-  let count = station_publish(root, key, next)
+  let observation : Json = if window(minute) == "close" &&
+    observed == day &&
+    index is { "source": { "through": String(base), .. }, .. } &&
+    base < day &&
+    next is { "active": Object(active), .. } &&
+    !active.is_empty() &&
+    @fs.exists(state) {
+    try {
+      let check = observation_check(
+        root,
+        key,
+        index,
+        next,
+        current_signals(root),
+      )
+      {
+        "status": "matched",
+        "day": day,
+        "official_through": base,
+        "symbols": active.length(),
+        "receipt": sha(check.stringify()),
+      }
+    } catch {
+      e =>
+        {
+          "status": "pending",
+          "official_through": base,
+          "error": e.to_string(),
+        }
+    }
+  } else {
+    Json::null()
+  }
+  let shown = if observation is { "status": "matched", .. } {
+    observation_display(next)
+  } else {
+    next
+  }
+  let count = station_publish(root, key, shown)
   {
     "status": "reviewed",
     "day": day,
     "changes": count,
     "research": research,
+    "observation": observation,
+    "board": board,
     "orders_enabled": false,
   }
 }
@@ -398,7 +445,7 @@ async fn station_coverage(root : String) -> Json {
     day +
     "，补充日线有 " +
     rows.length().to_string() +
-    " 条观察记录。已对账行情截至 " +
+    " 条观察记录。正式复权数据截至 " +
     through +
     "。\n\n尚未通过前瞻验证，暂无通过验证的标的。"
   let key = sha(day + through + body)

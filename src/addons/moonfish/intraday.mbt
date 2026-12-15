@@ -136,7 +136,17 @@ pub async fn command(args : Array[String]) -> String {
   match args {
     ["station", "inbox", root] => station_inbox(root).stringify()
     ["station", "share", root] => station_share(root).stringify()
+    ["station", "reconcile", root] =>
+      observation_board(
+        root,
+        read_daily(configured("MOONFISH_RESEARCH_INDEX")),
+        daily_clock().0,
+      ).stringify()
     ["station", "coverage", root] => station_coverage(root).stringify()
+    ["station", "opinions", root, key] =>
+      station_opinions(root, key, false).stringify()
+    ["station", "opinions", root, key, "publish"] =>
+      station_opinions(root, key, true).stringify()
     ["station", "tick", root] => station_tick(root).stringify()
     ["station", "forum", root] => resident_forum(root).stringify()
     ["station", "seed", root, source] =>
