@@ -1,5 +1,10 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 15 market participation](phase15-regimes.md)
+
+- A majority of plausible individual rules can be impossible in every market. Check the Boolean support and compare with cash and shifted entry dates. Keep paused openings, absent signals and end-of-day flat accounts separate. Round 2 was structurally all cash.
+- Reuse the exact frozen tape, study directory and gateway binding. Keep post-study notes out of discovery. A different question or tape requires a fresh study. The installed daily job is independent and has no Phase 15 trading switch.
+
 ## 2026-12-15 · [Phase 14 daily paper research](phase14-daily.md)
 
 - The MoonFish summary only retains a short order-review window. Use the checksummed monthly choices and the full daily OHLC partition, including the exact provisional file if applicable. Reading the old portfolio's decisions would contaminate the horizon comparison.

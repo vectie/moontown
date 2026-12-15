@@ -1,0 +1,2914 @@
+{
+  "design": {
+    "protocol": "moontown.regimes.v1",
+    "tape": "0f748fff52c44b8f93f7fa7937ff689d8032700f37d9c191791be6871326681a",
+    "flags": [
+      "breadth",
+      "flow",
+      "stress",
+      "spread",
+      "drift",
+      "speed",
+      "supply",
+      "crowd",
+      "hot",
+      "split"
+    ],
+    "days": [
+      20,
+      35,
+      64,
+      64,
+      64,
+      112,
+      112
+    ],
+    "actors": 3,
+    "primary": "round3",
+    "horizon": 5,
+    "reward": "phase10",
+    "loss": "moonproj.delta-check.v1"
+  },
+  "reward": 0,
+  "loss": 0,
+  "families": 7,
+  "checks": 9,
+  "comparable": 6,
+  "orders_enabled": false,
+  "experiments": [
+    {
+      "id": "r1-a1",
+      "hypothesis": {
+        "a": "flow",
+        "x": 1,
+        "b": "spread",
+        "y": 1,
+        "direction": -1,
+        "reason": "普遍放量伴随高离散，可能反映个股走势分化，削弱趋势篮子的延续性；先导联合两日沪深均扣费净亏。",
+        "rival": "联合格仅两日，沪深又共享信号日；看似交互的结果可能来自单变量效应或两市共同冲击。",
+        "refute": "新窗口中，若任一市场联合格的次开至再开扣费盈利率不低于最强单条件，便推翻；五日账户仅因空仓少亏不算支持。"
+      },
+      "screen": {
+        "counts": [
+          71,
+          43,
+          27,
+          32
+        ],
+        "hits": [
+          38,
+          20,
+          13,
+          13
+        ],
+        "control": 26,
+        "variant": 13,
+        "removed": [
+          7,
+          6
+        ],
+        "size": 173,
+        "interaction": 0.005136492945615134,
+        "excess": 0.03375,
+        "tail": 0.6158984452913927
+      },
+      "validation": {
+        "counts": [
+          31,
+          38,
+          7,
+          21
+        ],
+        "hits": [
+          16,
+          20,
+          4,
+          11
+        ],
+        "control": 15,
+        "variant": 11,
+        "removed": [
+          2,
+          2
+        ],
+        "size": 97,
+        "interaction": 0.05780580483466735,
+        "excess": -0.024411449973247734,
+        "tail": 0.608816780755834
+      },
+      "replication": {
+        "counts": [
+          35,
+          23,
+          13,
+          15
+        ],
+        "hits": [
+          14,
+          9,
+          4,
+          6
+        ],
+        "control": 10,
+        "variant": 6,
+        "removed": [
+          4,
+          0
+        ],
+        "size": 86,
+        "interaction": -0.10100334448160536,
+        "excess": -0.04434389140271494,
+        "tail": 0.8259651409768477
+      },
+      "transfer": {
+        "counts": [
+          32,
+          19,
+          13,
+          15
+        ],
+        "hits": [
+          16,
+          5,
+          5,
+          6
+        ],
+        "control": 11,
+        "variant": 6,
+        "removed": [
+          3,
+          2
+        ],
+        "size": 79,
+        "interaction": -0.25222672064777324,
+        "excess": -0.07647058823529412,
+        "tail": 0.9472667313032744
+      },
+      "verdict": "validation"
+    },
+    {
+      "id": "r1-a2",
+      "hypothesis": {
+        "a": "breadth",
+        "x": 1,
+        "b": "flow",
+        "y": 0,
+        "direction": 1,
+        "reason": "上涨过半提供趋势延续的广度，放量未过半或减少放量后的反转；先导联合格沪深扣费后均为4/4盈利。",
+        "rival": "优势可能只是上涨广度的主效应叠加小样本偶然性；沪深的联合格来自同四个信号日，不是独立复现。",
+        "refute": "新窗口任一所联合格的开盘到开盘净胜率不超最强单变量，即推翻。五日账户另核，旧仓照原周期退出，空仓减亏不算发现。"
+      },
+      "screen": {
+        "counts": [
+          24,
+          60,
+          35,
+          54
+        ],
+        "hits": [
+          9,
+          34,
+          17,
+          24
+        ],
+        "control": 41,
+        "variant": 24,
+        "removed": [
+          7,
+          10
+        ],
+        "size": 173,
+        "interaction": -0.23293650793650794,
+        "excess": -0.06432748538011701,
+        "tail": 0.962332625354932
+      },
+      "validation": {
+        "counts": [
+          15,
+          42,
+          13,
+          27
+        ],
+        "hits": [
+          9,
+          21,
+          6,
+          15
+        ],
+        "control": 21,
+        "variant": 15,
+        "removed": [
+          3,
+          3
+        ],
+        "size": 97,
+        "interaction": 0.19401709401709388,
+        "excess": 0.02773684382879793,
+        "tail": 0.34083946895906847
+      },
+      "replication": {
+        "counts": [
+          13,
+          35,
+          15,
+          23
+        ],
+        "hits": [
+          5,
+          12,
+          5,
+          11
+        ],
+        "control": 16,
+        "variant": 11,
+        "removed": [
+          3,
+          2
+        ],
+        "size": 86,
+        "interaction": 0.18668577799012592,
+        "excess": 0.03890419043871729,
+        "tail": 0.36017278097265515
+      },
+      "transfer": {
+        "counts": [
+          13,
+          28,
+          15,
+          23
+        ],
+        "hits": [
+          6,
+          9,
+          5,
+          12
+        ],
+        "control": 17,
+        "variant": 12,
+        "removed": [
+          3,
+          2
+        ],
+        "size": 79,
+        "interaction": 0.32851568721133945,
+        "excess": 0.042354333037562863,
+        "tail": 0.16890048763061757
+      },
+      "verdict": "simple"
+    },
+    {
+      "id": "r1-a3",
+      "hypothesis": {
+        "a": "stress",
+        "x": 1,
+        "b": "flow",
+        "y": 0,
+        "direction": 1,
+        "reason": "重跌股达标却未普遍放量，抛压或较局部，原趋势篮子随后更易反弹；联合组先导沪深扣费后均为2/2盈利。",
+        "rival": "先导中stress与spread完全重合，优势也可能来自高离散度与未普遍放量的交互，而非尾部重跌。",
+        "refute": "新窗口中，沪深任一市场的次日开盘至再下一开盘扣费盈利率若未超过最强单条件，便不支持该交互。"
+      },
+      "screen": {
+        "counts": [
+          33,
+          71,
+          26,
+          43
+        ],
+        "hits": [
+          16,
+          33,
+          10,
+          25
+        ],
+        "control": 35,
+        "variant": 25,
+        "removed": [
+          5,
+          5
+        ],
+        "size": 173,
+        "interaction": 0.21683971667594343,
+        "excess": 0.0726234190126479,
+        "tail": 0.15529590743411403
+      },
+      "validation": {
+        "counts": [
+          8,
+          30,
+          20,
+          39
+        ],
+        "hits": [
+          3,
+          14,
+          12,
+          22
+        ],
+        "control": 34,
+        "variant": 22,
+        "removed": [
+          5,
+          7
+        ],
+        "size": 97,
+        "interaction": -0.12756410256410255,
+        "excess": -0.012168622338113888,
+        "tail": 0.8449615456577949
+      },
+      "replication": {
+        "counts": [
+          11,
+          23,
+          17,
+          35
+        ],
+        "hits": [
+          3,
+          13,
+          7,
+          10
+        ],
+        "control": 17,
+        "variant": 10,
+        "removed": [
+          5,
+          2
+        ],
+        "size": 86,
+        "interaction": -0.4185405387451423,
+        "excess": -0.11083743842364535,
+        "tail": 0.9906699854276374
+      },
+      "transfer": {
+        "counts": [
+          10,
+          20,
+          18,
+          31
+        ],
+        "hits": [
+          3,
+          13,
+          8,
+          8
+        ],
+        "control": 16,
+        "variant": 8,
+        "removed": [
+          6,
+          2
+        ],
+        "size": 79,
+        "interaction": -0.5363799283154121,
+        "excess": -0.15370018975332067,
+        "tail": 0.9975507598280391
+      },
+      "verdict": "validation"
+    },
+    {
+      "id": "r2-a1",
+      "hypothesis": {
+        "a": "breadth",
+        "x": 0,
+        "b": "flow",
+        "y": 0,
+        "direction": 1,
+        "reason": "涨家和放量股均不过半，市场走弱或未获广泛成交确认，原趋势更易延续；先导联合格沪深均为3/3盈利。",
+        "rival": "联合格仅三日，其中两日同时触发stress和spread；结果可能来自压力后的反弹或两市共同冲击。",
+        "refute": "新窗口任一市场联合格次开至再开扣费盈利率未超过最强单条件，即推翻。五日账户旧仓照常退出，空仓少亏不算支持。"
+      },
+      "screen": {
+        "counts": [
+          35,
+          54,
+          24,
+          60
+        ],
+        "hits": [
+          17,
+          24,
+          9,
+          34
+        ],
+        "control": 43,
+        "variant": 34,
+        "removed": [
+          4,
+          5
+        ],
+        "size": 173,
+        "interaction": 0.232936507936508,
+        "excess": 0.05476190476190479,
+        "tail": 0.13149602894853382
+      },
+      "validation": {
+        "counts": [
+          13,
+          27,
+          15,
+          42
+        ],
+        "hits": [
+          6,
+          15,
+          9,
+          21
+        ],
+        "control": 30,
+        "variant": 21,
+        "removed": [
+          4,
+          5
+        ],
+        "size": 97,
+        "interaction": -0.194017094017094,
+        "excess": -0.05478739220933693,
+        "tail": 0.9078258384125585
+      },
+      "replication": {
+        "counts": [
+          15,
+          23,
+          13,
+          35
+        ],
+        "hits": [
+          5,
+          11,
+          5,
+          12
+        ],
+        "control": 17,
+        "variant": 12,
+        "removed": [
+          3,
+          2
+        ],
+        "size": 86,
+        "interaction": -0.1866857779901258,
+        "excess": -0.05369458128078819,
+        "tail": 0.9081215804768676
+      },
+      "transfer": {
+        "counts": [
+          15,
+          23,
+          13,
+          28
+        ],
+        "hits": [
+          5,
+          12,
+          6,
+          9
+        ],
+        "control": 15,
+        "variant": 9,
+        "removed": [
+          4,
+          2
+        ],
+        "size": 79,
+        "interaction": -0.3285156872113394,
+        "excess": -0.09119047619047616,
+        "tail": 0.9736145893398548
+      },
+      "verdict": "repeat"
+    },
+    {
+      "id": "r2-a2",
+      "hypothesis": {
+        "a": "breadth",
+        "x": 1,
+        "b": "supply",
+        "y": 0,
+        "direction": 1,
+        "reason": "普涨而合格池未超常态，或表明原有趋势获市场确认、尚未普遍过热；先导联合格沪深均为3/3盈利。",
+        "rival": "联合格三天均未普遍放量，优势或来自广度或量能，而非合格池；沪深同日胜出不算独立复现。",
+        "refute": "新窗任一所次开至再下一开扣费胜率不超最强单变量，或控制放量后优势消失，即推翻；五日账另核，旧仓照常退出。"
+      },
+      "screen": {
+        "counts": [
+          38,
+          46,
+          56,
+          33
+        ],
+        "hits": [
+          24,
+          19,
+          24,
+          17
+        ],
+        "control": 41,
+        "variant": 17,
+        "removed": [
+          8,
+          16
+        ],
+        "size": 173,
+        "interaction": 0.305115555687638,
+        "excess": 0.009779614325068797,
+        "tail": 0.046988400460841385
+      },
+      "validation": {
+        "counts": [
+          17,
+          40,
+          18,
+          22
+        ],
+        "hits": [
+          11,
+          19,
+          9,
+          12
+        ],
+        "control": 21,
+        "variant": 12,
+        "removed": [
+          5,
+          4
+        ],
+        "size": 97,
+        "interaction": 0.21751336898395712,
+        "excess": 0.011323763955342958,
+        "tail": 0.27714494378547905
+      },
+      "replication": {
+        "counts": [
+          13,
+          35,
+          21,
+          17
+        ],
+        "hits": [
+          4,
+          13,
+          12,
+          4
+        ],
+        "control": 16,
+        "variant": 4,
+        "removed": [
+          10,
+          2
+        ],
+        "size": 86,
+        "interaction": -0.39987071751777625,
+        "excess": -0.2014905509715198,
+        "tail": 0.9888572779093524
+      },
+      "transfer": {
+        "counts": [
+          16,
+          25,
+          21,
+          17
+        ],
+        "hits": [
+          5,
+          10,
+          11,
+          6
+        ],
+        "control": 17,
+        "variant": 6,
+        "removed": [
+          8,
+          3
+        ],
+        "size": 79,
+        "interaction": -0.25836834733893554,
+        "excess": -0.11956782713085229,
+        "tail": 0.9484660080847426
+      },
+      "verdict": "simple"
+    },
+    {
+      "id": "r2-a3",
+      "hypothesis": {
+        "a": "supply",
+        "x": 1,
+        "b": "flow",
+        "y": 1,
+        "direction": 1,
+        "reason": "合格股增多且普遍放量时，趋势因子可能因成交承接更广而延续。先导联合组沪深各1/1盈利，仅一项成立时各0/6。",
+        "rival": "联合组仅有一个信号日，沪深盈利可能同源于当日的市场冲击，不能算独立复现。",
+        "refute": "新窗口沪深任一子篮子从下一开盘到再下一开盘的扣费盈利率若不超最强单变量规则，即不支持交互；五日账户仅因降仓少亏不算验证。"
+      },
+      "screen": {
+        "counts": [
+          48,
+          31,
+          66,
+          28
+        ],
+        "hits": [
+          21,
+          15,
+          37,
+          11
+        ],
+        "control": 48,
+        "variant": 11,
+        "removed": [
+          17,
+          20
+        ],
+        "size": 173,
+        "interaction": -0.21411988549085326,
+        "excess": -0.11778115501519754,
+        "tail": 0.9523835692722636
+      },
+      "validation": {
+        "counts": [
+          45,
+          17,
+          24,
+          11
+        ],
+        "hits": [
+          22,
+          9,
+          14,
+          6
+        ],
+        "control": 20,
+        "variant": 6,
+        "removed": [
+          5,
+          9
+        ],
+        "size": 97,
+        "interaction": -0.07840166369578139,
+        "excess": -0.025974025974025983,
+        "tail": 0.7944385546273821
+      },
+      "replication": {
+        "counts": [
+          35,
+          17,
+          23,
+          11
+        ],
+        "hits": [
+          12,
+          5,
+          11,
+          5
+        ],
+        "control": 16,
+        "variant": 5,
+        "removed": [
+          8,
+          3
+        ],
+        "size": 86,
+        "interaction": 0.025024080778556335,
+        "excess": -0.01604278074866311,
+        "tail": 0.6445224669854411
+      },
+      "transfer": {
+        "counts": [
+          26,
+          16,
+          25,
+          12
+        ],
+        "hits": [
+          12,
+          4,
+          9,
+          7
+        ],
+        "control": 16,
+        "variant": 7,
+        "removed": [
+          6,
+          3
+        ],
+        "size": 79,
+        "interaction": 0.43487179487179495,
+        "excess": 0.15090090090090091,
+        "tail": 0.07899307830207754
+      },
+      "verdict": "simple"
+    },
+    {
+      "id": "r3-a1",
+      "hypothesis": {
+        "a": "stress",
+        "x": 0,
+        "b": "spread",
+        "y": 1,
+        "direction": -1,
+        "reason": "急跌家数未达阈值时，高离散或反映领涨分化，趋势篮子接力不足；先导联合格扣费盈利沪0/3、深1/3，均低于各自两条单条件。",
+        "rival": "联合格仅三日，沪深共用信号日；同日市场冲击可能同时压低两市盈利率，并非交互所致。",
+        "refute": "新窗口任一市场联合格次开至再开扣费盈利率不低于两单条件中较低者，即推翻。五日旧仓照常退出，空仓少亏不算支持。"
+      },
+      "screen": {
+        "counts": [
+          26,
+          43,
+          72,
+          32
+        ],
+        "hits": [
+          15,
+          20,
+          36,
+          13
+        ],
+        "control": 49,
+        "variant": 13,
+        "removed": [
+          15,
+          21
+        ],
+        "size": 173,
+        "interaction": -0.018056797853309492,
+        "excess": 0.03375,
+        "tail": 0.669422148943769
+      },
+      "validation": {
+        "counts": [
+          14,
+          45,
+          24,
+          14
+        ],
+        "hits": [
+          9,
+          25,
+          11,
+          6
+        ],
+        "control": 17,
+        "variant": 6,
+        "removed": [
+          10,
+          1
+        ],
+        "size": 97,
+        "interaction": -0.0575396825396825,
+        "excess": 0.018796992481203034,
+        "tail": 0.7661533484220014
+      },
+      "replication": {
+        "counts": [
+          21,
+          31,
+          27,
+          7
+        ],
+        "hits": [
+          5,
+          12,
+          13,
+          3
+        ],
+        "control": 16,
+        "variant": 3,
+        "removed": [
+          9,
+          4
+        ],
+        "size": 86,
+        "interaction": 0.2019115890083632,
+        "excess": -0.08112475759534582,
+        "tail": 0.3664158381425421
+      },
+      "transfer": {
+        "counts": [
+          20,
+          29,
+          25,
+          5
+        ],
+        "hits": [
+          7,
+          9,
+          14,
+          2
+        ],
+        "control": 16,
+        "variant": 2,
+        "removed": [
+          5,
+          9
+        ],
+        "size": 79,
+        "interaction": 0.12034482758620696,
+        "excess": -0.07647058823529412,
+        "tail": 0.5780369015346365
+      },
+      "verdict": "simple"
+    },
+    {
+      "id": "r3-a2",
+      "hypothesis": {
+        "a": "breadth",
+        "x": 1,
+        "b": "spread",
+        "y": 1,
+        "direction": 1,
+        "reason": "上涨过半且个股收益分化较大时，趋势排序或更能区分领涨与跟涨；先导联合格沪深扣费后均为2/2盈利。",
+        "rival": "联合格仅两个信号日，且均未普遍放量；表面优势可能来自量能或两市共同冲击，不算独立复现。",
+        "refute": "新窗口任一所次开至再下一开扣费胜率未超过最强单变量，或在未普遍放量日内优势消失，即推翻。五日账户另核，旧仓按原周期退出。"
+      },
+      "screen": {
+        "counts": [
+          40,
+          44,
+          58,
+          31
+        ],
+        "hits": [
+          23,
+          20,
+          28,
+          13
+        ],
+        "control": 41,
+        "variant": 13,
+        "removed": [
+          12,
+          16
+        ],
+        "size": 173,
+        "interaction": 0.05705076347456767,
+        "excess": -0.07733390301217685,
+        "tail": 0.47920957199394265
+      },
+      "validation": {
+        "counts": [
+          18,
+          39,
+          20,
+          20
+        ],
+        "hits": [
+          9,
+          21,
+          11,
+          10
+        ],
+        "control": 21,
+        "variant": 10,
+        "removed": [
+          8,
+          3
+        ],
+        "size": 97,
+        "interaction": -0.08846153846153848,
+        "excess": -0.042857142857142816,
+        "tail": 0.8032674790742101
+      },
+      "replication": {
+        "counts": [
+          21,
+          27,
+          27,
+          11
+        ],
+        "hits": [
+          6,
+          11,
+          12,
+          4
+        ],
+        "control": 16,
+        "variant": 4,
+        "removed": [
+          9,
+          3
+        ],
+        "size": 86,
+        "interaction": -0.20250120250120246,
+        "excess": -0.0574162679425837,
+        "tail": 0.9188483193492266
+      },
+      "transfer": {
+        "counts": [
+          17,
+          24,
+          28,
+          10
+        ],
+        "hits": [
+          7,
+          8,
+          14,
+          3
+        ],
+        "control": 17,
+        "variant": 3,
+        "removed": [
+          7,
+          7
+        ],
+        "size": 79,
+        "interaction": -0.12156862745098046,
+        "excess": -0.1473684210526316,
+        "tail": 0.8406925673252417
+      },
+      "verdict": "simple"
+    },
+    {
+      "id": "r3-a3",
+      "hypothesis": {
+        "a": "supply",
+        "x": 1,
+        "b": "breadth",
+        "y": 0,
+        "direction": -1,
+        "reason": "合格股偏多但涨家未过半，旧趋势缺乏当日广泛承接，或更难延续；先导联合组沪深各0/2盈利。",
+        "rival": "先导中合格股偏多且未普遍放量的四天，沪深也全亏；真正起作用的可能是量能，而非涨家比例。",
+        "refute": "新窗口沪深任一子篮子下一开盘至再下一开盘的扣费盈利率若不低于两条单条件中较低者，即推翻；五日账户仅因降仓少亏不算验证。"
+      },
+      "screen": {
+        "counts": [
+          33,
+          46,
+          56,
+          38
+        ],
+        "hits": [
+          17,
+          19,
+          24,
+          24
+        ],
+        "control": 48,
+        "variant": 24,
+        "removed": [
+          8,
+          16
+        ],
+        "size": 173,
+        "interaction": -0.305115555687638,
+        "excess": -0.1740787097183053,
+        "tail": 0.9894020039739849
+      },
+      "validation": {
+        "counts": [
+          22,
+          40,
+          18,
+          17
+        ],
+        "hits": [
+          12,
+          19,
+          9,
+          11
+        ],
+        "control": 20,
+        "variant": 11,
+        "removed": [
+          5,
+          4
+        ],
+        "size": 97,
+        "interaction": -0.21751336898395712,
+        "excess": -0.12285348922177575,
+        "tail": 0.9291039777346524
+      },
+      "replication": {
+        "counts": [
+          17,
+          35,
+          21,
+          13
+        ],
+        "hits": [
+          4,
+          13,
+          12,
+          4
+        ],
+        "control": 16,
+        "variant": 4,
+        "removed": [
+          10,
+          2
+        ],
+        "size": 86,
+        "interaction": 0.39987071751777625,
+        "excess": 0.030281935259310833,
+        "tail": 0.09697196989990307
+      },
+      "transfer": {
+        "counts": [
+          17,
+          25,
+          21,
+          16
+        ],
+        "hits": [
+          6,
+          10,
+          11,
+          5
+        ],
+        "control": 16,
+        "variant": 5,
+        "removed": [
+          8,
+          3
+        ],
+        "size": 79,
+        "interaction": 0.25836834733893554,
+        "excess": 0.026955782312925114,
+        "tail": 0.2496109449533761
+      },
+      "verdict": "repeat"
+    }
+  ],
+  "discovery": [
+    {
+      "first": "2025-03-28",
+      "last": "2025-07-02",
+      "books": {
+        "original": {
+          "horizon": 5,
+          "nav": 0.8843629205154462,
+          "dd": 0.14322348431306942,
+          "exposure": 0.48113446988854863,
+          "entries": 159,
+          "paused": 0,
+          "flat": 1,
+          "absent": 1,
+          "pending": 15
+        },
+        "breadth": {
+          "horizon": 5,
+          "nav": 0.9018149976653177,
+          "dd": 0.12069401680481551,
+          "exposure": 0.3179737738170478,
+          "entries": 109,
+          "paused": 29,
+          "flat": 4,
+          "absent": 1,
+          "pending": 12
+        },
+        "cash": {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 62,
+          "flat": 64,
+          "absent": 1,
+          "pending": 0
+        },
+        "round1": {
+          "horizon": 5,
+          "nav": 0.9113033095361863,
+          "dd": 0.11055977649999693,
+          "exposure": 0.32167798066039627,
+          "entries": 111,
+          "paused": 30,
+          "flat": 2,
+          "absent": 1,
+          "pending": 14
+        }
+      }
+    },
+    {
+      "first": "2025-07-03",
+      "last": "2025-09-30",
+      "books": {
+        "original": {
+          "horizon": 5,
+          "nav": 1.0001211996285242,
+          "dd": 0.039007792939090624,
+          "exposure": 0.3929065299852263,
+          "entries": 129,
+          "paused": 0,
+          "flat": 1,
+          "absent": 0,
+          "pending": 7
+        },
+        "breadth": {
+          "horizon": 5,
+          "nav": 0.9642097133091198,
+          "dd": 0.04047524530596125,
+          "exposure": 0.27066203738616645,
+          "entries": 91,
+          "paused": 31,
+          "flat": 3,
+          "absent": 0,
+          "pending": 9
+        },
+        "cash": {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 63,
+          "flat": 64,
+          "absent": 0,
+          "pending": 0
+        },
+        "round1": {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 63,
+          "flat": 64,
+          "absent": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "first": "2025-10-09",
+      "last": "2026-01-08",
+      "books": {
+        "original": {
+          "horizon": 5,
+          "nav": 1.0024657397433454,
+          "dd": 0.03870344134607673,
+          "exposure": 0.5220748050113296,
+          "entries": 169,
+          "paused": 0,
+          "flat": 1,
+          "absent": 0,
+          "pending": 15
+        },
+        "breadth": {
+          "horizon": 5,
+          "nav": 1.015686497444727,
+          "dd": 0.043270872168955976,
+          "exposure": 0.28118837565239496,
+          "entries": 94,
+          "paused": 35,
+          "flat": 5,
+          "absent": 0,
+          "pending": 9
+        },
+        "cash": {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 63,
+          "flat": 64,
+          "absent": 0,
+          "pending": 0
+        },
+        "round1": {
+          "horizon": 5,
+          "nav": 0.998466512086458,
+          "dd": 0.04946967028750082,
+          "exposure": 0.44775315964806817,
+          "entries": 145,
+          "paused": 15,
+          "flat": 1,
+          "absent": 0,
+          "pending": 9
+        }
+      }
+    }
+  ],
+  "validation": {
+    "first": "2026-01-09",
+    "last": "2026-06-30",
+    "books": {
+      "original": [
+        {
+          "horizon": 1,
+          "nav": 1.2614580054264297,
+          "dd": 0.15926629017506255,
+          "exposure": 0.6971411771580046,
+          "entries": 375,
+          "paused": 0,
+          "flat": 3,
+          "absent": 1,
+          "pending": 3
+        },
+        {
+          "horizon": 3,
+          "nav": 1.0841446291567889,
+          "dd": 0.18393613050398794,
+          "exposure": 0.5256978012326317,
+          "entries": 292,
+          "paused": 0,
+          "flat": 1,
+          "absent": 1,
+          "pending": 6
+        },
+        {
+          "horizon": 5,
+          "nav": 1.046946541813677,
+          "dd": 0.17049839219002083,
+          "exposure": 0.4680964276405203,
+          "entries": 263,
+          "paused": 0,
+          "flat": 1,
+          "absent": 1,
+          "pending": 10
+        },
+        {
+          "horizon": 10,
+          "nav": 1.048656912619668,
+          "dd": 0.11636686918510886,
+          "exposure": 0.39915069359832295,
+          "entries": 225,
+          "paused": 0,
+          "flat": 1,
+          "absent": 1,
+          "pending": 16
+        }
+      ],
+      "breadth": [
+        {
+          "horizon": 1,
+          "nav": 1.0823081067797364,
+          "dd": 0.20050000089090314,
+          "exposure": 0.33141781803131093,
+          "entries": 181,
+          "paused": 66,
+          "flat": 65,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1.170579191192665,
+          "dd": 0.09895961544722098,
+          "exposure": 0.29100769595460985,
+          "entries": 160,
+          "paused": 66,
+          "flat": 23,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 1.0441020176318614,
+          "dd": 0.10824960481367984,
+          "exposure": 0.2662128223610146,
+          "entries": 147,
+          "paused": 66,
+          "flat": 4,
+          "absent": 1,
+          "pending": 4
+        },
+        {
+          "horizon": 10,
+          "nav": 1.0527253958920293,
+          "dd": 0.07243547099355352,
+          "exposure": 0.24285303491104923,
+          "entries": 135,
+          "paused": 66,
+          "flat": 1,
+          "absent": 1,
+          "pending": 8
+        }
+      ],
+      "cash": [
+        {
+          "horizon": 1,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 10,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        }
+      ],
+      "round1": [
+        {
+          "horizon": 1,
+          "nav": 1.3304679504240193,
+          "dd": 0.15231823435183278,
+          "exposure": 0.480176050725294,
+          "entries": 262,
+          "paused": 41,
+          "flat": 41,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1.048853764230498,
+          "dd": 0.17492815675742313,
+          "exposure": 0.4129103847366103,
+          "entries": 227,
+          "paused": 41,
+          "flat": 8,
+          "absent": 1,
+          "pending": 2
+        },
+        {
+          "horizon": 5,
+          "nav": 1.1072466820883335,
+          "dd": 0.1507413714504069,
+          "exposure": 0.3766213600866261,
+          "entries": 210,
+          "paused": 41,
+          "flat": 3,
+          "absent": 1,
+          "pending": 9
+        },
+        {
+          "horizon": 10,
+          "nav": 1.0501847131793822,
+          "dd": 0.11526881917765386,
+          "exposure": 0.3320428265176814,
+          "entries": 187,
+          "paused": 41,
+          "flat": 3,
+          "absent": 1,
+          "pending": 16
+        }
+      ],
+      "round2": [
+        {
+          "horizon": 1,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        },
+        {
+          "horizon": 10,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 110,
+          "flat": 112,
+          "absent": 1,
+          "pending": 0
+        }
+      ],
+      "round3": [
+        {
+          "horizon": 1,
+          "nav": 1.098796674744665,
+          "dd": 0.20821691218631644,
+          "exposure": 0.5879643631680121,
+          "entries": 317,
+          "paused": 19,
+          "flat": 20,
+          "absent": 1,
+          "pending": 2
+        },
+        {
+          "horizon": 3,
+          "nav": 1.0853146564995326,
+          "dd": 0.18275476756125508,
+          "exposure": 0.47037178027630866,
+          "entries": 262,
+          "paused": 19,
+          "flat": 4,
+          "absent": 1,
+          "pending": 6
+        },
+        {
+          "horizon": 5,
+          "nav": 1.0280812216796442,
+          "dd": 0.16594672500160623,
+          "exposure": 0.41664958181249656,
+          "entries": 234,
+          "paused": 19,
+          "flat": 1,
+          "absent": 1,
+          "pending": 7
+        },
+        {
+          "horizon": 10,
+          "nav": 1.0359343819427325,
+          "dd": 0.114517087219427,
+          "exposure": 0.36155983699341687,
+          "entries": 204,
+          "paused": 19,
+          "flat": 1,
+          "absent": 1,
+          "pending": 15
+        }
+      ]
+    }
+  },
+  "replication": {
+    "first": "2026-07-01",
+    "last": "2026-12-11",
+    "books": {
+      "original": [
+        {
+          "horizon": 1,
+          "nav": 0.561523061943894,
+          "dd": 0.43897728928463087,
+          "exposure": 0.5529520131124979,
+          "entries": 301,
+          "paused": 0,
+          "flat": 17,
+          "absent": 13,
+          "pending": 1
+        },
+        {
+          "horizon": 3,
+          "nav": 0.7205169859196889,
+          "dd": 0.27948301408031107,
+          "exposure": 0.43280945939511856,
+          "entries": 239,
+          "paused": 0,
+          "flat": 9,
+          "absent": 13,
+          "pending": 1
+        },
+        {
+          "horizon": 5,
+          "nav": 0.7822426288067325,
+          "dd": 0.21775737119326755,
+          "exposure": 0.37691230295544026,
+          "entries": 213,
+          "paused": 0,
+          "flat": 8,
+          "absent": 13,
+          "pending": 6
+        },
+        {
+          "horizon": 10,
+          "nav": 0.7943411483138211,
+          "dd": 0.20882143637895367,
+          "exposure": 0.3015381360659215,
+          "entries": 174,
+          "paused": 0,
+          "flat": 3,
+          "absent": 13,
+          "pending": 7
+        }
+      ],
+      "breadth": [
+        {
+          "horizon": 1,
+          "nav": 0.7969491156283349,
+          "dd": 0.26427125610834434,
+          "exposure": 0.29677988397896077,
+          "entries": 161,
+          "paused": 53,
+          "flat": 66,
+          "absent": 13,
+          "pending": 2
+        },
+        {
+          "horizon": 3,
+          "nav": 0.8329784113604326,
+          "dd": 0.16828897228719675,
+          "exposure": 0.25257752234767883,
+          "entries": 140,
+          "paused": 53,
+          "flat": 23,
+          "absent": 13,
+          "pending": 4
+        },
+        {
+          "horizon": 5,
+          "nav": 0.8857937196040274,
+          "dd": 0.11431871436479357,
+          "exposure": 0.2185422784338328,
+          "entries": 124,
+          "paused": 53,
+          "flat": 11,
+          "absent": 13,
+          "pending": 3
+        },
+        {
+          "horizon": 10,
+          "nav": 0.8815743263770881,
+          "dd": 0.11992752421817321,
+          "exposure": 0.18757856095380543,
+          "entries": 108,
+          "paused": 53,
+          "flat": 3,
+          "absent": 13,
+          "pending": 6
+        }
+      ],
+      "cash": [
+        {
+          "horizon": 1,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 10,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        }
+      ],
+      "round1": [
+        {
+          "horizon": 1,
+          "nav": 0.7078772174694196,
+          "dd": 0.30101888001000743,
+          "exposure": 0.38377688967681356,
+          "entries": 212,
+          "paused": 39,
+          "flat": 56,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 0.8463800849011897,
+          "dd": 0.15551930800620883,
+          "exposure": 0.30477253105186547,
+          "entries": 171,
+          "paused": 39,
+          "flat": 18,
+          "absent": 13,
+          "pending": 1
+        },
+        {
+          "horizon": 5,
+          "nav": 0.9141724413771162,
+          "dd": 0.09828623232568401,
+          "exposure": 0.27423358684706617,
+          "entries": 156,
+          "paused": 39,
+          "flat": 12,
+          "absent": 13,
+          "pending": 6
+        },
+        {
+          "horizon": 10,
+          "nav": 0.8603983570281845,
+          "dd": 0.141178938906513,
+          "exposure": 0.22588705605262144,
+          "entries": 131,
+          "paused": 39,
+          "flat": 7,
+          "absent": 13,
+          "pending": 7
+        }
+      ],
+      "round2": [
+        {
+          "horizon": 1,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 3,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 10,
+          "nav": 1,
+          "dd": 0,
+          "exposure": 0,
+          "entries": 0,
+          "paused": 98,
+          "flat": 112,
+          "absent": 13,
+          "pending": 0
+        }
+      ],
+      "round3": [
+        {
+          "horizon": 1,
+          "nav": 0.5888957138206217,
+          "dd": 0.41110428617937833,
+          "exposure": 0.4705424446029808,
+          "entries": 256,
+          "paused": 16,
+          "flat": 33,
+          "absent": 13,
+          "pending": 2
+        },
+        {
+          "horizon": 3,
+          "nav": 0.743484043828026,
+          "dd": 0.25734515698997706,
+          "exposure": 0.3868805554682938,
+          "entries": 213,
+          "paused": 16,
+          "flat": 11,
+          "absent": 13,
+          "pending": 0
+        },
+        {
+          "horizon": 5,
+          "nav": 0.7948912148653267,
+          "dd": 0.20534189815987947,
+          "exposure": 0.3356725609066413,
+          "entries": 188,
+          "paused": 16,
+          "flat": 8,
+          "absent": 13,
+          "pending": 3
+        },
+        {
+          "horizon": 10,
+          "nav": 0.7959540325798635,
+          "dd": 0.2076707543983496,
+          "exposure": 0.2707197109752843,
+          "entries": 156,
+          "paused": 16,
+          "flat": 3,
+          "absent": 13,
+          "pending": 6
+        }
+      ]
+    }
+  },
+  "audit": {
+    "report": "4277d6317337df56b049386ee5dfca2a12d3bdbf5bd509a94078e026fd80bc51",
+    "model": "moongate/gpt-6.2-sol",
+    "validation": {
+      "agent0": {
+        "sh_in": {
+          "n": 76,
+          "wins": 40,
+          "gross_bp": 80.28252409949991,
+          "net_bp": 60.13706814326806,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 21,
+          "wins": 11,
+          "gross_bp": 23.108487008368705,
+          "net_bp": 3.0772934295357572,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 76,
+          "wins": 38,
+          "gross_bp": 79.3201311474669,
+          "net_bp": 59.17659853463155,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 21,
+          "wins": 10,
+          "gross_bp": -7.682953361792973,
+          "net_bp": -27.65261021243166,
+          "cost_reversals": 0
+        }
+      },
+      "agent1": {
+        "sh_in": {
+          "n": 27,
+          "wins": 15,
+          "gross_bp": 89.63076076243979,
+          "net_bp": 69.46662234472818,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 70,
+          "wins": 36,
+          "gross_bp": 59.524564545026614,
+          "net_bp": 39.42059339429945,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 26,
+          "wins": 13,
+          "gross_bp": 54.71745014615786,
+          "net_bp": 34.623086018960954,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 71,
+          "wins": 35,
+          "gross_bp": 62.59625694098208,
+          "net_bp": 42.48614700954853,
+          "cost_reversals": 3
+        }
+      },
+      "agent2": {
+        "sh_in": {
+          "n": 39,
+          "wins": 22,
+          "gross_bp": 115.26315422601273,
+          "net_bp": 95.0477894411491,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 58,
+          "wins": 29,
+          "gross_bp": 36.06012144695246,
+          "net_bp": 16.00304401213459,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 42,
+          "wins": 23,
+          "gross_bp": 136.47870794092123,
+          "net_bp": 116.220943848109,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 55,
+          "wins": 25,
+          "gross_bp": 2.4524038743843635,
+          "net_bp": -17.53750849908445,
+          "cost_reversals": 0
+        }
+      },
+      "round1": {
+        "timing": {
+          "controls": 109,
+          "ahead_of_actual": 14,
+          "mean_nav": 1.0453997476380354,
+          "actual_nav": 1.1072466820883335,
+          "signal_days": 110,
+          "permitted": 69
+        },
+        "possible_votes": 384,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 62,
+          "wins": 34,
+          "gross_bp": 96.16410230424404,
+          "net_bp": 75.98690699611652,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 35,
+          "wins": 17,
+          "gross_bp": 17.845020453560217,
+          "net_bp": -2.1756540814457628,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 63,
+          "wins": 32,
+          "gross_bp": 94.27939192050518,
+          "net_bp": 74.1059632081984,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 34,
+          "wins": 16,
+          "gross_bp": -2.135698364176335,
+          "net_bp": -22.11644141016375,
+          "cost_reversals": 0
+        }
+      },
+      "agent3": {
+        "sh_in": {
+          "n": 42,
+          "wins": 21,
+          "gross_bp": 77.32183080314114,
+          "net_bp": 57.18229179579024,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 55,
+          "wins": 30,
+          "gross_bp": 60.713330272832884,
+          "net_bp": 40.60698337246241,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 43,
+          "wins": 21,
+          "gross_bp": 87.24465321875765,
+          "net_bp": 67.08528343965453,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 54,
+          "wins": 27,
+          "gross_bp": 39.175330707467616,
+          "net_bp": 19.112027523440517,
+          "cost_reversals": 0
+        }
+      },
+      "agent4": {
+        "sh_in": {
+          "n": 22,
+          "wins": 12,
+          "gross_bp": 103.70433997972845,
+          "net_bp": 83.5120754981302,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 75,
+          "wins": 39,
+          "gross_bp": 57.40339438911617,
+          "net_bp": 37.3036623993301,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 17,
+          "wins": 9,
+          "gross_bp": 15.628147080180277,
+          "net_bp": -4.388097030896915,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 80,
+          "wins": 39,
+          "gross_bp": 70.01636807808457,
+          "net_bp": 49.89142904620225,
+          "cost_reversals": 3
+        }
+      },
+      "agent5": {
+        "sh_in": {
+          "n": 11,
+          "wins": 6,
+          "gross_bp": -117.16809457666614,
+          "net_bp": -136.91894524950848,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 86,
+          "wins": 45,
+          "gross_bp": 91.57673371024492,
+          "net_bp": 71.40870626340948,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 12,
+          "wins": 3,
+          "gross_bp": -93.0938351082596,
+          "net_bp": -112.8927982157124,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 85,
+          "wins": 45,
+          "gross_bp": 82.16604668128173,
+          "net_bp": 62.01682650305272,
+          "cost_reversals": 3
+        }
+      },
+      "round2": {
+        "timing": {
+          "controls": 109,
+          "ahead_of_actual": 0,
+          "mean_nav": 1,
+          "actual_nav": 1,
+          "signal_days": 110,
+          "permitted": 0
+        },
+        "possible_votes": 0,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 0
+        },
+        "sh_out": {
+          "n": 97,
+          "wins": 51,
+          "gross_bp": 67.90463978080142,
+          "net_bp": 47.78392104029509,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 0
+        },
+        "sz_out": {
+          "n": 97,
+          "wins": 48,
+          "gross_bp": 60.484411820719906,
+          "net_bp": 40.378522414133336,
+          "cost_reversals": 3
+        }
+      },
+      "agent6": {
+        "sh_in": {
+          "n": 83,
+          "wins": 45,
+          "gross_bp": 84.99491799912384,
+          "net_bp": 64.84004431838603,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 14,
+          "wins": 6,
+          "gross_bp": -33.41629537068156,
+          "net_bp": -53.33452410838697,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 82,
+          "wins": 42,
+          "gross_bp": 73.70663778422752,
+          "net_bp": 53.57432374418897,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 15,
+          "wins": 6,
+          "gross_bp": -11.797090113121763,
+          "net_bp": -31.758524856837653,
+          "cost_reversals": 0
+        }
+      },
+      "agent7": {
+        "sh_in": {
+          "n": 20,
+          "wins": 10,
+          "gross_bp": 14.121286323492019,
+          "net_bp": -5.891946324669067,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 77,
+          "wins": 41,
+          "gross_bp": 81.87434197750518,
+          "net_bp": 61.7257047714546,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 21,
+          "wins": 9,
+          "gross_bp": 19.212357051034537,
+          "net_bp": -0.811050107698558,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 76,
+          "wins": 39,
+          "gross_bp": 71.88853221760664,
+          "net_bp": 51.759851663586865,
+          "cost_reversals": 3
+        }
+      },
+      "agent8": {
+        "sh_in": {
+          "n": 80,
+          "wins": 40,
+          "gross_bp": 47.91394384922736,
+          "net_bp": 27.833176537012967,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 17,
+          "wins": 11,
+          "gross_bp": 161.97850298820876,
+          "net_bp": 141.66977752632855,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 80,
+          "wins": 39,
+          "gross_bp": 57.57754940902972,
+          "net_bp": 37.477469370240605,
+          "cost_reversals": 2
+        },
+        "sz_out": {
+          "n": 17,
+          "wins": 9,
+          "gross_bp": 74.16376434632085,
+          "net_bp": 54.03053673833438,
+          "cost_reversals": 1
+        }
+      },
+      "round3": {
+        "timing": {
+          "controls": 109,
+          "ahead_of_actual": 71,
+          "mean_nav": 1.0463742283145705,
+          "actual_nav": 1.0280812216796442,
+          "signal_days": 110,
+          "permitted": 91
+        },
+        "possible_votes": 704,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 80,
+          "wins": 40,
+          "gross_bp": 47.91394384922736,
+          "net_bp": 27.833176537012967,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 17,
+          "wins": 11,
+          "gross_bp": 161.97850298820876,
+          "net_bp": 141.66977752632855,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 80,
+          "wins": 39,
+          "gross_bp": 57.57754940902972,
+          "net_bp": 37.477469370240605,
+          "cost_reversals": 2
+        },
+        "sz_out": {
+          "n": 17,
+          "wins": 9,
+          "gross_bp": 74.16376434632085,
+          "net_bp": 54.03053673833438,
+          "cost_reversals": 1
+        }
+      }
+    },
+    "replication": {
+      "agent0": {
+        "sh_in": {
+          "n": 71,
+          "wins": 27,
+          "gross_bp": -39.16642500499114,
+          "net_bp": -59.07316210215826,
+          "cost_reversals": 4
+        },
+        "sh_out": {
+          "n": 15,
+          "wins": 6,
+          "gross_bp": -46.279654557275826,
+          "net_bp": -66.17217585718642,
+          "cost_reversals": 1
+        },
+        "sz_in": {
+          "n": 64,
+          "wins": 26,
+          "gross_bp": -47.833838959079976,
+          "net_bp": -67.7232542197163,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 15,
+          "wins": 6,
+          "gross_bp": -56.3737180828184,
+          "net_bp": -76.24606638542572,
+          "cost_reversals": 0
+        }
+      },
+      "agent1": {
+        "sh_in": {
+          "n": 23,
+          "wins": 11,
+          "gross_bp": 57.108671631535906,
+          "net_bp": 37.00952864551225,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 63,
+          "wins": 22,
+          "gross_bp": -76.00810224188633,
+          "net_bp": -95.84121120567957,
+          "cost_reversals": 4
+        },
+        "sz_in": {
+          "n": 23,
+          "wins": 12,
+          "gross_bp": 19.343493461785705,
+          "net_bp": -0.6801757732115423,
+          "cost_reversals": 2
+        },
+        "sz_out": {
+          "n": 56,
+          "wins": 20,
+          "gross_bp": -77.71199668293691,
+          "net_bp": -97.54170041177437,
+          "cost_reversals": 1
+        }
+      },
+      "agent2": {
+        "sh_in": {
+          "n": 35,
+          "wins": 10,
+          "gross_bp": -71.55322187899945,
+          "net_bp": -91.39523392620589,
+          "cost_reversals": 2
+        },
+        "sh_out": {
+          "n": 51,
+          "wins": 23,
+          "gross_bp": -19.032318195069152,
+          "net_bp": -38.97929332732989,
+          "cost_reversals": 3
+        },
+        "sz_in": {
+          "n": 31,
+          "wins": 8,
+          "gross_bp": -104.85652921418374,
+          "net_bp": -124.63198456424291,
+          "cost_reversals": 2
+        },
+        "sz_out": {
+          "n": 48,
+          "wins": 24,
+          "gross_bp": -13.675397062160359,
+          "net_bp": -33.63307800732703,
+          "cost_reversals": 1
+        }
+      },
+      "round1": {
+        "timing": {
+          "controls": 97,
+          "ahead_of_actual": 1,
+          "mean_nav": 0.841619564011165,
+          "actual_nav": 0.9141724413771162,
+          "signal_days": 98,
+          "permitted": 59
+        },
+        "possible_votes": 384,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 53,
+          "wins": 21,
+          "gross_bp": -6.110528993875339,
+          "net_bp": -26.083328336380625,
+          "cost_reversals": 3
+        },
+        "sh_out": {
+          "n": 33,
+          "wins": 12,
+          "gross_bp": -95.48948354660956,
+          "net_bp": -115.28365894796538,
+          "cost_reversals": 2
+        },
+        "sz_in": {
+          "n": 48,
+          "wins": 19,
+          "gross_bp": -46.34033491181626,
+          "net_bp": -66.23273494197004,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 31,
+          "wins": 13,
+          "gross_bp": -54.27856093084561,
+          "net_bp": -74.15509640737635,
+          "cost_reversals": 0
+        }
+      },
+      "agent3": {
+        "sh_in": {
+          "n": 35,
+          "wins": 12,
+          "gross_bp": -54.669714802596395,
+          "net_bp": -74.54546855767477,
+          "cost_reversals": 2
+        },
+        "sh_out": {
+          "n": 51,
+          "wins": 21,
+          "gross_bp": -30.619038737698716,
+          "net_bp": -50.54285779592968,
+          "cost_reversals": 3
+        },
+        "sz_in": {
+          "n": 28,
+          "wins": 9,
+          "gross_bp": -92.47036600348672,
+          "net_bp": -112.27057511464649,
+          "cost_reversals": 1
+        },
+        "sz_out": {
+          "n": 51,
+          "wins": 23,
+          "gross_bp": -25.839239539720875,
+          "net_bp": -45.772611032022105,
+          "cost_reversals": 2
+        }
+      },
+      "agent4": {
+        "sh_in": {
+          "n": 17,
+          "wins": 4,
+          "gross_bp": -85.12922657262465,
+          "net_bp": -104.94410695918945,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 69,
+          "wins": 29,
+          "gross_bp": -29.388610753317252,
+          "net_bp": -49.31488882325811,
+          "cost_reversals": 4
+        },
+        "sz_in": {
+          "n": 17,
+          "wins": 6,
+          "gross_bp": -117.89862869372172,
+          "net_bp": -137.6480193933097,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 62,
+          "wins": 26,
+          "gross_bp": -30.68862543274393,
+          "net_bp": -50.6123054218865,
+          "cost_reversals": 3
+        }
+      },
+      "agent5": {
+        "sh_in": {
+          "n": 11,
+          "wins": 5,
+          "gross_bp": -36.86348712510915,
+          "net_bp": -56.77482664621798,
+          "cost_reversals": 1
+        },
+        "sh_out": {
+          "n": 75,
+          "wins": 28,
+          "gross_bp": -40.92683513783076,
+          "net_bp": -60.830054053368464,
+          "cost_reversals": 4
+        },
+        "sz_in": {
+          "n": 12,
+          "wins": 7,
+          "gross_bp": -14.910335945881586,
+          "net_bp": -34.8655488643008,
+          "cost_reversals": 0
+        },
+        "sz_out": {
+          "n": 67,
+          "wins": 25,
+          "gross_bp": -55.64249900407186,
+          "net_bp": -75.51630864883015,
+          "cost_reversals": 3
+        }
+      },
+      "round2": {
+        "timing": {
+          "controls": 97,
+          "ahead_of_actual": 0,
+          "mean_nav": 1,
+          "actual_nav": 1,
+          "signal_days": 98,
+          "permitted": 0
+        },
+        "possible_votes": 0,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 0
+        },
+        "sh_out": {
+          "n": 86,
+          "wins": 33,
+          "gross_bp": -40.40710457806404,
+          "net_bp": -60.311362175709675,
+          "cost_reversals": 5
+        },
+        "sz_in": {
+          "n": 0
+        },
+        "sz_out": {
+          "n": 79,
+          "wins": 32,
+          "gross_bp": -49.45533499523284,
+          "net_bp": -69.3415096942181,
+          "cost_reversals": 3
+        }
+      },
+      "agent6": {
+        "sh_in": {
+          "n": 79,
+          "wins": 30,
+          "gross_bp": -46.554245121048076,
+          "net_bp": -66.44621765140816,
+          "cost_reversals": 5
+        },
+        "sh_out": {
+          "n": 7,
+          "wins": 3,
+          "gross_bp": 28.967767264184307,
+          "net_bp": 8.924863907173416,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 74,
+          "wins": 30,
+          "gross_bp": -41.20631521761176,
+          "net_bp": -61.108975591895764,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 5,
+          "wins": 2,
+          "gross_bp": -171.5408277040249,
+          "net_bp": -191.1830144085887,
+          "cost_reversals": 0
+        }
+      },
+      "agent7": {
+        "sh_in": {
+          "n": 11,
+          "wins": 4,
+          "gross_bp": -46.48817395995955,
+          "net_bp": -66.38027853360964,
+          "cost_reversals": 0
+        },
+        "sh_out": {
+          "n": 75,
+          "wins": 29,
+          "gross_bp": -39.515214402052706,
+          "net_bp": -59.421254443217684,
+          "cost_reversals": 5
+        },
+        "sz_in": {
+          "n": 10,
+          "wins": 3,
+          "gross_bp": -166.59691120064733,
+          "net_bp": -186.24897832790074,
+          "cost_reversals": 1
+        },
+        "sz_out": {
+          "n": 69,
+          "wins": 29,
+          "gross_bp": -32.47829496546261,
+          "net_bp": -52.3983982980322,
+          "cost_reversals": 2
+        }
+      },
+      "agent8": {
+        "sh_in": {
+          "n": 73,
+          "wins": 29,
+          "gross_bp": -46.401019852935754,
+          "net_bp": -66.29329860416645,
+          "cost_reversals": 5
+        },
+        "sh_out": {
+          "n": 13,
+          "wins": 4,
+          "gross_bp": -6.748964957630567,
+          "net_bp": -26.720488385144698,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 63,
+          "wins": 27,
+          "gross_bp": -26.855689153903224,
+          "net_bp": -46.78702927050789,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 16,
+          "wins": 5,
+          "gross_bp": -138.44144049546813,
+          "net_bp": -158.14977636257694,
+          "cost_reversals": 0
+        }
+      },
+      "round3": {
+        "timing": {
+          "controls": 97,
+          "ahead_of_actual": 64,
+          "mean_nav": 0.8063716012971334,
+          "actual_nav": 0.7948912148653267,
+          "signal_days": 98,
+          "permitted": 82
+        },
+        "possible_votes": 704,
+        "boolean_states": 1024,
+        "sh_in": {
+          "n": 73,
+          "wins": 29,
+          "gross_bp": -46.401019852935754,
+          "net_bp": -66.29329860416645,
+          "cost_reversals": 5
+        },
+        "sh_out": {
+          "n": 13,
+          "wins": 4,
+          "gross_bp": -6.748964957630567,
+          "net_bp": -26.720488385144698,
+          "cost_reversals": 0
+        },
+        "sz_in": {
+          "n": 63,
+          "wins": 27,
+          "gross_bp": -26.855689153903224,
+          "net_bp": -46.78702927050789,
+          "cost_reversals": 3
+        },
+        "sz_out": {
+          "n": 16,
+          "wins": 5,
+          "gross_bp": -138.44144049546813,
+          "net_bp": -158.14977636257694,
+          "cost_reversals": 0
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "scored": false,
+    "audit": "729310e30311f1b6f95c750b600bf648d658ae1efb21b7cff0a3d93895d8c509",
+    "validation": {
+      "contract": "moonfish.regime-controls-result.v1",
+      "reviewed": true,
+      "replayed": "97252debad7b1b0d43cc8b5060e75b0c8c50e15e572224d7e777be1842d02424",
+      "controls": {
+        "breadth_off": {
+          "nav": 1.0800089533509525,
+          "dd": 0.11875793077911456,
+          "entries": 198,
+          "paused": 44,
+          "flat": 4,
+          "exposure": 0.35035543789786006
+        },
+        "breadth_on": {
+          "nav": 1.0441020176318614,
+          "dd": 0.10824960481367984,
+          "entries": 147,
+          "paused": 66,
+          "flat": 4,
+          "exposure": 0.2662128223610146
+        },
+        "flow_off": {
+          "nav": 1.0749842708578485,
+          "dd": 0.16210426855876514,
+          "entries": 220,
+          "paused": 34,
+          "flat": 3,
+          "exposure": 0.3941863584097186
+        },
+        "flow_on": {
+          "nav": 1.0287476234183917,
+          "dd": 0.08688864054943157,
+          "entries": 122,
+          "paused": 76,
+          "flat": 12,
+          "exposure": 0.21622517238066158
+        },
+        "stress_off": {
+          "nav": 0.9302477571142371,
+          "dd": 0.1397050026139116,
+          "entries": 128,
+          "paused": 69,
+          "flat": 19,
+          "exposure": 0.23048941702594497
+        },
+        "stress_on": {
+          "nav": 1.1758624937752598,
+          "dd": 0.08937007741459102,
+          "entries": 200,
+          "paused": 41,
+          "flat": 3,
+          "exposure": 0.35586697252918315
+        },
+        "spread_off": {
+          "nav": 0.9596251468424947,
+          "dd": 0.13274588611496818,
+          "entries": 120,
+          "paused": 67,
+          "flat": 29,
+          "exposure": 0.21586382492577608
+        },
+        "spread_on": {
+          "nav": 1.0980043274205715,
+          "dd": 0.08466971877161744,
+          "entries": 191,
+          "paused": 43,
+          "flat": 8,
+          "exposure": 0.3391974282117491
+        },
+        "drift_off": {
+          "nav": 1.054118717422587,
+          "dd": 0.10467126790777681,
+          "entries": 135,
+          "paused": 59,
+          "flat": 53,
+          "exposure": 0.2381069887963821
+        },
+        "drift_on": {
+          "nav": 0.9827211371167845,
+          "dd": 0.09868553848930539,
+          "entries": 139,
+          "paused": 51,
+          "flat": 42,
+          "exposure": 0.24972479448052795
+        },
+        "speed_off": {
+          "nav": 1.0862150386621217,
+          "dd": 0.11161869001651026,
+          "entries": 182,
+          "paused": 45,
+          "flat": 15,
+          "exposure": 0.3224638382771144
+        },
+        "speed_on": {
+          "nav": 0.9720322366591405,
+          "dd": 0.13649947116024808,
+          "entries": 128,
+          "paused": 65,
+          "flat": 28,
+          "exposure": 0.22930143944335665
+        },
+        "supply_off": {
+          "nav": 0.9702433598945566,
+          "dd": 0.17959731413259417,
+          "entries": 183,
+          "paused": 41,
+          "flat": 30,
+          "exposure": 0.32210160135922694
+        },
+        "supply_on": {
+          "nav": 1.0628740946049,
+          "dd": 0.059049014778837394,
+          "entries": 103,
+          "paused": 69,
+          "flat": 52,
+          "exposure": 0.1835095446830646
+        },
+        "crowd_off": {
+          "nav": 0.968095352044799,
+          "dd": 0.1176675971375788,
+          "entries": 164,
+          "paused": 45,
+          "flat": 27,
+          "exposure": 0.295470791532295
+        },
+        "crowd_on": {
+          "nav": 1.0755130107268212,
+          "dd": 0.0882797273325503,
+          "entries": 121,
+          "paused": 65,
+          "flat": 47,
+          "exposure": 0.21333668082832297
+        },
+        "hot_off": {
+          "nav": 0.9217917383477917,
+          "dd": 0.08423341159820819,
+          "entries": 29,
+          "paused": 102,
+          "flat": 95,
+          "exposure": 0.051460944879019664
+        },
+        "hot_on": {
+          "nav": 1.1133644218709762,
+          "dd": 0.11732776453142968,
+          "entries": 245,
+          "paused": 8,
+          "flat": 3,
+          "exposure": 0.43578128096725127
+        },
+        "split_off": {
+          "nav": 1.0194135656460284,
+          "dd": 0.15983741087086512,
+          "entries": 241,
+          "paused": 13,
+          "flat": 1,
+          "exposure": 0.4299601880289759
+        },
+        "split_on": {
+          "nav": 1.074649809518081,
+          "dd": 0.04241128141389172,
+          "entries": 60,
+          "paused": 97,
+          "flat": 56,
+          "exposure": 0.10584996420381083
+        }
+      },
+      "dissent": {
+        "round1": [
+          16,
+          40,
+          24
+        ],
+        "round2": [
+          47,
+          22,
+          14
+        ],
+        "round3": [
+          32,
+          69,
+          0
+        ]
+      }
+    },
+    "replication": {
+      "contract": "moonfish.regime-controls-result.v1",
+      "reviewed": true,
+      "replayed": "14f7c3df26e44ae38ebab33c3957ee4724ef08fb4304abbcf11d836340a378f1",
+      "controls": {
+        "breadth_off": {
+          "nav": 0.8430206136276601,
+          "dd": 0.15782570175003763,
+          "entries": 157,
+          "paused": 45,
+          "flat": 14,
+          "exposure": 0.2765268387356788
+        },
+        "breadth_on": {
+          "nav": 0.8857937196040274,
+          "dd": 0.11431871436479357,
+          "entries": 124,
+          "paused": 53,
+          "flat": 11,
+          "exposure": 0.2185422784338328
+        },
+        "flow_off": {
+          "nav": 0.8961991634341524,
+          "dd": 0.11541767657601565,
+          "entries": 170,
+          "paused": 34,
+          "flat": 12,
+          "exposure": 0.299143497476499
+        },
+        "flow_on": {
+          "nav": 0.8016854027489372,
+          "dd": 0.19895160535158418,
+          "entries": 114,
+          "paused": 64,
+          "flat": 15,
+          "exposure": 0.20099037920466206
+        },
+        "stress_off": {
+          "nav": 0.9308482837535236,
+          "dd": 0.07202826768403725,
+          "entries": 106,
+          "paused": 59,
+          "flat": 28,
+          "exposure": 0.1882477371443052
+        },
+        "stress_on": {
+          "nav": 0.8071600615323603,
+          "dd": 0.1928399384676397,
+          "entries": 169,
+          "paused": 39,
+          "flat": 10,
+          "exposure": 0.29709955137865524
+        },
+        "spread_off": {
+          "nav": 0.8652503743578588,
+          "dd": 0.1347496256421412,
+          "entries": 151,
+          "paused": 43,
+          "flat": 13,
+          "exposure": 0.26641841262976523
+        },
+        "spread_on": {
+          "nav": 0.8549573020481261,
+          "dd": 0.14529354627860647,
+          "entries": 124,
+          "paused": 55,
+          "flat": 29,
+          "exposure": 0.21883240857977923
+        },
+        "drift_off": {
+          "nav": 0.7948499248182649,
+          "dd": 0.20515007518173511,
+          "entries": 140,
+          "paused": 34,
+          "flat": 35,
+          "exposure": 0.24634720860602627
+        },
+        "drift_on": {
+          "nav": 0.9829314146873013,
+          "dd": 0.04049688015167108,
+          "entries": 83,
+          "paused": 64,
+          "flat": 71,
+          "exposure": 0.14866457477080025
+        },
+        "speed_off": {
+          "nav": 0.8405939128743696,
+          "dd": 0.16007294723190335,
+          "entries": 130,
+          "paused": 50,
+          "flat": 33,
+          "exposure": 0.23142539582940813
+        },
+        "speed_on": {
+          "nav": 0.8866012406461814,
+          "dd": 0.1133987593538186,
+          "entries": 124,
+          "paused": 48,
+          "flat": 26,
+          "exposure": 0.21534370204444575
+        },
+        "supply_off": {
+          "nav": 0.8242207615115077,
+          "dd": 0.17602095281563612,
+          "entries": 136,
+          "paused": 38,
+          "flat": 28,
+          "exposure": 0.24200856516831085
+        },
+        "supply_on": {
+          "nav": 0.9257845288757547,
+          "dd": 0.09460087796964667,
+          "entries": 103,
+          "paused": 60,
+          "flat": 46,
+          "exposure": 0.17866272165014663
+        },
+        "crowd_off": {
+          "nav": 0.9623099814576271,
+          "dd": 0.07041563056235345,
+          "entries": 79,
+          "paused": 65,
+          "flat": 51,
+          "exposure": 0.13841261986792625
+        },
+        "crowd_on": {
+          "nav": 0.8109075977826672,
+          "dd": 0.1890924022173328,
+          "entries": 158,
+          "paused": 33,
+          "flat": 17,
+          "exposure": 0.2786986498090807
+        },
+        "hot_off": {
+          "nav": 0.9991842058241149,
+          "dd": 0.020226788517276884,
+          "entries": 58,
+          "paused": 62,
+          "flat": 54,
+          "exposure": 0.10001808652831225
+        },
+        "hot_on": {
+          "nav": 0.7885180914349309,
+          "dd": 0.2114819085650691,
+          "entries": 160,
+          "paused": 36,
+          "flat": 29,
+          "exposure": 0.28593112699628875
+        },
+        "split_off": {
+          "nav": 0.7870243188217078,
+          "dd": 0.21297568117829224,
+          "entries": 203,
+          "paused": 5,
+          "flat": 9,
+          "exposure": 0.35918691158539584
+        },
+        "split_on": {
+          "nav": 0.9616938516024792,
+          "dd": 0.03897569378976162,
+          "entries": 20,
+          "paused": 93,
+          "flat": 87,
+          "exposure": 0.0350278473091457
+        }
+      },
+      "dissent": {
+        "round1": [
+          20,
+          33,
+          20
+        ],
+        "round2": [
+          38,
+          23,
+          13
+        ],
+        "round3": [
+          24,
+          69,
+          0
+        ]
+      }
+    }
+  },
+  "after": {
+    "audit": "729310e30311f1b6f95c750b600bf648d658ae1efb21b7cff0a3d93895d8c509",
+    "interpretations": [
+      {
+        "round": 3,
+        "observation": "首窗沪市联合格净盈利率6/14低于两单条件中的较低值11/24，后窗沪3/7却高于12/31、深2/5高于9/29，两市均触发预写反证。",
+        "limit": "后窗联合格沪7日、深5日且信号日重叠，均未因扣费转负或打平；两市允许格净均值由正转负，联合格却沪正深负，尚不能区分小样本波动、行情切换和深市迁移失败。",
+        "next": "用未来封存日线按预定行情分层，沪深同日配对并积累足够联合日，费前费后分别比较联合格与两单条件中较低的胜率，看差异随行情还是市场变化。"
+      },
+      {
+        "round": 2,
+        "observation": "首窗沪市净胜率领先最强单变量1.1个百分点，后窗沪深仅4/17、6/17，分别落后20.1、12.0个百分点，触发预设反证，且两市毛均收益已为负。",
+        "limit": "先导仅三个沪深共用信号日，后窗扣费转负或打平仅沪市一次，成本不能单独解释失效，深市迁移未过也不能判定是地域差异、小样本还是共同市况切换。",
+        "next": "沿用原开盘到开盘口径累积未来日线，按事先定义的市况和放量分层，沪深按日配对比较联合格相对最强单变量的毛、净胜率差，并按日期估计不确定性。"
+      },
+      {
+        "round": 3,
+        "observation": "首窗沪市联合格扣费胜率为11/17，未低于两条单条件中较低者，触发反证；后窗沪深联合格毛收益均由正转负，预期方向的胜率超额却微正。",
+        "limit": "联合格各仅13至17日，沪深同日并非独立复现；后窗联合格无扣费翻转，深市迁移未反向，既不支持归咎于成本或迁移失败，也不能认定市况切换是成因。",
+        "next": "用未来日线预设市况分层和最低信号日数，沪深按信号日配对并按量能分层，比较次日开盘至再下一开盘的毛净胜率，检验两市联合格净胜率是否均低于各自较低的单条件。"
+      }
+    ],
+    "scored": false
+  }
+}

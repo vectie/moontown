@@ -7,6 +7,7 @@ import {
   "moonbitlang/x/crypto",
   "moonbitlang/x/time",
   "vectie/moontown/integration",
+  "vectie/moontown/addons/discovery",
 }
 
 supported_targets = "native"

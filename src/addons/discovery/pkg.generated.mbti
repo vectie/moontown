@@ -2,6 +2,7 @@
 package "vectie/moontown/addons/discovery"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moontown/town_host",
 }
 
@@ -9,6 +10,8 @@ import {
 pub fn addon() -> @town_host.Addon
 
 pub async fn command(Array[String]) -> String
+
+pub async fn independent_question(String, String, String, String) -> @json.Json
 
 // Errors
 

@@ -70,11 +70,7 @@ async fn remember_daily(book : String, dir : String, report : Json) -> Unit {
     } else {
     fail("Missing daily evidence")
   }
-  let exe = configured("MOONTOWN_MOONBOOK_BIN")
   let id = "daily" + hash[:20].to_owned()
-  let file = id + ".md"
-  let source = dir + "/" + file
-  let raw = book + "/raw/imported/" + file
   let label = if mode == "replay" { "历史回放" } else { "日间模拟" }
   let lines = [
     "# " + id,
@@ -122,7 +118,21 @@ async fn remember_daily(book : String, dir : String, report : Json) -> Unit {
   }
   daily_candidates(lines, report)
   lines.append(["", "结果摘要 SHA-256 " + hash, ""])
-  let text = lines.join("\n")
+  remember_paper(book, dir, id, hash, lines.join("\n"))
+}
+
+///|
+async fn remember_paper(
+  book : String,
+  dir : String,
+  id : String,
+  hash : String,
+  text : String,
+) -> Unit {
+  let exe = configured("MOONTOWN_MOONBOOK_BIN")
+  let file = id + ".md"
+  let source = dir + "/" + file
+  let raw = book + "/raw/imported/" + file
   persist(source, text)
   if !@fs.exists(book + "/AGENTS.md") {
     ignore(@integration.run_checked(exe, ["wiki", "init", book]))
