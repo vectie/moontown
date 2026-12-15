@@ -110,12 +110,15 @@ async fn open_process(
   let mut proof = ""
   let mut finding = Json::null()
   let mut status = action
-  if action == "match" {
+  let reuse = action == "test" && decision is { "reuse": true, .. }
+  if action == "match" || reuse {
+    let required = if reuse { "tool" } else { "replayed" }
     guard decision is Object(fields) &&
       decision is { "parent": String(parent), .. } &&
       log.filter(e => {
-        e is { "public": { "id": String(id), "status": "replayed", .. }, .. } &&
-        id == parent
+        e is { "public": { "id": String(id), "status": String(state), .. }, .. } &&
+        id == parent &&
+        state == required
       })
       is [{ "folder": String(f), .. }] &&
       read_daily(root + "/commons/" + f + "/evidence.json")
@@ -127,6 +130,30 @@ async fn open_process(
       merged[field] = original[field]
     }
     plan = Json::object(merged)
+  }
+  if action is ("wiki" | "code") {
+    signature = extension_signature(plan)
+    let id = sha(relative + signature)[:16].to_owned()
+    if log.any(e => {
+        e
+        is {
+          "day": String(at),
+          "fingerprint": String(fp),
+          "public": { "status": "leads" | "empty" | "tool", .. },
+          ..
+        } &&
+        fp == signature &&
+        (at == day || action == "code")
+      }) {
+      status = "duplicate"
+    } else if action == "wiki" {
+      let (outcome, note) = wiki_trial(root, dir, day, id, plan)
+      status = outcome
+      finding = note
+    } else {
+      finding = code_trial(dir, id, plan, tape)
+      status = "tool"
+    }
   }
   if action is ("test" | "match") {
     for attempt in 0..<2 {
@@ -151,7 +178,10 @@ async fn open_process(
         e => e.to_string()
       }
       persist(dir + "/error-" + attempt.to_string() + ".txt", response)
-      if attempt == 1 || action == "match" || !response.contains("FAILED:") {
+      if attempt == 1 ||
+        action == "match" ||
+        reuse ||
+        !response.contains("FAILED:") {
         status = "blocked"
         break
       }
@@ -317,9 +347,8 @@ async fn open_cycle(root : String, follow_only~ : Bool = false) -> Json {
     if changed is false {
       return { "status": "idle", "day": day }
     }
-    // A reply from another resident can volunteer a final replication
-    // opportunity. Repeating one's own question cannot buy more runs.
-    if n >= 5 || (n >= 4 && !open_peer_reply(log, day)) {
+    let budget = research_budget(@env.get_env_var("MOONTOWN_RESEARCH_ROUNDS"))
+    if n >= budget.to_double() {
       return {
         "status": "daily_budget",
         "day": day,
@@ -337,8 +366,16 @@ async fn open_cycle(root : String, follow_only~ : Bool = false) -> Json {
   if turn == 1 && !before.is_empty() {
     ignore(open_follow(root, day, before))
   }
-  let choices = open_discuss(root, day, before, dir, turn == 5)
-  let tape = if choices.any(x => x is { "action": "test" | "match", .. }) {
+  let choices = open_discuss(
+    root,
+    day,
+    before,
+    dir,
+    turn > 1 && open_peer_reply(before, day, previous=turn - 1),
+  )
+  let tape = if choices.any(x => {
+      x is { "action": "test" | "match" | "code", .. }
+    }) {
     study_tape(root, day)
   } else {
     Json::null()

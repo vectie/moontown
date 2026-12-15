@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Wiki and Code research extensions](phase20-book-extensions.md)
+
+Raising a round count without renewing the installed launchd schedule leaves the old effective limit. Reload only the explore agent and install matching Desk, Find, Fish and Town CLIs. A diagnostic counts stock-days. Read its dated denominator before comparing a daily mean with an aggregate. Never treat a provider hit, a source draft or a tool run as a discovery. Old unfiltered Wiki events retain their original receipts but subsequent prompts use the screened revision.
+
 ## 2026-12-15 · [Independent resident experiments](phase19-open-research.md)
 
 A scheduled account check can succeed while research waits. Inspect the dated close, the formal source cursor, the journal and the frozen cohorts separately. A MoonClaw completion with an empty report is retryable once. Preserve the original prompt, successful peers and route. A forum test request is only a proposal. A peer reply identifies uptake, and two programs with identical results still supply one historical observation. Keep missing scheduled dates separate from a target count of valid observations. A new close can start exploratory work while formal weights remain frozen.

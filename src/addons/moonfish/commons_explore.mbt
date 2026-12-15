@@ -71,7 +71,12 @@ async fn open_notes(
       saved == id else {
       fail("Changed personal source")
     }
-    pages.push(page)
+    let item = log[log.length() - 1 - j]
+    if item is { "public": { "measurement": { "mode": "wiki", .. }, .. }, .. } {
+      pages.push(desk_reviewed(root, item).stringify())
+    } else {
+      pages.push(page)
+    }
     if pages.length() == 3 {
       break
     }
@@ -122,8 +127,13 @@ async fn open_inputs(
   let methods : Array[Json] = []
   let feedback : Array[Json] = []
   let recent = log[(log.length() - 12).max(0):].to_owned()
+  for i in 0..<3 {
+    for previous in open_backlog(log, study_voice(i)) {
+      questions.push(previous)
+    }
+  }
   let experiments = log.filter(x => {
-    x is { "public": { "status": "replayed", .. }, .. }
+    x is { "public": { "status": "replayed" | "tool", .. }, .. }
   })
   // A question may outlive the feed. Keep the cited experiment reachable.
   for item in experiments {
@@ -147,6 +157,24 @@ async fn open_inputs(
     }
     if !recent.contains(item) {
       recent.push(item)
+    }
+    if signal
+      is {
+        "plan": cadence,
+        "status": stage,
+        "at": as_of,
+        "pending": Array(pending),
+        "marks": Array(sample),
+        ..
+      } {
+      feedback.push({
+        "id": id,
+        "schedule": cadence,
+        "as_of": as_of,
+        "status": stage,
+        "pending": pending.length(),
+        "settled": sample.length(),
+      })
     }
     if fresh && signal is { "marks": Array(marks), "status": stage, .. } {
       feedback.push({
@@ -172,18 +200,42 @@ async fn open_inputs(
         },
         ..
       } {
+      let pairs = if evidence
+        is { "plan": { "pair": Object(_), .. }, "proof": String(proof), .. } {
+        let report = read_daily(dir + "/experiment.json")
+        guard sha(report.stringify()) == proof &&
+          report
+          is {
+            "early": { "marks": early, .. },
+            "late": { "marks": late, .. },
+            "freeze": { "day": date, .. },
+            ..
+          } else {
+          fail("Changed pair report")
+        }
+        (
+          {
+            "early": early,
+            "late": late,
+            "pairs_as_of": date,
+            "legend": "measurement.pairs 是冻结日可形成的对数，非历史总数。下面各日 formed 是形成数，complete 为两端完整数，delta 为空表示未达门槛。",
+          } : Json)
+      } else {
+        Json::null()
+      }
       methods.push({
         "id": id,
         "program": program,
         "cross": cross,
         "history": history,
         "h": h,
+        "pair_days": pairs,
       })
     }
   }
   for item in recent {
-    if item is { "public": statement, .. } {
-      questions.push(statement)
+    if item is { "public": _, .. } {
+      questions.push(desk_reviewed(root, item, refresh=true))
     }
   }
   let index = read_daily(configured("MOONFISH_RESEARCH_INDEX"))
@@ -209,6 +261,7 @@ async fn open_inputs(
     "news_leads_only": headlines,
     "catalog_only_not_program_inputs": sources,
     "published_methods": methods,
+    "watch_updates_leads_only": desk_refresh(root, day, log),
     "prospective": feedback,
     "workbench": workbench,
   }
@@ -229,7 +282,7 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
       "need": String(_),
       ..
     } &&
-    action is ("ask" | "test" | "drop" | "match") &&
+    action is ("ask" | "test" | "drop" | "match" | "wiki" | "code") &&
     [topic, why, stop].all(s => !s.trim().is_empty()) &&
     inputs is { "board": Array(board), .. } &&
     (
@@ -241,13 +294,24 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
   if action == "drop" && parent == "" {
     return false
   }
+  if action == "wiki" {
+    return x is { "query": String(q), .. } && public_query(q)
+  }
+  if action == "code" && !(x is { "split": "positive" | "top", .. }) {
+    return false
+  }
+  if action == "test" && x is { "reuse": true, .. } {
+    return board.any(p => {
+      p is { "id": String(id), "status": "tool", .. } && id == parent
+    })
+  }
   if action == "match" {
     return x is { "pair": Object(_), .. } &&
       board.any(p => {
         p is { "id": String(id), "status": "replayed", .. } && id == parent
       })
   }
-  action != "test" ||
+  !(action is ("test" | "code")) ||
   (
     x
     is {
@@ -281,6 +345,43 @@ async fn open_choose(
   let recent : Array[Json] = []
   for item in log[(log.length() - 12).max(0):] {
     if item
+      is {
+        "by": String(author),
+        "folder": String(folder),
+        "public": {
+          "status": "tool",
+          "id": String(id),
+          "topic": String(t),
+          "measurement": {
+            "result": String(proof),
+            "digest": String(digest),
+            ..
+          },
+          ..
+        },
+        ..
+      } &&
+      author == study_voice(i) {
+      let path = root + "/commons/" + folder
+      let data = read_daily(path + "/diagnostic.json")
+      guard sha(data.stringify()) == proof &&
+        data is { "records": Array(rows), .. } else {
+        fail("Changed tool results")
+      }
+      if !@fs.exists(path + "/readback.json") {
+        let record = desk_draft(
+          path,
+          "code",
+          id,
+          t,
+          { "operation": "diagnostic-result", "tool": digest, "output": data },
+          "",
+        )
+        persist(path + "/readback.json", record.stringify())
+      }
+      recent.push({ "tool": id, "records": rows })
+    }
+    if item
       is { "by": String(by), "folder": String(f), "result": String(hash), .. } &&
       by == study_voice(i) &&
       hash != "" {
@@ -311,7 +412,32 @@ async fn open_choose(
       "follow_up": open_feedback(root, study_voice(i), log),
     }
   }
-  let mode = if public is { "workbench": true, .. } {
+  let own = open_backlog(log, study_voice(i))
+  let authors = log.filter(item => {
+    item is { "by": String(b), .. } && b == study_voice(i)
+  })
+  let mode = if !own.is_empty() &&
+    authors.length() >= 2 &&
+    authors[authors.length() - 2] is { "public": { "status": "tool", .. }, .. } {
+    "诊断工具只覆盖日线。你之前还提出过这些未解决的问题。如果其中有值得核对的外部证据，你可以自己定义 MoonFind 的公开检索词，用 Wiki 追踪资料，引用原问题。若检索不能提供帮助则做其他选择或 pass。" +
+    Json::array(own).stringify()
+  } else if own.length() > 0 {
+    "连续两次提问后，你现在可以在 MoonDesk 拓展本书。自己选择值得补的知识或可复用工具，能检索就用 wiki，能测量就用 code。可换一个自己更感兴趣的缺口。获取不到时请 pass，不必反复追问系统。你此前公开提出的需求：" +
+    Json::array(own).stringify()
+  } else if log.last() is Some({ "folder": String(last), .. }) &&
+    log.any(item => {
+      item
+      is {
+        "by": String(who),
+        "folder": String(f),
+        "public": { "status": "ask", .. },
+        ..
+      } &&
+      who == study_voice(i) &&
+      f.split("/").next() == last.split("/").next()
+    }) {
+    "你刚提出的问题会留在记录里。ask 本身不执行研究。你可以对照已公开的原始测量，选择一个实际有用的下一步，例如用 Wiki 获取自己需要的线索、用 Code 制作能运行的诊断，或用 test 检验猜想。工具不合适别凑数，没有新证据或新问题请 pass。"
+  } else if public is { "workbench": true, .. } {
     "有人回应了其他居民的研究。你可自行决定是否用这次复核机会检验一个有争议的问题。没有把握请 pass，不必为了回应而勉强实验。如果选择实验，test 可自写程序并附 pair，match 可原样复用公开程序。未取得的资料不能当作已经取得。"
   } else {
     ""
@@ -321,6 +447,8 @@ async fn open_choose(
     "。\n" +
     open_methods +
     open_options +
+    open_authoring +
+    "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
     mode +
     material.stringify()
   let id = "choice-" + study_voice(i) + "-" + sha(question)

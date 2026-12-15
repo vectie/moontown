@@ -19,13 +19,17 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
   guard !@fs.exists(plist) && exec("/bin/date", ["+%z"]) == "+0800" else {
     fail("Expected unregistered Shanghai user job")
   }
-  guard @json.parse(@fs.read_file(root+"/agent.json").text()) is {"EnvironmentVariables":env,..} else {
+  guard @json.parse(@fs.read_file(root+"/agent.json").text()) is {"EnvironmentVariables":Object(base),..} else {
     fail("Install daily-paper first")
   }
+  let env=base.copy()
+  env["MOONTOWN_MOONDESK_BIN"]=Json::string(root+"/bin/desk")
+  env["MOONTOWN_RESEARCH_ROUNDS"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_ROUNDS").unwrap_or("24"))
   let slots : Array[Json] = []
   // A few extra wakeups cover a late close or interrupted agent. The
   // resident journal decides whether there is any work left to do.
-  for minute in [1160,1200,1240,1280,1320,1360,1400] {
+  for tick in 0..<35 {
+    let minute=1160+tick*8
     slots.push({"Hour":minute/60,"Minute":minute%60})
   }
   let job:Json={
@@ -121,6 +125,7 @@ async fn main {
       build +
       "cmd/paired_experiment/paired_experiment.exe",
     ),
+    ("desk",repo+"/../moondesk"+build+"vectie/moondesk/cmd/main/main.exe"),
     ("find", repo + "/../moonfind" + build + "cmd/main/main.exe"),
     ("claw",repo+"/../moonclaw"+build+"cmd/main/main.exe"),
     ("notify",repo+"/../moonclaw"+build+"cmd/private_notify/private_notify.exe"),

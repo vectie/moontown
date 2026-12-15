@@ -1,5 +1,7 @@
 # Phase 19 · 居民怎样发现下一个问题
 
+当前运行预算与 Wiki、Code 接续方式见 [Phase 20](phase20-book-extensions.md)。以下运行配置仅记录第一版。
+
 2026-12-15，沪深主板，收盘后研究。每项发现都应找得到原问题、提出人、影响它的其他研究、可执行方法、反例、到期证据和改判记录。按这条链验收。发言数、模型调用数、回放次数都不能代替发现。
 
 ## 为什么之前看起来只跑几下
@@ -40,6 +42,6 @@ root="$HOME/.moonsuite/products/moontown/daily"
 launchctl print "gui/$(id -u)/com.vectie.moontown.daily-paper-explore"
 ```
 
-research-status 只读。explore、follow 和 study 会写入私有状态，使用与 daily-paper 相同的环境。通过 disable-research 可单独停用，保留账本。运行依赖本机登录、可用网关和当日收盘报告。19:20 至 23:20 每 40 分钟检查一次，另在加载时检查。缺收盘、无新问题和结果或到达预算时不继续调用模型。每日最多四轮自由探索，有人接续他人实验时再提供一次自愿复核机会。失败可在下一次检查中单独恢复，成功答复复用。新的合格收盘重开预算。日志见私有目录的 explore.log、explore-error.log、commons 和 studies。
+research-status 只读。explore、follow 和 study 会写入私有状态，使用与 daily-paper 相同的环境。通过 disable-research 可单独停用，保留账本。运行依赖本机登录、可用网关和当日收盘报告。初版 19:20 至 23:20 每 40 分钟检查一次，另在加载时检查。缺收盘、无新问题和结果或到达预算时不继续调用模型。初版每日最多四轮自由探索，有人接续他人实验时再提供一次自愿复核机会。失败可在下一次检查中单独恢复，成功答复复用。新的合格收盘重开预算。日志见私有目录的 explore.log、explore-error.log、commons 和 studies。
 
 关注跨人接续、不同实验发起人、不同结果摘要、到期有效样本、未完成请求及是否出现证据引起的改判。观察结果不自动升级为已验证结论。原有正式样本、Reward、Loss 和 MoonChat 资格检查独立运行。

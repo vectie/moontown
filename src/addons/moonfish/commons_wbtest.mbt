@@ -193,3 +193,161 @@ test "independent implementations can produce identical evidence and distinct re
     open_mark("valid", "s", { "delta": 0 }) is Some({ "delta": 0, .. }),
   )
 }
+
+///|
+test "broader budget is distinct from a reason to keep spending it" {
+  assert_eq(research_budget(None), 24)
+  assert_eq(research_budget(Some("10")), 10)
+  assert_true(open_wake([{ "status": "tool" }]))
+  assert_true(open_wake([{ "status": "leads" }]))
+  assert_false(open_wake([{ "status": "empty" }, { "status": "duplicate" }]))
+  let log : Array[Json] = [
+    {
+      "day": "d",
+      "folder": "d-1/A",
+      "public": { "by": "A", "id": "a", "parent": "", "status": "replayed" },
+    },
+    {
+      "day": "d",
+      "folder": "d-2/B",
+      "public": { "by": "B", "id": "b", "parent": "a", "status": "ask" },
+    },
+  ]
+  assert_true(open_peer_reply(log, "d", previous=2))
+  assert_false(open_peer_reply(log, "d", previous=3))
+}
+
+///|
+test "search requests are scoped, results bind to the authored query and stay leads" {
+  assert_true(public_query("A股 主板"))
+  assert_false(public_query("https://example.org/data"))
+  assert_false(public_query("/tmp/private"))
+  let snapshot : Json = {
+    "schema": "moonfind.watch.v1",
+    "query": "A股 主板",
+    "records": [
+      {
+        "title": "Article",
+        "published": "2026-10-01",
+        "source": "news",
+        "url": "https://example.org",
+        "summary": "untrusted body",
+      },
+      {
+        "title": "File",
+        "published": "2026-10-01",
+        "source": "news",
+        "url": "file:///etc/hosts",
+      },
+    ],
+  }
+  let leads = wiki_leads(snapshot, "A股 主板")
+  assert_eq(leads.length(), 1)
+  assert_false(Json::array(leads).stringify().contains("untrusted"))
+  let mismatch = try {
+    ignore(wiki_leads(snapshot, "other"))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(mismatch)
+}
+
+///|
+test "a code tool must exist in the resident's visible context before reuse" {
+  let reuse : Json = {
+    "action": "test",
+    "topic": "q",
+    "why": "why",
+    "refute": "stop",
+    "need": "",
+    "parent": "m",
+    "reuse": true,
+  }
+  assert_false(
+    valid_open_proposal(reuse, { "board": [{ "id": "m", "status": "leads" }] }),
+  )
+  assert_true(
+    valid_open_proposal(reuse, { "board": [{ "id": "m", "status": "tool" }] }),
+  )
+  let x : Json = {
+    "action": "code",
+    "h": 2,
+    "history": 6,
+    "split": "top",
+    "program": [["score", "id", "c"], ["eligible", "id", 1]],
+  }
+  assert_true(extension_signature(x) != open_signature(x))
+}
+
+///|
+test "offer the resident's unresolved questions without imposing a topic or exposing a peer's notes" {
+  let log : Array[Json] = [
+    {
+      "by": "A",
+      "public": { "id": "a", "topic": "first", "need": "x", "status": "ask" },
+    },
+    {
+      "by": "B",
+      "public": { "id": "b", "topic": "not mine", "need": "z", "status": "ask" },
+    },
+    {
+      "by": "A",
+      "public": { "id": "c", "topic": "next", "need": "y", "status": "ask" },
+    },
+  ]
+  assert_eq(open_backlog(log, "A").length(), 2)
+  assert_true(open_backlog(log, "B").is_empty())
+  log.push({
+    "by": "B",
+    "public": { "id": "d", "status": "leads", "parent": "a" },
+  })
+  let own = open_backlog(log, "A")
+  assert_eq(own.length(), 1)
+  assert_true(own[0] is { "id": "c", .. })
+}
+
+///|
+async test "optional live MoonDesk Wiki to MoonFind bridge, isolated Book and same-day resume" {
+  guard @env.get_env_var("MOONTOWN_DESK_LIVE_TEST") == Some("1") else { return }
+  let root = @fs.tmpdir(prefix="town-desk-bridge")
+  daily_dir(root + "/wiki")
+  @fs.write_file(root + "/book.json", "{\"id\":\"scratch\"}")
+  let previous = @env.get_env_var("MOONTOWN_RESEARCH_WIKI")
+  @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/wiki")
+  defer (if previous is Some(path) {
+    @env.set_env_var("MOONTOWN_RESEARCH_WIKI", path)
+  } else {
+    @env.unset_env_var("MOONTOWN_RESEARCH_WIKI")
+  })
+  let plan : Json = {
+    "topic": "公开资料检索验证",
+    "query": "survivorship bias stock returns",
+    "refute": "来源未经验证",
+    "need": "示例",
+  }
+  let test_day = daily_clock().0
+  let (state, first) = wiki_trial(root, root, test_day, "smoke", plan)
+  let (_, again) = wiki_trial(root, root, test_day, "smoke", plan)
+  assert_eq(first, again)
+  guard first is { "note": String(note), "leads_only": Array(leads), .. } else {
+    fail("No source note")
+  }
+  assert_true(@fs.exists(root + "/" + note))
+  assert_true(state == "leads" && !leads.is_empty())
+  println(
+    "MoonFind public leads in isolated Book: " + leads.length().to_string(),
+  )
+}
+
+///|
+test "a newer Book watch replaces its owner's slot, stopping never reopens older queries" {
+  let log : Array[Json] = [
+    { "by": "A", "public": { "status": "leads", "id": "a" } },
+    { "by": "B", "public": { "status": "leads", "id": "b" } },
+    { "by": "A", "public": { "status": "empty", "id": "c" } },
+  ]
+  assert_true(desk_watches(log) == [log[2], log[1]])
+  log.push({ "by": "A", "public": { "status": "drop", "parent": "c" } })
+  assert_true(desk_watches(log) == [log[1]])
+}

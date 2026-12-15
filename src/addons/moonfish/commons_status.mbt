@@ -50,6 +50,12 @@ fn open_counts(log : Array[Json]) -> Json {
     .length(),
     "experimenters": measured.length(),
     "distinct_results": evidence.length(),
+    "wiki_searches": log
+    .filter(e => e is { "public": { "status": "leads" | "empty", .. }, .. })
+    .length(),
+    "code_tools": log
+    .filter(e => e is { "public": { "status": "tool", .. }, .. })
+    .length(),
     "cross_resident": links,
     "blocked": retries,
   }
@@ -67,7 +73,7 @@ async fn open_status(root : String) -> Json {
   let pending : Array[Json] = []
   let topics : Array[Json] = []
   for entry in log {
-    guard entry is { "public": msg, "folder": String(folder), .. } else {
+    guard entry is { "public": _, "folder": String(folder), .. } else {
       continue
     }
     let path = base + "/" + folder + "/tracking.json"
@@ -92,7 +98,7 @@ async fn open_status(root : String) -> Json {
         "status": status,
       })
     }
-    topics.push(msg)
+    topics.push(desk_reviewed(root, entry))
   }
   {
     "last": current,
@@ -112,7 +118,7 @@ async fn open_status(root : String) -> Json {
 
 ///|
 fn open_wake(events : Array[Json]) -> Bool {
-  events.any(x => x is { "status": "replayed" | "ask", .. })
+  events.any(x => x is { "status": "replayed" | "ask" | "leads" | "tool", .. })
 }
 
 ///|
@@ -129,7 +135,11 @@ fn open_usable(report : Json, day : String) -> Bool {
 }
 
 ///|
-fn open_peer_reply(log : Array[Json], day : String) -> Bool {
+fn open_peer_reply(
+  log : Array[Json],
+  day : String,
+  previous~ : Int32 = 0,
+) -> Bool {
   let published : Map[String, String] = Map([])
   for item in log {
     guard item
@@ -147,6 +157,13 @@ fn open_peer_reply(log : Array[Json], day : String) -> Bool {
       continue
     }
     if at == day &&
+      (
+        previous == 0 ||
+        (
+          item is { "folder": String(f), .. } &&
+          f.has_prefix(day + "-" + previous.to_string() + "/")
+        )
+      ) &&
       state == "ask" &&
       published.get(parent) is Some(by) &&
       by != who {
