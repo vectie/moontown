@@ -37,6 +37,18 @@ fn feedback_trial(entries : Array[Entry]) -> Study {
 }
 
 ///|
+test "uncontrolled screens keep leads out of rewards, traces and known discoveries" {
+  let old = feedback_trial([feedback_entry("a", [0, 3, 0, 3])])
+  let s = { ..old, screening_only: Some(true), }
+  assert_true(
+    s.feedback()
+    is { "reward": 0, "leads": [_], "conclusions": [], "loss": 0, .. },
+  )
+  assert_true(s.retain_discoveries().is_empty())
+  assert_true(old.feedback() is { "reward": 1, .. })
+}
+
+///|
 test "a refutation can earn one discovery, independent of wording, target, author and order" {
   let a = feedback_entry("a", [0, 3, 0, 3])
   let b = {
@@ -119,6 +131,9 @@ test "MoonProj alone supplies loss, one private correction never changes the gro
   }
   let s = feedback_trial([{ ..entry, method_check: Some(check), }])
   assert_true(s.feedback() is { "reward": 1, "loss": 1, .. })
+  let screen = { ..s, screening_only: Some(true), }
+  assert_true(screen.feedback() is { "reward": 0, "loss": 1, .. })
+  assert_true(screen.research_context("cafe").contains("核对符号"))
   let own = s.research_context("cafe")
   assert_true(own.contains("核对符号"))
   assert_false(own.contains("-19") || own.contains("secret"))

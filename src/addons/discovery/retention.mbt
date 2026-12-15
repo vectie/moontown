@@ -57,7 +57,8 @@ fn Study::own_experience(self : Study, id : String) -> Array[Json] raise {
         let key = (c.factor, c.mask(), c.metric)
         if m.variant != m.control &&
           groups.get(key) is Some(pool) &&
-          pool.supported() {
+          pool.supported() &&
+          self.screening_only != Some(true) {
           let token = self.discovery_key(key, pool)
           if !seen.contains(token) {
             discovery = token

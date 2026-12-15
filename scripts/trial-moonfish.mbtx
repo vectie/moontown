@@ -1,0 +1,91 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Transport only. The model sees a single prompt, no archive or score.
+/// A loopback tunnel may point to the inference host. No public fallback.
+async fn send(run : String, job : Json) -> Unit {
+  guard job is { "id": String(id), "request": String(key), .. } else {
+    fail("Invalid Town request")
+  }
+  let request = @fs.read_file(run + "/" + id + ".request").text()
+  let file = run + "/" + id + "." + key + ".response"
+  // Keep an incomplete attempt visible across crashes. Never guess whether
+  // an interrupted completion was received on the other end of the tunnel.
+  @fs.write_file(
+    file + ".pending",
+    key,
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+  let r = @shell.Cmd(
+    "curl",
+    [
+      "--disable", "--noproxy", "*", "--fail", "--silent", "--show-error", "--max-time",
+      "150", "-H", "Content-Type: application/json", "--data-binary", "@-", "http://127.0.0.1:18994/v1/chat/completions",
+    ],
+    stdin=Text(request),
+  ).output()
+  r.check()
+  guard @json.parse(r.stdout())
+    is { "model": "moonfish-qwen4", "choices": [_], .. } else {
+    fail("Missing inference result for " + id)
+  }
+  @fs.write_file(
+    file + ".part",
+    r.stdout(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+  @fs.rename(file + ".part", file, replace=false)
+  @fs.remove(file + ".pending")
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, mode, archive, folder] &&
+    mode is ("--live" | "--replay" | "--live-checks" | "--replay-checks") else {
+    fail(
+      "trial-moonfish.mbtx --live|--replay|--live-checks|--replay-checks ARCHIVE RUN",
+    )
+  }
+  let run = @fs.realpath(folder)
+  let checks = mode.has_suffix("-checks")
+  let command = if checks { "readback" } else { "explore" }
+  let requests = if checks { run + "/audit" } else { run }
+  let town = @fs.realpath(".") +
+    "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
+  for _ in 0..<5 {
+    let step = @shell.Cmd(town, ["moonfish", command, archive, run]).output()
+    step.check()
+    let result = @json.parse(step.stdout())
+    if result is { "status": "complete", .. } {
+      println(result.stringify())
+      return
+    }
+    guard result is { "round": Number(round, ..), "pending": Array(jobs), .. } &&
+      mode.has_prefix("--live") &&
+      jobs.length() is (1..<=24) else {
+      fail("Missing responses, no model called")
+    }
+    println("round " + round.to_int().to_string())
+    for start = 0; start < jobs.length(); start = start + 3 {
+      @async.with_task_group(group => {
+        for i in start..<(start + 3) {
+          if i < jobs.length() {
+            let job = jobs[i]
+            group.spawn_bg(() => send(requests, job))
+          }
+        }
+      })
+    }
+  }
+  fail("Unsettled study")
+}

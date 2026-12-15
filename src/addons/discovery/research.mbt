@@ -314,6 +314,7 @@ async fn research_command(
         spent: 0,
         rounds: [],
         executor,
+        screening_only: Some(true),
         known: Some(
           match state.study {
             Some(old) =>

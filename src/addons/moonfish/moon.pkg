@@ -3,7 +3,9 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
+  "moonbitlang/core/env",
   "moonbitlang/x/crypto",
+  "vectie/moontown/integration",
 }
 
 supported_targets = "native"

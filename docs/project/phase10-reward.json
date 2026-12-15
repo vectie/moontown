@@ -1,0 +1,267 @@
+{
+  "design": {
+    "protocol": "moonfish.interaction.v1",
+    "primary": "f599e1b8d04b57c28fc7cf93bc84ada9c1b8a0545d0575bdb877fb7a5adcea07",
+    "peer": "5986221e6ff8e559c35c1a41f6ecc70e037c86e17e83b9b4b3bf250a28a1404c",
+    "actor": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+    "rounds": 4,
+    "agents": 3,
+    "arms": 2,
+    "selection": 64,
+    "replica": 128,
+    "family_alpha": 0.05,
+    "dates": [
+      "2024-10-24",
+      "2025-11-12",
+      "2026-05-27",
+      "2026-12-02",
+      "2026-12-14"
+    ]
+  },
+  "calls": 24,
+  "invalid": [
+    "r2-1-1"
+  ],
+  "reward": 0,
+  "loss": 0,
+  "method_submissions": [
+    {"id":"r2-0-1","correct":false,"baseline":"","loss":0},
+    {"id":"r3-0-1","correct":false,"baseline":"","loss":0},
+    {"id":"r3-0-2","correct":false,"baseline":"","loss":0},
+    {"id":"r3-1-2","correct":false,"baseline":"","loss":0},
+    {"id":"r4-0-3","correct":false,"baseline":"","loss":0},
+    {"id":"r4-1-2","correct":false,"baseline":"","loss":0}
+  ],
+  "independent_readback": {
+    "requests": 23,
+    "strict": 22,
+    "correct": 22,
+    "eligible": 16,
+    "loss": 0,
+    "non_integer": [
+      "r1-0-3"
+    ]
+  },
+  "arms": [
+    {
+      "arm": 0,
+      "valid": 12,
+      "distinct": 6,
+      "per_round_distinct_additions": [3,2,0,1],
+      "legacy_hits": 5,
+      "first_veto": {
+        "repeat": 6,
+        "simple": 4,
+        "sparse": 1,
+        "validation": 1
+      },
+      "paired_count": 11,
+      "paired_distinct": 5
+    },
+    {
+      "arm": 1,
+      "valid": 11,
+      "distinct": 9,
+      "per_round_distinct_additions": [2,2,3,2],
+      "legacy_hits": 3,
+      "first_veto": {
+        "repeat": 2,
+        "simple": 8,
+        "validation": 1
+      },
+      "paired_count": 11,
+      "paired_distinct": 9
+    }
+  ],
+  "screened": [
+    {"id":"r1-0-1","family":"big/upper/1330","legacy":false,"verdict":"sparse","credit":false},
+    {"id":"r1-0-2","family":"late/trend/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r1-0-3","family":"gap/trend/1330","legacy":true,"verdict":"validation","credit":false},
+    {"id":"r1-1-1","family":"gap/late/1330","legacy":true,"verdict":"simple","credit":false},
+    {"id":"r1-1-2","family":"late/trend/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r1-1-3","family":"late/trend/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r2-0-1","family":"high/trend/1330","legacy":true,"verdict":"simple","credit":false},
+    {"id":"r2-0-2","family":"late/trend/1330","legacy":true,"verdict":"repeat","credit":false},
+    {"id":"r2-0-3","family":"hot/wide/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r2-1-2","family":"late/wide/1330","legacy":true,"verdict":"simple","credit":false},
+    {"id":"r2-1-3","family":"hot/wide/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r3-0-1","family":"late/trend/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r3-0-2","family":"late/trend/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r3-0-3","family":"late/trend/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r3-1-1","family":"gap/hot/1330","legacy":true,"verdict":"simple","credit":false},
+    {"id":"r3-1-2","family":"body/late/1330","legacy":false,"verdict":"validation","credit":false},
+    {"id":"r3-1-3","family":"wide/upper/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r4-0-1","family":"late/trend/1330","legacy":true,"verdict":"repeat","credit":false},
+    {"id":"r4-0-2","family":"hot/wide/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r4-0-3","family":"high/wide/1330","legacy":true,"verdict":"simple","credit":false},
+    {"id":"r4-1-1","family":"gap/hot/1330","legacy":false,"verdict":"repeat","credit":false},
+    {"id":"r4-1-2","family":"hot/body/1330","legacy":false,"verdict":"simple","credit":false},
+    {"id":"r4-1-3","family":"big/hot/1330","legacy":false,"verdict":"simple","credit":false}
+  ],
+  "validation": [
+    {
+      "id": "r1-0-3",
+      "arm": 0,
+      "trial": {
+        "a": "gap",
+        "x": 1,
+        "b": "trend",
+        "y": 1,
+        "exit": "1330",
+        "metric": "loss",
+        "direction": -1
+      },
+      "family": "gap/trend/1330",
+      "repeated": false,
+      "legacy": true,
+      "screen": {
+        "counts": [13,14,14,23],
+        "hits": [10,12,12,17],
+        "control": 29,
+        "variant": 17,
+        "removed": [5,7],
+        "size": 64,
+        "interaction": 0.20592451027233616,
+        "excess": 0.04076086956521752,
+        "tail": 0.3682395438396044
+      },
+      "validation": {
+        "counts": [32,28,36,32],
+        "hits": [25,22,25,18],
+        "control": 43,
+        "variant": 18,
+        "removed": [12,13],
+        "size": 128,
+        "interaction": 0.13640873015873012,
+        "excess": 0.06985294117647056,
+        "tail": 0.3665316815320839
+      },
+      "replication": {
+        "counts": [46,26,27,29],
+        "hits": [31,19,17,22],
+        "control": 39,
+        "variant": 22,
+        "removed": [10,7],
+        "size": 128,
+        "interaction": -0.07213487273457297,
+        "excess": -0.06666666666666665,
+        "tail": 0.8015031631500183
+      },
+      "transfer": {
+        "counts": [27,38,19,44],
+        "hits": [27,38,18,44],
+        "control": 62,
+        "variant": 44,
+        "removed": [9,9],
+        "size": 128,
+        "interaction": -0.052631578947368474,
+        "excess": -0.015873015873015928,
+        "tail": 1
+      },
+      "later": {
+        "counts": [1,1,4,2],
+        "hits": [1,0,3,2],
+        "control": 5,
+        "variant": 2,
+        "removed": [2,1],
+        "size": 8,
+        "interaction": -1.25,
+        "excess": -0.33333333333333337,
+        "tail": 1
+      },
+      "verdict": "validation",
+      "credit": false
+    },
+    {
+      "id": "r3-1-2",
+      "arm": 1,
+      "trial": {
+        "a": "late",
+        "x": 1,
+        "b": "body",
+        "y": 1,
+        "exit": "1330",
+        "metric": "win",
+        "direction": 1
+      },
+      "family": "body/late/1330",
+      "repeated": false,
+      "legacy": false,
+      "screen": {
+        "counts": [14,14,22,14],
+        "hits": [2,6,5,8],
+        "control": 13,
+        "variant": 8,
+        "removed": [2,3],
+        "size": 64,
+        "interaction": 0.05844155844155838,
+        "excess": 0.0714285714285714,
+        "tail": 0.7100047803579153
+      },
+      "validation": {
+        "counts": [40,28,24,36],
+        "hits": [8,13,7,10],
+        "control": 17,
+        "variant": 10,
+        "removed": [5,2],
+        "size": 128,
+        "interaction": -0.2781746031746032,
+        "excess": -0.08159722222222221,
+        "tail": 0.9810839233946922
+      },
+      "replication": {
+        "counts": [34,32,32,30],
+        "hits": [12,13,8,6],
+        "control": 14,
+        "variant": 6,
+        "removed": [5,3],
+        "size": 128,
+        "interaction": -0.10330882352941173,
+        "excess": -0.11714849645884129,
+        "tail": 0.8531724041999946
+      },
+      "transfer": {
+        "counts": [28,24,49,27],
+        "hits": [0,1,0,0],
+        "control": 0,
+        "variant": 0,
+        "removed": [0,0],
+        "size": 128,
+        "interaction": -0.041666666666666664,
+        "excess": -0.0196078431372549,
+        "tail": 1
+      },
+      "later": {
+        "counts": [1,1,2,4],
+        "hits": [0,1,0,1],
+        "control": 1,
+        "variant": 1,
+        "removed": [0,0],
+        "size": 8,
+        "interaction": -0.75,
+        "excess": -0.15000000000000002,
+        "tail": 1
+      },
+      "verdict": "validation",
+      "credit": false
+    }
+  ],
+  "frozen": {
+    "design_sha256": "e761bc8e8ee6ee3ef98d33ea0135aaef936be2780d7e65bc2ff9181ee34e5a15",
+    "study_sha256": "9fbf683242a28ea38b3ec8bbd2b9c7f0aeae428f45a007e85ce1ffe690d75a0f",
+    "audit_sha256": "3ccde96823bef34a88ce278d6ff54270b8a89266e199227d4a03ebfbf1d6d9c3",
+    "moonproj_sha256": "d645fb3c2a307f88b1741c69b378e8bb299e8c0ca2bb312a8f4d8d459fafd763",
+    "inquiry_source": "64612f7f3572721c35f7e45493e7227685ff6330e62aea05a998bd7ad99b081b",
+    "interaction_source": "679ef12353b24ac09174f427bc4de0ac4a0306ae581326aa85bd0650882d7b1b"
+  },
+  "inference": {
+    "image": "sha256:fe5c4ec086fb328cecf5bef9204dbc1225e7c4ed182c2281268f4c3719104092",
+    "model_revision": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "main_prompt_tokens": 17850,
+    "main_output_tokens": 1469,
+    "diagnostic_prompt_tokens": 1612,
+    "diagnostic_output_tokens": 85,
+    "weight_load_seconds": 55.312492,
+    "engine_warmup_seconds": 97.17
+  }
+}

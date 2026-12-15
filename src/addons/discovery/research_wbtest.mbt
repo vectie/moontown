@@ -26,6 +26,7 @@ fn example_study() -> Study {
     executor: None,
     known: None,
     remembered: None,
+    screening_only: None,
     status: "running",
   }
 }

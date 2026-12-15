@@ -79,7 +79,7 @@ fn Study::discovery_key(
 fn Study::retain_discoveries(self : Study) -> Array[String] {
   let known = Set(self.known.unwrap_or([]))
   for key, pool in self.evidence() {
-    if pool.supported() {
+    if pool.supported() && self.screening_only != Some(true) {
       known.insert(self.discovery_key(key, pool))
     }
   }
@@ -112,7 +112,7 @@ fn Study::feedback(self : Study) -> Json {
   for key, pool in self.evidence() {
     guard pool.supported() else { continue }
     let repeat = known.contains(self.discovery_key(key, pool))
-    if !repeat {
+    if !repeat && self.screening_only != Some(true) {
       reward += 1
     }
     let fixed = StringBuilder()
@@ -136,19 +136,26 @@ fn Study::feedback(self : Study) -> Json {
       "delta": pool.up - pool.down,
     })
   }
-  {
+  let result : Json = {
     "reward": reward,
     "conclusions": conclusions,
     "loss": loss,
     "checks": checks,
   }
+  if self.screening_only == Some(true) && result is Object(fields) {
+    fields["status"] = Json::string("screening_only")
+    fields["leads"] = Json::array(conclusions)
+    fields["conclusions"] = Json::array([])
+  }
+  result
 }
 
 ///|
 /// Keep old answers and other authors' checks out of the decision prompt.
 /// A new calculation must refer to the newly selected evidence.
 fn Study::research_context(self : Study, owner : String) -> String {
-  guard self.feedback() is { "conclusions": findings, .. } else { return "" }
+  guard self.feedback() is Object(fields) else { return "" }
+  let findings = fields.get("leads").unwrap_or(fields["conclusions"])
   let mut hint = ""
   if self.rounds.last() is Some(last) {
     for e in last.entries {
@@ -157,7 +164,11 @@ fn Study::research_context(self : Study, owner : String) -> String {
       }
     }
   }
-  "同条件汇总后已有的样本结论（只在这些个案内成立）：" +
+  (if self.screening_only == Some(true) {
+    "样本线索，尚未通过单因素对照和独立复验，不计发现奖励："
+  } else {
+    "同条件汇总后已有的样本结论（只在这些个案内成立）："
+  }) +
   findings.stringify() +
   "\n" +
   hint

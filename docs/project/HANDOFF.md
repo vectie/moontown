@@ -1,5 +1,12 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 10 market inquiry](phase10-reward.md)
+
+- The historical direction-only test pays for dropping trades. New raw research panels keep leads separate from rewarded conclusions. An absent screening flag denotes an archived v1 study. Do not reinterpret those historical receipts as verified Phase 10 discoveries.
+- The trial uses 518880 and 511260. The newest intraday snapshot included an incomplete 15 December bar. Exclude the entire day. Both replication windows and the eight later sessions are now observed. Fresh validation needs new data.
+- The model can contradict its own explanation, omit the readback or fail simple arithmetic while writing a proposal. Score only the submitted structured experiment. Preserve eligibility separately from loss and keep isolated readback in its own history. Never turn abstentions into correct answers.
+- A container with dropped capabilities cannot write a private host cache just because it runs as root. Keep the staging parent private and make only the disposable cache mounts writable to the mapped group. Verify the mounted manifest and both GLM ranks after recovery.
+
 ## 2026-12-15 · [Qwen4 decision policy on Spark](phase9-qwen4.md)
 
 - Use the reviewed local 33-shard snapshot, including shard 31 verified from a read-only mount. Pin the runtime, manifest and prompt tokens. The adapter targets shard 32 of that exact revision. A projected score can differ from the reloaded BF16 model by almost four percentage points on an individual action.

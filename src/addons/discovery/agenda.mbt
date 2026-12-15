@@ -54,6 +54,9 @@ priv struct Study {
   mut spent : Int32
   rounds : Array[StudyRound]
   executor : String?
+  // Uncontrolled panels can propose leads but cannot establish novelty.
+  // Absent for archived studies with version-one reward receipts.
+  screening_only : Bool?
   known : Array[String]?
   mut remembered : Array[String]?
 }

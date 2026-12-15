@@ -1,5 +1,7 @@
 # Phase 9 · Qwen4 能学会少犯错，也更会发现吗？
 
+后续的 [Phase 10 自主实验](phase10-reward.md) 取消了固定四选一，单独比较奖励规则和方法复核。
+
 2026-12-15，在两台 DGX Spark 上完成一次真实采样、三次独立的输出层更新和四次模型加载。**在这批题上，方法退步减少，探索没有可靠改善。** 保留原服务，不发布训练版。[汇总与权重摘要](phase9-qwen4.json) · [运行步骤](../../src/addons/qwen_policy/README.md) · [MoonFish 行情与原始研究](phase9-moonfish.md)
 
 ## 先看留出题

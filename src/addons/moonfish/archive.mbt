@@ -60,7 +60,7 @@ fn sessions(rows : Array[Bar]) -> Array[Session] raise {
 
 ///|
 async fn archive(dir : String, symbol : String) -> (String, Array[Session]) {
-  guard ["513130", "513100"].contains(symbol) &&
+  guard ["513130", "513100", "518880", "511260"].contains(symbol) &&
     @json.parse(
       @fs.read_file(dir + "/manifest.json").text(),
       reject_duplicate_keys=true,
