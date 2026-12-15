@@ -135,6 +135,10 @@ fn entry_board(days : Array[Session]) -> Json raise {
 pub async fn command(args : Array[String]) -> String {
   match args {
     ["explore", dir, run] => explore(dir, run)
+    ["scout", dir, run] => scout(dir, run)
+    ["invent", dir, run, brief] => invent(dir, run, brief)
+    ["audit", dir, run, brief] =>
+      check_in_isolation(dir, run, brief=Some(brief))
     ["readback", dir, run] => check_in_isolation(dir, run)
     ["policy", dir, lock, approved, first, second, out] =>
       policy_benchmark(dir, lock, approved, first, second, out)
@@ -241,7 +245,7 @@ pub async fn command(args : Array[String]) -> String {
     }
     _ =>
       fail(
-        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory>",
+        "Use moonfish prepare <archive> <new directory> | entry <archive> <new panel> | freeze <archive> <reviewed evidence> <digest> <new selection> [<entry evidence> <digest>] | evaluate <archive> <selection> <digest> | policy <archive> <selection> <digest> <evidence> <entry evidence> <new benchmark> | explore <archive> <run directory> | readback <archive> <run directory> | scout <archive> <run directory> | invent or audit <archive> <run directory> <brief>",
       )
   }
 }

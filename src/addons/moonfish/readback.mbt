@@ -18,8 +18,17 @@ fn check_request(w : Window) -> String {
 }
 
 ///|
-async fn check_in_isolation(dir : String, run : String) -> String {
-  let status = @json.parse(explore(dir, run))
+async fn check_in_isolation(
+  dir : String,
+  run : String,
+  brief~ : String? = None,
+) -> String {
+  let status = @json.parse(
+    match brief {
+      None => explore(dir, run)
+      Some(file) => invent(dir, run, file)
+    },
+  )
   guard status is { "status": "complete", "sha256": String(study), .. } else {
     fail("Finish the original study before independent readback")
   }
@@ -27,8 +36,6 @@ async fn check_in_isolation(dir : String, run : String) -> String {
     is { "findings": { "entries": Array(entries), .. }, .. } else {
     fail("Missing proposals")
   }
-  let (_, rows) = archive(dir, "518880")
-  let market = tape(rows)
   let out = run + "/audit"
   @fs.mkdir(out, allow_exist=true, permission=0o700)
   let pending : Array[Json] = []
@@ -36,13 +43,10 @@ async fn check_in_isolation(dir : String, run : String) -> String {
   let histories : Map[String, Array[Json]] = Map([])
   let used = Set([])
   for row in entries {
-    guard row is { "trial": value, "id": String(id), .. } else {
+    guard row is { "screen": value, "id": String(id), .. } else {
       fail("Missing trial")
     }
-    let p : Proposal = @json.from_json(value)
-    let round = @string.parse_int(id[1:2].to_owned())
-    let offset = 95 + 64 * (round - 1)
-    let screen = measure(p, market[offset:offset + 64].to_owned())
+    let screen : Window = @json.from_json(value)
     let request = check_request(screen)
     let key = sha(request)
     persist(out + "/" + id + ".request", request)

@@ -97,7 +97,7 @@ fn ask(
 }
 
 ///|
-fn proposal(reply : Json) -> Proposal? raise {
+fn qwen_content(reply : Json, fenced~ : Bool = false) -> Json? raise {
   guard reply
     is {
       "model": "moonfish-qwen4",
@@ -122,11 +122,16 @@ fn proposal(reply : Json) -> Proposal? raise {
   if stop != "stop" {
     return None
   }
-  let p : Proposal = @json.from_json(
-    @json.parse(content, reject_duplicate_keys=true),
-  ) catch {
-    _ => return None
+  let raw = if fenced { json_envelope(content) } else { content }
+  Some(@json.parse(raw, reject_duplicate_keys=true)) catch {
+    _ => None
   }
+}
+
+///|
+fn proposal(reply : Json) -> Proposal? raise {
+  guard qwen_content(reply) is Some(value) else { return None }
+  let p : Proposal = @json.from_json(value) catch { _ => return None }
   if p.valid() {
     Some(p)
   } else {

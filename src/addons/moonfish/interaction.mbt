@@ -21,7 +21,11 @@ let signals : Array[String] = [
 
 ///|
 fn Proposal::valid(p : Proposal) -> Bool {
-  signals.contains(p.a) &&
+  signals.contains(p.a) && p.valid_experiment()
+}
+
+///|
+fn Proposal::valid_experiment(p : Proposal) -> Bool {
   signals.contains(p.b) &&
   p.a != p.b &&
   p.x is (0 | 1) &&
@@ -140,7 +144,7 @@ fn conditional_tail(n : Array[Int32], k : Array[Int32], side : Int32) -> Double 
 }
 
 ///|
-#derive(ToJson)
+#derive(ToJson, FromJson)
 priv struct Window {
   counts : Array[Int32]
   hits : Array[Int32]
@@ -166,6 +170,7 @@ fn rate(k : Int32, n : Int32) -> Double {
 /// Evaluate outcomes even on excluded days. The reference predicts the
 /// event on exactly the proposed dates, stratifying on one signal at a time.
 fn measure(p : Proposal, days : Array[QuoteDay]) -> Window {
+  let signals = if p.a == "new" { signals + ["new"] } else { signals }
   let counts = [0, 0, 0, 0]
   let hits = [0, 0, 0, 0]
   let removed = [0, 0]

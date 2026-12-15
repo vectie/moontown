@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-15 · [Phase 11 variable discovery](phase11-discovery.md)
+
+- Keep the scout replies even if transport envelopes change. Parse only a whole fenced JSON object. Never patch the proposed formula or infer a missing paper after observing the outcome. New runs request structured responses on both arms. Replays retain the original protocol.
+- Compare same-width date prefixes for publication, revision and cutoff. Cache retrieval separately from the immutable brief. Topic broadening can help retrieval but does not turn a proxy into an observed variable. Keep the formula and signal states visible in any report.
+- The two archived comparisons share dates and agent questions. Only the initial study counts toward the original budget. The structured repeat measures executability. Rebuilding from raw model responses and rejecting a changed MoonProj cell are separate checks from replaying existing receipts.
+
 ## 2026-12-15 · [Phase 10 market inquiry](phase10-reward.md)
 
 - The historical direction-only test pays for dropping trades. New raw research panels keep leads separate from rewarded conclusions. An absent screening flag denotes an archived v1 study. Do not reinterpret those historical receipts as verified Phase 10 discoveries.

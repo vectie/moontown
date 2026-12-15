@@ -1,0 +1,855 @@
+{
+  "model": "Qwen4-35B-A3B-FP8",
+  "mode": "frozen",
+  "primary": "510300.SH",
+  "transfer": "515050.SH",
+  "cutoff_exclusive": "2024-06-01",
+  "terms": [
+    "intraday momentum continuation",
+    "implied volatility intraday return predictability",
+    "overnight intraday momentum volume price confirmation"
+  ],
+  "arm_0": "ten flags",
+  "arm_1": "rolling spread and one flag",
+  "runs": [
+    {
+      "run": "study",
+      "sha256": "d61ddea6539ce008260136c7cea3e8be4345ea406bca7b8f83b676b58fd0a9de",
+      "readback_sha256": "95af05981fc3c3bb52d30a2602e3aff5fec9e0b7d87b531b262fefd2344f323f",
+      "design": {
+        "protocol": "moonfish.open-variable.v1",
+        "primary": "ed3dd8b3e0f76db7509c87c2af0253c08b5515df33d9a714a2c5143c18a79a1e",
+        "peer": "35057dcd2dce958358712b9e6d1c47d663f8d322be566608b3711f4d675f64d1",
+        "actor": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "scouts": "92ff611b2015c0773b695e6ddfe567d376d54449bc9ff9dd8c26906d08809f07",
+        "brief": "54ca7a23382166283af2c187c55458c122be656ded689b1e0916a0a32907e6f0",
+        "papers": 126,
+        "rounds": 4,
+        "agents": 3,
+        "arms": 2,
+        "alpha": 0.05,
+        "tests": 24,
+        "screen": 64,
+        "blind": 128,
+        "dates": [
+          "2024-10-24",
+          "2025-11-12",
+          "2026-05-27",
+          "2026-12-02",
+          "2026-12-14"
+        ]
+      },
+      "purpose": "initial historical comparison",
+      "arm_metrics": [
+        {
+          "arm": 0,
+          "valid": 12,
+          "families": 12,
+          "variables": 0,
+          "masks": 0,
+          "verdicts": [
+            [
+              "simple",
+              10
+            ],
+            [
+              "validation",
+              2
+            ]
+          ],
+          "screen": 2,
+          "eligible": 9,
+          "checked": 12,
+          "correct": 12,
+          "loss": 0,
+          "reward": 0
+        },
+        {
+          "arm": 1,
+          "valid": 4,
+          "families": 4,
+          "variables": 4,
+          "masks": 4,
+          "verdicts": [
+            [
+              "simple",
+              2
+            ],
+            [
+              "validation",
+              2
+            ]
+          ],
+          "screen": 2,
+          "eligible": 2,
+          "checked": 4,
+          "correct": 4,
+          "loss": 0,
+          "reward": 0
+        }
+      ],
+      "invalid": [
+        "r1-1-1",
+        "r2-1-1",
+        "r2-1-2",
+        "r2-1-3",
+        "r3-1-1",
+        "r3-1-3",
+        "r4-1-1",
+        "r4-1-2"
+      ],
+      "results": [
+        {
+          "id": "r1-0-1",
+          "family": "high/upper/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "upper", "x": 1, "b": "high", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              11, 16, 22, 15], "hits": [              4, 9, 6, 5], "interaction": -0.1382575757575757, "excess": -0.16666666666666669, "tail": 0.8472205215547115 },
+          "validation": { "counts": [              18, 48, 35, 27], "hits": [              8, 15, 19, 12], "interaction": 0.033531746031746024, "excess": -0.05555555555555558, "tail": 0.5593435598765122 },
+          "replication": { "counts": [              26, 41, 38, 23], "hits": [              14, 13, 19, 9], "interaction": 0.11269271555591809, "excess": -0.06771204561653599, "tail": 0.3887721747878088 },
+          "transfer": { "counts": [              16, 36, 46, 30], "hits": [              6, 14, 19, 19], "interaction": 0.2064009661835749, "excess": 0.09487179487179487, "tail": 0.24249366774235073 }
+        },
+        {
+          "id": "r1-0-2",
+          "family": "hot/upper/1430",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "hot", "x": 1, "b": "upper", "y": 1, "exit": "1430", "metric": "win", "direction": -1 },
+          "screen": { "counts": [              16, 16, 11, 21], "hits": [              8, 6, 5, 5], "interaction": 0.09145021645021639, "excess": 0.05920205920205923, "tail": 0.5339577876986675 },
+          "validation": { "counts": [              37, 27, 29, 35], "hits": [              12, 12, 11, 19], "interaction": -0.04342667790943655, "excess": -0.13121045824740463, "tail": 0.7177193199402861 },
+          "replication": { "counts": [              34, 33, 33, 28], "hits": [              13, 15, 14, 13], "interaction": 0.03214922332569392, "excess": -0.047688870269515404, "tail": 0.5682394996966109 },
+          "transfer": { "counts": [              25, 40, 27, 36], "hits": [              11, 15, 9, 23], "interaction": -0.37055555555555547, "excess": -0.2007168458781362, "tail": 0.9931542372256658 }
+        },
+        {
+          "id": "r1-0-3",
+          "family": "gap/wide/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "gap", "x": 1, "b": "wide", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              24, 22, 8, 10], "hits": [              10, 7, 3, 1], "interaction": -0.17651515151515146, "excess": -0.23483483483483478, "tail": 0.9440873075198086 },
+          "validation": { "counts": [              30, 39, 34, 25], "hits": [              10, 19, 11, 12], "interaction": 0.0026244343891401734, "excess": -0.004375000000000018, "tail": 0.6360017036583893 },
+          "replication": { "counts": [              40, 43, 32, 13], "hits": [              18, 14, 16, 3], "interaction": -0.14481216457960644, "excess": -0.19145299145299144, "tail": 0.8830566276472941 },
+          "transfer": { "counts": [              31, 45, 31, 21], "hits": [              12, 15, 12, 10], "interaction": 0.1428571428571429, "excess": 0.05311355311355309, "tail": 0.33190973855977557 }
+        },
+        {
+          "id": "r1-1-2",
+          "family": "C/PO~D/PO|high|1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": "https://arxiv.org/abs/2304.05115v1",
+          "formula": [
+            "C",
+            "PO",
+            "D",
+            "PO"
+          ],
+          "lookback": 12,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "high", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              14, 26, 17, 7], "hits": [              6, 7, 5, 3], "interaction": 0.2937944408532643, "excess": 0.04229691876750702, "tail": 0.27859226768926804 },
+          "validation": { "counts": [              37, 44, 38, 9], "hits": [              14, 22, 13, 3], "interaction": -0.13039355144618298, "excess": -0.13836477987421386, "tail": 0.84881946257574 },
+          "replication": { "counts": [              35, 50, 29, 14], "hits": [              9, 24, 11, 7], "interaction": -0.10216748768472905, "excess": 0.015625, "tail": 0.8460807791339126 },
+          "transfer": { "counts": [              33, 44, 33, 18], "hits": [              10, 17, 18, 4], "interaction": -0.40656565656565646, "excess": -0.20915032679738566, "tail": 0.9961074970277785 }
+        },
+        {
+          "id": "r1-1-3",
+          "family": "C/O~PO/PC|trend|1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": "https://arxiv.org/abs/2010.01727v1",
+          "formula": [
+            "C",
+            "O",
+            "PO",
+            "PC"
+          ],
+          "lookback": 15,
+          "percentile": 65,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              16, 22, 18, 8], "hits": [              4, 5, 8, 4], "interaction": 0.07828282828282829, "excess": 0.038461538461538436, "tail": 0.600131632851251 },
+          "validation": { "counts": [              35, 42, 34, 17], "hits": [              20, 14, 11, 7], "interaction": 0.32633053221288505, "excess": -0.042675893886966576, "tail": 0.08127399390566523 },
+          "replication": { "counts": [              30, 55, 32, 11], "hits": [              12, 26, 11, 2], "interaction": -0.23465909090909093, "excess": -0.24242424242424243, "tail": 0.9524852237729576 },
+          "transfer": { "counts": [              30, 49, 29, 20], "hits": [              11, 18, 10, 10], "interaction": 0.1544921416842599, "excess": 0.07315018315018312, "tail": 0.3202716406074323 }
+        },
+        {
+          "id": "r2-0-1",
+          "family": "gap/trend/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 1, "b": "gap", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              24, 9, 18, 13], "hits": [              8, 4, 6, 5], "interaction": -0.05982905982905978, "excess": -0.02447552447552448, "tail": 0.7875044105256517 },
+          "validation": { "counts": [              33, 26, 36, 33], "hits": [              13, 8, 16, 15], "interaction": 0.09634809634809627, "excess": 0.005270092226613954, "tail": 0.4200668764534327 },
+          "replication": { "counts": [              41, 25, 42, 20], "hits": [              18, 10, 14, 9], "interaction": 0.15569105691056911, "excess": 0.02777777777777779, "tail": 0.3111098866812717 },
+          "transfer": { "counts": [              45, 24, 31, 28], "hits": [              18, 10, 9, 12], "interaction": 0.12158218125960052, "excess": 0.005494505494505475, "tail": 0.368183613071749 }
+        },
+        {
+          "id": "r2-0-2",
+          "family": "hot/trend/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 1, "b": "hot", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              20, 13, 14, 17], "hits": [              7, 4, 7, 6], "interaction": -0.10475113122171953, "excess": -0.06641366223908918, "tail": 0.8295302291641723 },
+          "validation": { "counts": [              31, 28, 33, 36], "hits": [              11, 14, 13, 16], "interaction": -0.09465623981753013, "excess": -0.02430555555555558, "tail": 0.8180301336871179 },
+          "replication": { "counts": [              35, 31, 32, 30], "hits": [              16, 15, 12, 12], "interaction": -0.001728110599078292, "excess": -0.043464052287581656, "tail": 0.6423204318714475 },
+          "transfer": { "counts": [              39, 30, 26, 33], "hits": [              18, 16, 8, 16], "interaction": 0.10536130536130539, "excess": -0.023088023088023046, "tail": 0.3970020259690995 }
+        },
+        {
+          "id": "r2-0-3",
+          "family": "wide/trend/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "wide", "x": 1, "b": "trend", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              19, 13, 14, 18], "hits": [              7, 4, 5, 7], "interaction": 0.09247477668530296, "excess": 0.013888888888888895, "tail": 0.565144856259944 },
+          "validation": { "counts": [              27, 37, 32, 32], "hits": [              8, 13, 13, 18], "interaction": 0.10119494494494496, "excess": 0.078125, "tail": 0.44088327653051324 },
+          "replication": { "counts": [              35, 37, 31, 25], "hits": [              17, 17, 11, 6], "interaction": -0.0885838834225931, "excess": -0.16885735258135548, "tail": 0.8332232886877345 },
+          "transfer": { "counts": [              30, 32, 39, 27], "hits": [              14, 10, 14, 11], "interaction": 0.20259971509971503, "excess": 0.012158623269734326, "tail": 0.2084627977339939 }
+        },
+        {
+          "id": "r3-0-1",
+          "family": "trend/upper/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "upper", "x": 1, "b": "trend", "y": 1, "exit": "1330", "metric": "win", "direction": -1 },
+          "screen": { "counts": [              13, 18, 15, 18], "hits": [              5, 7, 8, 7], "interaction": 0.1487179487179487, "excess": 0, "tail": 0.47123459288903746 },
+          "validation": { "counts": [              27, 39, 32, 30], "hits": [              12, 15, 9, 16], "interaction": -0.31191239316239305, "excess": -0.1463012804828317, "tail": 0.9854224593765885 },
+          "replication": { "counts": [              41, 26, 25, 36], "hits": [              16, 8, 12, 15], "interaction": -0.019218261413383342, "excess": -0.04569892473118281, "tail": 0.6952210903390669 },
+          "transfer": { "counts": [              25, 27, 44, 32], "hits": [              7, 10, 21, 11], "interaction": 0.22389309764309762, "excess": 0.012182203389830504, "tail": 0.18493050984638001 }
+        },
+        {
+          "id": "r3-0-2",
+          "family": "wide/upper/1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "wide", "x": 1, "b": "upper", "y": 1, "exit": "1330", "metric": "loss", "direction": 1 },
+          "screen": { "counts": [              14, 19, 17, 14], "hits": [              9, 7, 10, 11], "interaction": 0.47191508182220254, "excess": 0.10829493087557607, "tail": 0.07857111737797462 },
+          "validation": { "counts": [              33, 31, 33, 31], "hits": [              23, 20, 16, 17], "interaction": 0.11534701857282503, "excess": -0.05606289020260946, "tail": 0.3791692156557535 },
+          "replication": { "counts": [              34, 38, 33, 23], "hits": [              20, 18, 23, 16], "interaction": 0.11323356053467792, "excess": -0.0007763975155279379, "tail": 0.41290512793599987 },
+          "transfer": { "counts": [              26, 36, 26, 40], "hits": [              17, 21, 18, 23], "interaction": -0.04679487179487174, "excess": -0.049938905180840654, "tail": 0.7444147079357113 }
+        },
+        {
+          "id": "r3-0-3",
+          "family": "late/upper/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "late", "x": 1, "b": "upper", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              17, 13, 16, 18], "hits": [              7, 6, 8, 6], "interaction": -0.21644042232277527, "excess": -0.09623112848919307, "tail": 0.9212715753647485 },
+          "validation": { "counts": [              25, 36, 37, 30], "hits": [              13, 14, 12, 13], "interaction": 0.24012012012012018, "excess": 0.008949480062228787, "tail": 0.15531823626517796 },
+          "replication": { "counts": [              29, 39, 32, 28], "hits": [              17, 10, 10, 14], "interaction": 0.5172966401414678, "excess": 0.09403344671201819, "tail": 0.004230236344000475 },
+          "transfer": { "counts": [              44, 33, 32, 19], "hits": [              18, 10, 14, 7], "interaction": 0.036981658692185004, "excess": -0.043343653250773995, "tail": 0.55873809334078 }
+        },
+        {
+          "id": "r3-1-2",
+          "family": "D/T~C/PO|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/1710.01797v1",
+          "formula": [
+            "C",
+            "PO",
+            "D",
+            "T"
+          ],
+          "lookback": 10,
+          "percentile": 30,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              5, 15, 31, 13], "hits": [              1, 6, 13, 7], "interaction": -0.08089330024813896, "excess": 0.058704453441295545, "tail": 0.8381715658272685 },
+          "validation": { "counts": [              9, 29, 60, 30], "hits": [              7, 14, 24, 7], "interaction": 0.1283524904214558, "excess": -0.19307560557866404, "tail": 0.4966915982373474 },
+          "replication": { "counts": [              5, 29, 57, 37], "hits": [              1, 13, 22, 15], "interaction": -0.22883536894426182, "excess": -0.018837018837018826, "tail": 0.9295363795482918 },
+          "transfer": { "counts": [              5, 31, 54, 38], "hits": [              1, 9, 20, 19], "interaction": 0.039307048984468296, "excess": 0.07608695652173914, "tail": 0.6879973949563334 }
+        },
+        {
+          "id": "r4-0-1",
+          "family": "hot/late/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "late", "x": 1, "b": "hot", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              18, 14, 16, 16], "hits": [              11, 8, 6, 7], "interaction": 0.10218253968253976, "excess": -0.07464574898785425, "tail": 0.537367151308159 },
+          "validation": { "counts": [              28, 33, 36, 31], "hits": [              14, 16, 10, 14], "interaction": 0.18898664059954384, "excess": -0.01713709677419356, "tail": 0.21981282818940506 },
+          "replication": { "counts": [              35, 33, 32, 28], "hits": [              15, 12, 13, 15], "interaction": 0.19439935064935054, "excess": 0.06904761904761902, "tail": 0.22680650901502244 },
+          "transfer": { "counts": [              41, 36, 24, 27], "hits": [              19, 19, 7, 13], "interaction": 0.12545167118337847, "excess": -0.026455026455026454, "tail": 0.3569373108456964 }
+        },
+        {
+          "id": "r4-0-2",
+          "family": "gap/hot/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "gap", "x": 1, "b": "hot", "y": 1, "exit": "1330", "metric": "stress", "direction": -1 },
+          "screen": { "counts": [              22, 17, 12, 13], "hits": [              11, 4, 6, 6], "interaction": -0.2262443438914028, "excess": -0.12820512820512825, "tail": 0.9356764955211866 },
+          "validation": { "counts": [              40, 29, 24, 35], "hits": [              8, 13, 8, 7], "interaction": 0.3816091954022988, "excess": 0.0542372881355932, "tail": 0.02559897638832166 },
+          "replication": { "counts": [              44, 39, 23, 22], "hits": [              16, 13, 10, 7], "interaction": 0.0862977602108036, "excess": 0.009687034277198192, "tail": 0.4664507285966589 },
+          "transfer": { "counts": [              40, 36, 25, 27], "hits": [              14, 12, 9, 12], "interaction": -0.1011111111111111, "excess": -0.08398539384454878, "tail": 0.8283386610306086 }
+        },
+        {
+          "id": "r4-0-3",
+          "family": "big/hot/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "big", "x": 1, "b": "hot", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              19, 19, 15, 11], "hits": [              8, 9, 9, 6], "interaction": -0.10717703349282298, "excess": -0.03146853146853146, "tail": 0.8309303182997844 },
+          "validation": { "counts": [              37, 34, 27, 30], "hits": [              13, 15, 11, 15], "interaction": 0.0027674733557086495, "excess": 0.03125, "tail": 0.6446746642168065 },
+          "replication": { "counts": [              44, 31, 23, 30], "hits": [              17, 17, 11, 10], "interaction": -0.3069509966424412, "excess": -0.10928961748633881, "tail": 0.9821644719906507 },
+          "transfer": { "counts": [              9, 9, 56, 54], "hits": [              3, 2, 23, 30], "interaction": 0.25595238095238093, "excess": 0.04761904761904767, "tail": 0.312419776679122 }
+        },
+        {
+          "id": "r4-1-3",
+          "family": "C/O~PC/PO|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2010.01727v1",
+          "formula": [
+            "C",
+            "O",
+            "PC",
+            "PO"
+          ],
+          "lookback": 10,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              27, 8, 13, 16], "hits": [              14, 3, 4, 9], "interaction": 0.3983262108262109, "excess": 0.017563626723223646, "tail": 0.1779168546172544 },
+          "validation": { "counts": [              43, 26, 26, 33], "hits": [              18, 12, 13, 9], "interaction": -0.2702065376483981, "excess": -0.14795008912655971, "tail": 0.9741568261736291 },
+          "replication": { "counts": [              35, 37, 27, 29], "hits": [              15, 12, 8, 16], "interaction": 0.35967494588184246, "excess": 0.12315270935960593, "tail": 0.04449415025211657 },
+          "transfer": { "counts": [              42, 27, 17, 42], "hits": [              15, 10, 6, 18], "interaction": 0.06240273887332709, "excess": 0.016123030408744632, "tail": 0.5312901526225956 }
+        }
+      ]
+    },
+    {
+      "run": "structured",
+      "sha256": "f82644a8ae943ff2cef07ba79627e24841274c65a793a6aeb84370bce4c9624a",
+      "readback_sha256": "86c63ad8d540593498f9036d90bc1a642f0363003ce6930b7aed0c0120d44dd4",
+      "design": {
+        "protocol": "moonfish.open-variable.v2",
+        "primary": "ed3dd8b3e0f76db7509c87c2af0253c08b5515df33d9a714a2c5143c18a79a1e",
+        "peer": "35057dcd2dce958358712b9e6d1c47d663f8d322be566608b3711f4d675f64d1",
+        "actor": "a884a5bd1f32ce85c52df0655df63c378b85c357ac53b053c403bcdbc78bf795",
+        "scouts": "92ff611b2015c0773b695e6ddfe567d376d54449bc9ff9dd8c26906d08809f07",
+        "brief": "54ca7a23382166283af2c187c55458c122be656ded689b1e0916a0a32907e6f0",
+        "papers": 126,
+        "rounds": 4,
+        "agents": 3,
+        "arms": 2,
+        "alpha": 0.05,
+        "tests": 24,
+        "screen": 64,
+        "blind": 128,
+        "dates": [
+          "2024-10-24",
+          "2025-11-12",
+          "2026-05-27",
+          "2026-12-02",
+          "2026-12-14"
+        ]
+      },
+      "purpose": "same-sample protocol check only",
+      "arm_metrics": [
+        {
+          "arm": 0,
+          "valid": 12,
+          "families": 12,
+          "variables": 0,
+          "masks": 0,
+          "verdicts": [
+            [
+              "simple",
+              10
+            ],
+            [
+              "validation",
+              2
+            ]
+          ],
+          "screen": 2,
+          "eligible": 9,
+          "checked": 12,
+          "correct": 12,
+          "loss": 0,
+          "reward": 0
+        },
+        {
+          "arm": 1,
+          "valid": 11,
+          "families": 10,
+          "variables": 8,
+          "masks": 11,
+          "verdicts": [
+            [
+              "repeat",
+              1
+            ],
+            [
+              "simple",
+              6
+            ],
+            [
+              "sparse",
+              2
+            ],
+            [
+              "validation",
+              2
+            ]
+          ],
+          "screen": 2,
+          "eligible": 7,
+          "checked": 10,
+          "correct": 10,
+          "loss": 0,
+          "reward": 0
+        }
+      ],
+      "invalid": [
+        "r3-1-3"
+      ],
+      "results": [
+        {
+          "id": "r1-0-1",
+          "family": "high/upper/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "upper", "x": 1, "b": "high", "y": 0, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              16, 11, 15, 22], "hits": [              9, 4, 5, 6], "interaction": 0.13825757575757575, "excess": -0.12352941176470589, "tail": 0.5288971871368766 },
+          "validation": { "counts": [              48, 18, 27, 35], "hits": [              15, 8, 12, 19], "interaction": -0.033531746031746024, "excess": 0.033423180592991875, "tail": 0.7332505302297009 },
+          "replication": { "counts": [              41, 26, 23, 38], "hits": [              13, 14, 9, 19], "interaction": -0.11269271555591803, "excess": -0.015625, "tail": 0.8492506528558776 },
+          "transfer": { "counts": [              36, 16, 30, 46], "hits": [              14, 6, 19, 19], "interaction": -0.20640096618357484, "excess": -0.08695652173913043, "tail": 0.932077285445357 }
+        },
+        {
+          "id": "r1-0-2",
+          "family": "gap/trend/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "gap", "x": 1, "b": "trend", "y": 1, "exit": "1330", "metric": "win", "direction": -1 },
+          "screen": { "counts": [              22, 24, 8, 10], "hits": [              8, 9, 1, 3], "interaction": -0.16363636363636358, "excess": -0.07777777777777778, "tail": 0.9238539871325454 },
+          "validation": { "counts": [              33, 36, 26, 33], "hits": [              13, 16, 8, 15], "interaction": -0.09634809634809627, "excess": -0.06960227272727271, "tail": 0.8268429545188298 },
+          "replication": { "counts": [              41, 42, 25, 20], "hits": [              18, 14, 10, 9], "interaction": -0.15569105691056906, "excess": -0.07903225806451614, "tail": 0.895373309704021 },
+          "transfer": { "counts": [              45, 31, 24, 28], "hits": [              18, 9, 10, 12], "interaction": -0.12158218125960057, "excess": -0.07263922518159804, "tail": 0.8627530549173311 }
+        },
+        {
+          "id": "r1-0-3",
+          "family": "late/trend/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 1, "b": "late", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              22, 8, 15, 19], "hits": [              7, 2, 6, 6], "interaction": -0.01602870813397128, "excess": -0.044695071010860454, "tail": 0.7508563093125942 },
+          "validation": { "counts": [              38, 21, 23, 46], "hits": [              15, 6, 12, 19], "interaction": 0.0003269042170643832, "excess": -0.03623188405797101, "tail": 0.6352908783607419 },
+          "replication": { "counts": [              46, 20, 22, 40], "hits": [              18, 10, 9, 14], "interaction": -0.1677865612648221, "excess": -0.06096770247125033, "tail": 0.905286220810524 },
+          "transfer": { "counts": [              53, 16, 24, 35], "hits": [              21, 7, 7, 14], "interaction": 0.06705974842767298, "excess": -0.0117647058823529, "tail": 0.5139655975415419 }
+        },
+        {
+          "id": "r1-1-1",
+          "family": "C/O~PO/PC|gap|1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": "https://arxiv.org/abs/2006.08307v1",
+          "formula": [
+            "C",
+            "O",
+            "PO",
+            "PC"
+          ],
+          "lookback": 10,
+          "percentile": 75,
+          "conditions": { "a": "new", "x": 1, "b": "gap", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              11, 32, 7, 14], "hits": [              2, 9, 2, 8], "interaction": 0.18628246753246758, "excess": 0.09523809523809523, "tail": 0.5539839160440313 },
+          "validation": { "counts": [              41, 50, 18, 19], "hits": [              16, 23, 7, 6], "interaction": -0.142855512765654, "excess": -0.11950372595684916, "tail": 0.877953058550858 },
+          "replication": { "counts": [              35, 61, 10, 22], "hits": [              14, 25, 5, 7], "interaction": -0.19165424739195225, "excess": -0.0822670328934147, "tail": 0.9128625131505965 },
+          "transfer": { "counts": [              42, 49, 10, 27], "hits": [              16, 19, 6, 8], "interaction": -0.3105064247921391, "excess": -0.13555826889160222, "tail": 0.9736914394543774 }
+        },
+        {
+          "id": "r1-1-2",
+          "family": "O/PH~PL/C|trend|1330",
+          "repeated": false,
+          "verdict": "sparse",
+          "paper": "https://arxiv.org/abs/2304.05115v1",
+          "formula": [
+            "O",
+            "PH",
+            "PL",
+            "C"
+          ],
+          "lookback": 20,
+          "percentile": 75,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              20, 28, 14, 2], "hits": [              8, 9, 4, 0], "interaction": -0.20714285714285713, "excess": -0.35135135135135137, "tail": 1 },
+          "validation": { "counts": [              35, 54, 34, 5], "hits": [              20, 20, 11, 1], "interaction": 0.0775287892934951, "excess": -0.253125, "tail": 0.6477878502824473 },
+          "replication": { "counts": [              29, 64, 33, 2], "hits": [              11, 28, 12, 0], "interaction": -0.42182601880877746, "excess": -0.42424242424242425, "tail": 1 },
+          "transfer": { "counts": [              28, 66, 31, 3], "hits": [              9, 27, 12, 1], "interaction": -0.14142577852255273, "excess": -0.11282051282051286, "tail": 0.8620963401930455 }
+        },
+        {
+          "id": "r1-1-3",
+          "family": "C/D~T/PO|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2010.01727v1",
+          "formula": [
+            "C",
+            "D",
+            "T",
+            "PO"
+          ],
+          "lookback": 15,
+          "percentile": 50,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              27, 6, 7, 24], "hits": [              8, 1, 4, 8], "interaction": -0.10846560846560849, "excess": -0.05376344086021506, "tail": 0.844736957734712 },
+          "validation": { "counts": [              52, 15, 17, 44], "hits": [              22, 8, 9, 13], "interaction": -0.34421362950774714, "excess": -0.1203205285050159, "tail": 0.9852988046678407 },
+          "replication": { "counts": [              47, 19, 15, 47], "hits": [              16, 8, 7, 20], "interaction": -0.12176185143710339, "excess": -0.009951956074124912, "tail": 0.8562853694896733 },
+          "transfer": { "counts": [              49, 18, 10, 51], "hits": [              17, 7, 4, 21], "interaction": -0.030185407496331862, "excess": 0.0019286403085824189, "tail": 0.7393098261662957 }
+        },
+        {
+          "id": "r2-0-1",
+          "family": "gap/wide/1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "gap", "x": 1, "b": "wide", "y": 1, "exit": "1330", "metric": "loss", "direction": -1 },
+          "screen": { "counts": [              22, 20, 10, 12], "hits": [              14, 14, 7, 6], "interaction": 0.26363636363636367, "excess": 0.09090909090909094, "tail": 0.31703084260747044 },
+          "validation": { "counts": [              30, 39, 34, 25], "hits": [              20, 20, 23, 13], "interaction": 0.0026244343891403954, "excess": -0.004375000000000018, "tail": 0.6360017036583892 },
+          "replication": { "counts": [              40, 43, 32, 13], "hits": [              22, 29, 16, 10], "interaction": -0.14481216457960666, "excess": -0.19145299145299155, "tail": 0.8830566276472941 },
+          "transfer": { "counts": [              31, 45, 31, 21], "hits": [              19, 30, 19, 11], "interaction": 0.1428571428571428, "excess": 0.053113553113553036, "tail": 0.33190973855977557 }
+        },
+        {
+          "id": "r2-0-2",
+          "family": "high/wide/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "wide", "x": 1, "b": "high", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              13, 19, 16, 16], "hits": [              6, 7, 6, 5], "interaction": 0.030617408906882637, "excess": -0.06845238095238093, "tail": 0.6626001119855363 },
+          "validation": { "counts": [              31, 33, 22, 42], "hits": [              15, 9, 12, 18], "interaction": 0.09426057813154598, "excess": -0.04017857142857145, "tail": 0.4119344047201195 },
+          "replication": { "counts": [              38, 34, 26, 30], "hits": [              20, 15, 13, 7], "interaction": -0.18152734778121782, "excess": -0.20022836636489677, "tail": 0.934938050918525 },
+          "transfer": { "counts": [              31, 31, 31, 35], "hits": [              11, 16, 14, 17], "interaction": -0.12718894009216591, "excess": -0.023024594453165903, "tail": 0.8641274766381276 }
+        },
+        {
+          "id": "r2-0-3",
+          "family": "hot/wide/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "wide", "x": 1, "b": "hot", "y": 1, "exit": "1430", "metric": "stress", "direction": 1 },
+          "screen": { "counts": [              25, 7, 9, 23], "hits": [              9, 3, 1, 5], "interaction": 0.03770876466528639, "excess": -0.07312252964426877, "tail": 0.6774589666651766 },
+          "validation": { "counts": [              40, 24, 24, 40], "hits": [              15, 5, 5, 23], "interaction": 0.5333333333333332, "excess": 0.13749999999999996, "tail": 0.003969680171976006 },
+          "replication": { "counts": [              46, 26, 21, 35], "hits": [              19, 10, 6, 10], "interaction": 0.028428093645484875, "excess": -0.06596638655462184, "tail": 0.6051044919943946 },
+          "transfer": { "counts": [              36, 26, 29, 37], "hits": [              14, 13, 12, 17], "interaction": -0.06544475509992748, "excess": -0.01673101673101668, "tail": 0.7699198001586297 }
+        },
+        {
+          "id": "r2-1-1",
+          "family": "C/PO~L/PL|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2006.08307v1",
+          "formula": [
+            "C",
+            "PO",
+            "L",
+            "PL"
+          ],
+          "lookback": 10,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              16, 20, 15, 13], "hits": [              6, 8, 5, 4], "interaction": -0.05064102564102563, "excess": -0.07600732600732596, "tail": 0.7716565145301697 },
+          "validation": { "counts": [              40, 34, 29, 25], "hits": [              21, 10, 10, 11], "interaction": 0.3260547667342799, "excess": -0.013124999999999998, "tail": 0.06669371009554304 },
+          "replication": { "counts": [              28, 46, 34, 20], "hits": [              13, 19, 10, 9], "interaction": 0.2071245889660212, "excess": 0.025757575757575757, "tail": 0.21151637955729802 },
+          "transfer": { "counts": [              26, 45, 33, 24], "hits": [              10, 16, 11, 12], "interaction": 0.19572649572649564, "excess": 0.08065730565730567, "tail": 0.2317970938944584 }
+        },
+        {
+          "id": "r2-1-2",
+          "family": "C/O~H/L|wide|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/1008.5055v2",
+          "formula": [
+            "C",
+            "O",
+            "H",
+            "L"
+          ],
+          "lookback": 10,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "wide", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              24, 13, 8, 19], "hits": [              8, 4, 4, 7], "interaction": -0.10593792172739547, "excess": -0.03898635477582846, "tail": 0.836445270195755 },
+          "validation": { "counts": [              38, 32, 26, 32], "hits": [              22, 11, 9, 10], "interaction": 0.2015435222672065, "excess": -0.1105225988700565, "tail": 0.23571303211267883 },
+          "replication": { "counts": [              35, 34, 21, 38], "hits": [              13, 17, 4, 17], "interaction": 0.1283208020050126, "excess": -0.024853801169590628, "tail": 0.31965639587021527 },
+          "transfer": { "counts": [              38, 33, 28, 29], "hits": [              12, 13, 13, 11], "interaction": -0.16312528971331153, "excess": -0.0579680855542925, "tail": 0.9070460075629159 }
+        },
+        {
+          "id": "r2-1-3",
+          "family": "1~C/PO|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2201.00223v1",
+          "formula": [
+            "C",
+            "PO",
+            "PV",
+            "PV"
+          ],
+          "lookback": 10,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              6, 28, 25, 5], "hits": [              2, 10, 9, 2], "interaction": 0.016190476190476255, "excess": 0.01904761904761909, "tail": 0.7152062301876416 },
+          "validation": { "counts": [              23, 48, 46, 11], "hits": [              13, 17, 18, 4], "interaction": 0.18338274044795772, "excess": -0.06951871657754005, "tail": 0.32223100758156104 },
+          "replication": { "counts": [              16, 56, 46, 10], "hits": [              3, 24, 20, 4], "interaction": -0.2758540372670807, "excess": -0.028571428571428525, "tail": 0.9664124828827433 },
+          "transfer": { "counts": [              18, 55, 41, 14], "hits": [              5, 21, 16, 7], "interaction": 0.005715693520571552, "excess": 0.08181818181818185, "tail": 0.6681639444647423 }
+        },
+        {
+          "id": "r3-0-1",
+          "family": "hot/trend/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 0, "b": "hot", "y": 1, "exit": "1430", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              17, 19, 20, 8], "hits": [              9, 5, 9, 3], "interaction": 0.1912538699690402, "excess": -0.05357142857142855, "tail": 0.4106219999052252 },
+          "validation": { "counts": [              33, 36, 31, 28], "hits": [              13, 16, 11, 14], "interaction": 0.09465623981753013, "excess": 0.027281624663567428, "tail": 0.4286337101042793 },
+          "replication": { "counts": [              32, 30, 35, 31], "hits": [              12, 12, 16, 15], "interaction": 0.0017281105990783474, "excess": 0.014173998044965774, "tail": 0.640289450404555 },
+          "transfer": { "counts": [              26, 33, 39, 30], "hits": [              8, 16, 18, 16], "interaction": -0.10536130536130539, "excess": 0.025396825396825418, "tail": 0.841020113739387 }
+        },
+        {
+          "id": "r3-0-2",
+          "family": "high/trend/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 1, "b": "high", "y": 0, "exit": "1430", "metric": "loss", "direction": -1 },
+          "screen": { "counts": [              19, 9, 21, 15], "hits": [              14, 2, 14, 8], "interaction": -0.38128654970760223, "excess": -0.11666666666666664, "tail": 0.9816024290399922 },
+          "validation": { "counts": [              34, 25, 41, 28], "hits": [              21, 13, 27, 13], "interaction": 0.09660381225660986, "excess": 0.026280323450134757, "tail": 0.4266493649134182 },
+          "replication": { "counts": [              29, 37, 35, 27], "hits": [              17, 18, 25, 13], "interaction": 0.13308382273899522, "excess": 0.0028935185185185452, "tail": 0.32962601620824056 },
+          "transfer": { "counts": [              37, 32, 29, 30], "hits": [              18, 17, 15, 20], "interaction": -0.10466177384280828, "excess": -0.13589743589743586, "tail": 0.8371343205362795 }
+        },
+        {
+          "id": "r3-0-3",
+          "family": "wide/upper/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "wide", "x": 1, "b": "upper", "y": 0, "exit": "1330", "metric": "stress", "direction": 1 },
+          "screen": { "counts": [              19, 14, 14, 17], "hits": [              10, 2, 2, 4], "interaction": 0.4758956214064573, "excess": -0.04831932773109243, "tail": 0.0790031708602782 },
+          "validation": { "counts": [              31, 33, 31, 33], "hits": [              7, 7, 11, 11], "interaction": -0.007820136852395021, "excess": -0.010416666666666685, "tail": 0.6637255347738431 },
+          "replication": { "counts": [              38, 34, 23, 33], "hits": [              16, 14, 6, 10], "interaction": 0.05144866350950611, "excess": -0.07495778903403544, "tail": 0.5315882746419088 },
+          "transfer": { "counts": [              36, 26, 40, 26], "hits": [              14, 9, 17, 7], "interaction": -0.11303418803418802, "excess": -0.11324159711256487, "tail": 0.8549915419169117 }
+        },
+        {
+          "id": "r3-1-1",
+          "family": "C/O~C/PO|gap|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2006.08307v1",
+          "formula": [
+            "C",
+            "O",
+            "C",
+            "PO"
+          ],
+          "lookback": 15,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 0, "b": "gap", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              20, 7, 18, 19], "hits": [              8, 4, 6, 9], "interaction": -0.03107769423558887, "excess": -0.026315789473684237, "tail": 0.7437404567619486 },
+          "validation": { "counts": [              43, 14, 26, 45], "hits": [              20, 5, 9, 18], "interaction": 0.16181957577306416, "excess": -0.02438385327110454, "tail": 0.3380482138196593 },
+          "replication": { "counts": [              47, 11, 36, 34], "hits": [              19, 5, 13, 14], "interaction": 0.00036345937472337386, "excess": -0.015814659197012193, "tail": 0.6622867990366991 },
+          "transfer": { "counts": [              47, 11, 29, 41], "hits": [              17, 4, 10, 18], "interaction": 0.09226256806021671, "excess": 0.015947467166979368, "tail": 0.497769212512988 }
+        },
+        {
+          "id": "r3-1-2",
+          "family": "C/O~PC/PO|trend|1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": "https://arxiv.org/abs/2405.11730v1",
+          "formula": [
+            "C",
+            "O",
+            "PC",
+            "PO"
+          ],
+          "lookback": 15,
+          "percentile": 60,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              28, 8, 8, 20], "hits": [              11, 4, 3, 9], "interaction": -0.03214285714285714, "excess": -0.01428571428571429, "tail": 0.7685854906219961 },
+          "validation": { "counts": [              44, 29, 25, 30], "hits": [              19, 13, 12, 8], "interaction": -0.22979101358411702, "excess": -0.15028416110699283, "tail": 0.9577339632316082 },
+          "replication": { "counts": [              34, 40, 28, 26], "hits": [              14, 14, 9, 14], "interaction": 0.2787976729153199, "excess": 0.11164529914529914, "tail": 0.11115866185996671 },
+          "transfer": { "counts": [              44, 30, 15, 39], "hits": [              17, 10, 4, 18], "interaction": 0.247902097902098, "excess": 0.045083122006198906, "tail": 0.1805711512928069 }
+        },
+        {
+          "id": "r4-0-1",
+          "family": "gap/upper/1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "gap", "x": 1, "b": "upper", "y": 0, "exit": "1330", "metric": "win", "direction": -1 },
+          "screen": { "counts": [              21, 18, 17, 8], "hits": [              10, 8, 9, 3], "interaction": 0.12266573295985062, "excess": 0.04807692307692307, "tail": 0.5364147925712567 },
+          "validation": { "counts": [              29, 40, 33, 26], "hits": [              13, 16, 12, 11], "interaction": -0.10771642150952498, "excess": -0.03355762102982268, "tail": 0.8391898874105893 },
+          "replication": { "counts": [              36, 47, 25, 20], "hits": [              16, 16, 11, 8], "interaction": -0.06401891252955089, "excess": -0.041791044776119446, "tail": 0.7755110102219397 },
+          "transfer": { "counts": [              47, 29, 29, 23], "hits": [              20, 7, 12, 10], "interaction": -0.2051421097961657, "excess": -0.10785953177257523, "tail": 0.9458055196173873 }
+        },
+        {
+          "id": "r4-0-2",
+          "family": "wide/trend/1330",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "trend", "x": 0, "b": "wide", "y": 1, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              22, 18, 9, 15], "hits": [              9, 9, 5, 7], "interaction": -0.17979797979797985, "excess": -0.033333333333333326, "tail": 0.8915778590923137 },
+          "validation": { "counts": [              37, 32, 27, 32], "hits": [              13, 18, 8, 13], "interaction": -0.10119494494494496, "excess": -0.078125, "tail": 0.8153835287320621 },
+          "replication": { "counts": [              37, 25, 35, 31], "hits": [              17, 6, 17, 11], "interaction": 0.08858388342259321, "excess": -0.07602783048703349, "tail": 0.42027905904200313 },
+          "transfer": { "counts": [              32, 27, 30, 39], "hits": [              10, 11, 14, 14], "interaction": -0.20259971509971503, "excess": -0.04682274247491641, "tail": 0.9398223010861259 }
+        },
+        {
+          "id": "r4-0-3",
+          "family": "hot/body/1430",
+          "repeated": false,
+          "verdict": "simple",
+          "paper": null,
+          "formula": [],
+          "lookback": 0,
+          "percentile": 0,
+          "conditions": { "a": "body", "x": 1, "b": "hot", "y": 1, "exit": "1430", "metric": "stress", "direction": 1 },
+          "screen": { "counts": [              19, 20, 15, 10], "hits": [              8, 9, 8, 5], "interaction": -0.06228070175438599, "excess": -0.020000000000000018, "tail": 0.7807604892017715 },
+          "validation": { "counts": [              32, 28, 32, 36], "hits": [              8, 11, 12, 17], "interaction": -0.04563492063492064, "excess": 0.03472222222222221, "tail": 0.7675526717751925 },
+          "replication": { "counts": [              40, 29, 27, 32], "hits": [              14, 12, 11, 8], "interaction": -0.22120051085568326, "excess": -0.10498046875, "tail": 0.9568458881826862 },
+          "transfer": { "counts": [              27, 30, 38, 33], "hits": [              9, 11, 17, 19], "interaction": 0.0950558213716109, "excess": 0.06871532223644905, "tail": 0.4433692978653017 }
+        },
+        {
+          "id": "r4-1-1",
+          "family": "C/O~C/PO|trend|1330",
+          "repeated": false,
+          "verdict": "sparse",
+          "paper": "https://arxiv.org/abs/2006.08307v1",
+          "formula": [
+            "C",
+            "O",
+            "C",
+            "PO"
+          ],
+          "lookback": 15,
+          "percentile": 65,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              38, 2, 2, 22], "hits": [              17, 2, 1, 10], "interaction": -0.5980861244019139, "excess": -0.04545454545454547, "tail": 1 },
+          "validation": { "counts": [              62, 24, 7, 35], "hits": [              26, 6, 5, 15], "interaction": -0.11635944700460832, "excess": -0.047619047619047616, "tail": 0.8211591205637585 },
+          "replication": { "counts": [              58, 20, 4, 46], "hits": [              22, 8, 1, 20], "interaction": 0.16409295352323838, "excess": 0.010540184453227908, "tail": 0.5322885036676749 },
+          "transfer": { "counts": [              56, 23, 3, 46], "hits": [              21, 9, 0, 19], "interaction": 0.39673913043478265, "excess": 0.00724637681159418, "tail": 0.2955122658058095 }
+        },
+        {
+          "id": "r4-1-2",
+          "family": "C/O~PC/PO|trend|1330",
+          "repeated": true,
+          "verdict": "repeat",
+          "paper": "https://arxiv.org/abs/2207.04930v3",
+          "formula": [
+            "C",
+            "O",
+            "PC",
+            "PO"
+          ],
+          "lookback": 15,
+          "percentile": 25,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              15, 2, 25, 22], "hits": [              7, 0, 11, 12], "interaction": 0.5721212121212123, "excess": 0.031138532729200752, "tail": 0.2837489251934652 },
+          "validation": { "counts": [              20, 10, 49, 49], "hits": [              10, 5, 21, 16], "interaction": -0.10204081632653067, "excess": -0.09088010204081631, "tail": 0.8300746904414381 },
+          "replication": { "counts": [              16, 16, 46, 50], "hits": [              7, 7, 16, 21], "interaction": 0.0721739130434782, "excess": -0.00424242424242427, "tail": 0.5153401746693802 },
+          "transfer": { "counts": [              21, 11, 38, 58], "hits": [              7, 3, 14, 25], "interaction": 0.1232194907331024, "excess": 0.024784482758620663, "tail": 0.45000041321039996 }
+        },
+        {
+          "id": "r4-1-3",
+          "family": "C/O~PO/PC|trend|1330",
+          "repeated": false,
+          "verdict": "validation",
+          "paper": "https://arxiv.org/abs/2010.01727v1",
+          "formula": [
+            "C",
+            "O",
+            "PO",
+            "PC"
+          ],
+          "lookback": 10,
+          "percentile": 65,
+          "conditions": { "a": "new", "x": 1, "b": "trend", "y": 0, "exit": "1330", "metric": "win", "direction": 1 },
+          "screen": { "counts": [              24, 18, 16, 6], "hits": [              10, 7, 8, 5], "interaction": 0.36111111111111116, "excess": 0.24242424242424243, "tail": 0.24390124075647185 },
+          "validation": { "counts": [              35, 42, 34, 17], "hits": [              20, 14, 11, 7], "interaction": 0.32633053221288505, "excess": -0.042675893886966576, "tail": 0.08127399390566523 },
+          "replication": { "counts": [              25, 57, 37, 9], "hits": [              10, 25, 13, 3], "interaction": -0.05661450924608813, "excess": -0.09090909090909094, "tail": 0.7545182668394815 },
+          "transfer": { "counts": [              32, 48, 27, 21], "hits": [              12, 17, 9, 11], "interaction": 0.2113095238095239, "excess": 0.09604046746903894, "tail": 0.21602050081011848 }
+        }
+      ]
+    }
+  ]
+}

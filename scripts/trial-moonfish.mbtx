@@ -49,26 +49,29 @@ async fn send(run : String, job : Json) -> Unit {
 }
 
 ///|
-async fn main {
-  guard @env.args() is [_, mode, archive, folder] &&
-    mode is ("--live" | "--replay" | "--live-checks" | "--replay-checks") else {
-    fail(
-      "trial-moonfish.mbtx --live|--replay|--live-checks|--replay-checks ARCHIVE RUN",
-    )
+async fn drive(
+  mode : String,
+  command : String,
+  archive : String,
+  run : String,
+) -> Json {
+  let requests = match command {
+    "audit" | "readback" => run + "/audit"
+    "scout" => run + "/scout"
+    _ => run
   }
-  let run = @fs.realpath(folder)
-  let checks = mode.has_suffix("-checks")
-  let command = if checks { "readback" } else { "explore" }
-  let requests = if checks { run + "/audit" } else { run }
+  let args = ["moonfish", command, archive, run]
+  if command is ("invent" | "audit") {
+    args.push(run + "/brief.json")
+  }
   let town = @fs.realpath(".") +
     "/_build/native/debug/build/vectie/moontown/cmd/main/main.exe"
   for _ in 0..<5 {
-    let step = @shell.Cmd(town, ["moonfish", command, archive, run]).output()
+    let step = @shell.Cmd(town, args).output()
     step.check()
     let result = @json.parse(step.stdout())
     if result is { "status": "complete", .. } {
-      println(result.stringify())
-      return
+      return result
     }
     guard result is { "round": Number(round, ..), "pending": Array(jobs), .. } &&
       mode.has_prefix("--live") &&
@@ -88,4 +91,109 @@ async fn main {
     }
   }
   fail("Unsettled study")
+}
+
+///|
+async fn collect(scout : Json, run : String, watch : String) -> Unit {
+  guard scout is { "gaps": Array(gaps), .. } &&
+    @env.get_env_var("MOONTOWN_MOONFIND_BIN") is Some(find) &&
+    find.has_prefix("/") else {
+    fail("Set MOONTOWN_MOONFIND_BIN")
+  }
+  let topics = []
+  let broader = []
+  for item in gaps {
+    if item is { "query": String(query), .. } && !query.is_blank() {
+      let topic = "q-fin:" + query
+      if !topics.contains(topic) {
+        topics.push(topic)
+      }
+      let words = query.split(" ").filter(w => !w.is_blank()).collect()
+      if words.length() > 2 {
+        let prefix = "q-fin:" + words[0].to_owned() + " " + words[1].to_owned()
+        if !broader.contains(prefix) {
+          broader.push(prefix)
+        }
+      }
+    }
+  }
+  let available = []
+  for
+    topic in topics +
+    broader +
+    [
+      "q-fin:intraday volatility", "q-fin:trading volume", "q-fin:overnight", "q-fin:intraday momentum",
+    ] {
+    if available.contains(topic) {
+      continue
+    }
+    let cached = @shell.Cmd(find, ["snapshot", watch, topic]).output()
+    let mut found = try {
+      cached.check()
+      true
+    } catch {
+      _ => false
+    }
+    if !found {
+      @async.sleep(3200)
+      let r = @shell.Cmd(find, ["watch", watch, topic]).output()
+      found = try {
+        r.check()
+        true
+      } catch {
+        _ => false
+      }
+    }
+    if found {
+      available.push(topic)
+    }
+  }
+  let packet = @shell.Cmd(find, ["brief", watch, "2024-06-01"] + available).output(
+    max_output_bytes=4194304,
+  )
+  packet.check()
+  @fs.write_file(
+    run + "/brief.json",
+    packet.stdout(),
+    create_mode=CreateNew,
+    permission=0o600,
+  )
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, mode, archive, folder, .. args] else {
+    fail("Specify mode, archive, run")
+  }
+  let run = @fs.realpath(folder)
+  match (mode, args) {
+    ("--live" | "--replay" | "--live-checks" | "--replay-checks", []) =>
+      println(
+        drive(
+          mode,
+          if mode.has_suffix("-checks") {
+            "readback"
+          } else {
+            "explore"
+          },
+          archive,
+          run,
+        ).stringify(),
+      )
+    ("--live-discovery" | "--replay-discovery" | "--collect", [watch]) => {
+      let scout = drive(mode, "scout", archive, run)
+      if !@fs.exists(run + "/brief.json") && mode != "--replay-discovery" {
+        collect(scout, run, watch)
+      }
+      if mode == "--collect" {
+        return
+      }
+      println(drive(mode, "invent", archive, run).stringify())
+      println(drive(mode, "audit", archive, run).stringify())
+    }
+    _ =>
+      fail(
+        "Use --live|--replay[-checks] ARCHIVE RUN or --live-discovery|--replay-discovery|--collect ARCHIVE RUN WATCH",
+      )
+  }
 }
