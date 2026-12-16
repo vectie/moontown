@@ -3,6 +3,7 @@ package "vectie/moontown/addons/discovery"
 
 import {
   "moonbitlang/core/json",
+  "moonbitlang/core/set",
   "vectie/moontown/town_host",
 }
 
@@ -11,9 +12,11 @@ pub fn addon() -> @town_host.Addon
 
 pub async fn command(Array[String]) -> String
 
-pub async fn independent_question(String, String, String, String, source_reply? : Bool, task_model? : String, coding? : Bool) -> @json.Json
+pub async fn independent_question(String, String, String, String, source_reply? : Bool, task_model? : String, coding? : Bool, trace_dir? : String) -> @json.Json
 
-pub async fn session_reply(String, String, String, String) -> @json.Json
+pub async fn session_reply(String, String, String, String, trace_dir? : String) -> @json.Json
+
+pub fn trace_join(@json.Json, Array[@json.Json], String, @set.Set[String]) -> @json.Json raise
 
 // Errors
 

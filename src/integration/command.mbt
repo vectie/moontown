@@ -50,6 +50,7 @@ pub async fn run(
   command : String,
   args : Array[String],
   cwd~ : String? = None,
+  extra_env~ : Map[String, String] = Map([]),
 ) -> CompletedCommand {
   @async.with_task_group(group => {
     fn redirect_output() raise {
@@ -67,6 +68,7 @@ pub async fn run(
       command,
       args,
       cwd?=cwd.map(cwd => cwd),
+      extra_env~,
       stdout=stdout.1,
       stderr=stderr.1,
     )
@@ -79,8 +81,9 @@ pub async fn run_checked(
   command : String,
   args : Array[String],
   cwd~ : String? = None,
+  extra_env~ : Map[String, String] = Map([]),
 ) -> CompletedCommand {
-  let completed = run(command, args, cwd~)
+  let completed = run(command, args, cwd~, extra_env~)
   if completed.status != 0 {
     raise CommandFailed(completed)
   }
@@ -92,8 +95,9 @@ pub async fn run_json(
   command : String,
   args : Array[String],
   cwd~ : String? = None,
+  extra_env~ : Map[String, String] = Map([]),
 ) -> Json {
-  let completed = run_checked(command, args, cwd~)
+  let completed = run_checked(command, args, cwd~, extra_env~)
   parse_json_stdout(completed)
 }
 

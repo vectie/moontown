@@ -83,13 +83,13 @@ fn attach_implementation(intent : Json, code : Json) -> Json raise {
 }
 
 ///|
-async fn implement_intent(dir : String, intent : Json) -> Json {
+fn coding_prompt(intent : Json) -> String? {
   if !(intent is { "action": "code" | "test", .. }) ||
     intent is { "reuse": true, .. } ||
     intent is { "version": _, .. } {
-    return intent
+    return None
   }
-  guard intent is Object(fields) else { fail("Missing specification") }
+  guard intent is Object(fields) else { return None }
   let spec : Map[String, Json] = Map([])
   for key in ["implementation", "split", "history", "h", "metrics", "examples"] {
     if fields.get(key) is Some(v) {
@@ -112,8 +112,54 @@ async fn implement_intent(dir : String, intent : Json) -> Json {
   let prompt = "你是 MoonBit 编码员。无工具，仅处理指定的算法数据。" +
     contract +
     Json::object(spec).stringify()
-  let (_, code) = study_cached_reply(dir, "implement-" + sha(prompt), prompt)
+  Some(prompt)
+}
+
+///|
+async fn implement_intent(dir : String, intent : Json) -> Json {
+  guard coding_prompt(intent) is Some(prompt) else { return intent }
+  let path = dir + "/implement-" + sha(prompt)
+  if terminal_code_failure(path) {
+    raise ImplementationDeclined(
+      "两次编码请求均已结束且未返回实现，保留原方案",
+    )
+  }
+  let (_, code) = study_cached_reply(dir, "implement-" + sha(prompt), prompt) catch {
+    error if error.to_string().contains("MoonClaw failed study-") => {
+      if terminal_code_failure(path) {
+        raise ImplementationDeclined(
+          "两次编码请求均已结束且未返回实现，保留原方案",
+        )
+      }
+      raise error
+    }
+    e => raise e
+  }
   attach_implementation(intent, code) catch {
     _ => raise ImplementationDeclined("编码回复缺少指定的实现字段")
   }
+}
+
+///|
+/// Preserve the actual research response if both coding runs explicitly
+/// failed. A missing, still running or mismatched job must stay unresolved.
+async fn terminal_code_failure(path : String) -> Bool {
+  for suffix in ["", "-retry"] {
+    let folder = path + suffix
+    let index = folder +
+      "/store/.moonsuite/products/moonclaw/jobs/index/runs.json"
+    if !@fs.exists(index) ||
+      !@fs.exists(folder + "/packet.json") ||
+      @fs.exists(folder + "/answer.json") {
+      return false
+    }
+    guard read_daily(folder + "/packet.json") is { "packet_id": String(id), .. } &&
+      read_daily(index)
+      is { "runs": [{ "id": String(actual), "status": "Failed", .. }], .. } &&
+      !id.is_blank() &&
+      actual == "run-oneoff-" + id else {
+      return false
+    }
+  }
+  true
 }

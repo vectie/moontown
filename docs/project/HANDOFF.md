@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Question continuity and evolution trials](evolution-lab.md)
+
+Count native MoonClaw exchanges separately from committed Town turns. A valid research reply can outlive two failed coding jobs. With the station stopped, `moonfish station recover-answers ROOT` reconciles the original turn as unexecuted only after checking both terminal job IDs and the exact request, reply and intent. An uncertain run stays pending. Never clear a session or replay an upstream 401 to close that gap.
+
+The lab is an optional native command. Freeze unseen problems before the trial, keep the seed and keys out of every worker home, and preserve failed attempts. A missing MoonGate price means unknown. The local MoonFort backend may leave limits unverified. Degraded mode requires the exact reviewed checker digest. Do not infer a production approval, a model release or a cluster lease from an offline fixture.
+
 ## 2026-12-16 · [Phase 28 resident sessions](phase28-research-sessions.md)
 
 Install MoonClaw's `cmd/research_session` as `bin/session` beside the daily station binaries. The installed job uses its own copies. Keep the one-off binary for separate coding and review tasks. A completed model reply can precede the experiment and Book receipt. Reuse the frozen request on restart. Count local completed exchanges separately from inherited context and unfinished actions with `moonfish station sessions ROOT`.

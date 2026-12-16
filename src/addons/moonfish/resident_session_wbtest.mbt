@@ -222,3 +222,79 @@ async test "an implementation PASS is not a measurement or a reason to repeat a 
   assert_true(read_daily(dir + "/declined.json") is { "status": "not_run", .. })
   assert_eq(resume_decline(root, job).status, "blocked")
 }
+
+///|
+async test "failed code attempts preserve a valid author reply but incomplete runs never count" {
+  let root = @fs.tmpdir(prefix="two-failures")
+  defer @fs.rmdir(root, recursive=true)
+  let dir = root + "/commons/job"
+  let job = {
+    ..initial_life("B"),
+    status: "blocked",
+    folder: "job",
+    serial: 9,
+    failures: 3,
+  }
+  let work = dir + "/implement-plan"
+  daily_dir(dir)
+  persist(dir + "/session-reply.json", "{}")
+  persist(dir + "/intent.json", "{}")
+  for suffix in ["", "-retry"] {
+    let base = work + suffix
+    let folder = base + "/store/.moonsuite/products/moonclaw/jobs/index"
+    daily_dir(folder)
+    persist(
+      base + "/packet.json",
+      ({ "packet_id": "p" + suffix } : Json).stringify(),
+    )
+    assert_false(terminal_code_failure(work))
+    assert_eq(resume_decline(root, job).status, "blocked")
+    persist(
+      folder + "/runs.json",
+      (
+        { "runs": [{ "status": "Failed", "id": "run-oneoff-p" + suffix }] } :
+        Json).stringify(),
+    )
+  }
+  assert_true(terminal_code_failure(work))
+  assert_eq(resume_decline(root, job).status, "working")
+  persist(work + "/answer.json", "{}")
+  assert_false(terminal_code_failure(work))
+}
+
+///|
+async test "public group notices reuse the decision without exporting private thread data" {
+  let root = @fs.tmpdir(prefix="circle-public")
+  defer @fs.rmdir(root, recursive=true)
+  assert_true(circle_context(root, "B") is Null)
+  daily_dir(root + "/circles")
+  persist(
+    root + "/circles/pool.json",
+    "{\"participants\":[\"B\"],\"credits\":2}",
+  )
+  assert_true(circle_context(root, "C") is Null)
+  let context : Json = { "thread": { "circles": circle_context(root, "B") } }
+  let event : Json = { "public": { "by": "B", "id": "abc" } }
+  let answer : Json = {
+    "thread": {
+      "judgment": "PRIVATE",
+      "circle": {
+        "share": true,
+        "action": "form",
+        "group": "test",
+        "text": "public",
+        "extra": "PRIVATE",
+      },
+    },
+  }
+  offer_circle(root, "B", context, answer, Json::null())
+  assert_false(@fs.exists(root + "/circles/outbox"))
+  offer_circle(root, "B", context, answer, event)
+  offer_circle(root, "B", context, answer, event)
+  let item = read_daily(root + "/circles/outbox/B-" + sha("abc") + ".json")
+  assert_true(
+    item is { "action": "form", "text": "public", "evidence": "abc", .. },
+  )
+  assert_false(item.stringify().contains("PRIVATE"))
+  assert_false(public_action(answer).stringify().contains("circle"))
+}

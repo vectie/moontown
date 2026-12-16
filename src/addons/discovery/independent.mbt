@@ -21,6 +21,7 @@ pub async fn independent_question(
   source_reply~ : Bool = false,
   task_model? : String,
   coding~ : Bool = false,
+  trace_dir? : String,
 ) -> Json {
   guard configured_gateway(home) is Some(default_gate) else {
     fail("Configure a MoonGate model in the discovery home")
@@ -127,6 +128,7 @@ pub async fn independent_question(
     home=workspace,
     cwd=workspace,
     store_home=store,
+    trace_dir?,
   )
   let run = "run-oneoff-" + key
   guard receipt.packet_id == key && receipt.run_id == run else {

@@ -17,6 +17,7 @@ pub async fn session_reply(
   bin : String,
   workspace : String,
   request : String,
+  trace_dir? : String,
 ) -> Json {
   let text = @fs.read_file(request).text()
   let key = digest(text)
@@ -46,7 +47,11 @@ pub async fn session_reply(
       write(binding, ToJson::to_json(gate).stringify())
     }
     bind_gateway(gate, workspace)
-    ignore(@integration.run_checked(bin, [workspace, request]))
+    let extra_env : Map[String, String] = Map([])
+    if trace_dir is Some(dir) {
+      extra_env["MOONCLAW_TRACE_DIR"] = dir
+    }
+    ignore(@integration.run_checked(bin, [workspace, request], extra_env~))
   }
   let output = @json.parse(@fs.read_file(receipt).text())
   guard output

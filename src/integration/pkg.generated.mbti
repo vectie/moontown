@@ -9,11 +9,11 @@ import {
 // Values
 pub fn render_command(String, Array[String]) -> String
 
-pub async fn run(String, Array[String], cwd? : String?) -> CompletedCommand
+pub async fn run(String, Array[String], cwd? : String?, extra_env? : Map[String, String]) -> CompletedCommand
 
-pub async fn run_checked(String, Array[String], cwd? : String?) -> CompletedCommand
+pub async fn run_checked(String, Array[String], cwd? : String?, extra_env? : Map[String, String]) -> CompletedCommand
 
-pub async fn run_json(String, Array[String], cwd? : String?) -> @json.Json
+pub async fn run_json(String, Array[String], cwd? : String?, extra_env? : Map[String, String]) -> @json.Json
 
 // Errors
 #derive(@json.ToJson)

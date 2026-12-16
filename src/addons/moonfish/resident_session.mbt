@@ -303,6 +303,10 @@ async fn thread_context(
     },
     "review": unread_review(h.root, s.name, s.day, state),
   }
+  let board = circle_context(h.root, s.name) catch { _ => Json::null() }
+  if board is Object(_) && fields.get("thread") is Some(Object(frame)) {
+    frame["circles"] = board
+  }
   if s.reason == "case_reply" &&
     delivery is { "id": String(event), .. } &&
     fields.get("board") is Some(Array(board)) &&
@@ -387,6 +391,12 @@ async fn resume_decline(root : String, state : Life) -> Life {
   for item in @fs.readdir(dir) {
     let job = dir + "/" + item
     if item.has_prefix("implement-") &&
+      !item.has_suffix("-retry") &&
+      @fs.exists(dir + "/intent.json") &&
+      terminal_code_failure(job) {
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
+    if item.has_prefix("implement-") &&
       @fs.exists(job + "/answer.json") &&
       @fs.exists(job + "/response.sha") &&
       sha(read_daily(job + "/answer.json").stringify()) ==
@@ -395,4 +405,84 @@ async fn resume_decline(root : String, state : Life) -> Life {
     }
   }
   state
+}
+
+///|
+/// Reconcile offline under the same lock as the station. No inference, budget
+/// reservation, public post, measurement or forecast is permitted here.
+async fn recover_station(root : String) -> Json {
+  let lock = @fs.open(
+    root + "/commons/turn.lock",
+    mode=ReadWrite,
+    create_mode=OpenOrCreate,
+  )
+  defer lock.close()
+  guard lock.try_lock(Exclusive) else { fail("Station still active") }
+  let done = []
+  let rows = open_history(root)
+  for i, who in research_residents {
+    let s = read_life(root, who)
+    if s.status != "blocked" || s.folder == "" {
+      continue
+    }
+    let work = root + "/commons/" + s.folder
+    if !@fs.exists(work + "/session-reply.json") ||
+      !@fs.exists(work + "/intent.json") ||
+      @fs.exists(work + "/" + who + ".json") {
+      continue
+    }
+    let intent = read_daily(work + "/intent.json")
+    guard coding_prompt(intent) is Some(prompt) &&
+      terminal_code_failure(work + "/implement-" + sha(prompt)) else {
+      continue
+    }
+    let home = thread_home(root, who)
+    let reply = read_daily(work + "/session-reply.json")
+    let key = sha(@fs.read_file(work + "/session-request.json").text())
+    let context = read_daily(work + "/context.json")
+    guard reply
+      is {
+        "request": String(id),
+        "action_id": String(folder),
+        "text": String(text),
+        ..
+      } &&
+      id == key &&
+      folder == s.folder &&
+      read_daily(home + "/turns/" + key + ".json") == reply &&
+      @json.parse(json_envelope(text)) == intent &&
+      valid_intent(intent, context) &&
+      intent is { "wake": wake, .. } &&
+      s.seen <= rows.length() else {
+      fail("Unsettled decision")
+    }
+    let record = work + "/lifecycle.json"
+    if !@fs.exists(record) {
+      let before = visible_history(root, who, rows[:s.seen].to_owned())
+      ignore(
+        unexecuted(
+          work, intent, "两次编码请求均已结束且未返回实现，保留原方案",
+        ),
+      )
+      finish_thread(root, i, s, context, intent, Json::null())
+      let next = finish_interest(
+        s,
+        @json.from_json(wake),
+        public_action(intent),
+        Json::null(),
+        before,
+        minute_now(),
+      )
+      persist(record, ToJson::to_json(next).stringify())
+    }
+    let updated : Life = @json.from_json(read_daily(record))
+    guard updated.name == who &&
+      updated.folder == s.folder &&
+      updated.serial == s.serial else {
+      fail("Wrong saved life")
+    }
+    save_life(root, updated)
+    done.push(who)
+  }
+  { "recovered": done, "status": "not_run" }
 }

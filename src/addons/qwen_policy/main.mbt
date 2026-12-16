@@ -1,6 +1,7 @@
 ///|
 async fn main {
   match @env.args() {
+    [_, "pilot", file] => println(pilot(read_json(file)).stringify())
     [_, "plan", file, out] => {
       let study : Study = @json.from_json(read_json(file))
       let q = plan(study, sha(@fs.read_file(file).text()))

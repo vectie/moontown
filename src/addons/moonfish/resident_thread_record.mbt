@@ -299,6 +299,9 @@ async fn finish_thread(
       note.stringify()
     remember_paper(study_book(root, i), memory, id, proof, page)
   }
+  offer_circle(root, s.name, public, choice, published) catch {
+    error => resident_write(dir + "/circle-error.txt", error.to_string())
+  }
   let heads = after.heads.copy()
   heads[after.active] = {
     ..head,

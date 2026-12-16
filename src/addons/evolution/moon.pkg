@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/core/json",
+  "moonbitlang/x/crypto",
+  "vectie/moontown/integration",
+  "vectie/moontown/addons/discovery",
+  "vectie/moontown/experiment",
+}
+
+supported_targets = "native"

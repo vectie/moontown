@@ -89,3 +89,32 @@ test "token probabilities must be complete and attached to prompt tokens" {
   ignore(top.pop())
   assert_true((Some(parse_output(q, example(top))) catch { _ => None }) is None)
 }
+
+///|
+test "local pilot excludes training cases from evaluation and does not infer from labels" {
+  let prompt : Menu = {
+    id: "q",
+    kind: "discover",
+    series: "a",
+    held: false,
+    material: sha("q"),
+    features: Array::makei(4, _ => Array::make(6, 0.0)),
+    targets: [true, false, false, false],
+  }
+  let other = { ..prompt, id: "r", held: true, material: sha("r"), }
+  let (_, a) = local_pass("key", [prompt, other])
+  let (_, b) = local_pass("key", [
+    prompt,
+    { ..other, targets: [false, false, true, false], },
+  ])
+  assert_eq(ToJson::to_json(a), ToJson::to_json(b))
+  assert_true(
+    (Some(local_pass("key", [prompt, { ..other, material: prompt.material, }])) catch {
+      _ => None
+    })
+    is None,
+  )
+  assert_true(
+    (Some(pilot({ "permit": { "train": false } })) catch { _ => None }) is None,
+  )
+}

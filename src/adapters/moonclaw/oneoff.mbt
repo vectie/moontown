@@ -17,10 +17,15 @@ pub async fn start_oneoff(
   home~ : String,
   cwd~ : String,
   store_home~ : String,
+  trace_dir? : String,
 ) -> OneoffReceipt {
   let (command, args) = moonclaw_runtime_invocation(moonclaw_root, [
     "proposal", "oneoff", packet_path, "--json", "--home", home, "--cwd", cwd, "--store-home",
     store_home,
   ])
-  @json.from_json(@integration.run_json(command, args))
+  let extra_env : Map[String, String] = Map([])
+  if trace_dir is Some(dir) {
+    extra_env["MOONCLAW_TRACE_DIR"] = dir
+  }
+  @json.from_json(@integration.run_json(command, args, extra_env~))
 }

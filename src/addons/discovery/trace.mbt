@@ -1,7 +1,7 @@
 ///|
 /// One transport, two independent observations. No fallback to chronology,
 /// provider order or session identity. Keep prices, user IDs and headers out.
-fn trace_join(
+pub fn trace_join(
   claw : Json,
   logs : Array[Json],
   expected : String,

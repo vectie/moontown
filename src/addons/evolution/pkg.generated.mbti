@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/addons/evolution"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn command(Array[String]) -> @json.Json
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
