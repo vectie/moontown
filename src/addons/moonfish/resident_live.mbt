@@ -82,7 +82,16 @@ async fn wake_context(
 ) -> Json {
   let path = dir + "/context.json"
   if @fs.exists(path) {
-    return read_daily(path)
+    let stored = read_daily(path)
+    let revocations = h.root + "/commons/withdrawals.json"
+    if @fs.exists(revocations) && !@fs.exists(dir + "/" + s.name + ".json") {
+      let ids : Array[String] = @json.from_json(read_daily(revocations))
+      let frozen = stored.stringify()
+      guard !ids.any(id => frozen.contains(Json::string(id).stringify())) else {
+        fail("Previously visible material was withdrawn")
+      }
+    }
+    return stored
   }
   let notice : Json = {
     "reason": s.reason,
@@ -94,7 +103,12 @@ async fn wake_context(
   } else if s.reason is ("browse" | "read") {
     reading_context(s, before, notice, daily_clock().0)
   } else if s.reason
-    is ("explore" | "exchange" | "inquiry" | "followup" | "provenance") {
+    is ("explore"
+    | "exchange"
+    | "inquiry"
+    | "followup"
+    | "provenance"
+    | "case_reply") {
     let shared : Json = {
       "today": daily_clock().0,
       "last_close": s.day,
@@ -124,7 +138,7 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
   guard s.seen >= 0 && s.seen <= h.log.length() else {
     fail("Journal shortened")
   }
-  let before = h.log[:s.seen].to_owned()
+  let before = visible_history(h.root, s.name, h.log[:s.seen].to_owned())
   let public = wake_context(h, dir, s, before)
   let author = open_choose(h.root, dir, i, public, before)
   let choice = public_action(author)
@@ -152,7 +166,7 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
         choice,
         before,
         tape,
-        watch_log=Some(h.log),
+        watch_log=Some(visible_history(h.root, s.name, h.log)),
       )
       publish_wake(h, published)
     } else {
@@ -181,15 +195,25 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
   let day = if h.day == "" { state.day } else { h.day }
   guard day != "" else { return state }
   let pending = thread_wake(h, state)
-  let s = if pending is Some(_) {
+  let visible = visible_history(h.root, state.name, h.log)
+  let inbox = if pending is Some(_) || state.seen >= visible.length() {
+    None
+  } else {
+    threads(h.root, state.name).inbox
+  }
+  let eligible = trigger_view(visible, state, inbox)
+  let s = if pending is Some("case_reply" | "case_update") &&
+    threads(h.root, state.name).inbox is Some({ queued: [item, ..], .. }) {
+    focus_delivery(state, visible, item)
+  } else if pending is Some(_) {
     state
   } else {
-    ready_interest(state, h.log, day, now, h.updates)
+    ready_interest(state, eligible, day, now, h.updates)
   }
   let trigger = if pending is Some(_) {
     pending
   } else {
-    match wake_reason(s, h.log, day, now) {
+    match wake_reason(s, eligible, day, now) {
       Some("arrival") => Some("scout")
       Some(r) => Some(r)
       None if h.day == "" => browse_reason(s, now)
@@ -202,7 +226,7 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
               None =>
                 match browse_reason(s, now) {
                   Some(r) => Some(r)
-                  None => initiative(s, h.log, now)
+                  None => initiative(s, eligible, now)
                 }
             }
         }
@@ -214,7 +238,7 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
     !(reason == "resume" && s.reason is ("browse" | "read")) {
     return state
   }
-  if quiet_once(s, reason, h.log) is Some(hash) {
+  if quiet_once(s, reason, visible) is Some(hash) {
     let delayed = {
       ..s,
       held: hash,

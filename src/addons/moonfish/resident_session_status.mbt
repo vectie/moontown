@@ -22,6 +22,10 @@ fn local_exchanges(events : Array[Json], inherited : Int32) -> Int32 {
 async fn session_status(root : String) -> Json {
   let rows : Array[Json] = []
   let mut longest = 0
+  let mut exchanges = 0
+  let mut longest_native = 0
+  let mut context = 0
+  let mut unavailable = 0
   let mut count = 0
   let mut forks = 0
   let mut turns = 0
@@ -33,6 +37,26 @@ async fn session_status(root : String) -> Json {
         "/.moonsuite/products/moonclaw/conversations/" +
         id +
         ".json"
+      if !@fs.exists(file) && head.receipt is Some(_) {
+        ignore(book_question(root, name, head))
+        unavailable += 1
+        turns += head.turns
+        count += 1
+        if head.origin != "" {
+          forks += 1
+        }
+        longest = longest.max(head.turns)
+        chats.push({
+          "id": id,
+          "turns": head.turns,
+          "inherited": head.inherited,
+          "parent": head.origin,
+          "next": head.next,
+          "model_replies": Json::null(),
+          "archived": true,
+        })
+        continue
+      }
       guard read_daily(file)
         is { "id": String(key), "events": Array(events), .. } &&
         key == id else {
@@ -42,6 +66,9 @@ async fn session_status(root : String) -> Json {
       guard actual >= head.turns else {
         fail("Native history shorter than committed journal")
       }
+      exchanges += actual
+      longest_native = longest_native.max(actual)
+      context = context.max(actual + head.inherited)
       longest = longest.max(head.turns)
       turns += head.turns
       count += 1
@@ -62,6 +89,10 @@ async fn session_status(root : String) -> Json {
   {
     "residents": rows,
     "longest": longest,
+    "native_exchanges": exchanges,
+    "longest_native": longest_native,
+    "longest_with_parent": context,
+    "archived": unavailable,
     "count": count,
     "forks": forks,
     "turns": turns,

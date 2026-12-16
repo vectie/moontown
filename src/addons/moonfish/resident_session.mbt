@@ -12,6 +12,9 @@ priv struct ResearchHead {
   next : String
   question : String
   judgment : String
+  question_id : String?
+  receipt : String?
+  watch : Array[String]?
 }
 
 ///|
@@ -20,6 +23,7 @@ priv struct Threads {
   active : String
   last : String
   review_day : String
+  inbox : Inbox?
   inputs_seen : String?
   heads : Map[String, ResearchHead]
   anchors : Map[String, String]
@@ -31,6 +35,7 @@ fn no_threads() -> Threads {
     active: "",
     last: "",
     review_day: "",
+    inbox: None,
     inputs_seen: None,
     heads: Map([]),
     anchors: Map([]),
@@ -137,6 +142,13 @@ async fn thread_wake(h : Habitat, s : Life) -> String? {
     return None
   }
   let state = threads(h.root, s.name)
+  let inbox = collect_inbox(h, s, state)
+  if inbox.queued is [first, ..] {
+    if first.notice is Some(_) {
+      return Some("case_update")
+    }
+    return Some("case_reply")
+  }
   if pending_inquiry(state) {
     return Some("followup")
   }
@@ -158,7 +170,8 @@ async fn thread_wake(h : Habitat, s : Life) -> String? {
 ///|
 let thread_contract : String =
   #|这是你自己的连续研究会话，每次自主决定下一步。无需凑轮数或选题。最新请求中的规则、可见条目和工具优先。shared.thread 中 result 是上次行动回执，review 是你当日新收到的提名复核，previous 是先前判断。inputs 由两次调度回执反查，raw_sha256 相同表示原始行情、日期和股票池同源，不能推出公式、筛选后样本或结果相同。对比预期和证据，寻找反例或更好的解释。未验证的设想、论文标题、他人的判断都不能当成实测结论。拒绝一份预测不等于已经找到原因。不得改写冻结的预测。
-  #|在原 JSON 另加私有 thread 对象 {"judgment":"你目前具体的判断或不确定之处","next":"follow|fork|new|return|wait|close","question":"下一步要回答的具体问题"}。follow 收到本次结果后立即在原会话追问，fork 从这里继承上下文另开一个不同问题，new 另起独立问题，return 回到本分支的父问题。以上四种均须自己提出问题。同一问题有需要独立检验的竞争解释时可以分叉，子问题的结论可通过 return 送回父问题。若需等待新资料选 wait 并设置 wake，结束选 close。没有新问题或新证据就等待，避免重复换词。当你确实因本次新证据修正前次判断时，在 thread 内另加 revision 对象 {"evidence":"result.id 或 review.experiment 的原值","why":"具体哪条证据推翻了此前判断的哪部分"}。遵守当前 action 和 wake 格式，研究内容只在个人会话保留。行动对外发布的字段不得含私人笔记或会话标识。
+  #|在原 JSON 另加私有 thread 对象 {"judgment":"你目前具体的判断或不确定之处","next":"follow|fork|new|return|wait|close","question":"下一步要回答的具体问题"}。follow 收到本次结果后立即在原会话追问，fork 从这里继承上下文另开一个不同问题，new 另起独立问题，return 回到本分支的父问题。以上四种均须自己提出问题。同一问题有需要独立检验的竞争解释时可以分叉，子问题的结论可通过 return 送回父问题。若需等待新资料选 wait 并设置 wake，结束选 close。没有新问题或新证据就等待，避免重复换词。当你确实因本次新证据修正前次判断时，在 thread 内另加 revision 对象 {"evidence":"result.id、带 observed 的 delivery.id 或 review.experiment 的原值","why":"具体哪条证据推翻了此前判断的哪部分"}。遵守当前 action 和 wake 格式，研究内容只在个人会话保留。行动对外发布的字段不得含私人笔记或会话标识。
+  #|record 是此问题上次在自己 Book 中的记录，delivery 是指向本问题的迟到证据。可据实维持、修正、重开或终止。可在 thread 中填 rival（竞争解释）、stop（停止原因），或用 merge_with 引用 parked 中确实需要合并的本人问题 id 并用 merge_reason 说明理由。
 
 ///|
 fn thread_result(log : Array[Json], who : String, anchor : String) -> Json {
@@ -189,7 +202,45 @@ async fn thread_context(
   guard shared is Object(fields) else { fail("Missing wake context") }
   let state = threads(h.root, s.name)
   let active = agenda_for(s, log).active
-  let (mode, base) = thread_route(state, active, s.reason == "followup")
+  let (requested, selected) = thread_route(
+    state,
+    active,
+    s.reason == "followup",
+  )
+  let reopening = if s.reason is ("case_reply" | "case_update") &&
+    state.anchors.get(active) is Some(id) {
+    state.heads.get(id)
+  } else {
+    None
+  }
+  let base = if reopening is Some(_) { reopening } else { selected }
+  let mode = if base is Some(old) && !available_history(h.root, s.name, old) {
+    "open"
+  } else {
+    requested
+  }
+  let previous_case = if base is Some(old) {
+    book_question(h.root, s.name, old)
+  } else {
+    Json::null()
+  }
+  let delivery = if s.reason is ("case_reply" | "case_update") &&
+    state.inbox is Some({ queued: [first, ..], .. }) &&
+    first.anchor == active {
+    if first.notice is Some(note) {
+      note
+    } else {
+      guard first.offset >= 0 &&
+        first.offset < log.length() &&
+        log[first.offset] is { "public": { "id": String(id), .. } as card, .. } &&
+        id == first.event else {
+        fail("Public reply withdrawn")
+      }
+      exchange_card(card)
+    }
+  } else {
+    Json::null()
+  }
   let head = state.heads.get(state.active)
   let question = if s.reason == "followup" && head is Some(last) {
     last.question
@@ -210,8 +261,25 @@ async fn thread_context(
     Json::null()
   }
   let problem = h.root + "/commons/" + state.last + "/declined.json"
-  let declined = state.last != "" && @fs.exists(problem)
+  let declined = state.last != "" &&
+    base is Some(last) &&
+    last.conversation == state.active &&
+    @fs.exists(problem)
+  let prior = if base is Some(old) { old.request } else { "" }
+  let cases : Array[Json] = []
+  for _, other in state.heads {
+    if other.request != prior &&
+      other.next == "wait" &&
+      other.question_id is Some(key) &&
+      cases.length() < 6 {
+      cases.push({ "id": key, "question": other.question })
+    }
+  }
   fields["thread"] = {
+    "record": previous_case,
+    "parent_request": prior,
+    "delivery": delivery,
+    "parked": Json::array(cases),
     "execution": if declined {
       read_daily(problem)
     } else {
@@ -234,6 +302,14 @@ async fn thread_context(
       thread_result(log, s.name, anchor)
     },
     "review": unread_review(h.root, s.name, s.day, state),
+  }
+  if s.reason == "case_reply" &&
+    delivery is { "id": String(event), .. } &&
+    fields.get("board") is Some(Array(board)) &&
+    !board.any(v => v is { "id": String(id), .. } && id == event) {
+    let next = board.copy()
+    next.push(delivery)
+    fields["board"] = Json::array(next)
   }
   if !fields.contains("active") {
     fields["active"] = Json::string(active)
@@ -262,13 +338,13 @@ async fn session_choice(
     )
     guard read_daily(dir + "/roles.json") is { "emergence": String(model), .. } &&
       public is { "thread": { "mode": String(operation), .. }, .. } &&
-      mode == operation else {
+      (mode == operation || operation == "open") else {
       fail("Changed research thread")
     }
     let packet : Json = {
       "action_id": dir.split("/").last().unwrap().to_owned(),
-      "mode": mode,
-      "previous": if base is Some(head) {
+      "mode": operation,
+      "previous": if operation != "open" && base is Some(head) {
         head.request
       } else {
         ""

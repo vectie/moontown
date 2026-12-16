@@ -35,6 +35,17 @@ fn thread_revision(data : Json, thread : Json) -> Json {
     } &&
     id == citation {
     result
+  } else if data
+    is {
+      "delivery": {
+        "id": String(id),
+        "observed": { "audit": _, "result": _, .. },
+        ..
+      } as evidence,
+      ..
+    } &&
+    id == citation {
+    evidence
   } else if review
     is { "experiment": String(id), "review": { "reviewed": true, .. }, .. } &&
     id == citation {
@@ -137,7 +148,19 @@ fn record_turn(
       fail("Invalid new thread")
     }
   }
+  let question_id = if mode == "resume" {
+    state.heads[id].question_id.unwrap_or(id)
+  } else {
+    id
+  }
   let head : ResearchHead = {
+    question_id: Some(question_id),
+    receipt: None,
+    watch: if choice is { "wake": { "on": values, .. }, .. } {
+      Some(@json.from_json(values))
+    } else {
+      None
+    },
     conversation: id,
     request: key,
     turns,
@@ -161,6 +184,7 @@ fn record_turn(
     heads,
     anchors,
     inputs_seen: state.inputs_seen,
+    inbox: state.inbox,
   }
 }
 
@@ -204,7 +228,18 @@ async fn finish_thread(
   } else {
     advanced
   }
-  let head = after.heads[after.active]
+  let raw_head = after.heads[after.active]
+  let head = if data
+    is { "record": { "id": String(stable), .. }, "mode": "open", .. } {
+    { ..raw_head, question_id: Some(stable), }
+  } else {
+    raw_head
+  }
+  let accepted = if data is { "delivery": { "id": String(delivery), .. }, .. } {
+    delivered(after.inbox, delivery)
+  } else {
+    after.inbox
+  }
   let thought = if choice is { "thread": value, .. } {
     value
   } else {
@@ -214,6 +249,7 @@ async fn finish_thread(
   let action = if choice is { "action": String(a), .. } { a } else { "" }
   let note : Json = {
     "head": ToJson::to_json(head),
+    "case": question_note(s, head, choice, data, before),
     "day": s.day,
     "resident": s.name,
     "folder": s.folder,
@@ -263,8 +299,37 @@ async fn finish_thread(
       note.stringify()
     remember_paper(study_book(root, i), memory, id, proof, page)
   }
+  let heads = after.heads.copy()
+  heads[after.active] = {
+    ..head,
+    receipt: if head.judgment != "" {
+      Some(sha(note.stringify()))
+    } else {
+      None
+    },
+  }
+  let anchors = after.anchors.copy()
+  if data is { "record": { "id": String(stable), .. }, "mode": "open", .. } {
+    for anchor, conv in after.anchors {
+      if before.heads.get(conv) is Some(old) &&
+        old.question_id.unwrap_or(conv) == stable {
+        anchors[anchor] = after.active
+      }
+    }
+  }
+  if note is { "case": { "merge": { "request": String(merged), .. }, .. }, .. } {
+    for anchor, conv in after.anchors {
+      if before.heads.get(conv) is Some(h) &&
+        h.request == merged &&
+        conv != after.active {
+        anchors[anchor] = after.active
+        heads[conv] = { ..h, next: "close", }
+      }
+    }
+  }
+  let completed = { ..after, heads, anchors, inbox: accepted, }
   resident_write(
     thread_home(root, s.name) + "/index.json",
-    ToJson::to_json(after).stringify(),
+    ToJson::to_json(completed).stringify(),
   )
 }
