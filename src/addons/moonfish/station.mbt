@@ -204,6 +204,22 @@ fn station_changes(previous : Json, now : Json) -> Array[Json] raise {
 }
 
 ///|
+/// Once resident screening is live, keep the old simulator as a benchmark.
+/// Its unvalidated list must not create a second source of phone alerts.
+fn verified_slate(slate : Json) -> Json raise {
+  guard slate is { "day": day, "active": Object(rows), "status": state, .. } else {
+    fail("Missing slate")
+  }
+  let active = Map([])
+  for symbol, record in rows {
+    if record is { "verified": true, .. } {
+      active[symbol] = record
+    }
+  }
+  { "day": day, "active": Json::object(active), "status": state }
+}
+
+///|
 async fn station_publish(root : String, key : String, now : Json) -> Int32 {
   let bus = configured("MOONTOWN_CHANNEL")
   let path = root + "/watch.json"
@@ -417,7 +433,15 @@ async fn station_tick(root : String) -> Json {
   } else {
     next
   }
-  let count = station_publish(root, key, shown)
+  let count = station_publish(
+    root,
+    key,
+    if @fs.exists(close_directory(root, day) + "/coverage.json") {
+      verified_slate(shown)
+    } else {
+      shown
+    },
+  )
   {
     "status": "reviewed",
     "day": day,

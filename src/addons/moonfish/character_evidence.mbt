@@ -81,10 +81,18 @@ fn character_terms(plan : Json) -> Map[String, String] raise {
     fail("Missing formula")
   }
   let refs : Map[String, String] = Map([])
+  if plan is { "amount_unit": "CNY", .. } {
+    refs["amount"] = "amount:CNY"
+  }
   if plan is { "cross": Array(columns), .. } {
     for column in columns {
       guard column is [String(key), op, source, lag] else { fail("Bad alias") }
-      refs[key] = sha(([op, source, lag] : Json).stringify())
+      let input = if source is "amount" && refs.contains("amount") {
+        Json::string(refs["amount"])
+      } else {
+        source
+      }
+      refs[key] = sha(([op, input, lag] : Json).stringify())
     }
   }
   for step in program {

@@ -102,6 +102,11 @@ async fn implement_intent(dir : String, intent : Json) -> Json {
     "仅返回 JSON 对象，唯一键 moonbit 为严格符合规格的源码。不要更改样例，不要为样例硬编码。"
   } else {
     open_methods +
+    (if intent is { "amount_unit": "CNY", .. } {
+      "成交额 amount 已为元，成交量 v 为股，价格为元。无需缩放。"
+    } else {
+      "成交额 amount 原始单位为万元，成交量 v 为股，价格为元。"
+    }) +
     "仅编写此研究指定的公式。只返回 JSON 对象 program 和 cross 两个键。"
   }
   let prompt = "你是 MoonBit 编码员。无工具，仅处理指定的算法数据。" +

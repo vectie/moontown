@@ -2,7 +2,7 @@
 /// The public definition is also the exact field set inherited by a peer.
 /// Do not let an unrelated formula or a second source override that choice.
 let method_fields : Array[String] = [
-  "history", "h", "moonbit", "examples", "program", "cross",
+  "history", "h", "moonbit", "examples", "program", "cross", "amount_unit",
 ]
 
 ///|

@@ -35,20 +35,28 @@ async fn read_life(root : String, name : String) -> Life {
 async fn reserve_wake(h : Habitat, s : Life) -> Bool {
   h.writes.acquire()
   defer h.writes.release()
+  guard charge_decision(h, s.folder) else { return false }
+  save_life(h.root, s)
+  true
+}
+
+///|
+/// Called while holding writes. A daily nomination has its own immutable
+/// key, never a second copy of the resident's ordinary research cursor.
+async fn charge_decision(h : Habitat, key : String) -> Bool {
   let ledger = h.root + "/commons/live/budget-" + daily_clock().0 + ".json"
   let used : Array[String] = if @fs.exists(ledger) {
     @json.from_json(read_daily(ledger))
   } else {
     []
   }
-  if !used.contains(s.folder) {
+  if !used.contains(key) {
     if used.length() >= h.limit {
       return false
     }
-    used.push(s.folder)
+    used.push(key)
     resident_write(ledger, ToJson::to_json(used).stringify())
   }
-  save_life(h.root, s)
   true
 }
 
@@ -251,29 +259,45 @@ async fn live_tick(h : Habitat, i : Int32, state : Life) -> Life {
 ///|
 /// Publish a reconciled close once. A restart after midnight can still
 /// study its frozen tape but cannot manufacture a new forward observation.
-async fn refresh_close(h : Habitat) -> Unit {
+async fn refresh_close(h : Habitat, fresh : NominationDay?) -> Unit {
   let (today, minutes) = daily_clock()
   // The close cannot change until the next publication window. Avoid
   // parsing the entire research index while the resident loops are idle.
-  if h.day == today || (h.day != "" && minutes < 1150) {
+  if h.day == today {
     return
   }
-  guard read_daily(configured("MOONFISH_RESEARCH_INDEX"))
-    is { "as_of": String(day), .. } &&
-    day > h.day &&
-    day <= today &&
-    (day != today || minutes >= 1150) else {
-    return
-  }
-  let base = h.root + "/forward/" + day
-  guard @fs.exists(base + "/report.json") &&
-    open_usable(read_daily(base + "/report.json"), day) &&
-    !@fs.exists(base + "/recovery.json") else {
-    return
-  }
-  let archive = h.root + "/studies/market/" + day + ".json"
-  if day != today && !@fs.exists(archive + ".sha") {
-    return
+  let day = if fresh is Some(close) && close.day == today {
+    // Same sealed raw window for the residents and their nominations.
+    // The adjusted desk and the old simulation journal remain independent.
+    let base = h.root + "/studies/market"
+    daily_dir(base)
+    let file = base + "/" + today + ".json"
+    if !@fs.exists(file) {
+      persist(file, close.tape.stringify())
+    }
+    today
+  } else {
+    if h.day != "" && minutes < 1150 {
+      return
+    }
+    guard read_daily(configured("MOONFISH_RESEARCH_INDEX"))
+      is { "as_of": String(date), .. } &&
+      date > h.day &&
+      date <= today &&
+      (date != today || minutes >= 1150) else {
+      return
+    }
+    let base = h.root + "/forward/" + date
+    guard @fs.exists(base + "/report.json") &&
+      open_usable(read_daily(base + "/report.json"), date) &&
+      !@fs.exists(base + "/recovery.json") else {
+      return
+    }
+    let archive = h.root + "/studies/market/" + date + ".json"
+    if date != today && !@fs.exists(archive + ".sha") {
+      return
+    }
+    date
   }
   let receipt = h.root + "/commons/live/close-" + day + ".json"
   if !@fs.exists(receipt) {
@@ -344,16 +368,62 @@ async fn live_station(root : String) -> Json {
     day: "",
     limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
   }
+  let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
     start_residents(group, i => {
-      let mut s = read_life(root, study_voice(i))
+      let who = study_voice(i)
+      let mut s = read_life(root, who)
+      let mut finished = ""
+      let mut retry = 0
       while true {
+        if fresh.val is Some(close) &&
+          close.day != finished &&
+          close.day == daily_clock().0 &&
+          minute_now() >= retry &&
+          s.status != "working" {
+          try {
+            let result = nomination_result(h, close, i)
+            publish_nomination(close, result)
+            let issue = nomination_home(close.folder, who) + "/issue.txt"
+            if @fs.exists(issue) {
+              @fs.remove(issue)
+            }
+            finished = close.day
+          } catch {
+            e => {
+              retry = minute_now() + 5
+              let dir = nomination_home(close.folder, who) catch {
+                _ => close.folder + "/" + who
+              }
+              daily_dir(dir)
+              resident_write(dir + "/issue.txt", e.to_string())
+            }
+          }
+        }
         s = live_tick(h, i, s)
         @async.sleep(5000)
       }
     })
     while true {
-      refresh_close(h) catch {
+      try {
+        let (day, minute) = daily_clock()
+        if fresh.val is Some(old) && old.day != day {
+          fresh.val = None
+        }
+        if minute >= 1020 && fresh.val is None {
+          fresh.val = prepare_nominations(root, day)
+        }
+        if fresh.val is Some(close) {
+          empty_close(close)
+          let issue = base + "/live/nomination-error.txt"
+          if @fs.exists(issue) {
+            @fs.remove(issue)
+          }
+        }
+      } catch {
+        e => resident_write(base + "/live/nomination-error.txt", e.to_string())
+      }
+      refresh_close(h, fresh.val) catch {
         e => resident_write(base + "/live/close-error.txt", e.to_string())
       }
       @async.sleep(30000)

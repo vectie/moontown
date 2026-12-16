@@ -300,6 +300,10 @@ async fn open_follow(root : String, day : String, log : Array[Json]) -> Json {
   let tape = study_tape(root, day)
   let progress : Array[Json] = []
   for item in active {
+    if item is { "folder": String(folder), .. } &&
+      @fs.exists(root + "/commons/" + folder + "/superseded.json") {
+      continue
+    }
     let observation = open_track(root, item, tape, day, open_retired(log, item)) catch {
       e => {
         guard item is { "public": { "id": id, .. }, .. } else { raise e }

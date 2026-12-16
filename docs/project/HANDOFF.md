@@ -1,5 +1,13 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 27 resident nominations](phase27-nominations.md)
+
+Check the adjusted publication, raw day, and per-session matches separately. Never label raw observations as a repaired adjusted series. The old simulation job at 19:10 must not block the research clock or produce parallel provisional alerts. The market and author prompts are immutable for the day. Check the independent MoonProj receipts, the saved MoonBook source and the MoonChat mirror acknowledgement separately. A server acknowledgement is not a phone read receipt.
+
+The background agent must use the refresh receipt and committed SQLite bars. Direct NAS access may hang under launchd. Preserve CNY units when inheriting a method. The tape uses ten thousand CNY. Unit corrections live next to their old empty screen and cannot supersede an author who saw a list.
+
+The resident path uses MoonClaw one-off calls. Count completed user/assistant pairs per conversation ID, never streaming deltas or calls in the same task directory. Book recall, an implementation call and an amendment have separate conversation histories.
+
 ## 2026-12-16 · [Phase 26 peer reading](phase26-peer-reading.md)
 
 The nine residents now share 720 decisions per Shanghai day. Changing the default alone leaves the installed service at its previous explicit limit. Update both `explore.json` and the LaunchAgent plist, reload the job when idle and check the environment in `launchctl print`. Keep the current ledger intact. The independent 240-minute reading interval is unchanged. Start one loop per resident without a global worker cap. Keep shared ledger and watch writes synchronized.
