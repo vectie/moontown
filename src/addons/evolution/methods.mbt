@@ -153,6 +153,48 @@ let checker_spec : String =
   #|给定检查方法，针对这个新数据接口写纯 MoonBit 函数 fn check(rows : Array[Array[Int]], cutoff : Int, claim : Array[Int]) -> Array[Int] 。每行五项是批次整数编号、发布时间、总耗时、到目标单位的倍数和完成件数。返回你复核的[目标单位总耗时,总件数]。只允许函数体和纯辅助函数，不用import、外部函数、主函数或打印。仅返回JSON，source是源码字符串。未决定的事项可以拒绝。不要假设方法必然适用。
 
 ///|
+/// Preserve the original contract for sealed slots. New requests get the
+/// public row semantics only, never a held-out record or its answer.
+async fn checker_request(
+  base : String,
+  slot : String,
+  detail : String,
+) -> String {
+  let path = base + "/" + slot + "/request.json"
+  if @fs.exists(path) && field(read(path), "prompt") == checker_spec + detail {
+    return checker_spec + detail
+  }
+  checker_spec +
+  "每个子例独立。按原发布时间筛选，含截止时点。同一批次只计一次。耗时乘换算倍数再求和，件数按原值求和，不约分。claim 为未经核验的外部申报。若方法无法用于这些字段，返回空 source 和 reason，不要用注释或无关的通用计算代替所提方法。" +
+  detail
+}
+
+///|
+/// A refusal can be a nonempty MoonBit comment. Actual compilation and
+/// evaluation still belong to the supervised worker.
+fn checker_supplied(source : String) -> Bool {
+  source.length() <= 8192 &&
+  source
+  .split("\n")
+  .any(line => {
+    let declaration = line.trim()
+    declaration.has_prefix("fn check(") ||
+    declaration.has_prefix("pub fn check(")
+  })
+}
+
+///|
+/// Keep the author's order and original MoonBook note. A list of steps is
+/// valid evidence, not an opt-out. Do not coerce objects into prose.
+fn has_verification(offer : Json) -> Bool {
+  match offer {
+    { "verify": Array(steps), .. } =>
+      !steps.is_empty() && steps.all(s => s is String(text) && !text.is_blank())
+    _ => !field(offer, "verify").is_blank()
+  }
+}
+
+///|
 async fn propose(root : String, log_path : String, author : String) -> Json {
   guard safe_name(author) && read(log_path) is Array(rows) else {
     fail("Invalid source")
@@ -195,13 +237,15 @@ async fn propose(root : String, log_path : String, author : String) -> Json {
     "input": digest(question),
     "interventions": "unknown",
   })
-  guard offer is { "share": true, "observations": Array(citations), .. } &&
+  guard offer is { "share": true, .. } else {
+    return { "status": "not_shared", "source": source }
+  }
+  guard offer is { "observations": Array(citations), .. } &&
     Set::from_array(citations.map(v => v.stringify())).length() >= 2 &&
     citations.all(x => seen.any(y => y is { "id": id, .. } && id == x)) &&
-    ["when", "check", "counter", "verify", "retire"].all(k => {
-      !field(offer, k).is_blank()
-    }) else {
-    return { "status": "not_shared", "source": source }
+    has_verification(offer) &&
+    ["when", "check", "counter", "retire"].all(k => !field(offer, k).is_blank()) else {
+    return { "status": "incomplete_proposal", "source": source }
   }
   let description = permitted(offer, [
     "check", "when", "counter", "verify", "retire", "observations",
@@ -227,11 +271,12 @@ async fn implement_candidate(
   let code = consult(
     base,
     "implement",
-    checker_spec + description.stringify(),
+    checker_request(base, "implement", description.stringify()),
     coding=true,
   )
-  let tool = field(extract(code), "source")
-  if tool.is_blank() {
+  let answer = extract(code)
+  let tool = field(answer, "source")
+  if answer is { "declined": true, .. } || !checker_supplied(tool) {
     return { "status": "no_implementation", "source": source }
   }
   let card : Json = {
@@ -338,6 +383,11 @@ async fn transfer(
     reader != owner else {
     fail("Reader must be independent")
   }
+  let implementation = field(read(base + "/tool.json"), "source")
+  guard digest(implementation) == field(card, "implementation") &&
+    checker_supplied(implementation) else {
+    fail("Missing or changed implementation")
+  }
   let data = verified(root, pack)
   let task = comparison_task(data)
   let pending = run + "/submitted.json"
@@ -380,16 +430,16 @@ async fn transfer(
       ""
     }
     let source = if action == "adapt" {
-      let prompt = checker_spec + description.stringify() + changes
+      let prompt = checker_request(
+        run,
+        "adapt",
+        description.stringify() + changes,
+      )
       field(extract(consult(run, "adapt", prompt, coding=true)), "source")
     } else {
-      let original = field(read(base + "/tool.json"), "source")
-      guard digest(original) == field(card, "implementation") else {
-        fail("Changed implementation")
-      }
-      original
+      implementation
     }
-    if source == "" {
+    if !checker_supplied(source) {
       Json::null()
     } else {
       supervised_check(run, data, source) catch {

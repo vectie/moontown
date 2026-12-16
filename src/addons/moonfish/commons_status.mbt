@@ -13,6 +13,15 @@ fn open_counts(log : Array[Json]) -> Json {
   let measured_sources : Set[String] = Set([])
   let supported_trials : Set[String] = Set([])
   let shared_trials : Set[String] = Set([])
+  // A reply can cite a peer but execute the reader's own older code.
+  // Only a previously published definition identifies the tool author.
+  let versions : Map[String, (String, String)] = Map([])
+  let ambiguous = Set([])
+  let peer_versions = Set([])
+  let mut self_runs = 0
+  let mut peer_runs = 0
+  let mut same_result = 0
+  let mut reused = 0
   let mut questions = 0
   let mut retries = 0
   for record in log {
@@ -82,6 +91,31 @@ fn open_counts(log : Array[Json]) -> Json {
     } else {
       ""
     }
+    if status == "reused" {
+      reused += 1
+    }
+    if output.length() == 64 &&
+      record
+      is { "public": { "measurement": { "version": String(v), .. }, .. }, .. } &&
+      v.length() == 64 &&
+      !ambiguous.contains(v) {
+      match (status, versions.get(v)) {
+        ("report" | "tool", None) => versions[v] = (who, output)
+        ("report" | "tool", Some((origin, _))) if origin != who =>
+          ambiguous.insert(v)
+        ("reused", Some((origin, prior))) =>
+          if origin == who {
+            self_runs += 1
+          } else {
+            peer_runs += 1
+            peer_versions.insert(v)
+            if prior == output {
+              same_result += 1
+            }
+          }
+        _ => ()
+      }
+    }
     if output != "" {
       if adapted.contains(id) {
         peer_results.insert(output)
@@ -139,9 +173,14 @@ fn open_counts(log : Array[Json]) -> Json {
     "measured_source_urls": measured_sources.length(),
     "source_distinct_results": supported_trials.length(),
     "peer_source_distinct_results": shared_trials.length(),
-    "reused": log
-    .filter(e => e is { "public": { "status": "reused", .. }, .. })
-    .length(),
+    "reused": reused,
+    "tool_reuse": {
+      "self_runs": self_runs,
+      "peer_runs": peer_runs,
+      "peer_versions": peer_versions.length(),
+      "peer_same_result": same_result,
+      "unattributed": reused - self_runs - peer_runs,
+    },
     "code_tools": log
     .filter(e => e is { "public": { "status": "tool" | "report", .. }, .. })
     .length(),

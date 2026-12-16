@@ -644,7 +644,7 @@ async fn open_choose(
     fail("Invalid open proposal " + study_voice(i))
   }
   persist(dir + "/intent.json", plan.stringify())
-  let complete = implement_intent(dir, plan) catch {
+  let complete = implement_intent(dir, plan, log~) catch {
     ImplementationDeclined(reason) if session =>
       return unexecuted(dir, plan, reason)
     err => raise err

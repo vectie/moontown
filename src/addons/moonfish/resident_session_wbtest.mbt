@@ -186,6 +186,95 @@ test "revision relates a new judgment to the owner's actual returned observation
 }
 
 ///|
+async test "an exact returned version remains inspectable after leaving the recent list" {
+  let root = @fs.tmpdir(prefix="town-search")
+  defer @fs.rmdir(root, recursive=true)
+  let dir = root + "/commons/wake"
+  daily_dir(dir)
+  let v = sha("old")
+  let input : Json = {
+    "library": [],
+    "board": [{ "id": "query" }, { "id": "unrelated" }],
+    "thread": {
+      "result": {
+        "id": "query",
+        "status": "searched",
+        "measurement": { "tools": [{ "entry": "report", "version": v }] },
+      },
+    },
+  }
+  let proposal : Json = {
+    "parent": "query",
+    "version": v,
+    "action": "inspect",
+    "topic": "q",
+    "why": "compare",
+    "need": "definition",
+    "refute": "no signal",
+    "wake": { "on": ["result"], "intent": "read", "after_minutes": 0 },
+  }
+  assert_true(valid_intent(proposal, input))
+  assert_false(
+    library_request(
+      { "action": "inspect", "parent": "unrelated", "version": v },
+      input,
+    ),
+  )
+  assert_false(
+    library_request(
+      { "action": "inspect", "parent": "query", "version": sha("other") },
+      input,
+    ),
+  )
+  assert_false(
+    library_request(
+      { "action": "test", "parent": "query", "version": v },
+      input,
+    ),
+  )
+  let s = {
+    ..initial_life("A"),
+    folder: "wake",
+    status: "blocked",
+    issue: "Invalid open proposal A",
+    serial: 82,
+    failures: 3,
+  }
+  persist(dir + "/context.json", input.stringify())
+  persist(
+    dir + "/session-reply.json",
+    ({ "text": proposal.stringify() } : Json).stringify(),
+  )
+  let resumed = resume_decline(root, s)
+  assert_eq(resumed.status, "working")
+  assert_eq(begin_wake(resumed, "resume", "day", 0).serial, 82)
+  persist(dir + "/intent.json", proposal.stringify())
+  assert_eq(resume_decline(root, s).status, "blocked")
+}
+
+///|
+test "a transport failure can hear peer work after its listening time, a failed action cannot" {
+  let s = pending_question()
+  let a = agenda_for(s, [])
+  let blocked = {
+    ..s,
+    status: "blocked",
+    issue: "session-request.json HttpRetryError",
+    seen: 0,
+    agenda: Some({ ..a, listen_at: 30, explore_at: 120, }),
+  }
+  let log = [live_post("B", "q", "", "searched")]
+  assert_eq(initiative(blocked, log, 29), None)
+  assert_eq(initiative(blocked, log, 30), Some("exchange"))
+  assert_eq(initiative({ ..blocked, seen: 1, }, log, 30), None)
+  assert_eq(
+    initiative({ ..blocked, issue: "failed implementation", }, log, 30),
+    None,
+  )
+  assert_eq(initiative({ ..blocked, reason: "mayor_pause", }, log, 30), None)
+}
+
+///|
 async test "an implementation PASS is not a measurement or a reason to repeat a session" {
   let root = @fs.tmpdir(prefix="town-pass")
   defer @fs.rmdir(root, recursive=true)
@@ -410,5 +499,39 @@ async test "a detached native turn appears once even before the Town index commi
       "not_indexed": 0,
       ..
     },
+  )
+}
+
+///|
+test "a report receipt can name its own version when the board has only a title" {
+  let version = sha("report")
+  let shared : Json = {
+    "board": [{ "id": "report" }],
+    "library": [],
+    "thread": {
+      "result": {
+        "id": "report",
+        "status": "report",
+        "measurement": { "version": version },
+      },
+    },
+  }
+  assert_true(
+    library_request(
+      { "action": "inspect", "parent": "report", "version": version },
+      shared,
+    ),
+  )
+  assert_false(
+    library_request(
+      { "action": "inspect", "parent": "other", "version": version },
+      shared,
+    ),
+  )
+  assert_false(
+    library_request(
+      { "action": "test", "parent": "report", "version": version },
+      shared,
+    ),
   )
 }

@@ -27,6 +27,15 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
   }
   let card = read(base + "/candidate.json")
   guard version == digest(card.stringify()) else { fail("Changed card") }
+  if @fs.exists(base + "/tool.json") {
+    let source = field(read(base + "/tool.json"), "source")
+    guard digest(source) == field(card, "implementation") else {
+      fail("Changed implementation")
+    }
+    if !checker_supplied(source) {
+      return { "stage": "no_implementation" }
+    }
+  }
   let owner = field(card, "owner")
   let transfers = base + "/transfers"
   let mut first = Json::null()

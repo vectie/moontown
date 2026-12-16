@@ -396,6 +396,20 @@ async fn resume_decline(root : String, state : Life) -> Life {
     !@fs.exists(dir + "/declined.json") else {
     return state
   }
+  if !@fs.exists(dir + "/intent.json") &&
+    state.issue.contains("Invalid open proposal") &&
+    @fs.exists(dir + "/context.json") &&
+    read_daily(dir + "/session-reply.json") is { "text": String(text), .. } {
+    let inputs = read_daily(dir + "/context.json")
+    let decision = @json.parse(json_envelope(text)) catch { _ => Json::null() }
+    if decision is { "action": "inspect", .. } &&
+      returned_version(decision, inputs) &&
+      valid_intent(decision, inputs) {
+      // session_choice validates the original MoonClaw receipt. Only the
+      // unstarted, read-only inspection resumes under the existing job key.
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
+  }
   for item in @fs.readdir(dir) {
     let job = dir + "/" + item
     if item.has_prefix("implement-") &&
@@ -447,7 +461,7 @@ async fn recover_station(root : String) -> Json {
       continue
     }
     let intent = read_daily(work + "/intent.json")
-    guard coding_prompt(intent) is Some(prompt) &&
+    guard implementation_prompt(work, intent, rows) is Some(prompt) &&
       terminal_code_failure(work + "/implement-" + sha(prompt)) else {
       continue
     }

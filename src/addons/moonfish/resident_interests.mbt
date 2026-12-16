@@ -167,6 +167,31 @@ fn initiative(s : Life, log : Array[Json], now : Int32) -> String? {
     return None
   }
   if s.status == "blocked" {
+    // Once another resident has published fresh work, a transport outage
+    // need not hold a subscription for the full exploration interval.
+    // Never retry a failed model slot or discard an execution receipt.
+    if s.issue.contains("session-request.json") &&
+      s.issue.contains("HttpRetryError") &&
+      s.agenda is Some(a) &&
+      now >= a.listen_at &&
+      log[s.seen.min(log.length()):].any(row => {
+        row
+        is {
+          "public": {
+            "by": String(peer),
+            "status": "searched"
+            | "idea"
+            | "tool"
+            | "report"
+            | "replayed",
+            ..
+          },
+          ..
+        } &&
+        peer != s.name
+      }) {
+      return Some("exchange")
+    }
     return if s.agenda is Some(a) && now >= a.explore_at {
       Some("explore")
     } else {

@@ -321,3 +321,49 @@ test "a newer Book watch replaces its owner's slot, stopping never reopens older
   log.push({ "by": "A", "public": { "status": "drop", "parent": "c" } })
   assert_true(desk_watches(log) == [log[1]])
 }
+
+///|
+test "tool reuse follows prior versions, not the speaker being answered" {
+  let post = (
+    owner : String,
+    status : String,
+    version : String,
+    result : String,
+  ) => {
+    (
+      {
+        "public": {
+          "by": owner,
+          "id": owner + status + result,
+          "parent": "Breportoriginal",
+          "status": status,
+          "measurement": { "version": sha(version), "result": sha(result) },
+        },
+      } : Json)
+  }
+  let log = [
+    post("C", "reused", "v", "before publication"),
+    post("B", "report", "v", "original"),
+    post("D", "tool", "w", "own"),
+    post("D", "reused", "w", "own"),
+    post("C", "reused", "v", "original"),
+    post("C", "reused", "v", "fresh"),
+    post("A", "report", "v", "another author"),
+    post("B", "reused", "v", "ambiguous"),
+  ]
+  assert_true(
+    open_counts(log)
+    is {
+      "reused": 5,
+      "tool_reuse": {
+        "self_runs": 1,
+        "peer_runs": 2,
+        "peer_versions": 1,
+        "peer_same_result": 1,
+        "unattributed": 2,
+        ..
+      },
+      ..
+    },
+  )
+}

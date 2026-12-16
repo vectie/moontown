@@ -281,3 +281,54 @@ async test "a separate judge sees the anonymous pool once, with one shared meter
     },
   )
 }
+
+///|
+test "verification can be prose or an ordered list but cannot contain blank steps" {
+  assert_true(has_verification({ "verify": "repeat" }))
+  assert_true(has_verification({ "verify": ["freeze", "replay"] }))
+  assert_false(has_verification({ "verify": [] }))
+  assert_false(has_verification({ "verify": ["run", " "] }))
+  assert_false(has_verification({ "verify": ["run", true] }))
+  assert_false(has_verification({ "verify": null }))
+}
+
+///|
+async test "a commented refusal stays unimplemented even when replayed from a sealed coding slot" {
+  let root = @fs.realpath(@fs.tmpdir(prefix="no-checker"))
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  let origin = root + "/candidates/A/observations"
+  let reason = "///|\n  // fn check(rows) is undefined for this evidence"
+  let description : Json = { "check": "trend" }
+  let old = checker_spec + description.stringify()
+  mock_answer(origin + "/implement", { "source": reason })
+  seal(origin + "/implement/request.json", {
+    "model": "moongate/gpt-6.2-sol",
+    "action_id": "implement",
+    "prompt": old,
+    "previous": "",
+    "mode": "oneoff",
+  })
+  assert_true(
+    implement_candidate(root, "A", "observations", Json::null(), description)
+    is { "status": "no_implementation", .. },
+  )
+  assert_false(@fs.exists(root + "/methods"))
+  assert_true(checker_request(root, "adapt", "").contains("含截止时点"))
+  assert_true(checker_supplied("// comment\n  fn check(rows) { rows }"))
+  let card : Json = {
+    "owner": "A",
+    "description": description,
+    "implementation": digest(reason),
+  }
+  let version = digest(card.stringify())
+  let base = root + "/methods/" + version
+  dir(base)
+  seal(base + "/candidate.json", card)
+  seal(base + "/tool.json", { "source": reason })
+  assert_true(uptake(root, version, []) is { "stage": "no_implementation", .. })
+  assert_true(
+    (Some(transfer(root, version, "B", "transfer-0")) catch { _ => None })
+    is None,
+  )
+  assert_false(@fs.exists(base + "/transfers"))
+}

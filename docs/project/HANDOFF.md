@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [MoonGate recovery and method transfer](evolution-live-20261216.md)
+
+Check the routed response and a resident receipt. A catalog alone cannot establish recovery. A projected board title can hide a version still present in the resident's frozen result. Bind the exact parent and version, and pass only explicitly cited, verified public source to a fresh coding slot. Keep the original prompt for existing jobs. Verification steps may be lists. A comment-only refusal is not a checker. Attribute tool reuse by published version, independently of the reply recipient. Snapshot local metering before MoonGate's rolling log drops earlier receipts. Keep the log and Book contents private.
+
 ## 2026-12-16 · [Blind review of research questions](evolution-lab.md)
 
 A numeric ballot digest alone cannot establish what a resident asked or whether they consented to sharing a method. Match the original completion before offering a candidate. Send only the anonymous packet to the independent reviewer. Missing or invalid drafts cannot support a claim of improvement over all independent attempts. The shared judge and later method use have separate cost records. Keep the local oneoff fixture and MoonBook outcome receiver scoped to full-suite tests.

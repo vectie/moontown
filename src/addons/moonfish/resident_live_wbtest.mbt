@@ -344,3 +344,57 @@ async test "idle polling after a skipped search consumes no budget, even after r
   }
   assert_eq(@fs.readdir(root + "/commons/live"), ["B.json"])
 }
+
+///|
+async test "transfer only a cited inspected version to the coder, never the thread or an unverified source" {
+  let dir = @fs.tmpdir(prefix="town-handoff")
+  defer @fs.rmdir(dir, recursive=true)
+  let tool : Json = {
+    "entry": "report",
+    "moonbit": "pub fn report() { [] }",
+    "metrics": ["other"],
+  }
+  let version = sha(tool.stringify())
+  let plan : Json = {
+    "action": "code",
+    "implementation": "extend " + version,
+    "parent": "checked",
+  }
+  let entry = (id : String, definition : Json) => {
+    (
+      {
+        "public": {
+          "status": "inspected",
+          "id": id,
+          "why": "private notes",
+          "measurement": { "version": version, "definition": definition },
+        },
+      } : Json)
+  }
+  let old = coding_prompt(plan).unwrap()
+  let history = [entry("checked", tool)]
+  let complete = implementation_prompt(dir, plan, history).unwrap()
+  assert_true(complete.contains("pub fn report"))
+  assert_false(complete.contains("private notes"))
+  assert_false(complete.contains("other"))
+  assert_eq(implementation_prompt(dir, plan, [entry("other", tool)]), Some(old))
+  assert_eq(
+    implementation_prompt(dir, plan, [
+      entry("checked", { "entry": "report", "moonbit": "changed" }),
+    ]),
+    Some(old),
+  )
+  let other : Json = {
+    "action": "code",
+    "implementation": "different",
+    "parent": "checked",
+  }
+  assert_eq(implementation_prompt(dir, other, history), coding_prompt(other))
+  daily_dir(dir + "/implement-" + sha(old))
+  assert_eq(implementation_prompt(dir, plan, history), Some(old))
+  assert_true(
+    code_refusal({ "moonbit": "// 缺少原工具\n // fn report() " })
+    is Some(_),
+  )
+  assert_eq(code_refusal({ "moonbit": "///|\npub fn report() { [] }" }), None)
+}

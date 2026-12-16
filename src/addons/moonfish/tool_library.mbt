@@ -119,7 +119,44 @@ fn library_request(x : Json, inputs : Json) -> Bool {
   // Recent search results are not a complete inventory. A resident may
   // follow an exact version already on their visible, frozen board. The
   // worker still resolves it through the Book-scoped content hash.
-  action is ("inspect" | "use") && published_version(inputs, version)
+  action is ("inspect" | "use") &&
+  (published_version(inputs, version) || returned_version(x, inputs))
+}
+
+///|
+/// The board can project just a short title even for the resident's own
+/// result. Follow only the exact version in the cited, frozen receipt.
+fn returned_version(x : Json, inputs : Json) -> Bool {
+  guard x is { "parent": String(parent), "version": String(version), .. } &&
+    !parent.is_empty() &&
+    version.length() == 64 &&
+    version.iter().all(c => c is ('a'..<='f' | '0'..<='9')) &&
+    inputs
+    is {
+      "thread": {
+        "result": {
+          "id": String(id),
+          "status": String(status),
+          "measurement": measurement,
+          ..
+        },
+        ..
+      },
+      ..
+    } &&
+    id == parent else {
+    return false
+  }
+  match (status, measurement) {
+    ("searched", { "tools": Array(items), .. }) =>
+      items.any(item => {
+        item is { "version": String(v), "entry": "score" | "report", .. } &&
+        v == version
+      })
+    ("report" | "tool" | "inspected" | "reused", { "version": String(v), .. }) =>
+      v == version
+    _ => false
+  }
 }
 
 ///|

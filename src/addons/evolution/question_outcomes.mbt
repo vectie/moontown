@@ -38,7 +38,7 @@ async fn offer_question(root : String, pack : String, id : String) -> Json {
   let existing = folder + "/offer-" + id + ".json"
   if @fs.exists(existing) {
     let state = field(question_followup(root, folder, id), "stage")
-    if state is ("withdrawn" | "retired") {
+    if state is ("withdrawn" | "retired" | "no_implementation") {
       return { "status": state }
     }
     return read(existing)
