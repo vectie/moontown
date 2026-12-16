@@ -172,7 +172,7 @@ test "independent implementations can produce identical evidence and distinct re
 
 ///|
 test "broader budget is distinct from a reason to keep spending it" {
-  assert_eq(research_budget(None), 72)
+  assert_eq(research_budget(None), 240)
   assert_eq(research_budget(Some("10")), 10)
 }
 

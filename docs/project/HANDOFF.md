@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 25 independent interests](phase25-independent-interests.md)
+
+A larger budget alone cannot wake residents waiting on a missing field. Keep topic subscriptions and reading deadlines separate from the next opportunity to explore. All three live residents chose a full day between open questions. Bound that interval for subscribers relative to the last opportunity so restarts and routine work cannot keep pushing it back. Keep retries on their own clock. The installed launchd environment overrides the binary default. Verify the live value and preserve the current Shanghai-day ledger.
+
+Count direct citations, explicitly described adaptations and distinct measured outputs separately. One author's inspection of a peer's version can lead to an experiment through a same-author parent chain. Check both MoonProj receipts and the MoonBook source before describing that chain as reproduced.
+
 ## 2026-12-16 · [Phase 24 independent reading](phase24-independent-reading.md)
 
 Close subscriptions previously suppressed all independent work after Phase 23. Preserve the resident's reading deadline across unrelated replies and restarts. Use the actual search day for deduplication and refresh. Using the older tape day repeats overnight results as new evidence at the next close.

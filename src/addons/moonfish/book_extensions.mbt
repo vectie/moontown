@@ -387,7 +387,7 @@ fn extension_signature(plan : Json) -> String raise {
 
 ///|
 fn research_budget(setting : String?) -> Int32 raise {
-  guard setting is Some(raw) else { return 72 }
+  guard setting is Some(raw) else { return 240 }
   let n = @string.parse_int(raw)
   guard n > 0 else { fail("MOONTOWN_RESEARCH_BUDGET must be positive") }
   n

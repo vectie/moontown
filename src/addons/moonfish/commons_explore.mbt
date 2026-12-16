@@ -537,8 +537,10 @@ async fn open_choose(
   }
   let seeking = public is { "wake": { "reason": "seek", .. }, .. }
   let reading = public is { "wake": { "reason": "browse" | "read", .. }, .. }
-  let previous = open_notes(root, i, log, brief=reading || seeking)
-  let material : Json = if seeking || reading {
+  let free = public is { "wake": { "reason": "explore" | "exchange", .. }, .. }
+  let brief = reading || seeking || free
+  let previous = open_notes(root, i, log, brief~)
+  let material : Json = if brief {
     // Read the author's actual Book. Do not send embedded source, report
     // tables or repeated private history for a source-finding decision.
     { "shared": public, "your_recent_pages": previous }
@@ -576,7 +578,13 @@ async fn open_choose(
     "historical_inputs 的 raw_sha256 相同表示复算的原始未复权日线、逐日原始股票池和日期完全相同。signals 是实际信号日。各工具筛选后的合格组可能不同。" +
     "公共方法中历史回放逐日统计，不应用前瞻采样间隔。prospective 独立登记每个 id 的发布后观察状态，信号自下一个交易日起计。历史回放不计入后续样本。" +
     resident_contract +
-    (if seeking { seek_contract } else { "" })
+    (if seeking {
+      seek_contract
+    } else if free {
+      initiative_contract
+    } else {
+      ""
+    })
   }
   let question = contract + "\n" + material.stringify()
   let frozen = dir + "/decision.txt"

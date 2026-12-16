@@ -331,6 +331,9 @@ async fn open_process(
     "status": status,
     "measurement": finding,
   }
+  if peer_change(plan, log, name) is Some(change) && shared is Object(fields) {
+    fields["change"] = Json::string(change)
+  }
   let evidence : Json = {
     "public": shared,
     "plan": plan,

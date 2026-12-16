@@ -26,7 +26,7 @@ async fn read_life(root : String, name : String) -> Life {
   }
   let s : Life = @json.from_json(read_daily(path))
   guard s.name == name else { fail("Wrong resident cursor") }
-  s
+  restore_interests(s)
 }
 
 ///|
@@ -83,11 +83,20 @@ async fn wake_context(
   }
   let context = if s.reason is ("browse" | "read") {
     reading_context(s, before, notice, daily_clock().0)
+  } else if s.reason is ("explore" | "exchange") {
+    let shared : Json = {
+      "today": daily_clock().0,
+      "last_close": s.day,
+      "wake": notice,
+      "board": exchange_board(before),
+      "library": library_index(h.root),
+    }
+    with_interests(s, before, shared)
   } else {
     // A new day's shared Wiki refresh writes one watch per query.
     h.inputs.acquire()
     defer h.inputs.release()
-    open_inputs(h.root, s.day, before, notice)
+    with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
   persist(path, context.stringify())
   context
@@ -110,6 +119,7 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
     fail("Missing wake decision")
   }
   let wake : Wake = @json.from_json(schedule)
+  let mut published = Json::null()
   if action != "pass" {
     let tape = if action is ("use" | "test" | "code" | "match") {
       study_tape(h.root, s.day)
@@ -119,24 +129,26 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
     let entry = open_process(h.root, s.folder, s.day, i, choice, before, tape)
     library_register(h.root, entry, Map([]))
     publish_wake(h, entry)
+    published = entry
   }
   let receipt = dir + "/lifecycle.json"
   if @fs.exists(receipt) {
-    return @json.from_json(read_daily(receipt))
+    return restore_interests(@json.from_json(read_daily(receipt)))
   }
   let now = minute_now()
-  let next = schedule_reading(sleeping(s, wake, now), choice, now)
+  let next = finish_interest(s, wake, choice, published, before, now)
   persist(receipt, ToJson::to_json(next).stringify())
   next
 }
 
 ///|
-async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
+async fn live_tick(h : Habitat, i : Int32, state : Life) -> Life {
   let now = minute_now()
   // During a feed outage only reading may continue on the resident's last
   // verified date. Never create a market observation from the local clock.
-  let day = if h.day == "" { s.day } else { h.day }
-  guard day != "" else { return s }
+  let day = if h.day == "" { state.day } else { h.day }
+  guard day != "" else { return state }
+  let s = ready_interest(state, h.log, day, now, h.updates)
   let trigger = match wake_reason(s, h.log, day, now) {
     Some(r) => Some(r)
     None if h.day == "" => browse_reason(s, now)
@@ -146,15 +158,19 @@ async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
         None =>
           match seek_reason(s, h.day) {
             Some(r) => Some(r)
-            None => browse_reason(s, now)
+            None =>
+              match browse_reason(s, now) {
+                Some(r) => Some(r)
+                None => initiative(s, h.log, now)
+              }
           }
       }
   }
-  guard trigger is Some(reason) else { return s }
+  guard trigger is Some(reason) else { return state }
   if h.day == "" &&
     !(reason is ("browse" | "read")) &&
     !(reason == "resume" && s.reason is ("browse" | "read")) {
-    return s
+    return state
   }
   if quiet_once(s, reason, h.log) is Some(hash) {
     let delayed = {
@@ -168,7 +184,7 @@ async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
     return delayed
   }
   let current = begin_wake(s, reason, day, h.log.length())
-  guard reserve_wake(h, current) else { return s }
+  guard reserve_wake(h, current) else { return state }
   let next = live_work(h, i, current) catch {
     e => {
       let failures = current.failures + 1
@@ -179,7 +195,7 @@ async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
           failures,
           issue: msg,
           status: "retry",
-          due: minute_now() + failures,
+          retry_at: Some(minute_now() + failures),
         }
       } else {
         let fallback : Wake = {
@@ -187,7 +203,24 @@ async fn live_tick(h : Habitat, i : Int32, s : Life) -> Life {
           after_minutes: 0,
           intent: current.wake.intent,
         }
-        { ..current, failures, issue: msg, status: "blocked", wake: fallback, }
+        // A failed transport or implementation retires this job, not
+        // the resident. Keep its error and allow a fresh question later.
+        let at = minute_now()
+        let a = agenda_for(current, h.log)
+        {
+          ..current,
+          failures,
+          issue: msg,
+          status: "blocked",
+          wake: fallback,
+          due: 0,
+          agenda: Some({
+            ..a,
+            explore_at: at + EXPLORATION_GAP,
+            listen_at: at + EXCHANGE_DELAY,
+            shared_seen: current.seen,
+          }),
+        }
       }
     }
   }

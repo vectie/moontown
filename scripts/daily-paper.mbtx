@@ -29,7 +29,7 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
   }
   env["MOONFISH_MOON_BIN"]=Json::string(tools)
   env["MOONTOWN_MOONDESK_BIN"]=Json::string(root+"/bin/desk")
-  env["MOONTOWN_RESEARCH_BUDGET"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET").unwrap_or("72"))
+  env["MOONTOWN_RESEARCH_BUDGET"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET").unwrap_or("240"))
   guard env.get("MOONTOWN_DISCOVERY_HOME") is Some(String(home)) &&
     @json.parse(@fs.read_file(home+"/.moonsuite/suite-status.json").text()) is {"service":"moongate","manifest":{"baseUrl":String(url),..},..} &&
     url.has_prefix("http://127.0.0.1:") else {fail("Missing local MoonGate")}

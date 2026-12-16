@@ -6,6 +6,9 @@ fn open_counts(log : Array[Json]) -> Json {
   let measured = Set([])
   let evidence : Set[String] = Set([])
   let links : Array[Json] = []
+  let adapted : Set[String] = Set([])
+  let followups : Array[Json] = []
+  let peer_results : Set[String] = Set([])
   let mut questions = 0
   let mut retries = 0
   for record in log {
@@ -23,12 +26,44 @@ fn open_counts(log : Array[Json]) -> Json {
       continue
     }
     if authors.get(parent) is Some(from) && from != who {
+      if record is { "public": { "change": String(change), .. }, .. } &&
+        !change.is_blank() &&
+        !(status is ("blocked" | "duplicate" | "empty" | "unavailable" | "drop")) {
+        adapted.insert(id)
+        followups.push({
+          "from": parent,
+          "to": id,
+          "authors": [from, who],
+          "change": change,
+          "status": status,
+        })
+      }
       links.push({
         "from": parent,
         "to": id,
         "authors": [from, who],
         "status": status,
       })
+    }
+    // Follow an explicit change through this author's own investigation.
+    // A citation by itself, or a new author, cannot inherit a measurement.
+    if authors.get(parent) == Some(who) && adapted.contains(parent) {
+      adapted.insert(id)
+    }
+    if adapted.contains(id) {
+      if status == "replayed" &&
+        record is { "result": String(key), .. } &&
+        key != "" {
+        peer_results.insert(key)
+      } else if status is ("report" | "tool" | "reused") &&
+        record
+        is {
+          "public": { "measurement": { "result": String(key), .. }, .. },
+          ..
+        } &&
+        key != "" {
+        peer_results.insert(key)
+      }
     }
     authors[id] = who
     match status {
@@ -77,6 +112,8 @@ fn open_counts(log : Array[Json]) -> Json {
     })
     .length(),
     "cross_resident": links,
+    "peer_followups": followups,
+    "peer_distinct_results": peer_results.length(),
     "blocked": retries,
   }
 }

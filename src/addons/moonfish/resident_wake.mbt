@@ -20,11 +20,13 @@ priv struct Life {
   status : String
   wake : Wake
   due : Int32
+  retry_at : Int32?
   failures : Int32
   issue : String
   held : String
   sought : String?
   read_at : Int32?
+  agenda : Agenda?
 }
 
 ///|
@@ -39,11 +41,13 @@ fn initial_life(name : String) -> Life {
     status: "new",
     wake: { on: [], after_minutes: 0, intent: "", },
     due: 0,
+    retry_at: None,
     failures: 0,
     issue: "",
     held: "",
     sought: None,
     read_at: None,
+    agenda: None,
   }
 }
 
@@ -66,7 +70,11 @@ fn wake_reason(
     return Some("resume")
   }
   if s.status == "retry" {
-    return if now >= s.due { Some("resume") } else { None }
+    return if now >= s.retry_at.unwrap_or(s.due) {
+      Some("resume")
+    } else {
+      None
+    }
   }
   let events = s.wake.on
   if s.day != day && events.contains("close") {
@@ -235,7 +243,7 @@ fn quiet_once(s : Life, reason : String, log : Array[Json]) -> String? {
 ///|
 fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
   if reason == "resume" {
-    return { ..s, status: "working", due: 0, }
+    return { ..s, status: "working", retry_at: None, }
   }
   let serial = s.serial + 1
   let folder = "wake-" + s.name + "-" + serial.to_string() + "-" + day
@@ -252,7 +260,11 @@ fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
       s.sought
     },
     status: "working",
-    due: 0,
+    due: if reason is ("exchange" | "explore") {
+      s.due
+    } else {
+      0
+    },
     failures: 0,
     issue: "",
   }
