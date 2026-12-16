@@ -301,6 +301,17 @@ async fn refresh_close(h : Habitat) -> Unit {
 }
 
 ///|
+/// One independent worker per resident. Only shared data needs a lock.
+fn start_residents(
+  group : @async.TaskGroup[Unit],
+  work : async (Int32) -> Unit,
+) -> Unit {
+  for i in 0..<research_residents.length() {
+    group.spawn_bg(() => work(i))
+  }
+}
+
+///|
 async fn live_station(root : String) -> Json {
   let base = root + "/commons"
   daily_dir(base + "/live")
@@ -333,22 +344,14 @@ async fn live_station(root : String) -> Json {
     day: "",
     limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
   }
-  // Bound simultaneous model and compiler load, not the residents' clocks.
-  let slots = @async.Semaphore(3)
   @async.with_task_group(group => {
-    for i in 0..<research_residents.length() {
-      group.spawn_bg(() => {
-        let mut s = read_life(root, study_voice(i))
-        while true {
-          s = {
-            slots.acquire()
-            defer slots.release()
-            live_tick(h, i, s)
-          }
-          @async.sleep(5000)
-        }
-      })
-    }
+    start_residents(group, i => {
+      let mut s = read_life(root, study_voice(i))
+      while true {
+        s = live_tick(h, i, s)
+        @async.sleep(5000)
+      }
+    })
     while true {
       refresh_close(h) catch {
         e => resident_write(base + "/live/close-error.txt", e.to_string())

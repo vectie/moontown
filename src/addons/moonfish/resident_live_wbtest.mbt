@@ -206,7 +206,7 @@ test "catalog references are exact and reports are never selectable for predicti
 }
 
 ///|
-async test "simultaneous publication and recovery reserve one decision and one log record per job" {
+async test "nine residents can all start before any finishes and recover without double charging" {
   let root = @fs.tmpdir(prefix="live-")
   defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/commons/live")
@@ -218,25 +218,40 @@ async test "simultaneous publication and recovery reserve one decision and one l
     writes: @async.Mutex(),
     inputs: @async.Mutex(),
     day: "day",
-    limit: 2,
+    limit: research_budget(None),
   }
-  @async.with_task_group(group => {
-    for name in ["A", "B"] {
-      group.spawn_bg(() => {
+  let ledger = root + "/commons/live/budget-" + daily_clock().0 + ".json"
+  let used = Array::makei(711, i => "previous-" + i.to_string())
+  resident_write(ledger, ToJson::to_json(used).stringify())
+  // Hold every job open until all nine have independently reserved a slot.
+  let arrived : Set[String] = Set([])
+  let ready = @async.Semaphore(9, initial_value=0)
+  @async.with_timeout(3000, () => {
+    @async.with_task_group(group => {
+      start_residents(group, i => {
+        let name = study_voice(i)
         let s = begin_wake(initial_life(name), "arrival", h.day, 0)
         assert_true(reserve_wake(h, s))
+        arrived.insert(name)
+        if arrived.length() == 9 {
+          for _ in 0..<9 {
+            ready.release()
+          }
+        }
+        ready.acquire()
         assert_true(reserve_wake(h, read_life(root, name)))
         let row = live_post(name, name, "", "ask")
         publish_wake(h, row)
         publish_wake(h, row)
       })
-    }
+    })
   })
-  assert_eq(h.log.length(), 2)
+  assert_eq(h.log.length(), 9)
   assert_eq(read_daily(root + "/commons/log.json"), Json::array(h.log))
-  assert_false(
-    reserve_wake(h, begin_wake(initial_life("C"), "arrival", h.day, 2)),
-  )
+  let next = begin_wake(read_life(root, "A"), "explore", h.day, 9)
+  assert_false(reserve_wake(h, next))
+  guard read_daily(ledger) is Array(keys) else { fail("missing ledger") }
+  assert_eq(keys.length(), 720)
 }
 
 ///|

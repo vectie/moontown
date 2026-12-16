@@ -2,6 +2,8 @@
 
 ## 2026-12-16 · [Phase 26 peer reading](phase26-peer-reading.md)
 
+The nine residents now share 720 decisions per Shanghai day. Changing the default alone leaves the installed service at its previous explicit limit. Update both `explore.json` and the LaunchAgent plist, reload the job when idle and check the environment in `launchctl print`. Keep the current ledger intact. The independent 240-minute reading interval is unchanged. Start one loop per resident without a global worker cap. Keep shared ledger and watch writes synchronized.
+
 Use the live research roster for scheduling, watches, status and observation. Keep the historical three-Book trials at their original size. D through I start with their own Book and have no archived personal case to recall. New readers need public measurements, counterexamples and source boundaries, never a peer's Book.
 
 In the nine-resident run, two peers independently chose the same query as A. Check the screened watch again under the live input lock before sending it. Pass on only the dated public results and provenance. Count reading a cached search separately. Keep general broadcasts on the exchange clock so a single report does not wake every subscriber at once. Compare the daily decision ledger against real model traffic and separate source-inspired measurements from novel results.

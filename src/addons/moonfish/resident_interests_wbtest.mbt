@@ -239,7 +239,7 @@ test "a citation, explicit adaptation and reproduced result have different count
 }
 
 ///|
-async test "the expanded budget admits work past 72 and resumes the last job at 240 exactly once" {
+async test "decision 720 can resume after restart and decision 721 waits" {
   let root = @fs.tmpdir(prefix="interest-budget")
   defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/commons/live")
@@ -254,7 +254,7 @@ async test "the expanded budget admits work past 72 and resumes the last job at 
     limit: research_budget(None),
   }
   let ledger = root + "/commons/live/budget-" + daily_clock().0 + ".json"
-  let used : Array[String] = Array::makei(239, i => "previous-" + i.to_string())
+  let used : Array[String] = Array::makei(719, i => "previous-" + i.to_string())
   resident_write(ledger, ToJson::to_json(used).stringify())
   let s = { ..pending_question(), due: 900, }
   let job = begin_wake(s, "explore", "day", 1)
@@ -270,7 +270,7 @@ async test "the expanded budget admits work past 72 and resumes the last job at 
   assert_true(reserve_wake(h, resumed))
   assert_false(reserve_wake(h, begin_wake(resumed, "explore", "day", 1)))
   guard read_daily(ledger) is Array(keys) else { fail("budget") }
-  assert_eq(keys.length(), 240)
+  assert_eq(keys.length(), 720)
   assert_eq(read_life(root, "A").folder, job.folder)
 }
 
