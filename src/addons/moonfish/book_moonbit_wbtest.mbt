@@ -146,6 +146,28 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
   @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/second/wiki")
   assert_eq(library_index(root).length(), 1)
   let verification = verify_library_tool(root, version, at)
+  guard verification is { "replay": reused, "raw_sha256": raw, .. } else {
+    fail("verification")
+  }
+  let folder = "verification/" + at + "/" + version
+  let replay_entry : Json = {
+    "folder": folder,
+    "by": "B",
+    "day": at,
+    "public": {
+      "id": "replay",
+      "by": "B",
+      "status": "reused",
+      "measurement": reused,
+    },
+  }
+  persist(root + "/commons/" + folder + "/event.json", replay_entry.stringify())
+  assert_true(
+    thread_inputs(root, [replay_entry], "B", at)
+    is [{ "id": "replay", "verified_input": { "raw_sha256": key, .. }, .. }] &&
+    raw == key,
+  )
+  assert_true(thread_inputs(root, [replay_entry], "A", at) is [])
   assert_true(
     verification
     is { "replay": { "result": String(out), .. }, "scored": false, .. } &&

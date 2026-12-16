@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 28 resident sessions](phase28-research-sessions.md)
+
+Install MoonClaw's `cmd/research_session` as `bin/session` beside the daily station binaries. The installed job uses its own copies. Keep the one-off binary for separate coding and review tasks. A completed model reply can precede the experiment and Book receipt. Reuse the frozen request on restart. Count local completed exchanges separately from inherited context and unfinished actions with `moonfish station sessions ROOT`.
+
+When a coder declines or its output exceeds the execution contract, return the failure to the same owner without a measurement. A replay has no new Desk draft. Recover its input proof using the registered version and both MoonProj receipts. A matching input digest establishes a common source only.
+
 ## 2026-12-16 · [Phase 27 resident nominations](phase27-nominations.md)
 
 Check the adjusted publication, raw day, and per-session matches separately. Never label raw observations as a repaired adjusted series. The old simulation job at 19:10 must not block the research clock or produce parallel provisional alerts. The market and author prompts are immutable for the day. Check the independent MoonProj receipts, the saved MoonBook source and the MoonChat mirror acknowledgement separately. A server acknowledgement is not a phone read receipt.

@@ -13,6 +13,8 @@ pub async fn command(Array[String]) -> String
 
 pub async fn independent_question(String, String, String, String, source_reply? : Bool, task_model? : String, coding? : Bool) -> @json.Json
 
+pub async fn session_reply(String, String, String, String) -> @json.Json
+
 // Errors
 
 // Types and methods

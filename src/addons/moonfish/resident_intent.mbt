@@ -113,5 +113,7 @@ async fn implement_intent(dir : String, intent : Json) -> Json {
     contract +
     Json::object(spec).stringify()
   let (_, code) = study_cached_reply(dir, "implement-" + sha(prompt), prompt)
-  attach_implementation(intent, code)
+  attach_implementation(intent, code) catch {
+    _ => raise ImplementationDeclined("编码回复缺少指定的实现字段")
+  }
 }

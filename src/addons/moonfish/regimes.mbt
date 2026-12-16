@@ -129,7 +129,14 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
     fail("Mismatched proposal or model")
   }
   persist(dir + "/response.sha", sha(answer.stringify()))
-  @json.parse(json_envelope(text), reject_duplicate_keys=true)
+  if id.has_prefix("implement-") && text.trim() == "PASS" {
+    raise ImplementationDeclined("编码模型返回 PASS，未生成程序")
+  }
+  @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
+    _ if id.has_prefix("implement-") =>
+      raise ImplementationDeclined("编码模型没有返回有效的 JSON")
+    err => raise err
+  }
 }
 
 ///|

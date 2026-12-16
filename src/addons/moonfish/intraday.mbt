@@ -154,6 +154,7 @@ pub async fn command(args : Array[String]) -> String {
       library_command(root, "show", version).stringify()
     ["station", "explore" | "live", root] => live_station(root).stringify()
     ["station", "follow", root] => follow_close(root).stringify()
+    ["station", "sessions", root] => session_status(root).stringify()
     ["station", "nominations", root] =>
       nomination_status(root, daily_clock().0).stringify()
     ["station", "research-status", root] => open_status(root).stringify()

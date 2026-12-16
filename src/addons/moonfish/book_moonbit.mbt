@@ -134,9 +134,25 @@ async fn method_sample(
   let raw_hash = @fs.read_file(path + ".sha").text()
   if !@fs.exists(saved) {
     let proposal = dir + "/desk-" + digest + ".json"
-    guard @fs.exists(proposal) &&
-      read_daily(proposal) is { "draft": tool, .. } &&
-      sha(@fs.read_file(proposal).text()) == digest else {
+    let tool = if @fs.exists(proposal) &&
+      read_daily(proposal) is { "draft": draft, .. } &&
+      sha(@fs.read_file(proposal).text()) == digest {
+      draft
+    } else if @fs.exists(dir + "/event.json") &&
+      read_daily(dir + "/event.json")
+      is {
+        "public": {
+          "status": "reused",
+          "measurement": { "version": String(version), "mode": "reuse", .. },
+          ..
+        },
+        ..
+      } &&
+      version == digest {
+      // Replays have no new Desk draft. Resolve the immutable version and
+      // reconstruct the very same job before accepting either receipt.
+      load_tool(root, version)
+    } else {
       return Json::null()
     }
     if !snapshots.contains(day) {

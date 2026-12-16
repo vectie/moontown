@@ -1,0 +1,322 @@
+///|
+/// Resident-private routing. A head points to a durable MoonClaw turn. Only
+/// the compact public observation can be read by a different resident.
+#derive(ToJson, FromJson)
+priv struct ResearchHead {
+  conversation : String
+  request : String
+  origin : String
+  turns : Int32
+  inherited : Int32
+  anchor : String
+  next : String
+  question : String
+  judgment : String
+}
+
+///|
+#derive(ToJson, FromJson)
+priv struct Threads {
+  active : String
+  last : String
+  review_day : String
+  inputs_seen : String?
+  heads : Map[String, ResearchHead]
+  anchors : Map[String, String]
+}
+
+///|
+fn no_threads() -> Threads {
+  {
+    active: "",
+    last: "",
+    review_day: "",
+    inputs_seen: None,
+    heads: Map([]),
+    anchors: Map([]),
+  }
+}
+
+///|
+fn thread_home(root : String, who : String) -> String {
+  root + "/commons/sessions/" + who
+}
+
+///|
+async fn session_binary(root : String) -> String? {
+  if @env.get_env_var("MOONTOWN_MOONCLAW_SESSION_BIN") is Some(bin) &&
+    !bin.is_blank() {
+    return Some(bin)
+  }
+  let bin = root + "/bin/session"
+  if @fs.exists(bin) {
+    Some(bin)
+  } else {
+    None
+  }
+}
+
+///|
+async fn threads(root : String, who : String) -> Threads {
+  let path = thread_home(root, who) + "/index.json"
+  if @fs.exists(path) {
+    @json.from_json(read_daily(path))
+  } else {
+    no_threads()
+  }
+}
+
+///|
+fn pending_inquiry(state : Threads) -> Bool {
+  state.heads.get(state.active)
+  is Some({ next: "follow" | "fork" | "new" | "return", question, .. }) &&
+  !question.is_blank()
+}
+
+///|
+fn thread_route(
+  state : Threads,
+  anchor : String,
+  immediate : Bool,
+) -> (String, ResearchHead?) {
+  let id = if immediate {
+    state.active
+  } else {
+    state.anchors.get(anchor).unwrap_or(state.active)
+  }
+  guard state.heads.get(id) is Some(head) && head.next != "close" else {
+    return ("open", None)
+  }
+  if immediate {
+    match head.next {
+      "fork" => return ("fork", Some(head))
+      "new" => return ("open", None)
+      "return" =>
+        if state.heads.get(head.origin) is Some(parent) &&
+          parent.next != "close" {
+          return ("resume", Some(parent))
+        }
+      _ => ()
+    }
+  }
+  ("resume", Some(head))
+}
+
+///|
+/// A new personal review is evidence even if every candidate failed.
+/// Only a successfully consumed receipt advances this cursor.
+async fn unread_review(
+  root : String,
+  who : String,
+  day : String,
+  state : Threads,
+) -> Json {
+  if day == "" || day == state.review_day {
+    return Json::null()
+  }
+  let dir = nomination_home(close_directory(root, day), who)
+  if !@fs.exists(dir + "/memory.json") {
+    return Json::null()
+  }
+  let result = read_daily(dir + "/result.json")
+  guard result is { "day": String(d), "by": String(author), .. } &&
+    d == day &&
+    author == who &&
+    read_daily(dir + "/memory.json") is { "reviewed_result": String(key), .. } &&
+    sha(result.stringify()) == key else {
+    fail("Changed resident review")
+  }
+  result
+}
+
+///|
+async fn thread_wake(h : Habitat, s : Life) -> String? {
+  guard s.status == "sleeping" &&
+    h.day != "" &&
+    session_binary(h.root) is Some(_) else {
+    return None
+  }
+  let state = threads(h.root, s.name)
+  if pending_inquiry(state) {
+    return Some("followup")
+  }
+  if !(unread_review(h.root, s.name, h.day, state) is Null) {
+    return Some("inquiry")
+  }
+  // New evidence can include a previously unavailable replay proof. An
+  // unchanged proof cannot wake the same question twice.
+  if state.heads.get(state.active) is Some({ next: "wait", question, .. }) &&
+    !question.is_blank() {
+    let tip = input_tip(h.log, s.name, h.day)
+    if tip != "" && Some(tip) != state.inputs_seen {
+      return Some("provenance")
+    }
+  }
+  None
+}
+
+///|
+let thread_contract : String =
+  #|这是你自己的连续研究会话，每次自主决定下一步。无需凑轮数或选题。最新请求中的规则、可见条目和工具优先。shared.thread 中 result 是上次行动回执，review 是你当日新收到的提名复核，previous 是先前判断。inputs 由两次调度回执反查，raw_sha256 相同表示原始行情、日期和股票池同源，不能推出公式、筛选后样本或结果相同。对比预期和证据，寻找反例或更好的解释。未验证的设想、论文标题、他人的判断都不能当成实测结论。拒绝一份预测不等于已经找到原因。不得改写冻结的预测。
+  #|在原 JSON 另加私有 thread 对象 {"judgment":"你目前具体的判断或不确定之处","next":"follow|fork|new|return|wait|close","question":"下一步要回答的具体问题"}。follow 收到本次结果后立即在原会话追问，fork 从这里继承上下文另开一个不同问题，new 另起独立问题，return 回到本分支的父问题。以上四种均须自己提出问题。同一问题有需要独立检验的竞争解释时可以分叉，子问题的结论可通过 return 送回父问题。若需等待新资料选 wait 并设置 wake，结束选 close。没有新问题或新证据就等待，避免重复换词。当你确实因本次新证据修正前次判断时，在 thread 内另加 revision 对象 {"evidence":"result.id 或 review.experiment 的原值","why":"具体哪条证据推翻了此前判断的哪部分"}。遵守当前 action 和 wake 格式，研究内容只在个人会话保留。行动对外发布的字段不得含私人笔记或会话标识。
+
+///|
+fn thread_result(log : Array[Json], who : String, anchor : String) -> Json {
+  if anchor == "" {
+    return Json::null()
+  }
+  for i in 0..<log.length() {
+    if log[log.length() - 1 - i]
+      is { "public": { "by": String(name), "id": String(id), .. } as card, .. } &&
+      name == who &&
+      anchor == id {
+      return card
+    }
+  }
+  Json::null()
+}
+
+///|
+async fn thread_context(
+  h : Habitat,
+  s : Life,
+  log : Array[Json],
+  shared : Json,
+) -> Json {
+  if session_binary(h.root) is None {
+    return shared
+  }
+  guard shared is Object(fields) else { fail("Missing wake context") }
+  let state = threads(h.root, s.name)
+  let active = agenda_for(s, log).active
+  let (mode, base) = thread_route(state, active, s.reason == "followup")
+  let head = state.heads.get(state.active)
+  let question = if s.reason == "followup" && head is Some(last) {
+    last.question
+  } else if base is Some(last) {
+    last.question
+  } else {
+    ""
+  }
+  let anchor = if base is Some(current) { current.anchor } else { active }
+  let branch : Json = if s.reason == "followup" &&
+    head is Some(child) &&
+    child.next == "return" {
+    {
+      "judgment": child.judgment,
+      "result": thread_result(log, s.name, child.anchor),
+    }
+  } else {
+    Json::null()
+  }
+  let problem = h.root + "/commons/" + state.last + "/declined.json"
+  let declined = state.last != "" && @fs.exists(problem)
+  fields["thread"] = {
+    "execution": if declined {
+      read_daily(problem)
+    } else {
+      Json::null()
+    },
+    "mode": mode,
+    "branch": branch,
+    "inputs": thread_inputs(h.root, log, s.name, s.day),
+    "input_tip": input_tip(log, s.name, s.day),
+    "question": question,
+    "previous": if base is Some(current) {
+      Json::string(current.judgment)
+    } else {
+      Json::null()
+    },
+    "can_return": base is Some({ origin, .. }) && origin != "",
+    "result": if declined {
+      Json::null()
+    } else {
+      thread_result(log, s.name, anchor)
+    },
+    "review": unread_review(h.root, s.name, s.day, state),
+  }
+  if !fields.contains("active") {
+    fields["active"] = Json::string(active)
+  }
+  Json::object(fields)
+}
+
+///|
+async fn session_choice(
+  root : String,
+  dir : String,
+  who : String,
+  task : String,
+  public : Json,
+) -> Json {
+  let home = thread_home(root, who)
+  daily_dir(home)
+  let path = dir + "/session-request.json"
+  if !@fs.exists(path) {
+    let state = threads(root, who)
+    let anchor = if public is { "active": String(a), .. } { a } else { "" }
+    let (mode, base) = thread_route(
+      state,
+      anchor,
+      public is { "wake": { "reason": "followup", .. }, .. },
+    )
+    guard read_daily(dir + "/roles.json") is { "emergence": String(model), .. } &&
+      public is { "thread": { "mode": String(operation), .. }, .. } &&
+      mode == operation else {
+      fail("Changed research thread")
+    }
+    let packet : Json = {
+      "action_id": dir.split("/").last().unwrap().to_owned(),
+      "mode": mode,
+      "previous": if base is Some(head) {
+        head.request
+      } else {
+        ""
+      },
+      "model": "moongate/" + model,
+      "prompt": task,
+    }
+    persist(path, packet.stringify())
+  }
+  guard session_binary(root) is Some(bin) else {
+    fail("Missing MoonClaw session worker")
+  }
+  let reply = @discovery.session_reply(
+    configured("MOONTOWN_DISCOVERY_HOME"),
+    bin,
+    home,
+    path,
+  )
+  persist(dir + "/session-reply.json", reply.stringify())
+  guard reply is { "text": String(text), .. } else {
+    fail("Missing session reply")
+  }
+  @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
+    _ => Json::null()
+  }
+}
+
+///|
+/// Older workers retired a valid decision if its coding response was
+/// unusable. Only replay the frozen pair before the execution boundary.
+async fn resume_decline(root : String, state : Life) -> Life {
+  guard state.status == "blocked" && state.folder != "" else { return state }
+  let dir = root + "/commons/" + state.folder
+  guard @fs.exists(dir + "/session-reply.json") &&
+    !@fs.exists(dir + "/" + state.name + ".json") &&
+    !@fs.exists(dir + "/thread.json") &&
+    !@fs.exists(dir + "/declined.json") else {
+    return state
+  }
+  for item in @fs.readdir(dir) {
+    let job = dir + "/" + item
+    if item.has_prefix("implement-") &&
+      @fs.exists(job + "/answer.json") &&
+      @fs.exists(job + "/response.sha") &&
+      sha(read_daily(job + "/answer.json").stringify()) ==
+      @fs.read_file(job + "/response.sha").text() {
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
+  }
+  state
+}

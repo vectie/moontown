@@ -528,6 +528,25 @@ async fn recent_measurements(
 }
 
 ///|
+priv suberror ImplementationDeclined {
+  ImplementationDeclined(String)
+}
+
+///|
+async fn unexecuted(dir : String, plan : Json, reason : String) -> Json {
+  persist(
+    dir + "/declined.json",
+    (
+      {
+        "status": "not_run",
+        "reason": reason +
+        "。没有实验结果，由你决定是否澄清、另试或停止。",
+      } : Json).stringify(),
+  )
+  plan
+}
+
+///|
 async fn open_choose(
   root : String,
   dir : String,
@@ -544,7 +563,8 @@ async fn open_choose(
   let reading = scouting ||
     public is { "wake": { "reason": "browse" | "read", .. }, .. }
   let free = public is { "wake": { "reason": "explore" | "exchange", .. }, .. }
-  let brief = reading || seeking || free
+  let session = public is { "thread": _, .. }
+  let brief = reading || seeking || free || session
   let previous = open_notes(root, i, log, brief~)
   let material : Json = if brief {
     // Read the author's actual Book. Do not send embedded source, report
@@ -597,14 +617,21 @@ async fn open_choose(
       ""
     })
   }
-  let question = contract + "\n" + material.stringify()
+  let question = contract +
+    "\n" +
+    (if session { thread_contract + "\n" } else { "" }) +
+    material.stringify()
   let frozen = dir + "/decision.txt"
   if !@fs.exists(frozen) {
     persist(frozen, question)
   }
   let task = @fs.read_file(frozen).text()
   let id = "choice-" + study_voice(i) + "-" + sha(task)
-  let (_, decision) = study_cached_reply(dir, id, task)
+  let decision = if session {
+    session_choice(root, dir, study_voice(i), task, public)
+  } else {
+    study_cached_reply(dir, id, task).1
+  }
   let plan = if valid_intent(decision, public) {
     decision
   } else {
@@ -617,8 +644,23 @@ async fn open_choose(
     fail("Invalid open proposal " + study_voice(i))
   }
   persist(dir + "/intent.json", plan.stringify())
-  let complete = implement_intent(dir, plan)
+  let complete = implement_intent(dir, plan) catch {
+    ImplementationDeclined(reason) if session =>
+      return unexecuted(dir, plan, reason)
+    err => raise err
+  }
   guard valid_open_proposal(complete, public) else {
+    if session {
+      let reason = if complete is { "moonbit": String(src), .. } &&
+        src.length() > 8192 {
+        "生成的源码有" +
+        src.length().to_string() +
+        "字符，超过8192字符限制，可尝试拆分计算"
+      } else {
+        "实现未通过工具输入校验，请检查规格与样例"
+      }
+      return unexecuted(dir, plan, reason)
+    }
     fail("Invalid implementation")
   }
   persist(dir + "/" + study_voice(i) + ".json", complete.stringify())

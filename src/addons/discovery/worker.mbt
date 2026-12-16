@@ -131,6 +131,11 @@ async fn configured_gateway(home : String) -> Gateway? {
 
 ///|
 async fn route(gate : Gateway, workspace : String, key : String) -> Unit {
+  bind_gateway(gate, job_dir(workspace, key))
+}
+
+///|
+async fn bind_gateway(gate : Gateway, cwd : String) -> Unit {
   let minimal : Json = {
     "service": "moongate",
     "contract": "moon.suite.status.v2",
@@ -140,7 +145,7 @@ async fn route(gate : Gateway, workspace : String, key : String) -> Unit {
       "baseUrl": gate.url,
     },
   }
-  let state = @moonsuite.state_dir(job_dir(workspace, key))
+  let state = @moonsuite.state_dir(cwd)
   @fs.mkdir(state, recursive=true, allow_exist=true, permission=0o700)
   write(state + "/suite-status.json", minimal.stringify())
   let model_dir = state + "/products/moonclaw"

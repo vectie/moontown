@@ -89,11 +89,12 @@ async fn wake_context(
     "intent": s.wake.intent,
     "prior_issue": s.issue,
   }
-  let context = if s.reason == "scout" {
+  let input = if s.reason == "scout" {
     scout_context(s, before, notice, daily_clock().0)
   } else if s.reason is ("browse" | "read") {
     reading_context(s, before, notice, daily_clock().0)
-  } else if s.reason is ("explore" | "exchange") {
+  } else if s.reason
+    is ("explore" | "exchange" | "inquiry" | "followup" | "provenance") {
     let shared : Json = {
       "today": daily_clock().0,
       "last_close": s.day,
@@ -108,6 +109,7 @@ async fn wake_context(
     defer h.inputs.release()
     with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
+  let context = thread_context(h, s, before, input)
   persist(path, context.stringify())
   context
 }
@@ -124,13 +126,14 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
   }
   let before = h.log[:s.seen].to_owned()
   let public = wake_context(h, dir, s, before)
-  let choice = open_choose(h.root, dir, i, public, before)
+  let author = open_choose(h.root, dir, i, public, before)
+  let choice = public_action(author)
   guard choice is { "action": String(action), "wake": schedule, .. } else {
     fail("Missing wake decision")
   }
   let wake : Wake = @json.from_json(schedule)
   let mut published = Json::null()
-  if action != "pass" {
+  if action != "pass" && !@fs.exists(dir + "/declined.json") {
     let tape = if action is ("use" | "test" | "code" | "match") {
       study_tape(h.root, s.day)
     } else {
@@ -158,6 +161,7 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
       publish_wake(h, published)
     }
   }
+  finish_thread(h.root, i, s, public, author, published)
   let receipt = dir + "/lifecycle.json"
   if @fs.exists(receipt) {
     return restore_interests(@json.from_json(read_daily(receipt)))
@@ -169,30 +173,40 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
 }
 
 ///|
-async fn live_tick(h : Habitat, i : Int32, state : Life) -> Life {
+async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
+  let state = resume_decline(h.root, original)
   let now = minute_now()
   // During a feed outage only reading may continue on the resident's last
   // verified date. Never create a market observation from the local clock.
   let day = if h.day == "" { state.day } else { h.day }
   guard day != "" else { return state }
-  let s = ready_interest(state, h.log, day, now, h.updates)
-  let trigger = match wake_reason(s, h.log, day, now) {
-    Some("arrival") => Some("scout")
-    Some(r) => Some(r)
-    None if h.day == "" => browse_reason(s, now)
-    None =>
-      match external_reply(s, day, h.updates) {
-        Some(r) => Some(r)
-        None =>
-          match seek_reason(s, h.day) {
-            Some(r) => Some(r)
-            None =>
-              match browse_reason(s, now) {
-                Some(r) => Some(r)
-                None => initiative(s, h.log, now)
-              }
-          }
-      }
+  let pending = thread_wake(h, state)
+  let s = if pending is Some(_) {
+    state
+  } else {
+    ready_interest(state, h.log, day, now, h.updates)
+  }
+  let trigger = if pending is Some(_) {
+    pending
+  } else {
+    match wake_reason(s, h.log, day, now) {
+      Some("arrival") => Some("scout")
+      Some(r) => Some(r)
+      None if h.day == "" => browse_reason(s, now)
+      None =>
+        match external_reply(s, day, h.updates) {
+          Some(r) => Some(r)
+          None =>
+            match seek_reason(s, h.day) {
+              Some(r) => Some(r)
+              None =>
+                match browse_reason(s, now) {
+                  Some(r) => Some(r)
+                  None => initiative(s, h.log, now)
+                }
+            }
+        }
+    }
   }
   guard trigger is Some(reason) else { return state }
   if h.day == "" &&
