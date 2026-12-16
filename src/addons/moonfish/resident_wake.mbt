@@ -102,6 +102,7 @@ fn wake_reason(
     }) {
     return Some("read")
   }
+  let mut broadcast = None
   for row in unread {
     guard row
       is {
@@ -143,6 +144,9 @@ fn wake_reason(
       }
       continue
     }
+    if row is { "public": { "measurement": { "reused_from": _, .. }, .. }, .. } {
+      continue
+    }
     if events.contains("reply") &&
       parent != "" &&
       log.any(x => {
@@ -152,21 +156,24 @@ fn wake_reason(
       }) {
       return Some("reply")
     }
+    // A broad subscription shares the exchange clock. Keep looking for
+    // a direct reply or a personal result even when the feed is busy.
+    if broadcast is Some(_) || (s.agenda is Some(a) && now < a.listen_at) {
+      continue
+    }
     if events.contains("question") && status is ("ask" | "idea") {
-      return Some("question")
-    }
-    if events.contains("tool") && status is ("tool" | "report") {
-      return Some("tool")
-    }
-    if events.contains("evidence") &&
+      broadcast = Some("question")
+    } else if events.contains("tool") && status is ("tool" | "report") {
+      broadcast = Some("tool")
+    } else if events.contains("evidence") &&
       status is ("replayed" | "leads" | "report" | "reused") {
-      return Some("evidence")
+      broadcast = Some("evidence")
     }
   }
   if s.due > 0 && now >= s.due {
     Some("timer")
   } else {
-    None
+    broadcast
   }
 }
 
@@ -221,7 +228,7 @@ fn town_observer(log : Array[Json]) -> Json {
       text,
     })
   }
-  @commons.observe(posts, ["A", "B", "C"], [])
+  @commons.observe(posts, research_residents, [])
 }
 
 ///|
@@ -260,7 +267,7 @@ fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
       s.sought
     },
     status: "working",
-    due: if reason is ("exchange" | "explore") {
+    due: if reason is ("exchange" | "explore" | "scout") {
       s.due
     } else {
       0

@@ -81,14 +81,16 @@ async fn wake_context(
     "intent": s.wake.intent,
     "prior_issue": s.issue,
   }
-  let context = if s.reason is ("browse" | "read") {
+  let context = if s.reason == "scout" {
+    scout_context(s, before, notice, daily_clock().0)
+  } else if s.reason is ("browse" | "read") {
     reading_context(s, before, notice, daily_clock().0)
   } else if s.reason is ("explore" | "exchange") {
     let shared : Json = {
       "today": daily_clock().0,
       "last_close": s.day,
       "wake": notice,
-      "board": exchange_board(before),
+      "board": peer_board(s, before),
       "library": library_index(h.root),
     }
     with_interests(s, before, shared)
@@ -126,10 +128,27 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
     } else {
       Json::null()
     }
-    let entry = open_process(h.root, s.folder, s.day, i, choice, before, tape)
-    library_register(h.root, entry, Map([]))
-    publish_wake(h, entry)
-    published = entry
+    if action == "wiki" {
+      // A peer may have finished this query while the model was deciding.
+      // Serialize the cache check and publication only for live lookups.
+      h.inputs.acquire()
+      defer h.inputs.release()
+      published = open_process(
+        h.root,
+        s.folder,
+        s.day,
+        i,
+        choice,
+        before,
+        tape,
+        watch_log=Some(h.log),
+      )
+      publish_wake(h, published)
+    } else {
+      published = open_process(h.root, s.folder, s.day, i, choice, before, tape)
+      library_register(h.root, published, Map([]))
+      publish_wake(h, published)
+    }
   }
   let receipt = dir + "/lifecycle.json"
   if @fs.exists(receipt) {
@@ -150,6 +169,7 @@ async fn live_tick(h : Habitat, i : Int32, state : Life) -> Life {
   guard day != "" else { return state }
   let s = ready_interest(state, h.log, day, now, h.updates)
   let trigger = match wake_reason(s, h.log, day, now) {
+    Some("arrival") => Some("scout")
     Some(r) => Some(r)
     None if h.day == "" => browse_reason(s, now)
     None =>
@@ -313,12 +333,18 @@ async fn live_station(root : String) -> Json {
     day: "",
     limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
   }
+  // Bound simultaneous model and compiler load, not the residents' clocks.
+  let slots = @async.Semaphore(3)
   @async.with_task_group(group => {
-    for i in 0..<3 {
+    for i in 0..<research_residents.length() {
       group.spawn_bg(() => {
         let mut s = read_life(root, study_voice(i))
         while true {
-          s = live_tick(h, i, s)
+          s = {
+            slots.acquire()
+            defer slots.release()
+            live_tick(h, i, s)
+          }
           @async.sleep(5000)
         }
       })

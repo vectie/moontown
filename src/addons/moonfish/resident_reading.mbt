@@ -53,6 +53,7 @@ fn reading_context(
   let board : Array[Json] = []
   let tried : Array[Json] = []
   let mut found = false
+  let mut inspiration = Json::null()
   for j in 0..<log.length() {
     let row = log[log.length() - 1 - j]
     guard row
@@ -68,7 +69,10 @@ fn reading_context(
       } else {
       continue
     }
-    if tried.length() < 16 && card is { "measurement": { "query": q, .. }, .. } {
+    if tried.length() < 16 &&
+      status is ("leads" | "empty" | "unavailable") &&
+      card is { "measurement": { "query": q, .. }, .. } &&
+      !tried.any(item => item is { "query": prior, .. } && prior == q) {
       tried.push({ "query": q, "status": status })
     }
     if s.reason == "read" &&
@@ -81,6 +85,20 @@ fn reading_context(
         ..
       } {
       board.push(card)
+      if card is { "parent": String(origin), .. } && origin != "" {
+        for earlier in log {
+          if earlier
+            is {
+              "public": { "by": String(peer), "id": String(id), .. } as source,
+              ..
+            } &&
+            id == origin &&
+            peer != s.name {
+            inspiration = exchange_card(source)
+            break
+          }
+        }
+      }
       found = true
     } else if board.length() < 10 {
       board.push({ "by": author, "id": id, "status": status, "topic": topic })
@@ -97,6 +115,7 @@ fn reading_context(
     "wake": notice,
     "board": board,
     "recent_searches": tried,
+    "inspiration": inspiration,
   }
 }
 
@@ -191,4 +210,4 @@ let browse_contract : String =
 
 ///|
 let read_contract : String =
-  #|看 board 里这次 MoonFind 返回的 leads_only。选择值得追究的一条，提出一个此前未检验、能区分不同解释的变量或方向，action=idea，parent 写该检索的 id，lead 是该线索在 leads_only 中从 1 开始的编号。另写 variable（新变量名）、definition（可复现的定义、取得时间和所需数据）、boundary（材料实际涉及什么、哪些属于你自己的推测）。有摘要优先读摘要。仅标题只能启发猜想，不能推断文章结论。未经验证的假设不等于新发现。若可立即检验，可在 wake.on 选择 result 进入正常实验决策。若需要继续找其他资料，把具体方向写入 intent 并自己设 read_minutes。材料不合适也可 pass。
+  #|看 board 里这次 MoonFind 返回的 leads_only。选择值得追究的一条，提出一个此前未检验、能区分不同解释的变量或方向，action=idea，parent 写该检索的 id，lead 是该线索在 leads_only 中从 1 开始的编号。另写 variable（新变量名）、definition（可复现的定义、取得时间和所需数据）、boundary（材料实际涉及什么、哪些属于你自己的推测）。有摘要优先读摘要。仅标题只能启发猜想，不能推断文章结论。未经验证的假设不等于新发现。若可立即检验，可在 wake.on 选择 result 进入正常实验决策。若需要继续找其他资料，把具体方向写入 intent 并自己设 read_minutes。若 inspiration 有内容，核对同伴原实验和你的新假设分别能解释什么。选择能区分解释的证据，说明怎样检验。能用已封存日线检验的可订阅 result 并自己设计验证，缺资料不得编造。材料无关可 pass 或自行换词，不能只凭关键词判断。

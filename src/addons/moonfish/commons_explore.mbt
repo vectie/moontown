@@ -14,6 +14,10 @@ let open_options : String =
 
 ///|
 async fn open_personal(root : String, i : Int32) -> String {
+  // Later residents never participated in the historical three-Book case.
+  if i >= 3 {
+    return ""
+  }
   let base = root + "/studies"
   daily_dir(base)
   let cases = @fs.readdir(base)
@@ -132,8 +136,8 @@ async fn open_inputs(
   let feedback : Array[Json] = []
   let historical_inputs : Array[Json] = []
   let recent = log[(log.length() - 12).max(0):].to_owned()
-  for i in 0..<3 {
-    for previous in open_backlog(log, study_voice(i)) {
+  for who in research_residents {
+    for previous in open_backlog(log, who) {
       questions.push(previous)
     }
   }
@@ -536,7 +540,9 @@ async fn open_choose(
     return read_daily(saved)
   }
   let seeking = public is { "wake": { "reason": "seek", .. }, .. }
-  let reading = public is { "wake": { "reason": "browse" | "read", .. }, .. }
+  let scouting = public is { "wake": { "reason": "scout", .. }, .. }
+  let reading = scouting ||
+    public is { "wake": { "reason": "browse" | "read", .. }, .. }
   let free = public is { "wake": { "reason": "explore" | "exchange", .. }, .. }
   let brief = reading || seeking || free
   let previous = open_notes(root, i, log, brief~)
@@ -560,9 +566,14 @@ async fn open_choose(
     }
   }
   let contract = if reading {
+    "居民 " +
+    study_voice(i) +
+    "。\n" +
     reading_contract +
     (if public is { "wake": { "reason": "read", .. }, .. } {
       read_contract
+    } else if scouting {
+      browse_contract + scout_contract
     } else {
       browse_contract
     })

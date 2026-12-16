@@ -103,6 +103,7 @@ async fn open_process(
   decision : Json,
   log : Array[Json],
   tape : Json,
+  watch_log~ : Array[Json]? = None,
 ) -> Json {
   let name = study_voice(who)
   let relative = folder + "/" + name
@@ -182,7 +183,14 @@ async fn open_process(
     for attempt in 0..<2 {
       signature = extension_signature(plan)
       let id = sha(relative + signature)[:16].to_owned()
-      if log.any(e => {
+      let known = watch_log.unwrap_or(log)
+      if action == "wiki" &&
+        shared_reading(known, name, search_day, signature) is Some(note) {
+        status = "leads"
+        finding = note
+        break
+      }
+      if known.any(e => {
           e
           is {
             "day": String(at),

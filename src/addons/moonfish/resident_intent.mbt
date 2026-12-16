@@ -34,7 +34,7 @@ fn valid_intent(x : Json, shared : Json) -> Bool {
     !(x is { "cross": _, .. }) else {
     return false
   }
-  if shared is { "wake": { "reason": "browse", .. }, .. } {
+  if shared is { "wake": { "reason": "browse" | "scout", .. }, .. } {
     return x is { "action": "wiki" | "pass", .. } &&
       valid_open_proposal(x, shared)
   }

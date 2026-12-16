@@ -17,6 +17,7 @@ priv struct Agenda {
   explore_at : Int32
   shared_seen : Int32
   listen_at : Int32
+  source_at : Int32?
 }
 
 ///|
@@ -52,7 +53,14 @@ fn agenda_for(s : Life, log : Array[Json]) -> Agenda {
       active = id
     }
   }
-  { active, waiting: [], explore_at: 0, shared_seen: 0, listen_at: 0, }
+  {
+    active,
+    waiting: [],
+    explore_at: 0,
+    shared_seen: 0,
+    listen_at: 0,
+    source_at: None,
+  }
 }
 
 ///|
@@ -110,6 +118,7 @@ fn ready_interest(
         ..
       } &&
       by != s.name &&
+      !(row is { "public": { "measurement": { "reused_from": _, .. }, .. }, .. }) &&
       parent != "" &&
       !(status is ("empty" | "blocked" | "duplicate" | "unavailable")) {
       for item in a.waiting {
@@ -175,11 +184,21 @@ fn initiative(s : Life, log : Array[Json], now : Int32) -> String? {
     }
   }
   guard s.agenda is Some(a) else { return None }
+  // Existing residents whose own investigations keep consuming the same
+  // tape get a first chance to look elsewhere. No external search on polls.
+  if a.source_at is Some(t) {
+    if t > 0 && now >= t {
+      return Some("scout")
+    }
+  }
   if s.wake.on.is_empty() &&
     s.due == 0 &&
     s.read_at.unwrap_or(0) == 0 &&
     a.waiting.is_empty() {
     return None
+  }
+  if a.source_at is None && needs_sources(s, log) {
+    return Some("scout")
   }
   if now >= a.listen_at &&
     log[a.shared_seen.min(log.length()):].any(e => {
@@ -219,7 +238,7 @@ fn finish_interest(
     return s
   }
   let a = agenda_for(s, log)
-  let free = s.reason is ("explore" | "exchange")
+  let free = s.reason is ("explore" | "exchange" | "scout")
   // Only a free decision can postpone free exploration. Activity on an
   // existing project may bring it forward without starving other interests.
   let interval = if rule is { "explore_minutes": Number(n, ..), .. } &&
@@ -230,17 +249,38 @@ fn finish_interest(
   } else {
     EXPLORATION_GAP
   }
+  let source_at = if rule is { "source_minutes": Number(n, ..), .. } &&
+    n.trunc() == n &&
+    n >= 0 &&
+    n <= 43200 {
+    Some(if n == 0 { 0 } else { now + n.to_int() })
+  } else if wake.on.is_empty() &&
+    wake.after_minutes == 0 &&
+    a.waiting.is_empty() &&
+    !(free && a.active != "" && action == "pass") {
+    Some(0)
+  } else if s.reason == "scout" || (action == "wiki" && a.source_at != Some(0)) {
+    Some(now + 240)
+  } else {
+    a.source_at
+  }
   let updated = if free || s.agenda is None {
     {
       ..a,
+      source_at,
       explore_at: now + interval,
       listen_at: now + EXCHANGE_DELAY,
       shared_seen: s.seen,
     }
   } else {
-    { ..a, explore_at: a.explore_at.min(now + interval), }
+    let next = { ..a, source_at, explore_at: a.explore_at.min(now + interval), }
+    if s.reason is ("evidence" | "tool" | "question") {
+      { ..next, listen_at: now + EXCHANGE_DELAY, shared_seen: s.seen, }
+    } else {
+      next
+    }
   }
-  if free && action == "pass" {
+  if free && action == "pass" && a.active != "" {
     return {
       ..s,
       status: "sleeping",
@@ -280,4 +320,34 @@ fn finish_interest(
   let agenda = base.agenda.unwrap()
   let next = schedule_reading(sleeping(base, wake, now), choice, now)
   { ..next, agenda: Some({ ..agenda, active: id, }), }
+}
+
+///|
+fn needs_sources(s : Life, log : Array[Json]) -> Bool {
+  let mut measured = 0
+  for j in 0..<log.length() {
+    guard log[log.length() - 1 - j]
+      is {
+        "public": {
+          "by": String(author),
+          "day": String(day),
+          "status": String(status),
+          ..
+        },
+        ..
+      } &&
+      author == s.name else {
+      continue
+    }
+    if day != s.day || status is ("leads" | "empty" | "unavailable") {
+      return false
+    }
+    if status is ("tool" | "report" | "replayed" | "reused") {
+      measured += 1
+    }
+    if measured >= 2 {
+      return true
+    }
+  }
+  false
 }

@@ -58,8 +58,15 @@ fn valid_design(plan : Json) -> Bool {
 }
 
 ///|
+/// The live commons has its own roster. Archived three-way studies keep
+/// their original case files and indices.
+let research_residents : Array[String] = [
+  "A", "B", "C", "D", "E", "F", "G", "H", "I",
+]
+
+///|
 fn study_voice(i : Int32) -> String {
-  ["A", "B", "C"][i]
+  research_residents[i]
 }
 
 ///|

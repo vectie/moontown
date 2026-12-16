@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Phase 26 peer reading](phase26-peer-reading.md)
+
+Use the live research roster for scheduling, watches, status and observation. Keep the historical three-Book trials at their original size. D through I start with their own Book and have no archived personal case to recall. New readers need public measurements, counterexamples and source boundaries, never a peer's Book.
+
+In the nine-resident run, two peers independently chose the same query as A. Check the screened watch again under the live input lock before sending it. Pass on only the dated public results and provenance. Count reading a cached search separately. Keep general broadcasts on the exchange clock so a single report does not wake every subscriber at once. Compare the daily decision ledger against real model traffic and separate source-inspired measurements from novel results.
+
 ## 2026-12-16 · [Phase 25 independent interests](phase25-independent-interests.md)
 
 A larger budget alone cannot wake residents waiting on a missing field. Keep topic subscriptions and reading deadlines separate from the next opportunity to explore. All three live residents chose a full day between open questions. Bound that interval for subscribers relative to the last opportunity so restarts and routine work cannot keep pushing it back. Keep retries on their own clock. The installed launchd environment overrides the binary default. Verify the live value and preserve the current Shanghai-day ledger.

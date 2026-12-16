@@ -9,6 +9,10 @@ fn open_counts(log : Array[Json]) -> Json {
   let adapted : Set[String] = Set([])
   let followups : Array[Json] = []
   let peer_results : Set[String] = Set([])
+  let sources : Map[String, String] = Map([])
+  let measured_sources : Set[String] = Set([])
+  let supported_trials : Set[String] = Set([])
+  let shared_trials : Set[String] = Set([])
   let mut questions = 0
   let mut retries = 0
   for record in log {
@@ -50,19 +54,44 @@ fn open_counts(log : Array[Json]) -> Json {
     if authors.get(parent) == Some(who) && adapted.contains(parent) {
       adapted.insert(id)
     }
-    if adapted.contains(id) {
-      if status == "replayed" &&
-        record is { "result": String(key), .. } &&
-        key != "" {
-        peer_results.insert(key)
-      } else if status is ("report" | "tool" | "reused") &&
-        record
-        is {
-          "public": { "measurement": { "result": String(key), .. }, .. },
+    if status == "idea" &&
+      record
+      is {
+        "public": {
+          "measurement": {
+            "mode": "hypothesis",
+            "source": { "url": String(url), .. },
+            ..
+          },
           ..
-        } &&
-        key != "" {
-        peer_results.insert(key)
+        },
+        ..
+      } {
+      sources[id] = url
+    } else if (authors.get(parent) == Some(who) || adapted.contains(id)) &&
+      sources.get(parent) is Some(source) {
+      sources[id] = source
+    }
+    let output = if status == "replayed" &&
+      record is { "result": String(key), .. } {
+      key
+    } else if status is ("report" | "tool" | "reused") &&
+      record
+      is { "public": { "measurement": { "result": String(key), .. }, .. }, .. } {
+      key
+    } else {
+      ""
+    }
+    if output != "" {
+      if adapted.contains(id) {
+        peer_results.insert(output)
+      }
+      if sources.get(id) is Some(url) {
+        measured_sources.insert(url)
+        supported_trials.insert(output)
+        if adapted.contains(id) {
+          shared_trials.insert(output)
+        }
       }
     }
     authors[id] = who
@@ -89,8 +118,27 @@ fn open_counts(log : Array[Json]) -> Json {
     .filter(e => e is { "public": { "status": "idea", .. }, .. })
     .length(),
     "wiki_searches": log
-    .filter(e => e is { "public": { "status": "leads" | "empty", .. }, .. })
+    .filter(e => {
+      e is { "public": { "status": "leads" | "empty", .. }, .. } &&
+      !(e is { "public": { "measurement": { "reused_from": _, .. }, .. }, .. })
+    })
     .length(),
+    "wiki_reuses": log
+    .filter(e => {
+      e
+      is {
+        "public": {
+          "status": "leads",
+          "measurement": { "reused_from": _, .. },
+          ..
+        },
+        ..
+      }
+    })
+    .length(),
+    "measured_source_urls": measured_sources.length(),
+    "source_distinct_results": supported_trials.length(),
+    "peer_source_distinct_results": shared_trials.length(),
     "reused": log
     .filter(e => e is { "public": { "status": "reused", .. }, .. })
     .length(),
@@ -123,8 +171,8 @@ async fn open_status(root : String) -> Json {
   let log = open_history(root)
   let base = root + "/commons"
   let residents : Array[Json] = []
-  for i in 0..<3 {
-    residents.push(ToJson::to_json(read_life(root, study_voice(i))))
+  for name in research_residents {
+    residents.push(ToJson::to_json(read_life(root, name)))
   }
   let path = base + "/live/budget-" + daily_clock().0 + ".json"
   let used = if @fs.exists(path) && read_daily(path) is Array(keys) {

@@ -19,13 +19,30 @@ fn exchange_card(card : Json) -> Json {
     }
     summary["measurement"] = Json::object(hypothesis)
   }
+  if card is { "measurement": { "audit": audit, "result": key, .. }, .. } {
+    summary["observed"] = { "audit": audit, "result": key }
+  }
+  if card
+    is {
+      "status": "leads",
+      "measurement": { "leads_only": Array(leads), .. },
+      ..
+    } {
+    let titles : Array[Json] = []
+    for lead in leads {
+      if lead is { "title": title, "url": url, .. } {
+        titles.push({ "title": title, "url": url })
+      }
+    }
+    summary["sources"] = Json::array(titles)
+  }
   Json::object(summary)
 }
 
 ///|
 fn exchange_board(log : Array[Json]) -> Array[Json] {
   let board : Array[Json] = []
-  let kinds : Set[(String, String)] = Set([])
+  let authors : Set[String] = Set([])
   for j in 0..<log.length() {
     let row = log[log.length() - 1 - j]
     guard row
@@ -35,17 +52,18 @@ fn exchange_board(log : Array[Json]) -> Array[Json] {
       } else {
       continue
     }
-    let kind = match status {
-      "idea" | "ask" => status
-      "report" | "tool" | "replayed" | "reused" => "experiment"
-      _ => continue
-    }
-    if kinds.contains((by, kind)) || open_retired(log, row) {
+    if !research_residents.contains(by) || authors.contains(by) {
       continue
     }
-    kinds.insert((by, kind))
+    let relevant = status
+      is ("idea" | "ask" | "report" | "tool" | "replayed" | "reused" | "leads") ||
+      (status == "drop" && card is { "refute": String(_), .. })
+    if !relevant || open_retired(log, row) {
+      continue
+    }
+    authors.insert(by)
     board.push(exchange_card(card))
-    if kinds.length() == 9 {
+    if authors.length() == research_residents.length() {
       break
     }
   }
@@ -115,4 +133,37 @@ fn peer_change(plan : Json, log : Array[Json], by : String) -> String? {
   } else {
     None
   }
+}
+
+///|
+/// Each reader sees one recent public contribution per other author.
+/// Rotate presentation order without ranking authors or assigning subjects.
+fn peer_board(s : Life, log : Array[Json]) -> Array[Json] {
+  let peers = exchange_board(log).filter(card => {
+    !(card is { "by": String(by), .. } && by == s.name)
+  })
+  if peers.is_empty() {
+    return peers
+  }
+  let offset = (s.serial + research_residents.search(s.name).unwrap_or(0)) %
+    peers.length()
+  [..peers[offset:].to_owned(), ..peers[:offset].to_owned()]
+}
+
+///|
+let scout_contract : String =
+  #|这是独立的取证机会。board 是其他研究者最近公开的工作，observed 为历史回算，drop 也可能暴露出重要反例。任选一个能改变你判断的证据缺口，从中找出与自己思路不同的解释，或完全独立提出新问题。通过 MoonFind 主动查找能检验它的方法、公开资料或论文，避免用同一份历史数据反复改参数。有价值才检索，也可 pass。
+  #|如果同伴的研究确实改变了你的问题或检验方法，parent 引用原条目的完整 id，另写 change 描述具体变化，以及什么证据能区分新旧解释。不要求互引。只将通用公开词传给搜索引擎。wake.source_minutes 可单独选择下次找外部证据的间隔，默认 240 分钟，0 暂停这个机会。想读命中材料请订阅 result。
+
+///|
+fn scout_context(
+  s : Life,
+  log : Array[Json],
+  notice : Json,
+  today : String,
+) -> Json {
+  let recent = reading_context(s, log, notice, today)
+  guard recent is Object(fields) else { return recent }
+  fields["board"] = Json::array(peer_board(s, log))
+  recent
 }

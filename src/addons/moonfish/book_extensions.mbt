@@ -446,8 +446,7 @@ fn open_backlog(log : Array[Json], by : String) -> Array[Json] {
 /// retires the slot until the author publishes a different watch.
 fn desk_watches(log : Array[Json]) -> Array[Json] {
   let selected : Array[Json] = []
-  for i in 0..<3 {
-    let who = study_voice(i)
+  for who in research_residents {
     if log
       .filter(r => {
         r
@@ -598,4 +597,60 @@ async fn desk_reviewed(
   hidden["measurement"] = Json::null()
   hidden["status"] = Json::string("unfiltered")
   Json::object(hidden)
+}
+
+///|
+/// Identical questions from different residents need only one MoonFind
+/// request. Reuse the screened public snapshot, never a peer's Book paths.
+/// The author who has already seen this query still gets duplicate suppression.
+fn shared_reading(
+  log : Array[Json],
+  by : String,
+  day : String,
+  signature : String,
+) -> Json? {
+  let mut shared = None
+  for entry in log {
+    guard entry
+      is {
+        "fingerprint": String(fp),
+        "public": {
+          "id": id,
+          "by": String(owner),
+          "status": "leads",
+          "measurement": {
+            "selection": "book-terms.v1",
+            "searched": String(date),
+            "query": query,
+            "leads_only": [_, ..] as leads,
+            "checked": checked,
+            ..
+          },
+          ..
+        },
+        ..
+      } &&
+      fp == signature &&
+      date == day else {
+      continue
+    }
+    if owner == by {
+      return None
+    }
+    if shared is None {
+      shared = Some(
+        (
+          {
+            "mode": "wiki",
+            "selection": "book-terms.v1",
+            "searched": day,
+            "query": query,
+            "checked": checked,
+            "leads_only": leads,
+            "reused_from": id,
+          } : Json),
+      )
+    }
+  }
+  shared
 }
