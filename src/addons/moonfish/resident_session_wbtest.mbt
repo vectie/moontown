@@ -535,3 +535,56 @@ test "a report receipt can name its own version when the board has only a title"
     ),
   )
 }
+
+///|
+async test "resume the exact completed amendment once, without revisiting a finished study" {
+  let root = @fs.tmpdir(prefix="town-amend")
+  defer @fs.rmdir(root, recursive=true)
+  let dir = root + "/commons/job"
+  let blocked = {
+    ..initial_life("A"),
+    status: "blocked",
+    folder: "job",
+    issue: "No bounded model response",
+    failures: 3,
+    serial: 7,
+  }
+  let base = dir + "/amend-p"
+  let index = base + "/store/.moonsuite/products/moonclaw/jobs/index"
+  let output = base +
+    "/workspace/.moonsuite/products/moonclaw/jobs/run-oneoff-p"
+  daily_dir(index)
+  daily_dir(output)
+  persist(dir + "/session-reply.json", "{}")
+  persist(base + "/packet.json", ({ "packet_id": "p" } : Json).stringify())
+  persist(
+    index + "/runs.json",
+    ({ "runs": [{ "id": "run-oneoff-p", "status": "Succeeded" }] } : Json).stringify(),
+  )
+  assert_eq(resume_decline(root, blocked).status, "blocked")
+  persist(output + "/report.md", "{}")
+  let resumed = resume_decline(root, blocked)
+  assert_eq(resumed.status, "working")
+  assert_eq(resumed.serial, blocked.serial)
+  assert_eq(
+    resume_decline(root, { ..blocked, issue: "Invalid open proposal", }).status,
+    "blocked",
+  )
+  persist(dir + "/thread.json", "{}")
+  assert_eq(resume_decline(root, blocked).status, "blocked")
+}
+
+///|
+async test "preserve a dispatched coding prompt across contract changes for its sealed plan only" {
+  let dir = @fs.tmpdir(prefix="town-prompt")
+  defer @fs.rmdir(dir, recursive=true)
+  let plan : Json = { "action": "code", "implementation": "original" }
+  let old = "previous contract"
+  let path = dir + "/implement-" + sha(old)
+  daily_dir(path)
+  persist(path + "/question.txt", old)
+  persist(dir + "/intent.json", plan.stringify())
+  assert_eq(implementation_prompt(dir, plan, []), Some(old))
+  let other : Json = { "action": "code", "implementation": "different" }
+  assert_eq(implementation_prompt(dir, other, []), coding_prompt(other))
+}

@@ -195,3 +195,234 @@ test "peer inspection, replay and paired derivative have distinct evidence" {
     is { "tool_reuse": { "peer_derivatives": 0, .. }, .. },
   )
 }
+
+///|
+test "every Book can discover a shared variable across unrelated titles, search, replay and fork by exact version" {
+  let entries : Array[Json] = []
+  let log : Array[Json] = []
+  for author in research_residents {
+    for kind in ["original", "other", "latest"] {
+      let id = author + kind
+      let v = sha(id)
+      let label = if kind == "original" { "重叠区间" } else { "无关" }
+      entries.push({
+        "author": author,
+        "entry": "report",
+        "version": v,
+        "language": "moonbit",
+        "topic": "工具",
+      })
+      let labels : Map[String, Json] = Map([])
+      labels[label] = Json::number(123456)
+      log.push({
+        "public": {
+          "id": id,
+          "by": author,
+          "status": "report",
+          "measurement": {
+            "version": v,
+            "audit": { "metrics": Json::object(labels) },
+          },
+        },
+      })
+    }
+  }
+  for reader in research_residents {
+    let needs : Json = {
+      "thread": { "result": { "need": "重叠区间" } },
+      "library": [],
+    }
+    let shelf = shelf_for_question(entries, log, initial_life(reader), needs)
+    let shared : Json = { "library": shelf, "board": [] }
+    assert_false(shared.stringify().contains("123456"))
+    for author in research_residents {
+      if reader == author {
+        continue
+      }
+      let id = author + "original"
+      let v = sha(id)
+      assert_true(
+        shelf.any(m => {
+          m is { "metric": "重叠区间", "id": String(k), .. } && k == id
+        }),
+      )
+      for action in ["inspect", "use"] {
+        let read = selected_method({ "action": action, "method_id": v }, shared)
+        assert_true(
+          method_choice_valid(read, shared) && library_request(read, shared),
+        )
+        assert_true(
+          read is { "method_id": String(k), "version": String(frozen), .. } &&
+          k == id &&
+          frozen == v,
+        )
+      }
+      let forked = selected_method(
+        {
+          "action": "code",
+          "method_id": v,
+          "split": "report",
+          "change": "new denominator",
+        },
+        shared,
+      )
+      assert_true(method_choice_valid(forked, shared))
+      assert_true(
+        forked
+        is { "basis": { "author": String(a), "origin": String(o), .. }, .. } &&
+        a == author &&
+        o == id,
+      )
+    }
+  }
+  let result : Json = {
+    "status": "searched",
+    "measurement": {
+      "tools": [{ "version": sha("Bother") }, { "version": sha("missing") }],
+    },
+  }
+  let ctx : Json = {
+    "thread": { "question": "重叠区间", "result": result },
+    "library": [],
+  }
+  let shelf = shelf_for_question(entries, log, initial_life("A"), ctx)
+  assert_true(shelf.any(m => m is { "id": "Bother", .. }))
+  assert_false(
+    shelf.any(m => m is { "version": String(v), .. } && v == sha("missing")),
+  )
+  log.push({
+    "public": {
+      "status": "report",
+      "id": "fork",
+      "by": "A",
+      "measurement": { "version": sha("fork") },
+      "comparison": {
+        "base": { "origin": "Boriginal", "version": sha("Boriginal") },
+        "change": "new denominator",
+      },
+    },
+  })
+  entries.push({
+    "language": "moonbit",
+    "entry": "report",
+    "author": "A",
+    "topic": "工具",
+    "version": sha("fork"),
+  })
+  let history = method_shelf(
+    entries,
+    log,
+    "A",
+    "重叠区间",
+    0,
+    pin=sha("fork"),
+  )
+  assert_true(
+    history.any(m => {
+      m
+      is {
+        "id": "fork",
+        "derived_from": "Boriginal",
+        "change": "new denominator",
+        ..
+      }
+    }),
+  )
+  assert_true(
+    history.any(m => m is { "id": "Boriginal", "your_last_use": "derived", .. }),
+  )
+}
+
+///|
+test "two Books converge on one correction, later readers can cite either without awarding new discoveries" {
+  let v = sha("base")
+  let next = sha("same repair")
+  let old = sha("before")
+  let fresh = sha("after")
+  let tape = sha("market")
+  let original : Json = {
+    "public": {
+      "id": "original",
+      "parent": "",
+      "by": "A",
+      "status": "report",
+      "measurement": { "version": v, "result": old },
+    },
+  }
+  let repaired = (author : String, input : String) => {
+    (
+      {
+        "public": {
+          "id": author,
+          "parent": "original",
+          "by": author,
+          "topic": author + " repair",
+          "status": "report",
+          "measurement": { "version": next, "result": fresh },
+          "comparison": {
+            "base": { "author": "A", "version": v, "origin": "original" },
+            "version": next,
+            "before": old,
+            "after": fresh,
+            "raw_sha256": input,
+            "change": author + " fix",
+          },
+        },
+      } : Json)
+  }
+  let replay = (reader : String) => {
+    (
+      {
+        "public": {
+          "id": "read" + reader,
+          "parent": "",
+          "by": reader,
+          "status": "reused",
+          "measurement": { "version": next, "result": fresh },
+        },
+      } : Json)
+  }
+  let first = repaired("A", tape)
+  let second = repaired("B", tape)
+  let catalog : Array[Json] = [
+    {
+      "version": next,
+      "entry": "report",
+      "language": "moonbit",
+      "author": "A",
+      "topic": "A repair",
+    },
+  ]
+  let log = [original, first, second]
+  assert_true(cited_method(catalog, log, next) is Some({ "author": "A", .. }))
+  assert_true(
+    cited_method(catalog, log, "B")
+    is Some({ "author": "B", "id": "B", "change": "B fix", .. }),
+  )
+  assert_true(cited_method(catalog, [original, second], "B") is None)
+  assert_true(cited_method(catalog, [first, second], "B") is None)
+  assert_true(
+    open_counts([..log, second, replay("C"), replay("B")])
+    is {
+      "tool_reuse": {
+        "convergent_reproductions": 1,
+        "peer_derivatives": 0,
+        "changed_outputs": 0,
+        "peer_runs": 1,
+        "self_runs": 1,
+        "unattributed": 0,
+        ..
+      },
+      ..
+    },
+  )
+  let conflict = [original, first, repaired("B", sha("other market"))]
+  assert_true(cited_method(catalog, conflict, "B") is None)
+  assert_true(
+    open_counts([..conflict, replay("C")])
+    is {
+      "tool_reuse": { "convergent_reproductions": 0, "unattributed": 1, .. },
+      ..
+    },
+  )
+}

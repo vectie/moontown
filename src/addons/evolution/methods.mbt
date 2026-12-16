@@ -173,7 +173,6 @@ async fn checker_request(
 /// A refusal can be a nonempty MoonBit comment. Actual compilation and
 /// evaluation still belong to the supervised worker.
 fn checker_supplied(source : String) -> Bool {
-  source.length() <= 8192 &&
   source
   .split("\n")
   .any(line => {

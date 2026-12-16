@@ -10,7 +10,6 @@ async fn examine(source : String, tasks : Json) -> Json {
   guard tasks is Array(rows) &&
     !rows.is_empty() &&
     rows.length() <= 64 &&
-    source.length() <= 8192 &&
     source.contains("fn check(") &&
     !["extern", "import ", "fn main", "println(", "#external"].any(x => {
       source.contains(x)

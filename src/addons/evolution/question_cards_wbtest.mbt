@@ -314,7 +314,7 @@ async test "a commented refusal stays unimplemented even when replayed from a se
   )
   assert_false(@fs.exists(root + "/methods"))
   assert_true(checker_request(root, "adapt", "").contains("含截止时点"))
-  assert_true(checker_supplied("// comment\n  fn check(rows) { rows }"))
+  assert_true(checker_supplied("// comment\n".repeat(2000) + reviewed_source))
   let card : Json = {
     "owner": "A",
     "description": description,

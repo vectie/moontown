@@ -9,7 +9,7 @@ let open_authoring : String =
 
 ///|
 let moonbit_contract : String =
-  #|moonbit 是完整源码字符串，无代码围栏。入口 pub fn score(b : Array[Array[Double]]) -> Double? { ... }，b 是单股连续 history 日从旧到新，每行按 [开,高,低,收,量,额] 顺序，列编号0到5，最后一行是信号日。返回 Some(数值) 或 None 排除该股票。纯 MoonBit，限8192字符，无导入、字符串、IO、外部调用、属性和 unsafe。可用 let mut x = 0.0 和 for i in 1..<b.length() { ... }。整数转 Double 用 i.to_double()。examples 是自行事先算好的两项期望值数组，排除写 null。两例均为 history 行，第 i 行（从0开始）为 [p,p,p,p,100.0,p*100.0]，第一例 p 恒等于10.0，第二例 p=10.0+i。两例先通过才会跑行情。
+  #|moonbit 是完整源码字符串，无代码围栏。入口 pub fn score(b : Array[Array[Double]]) -> Double? { ... }，b 是单股连续 history 日从旧到新，每行按 [开,高,低,收,量,额] 顺序，列编号0到5，最后一行是信号日。返回 Some(数值) 或 None 排除该股票。纯 MoonBit，无导入、字符串、IO、外部调用、属性和 unsafe。可用 let mut x = 0.0 和 for i in 1..<b.length() { ... }。整数转 Double 用 i.to_double()。examples 是自行事先算好的两项期望值数组，排除写 null。两例均为 history 行，第 i 行（从0开始）为 [p,p,p,p,100.0,p*100.0]，第一例 p 恒等于10.0，第二例 p=10.0+i。两例先通过才会跑行情。
 
 ///|
 let report_contract : String =

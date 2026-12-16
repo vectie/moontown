@@ -87,7 +87,15 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
     @env.unset_env_var("MOONTOWN_RESEARCH_WIKI")
   })
   let tape = read_daily(snapshot)
-  let plan = example_book_tool()
+  // Exercise the entire file-based path beyond both the former source
+  // ceiling and the generic inbox payload, including registration and reuse.
+  guard example_book_tool() is Object(plan_fields) &&
+    plan_fields.get("moonbit") is Some(String(source)) else {
+    fail("missing score")
+  }
+  let original = "// inherited observations\n".repeat(6000) + source
+  plan_fields["moonbit"] = Json::string(original)
+  let plan = Json::object(plan_fields)
   let result = code_trial(root, "test", plan, tape)
   guard result
     is {
@@ -201,7 +209,11 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
   persist(fork + "/event.json", branch.stringify())
   library_register(root, branch, Map([]))
   assert_eq(library_index(root).length(), 2)
-  assert_true(sha(load_tool(root, version).stringify()) == version)
+  let registered = load_tool(root, version)
+  assert_true(
+    registered is { "moonbit": String(actual), .. } && actual == original,
+  )
+  assert_true(sha(registered.stringify()) == version)
   assert_true(sha(load_tool(root, v).stringify()) == v)
   let verification = verify_library_tool(root, version, at)
   guard verification is { "replay": reused, "raw_sha256": raw, .. } else {
@@ -312,20 +324,22 @@ test "a historical panel report must not be inherited as a prediction" {
 }
 
 ///|
-test "an oversized implementation can shed indentation but never tokens or fixtures" {
-  let body = "    let a = 0\n".repeat(600)
-  assert_eq(fit_source(body), "  let a = 0\n".repeat(600))
-  assert_eq(fit_source("  valid"), "  valid")
-  assert_eq(fit_source(body + "#|  hi"), body + "#|  hi")
-  assert_eq(fit_source(body + "$|  hi"), body + "$|  hi")
-  let large = "x".repeat(8200)
-  assert_eq(fit_source(large), large)
+test "original and repaired source retain whitespace, examples and identity" {
+  let body = "    // inherited measurements\n".repeat(6000) +
+    "pub fn score(b : Array[Array[Double]]) -> Double? { Some(b[5][3]-b[0][3]) }"
   let submitted = attach_implementation(example_book_tool(), {
     "moonbit": body,
     "examples": [9, 9],
   })
+  assert_true(valid_source_plan(submitted))
   assert_true(
-    submitted is { "examples": [0, 5], "moonbit": String(s), .. } &&
-    s == fit_source(body),
+    submitted is { "examples": [0, 5], "moonbit": String(s), .. } && s == body,
   )
+  let repair = body + "\n"
+  assert_true(
+    revised_source(submitted, { "moonbit": repair, "examples": [1, 2] })
+    is Some({ "moonbit": String(v), "examples": [0, 5], .. }) &&
+    v == repair,
+  )
+  assert_true(revised_source(submitted, { "moonbit": " " }) is None)
 }

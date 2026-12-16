@@ -103,7 +103,6 @@ async fn consult(
           path,
           question,
           path + "/route.json",
-          source_reply=true,
           task_model=model,
           coding~,
           trace_dir~,

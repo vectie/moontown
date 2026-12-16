@@ -12,7 +12,7 @@ pub fn addon() -> @town_host.Addon
 
 pub async fn command(Array[String]) -> String
 
-pub async fn independent_question(String, String, String, String, source_reply? : Bool, task_model? : String, coding? : Bool, trace_dir? : String) -> @json.Json
+pub async fn independent_question(String, String, String, String, task_model? : String, coding? : Bool, trace_dir? : String) -> @json.Json
 
 pub async fn session_reply(String, String, String, String, trace_dir? : String) -> @json.Json
 

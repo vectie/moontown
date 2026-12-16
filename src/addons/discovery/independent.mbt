@@ -18,7 +18,6 @@ pub async fn independent_question(
   dir : String,
   question : String,
   route_lock : String,
-  source_reply~ : Bool = false,
   task_model? : String,
   coding~ : Bool = false,
   trace_dir? : String,
@@ -150,10 +149,8 @@ pub async fn independent_question(
       guard model_matches(output, gate) else { fail("Unverified model route") }
       let text = @fs.read_file(output + "/report.md").text().trim().to_owned()
       guard !text.is_empty() else { fail("Empty MoonClaw study report") }
-      // A source-bearing draft includes escaped code, examples and the
-      // research question. Leave ordinary discussion at its original limit.
-      let limit = if source_reply { 16384 } else { 4096 }
-      guard text.length() <= limit else { fail("No bounded model response") }
+      // Source, fixtures and amendments are file-backed, sealed replies.
+      // Their consumers validate the schema and the actual implementation.
       return {
         "model": gate.model,
         "run": run,

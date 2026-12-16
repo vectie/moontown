@@ -107,7 +107,6 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       dir,
       prompt,
       lock,
-      source_reply=id.has_prefix("choice-") || coding,
       task_model?,
       coding=coding && task_model is Some(_),
     )

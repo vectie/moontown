@@ -33,7 +33,6 @@ fn valid_source_plan(x : Json) -> Bool {
       !(x is { "program": _, .. }) &&
       !(x is { "cross": _, .. }) &&
       !src.trim().is_empty() &&
-      src.length() <= 8192 &&
       keys.length() is (1..<=128) &&
       examples.length() == 2 else {
       return false
@@ -67,41 +66,10 @@ fn valid_source_plan(x : Json) -> Bool {
   h >= 1 &&
   h <= 5 &&
   !src.trim().is_empty() &&
-  src.length() <= 8192 &&
   expected.length() == 2 &&
   expected.all(v => v is (Number(_, ..) | Null)) &&
   !(x is { "program": _, .. }) &&
   !(x is { "cross": _, .. })
-}
-
-///|
-/// A derived report often only exceeds the transport limit because the
-/// author reindented the inherited loops. Keep every token and newline,
-/// retain the original reply and let MoonFish check the examples as usual.
-fn fit_source(src : String) -> String {
-  guard src.length() > 8192 && !src.contains("#|") && !src.contains("$|") else {
-    return src
-  }
-  let lines = src.split("\n").to_array()
-  for scale in [2, 4, 0] {
-    let result = StringBuilder()
-    for i, line in lines {
-      if i > 0 {
-        result.write_char('\n')
-      }
-      let mut n = 0
-      while n < line.length() && line[n] == ' ' {
-        n += 1
-      }
-      let skip = if scale == 0 { n } else { n - n / scale }
-      result.write_view(line[skip:])
-    }
-    let text = result.to_string()
-    if text.length() <= 8192 {
-      return text
-    }
-  }
-  src
 }
 
 ///|
@@ -115,11 +83,7 @@ fn revised_source(original : Json, reply : Json) -> Json? {
     return None
   }
   let revised = fields.copy()
-  let candidate = fit_source(src)
-  if candidate == prior {
-    return None
-  }
-  revised["moonbit"] = Json::string(candidate)
+  revised["moonbit"] = Json::string(src)
   let proposal = Json::object(revised)
   if valid_source_plan(proposal) {
     Some(proposal)

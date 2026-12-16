@@ -18,6 +18,8 @@ fn open_counts(log : Array[Json]) -> Json {
   let versions : Map[String, (String, String)] = Map([])
   let published : Map[String, String] = Map([])
   let ambiguous = Set([])
+  let proofs : Map[String, MethodProof] = Map([])
+  let converged = Set([])
   let peer_versions = Set([])
   let derivatives = Set([])
   let readers = Set([])
@@ -104,6 +106,7 @@ fn open_counts(log : Array[Json]) -> Json {
       is { "public": { "measurement": { "version": String(v), .. }, .. }, .. } &&
       versions.get(v) is Some((author, _)) &&
       author != who &&
+      !converged.contains((v, who)) &&
       !ambiguous.contains(v) {
       peer_inspections += 1
     }
@@ -113,52 +116,41 @@ fn open_counts(log : Array[Json]) -> Json {
       v.length() == 64 &&
       !ambiguous.contains(v) {
       if status is ("report" | "tool") {
-        if record
-          is {
-            "public": {
-              "comparison": {
-                "base": {
-                  "version": String(old),
-                  "origin": String(source),
-                  "author": String(writer),
-                  ..
-                },
-                "version": String(next),
-                "raw_sha256": String(tape),
-                "change": String(delta),
-                "before": String(prior),
-                "after": String(after),
-                ..
-              },
-              ..
-            },
-            ..
-          } &&
-          v == next &&
-          v != old &&
-          output == after &&
-          !delta.is_blank() &&
-          tape.length() == 64 &&
-          prior.length() == 64 &&
-          writer != who &&
-          !ambiguous.contains(old) &&
-          published.get(source) == Some(old) &&
-          authors.get(source) == Some(writer) &&
-          !versions.contains(v) {
-          derivatives.insert(v)
-          readers.insert(who)
-          if prior != after {
-            changed_outputs += 1
+        if method_proof(record) is Some(proof) &&
+          !ambiguous.contains(proof.base) &&
+          published.get(proof.origin) == Some(proof.base) &&
+          authors.get(proof.origin) == Some(proof.author) {
+          match versions.get(v) {
+            None => {
+              proofs[v] = proof
+              if proof.author != who {
+                derivatives.insert(v)
+                readers.insert(who)
+                if proof.before != proof.after {
+                  changed_outputs += 1
+                }
+              }
+            }
+            Some((origin, _)) if origin != who && proofs.get(v) == Some(proof) => {
+              converged.insert((v, who))
+              if proof.author != who {
+                readers.insert(who)
+              }
+            }
+            _ => ()
           }
         }
         published[id] = v
       }
       match (status, versions.get(v)) {
         ("report" | "tool", None) => versions[v] = (who, output)
-        ("report" | "tool", Some((origin, _))) if origin != who =>
-          ambiguous.insert(v)
+        ("report" | "tool", Some((origin, _))) if origin != who &&
+          (
+            !converged.contains((v, who)) ||
+            method_proof(record) != proofs.get(v)
+          ) => ambiguous.insert(v)
         ("reused", Some((origin, prior))) =>
-          if origin == who {
+          if origin == who || converged.contains((v, who)) {
             self_runs += 1
           } else {
             peer_runs += 1
@@ -237,6 +229,7 @@ fn open_counts(log : Array[Json]) -> Json {
       "peer_inspections": peer_inspections,
       "peer_executors": readers.length(),
       "peer_derivatives": derivatives.length(),
+      "convergent_reproductions": converged.length(),
       "changed_outputs": changed_outputs,
       "unattributed": reused - self_runs - peer_runs,
     },

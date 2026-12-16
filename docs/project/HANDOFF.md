@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Research tool discovery and original source](method-discovery-20261217.md)
+
+The same tool previously faced different limits in a correction, a coding reply, Desk and Fish. Preserve the original bytes and resume an already completed amendment under the same packet. Count public version discovery, unchanged reproductions and paired derivatives separately. Compare registered source and both receipts before reporting a transfer.
+
 ## 2026-12-17 · [Resident method transfer](method-transfer-20261217.md)
 
 Check the running station inode after replacing its binary. Resume a reserved cursor across midnight without charging the new ledger. A dropped claim can leave a valid tool. Resolve citations against the reader's frozen visible history and the registered version, and honor withdrawals. Track the method origin separately from the reply parent. Replaying the same raw tape does not guarantee identical date subsets. Check coverage and denominators before comparing metrics. Count baseline replays separately from voluntary reuse and keep scratch replays out of the journal.

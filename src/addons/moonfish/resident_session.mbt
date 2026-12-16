@@ -385,6 +385,24 @@ async fn session_choice(
 }
 
 ///|
+/// Only wake a blocked author when MoonClaw has already completed the
+/// original packet. The normal reader still verifies the model and prompt.
+async fn completed_study(job : String) -> Bool {
+  let index = job + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json"
+  @fs.exists(index) &&
+  @fs.exists(job + "/packet.json") &&
+  !@fs.exists(job + "/answer.json") &&
+  read_daily(job + "/packet.json") is { "packet_id": String(id), .. } &&
+  !id.is_blank() &&
+  read_daily(index)
+  is { "runs": [{ "id": String(run), "status": "Succeeded", .. }], .. } &&
+  run == "run-oneoff-" + id &&
+  @fs.exists(
+    job + "/workspace/.moonsuite/products/moonclaw/jobs/" + run + "/report.md",
+  )
+}
+
+///|
 /// Older workers retired a valid decision if its coding response was
 /// unusable. Only replay the frozen pair before the execution boundary.
 async fn resume_decline(
@@ -439,6 +457,15 @@ async fn resume_decline(
   }
   for item in @fs.readdir(dir) {
     let job = dir + "/" + item
+    if state.issue.contains("No bounded model response") &&
+      (
+        item.has_prefix("amend-") ||
+        item.has_prefix("implement-") ||
+        item.has_prefix("fix-score-")
+      ) &&
+      completed_study(job) {
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
     if item.has_prefix("implement-") &&
       !item.has_suffix("-retry") &&
       @fs.exists(dir + "/intent.json") &&

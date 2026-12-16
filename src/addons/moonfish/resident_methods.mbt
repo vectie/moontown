@@ -1,6 +1,6 @@
 ///|
 /// Short overlapping terms work for unsegmented questions. The question
-/// never leaves Town. Search the registered titles, not other Books.
+/// never leaves Town. Only public fields enter matching.
 fn method_terms(s : String) -> Set[(Char, Char)] {
   let terms = Set([])
   let mut previous : Char? = None
@@ -18,8 +18,47 @@ fn method_terms(s : String) -> Set[(Char, Char)] {
 }
 
 ///|
-/// Join a Book-visible publication with the registry. Never use a
-/// registry title to expose a withdrawn or as-yet unpublished method.
+/// Jaccard similarity. No special score for a pinned version or an author.
+fn overlap(terms : Set[(Char, Char)], label : String) -> Double {
+  let words = method_terms(label)
+  let mut hits = 0
+  for term in words {
+    if terms.contains(term) {
+      hits += 1
+    }
+  }
+  if hits == 0 {
+    return 0.0
+  }
+  hits.to_double() / (terms.length() + words.length() - hits).to_double()
+}
+
+///|
+/// A public result can measure a variable absent from its title. Surface
+/// the best matching label without copying the table or disclosing values.
+fn capability(terms : Set[(Char, Char)], card : Json) -> (Double, String) {
+  let mut best = 0.0
+  let mut label = ""
+  if !terms.is_empty() &&
+    card
+    is {
+      "measurement": { "audit": { "metrics": Object(metrics), .. }, .. },
+      ..
+    } {
+    for key, _ in metrics {
+      let score = overlap(terms, key)
+      if score > best || (score == best && key < label) {
+        best = score
+        label = key
+      }
+    }
+  }
+  (best, label)
+}
+
+///|
+/// Join the reader's visible journal with the registry by author and
+/// immutable version. A search hit alone cannot expose a withdrawn tool.
 fn method_shelf(
   catalog : Array[Json],
   log : Array[Json],
@@ -27,6 +66,7 @@ fn method_shelf(
   question : String,
   serial : Int32,
   pin~ : String = "",
+  requested~ : Set[String] = Set([]),
 ) -> Array[Json] {
   let terms = method_terms(question)
   let registry : Map[String, Json] = Map([])
@@ -36,8 +76,8 @@ fn method_shelf(
     }
   }
   let dropped : Map[(String, String), Json] = Map([])
-  let tried = Set([])
-  let ranked : Array[(Int32, Int32, String, Json)] = []
+  let tried : Map[String, String] = Map([])
+  let ranked : Array[(Double, Bool, Int32, String, String, Json)] = []
   for j in 0..<log.length() {
     guard log[log.length() - 1 - j]
       is {
@@ -51,17 +91,21 @@ fn method_shelf(
       } else {
       continue
     }
-    // A falsified hypothesis can leave behind a useful measurement.
-    // An explicit withdrawal is already absent from visible_history.
     if status == "drop" &&
       card is { "parent": String(parent), "topic": String(claim), .. } {
       dropped[(by, parent)] = { "id": id, "topic": claim }
     }
+    if by == reader &&
+      card
+      is { "comparison": { "base": { "version": String(parent), .. }, .. }, .. } &&
+      !tried.contains(parent) {
+      tried[parent] = "derived"
+    }
     guard card is { "measurement": { "version": String(v), .. }, .. } else {
       continue
     }
-    if by == reader && status is ("reused" | "inspected") {
-      tried.insert(v)
+    if by == reader && status is ("reused" | "inspected") && !tried.contains(v) {
+      tried[v] = status
     }
     guard status is ("report" | "tool") &&
       registry.get(v)
@@ -78,15 +122,8 @@ fn method_shelf(
       continue
     }
     registry.remove(v)
-    let words = method_terms(topic)
-    let mut hits = 0
-    for term in words {
-      if terms.contains(term) {
-        hits += 1
-      }
-    }
-    let score = 1000 * hits / (terms.length() + words.length()).max(1)
-    let card : Json = {
+    let (match_score, metric) = capability(terms, card)
+    let suggestion : Json = {
       "id": id,
       "author": by,
       "topic": topic,
@@ -94,59 +131,117 @@ fn method_shelf(
       "language": language,
       "version": v,
     }
-    if dropped.get((by, id)) is Some(limit) && card is Object(fields) {
-      fields["abandoned_claim"] = limit
+    if suggestion is Object(fields) {
+      if dropped.get((by, id)) is Some(limit) {
+        fields["abandoned_claim"] = limit
+      }
+      if !metric.is_empty() {
+        fields["metric"] = Json::string(metric)
+      }
+      if tried.get(v) is Some(last) {
+        fields["your_last_use"] = Json::string(last)
+      }
+      if card
+        is {
+          "comparison": {
+            "base": { "origin": origin, .. },
+            "change": change,
+            ..
+          },
+          ..
+        } {
+        fields["derived_from"] = origin
+        fields["change"] = change
+      }
     }
-    // Prefer previously unseen work on ties. Rotate among equally
-    // relevant suggestions without naming or assigning a collaborator.
     ranked.push(
       (
-        if v == pin {
-          1001
-        } else {
-          score
-        },
-        if tried.contains(v) {
-          j + log.length()
-        } else {
-          j
-        },
+        overlap(terms, topic).max(match_score),
+        tried.contains(v),
+        j,
         by,
-        card,
+        v,
+        suggestion,
       ),
     )
   }
   ranked.sort_by((a, b) => {
-    let (x, i, _, _) = a
-    let (y, j, _, _) = b
-    if x == y {
-      i.compare(j)
-    } else {
+    let (x, used_x, i, _, _, _) = a
+    let (y, used_y, j, _, _, _) = b
+    if x != y {
       y.compare(x)
+    } else if used_x != used_y {
+      used_x.compare(used_y)
+    } else {
+      i.compare(j)
     }
   })
+  // One representative per publishing Book plus the versions the reader
+  // explicitly looked up. Keep a rotating path to less obvious discoveries.
   let peers = []
   let own = []
   let more = []
   let seen = Set([])
-  for (_, _, author, item) in ranked {
-    if author == reader {
-      if own.length() < 3 {
-        own.push(item)
-      }
-    } else if !seen.contains(author) {
+  for (_, tried_before, _, author, v, item) in ranked {
+    if !seen.contains(author) || v == pin || requested.contains(v) {
       seen.insert(author)
-      peers.push(item)
-    } else {
+      if author == reader {
+        own.push(item)
+      } else {
+        peers.push(item)
+      }
+    } else if author != reader && !tried_before {
       more.push(item)
     }
   }
-  let choices = peers.copy()
-  for j in 0..<more.length().min(4) {
-    let idx = if j < 3 { j } else { 3 + serial % (more.length() - 3) }
-    choices.push(more[idx])
+  if !more.is_empty() {
+    peers.push(more[serial % more.length()])
   }
-  [..choices, ..own]
+  [..peers, ..own]
+}
+
+///|
+fn shelf_for_question(
+  items : Array[Json],
+  log : Array[Json],
+  s : Life,
+  context : Json,
+) -> Array[Json] {
+  let mut focus = s.wake.intent
+  let mut pin = ""
+  let requested = Set([])
+  fn collect(rows : Array[Json]) -> Unit {
+    for m in rows {
+      if m is { "version": String(v), .. } {
+        requested.insert(v)
+      }
+    }
+  }
+  if context is { "library": Array(found), .. } {
+    collect(found)
+  }
+  if context is { "thread": thread, .. } {
+    if thread is { "question": String(q), .. } {
+      focus += " " + q
+    }
+    if thread is { "result": result, .. } {
+      if result is { "need": String(need), .. } {
+        focus += " " + need
+      }
+      if result is { "measurement": { "version": String(v), .. }, .. } {
+        pin = v
+      }
+      if result
+        is {
+          "status": "searched",
+          "measurement": { "tools": Array(hits), .. },
+          ..
+        } {
+        collect(hits)
+      }
+    }
+  }
+  method_shelf(items, log, s.name, focus, s.serial, pin~, requested~)
 }
 
 ///|
@@ -157,47 +252,141 @@ async fn attach_methods(
   context : Json,
 ) -> Unit {
   guard context is Object(fields) && fields.contains("library") else { return }
-  let items = library_index(root)
-  let focus = if context is { "thread": { "question": String(q), .. }, .. } {
-    q
-  } else {
-    ""
-  }
-  let pin = if context
+  let shelf = shelf_for_question(library_index(root), log, s, context)
+  fields["library"] = Json::array(shelf)
+}
+
+///|
+fn method_matches(item : Json, handle : String) -> Bool {
+  item is { "id": String(key), "version": String(v), .. } &&
+  (key == handle || v == handle)
+}
+
+///|
+/// Independent implementations may arrive at the very same correction.
+/// Compare immutable inputs and results, not free-form change descriptions.
+#derive(Eq)
+priv struct MethodProof {
+  author : String
+  origin : String
+  base : String
+  version : String
+  tape : String
+  before : String
+  after : String
+}
+
+///|
+fn method_proof(record : Json) -> MethodProof? {
+  guard record
     is {
-      "thread": {
-        "result": { "measurement": { "version": String(v), .. }, .. },
+      "public": {
+        "status": "report"
+        | "tool",
+        "measurement": { "version": String(v), "result": String(result), .. },
+        "comparison": {
+          "base": {
+            "version": String(base),
+            "origin": String(origin),
+            "author": String(author),
+            ..
+          },
+          "version": String(version),
+          "raw_sha256": String(tape),
+          "before": String(before),
+          "after": String(after),
+          "change": String(change),
+          ..
+        },
         ..
       },
       ..
-    } {
-    v
-  } else {
-    ""
+    } &&
+    v == version &&
+    v != base &&
+    result == after &&
+    !change.is_blank() &&
+    [v, base, tape, before, after].all(digest => digest.length() == 64) else {
+    return None
   }
-  let shelf = method_shelf(
-    items,
-    log,
-    s.name,
-    focus + " " + s.wake.intent,
-    s.serial,
-    pin~,
-  )
-  if fields.get("library") is Some(Array(found)) {
-    let prior = Set([])
-    for m in shelf {
-      if m is { "version": String(v), .. } {
-        prior.insert(v)
-      }
-    }
-    for m in found {
-      if m is { "version": String(v), .. } && !prior.contains(v) {
-        shelf.push(m)
-        prior.insert(v)
-      }
-    }
+  Some({ author, origin, base, version, tape, before, after, })
+}
+
+///|
+/// The registry keeps one manifest per definition. Resolve a second
+/// publication only with the original visible, matching paired evidence.
+fn cited_method(catalog : Array[Json], log : Array[Json], id : String) -> Json? {
+  let cited = log.filter(row => {
+    row
+    is {
+      "public": {
+        "status": "report"
+        | "tool",
+        "id": String(k),
+        "measurement": { "version": String(v), .. },
+        ..
+      },
+      ..
+    } &&
+    (k == id || v == id)
+  })
+  guard !cited.is_empty() else { return None }
+  if cited.length() == 1 && method_shelf(catalog, cited, "", "", 0) is [item] {
+    return Some(item)
   }
-  fields["library"] = Json::array(shelf)
+  guard method_proof(cited[0]) is Some(proof) &&
+    cited.all(row => method_proof(row) == Some(proof)) &&
+    log.any(row => {
+      row
+      is {
+        "public": {
+          "status": "report"
+          | "tool",
+          "id": String(k),
+          "by": String(owner),
+          "measurement": { "version": String(v), .. },
+          ..
+        },
+        ..
+      } &&
+      k == proof.origin &&
+      owner == proof.author &&
+      v == proof.base
+    }) else {
+    return None
+  }
+  let matching = log.filter(row => method_proof(row) == Some(proof))
+  guard method_shelf(catalog, matching, "", "", 0) is [item] else {
+    return None
+  }
+  if id == proof.version {
+    return Some(item)
+  }
+  guard cited
+    is [
+      {
+        "public": {
+          "by": String(by),
+          "id": String(key),
+          "topic": String(topic),
+          ..
+        },
+        ..
+      },
+    ] &&
+    key == id &&
+    item is Object(fields) else {
+    return None
+  }
+  let reference = fields.copy()
+  reference["id"] = Json::string(id)
+  reference["author"] = Json::string(by)
+  reference["topic"] = Json::string(topic)
+  if cited[0]
+    is { "public": { "comparison": { "change": change, .. }, .. }, .. } {
+    reference["change"] = change
+  }
+  Some(Json::object(reference))
 }
 
 ///|
@@ -215,16 +404,10 @@ async fn resolve_method(
     !id.is_blank() &&
     context is Object(fields) &&
     context is { "library": Array(shelf), .. } &&
-    !shelf.any(item => item is { "id": String(k), .. } && k == id) else {
+    !shelf.any(item => method_matches(item, id)) else {
     return (selected_method(raw, context), context)
   }
-  let cited = log.filter(row => {
-    row
-    is { "public": { "status": "report" | "tool", "id": String(k), .. }, .. } &&
-    k == id
-  })
-  guard cited.length() == 1 &&
-    method_shelf(library_index(root), cited, "", "", 0) is [item] else {
+  guard cited_method(library_index(root), log, id) is Some(item) else {
     return (raw, context)
   }
   let copy = fields.copy()
@@ -242,9 +425,10 @@ fn selected_method(choice : Json, shared : Json) -> Json {
     !id.is_empty() &&
     action is ("inspect" | "use" | "code") &&
     shared is { "library": Array(items), .. } &&
-    items.filter(card => card is { "id": String(k), .. } && k == id)
+    items.filter(card => method_matches(card, id))
     is [
       {
+        "id": String(origin),
         "version": String(v),
         "entry": String(entry),
         "author": String(author),
@@ -254,14 +438,15 @@ fn selected_method(choice : Json, shared : Json) -> Json {
     return choice
   }
   let out = fields.copy()
+  out["method_id"] = Json::string(origin)
   if out.get("parent") is (None | Some("")) {
-    out["parent"] = Json::string(id)
+    out["parent"] = Json::string(origin)
   }
   if action == "code" {
     out["basis"] = {
       "version": v,
       "entry": entry,
-      "origin": id,
+      "origin": origin,
       "author": author,
     }
   } else if !out.contains("version") {

@@ -662,15 +662,9 @@ async fn open_choose(
   }
   guard valid_open_proposal(complete, allowed) else {
     if session {
-      let reason = if complete is { "moonbit": String(src), .. } &&
-        src.length() > 8192 {
-        "生成的源码有" +
-        src.length().to_string() +
-        "字符，超过8192字符限制，可尝试拆分计算"
-      } else {
-        "实现未通过工具输入校验，请检查规格与样例"
-      }
-      return unexecuted(dir, plan, reason)
+      return unexecuted(
+        dir, plan, "实现未通过工具输入校验，请检查规格与样例",
+      )
     }
     fail("Invalid implementation")
   }
