@@ -35,7 +35,21 @@ async fn read_life(root : String, name : String) -> Life {
 async fn reserve_wake(h : Habitat, s : Life) -> Bool {
   h.writes.acquire()
   defer h.writes.release()
-  guard charge_decision(h, s.folder) else { return false }
+  // Working/retry cursors are written only after the original reservation.
+  // Recover that same job even when midnight changed the daily ledger.
+  let path = h.root + "/commons/live/" + s.name + ".json"
+  let resumed = @fs.exists(path) &&
+    read_daily(path)
+    is {
+      "folder": String(prior),
+      "status": "working"
+      | "retry"
+      | "blocked",
+      ..
+    } &&
+    prior == s.folder &&
+    !prior.is_empty()
+  guard resumed || charge_decision(h, s.folder) else { return false }
   save_life(h.root, s)
   true
 }
@@ -114,7 +128,7 @@ async fn wake_context(
       "last_close": s.day,
       "wake": notice,
       "board": peer_board(s, before),
-      "library": library_index(h.root),
+      "library": [],
     }
     with_interests(s, before, shared)
   } else {
@@ -124,6 +138,7 @@ async fn wake_context(
     with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
   let context = thread_context(h, s, before, input)
+  attach_methods(h.root, s, before, context)
   persist(path, context.stringify())
   context
 }
@@ -188,7 +203,7 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
 
 ///|
 async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
-  let state = resume_decline(h.root, original)
+  let state = resume_decline(h.root, original, log=h.log)
   let now = minute_now()
   // During a feed outage only reading may continue on the resident's last
   // verified date. Never create a market observation from the local clock.

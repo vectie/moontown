@@ -252,6 +252,15 @@ async test "nine residents can all start before any finishes and recover without
   assert_false(reserve_wake(h, next))
   guard read_daily(ledger) is Array(keys) else { fail("missing ledger") }
   assert_eq(keys.length(), 720)
+  // The old ledger rolled over during an in-flight job. The cursor is
+  // still reserved, even if the calendar changed after a blocked reply.
+  resident_write(ledger, "[]")
+  let saved = read_life(root, "A")
+  save_life(root, { ..saved, status: "blocked", })
+  assert_true(reserve_wake(h, begin_wake(saved, "resume", "new day", 9)))
+  assert_eq(read_daily(ledger), Json::array([]))
+  assert_true(reserve_wake(h, next))
+  assert_eq(read_daily(ledger), Json::array([Json::string(next.folder)]))
 }
 
 ///|

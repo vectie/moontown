@@ -387,7 +387,11 @@ async fn session_choice(
 ///|
 /// Older workers retired a valid decision if its coding response was
 /// unusable. Only replay the frozen pair before the execution boundary.
-async fn resume_decline(root : String, state : Life) -> Life {
+async fn resume_decline(
+  root : String,
+  state : Life,
+  log~ : Array[Json] = [],
+) -> Life {
   guard state.status == "blocked" && state.folder != "" else { return state }
   let dir = root + "/commons/" + state.folder
   guard @fs.exists(dir + "/session-reply.json") &&
@@ -397,11 +401,34 @@ async fn resume_decline(root : String, state : Life) -> Life {
     return state
   }
   if !@fs.exists(dir + "/intent.json") &&
-    state.issue.contains("Invalid open proposal") &&
+    (
+      state.issue.contains("Invalid open proposal") ||
+      state.issue.contains("No bounded model response")
+    ) &&
     @fs.exists(dir + "/context.json") &&
     read_daily(dir + "/session-reply.json") is { "text": String(text), .. } {
     let inputs = read_daily(dir + "/context.json")
-    let decision = @json.parse(json_envelope(text)) catch { _ => Json::null() }
+    let decision = @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
+      _ => Json::null()
+    }
+    // Older shelves hid the program along with a rejected conclusion.
+    // Only resume an unstarted, now-resolvable citation at the original
+    // log boundary. The actual session receipt is verified in open_choose.
+    if decision is { "method_id": String(id), .. } &&
+      inputs is { "library": Array(shelf), .. } &&
+      !shelf.any(m => m is { "id": String(k), .. } && k == id) &&
+      state.seen > 0 &&
+      state.seen <= log.length() {
+      let before = visible_history(
+        root,
+        state.name,
+        log[:state.seen].to_owned(),
+      )
+      let (resolved, allowed) = resolve_method(root, decision, inputs, before)
+      if valid_intent(resolved, allowed) {
+        return { ..state, status: "working", failures: 0, issue: "", }
+      }
+    }
     if decision is { "action": "inspect", .. } &&
       returned_version(decision, inputs) &&
       valid_intent(decision, inputs) {

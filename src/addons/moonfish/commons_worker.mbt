@@ -342,6 +342,11 @@ async fn open_process(
   if peer_change(plan, log, name) is Some(change) && shared is Object(fields) {
     fields["change"] = Json::string(change)
   }
+  if status is ("tool" | "report") &&
+    plan is { "basis": _, .. } &&
+    shared is Object(fields) {
+    fields["comparison"] = compare_base(dir, plan, finding, tape)
+  }
   let evidence : Json = {
     "public": shared,
     "plan": plan,

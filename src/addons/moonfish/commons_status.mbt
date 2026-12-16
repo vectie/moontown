@@ -16,8 +16,13 @@ fn open_counts(log : Array[Json]) -> Json {
   // A reply can cite a peer but execute the reader's own older code.
   // Only a previously published definition identifies the tool author.
   let versions : Map[String, (String, String)] = Map([])
+  let published : Map[String, String] = Map([])
   let ambiguous = Set([])
   let peer_versions = Set([])
+  let derivatives = Set([])
+  let readers = Set([])
+  let mut peer_inspections = 0
+  let mut changed_outputs = 0
   let mut self_runs = 0
   let mut peer_runs = 0
   let mut same_result = 0
@@ -94,11 +99,60 @@ fn open_counts(log : Array[Json]) -> Json {
     if status == "reused" {
       reused += 1
     }
+    if status == "inspected" &&
+      record
+      is { "public": { "measurement": { "version": String(v), .. }, .. }, .. } &&
+      versions.get(v) is Some((author, _)) &&
+      author != who &&
+      !ambiguous.contains(v) {
+      peer_inspections += 1
+    }
     if output.length() == 64 &&
       record
       is { "public": { "measurement": { "version": String(v), .. }, .. }, .. } &&
       v.length() == 64 &&
       !ambiguous.contains(v) {
+      if status is ("report" | "tool") {
+        if record
+          is {
+            "public": {
+              "comparison": {
+                "base": {
+                  "version": String(old),
+                  "origin": String(source),
+                  "author": String(writer),
+                  ..
+                },
+                "version": String(next),
+                "raw_sha256": String(tape),
+                "change": String(delta),
+                "before": String(prior),
+                "after": String(after),
+                ..
+              },
+              ..
+            },
+            ..
+          } &&
+          v == next &&
+          v != old &&
+          output == after &&
+          !delta.is_blank() &&
+          tape.length() == 64 &&
+          prior.length() == 64 &&
+          writer != who &&
+          !ambiguous.contains(old) &&
+          published.get(source) == Some(old) &&
+          authors.get(source) == Some(writer) &&
+          !versions.contains(v) {
+          derivatives.insert(v)
+          readers.insert(who)
+          if prior != after {
+            changed_outputs += 1
+          }
+        }
+        published[id] = v
+      }
       match (status, versions.get(v)) {
         ("report" | "tool", None) => versions[v] = (who, output)
         ("report" | "tool", Some((origin, _))) if origin != who =>
@@ -108,6 +162,7 @@ fn open_counts(log : Array[Json]) -> Json {
             self_runs += 1
           } else {
             peer_runs += 1
+            readers.insert(who)
             peer_versions.insert(v)
             if prior == output {
               same_result += 1
@@ -179,6 +234,10 @@ fn open_counts(log : Array[Json]) -> Json {
       "peer_runs": peer_runs,
       "peer_versions": peer_versions.length(),
       "peer_same_result": same_result,
+      "peer_inspections": peer_inspections,
+      "peer_executors": readers.length(),
+      "peer_derivatives": derivatives.length(),
+      "changed_outputs": changed_outputs,
       "unattributed": reused - self_runs - peer_runs,
     },
     "code_tools": log

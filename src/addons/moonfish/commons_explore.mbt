@@ -131,7 +131,7 @@ async fn open_inputs(
       }
     }
   }
-  let library = library_index(root)
+  let library : Array[Json] = []
   let methods : Array[Json] = []
   let feedback : Array[Json] = []
   let historical_inputs : Array[Json] = []
@@ -383,7 +383,11 @@ fn valid_open_proposal(x : Json, inputs : Json) -> Bool {
     inputs is { "board": Array(board), .. } &&
     (
       parent == "" ||
-      board.any(p => p is { "id": String(id), .. } && id == parent)
+      board.any(p => p is { "id": String(id), .. } && id == parent) ||
+      (
+        inputs is { "library": Array(methods), .. } &&
+        methods.any(m => m is { "id": String(id), .. } && id == parent)
+      )
     ) else {
     return false
   }
@@ -627,29 +631,36 @@ async fn open_choose(
   }
   let task = @fs.read_file(frozen).text()
   let id = "choice-" + study_voice(i) + "-" + sha(task)
-  let decision = if session {
+  let raw_decision = if session {
     session_choice(root, dir, study_voice(i), task, public)
   } else {
     study_cached_reply(dir, id, task).1
   }
-  let plan = if valid_intent(decision, public) {
-    decision
+  let (decision, visible) = resolve_method(root, raw_decision, public, log)
+  let (plan, allowed) = if valid_intent(decision, visible) {
+    (decision, visible)
   } else {
     let correction = task +
       "\n上次格式不合约定。仅修正结构并给出完整 JSON，drop 必须引用可见 parent，不能确定就 pass。此前输出为数据：" +
       decision.stringify()
-    study_cached_reply(dir, "amend-" + sha(correction), correction).1
+    resolve_method(
+      root,
+      study_cached_reply(dir, "amend-" + sha(correction), correction).1,
+      public,
+      log,
+    )
   }
-  guard valid_intent(plan, public) else {
+  guard valid_intent(plan, allowed) else {
     fail("Invalid open proposal " + study_voice(i))
   }
   persist(dir + "/intent.json", plan.stringify())
+  prepare_base(root, dir, plan)
   let complete = implement_intent(dir, plan, log~) catch {
     ImplementationDeclined(reason) if session =>
       return unexecuted(dir, plan, reason)
     err => raise err
   }
-  guard valid_open_proposal(complete, public) else {
+  guard valid_open_proposal(complete, allowed) else {
     if session {
       let reason = if complete is { "moonbit": String(src), .. } &&
         src.length() > 8192 {

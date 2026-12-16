@@ -145,6 +145,64 @@ async test "real Book, supervision, replay and reuse of the generated MoonBit sc
   persist(root + "/second/book.json", ({ "id": "second" } : Json).stringify())
   @env.set_env_var("MOONTOWN_RESEARCH_WIKI", root + "/second/wiki")
   assert_eq(library_index(root).length(), 1)
+  let prior : Json = { "library": [], "board": [] }
+  let remembered : Json = { "action": "inspect", "method_id": "test" }
+  let (missing, empty) = resolve_method(root, remembered, prior, [Json::null()])
+  assert_false(method_choice_valid(missing, empty))
+  let (resolved, allowed) = resolve_method(root, remembered, prior, [event])
+  assert_true(method_choice_valid(resolved, allowed))
+  assert_true(resolved is { "version": String(v), .. } && v == version)
+  assert_true(prior is { "library": [], .. })
+  let fork = root + "/commons/branch/B"
+  daily_dir(fork)
+  guard example_book_tool() is Object(child) else { fail("missing score") }
+  child["moonbit"] = "pub fn score(b : Array[Array[Double]]) -> Double? { Some(b[5][3]-b[1][3]) }"
+  child["examples"] = [0, 4]
+  child["change"] = "shorter interval"
+  child["basis"] = {
+    "version": version,
+    "author": "A",
+    "entry": "score",
+    "origin": "test",
+  }
+  let proposal = Json::object(child)
+  prepare_base(root, root + "/commons/branch", proposal)
+  let changed = code_trial(fork, "child", proposal, tape)
+  let comparison = compare_base(fork, proposal, changed, tape)
+  guard comparison
+    is {
+      "before": String(parent),
+      "after": String(measured),
+      "version": String(v),
+      "raw_sha256": String(pin),
+      ..
+    } &&
+    v != version &&
+    pin == sha(tape.stringify()) &&
+    parent == output &&
+    changed is { "result": String(actual), .. } &&
+    actual == measured else {
+    fail("unbound method comparison")
+  }
+  assert_eq(compare_base(fork, proposal, changed, tape), comparison)
+  let branch : Json = {
+    "day": at,
+    "folder": "branch/B",
+    "public": {
+      "id": "child",
+      "by": "B",
+      "parent": "test",
+      "topic": "shorter",
+      "status": "tool",
+      "measurement": changed,
+      "comparison": comparison,
+    },
+  }
+  persist(fork + "/event.json", branch.stringify())
+  library_register(root, branch, Map([]))
+  assert_eq(library_index(root).length(), 2)
+  assert_true(sha(load_tool(root, version).stringify()) == version)
+  assert_true(sha(load_tool(root, v).stringify()) == v)
   let verification = verify_library_tool(root, version, at)
   guard verification is { "replay": reused, "raw_sha256": raw, .. } else {
     fail("verification")
@@ -251,4 +309,23 @@ test "a historical panel report must not be inherited as a prediction" {
     Array::makei(81, i => Json::string(i.to_string())),
   )
   assert_true(valid_open_proposal(plan, { "board": [] }))
+}
+
+///|
+test "an oversized implementation can shed indentation but never tokens or fixtures" {
+  let body = "    let a = 0\n".repeat(600)
+  assert_eq(fit_source(body), "  let a = 0\n".repeat(600))
+  assert_eq(fit_source("  valid"), "  valid")
+  assert_eq(fit_source(body + "#|  hi"), body + "#|  hi")
+  assert_eq(fit_source(body + "$|  hi"), body + "$|  hi")
+  let large = "x".repeat(8200)
+  assert_eq(fit_source(large), large)
+  let submitted = attach_implementation(example_book_tool(), {
+    "moonbit": body,
+    "examples": [9, 9],
+  })
+  assert_true(
+    submitted is { "examples": [0, 5], "moonbit": String(s), .. } &&
+    s == fit_source(body),
+  )
 }

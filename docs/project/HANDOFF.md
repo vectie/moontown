@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Resident method transfer](method-transfer-20261217.md)
+
+Check the running station inode after replacing its binary. Resume a reserved cursor across midnight without charging the new ledger. A dropped claim can leave a valid tool. Resolve citations against the reader's frozen visible history and the registered version, and honor withdrawals. Track the method origin separately from the reply parent. Replaying the same raw tape does not guarantee identical date subsets. Check coverage and denominators before comparing metrics. Count baseline replays separately from voluntary reuse and keep scratch replays out of the journal.
+
 ## 2026-12-16 · [MoonGate recovery and method transfer](evolution-live-20261216.md)
 
 Check the routed response and a resident receipt. A catalog alone cannot establish recovery. A projected board title can hide a version still present in the resident's frozen result. Bind the exact parent and version, and pass only explicitly cited, verified public source to a fresh coding slot. Keep the original prompt for existing jobs. Verification steps may be lists. A comment-only refusal is not a checker. Attribute tool reuse by published version, independently of the reply recipient. Snapshot local metering before MoonGate's rolling log drops earlier receipts. Keep the log and Book contents private.

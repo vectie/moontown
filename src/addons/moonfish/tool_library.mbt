@@ -201,7 +201,7 @@ async fn library_replay(dir : String, spec : Json, tape : Json) -> Json {
 
 ///|
 async fn library_index(root : String) -> Array[Json] {
-  guard library_command(root, "search", "{}") is { "tools": Array(items), .. } else {
+  guard library_command(root, "list", "") is { "tools": Array(items), .. } else {
     fail("No tool catalog")
   }
   items

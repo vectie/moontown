@@ -75,6 +75,36 @@ fn valid_source_plan(x : Json) -> Bool {
 }
 
 ///|
+/// A derived report often only exceeds the transport limit because the
+/// author reindented the inherited loops. Keep every token and newline,
+/// retain the original reply and let MoonFish check the examples as usual.
+fn fit_source(src : String) -> String {
+  guard src.length() > 8192 && !src.contains("#|") && !src.contains("$|") else {
+    return src
+  }
+  let lines = src.split("\n").to_array()
+  for scale in [2, 4, 0] {
+    let result = StringBuilder()
+    for i, line in lines {
+      if i > 0 {
+        result.write_char('\n')
+      }
+      let mut n = 0
+      while n < line.length() && line[n] == ' ' {
+        n += 1
+      }
+      let skip = if scale == 0 { n } else { n - n / scale }
+      result.write_view(line[skip:])
+    }
+    let text = result.to_string()
+    if text.length() <= 8192 {
+      return text
+    }
+  }
+  src
+}
+
+///|
 /// One author repair before giving up. Keep the hypothesis, window,
 /// fixtures and every other field fixed, even when the model resubmits them.
 fn revised_source(original : Json, reply : Json) -> Json? {
@@ -85,7 +115,11 @@ fn revised_source(original : Json, reply : Json) -> Json? {
     return None
   }
   let revised = fields.copy()
-  revised["moonbit"] = Json::string(src)
+  let candidate = fit_source(src)
+  if candidate == prior {
+    return None
+  }
+  revised["moonbit"] = Json::string(candidate)
   let proposal = Json::object(revised)
   if valid_source_plan(proposal) {
     Some(proposal)

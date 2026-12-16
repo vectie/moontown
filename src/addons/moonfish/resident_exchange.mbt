@@ -21,6 +21,16 @@ fn exchange_card(card : Json) -> Json {
   }
   if card is { "measurement": { "audit": audit, "result": key, .. }, .. } {
     summary["observed"] = { "audit": audit, "result": key }
+    if card
+      is {
+        "status": "report"
+        | "tool"
+        | "reused",
+        "measurement": { "version": String(v), .. },
+        ..
+      } {
+      summary["measurement"] = { "version": v }
+    }
   }
   if card
     is {
