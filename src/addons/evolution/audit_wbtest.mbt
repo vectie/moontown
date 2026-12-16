@@ -199,3 +199,96 @@ async test "a counterexample retires the card and the owner may independently re
   ignore(withdraw(root, version, "A", "revoke"))
   assert_true(uptake(root, version, []) is { "stage": "withdrawn", .. })
 }
+
+///|
+async test "offline evidence must follow the same reader's original adoption in MoonBook, edits never qualify" {
+  if @env.get_env_var("MOONTOWN_MOONBOOK_BIN") is None {
+    return
+  }
+  let root = @fs.realpath(@fs.tmpdir(prefix="method-retention"))
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  let card : Json = { "owner": "A", "implementation": digest("original") }
+  let version = digest(card.stringify())
+  let base = root + "/methods/" + version
+  let path = base + "/transfers/B/"
+  dir(base)
+  seal(base + "/candidate.json", card)
+  let mock_use = (pack : String, choice : String, prior : String) => {
+    let result : Json = {
+      "uptake": choice,
+      "reason": "check unit",
+      "owner": "A",
+      "reader": "B",
+      "version": version,
+      "pack": pack,
+      "author_consulted": false,
+      "prior_adoption": prior,
+      "execution": "success",
+      "baseline": { "cases": 8, "missing": 0, "correct": 7 },
+      "after": { "cases": 8, "correct": 8, "corrections": 1, "regressions": 0 },
+      "verification": {
+        "sandbox": {
+          "source_sha256": digest(
+            if choice == "adopt" {
+              "original"
+            } else {
+              "edit"
+            },
+          ),
+        },
+      },
+    }
+    ({ "report": result, "counter": false } : Json)
+  }
+  let run = path + "offline-0"
+  let adapted = mock_use("transfer-0", "adapt", "")
+  ignore(
+    persist_transfer(
+      root,
+      base,
+      path + "transfer-0",
+      "B",
+      "transfer-0",
+      adapted,
+    ),
+  )
+  assert_true(
+    uptake(root, version, [])
+    is {
+      "successful_adaptations": 1,
+      "successful_adoptions": 0,
+      "stage": "candidate",
+      ..
+    },
+  )
+  assert_true(
+    (Some(recall_use(root, base, version, "B", run)) catch { _ => None })
+    is None,
+  )
+  let first = mock_use("transfer-1", "adopt", "")
+  ignore(
+    persist_transfer(root, base, path + "transfer-1", "B", "transfer-1", first),
+  )
+  dir(run)
+  assert_true(
+    (Some(recall_use(root, base, version, "C", run)) catch { _ => None })
+    is None,
+  )
+  let note = recall_use(root, base, version, "B", run)
+  assert_eq(note, recall_use(root, base, version, "B", run))
+  assert_true(note is { "reason": "check unit", .. })
+  assert_false(note.stringify().contains("correct"))
+  assert_true(uptake(root, version, []) is { "stage": "candidate", .. })
+  let offline = mock_use("offline-0", "adopt", field(note, "record"))
+  ignore(persist_transfer(root, base, run, "B", "offline-0", offline))
+  assert_true(
+    uptake(root, version, [])
+    is { "author_absent": 1, "stage": "reviewable", .. },
+  )
+  let raw = root +
+    "/books/B/raw/imported/evo" +
+    field(note, "record")[:24].to_owned() +
+    ".md"
+  @fs.remove(raw)
+  assert_true((Some(uptake(root, version, [])) catch { _ => None }) is None)
+}

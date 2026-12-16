@@ -34,6 +34,7 @@ async fn seal(path : String, data : Json) -> Unit {
 ///|
 pub async fn command(args : Array[String]) -> Json {
   match args {
+    ["gate", root, day, file] => station_meter(root, day, read(file))
     ["drain", root] => drain(root)
     ["circle", root, who, path] => circle_turn(root, who, read(path))
     ["handoff", root, name] => handoff(root, name)

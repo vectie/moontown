@@ -361,11 +361,19 @@ async fn session_choice(
   guard session_binary(root) is Some(bin) else {
     fail("Missing MoonClaw session worker")
   }
+  let trace_dir = if @env.get_env_var("MOONTOWN_TRACE") == Some("1") {
+    let folder = dir + "/session-trace"
+    daily_dir(folder)
+    Some(@fs.realpath(folder))
+  } else {
+    None
+  }
   let reply = @discovery.session_reply(
     configured("MOONTOWN_DISCOVERY_HOME"),
     bin,
     home,
     path,
+    trace_dir?,
   )
   persist(dir + "/session-reply.json", reply.stringify())
   guard reply is { "text": String(text), .. } else {
@@ -418,10 +426,17 @@ async fn recover_station(root : String) -> Json {
   )
   defer lock.close()
   guard lock.try_lock(Exclusive) else { fail("Station still active") }
+  defer lock.unlock()
   let done = []
+  let parked = []
   let rows = open_history(root)
   for i, who in research_residents {
     let s = read_life(root, who)
+    for reply in detached_replies(root, who, threads(root, who)) {
+      if park_inspection(root, i, s, reply) {
+        parked.push(who)
+      }
+    }
     if s.status != "blocked" || s.folder == "" {
       continue
     }
@@ -484,5 +499,5 @@ async fn recover_station(root : String) -> Json {
     save_life(root, updated)
     done.push(who)
   }
-  { "recovered": done, "status": "not_run" }
+  { "recovered": done, "parked": parked, "status": "not_run" }
 }

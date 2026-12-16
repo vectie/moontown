@@ -28,6 +28,12 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
     fail("Set MOONFISH_MOON_BIN to the directory containing moon and moonrun")
   }
   env["MOONFISH_MOON_BIN"]=Json::string(tools)
+  guard @fs.can_execute(root+"/bin/session") else {
+    fail("Install MoonClaw cmd/research_session at "+root+"/bin/session")
+  }
+  if @env.get_env_var("MOONTOWN_TRACE")==Some("1") {
+    env["MOONTOWN_TRACE"]="1"
+  }
   env["MOONTOWN_MOONDESK_BIN"]=Json::string(root+"/bin/desk")
   env["MOONTOWN_RESEARCH_BUDGET"]=Json::string(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET").unwrap_or("720"))
   guard env.get("MOONTOWN_DISCOVERY_HOME") is Some(String(home)) &&
@@ -143,6 +149,7 @@ async fn main {
     ("desk",repo+"/../moondesk"+build+"vectie/moondesk/cmd/main/main.exe"),
     ("find", repo + "/../moonfind" + build + "cmd/main/main.exe"),
     ("claw",repo+"/../moonclaw"+build+"cmd/main/main.exe"),
+    ("session",repo+"/../moonclaw"+build+"cmd/research_session/research_session.exe"),
     ("notify",repo+"/../moonclaw"+build+"cmd/private_notify/private_notify.exe"),
     (
       "book",

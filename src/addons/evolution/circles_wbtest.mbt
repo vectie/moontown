@@ -93,6 +93,13 @@ async test "MoonBook is recoverable and MoonProj accepts a planning snapshot onl
     saved is { "status": "pending_project_review", "approved": false, .. },
   )
   assert_eq(saved, handoff(root, "rain"))
+  dir(root + "/commons")
+  seal(root + "/commons/withdrawals.json", ["receipt-k"])
+  assert_true((Some(handoff(root, "rain")) catch { _ => None }) is None)
+  assert_true(
+    (Some(contribution(root, meeting("p", "B", "post"))) catch { _ => None })
+    is None,
+  )
 }
 
 ///|
@@ -107,11 +114,42 @@ async test "drain only ingests a signed-up participant's declared public act onc
   seal(root + "/circles/pool.json", { "participants": ["A", "B"], "credits": 2 })
   let id = "B-" + digest("owned")
   let item = { ..meeting("new", "B", "form"), id, evidence: "owned", }
-  seal(root + "/circles/outbox/" + id + ".json", ToJson::to_json(item))
-  assert_true(drain(root) is { "recorded": 1, "events": 1, .. })
-  assert_true(drain(root) is { "recorded": 0, "events": 1, .. })
+  guard ToJson::to_json(item) is Object(payload) else { fail("fixture") }
+  payload["grant"] = Json::string(
+    digest(read(root + "/circles/pool.json").stringify()),
+  )
+  seal(root + "/circles/outbox/" + id + ".json", Json::object(payload))
+  let delivery = drain(root)
+  guard delivery is { "recorded": 1, "events": 1, .. } else {
+    fail(delivery.stringify())
+  }
+  let repeat = drain(root)
+  guard repeat is { "recorded": 0, "events": 1, .. } else {
+    fail(repeat.stringify())
+  }
   dir(root + "/commons")
   seal(root + "/commons/withdrawals.json", ["owned"])
   ignore(drain(root))
   assert_false(@fs.exists(root + "/circles/board.json"))
+}
+
+///|
+test "one withdrawn source blocks later forks without retiring unrelated work or refunding spent credits" {
+  let events = example_log() + [meeting("q", "A", "form", group="plain")]
+  let people = ["A", "B", "C", "D"]
+  let public = public_groups(events, people, 2, ["receipt-d"])
+  assert_true(
+    public is { "groups": Object(groups), "latest": [{ "id": "q", .. }], .. } &&
+    groups.length() == 1 &&
+    groups.contains("plain"),
+  )
+  assert_false(public.stringify().contains("public-d"))
+  let overspent = events +
+    [meeting("r", "A", "request", group="plain", credits=1)]
+  assert_true(
+    (Some(public_groups(overspent, people, 2, ["receipt-d"])) catch {
+      _ => None
+    })
+    is None,
+  )
 }

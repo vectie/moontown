@@ -71,7 +71,11 @@ async fn consult(
   seal(req, packet)
   let out = path + "/completion.json"
   if @fs.exists(out) {
-    return read(out)
+    let cached = read(out)
+    if cached is { "prompt_hash": String(hash), .. } && hash != digest(question) {
+      fail("Changed question")
+    }
+    return cached
   }
   let start = path + "/started.json"
   if !@fs.exists(start) {
@@ -142,6 +146,13 @@ fn extract(report : Json) -> Json {
 }
 
 ///|
+fn evidence_prompt(arrival : Json) -> String {
+  instructions +
+  "这是后来收到的原始材料。补充原任务并复核最初判断。" +
+  arrival.stringify()
+}
+
+///|
 async fn continuity_case(root : String, pack : String) -> Json {
   guard verified(root, pack)
     is {
@@ -159,9 +170,7 @@ async fn continuity_case(root : String, pack : String) -> Json {
   guard start is { "reply": { "request": String(prior), .. }, .. } else {
     return { "failed": true, "pack": pack }
   }
-  let update = instructions +
-    "这是后来收到的原始材料。补充原任务并复核最初判断。" +
-    arrival.stringify()
+  let update = evidence_prompt(arrival)
   let record : Json = { "materials": initial, "decision": extract(start) }
   let snapshot = base + "/record.json"
   seal(snapshot, record)
@@ -171,7 +180,14 @@ async fn continuity_case(root : String, pack : String) -> Json {
       consult(base, "resume", update, session=(owner, prior))
     })
     let cold = group.spawn(() => {
-      consult(base, "record", definition + read(snapshot).stringify() + update)
+      // Use the same tool-free worker, model, timeout and system message.
+      // Only the original branch can see the native transcript.
+      consult(
+        base,
+        "record",
+        definition + read(snapshot).stringify() + update,
+        session=(base + "/fresh", ""),
+      )
     })
     votes[0] = history.wait()
     votes[1] = cold.wait()
@@ -179,8 +195,18 @@ async fn continuity_case(root : String, pack : String) -> Json {
   let oracle = verified(root, pack, key=true)
   let result : Json = {
     "pack": pack,
-    "resume": grade_update(oracle, extract(start), extract(votes[0])),
-    "record": grade_update(oracle, extract(start), extract(votes[1])),
+    "resume": grade_update(
+      oracle,
+      extract(start),
+      extract(votes[0]),
+      arrival=true,
+    ),
+    "record": grade_update(
+      oracle,
+      extract(start),
+      extract(votes[1]),
+      arrival=true,
+    ),
   }
   seal(base + "/score.json", result)
   result

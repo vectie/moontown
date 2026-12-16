@@ -2,8 +2,30 @@
 fn integer(row : Json, key : String) -> Int32 {
   if row is Object(m) && m.get(key) is Some(Number(v, ..)) {
     v.to_int()
+  } else if key == "elapsed_ms" && row is { "elapsed_ms": String(v), .. } {
+    @string.parse_int(v) catch {
+      _ => 0
+    }
   } else {
     0
+  }
+}
+
+///|
+fn gate_price(raw : Json) -> Double? {
+  let usd = if raw is { "total_cost_usd": Number(n, ..), .. } {
+    n
+  } else {
+    @string.parse_double(field(raw, "total_cost_usd")) catch {
+      _ => 0.0
+    }
+  }
+  if usd > 0.0 &&
+    !usd.is_inf() &&
+    !(raw is { "route": { "pricingKnown": false, .. }, .. }) {
+    Some(usd)
+  } else {
+    None
   }
 }
 
@@ -48,19 +70,18 @@ async fn meter(path : String, logs : Array[Json], used : Set[String]) -> Json {
         known = false
         continue
       }
-      matches.push(permitted(link, ["request_sha256", "latency_ms"]))
       let raw = logs
         .iter()
         .find_first(r => field(r, "request_id") == request)
         .unwrap()
-      let usd = if raw is { "total_cost_usd": Number(n, ..), .. } {
-        n
-      } else {
-        @string.parse_double(field(raw, "total_cost_usd")) catch {
-          _ => 0.0
-        }
-      }
-      if usd > 0.0 && !usd.is_inf() {
+      matches.push({
+        "latency_ms": integer(link, "latency_ms"),
+        "request_sha256": field(link, "request_sha256"),
+        "tokens": permitted(raw, [
+          "input_tokens", "output_tokens", "cache_read_tokens",
+        ]),
+      })
+      if gate_price(raw) is Some(usd) {
         bill += usd
       } else {
         known = false
@@ -224,7 +245,7 @@ async fn study_review(root : String, usage : Json) -> Json {
         "problem": name,
         "slots": receipts,
         "grade": if @fs.exists(summary) {
-          read(summary)
+          verify_pair(root, name, sessions, read(summary))
         } else {
           Json::null()
         },
@@ -249,7 +270,7 @@ async fn study_review(root : String, usage : Json) -> Json {
         s.total += integer(verified_grade, "cases")
         s.clean += integer(verified_grade, "clean_correct")
         s.corrected += integer(verified_grade, "corrections")
-        s.lost += integer(verified_grade, "unfounded_changes")
+        s.lost += integer(verified_grade, "regressions")
         s.failures += integer(item, "failed")
         s.questions += integer(item, "issues")
         s.withdrawals += integer(item, "withdrawals")
@@ -311,6 +332,7 @@ async fn study_review(root : String, usage : Json) -> Json {
     "packs_planned": 8,
     "comparisons": trials,
     "continuity": repeats,
+    "paired_sessions": session_comparison(repeats),
     "decision": if ready {
       "named_review_required"
     } else {

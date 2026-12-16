@@ -33,12 +33,15 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
   let recipients = Set([])
   let questions = Set([])
   let offline = Set([])
+  let demonstrated = Set([])
   let mut fixed = 0
   let mut rejected = 0
   let mut adapted = 0
   let mut failures = 0
   let mut delayed = 0
   let mut valid = 0
+  let mut successful_edits = 0
+  let mut adopted_valid = 0
   let mut attempts = 0
   let mut regressions = 0
   let mut missed = 0
@@ -111,31 +114,65 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
         }
         missed += integer(after, "missed")
         alarms += integer(after, "false_alarms")
-        if integer(after, "failed") == 0 && integer(after, "missing") == 0 {
+        let success = integer(after, "cases") > 0 &&
+          integer(after, "correct") == integer(after, "cases")
+        if success {
           valid += 1
         }
         if field(item, "uptake") != "adopt" {
+          if success && field(item, "uptake") == "adapt" {
+            successful_edits += 1
+          }
           continue
         }
         recipients.insert(who)
-        regressions += integer(after, "unfounded_changes")
-        if !questions.contains(pack) {
-          fixed += integer(after, "corrections")
-          questions.insert(pack)
+        regressions += integer(after, "regressions")
+        let original = item
+          is {
+            "verification": {
+              "sandbox": { "source_sha256": String(code), .. },
+              ..
+            },
+            ..
+          } &&
+          !code.is_empty() &&
+          code == field(card, "implementation")
+        let complete = item is { "baseline": { "missing": 0, .. }, .. } &&
+          original &&
+          success
+        if complete {
+          adopted_valid += 1
+          if pack.has_prefix("transfer-") {
+            demonstrated.insert(who)
+          }
+          if pack.has_prefix("offline-") &&
+            item is { "author_consulted": false, .. } &&
+            !field(item, "prior_adoption").is_empty() &&
+            field(recall_use(root, base, version, who, run), "record") ==
+            field(item, "prior_adoption") {
+            offline.insert(who)
+          }
         }
-        if pack.has_prefix("offline-") {
-          offline.insert(who)
+        if !questions.contains(pack) {
+          if complete {
+            fixed += integer(after, "corrections")
+          }
+          questions.insert(pack)
         }
       }
     }
   }
+  let repeated = offline
+    .iter()
+    .filter(person => demonstrated.contains(person))
+    .count()
   let stage = if @fs.exists(base + "/retired.json") {
     "retired"
   } else if recipients.length() > 0 &&
-    offline.length() > 0 &&
+    repeated > 0 &&
     fixed > 0 &&
     regressions == 0 &&
-    valid > 0 {
+    adopted_valid > 0 {
     "reviewable"
   } else {
     "candidate"
@@ -147,12 +184,14 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
     "attempts": attempts,
     "adopters": recipients.length(),
     "unseen_packs": questions.length(),
-    "author_absent": offline.length(),
+    "author_absent": repeated,
     "adapted": adapted,
     "refused": rejected,
     "unresolved": delayed,
     "failed": failures,
     "successful": valid,
+    "successful_adoptions": adopted_valid,
+    "successful_adaptations": successful_edits,
     "corrections_on_first_use": fixed,
     "regressions": regressions,
     "missed": missed,

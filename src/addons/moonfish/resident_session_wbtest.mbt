@@ -297,4 +297,118 @@ async test "public group notices reuse the decision without exporting private th
   )
   assert_false(item.stringify().contains("PRIVATE"))
   assert_false(public_action(answer).stringify().contains("circle"))
+  let permit = root + "/circles/pool.json"
+  let board : Json = {
+    "grant": sha(read_daily(permit).stringify()),
+    "withdrawals": sha("[]"),
+    "public": { "latest": ["owned"] },
+  }
+  persist(root + "/circles/board.json", board.stringify())
+  assert_true(
+    circle_context(root, "B") is { "public": { "latest": ["owned"], .. }, .. },
+  )
+  daily_dir(root + "/commons")
+  persist(root + "/commons/withdrawals.json", "[\"owned\"]")
+  assert_true(circle_context(root, "B") is { "public": Null, .. })
+  @fs.remove(permit)
+  persist(permit, "{\"participants\":[\"A\",\"B\"],\"credits\":3}")
+  let changed : Json = { "public": { "by": "B", "id": "later" } }
+  offer_circle(root, "B", context, answer, changed)
+  assert_false(@fs.exists(root + "/circles/outbox/B-" + sha("later") + ".json"))
+}
+
+///|
+test "a visible immutable report may outlive the recent catalog without authorizing any forecast" {
+  let version = sha("public")
+  let report : Json = {
+    "status": "report",
+    "id": "shown",
+    "measurement": { "version": version },
+  }
+  let shared : Json = { "library": [], "board": [report] }
+  let read : Json = { "action": "inspect", "version": version }
+  assert_true(library_request(read, shared))
+  assert_true(library_request({ "action": "use", "version": version }, shared))
+  assert_false(
+    library_request({ "action": "test", "version": version }, shared),
+  )
+  assert_false(
+    library_request({ "action": "use", "version": sha("not-shown") }, shared),
+  )
+  assert_false(
+    library_request(read, { "library": [], "board": [], "private": report }),
+  )
+  assert_false(
+    library_request(read, { "library": [], "board": [Json::null()] }),
+  )
+}
+
+///|
+async test "a detached native turn appears once even before the Town index commits it" {
+  let root = @fs.tmpdir(prefix="detached")
+  defer @fs.rmdir(root, recursive=true)
+  let job = "wake-A-7-2026-12-16"
+  let home = thread_home(root, "A")
+  let work = root + "/commons/" + job
+  let native = home + "/.moonsuite/products/moonclaw/conversations/"
+  let id = "11111111-1234-4000-8111-123456789012"
+  let request : Json = {
+    "mode": "open",
+    "action_id": job,
+    "prompt": "question",
+  }
+  let hash = sha(request.stringify())
+  let reply : Json = {
+    "action_id": job,
+    "conversation": id,
+    "request": hash,
+    "text": "answer",
+    "turns": 1,
+    "inherited": 0,
+    "events": 2,
+  }
+  for path in [work, home + "/turns", native] {
+    daily_dir(path)
+  }
+  persist(work + "/session-request.json", request.stringify())
+  persist(home + "/turns/" + hash + ".json", reply.stringify())
+  assert_true(detached_replies(root, "A", no_threads()).is_empty())
+  let history : Json = {
+    "id": id,
+    "events": [
+      { "desc": { "msg": "UserMessage" } },
+      { "desc": { "msg": "AssistantMessage" } },
+    ],
+  }
+  persist(native + id + ".json", history.stringify())
+  assert_true(
+    session_status(root)
+    is {
+      "count": 0,
+      "turns": 0,
+      "native_sessions": 1,
+      "native_exchanges": 1,
+      "not_indexed": 1,
+      ..
+    },
+  )
+  let state = record_turn(
+    no_threads(),
+    sample_thread("open", id, "", hash, 1, 0),
+    { "action": "pass" },
+    "",
+    "",
+  )
+  persist(home + "/index.json", ToJson::to_json(state).stringify())
+  assert_true(
+    session_status(root)
+    is {
+      "count": 1,
+      "turns": 1,
+      "native_sessions": 1,
+      "native_exchanges": 1,
+      "not_indexed": 0,
+      ..
+    },
+  )
 }

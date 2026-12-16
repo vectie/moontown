@@ -210,6 +210,11 @@ async fn history(root : String) -> (Array[Act], Array[String], Int32) {
 ///|
 async fn contribution(root : String, act : Act) -> Json {
   let (log, people, total) = history(root)
+  let revoked = withdrawn_ids(root)
+  guard !revoked.contains(act.evidence) &&
+    !hidden_groups(log, revoked).contains(act.group) else {
+    fail("Withdrawn group evidence")
+  }
   let idx = log.length()
   let body = ToJson::to_json(act)
   if log.filter(r => r.id == act.id).get(0) is Some(old) {
@@ -248,23 +253,29 @@ async fn circle_turn(root : String, resident : String, material : Json) -> Json 
     !summary.is_blank() else {
     fail("Requires your own public evidence")
   }
+  let revoked = withdrawn_ids(root)
+  guard !revoked.contains(key) else { fail("Withdrawn source") }
   let base = root + "/circles/decisions/" + resident
   let ticket = digest(key)
   let path = base + "/" + ticket + "/context.json"
   dir(base + "/" + ticket)
   if !@fs.exists(path) {
-    let groups = circle_state(log, people, total)
-    let recent = log[(log.length() - 18).max(0):].to_owned()
+    let board = public_groups(log, people, total, revoked)
     seal(path, {
       "your_id": resident,
       "residents": people,
-      "groups": groups,
-      "recent_public": recent,
+      "board": board,
+      "withdrawals": digest(ToJson::to_json(revoked).stringify()),
       "your_public_evidence": summary,
     })
   }
+  let context = read(path)
+  guard field(context, "withdrawals") ==
+    digest(ToJson::to_json(revoked).stringify()) else {
+    fail("Previous group context withdrawn")
+  }
   let prompt = "是否基于你的新观察自愿参与？自由决定研究方向或不做。只返回 JSON，action 选 pass/form/invite/join/decline/post/dissent/request/split/leave/dissolve/need/deliver/used/own/release，group 为英文短标识，text 是愿公开的想法或理由，target 为受邀人/邀请人、分组新名或你实际使用的交付记录编号，credits 仅申请资源时为正整数，否则为 0。不能替他人同意。need 和 used 只用于本人真实需求及已核实的独立成效。" +
-    read(path).stringify()
+    context.stringify()
   let reply = extract(consult(base, ticket, prompt))
   guard reply is { "action": String(action), .. } else {
     return { "status": "unresolved" }
@@ -292,7 +303,9 @@ async fn circle_turn(root : String, resident : String, material : Json) -> Json 
 ///|
 async fn handoff(root : String, id : String) -> Json {
   let (log, people, total) = history(root)
-  guard circle_state(log, people, total).get(id) is Some(c) && proposed(c) else {
+  guard !hidden_groups(log, withdrawn_ids(root)).contains(id) &&
+    circle_state(log, people, total).get(id) is Some(c) &&
+    proposed(c) else {
     fail("No transferable proposal")
   }
   let allowed = log.filter(a => a.group == id && a.action == "used")
@@ -314,6 +327,7 @@ async fn handoff(root : String, id : String) -> Json {
       who == adopted.by &&
       id == name &&
       target == adopted.target &&
+      reviewer != who &&
       reviewer != c.deliveries[target] &&
       !reviewer.is_blank() {
       proof = true

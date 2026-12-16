@@ -25,6 +25,8 @@ async fn session_status(root : String) -> Json {
   let mut exchanges = 0
   let mut longest_native = 0
   let mut context = 0
+  let mut detached = 0
+  let mut seen = 0
   let mut unavailable = 0
   let mut count = 0
   let mut forks = 0
@@ -32,6 +34,17 @@ async fn session_status(root : String) -> Json {
   for name in research_residents {
     let state = threads(root, name)
     let chats : Array[Json] = []
+    let pending = detached_replies(root, name, state)
+    detached += pending.length()
+    exchanges += pending.length()
+    if !pending.is_empty() {
+      longest_native = longest_native.max(1)
+    }
+    for reply in pending {
+      if reply is { "inherited": Number(n, ..), .. } {
+        context = context.max(1 + n.to_int())
+      }
+    }
     for id, head in state.heads {
       let file = thread_home(root, name) +
         "/.moonsuite/products/moonclaw/conversations/" +
@@ -66,6 +79,7 @@ async fn session_status(root : String) -> Json {
       guard actual >= head.turns else {
         fail("Native history shorter than committed journal")
       }
+      seen += head.turns
       exchanges += actual
       longest_native = longest_native.max(actual)
       context = context.max(actual + head.inherited)
@@ -84,13 +98,21 @@ async fn session_status(root : String) -> Json {
         "next": head.next,
       })
     }
-    rows.push({ "resident": name, "sessions": chats, "active": state.active })
+    rows.push({
+      "resident": name,
+      "sessions": chats,
+      "active": state.active,
+      "detached": pending.length(),
+    })
   }
   {
     "residents": rows,
     "longest": longest,
     "native_exchanges": exchanges,
     "longest_native": longest_native,
+    "native_sessions": count - unavailable + detached,
+    "not_indexed": detached,
+    "uncommitted_exchanges": exchanges - seen,
     "longest_with_parent": context,
     "archived": unavailable,
     "count": count,

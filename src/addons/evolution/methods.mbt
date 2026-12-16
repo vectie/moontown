@@ -233,6 +233,64 @@ async fn propose(root : String, log_path : String, author : String) -> Json {
 }
 
 ///|
+/// An offline trial is a repeat by the same reader. Recover only their own
+/// adoption and rationale from Book. The old answers and scores stay hidden.
+async fn recall_use(
+  root : String,
+  base : String,
+  version : String,
+  reader : String,
+  run : String,
+) -> Json {
+  let link = run + "/prior.json"
+  let prior = if @fs.exists(link) { field(read(link), "record") } else { "" }
+  let book = root + "/books/" + reader
+  for i in 0..<4 {
+    let pack = "transfer-" + i.to_string()
+    let path = base + "/transfers/" + reader + "/" + pack + "/result.json"
+    guard @fs.exists(path) &&
+      read(path)
+      is {
+        "memory": {
+          "id": String(id),
+          "record": String(hash),
+          "source_sha256": String(source),
+          ..
+        },
+        "result": {
+          "uptake": "adopt",
+          "execution": "success",
+          "reader": String(who),
+          "version": String(v),
+          "pack": String(p),
+          ..
+        } as report,
+        ..
+      } &&
+      reader == who &&
+      v == version &&
+      pack == p &&
+      (prior == "" || prior == hash) else {
+      continue
+    }
+    let body = "# " + id + "\n\n" + report.stringify() + "\n"
+    guard hash == digest(report.stringify()) &&
+      id == "evo" + hash[:24].to_owned() &&
+      digest(body) == source &&
+      @fs.read_file(book + "/raw/imported/" + id + ".md").text() == body &&
+      @integration.run_checked(setting("MOONTOWN_MOONBOOK_BIN"), [
+        "wiki", "query", book, id,
+      ]).stdout.contains("wiki/sources/" + id + ".md") else {
+      fail("Previous Book adoption changed")
+    }
+    let note : Json = { "record": hash, "reason": field(report, "reason") }
+    seal(link, note)
+    return note
+  }
+  fail("Need this reader's previous adoption before an offline retest")
+}
+
+///|
 async fn transfer(
   root : String,
   version : String,
@@ -240,6 +298,7 @@ async fn transfer(
   pack : String,
 ) -> Json {
   guard safe_name(version) &&
+    safe_name(pack) &&
     safe_name(reader) &&
     (pack.has_prefix("transfer-") || pack.has_prefix("offline-")) else {
     fail("Invalid transfer")
@@ -267,13 +326,26 @@ async fn transfer(
   if @fs.exists(pending) {
     return persist_transfer(root, base, run, reader, pack, read(pending))
   }
+  let prior = if pack.has_prefix("offline-") {
+    dir(run)
+    recall_use(root, base, version, reader, run)
+  } else {
+    Json::null()
+  }
   let original = consult(run, "independent", task)
+  let previous = if prior is Null {
+    ""
+  } else {
+    "你曾使用该方法，以下是你当时写下的理由，可以与这次不同。" +
+    field(prior, "reason")
+  }
   let reply = consult(
     run,
     "choose",
     task +
     "可自愿选择该方法，choice填adopt、adapt或reject，why写原因，adaptation写改写内容。未使用也独立作答，勿把描述当成结论。" +
-    description.stringify(),
+    description.stringify() +
+    previous,
   )
   let decision = extract(reply)
   let action = field(decision, "choice")
@@ -338,6 +410,7 @@ async fn transfer(
     } else {
       "skipped"
     },
+    "prior_adoption": field(prior, "record"),
     "author_consulted": false,
     "review": "pending",
   }

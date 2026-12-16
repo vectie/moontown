@@ -109,10 +109,36 @@ fn library_request(x : Json, inputs : Json) -> Bool {
     action is ("inspect" | "use" | "test") else {
     return false
   }
-  items.any(row => {
-    row is { "version": String(v), "entry": String(entry), .. } &&
-    v == version &&
-    (action != "test" || entry == "score")
+  if items.any(row => {
+      row is { "version": String(v), "entry": String(entry), .. } &&
+      v == version &&
+      (action != "test" || entry == "score")
+    }) {
+    return true
+  }
+  // Recent search results are not a complete inventory. A resident may
+  // follow an exact version already on their visible, frozen board. The
+  // worker still resolves it through the Book-scoped content hash.
+  action is ("inspect" | "use") && published_version(inputs, version)
+}
+
+///|
+fn published_version(inputs : Json, version : String) -> Bool {
+  version.length() == 64 &&
+  version.iter().all(c => c is ('a'..<='f' | '0'..<='9')) &&
+  inputs is { "board": Array(board), .. } &&
+  board.any(card => {
+    card
+    is {
+      "id": String(id),
+      "status": "tool"
+      | "report"
+      | "reused",
+      "measurement": { "version": String(key), .. },
+      ..
+    } &&
+    !id.is_empty() &&
+    key == version
   })
 }
 

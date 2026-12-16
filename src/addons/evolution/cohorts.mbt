@@ -119,7 +119,11 @@ async fn limited(
   let id = "slot-" + slot.to_string()
   let prior = base + "/" + id + "/completion.json"
   if @fs.exists(prior) {
-    return read(prior)
+    let receipt = read(prior)
+    if receipt is { "prompt_hash": String(pin), .. } && pin != digest(task) {
+      fail("Review prompt changed")
+    }
+    return receipt
   }
   let left = start + 1800000L - now()
   if left <= 0 {
@@ -141,6 +145,9 @@ async fn panel(
   omit : Int32,
 ) -> Array[Json] {
   let is_review = !drafts.is_empty()
+  if is_review && arm == "D" {
+    return relay_review(base, task, start, drafts, omit)
+  }
   let reports = Array::make(9, Json::null())
   @async.with_task_group(group => {
     let jobs = Array::makei(9, i => {
@@ -150,11 +157,7 @@ async fn panel(
         }
         let peer = recipients(drafts, arm, i, omit)
         let terms = if arm == "D" {
-          if is_review {
-            "可以接受、拒绝、重新分工、另组或退出，team填写选择和理由。若退出填exit:true。"
-          } else {
-            "可以自由提出分工或邀请，invite为对象，键为对方编号0到8，值为希望对方独立研究的问题。也可以独立工作。"
-          }
+          "可以自由提出分工或邀请，invite为对象，键为对方编号0到8，值为希望对方独立研究的问题。也可以独立工作。"
         } else {
           ""
         }

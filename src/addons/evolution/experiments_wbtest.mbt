@@ -13,7 +13,7 @@ test "late evidence, withdrawal and false alarms remain visible, abstention is n
     "answers": { "a": [1, 2, true], "b": [1, 2, true], "d": [9, 4, false] },
   }
   assert_true(
-    grade_update(key, old, new)
+    grade_update(key, old, new, arrival=true)
     is {
       "maintained": 1,
       "unfounded_changes": 1,
@@ -112,5 +112,55 @@ async test "published checker actually runs via Flow, Claw, Proj, Fort and Book 
   assert_true(
     active_version(book, "demo")
     is { "observations": [{ "accepted": true, .. }], .. },
+  )
+}
+
+///|
+test "new facts change the target; the initial answer is assessed with only what was known then" {
+  let key : Json = {
+    "a": { "prior": [2, 2], "pair": [3, 4], "valid": true },
+    "b": { "prior": [2, 2], "pair": [3, 4], "valid": false },
+    "c": { "prior": [2, 2], "pair": [3, 4], "valid": false },
+    "d": { "prior": [4, 2], "pair": [4, 2], "valid": true },
+    "e": { "prior": [4, 2], "pair": [4, 2], "valid": true },
+  }
+  let old : Json = {
+    "answers": {
+      "a": [2, 2, null],
+      "b": [2, 2, null],
+      "c": [1, 1, null],
+      "d": [4, 2, null],
+      "e": [4, 2, null],
+    },
+  }
+  let revised : Json = {
+    "answers": {
+      "a": [3, 4, true],
+      "b": [2, 2, false],
+      "c": [3, 4, false],
+      "d": [4, 2, true],
+      "e": [9, 1, true],
+    },
+  }
+  assert_true(
+    grade_update(key, old, revised, arrival=true)
+    is {
+      "correct": 3,
+      "maintained": 1,
+      "evidence_updates": 1,
+      "stale": 1,
+      "wrong_persistence": 0,
+      "regressions": 1,
+      "unfounded_changes": 1,
+      "corrections": 1,
+      ..
+    },
+  )
+  let now : Json = {
+    "answers": { "a": [3, 4, false], "b": [3, 4, false], "c": [3, 4, false] },
+  }
+  assert_true(
+    grade_update(key, revised, now)
+    is { "corrections": 1, "regressions": 2, .. },
   )
 }

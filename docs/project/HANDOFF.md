@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Station reconciliation and paired trials](evolution-lab.md)
+
+A first reply can fall outside the Town index when a visible exact tool version ages out of the recent catalog. Count the native reply before interpreting the totals. Stop the station before reconciling. A verified older inspection with no action is private and marked `archived_not_run`. It leaves the current cursor alone. The `archived` counter tracks unavailable native histories only. Check the installed session worker and the Book receipts after restarting.
+
+For the continuation control, open a fresh conversation in the same tool-free MoonClaw worker and verify identical evidence. Separate a justified change on new data from fixing an earlier mistake. Usage without a matching local receipt stays unknown. Release the circle writer lock on return, including early exits. Waiting for garbage collection can make a second call spuriously busy.
+
 ## 2026-12-16 · [Question continuity and evolution trials](evolution-lab.md)
 
 Count native MoonClaw exchanges separately from committed Town turns. A valid research reply can outlive two failed coding jobs. With the station stopped, `moonfish station recover-answers ROOT` reconciles the original turn as unexecuted only after checking both terminal job IDs and the exact request, reply and intent. An uncertain run stays pending. Never clear a session or replay an upstream 401 to close that gap.

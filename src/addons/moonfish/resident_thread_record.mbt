@@ -196,6 +196,7 @@ async fn finish_thread(
   public : Json,
   choice : Json,
   published : Json,
+  archive_only~ : Bool = false,
 ) -> Unit {
   let dir = root + "/commons/" + s.folder
   let path = dir + "/session-reply.json"
@@ -247,9 +248,17 @@ async fn finish_thread(
   }
   let revision = thread_revision(data, thought)
   let action = if choice is { "action": String(a), .. } { a } else { "" }
+  let details = question_note(s, head, choice, data, before)
+  if archive_only && details is Object(note) {
+    // The old process did not persist its cursor. Never borrow today's
+    // log offset or pretend the requested inspection was executed.
+    note["prefix"] = Json::null()
+    note["snapshot"] = Json::string(sha(public.stringify()))
+    note["disposition"] = "archived_not_run"
+  }
   let note : Json = {
     "head": ToJson::to_json(head),
-    "case": question_note(s, head, choice, data, before),
+    "case": details,
     "day": s.day,
     "resident": s.name,
     "folder": s.folder,
@@ -310,6 +319,20 @@ async fn finish_thread(
     } else {
       None
     },
+  }
+  if archive_only {
+    // Preserve the active session, inbox, interests and subscriptions.
+    // The owner can pick this question up on their next natural wake.
+    heads[after.active] = {
+      ..heads[after.active],
+      next: "wait",
+      watch: Some([]),
+    }
+    resident_write(
+      thread_home(root, s.name) + "/index.json",
+      ToJson::to_json({ ..before, heads, }).stringify(),
+    )
+    return
   }
   let anchors = after.anchors.copy()
   if data is { "record": { "id": String(stable), .. }, "mode": "open", .. } {
