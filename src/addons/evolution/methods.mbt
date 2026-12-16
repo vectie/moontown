@@ -206,6 +206,24 @@ async fn propose(root : String, log_path : String, author : String) -> Json {
   let description = permitted(offer, [
     "check", "when", "counter", "verify", "retire", "observations",
   ])
+  implement_candidate(
+    root,
+    author,
+    digest(Json::array(seen).stringify()),
+    source,
+    description,
+  )
+}
+
+///|
+async fn implement_candidate(
+  root : String,
+  author : String,
+  origin : String,
+  source : Json,
+  description : Json,
+) -> Json {
+  let base = root + "/candidates/" + author + "/" + origin
   let code = consult(
     base,
     "implement",
@@ -217,7 +235,7 @@ async fn propose(root : String, log_path : String, author : String) -> Json {
     return { "status": "no_implementation", "source": source }
   }
   let card : Json = {
-    "origin": digest(Json::array(seen).stringify()),
+    "origin": origin,
     "implementation": digest(tool),
     "owner": author,
     "source": source,

@@ -65,6 +65,10 @@ pub async fn command(args : Array[String]) -> Json {
     }
     ["settle", book, scope, review] => settle(book, scope, read(review))
     ["individual", root, name] => individual(root, name)
+    ["questions", root, pack] => blind_questions(root, pack)
+    ["judge", root, pack] => judge_questions(root, pack)
+    ["assess", root, pack, path] => assess_questions(root, pack, read(path))
+    ["offer", root, pack, id] => offer_question(root, pack, id)
     ["compare", root, pack] => compare_arms(root, pack)
     ["ablate", root, pack, arm, actor] =>
       ablation(root, pack, arm, @json.from_json(@json.parse(actor)))

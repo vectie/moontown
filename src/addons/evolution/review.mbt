@@ -230,6 +230,7 @@ async fn study_review(root : String, usage : Json) -> Json {
   let mut ready = true
   let trials : Array[Json] = []
   let repeats : Array[Json] = []
+  let questions : Array[Json] = []
   for family in ["history", "future"] {
     let scores = Array::makei(4, _ => Summary::new())
     for i in 0..<4 {
@@ -254,6 +255,11 @@ async fn study_review(root : String, usage : Json) -> Json {
         continue
       }
       let truth = verified(root, name, key=true)
+      let outcomes = question_outcomes(root, name)
+      if outcomes is Object(m) && @fs.exists(base + "/judge/started.json") {
+        m["judge"] = meter(base + "/judge", logs, used)
+      }
+      questions.push(outcomes)
       for j, arm in ["A", "B", "C", "D"] {
         let dir = base + "/" + arm
         let item = read(dir + "/submitted.json")
@@ -331,6 +337,7 @@ async fn study_review(root : String, usage : Json) -> Json {
     "case": first,
     "packs_planned": 8,
     "comparisons": trials,
+    "question_reviews": questions,
     "continuity": repeats,
     "paired_sessions": session_comparison(repeats),
     "decision": if ready {

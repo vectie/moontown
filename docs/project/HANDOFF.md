@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-16 · [Blind review of research questions](evolution-lab.md)
+
+A numeric ballot digest alone cannot establish what a resident asked or whether they consented to sharing a method. Match the original completion before offering a candidate. Send only the anonymous packet to the independent reviewer. Missing or invalid drafts cannot support a claim of improvement over all independent attempts. The shared judge and later method use have separate cost records. Keep the local oneoff fixture and MoonBook outcome receiver scoped to full-suite tests.
+
 ## 2026-12-16 · [Station reconciliation and paired trials](evolution-lab.md)
 
 A first reply can fall outside the Town index when a visible exact tool version ages out of the recent catalog. Count the native reply before interpreting the totals. Stop the station before reconciling. A verified older inspection with no action is private and marked `archived_not_run`. It leaves the current cursor alone. The `archived` counter tracks unavailable native histories only. Check the installed session worker and the Book receipts after restarting.

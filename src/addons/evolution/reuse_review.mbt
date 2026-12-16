@@ -51,7 +51,14 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
   let s = Summary::new()
   let mut implementation_cost = false
   if card is { "origin": String(id), .. } && safe_name(id) {
-    for step in ["proposal", "implement"] {
+    let steps = if card
+      is { "description": { "trial_question": String(q), .. }, .. } &&
+      id == q {
+      ["implement"]
+    } else {
+      ["proposal", "implement"]
+    }
+    for step in steps {
       s.account(
         meter(root + "/candidates/" + owner + "/" + id + "/" + step, logs, used),
       )
@@ -181,6 +188,11 @@ async fn uptake(root : String, version : String, logs : Array[Json]) -> Json {
     "case": first,
     "owner": owner,
     "stage": stage,
+    "cost_scope": if card is { "description": { "trial_question": _, .. }, .. } {
+      "implementation_and_transfer_only"
+    } else {
+      "proposal_implementation_and_transfer"
+    },
     "attempts": attempts,
     "adopters": recipients.length(),
     "unseen_packs": questions.length(),

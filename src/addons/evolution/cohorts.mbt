@@ -104,7 +104,7 @@ fn comparison_task(packet : Json) -> String raise {
   }
   instructions +
   definition +
-  "原始记录和后续提交如下。另填竞争解释rival、检验test，仅交流证据与方法，公开字段用文字写检查方法、疑问和信号，不含数字、原始记录编号、答案或表格。" +
+  "原始记录和后续提交如下。另填竞争解释rival、检验test。公开字段question、rival、test、method、evidence供匿名复核，只用文字，不含组别、身份、数字、编号、答案或表格。" +
   ([initial, arrivals] : Json).stringify()
 }
 
@@ -220,7 +220,8 @@ async fn arm_trial(
   }
   let data = verified(root, pack)
   guard data is { "initial": cases, .. } else { fail("Missing cases") }
-  let task = comparison_task(data)
+  let task = comparison_task(data) +
+    "可选填share_method:true同意将本次公开方法匿名交给其他研究者实现和试用。不填视为不分享。"
   dir(base)
   let result = base + "/submitted.json"
   if @fs.exists(result) {

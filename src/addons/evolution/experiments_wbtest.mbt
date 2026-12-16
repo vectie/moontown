@@ -63,13 +63,16 @@ async test "sealed independent inputs cannot be changed between replay and scori
 }
 
 ///|
+let reviewed_source = "fn check(rows : Array[Array[Int]], cutoff : Int, _claim : Array[Int]) -> Array[Int] { let keys = Set([]); let mut total = 0; let mut n = 0; for row in rows { if row[1] <= cutoff && !keys.contains(row[0]) { keys.insert(row[0]); total += row[2] * row[3]; n += row[4] } }; [total,n] }"
+
+///|
 async test "published checker actually runs via Flow, Claw, Proj, Fort and Book on a disposable task" {
   if @env.get_env_var("MOONTOWN_REVIEWED_CHECKER_SHA256") is None {
     return
   }
   let book = @fs.realpath(@fs.tmpdir(prefix="method-test"))
   defer @async.protect_from_cancel(() => @fs.rmdir(book, recursive=true))
-  let source = "fn check(rows : Array[Array[Int]], cutoff : Int, _claim : Array[Int]) -> Array[Int] { let keys = Set([]); let mut total = 0; let mut n = 0; for row in rows { if row[1] <= cutoff && !keys.contains(row[0]) { keys.insert(row[0]); total += row[2] * row[3]; n += row[4] } }; [total,n] }"
+  let source = reviewed_source
   assert_eq(
     digest(source),
     @env.get_env_var("MOONTOWN_REVIEWED_CHECKER_SHA256").unwrap(),
