@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Phase 35 · Mayor observation](phase35-mayor.md)
+
+Count reply ancestry separately from method provenance. A title change or a dropped claim cannot retire the tool, and an unlinked follow-up cannot prove inheritance. Filter withdrawals even when the append cursor has not moved. Check the daemon's observation against a fresh projection. Use the Beijing reservation date, never the market tape date, for a temporary decision ceiling.
+
 ## 2026-12-17 · [Research tool discovery and original source](method-discovery-20261217.md)
 
 The same tool previously faced different limits in a correction, a coding reply, Desk and Fish. Preserve the original bytes and resume an already completed amendment under the same packet. Count public version discovery, unchanged reproductions and paired derivatives separately. Compare registered source and both receipts before reporting a transfer.

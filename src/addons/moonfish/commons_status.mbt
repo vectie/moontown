@@ -1,7 +1,10 @@
 ///|
 /// An edge is evidence of explicit uptake, never an award. Measure owners
 /// and independent replays separately from messages and hypotheses.
-fn open_counts(log : Array[Json]) -> Json {
+fn open_counts(
+  log : Array[Json],
+  edges~ : Array[(String, String, String)] = [],
+) -> Json {
   let authors : Map[String, String] = Map([])
   let measured = Set([])
   let evidence : Set[String] = Set([])
@@ -16,6 +19,7 @@ fn open_counts(log : Array[Json]) -> Json {
   // A reply can cite a peer but execute the reader's own older code.
   // Only a previously published definition identifies the tool author.
   let versions : Map[String, (String, String)] = Map([])
+  let origins : Map[String, String] = Map([])
   let published : Map[String, String] = Map([])
   let ambiguous = Set([])
   let proofs : Map[String, MethodProof] = Map([])
@@ -109,6 +113,7 @@ fn open_counts(log : Array[Json]) -> Json {
       !converged.contains((v, who)) &&
       !ambiguous.contains(v) {
       peer_inspections += 1
+      edges.push((origins[v], id, "inspection"))
     }
     if output.length() == 64 &&
       record
@@ -123,6 +128,7 @@ fn open_counts(log : Array[Json]) -> Json {
           match versions.get(v) {
             None => {
               proofs[v] = proof
+              edges.push((proof.origin, id, "derivation"))
               if proof.author != who {
                 derivatives.insert(v)
                 readers.insert(who)
@@ -132,6 +138,8 @@ fn open_counts(log : Array[Json]) -> Json {
               }
             }
             Some((origin, _)) if origin != who && proofs.get(v) == Some(proof) => {
+              edges.push((origins[v], id, "convergence"))
+              edges.push((proof.origin, id, "derivation"))
               converged.insert((v, who))
               if proof.author != who {
                 readers.insert(who)
@@ -143,7 +151,10 @@ fn open_counts(log : Array[Json]) -> Json {
         published[id] = v
       }
       match (status, versions.get(v)) {
-        ("report" | "tool", None) => versions[v] = (who, output)
+        ("report" | "tool", None) => {
+          versions[v] = (who, output)
+          origins[v] = id
+        }
         ("report" | "tool", Some((origin, _))) if origin != who &&
           (
             !converged.contains((v, who)) ||
@@ -154,6 +165,7 @@ fn open_counts(log : Array[Json]) -> Json {
             self_runs += 1
           } else {
             peer_runs += 1
+            edges.push((origins[v], id, "reuse"))
             readers.insert(who)
             peer_versions.insert(v)
             if prior == output {
@@ -260,6 +272,11 @@ fn open_counts(log : Array[Json]) -> Json {
 ///|
 async fn open_status(root : String) -> Json {
   let log = open_history(root)
+  let visible = visible_history(root, "", log)
+  let mayor = town_observer(visible)
+  if mayor is Object(fields) {
+    fields["observation"] = observe_commons(visible).summary
+  }
   let base = root + "/commons"
   let residents : Array[Json] = []
   for name in research_residents {
@@ -304,7 +321,7 @@ async fn open_status(root : String) -> Json {
   {
     "residents": residents,
     "decisions_today": used,
-    "mayor": town_observer(log),
+    "mayor": mayor,
     "activity": open_counts(log),
     "tracking_errors": if @fs.exists(base + "/tracking.json") &&
       read_daily(base + "/tracking.json") is Array(reports) {

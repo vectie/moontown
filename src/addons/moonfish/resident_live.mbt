@@ -55,17 +55,33 @@ async fn reserve_wake(h : Habitat, s : Life) -> Bool {
 }
 
 ///|
+/// A dated, absolute operator grant is idempotent across process restarts.
+/// It cannot carry over to tomorrow or change the journal of reservations.
+async fn decision_ceiling(root : String, day : String, base : Int32) -> Int32 {
+  let file = root + "/decision-limit-" + day + ".json"
+  if @fs.exists(file) {
+    let limit : Int32 = @json.from_json(read_daily(file))
+    if limit > base {
+      return limit
+    }
+  }
+  base
+}
+
+///|
 /// Called while holding writes. A daily nomination has its own immutable
 /// key, never a second copy of the resident's ordinary research cursor.
 async fn charge_decision(h : Habitat, key : String) -> Bool {
-  let ledger = h.root + "/commons/live/budget-" + daily_clock().0 + ".json"
+  let day = daily_clock().0
+  let ledger = h.root + "/commons/live/budget-" + day + ".json"
   let used : Array[String] = if @fs.exists(ledger) {
     @json.from_json(read_daily(ledger))
   } else {
     []
   }
   if !used.contains(key) {
-    if used.length() >= h.limit {
+    if used.length() >= h.limit &&
+      used.length() >= decision_ceiling(h.root, day, h.limit) {
       return false
     }
     used.push(key)
@@ -423,6 +439,7 @@ async fn live_station(root : String) -> Json {
   }
   let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
+    group.spawn_bg(() => watch_commons(root, h.log, h.limit))
     start_residents(group, i => {
       let who = study_voice(i)
       let mut s = read_life(root, who)

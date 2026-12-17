@@ -159,6 +159,10 @@ pub async fn command(args : Array[String]) -> String {
     ["station", "nominations", root] =>
       nomination_status(root, daily_clock().0).stringify()
     ["station", "research-status", root] => open_status(root).stringify()
+    ["station", "mayor", root] =>
+      ToJson::to_json(
+        observe_commons(visible_history(root, "", open_history(root))),
+      ).stringify()
     ["station", "study", root, key] => study_run(root, key).stringify()
     ["station", "study-register", root, key] =>
       study_prepare(root, key).stringify()

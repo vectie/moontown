@@ -91,10 +91,23 @@ async fn visible_history(
     return rows
   }
   let withdrawn : Array[String] = @json.from_json(read_daily(path))
+  public_rows(rows, owner, withdrawn)
+}
+
+///|
+fn public_rows(
+  rows : Array[Json],
+  owner : String,
+  withdrawn : Array[String],
+) -> Array[Json] {
+  if withdrawn.is_empty() {
+    return rows
+  }
+  let hidden = Set::from_array(withdrawn)
   rows.map(row => {
     if row is { "public": { "by": String(by), "id": String(id), .. }, .. } &&
-      by != owner &&
-      withdrawn.contains(id) {
+      (owner == "" || by != owner) &&
+      hidden.contains(id) {
       Json::null()
     } else {
       row
