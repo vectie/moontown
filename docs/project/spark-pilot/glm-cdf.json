@@ -1,0 +1,1149 @@
+{
+  "sampler_commit": "38910cee113fce443a41a455fe43c8f1bf966cfb",
+  "before": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5431,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5855,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5486,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5849,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5423,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5892,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    }
+  ],
+  "after": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5419,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5855,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5429,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5836,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "greedy64",
+      "http": 200,
+      "elapsed_ms": 5523,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "sample64",
+      "http": 200,
+      "elapsed_ms": 5840,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 94,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 158
+      },
+      "answer": ""
+    }
+  ],
+  "brief": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 14240,
+      "visible_ms": 6550,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 164,
+        "total_tokens": 297
+      },
+      "answer": "限制为1时，证书给出上界4.889880%<5%，故不能超过5%（若证书有效）。\n\n临界偏差方面：4.889880%只证明约束下的上界；乘子证书的1.514162是保守界，且原5.695880%构造不受约束，不适用于此限制。故只能得区间估计，不能确定真实临界偏差恰为1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11805,
+      "visible_ms": 6138,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 137,
+        "total_tokens": 260
+      },
+      "answer": "原保证比例 2351/10777 ≈ 21.8%，远低于过半标准（>50%），不过关。共用系数后仍为 1088+1263=2351（互斥），无改善。其余 8426 个未获保证，仅是缺乏保证，不构成收盘集中成交的证明。"
+    },
+    {
+      "task": "interval",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3945,
+      "visible_ms": 964,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 17,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 5734,
+      "visible_ms": 3968,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 145
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11771,
+      "visible_ms": 6277,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 134,
+        "total_tokens": 267
+      },
+      "answer": "限1个百分点时，证书联合上界4.889880%<5%，故不能超过5%，且排除可行构造。但1.514162仅是证书给出的上界，非已证紧值；无证据表明真实临界恰等于它。故无法确定，只能说真实临界≤1.514162。"
+    },
+    {
+      "task": "coverage",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 12244,
+      "visible_ms": 6201,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 143,
+        "total_tokens": 266
+      },
+      "answer": "保证比例2351/10777≈21.81%。标准要求严格过半（>50%），未达标，不过关。共用系数后仍为2351，与互斥合计1088+1263=2351相等，无改善。未获保证的8426对仅是缺乏保证，不证明收盘集中成交，此为未证推断。"
+    },
+    {
+      "task": "interval",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3962,
+      "visible_ms": 967,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 18,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 7404,
+      "visible_ms": 5641,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 86,
+        "total_tokens": 167
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 11414,
+      "visible_ms": 6216,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 133,
+        "cached_tokens": 0,
+        "completion_tokens": 130,
+        "total_tokens": 263
+      },
+      "answer": "偏差限制1时不能超过5%：证书给出联合上界4.889880%<5%，这是充分保证。但不能断定真实临界偏差恰好为1.514162：该值仅是证书给出的上界（充分条件），真实临界偏差可能更小，其精确值未被证明。"
+    },
+    {
+      "task": "coverage",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 10269,
+      "visible_ms": 6272,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 123,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 240
+      },
+      "answer": "2351/10777≈21.8%，未过半，不达标。共用系数后仍为2351（1088+1263=2351），无改善。未获保证部分只是缺乏保证，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 3941,
+      "visible_ms": 974,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 19,
+      "variant": "brief",
+      "http": 200,
+      "elapsed_ms": 9789,
+      "visible_ms": 7545,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 198
+      },
+      "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```"
+    }
+  ],
+  "direct": [
+    {
+      "task": "boundary",
+      "seed": 17,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 13596,
+      "visible_ms": 6269,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 121,
+        "cached_tokens": 0,
+        "completion_tokens": 156,
+        "total_tokens": 277
+      },
+      "answer": "不能超过5%：偏差限制1时证书上界4.889880%<5%，联合上界证明不可能超过5%。不能确定恰为1.514162：它只是乘子证书给的临界，实际临界可能更小；仅知临界>1（因无边际限制时5.695880%>5%的构造存在），故只能夹在(1,1.514162]内。"
+    },
+    {
+      "task": "coverage",
+      "seed": 17,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 87954,
+      "visible_ms": null,
+      "finish": "length",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 111,
+        "cached_tokens": 0,
+        "completion_tokens": 1024,
+        "total_tokens": 1135
+      },
+      "answer": ""
+    },
+    {
+      "task": "interval",
+      "seed": 17,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 3982,
+      "visible_ms": 970,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 17,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 5756,
+      "visible_ms": 3983,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 64,
+        "total_tokens": 145
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 18,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 13591,
+      "visible_ms": 7653,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 121,
+        "cached_tokens": 0,
+        "completion_tokens": 158,
+        "total_tokens": 279
+      },
+      "answer": "不能超过5%：证书给出上界4.889880%<5%，故偏差限制1时任何构造都≤该上界。\n\n不能断定临界偏差恰为1.514162：该点存在可行构造且限制边际后1处已不可行，故它只是下界与某证书点的信息，无法证明精确相等。"
+    },
+    {
+      "task": "coverage",
+      "seed": 18,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 10135,
+      "visible_ms": 6042,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 111,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 228
+      },
+      "answer": "原保证比例2351/10777≈21.8%<50%，不过关；共用系数后仍2351个，无改善；未保证的8426对仅说明翻倍日分布未过半，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 18,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 3922,
+      "visible_ms": 968,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 18,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 7438,
+      "visible_ms": 5669,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 86,
+        "total_tokens": 167
+      },
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+    },
+    {
+      "task": "boundary",
+      "seed": 19,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 14355,
+      "visible_ms": 8213,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 121,
+        "cached_tokens": 0,
+        "completion_tokens": 169,
+        "total_tokens": 290
+      },
+      "answer": "不能超5%：限偏差≤1时联合上界4.889880%<5%，任何构造都不超过该上界。\n\n不能确定临界恰为1.514162：该值只是乘子证书给出的上界，且无限制下存在5.695880%的可行构造，证书未必紧，故真实临界无法判定。"
+    },
+    {
+      "task": "coverage",
+      "seed": 19,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 11299,
+      "visible_ms": 6659,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 111,
+        "cached_tokens": 0,
+        "completion_tokens": 131,
+        "total_tokens": 242
+      },
+      "answer": "比例：2351/10777≈21.8%，远低于严格过半（需>5388），不过关；共用系数下合计仍2351，无改善；未获保证的8426对仅是未满足冻结标准，不能证明收盘集中成交。"
+    },
+    {
+      "task": "interval",
+      "seed": 19,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 3950,
+      "visible_ms": 970,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 82,
+        "cached_tokens": 0,
+        "completion_tokens": 41,
+        "total_tokens": 123
+      },
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+    },
+    {
+      "task": "majority",
+      "seed": 19,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 9832,
+      "visible_ms": 7592,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 81,
+        "cached_tokens": 0,
+        "completion_tokens": 117,
+        "total_tokens": 198
+      },
+      "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n```"
+    }
+  ],
+  "holdout": [
+    {
+      "task": "audit",
+      "seed": 20,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 6142,
+      "visible_ms": 2982,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 87,
+        "cached_tokens": 0,
+        "completion_tokens": 69,
+        "total_tokens": 156
+      },
+      "answer": "合并核实：120+96−24=192份，比例192/480=40%。达标（达到40%标准）。未核实的288份缺乏核查依据，不能直接认定错误。"
+    },
+    {
+      "task": "scope",
+      "seed": 20,
+      "variant": "direct",
+      "http": 200,
+      "elapsed_ms": 7067,
+      "visible_ms": 1109,
+      "finish": "stop",
+      "done": true,
+      "usage": {
+        "prompt_tokens": 97,
+        "cached_tokens": 0,
+        "completion_tokens": 80,
+        "total_tokens": 177
+      },
+      "answer": "不能达到15毫秒：严格上界12毫秒意味着所有时延≤12（且不等于12也含于界内），18毫秒是超界样本。不能断言12是最小上界（即上确界）：仅知12是一个上界，实际数据可能都远小于12，需更紧的观测信息才能确定上确界。"
+    }
+  ],
+  "network": {
+    "columns": [
+      "timestamp_ms",
+      "xmit_data",
+      "rcv_data",
+      "admitted_completed_generated_graphhits_graphmisses"
+    ],
+    "spark178_rocep1s0f1": [
+      [
+        1797502033638,
+        1345504300218,
+        1293250450393,
+        [
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        1797502034650,
+        1345549611387,
+        1293295573233,
+        [
+          1,
+          0,
+          0,
+          2,
+          2
+        ]
+      ],
+      [
+        1797502035665,
+        1345632634367,
+        1293379817213,
+        [
+          2,
+          1,
+          23,
+          2,
+          2
+        ]
+      ],
+      [
+        1797502036678,
+        1345773113741,
+        1293519053014,
+        [
+          2,
+          1,
+          23,
+          2,
+          2
+        ]
+      ],
+      [
+        1797502037691,
+        1345811295900,
+        1293557234863,
+        [
+          2,
+          1,
+          23,
+          2,
+          2
+        ]
+      ],
+      [
+        1797502038705,
+        1345849486959,
+        1293595425843,
+        [
+          2,
+          1,
+          23,
+          2,
+          2
+        ]
+      ],
+      [
+        1797502039720,
+        1345887591139,
+        1293633530773,
+        [
+          2,
+          1,
+          23,
+          59,
+          5
+        ]
+      ],
+      [
+        1797502040733,
+        1345925626469,
+        1293671566497,
+        [
+          2,
+          1,
+          23,
+          59,
+          5
+        ]
+      ],
+      [
+        1797502041745,
+        1346040843576,
+        1293786695155,
+        [
+          3,
+          2,
+          87,
+          59,
+          5
+        ]
+      ],
+      [
+        1797502042757,
+        1346149485939,
+        1293895395261,
+        [
+          3,
+          2,
+          87,
+          59,
+          5
+        ]
+      ],
+      [
+        1797502043771,
+        1346191202227,
+        1293937103731,
+        [
+          3,
+          2,
+          87,
+          59,
+          5
+        ]
+      ],
+      [
+        1797502044785,
+        1346233040091,
+        1293978951472,
+        [
+          3,
+          2,
+          87,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502045799,
+        1346274818482,
+        1294020730484,
+        [
+          3,
+          2,
+          87,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502046811,
+        1346334468792,
+        1294080411537,
+        [
+          4,
+          3,
+          151,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502047823,
+        1346500509621,
+        1294246381059,
+        [
+          4,
+          3,
+          151,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502048837,
+        1346542671993,
+        1294288564100,
+        [
+          4,
+          3,
+          151,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502049853,
+        1346584147156,
+        1294329987835,
+        [
+          4,
+          3,
+          151,
+          120,
+          8
+        ]
+      ],
+      [
+        1797502050865,
+        1346625516581,
+        1294371356713,
+        [
+          4,
+          3,
+          151,
+          181,
+          11
+        ]
+      ],
+      [
+        1797502051880,
+        1346667461848,
+        1294413483637,
+        [
+          4,
+          3,
+          151,
+          181,
+          11
+        ]
+      ],
+      [
+        1797502052902,
+        1346823599442,
+        1294570613904,
+        [
+          5,
+          4,
+          215,
+          181,
+          11
+        ]
+      ],
+      [
+        1797502053915,
+        1346890532493,
+        1294636422924,
+        [
+          5,
+          4,
+          215,
+          181,
+          11
+        ]
+      ],
+      [
+        1797502054929,
+        1346928871906,
+        1294674697925,
+        [
+          5,
+          4,
+          215,
+          181,
+          11
+        ]
+      ],
+      [
+        1797502055938,
+        1346966710313,
+        1294712546749,
+        [
+          5,
+          4,
+          215,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502056950,
+        1347004576741,
+        1294750461256,
+        [
+          5,
+          4,
+          215,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502057963,
+        1347043610976,
+        1294789431213,
+        [
+          6,
+          5,
+          279,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502058975,
+        1347227061268,
+        1294972912586,
+        [
+          6,
+          5,
+          279,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502059989,
+        1347264999209,
+        1295010848614,
+        [
+          6,
+          5,
+          279,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502061002,
+        1347303417727,
+        1295049266556,
+        [
+          6,
+          5,
+          279,
+          242,
+          14
+        ]
+      ],
+      [
+        1797502062014,
+        1347341637920,
+        1295087427902,
+        [
+          6,
+          5,
+          279,
+          303,
+          17
+        ]
+      ],
+      [
+        1797502063023,
+        1347379470120,
+        1295125271146,
+        [
+          6,
+          5,
+          279,
+          303,
+          17
+        ]
+      ],
+      [
+        1797502064036,
+        1347450418565,
+        1295196201603,
+        [
+          7,
+          6,
+          343,
+          303,
+          17
+        ]
+      ],
+      [
+        1797502065048,
+        1347602312254,
+        1295348143778,
+        [
+          7,
+          6,
+          343,
+          303,
+          17
+        ]
+      ],
+      [
+        1797502066065,
+        1347643387090,
+        1295389174782,
+        [
+          7,
+          6,
+          343,
+          303,
+          17
+        ]
+      ],
+      [
+        1797502067079,
+        1347682630695,
+        1295428427186,
+        [
+          7,
+          6,
+          343,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502068093,
+        1347724129383,
+        1295469926707,
+        [
+          7,
+          6,
+          343,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502069106,
+        1347765732759,
+        1295511468537,
+        [
+          7,
+          6,
+          343,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502070120,
+        1347913284791,
+        1295659010293,
+        [
+          8,
+          7,
+          407,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502071134,
+        1347965947511,
+        1295711735793,
+        [
+          8,
+          7,
+          407,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502072147,
+        1348004530347,
+        1295750321659,
+        [
+          8,
+          7,
+          407,
+          364,
+          20
+        ]
+      ],
+      [
+        1797502073161,
+        1348042759785,
+        1295788550957,
+        [
+          8,
+          7,
+          407,
+          425,
+          23
+        ]
+      ]
+    ]
+  }
+}

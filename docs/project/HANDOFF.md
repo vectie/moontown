@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [GLM fixed-length replay](spark-pilot/glm-cdf.md)
+
+Keep 64-token throughput probes out of answer scores. They intentionally stop inside reasoning. The historical brief control predates both sampling changes. Only the immediate before/after replay isolates the checkpoint change, and cumulative port counts cannot resolve synchronization stalls.
+
 ## 2026-12-17 · [GLM replay](spark-pilot/glm-speed.md)
 
 Separate sampler timing, identical-request latency, prompt changes and batch wall time. SSE first visible content excludes hidden reasoning. Fixed seeds produced different answers under concurrent load. Recheck correctness and integer overflow before adopting a faster setting.

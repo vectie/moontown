@@ -30,11 +30,14 @@ fn stamp(value : Int64?) -> Json {
 ///|
 fn payload(prompt : String, variant : String, seed : Int32) -> Json {
   let messages : Array[Json] = []
-  if variant != "base" {
+  let fixed = variant == "sample64" || variant == "greedy64"
+  if variant != "base" && !fixed {
     messages.push({
       "role": "system",
       "content": if prompt.has_prefix("MoonBit.") {
         guidance(true)
+      } else if variant == "direct" {
+        "简短思考，逐问给出结论和最少的直接依据。避免添加题外断言。遵守字数限制。"
       } else if variant == "evidence" {
         "逐问作答，简短推理。先在心中把每条事实与原文的对象和条件一一对应，严禁串用。只用原词引用直接依据，缺证据时指出缺哪一步，不猜方向。每问一句，遵守总字数。"
       } else if variant == "compact" {
@@ -45,19 +48,40 @@ fn payload(prompt : String, variant : String, seed : Int32) -> Json {
     })
   }
   messages.push({ "role": "user", "content": prompt })
-  {
+  let body : Json = {
     "messages": messages,
     "seed": seed,
     "model": "glm-5.3",
     "stream": true,
-    "max_tokens": 1024,
+    "max_tokens": if fixed {
+      64
+    } else {
+      1024
+    },
   }
+  if variant == "greedy64" && body is Object(fields) {
+    fields["temperature"] = 0
+  }
+  body
+}
+
+///|
+test "bounded throughput probes differ only by decoding mode" {
+  let prompt = "test"
+  let request = payload(prompt, "greedy64", 17)
+  guard request is Object(fields) else { fail("request") }
+  assert_true(fields.get("temperature") is Some(0))
+  fields.remove("temperature")
+  assert_true(fields.get("max_tokens") is Some(64))
+  assert_eq(request, payload(prompt, "sample64", 17))
+  fields["max_tokens"] = 1024
+  assert_eq(request, payload(prompt, "base", 17))
 }
 
 ///|
 test "the control has no extra instruction and every variant keeps the question and budget" {
   for question in ["MoonBit. Preserve the function.", "判断是否可行。"] {
-    for variant in ["base", "brief", "compact", "evidence"] {
+    for variant in ["base", "brief", "compact", "evidence", "direct"] {
       let body = payload(question, variant, 18)
       guard body
         is {
@@ -158,26 +182,44 @@ async fn request(
   guard response.code == 200 && done && usage is Object(_) else {
     fail("incomplete response")
   }
+  if variant == "sample64" || variant == "greedy64" {
+    guard usage is { "completion_tokens": 64, .. } && finish is "length" else {
+      fail("short or stopped probe cannot enter the fixed-length comparison")
+    }
+  }
 }
 
 ///|
 async fn main {
   guard @env.args() is [_, input, output, mode] else {
-    fail("tasks.json OUTPUT paired|batch|holdout|compact|repeat|evidence|check")
+    fail(
+      "tasks.json OUTPUT paired|batch|holdout|compact|repeat|evidence|check|fixed|direct|brief|direct-check",
+    )
   }
   let auth = @fs.read_file("backend.credential").text().trim().to_owned()
   guard @json.parse(@fs.read_file(input).text()) is Array(tasks) else {
     fail("missing tasks")
   }
   let seeds = match mode {
-    "paired" | "compact" | "evidence" => [17, 18, 19]
+    "paired" | "compact" | "evidence" | "fixed" | "direct" | "brief" =>
+      [17, 18, 19]
     "repeat" => [17]
-    "holdout" | "check" => [20]
+    "holdout" | "check" | "direct-check" => [20]
     "batch" => [17, 18, 19]
     _ => fail("unknown mode")
   }
   for seed in seeds {
-    let order = if mode == "evidence" || mode == "check" {
+    let order = if mode == "fixed" {
+      if seed % 2 == 0 {
+        ["greedy64", "sample64"]
+      } else {
+        ["sample64", "greedy64"]
+      }
+    } else if mode == "direct" || mode == "direct-check" {
+      ["direct"]
+    } else if mode == "brief" {
+      ["brief"]
+    } else if mode == "evidence" || mode == "check" {
       ["evidence"]
     } else if mode == "compact" {
       ["compact"]
