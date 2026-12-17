@@ -1,0 +1,182 @@
+[
+  {
+    "task": "majority",
+    "run": "tf",
+    "elapsed_ms": 6129,
+    "input": 61,
+    "output": 153,
+    "finish": "stop",
+    "answer": "```moonbit\npub fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}\n```"
+  },
+  {
+    "task": "interval",
+    "run": "tf",
+    "elapsed_ms": 1273,
+    "input": 62,
+    "output": 40,
+    "finish": "stop",
+    "answer": ""
+  },
+  {
+    "task": "coverage",
+    "run": "tf",
+    "elapsed_ms": 9731,
+    "input": 84,
+    "output": 252,
+    "finish": "stop",
+    "answer": "原保证比例＝(1088+1263)/10777＝2351/10777≈21.8%，远未过半，不过关。共用系数后仍为2351个，比例不变，无改善。未获保证仅是未被证明，约占78%，不能反证收盘集中成交。"
+  },
+  {
+    "task": "boundary",
+    "run": "tf",
+    "elapsed_ms": 12712,
+    "input": 94,
+    "output": 325,
+    "finish": "stop",
+    "answer": "**能否超5%**：不能。4.889880%是偏差≤1时的联合上界证书，所有可行构造都≤4.889880%<5%；5.695880%的构造只在不加限制时成立，不能用于该情形。\n\n**临界值是否恰为1.514162**：不能确定。该值是证书给出的临界偏差，即一个上界对应的门槛；只有同时给出匹配的可行下界构造（达到同一值），才能证明真实临界偏差恰好如此，仅凭单侧证书不行。"
+  },
+  {
+    "task": "majority",
+    "run": "lf",
+    "elapsed_ms": 6536,
+    "input": 61,
+    "output": 82,
+    "finish": "stop",
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+  },
+  {
+    "task": "interval",
+    "run": "lf",
+    "elapsed_ms": 4581,
+    "input": 62,
+    "output": 57,
+    "finish": "stop",
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+  },
+  {
+    "task": "coverage",
+    "run": "lf",
+    "elapsed_ms": 80744,
+    "input": 84,
+    "output": 1024,
+    "finish": "length",
+    "answer": ""
+  },
+  {
+    "task": "boundary",
+    "run": "lf",
+    "elapsed_ms": 20445,
+    "input": 94,
+    "output": 270,
+    "finish": "stop",
+    "answer": "不能超过5%：限1时证书上界4.889880%<5%，故该情形下联合偏差必低于5%。\n\n不能断定临界恰为1.514162：乘子证书只给出上界（临界≤1.514162），无下界匹配；且无限制下5.695880%的可行构造仅说明临界更低，具体值未确定。"
+  },
+  {
+    "task": "majority",
+    "run": "sample",
+    "elapsed_ms": 7538,
+    "input": 61,
+    "output": 89,
+    "finish": "stop",
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total / 2\n}"
+  },
+  {
+    "task": "interval",
+    "run": "sample",
+    "elapsed_ms": 3771,
+    "input": 62,
+    "output": 41,
+    "finish": "stop",
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+  },
+  {
+    "task": "coverage",
+    "run": "sample",
+    "elapsed_ms": 13653,
+    "input": 84,
+    "output": 166,
+    "finish": "stop",
+    "answer": "上偏1088/2351≈46.3%，未过半，不达标；下偏1263≈53.7%达标。共用系数后合计仍2351，比例不变，无改善。未获保证仅说明占比不足，不能证明收盘集中成交。"
+  },
+  {
+    "task": "boundary",
+    "run": "sample",
+    "elapsed_ms": 18303,
+    "input": 94,
+    "output": 219,
+    "finish": "stop",
+    "answer": "不能超过5%：限1时证书上界4.889880%<5%，任何可行构造都不超过它。不能确定临界偏差恰为1.514162：该值只是无边际约束下的上界证书，限1时上界更低，真实临界偏差只知≥某值且≤1.514162，上下界未重合。"
+  },
+  {
+    "task": "majority",
+    "run": "orig",
+    "elapsed_ms": 8683,
+    "input": 61,
+    "output": 104,
+    "finish": "stop",
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+  },
+  {
+    "task": "interval",
+    "run": "orig",
+    "elapsed_ms": 3753,
+    "input": 62,
+    "output": 41,
+    "finish": "stop",
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+  },
+  {
+    "task": "coverage",
+    "run": "orig",
+    "elapsed_ms": 9153,
+    "input": 84,
+    "output": 106,
+    "finish": "stop",
+    "answer": "2351/10777≈21.8%，远未过半，冻结标准不过关；共用后合计仍2351，无改善。未过保证的8426对仅说明分布未达门槛，不能证明收盘集中成交。"
+  },
+  {
+    "task": "boundary",
+    "run": "orig",
+    "elapsed_ms": 43086,
+    "input": 94,
+    "output": 520,
+    "finish": "stop",
+    "answer": "不能超5%：偏差≤1时证书上界4.889880%＜5%，故真实联合偏差必＜5%。但不能断定临界偏差恰为1.514162：证书只是上界且不紧——不限制边际时可行构造达5.695880%，说明真实临界偏差与该值可能有差距，只能确定它大于1个百分点。"
+  },
+  {
+    "task": "majority",
+    "run": "final",
+    "elapsed_ms": 8731,
+    "input": 61,
+    "output": 104,
+    "finish": "stop",
+    "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}"
+  },
+  {
+    "task": "interval",
+    "run": "final",
+    "elapsed_ms": 3762,
+    "input": 62,
+    "output": 41,
+    "finish": "stop",
+    "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}"
+  },
+  {
+    "task": "coverage",
+    "run": "final",
+    "elapsed_ms": 9182,
+    "input": 84,
+    "output": 106,
+    "finish": "stop",
+    "answer": "2351/10777≈21.8%，远未过半，冻结标准不过关；共用后合计仍2351，无改善。未过保证的8426对仅说明分布未达门槛，不能证明收盘集中成交。"
+  },
+  {
+    "task": "boundary",
+    "run": "final",
+    "elapsed_ms": 43576,
+    "input": 94,
+    "output": 520,
+    "finish": "stop",
+    "answer": "不能超5%：偏差≤1时证书上界4.889880%＜5%，故真实联合偏差必＜5%。但不能断定临界偏差恰为1.514162：证书只是上界且不紧——不限制边际时可行构造达5.695880%，说明真实临界偏差与该值可能有差距，只能确定它大于1个百分点。"
+  }
+]

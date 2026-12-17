@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [GLM Spark pair](spark-pilot/glm-pair.md)
+
+LunaCake's publication marker uses the ordered shard digest, distinct from the approved source JSON digest. Verify both before pinning the named view. Keep its hard links read only. Check the actual model owner, authenticated answer and usage after a cold start. Count empty or truncated answers as failures even on HTTP 200. The shared GLM backend and the nine residents' routing are separate changes.
+
 ## 2026-12-17 · [Spark delivery and native replay](spark-pilot/README.md)
 
 MOD4 delivered the Qwen3 snapshot in both directions. The original fixed-output bridge ignores EOS. Use the native replay client and validate actual answers after readiness. The small model failed the coding and analysis checks. Leave resident routing off.

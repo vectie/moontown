@@ -1,0 +1,110 @@
+----
+import {
+  "moonbitlang/async@0.21.3",
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Linux only. The supervisor supplies private paths and
+/// the approved digest. The model store is read only for the entire operation.
+async fn command(program : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(program, args).output()
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+///|
+async fn digest(path : String) -> String {
+  command("sha256sum", ["--", path]).split(" ").to_array()[0].to_owned()
+}
+
+///|
+// Private, quiescent Linux store. Hard links pin the exact verified inodes
+// through eviction. Never chmod or write the links. Hash the named view
+// itself before publication, even when a previous worker wrote .ready.
+#warnings("-98")
+async fn main {
+  guard @env.args() is [_, root, store, approved, output] &&
+    [root, store, output].all(s => s.has_prefix("/")) else {
+    fail("expected absolute ROOT STORE sha256:<manifest> OUTPUT")
+  }
+  let manifest = root + "/lunanexa-source-manifest.json"
+  let id = digest(manifest)
+  guard "sha256:" + id == approved &&
+    @json.parse(@fs.read_file(root + "/assignment.json").text())
+    is { "digest": String(d), .. } &&
+    d == approved &&
+    @json.parse(@fs.read_file(manifest).text())
+    is {
+      "model_id": "LibertAIDAI/GLM-5.3-Flash-NVFP4",
+      "files": Array(files),
+      ..
+    } &&
+    !files.is_empty() else {
+    fail("unexpected GLM assignment")
+  }
+  guard !@fs.exists(output) else { fail("occupied destination") }
+  let temp = output + ".staging"
+  ignore(command("mkdir", ["-m", "700", "--", temp]))
+  errdefer @async.protect_from_cancel(() => @fs.rmdir(temp, recursive=true))
+  let parts = []
+  let inventory = StringBuilder::new()
+  for file in files {
+    guard file
+      is {
+        "path": String(name),
+        "sha256": String(hash),
+        "size": String(size),
+        ..
+      } &&
+      name != "" &&
+      name != "." &&
+      name != ".." &&
+      !name.contains("/") &&
+      hash.length() == 64 &&
+      hash[:].all(c => c.is_ascii_digit() || (c >= 'a' && c <= 'f')) else {
+      fail("invalid GLM manifest entry")
+    }
+    let dest = temp + "/" + name
+    inventory.write_string(hash + "/" + size + "\n")
+    let source = store + "/" + hash
+    ignore(command("test", ["-f", source]))
+    ignore(command("test", ["!", "-L", source]))
+    ignore(command("ln", ["-PT", "--", source, dest]))
+    parts.push((dest, hash))
+  }
+  // LunaCake identifies a publication by ordered hash/size lines, while
+  // the approved source digest covers JSON including filenames.
+  let index = temp + "/.cake-parts"
+  @fs.write_file(index, inventory.to_string(), create_mode=CreateNew)
+  let revision = digest(index)
+  @fs.remove(index)
+  let marker = store + "/" + revision + ".ready"
+  guard @fs.read_file(marker).text() == revision else {
+    fail("unpublished revision")
+  }
+  @async.with_task_group(group => {
+    for _ in 0..<4 {
+      group.spawn_bg(() => {
+        while parts.pop() is Some((path, expected)) {
+          guard digest(path) == expected else {
+            fail("GLM shard mismatch " + path)
+          }
+        }
+      })
+    }
+  })
+  guard digest(manifest) == id &&
+    @fs.read_file(marker).text() == revision &&
+    @json.parse(@fs.read_file(root + "/assignment.json").text())
+    is { "digest": String(current), .. } &&
+    current == approved else {
+    fail("assignment changed")
+  }
+  @fs.rename(temp, output, replace=false)
+  println("pinned \{files.length()} files from \{approved}")
+}
