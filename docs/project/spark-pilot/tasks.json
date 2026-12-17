@@ -1,0 +1,22 @@
+[
+  {
+    "key": "majority",
+    "record": "d153c9c123bece03",
+    "prompt": "MoonBit. Implement fn majority(guaranteed : Int, total : Int) -> Bool. Return true only for a strict majority. Counts are nonnegative Int32 and guaranteed <= total. Avoid overflow. Output only this function, no markdown."
+  },
+  {
+    "key": "interval",
+    "record": "d153c9c123bece03",
+    "prompt": "MoonBit. Implement fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool. True iff the two valid closed intervals intersect. Touching counts. Output only this function, no markdown."
+  },
+  {
+    "key": "coverage",
+    "record": "fdfc851bb857dbdf",
+    "prompt": "共10777个翻倍日对。上偏严格保证1088个，下偏1263个，互斥。两日共用系数后严格保证合计2351个。冻结标准要求严格过半。计算原保证比例，判断是否过关、共用系数有无改善，未获保证是否证明收盘集中成交？限80字。"
+  },
+  {
+    "key": "boundary",
+    "record": "1177ef5bb087b497",
+    "prompt": "一个模型限制每段偏差不超过1个百分点时，证书给出的联合上界是4.889880%。原乘子证书临界偏差是1.514162个百分点。不限制边际时有5.695880%的可行构造。判断偏差限制1时能否超过5%，能否确定真实临界偏差恰好是1.514162？说明理由，限80字。"
+  }
+]

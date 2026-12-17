@@ -1,0 +1,146 @@
+[
+  {
+    "key": "majority",
+    "local": {
+      "input": 62,
+      "output": 26,
+      "ttft_ms": [
+        31,
+        25,
+        25
+      ],
+      "elapsed_ms": [
+        373,
+        363,
+        363
+      ],
+      "stopped": true,
+      "answer": "```rust\nfn majority(guaranteed: Int, total: Int) -> bool {\n    guaranteed > total\n}\n```"
+    },
+    "guided": {
+      "input": 98,
+      "output": 34,
+      "ttft_ms": 58,
+      "elapsed_ms": 633,
+      "stopped": true,
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n    return (guaranteed > total) || (guaranteed == total)\n}",
+      "prefix": "Use MoonBit syntax: Bool is capitalized, the last expression is returned. Preserve the signature exactly. Reason about integer boundaries and check examples before answering. Do not use code fences.\n"
+    },
+    "cloud": {
+      "model": "gpt-6.2-sol",
+      "input_tokens": 56,
+      "output_tokens": 28,
+      "duration_ms": 2099,
+      "first_token_ms": 1691,
+      "answer": "fn majority(guaranteed : Int, total : Int) -> Bool {\n  guaranteed > total - guaranteed\n}\n"
+    }
+  },
+  {
+    "key": "interval",
+    "local": {
+      "input": 62,
+      "output": 44,
+      "ttft_ms": [
+        25,
+        24,
+        25
+      ],
+      "elapsed_ms": [
+        647,
+        647,
+        647
+      ],
+      "stopped": true,
+      "answer": "```rust\nfn overlap(lo1: Double, hi1: Double, lo2: Double, hi2: Double) -> bool {\n    lo1 <= lo2 && lo2 <= hi1\n}\n```"
+    },
+    "guided": {
+      "input": 101,
+      "output": 124,
+      "ttft_ms": 57,
+      "elapsed_ms": 2755,
+      "stopped": true,
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n    // Check if intervals are valid\n    if lo1 > hi1 || lo2 > hi2 {\n        return false;\n    }\n    \n    // Check if intervals are disjoint\n    if (lo1 > lo2) || (hi1 < lo2) {\n        return false;\n    }\n    \n    // Check if intervals are touching\n    if (lo1 == lo2 && hi1 == hi2) {\n        return true;\n    }\n    \n    return false;\n}",
+      "prefix": "Use MoonBit syntax: Bool is capitalized, the last expression is returned. Preserve the signature exactly. Check disjoint, contained and touching intervals in either order before answering. Do not use code fences.\n"
+    },
+    "cloud": {
+      "model": "gpt-6.2-sol",
+      "input_tokens": 56,
+      "output_tokens": 43,
+      "duration_ms": 3443,
+      "first_token_ms": 2687,
+      "answer": "fn overlap(lo1 : Double, hi1 : Double, lo2 : Double, hi2 : Double) -> Bool {\n  lo1 <= hi2 && lo2 <= hi1\n}\n"
+    }
+  },
+  {
+    "key": "coverage",
+    "local": {
+      "input": 97,
+      "output": 25,
+      "ttft_ms": [
+        55,
+        54,
+        55
+      ],
+      "elapsed_ms": [
+        458,
+        460,
+        459
+      ],
+      "stopped": true,
+      "answer": "计算原保证比例，判断是否过关，共用系数有无改善，未获保证证明收盘集中成交。"
+    },
+    "guided": {
+      "input": 135,
+      "output": 32,
+      "ttft_ms": 79,
+      "elapsed_ms": 727,
+      "stopped": true,
+      "answer": "计算原保证比例：10777 ÷ 2 = 5388.5，未获保证证明收盘集中成交。",
+      "prefix": "只根据给定数据答题，先算分子和分母，再比较阈值。区分证据不足和反例。直接写计算结果和结论，不要复述问题。\n"
+    },
+    "cloud": {
+      "model": "gpt-6.3-astra",
+      "input_tokens": 86,
+      "output_tokens": 189,
+      "duration_ms": 7545,
+      "first_token_ms": 6950,
+      "answer": "原保证比例为2351/10777≈21.815%，未严格过半，不达标。共用系数后仍为2351个，无改善。未获保证不能证明收盘集中成交。\n"
+    }
+  },
+  {
+    "key": "boundary",
+    "local": {
+      "input": 110,
+      "output": 61,
+      "ttft_ms": [
+        58,
+        57,
+        57
+      ],
+      "elapsed_ms": [
+        1240,
+        1246,
+        1244
+      ],
+      "stopped": true,
+      "answer": "当偏差限制为1时，联合上界为4.8899%，而原临界偏差为1.5142%。由于该限制下可行构造存在，且未超过5%，因此真实临界偏差应为1.5142%。"
+    },
+    "guided": {
+      "input": 148,
+      "output": 27,
+      "ttft_ms": 79,
+      "elapsed_ms": 649,
+      "stopped": true,
+      "answer": "偏差限制1时，不能超过5%；真实临界偏差恰好是1.514162个百分点。",
+      "prefix": "只根据给定数据答题，分别判断上界和临界值。区分充分条件和必要条件，不能用不同约束下的例子直接证明结论。不要复述问题。\n"
+    },
+    "cloud": {
+      "model": "gpt-6.3-astra",
+      "input_tokens": 98,
+      "output_tokens": 170,
+      "duration_ms": 7110,
+      "first_token_ms": 6048,
+      "answer": "偏差限1时不能超过5%，因上界为4.889880%。真实临界偏差无法确定，1.514162仅为原证书临界值，无约束构造不能证明其紧性。\n"
+    }
+  }
+]

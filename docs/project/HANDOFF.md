@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Spark delivery and native replay](spark-pilot/README.md)
+
+MOD4 delivered the Qwen3 snapshot in both directions. The original fixed-output bridge ignores EOS. Use the native replay client and validate actual answers after readiness. The small model failed the coding and analysis checks. Leave resident routing off.
+
 ## 2026-12-17 · [Local research routing, inactive](spark-research-routing.md)
 
 The Spark service name still says LunaFlux but the listener is TensorFold. Verify the serving process and LunaCake receipts before enabling split routing. Keep the existing station unchanged until then. Model changes need a new native conversation from the Book question. Count strategic decisions separately from transport requests.

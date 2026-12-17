@@ -1,5 +1,7 @@
 # MoonTown 本地研究分流
 
+后续[双机实测](spark-pilot/README.md)已验证 LunaCake 交付和 LunaFlux 原生推理。小模型未通过质量验收，生产路由保持关闭。
+
 2026-12-17，代码默认关闭。只针对 `moonfish station live` 的九位常驻居民与收盘提名。不修改其他 MoonGate 用户、独立演化实验或 Codex 客户端。没有改生产配置或部署硬件服务。
 
 ## 现场核对

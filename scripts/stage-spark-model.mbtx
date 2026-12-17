@@ -1,0 +1,75 @@
+----
+import {
+  "moonbitlang/async@0.21.3",
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Linux only. The supervisor supplies private paths, a trusted worker and
+/// the approved digest. The model store is read only for the entire operation.
+async fn command(program : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(program, args).output()
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+///|
+async fn digest(path : String) -> String {
+  command("sha256sum", ["--", path]).split(" ").to_array()[0].to_owned()
+}
+
+///|
+// async 0.21.3 does not annotate protect_from_cancel as nocancel.
+#warnings("-98")
+async fn main {
+  guard @env.args() is [_, worker, root, store, approved, output] &&
+    [worker, root, store, output].all(s => s.has_prefix("/")) else {
+    fail("expected absolute lunacake ROOT STORE sha256:<manifest> OUTPUT")
+  }
+  let manifest = root + "/lunanexa-source-manifest.json"
+  guard @json.parse(@fs.read_file(root + "/assignment.json").text())
+    is { "digest": String(d), .. } &&
+    d == approved &&
+    "sha256:" + digest(manifest) == approved else {
+    fail("unexpected model assignment")
+  }
+  let verify = command(worker, ["verify", root, store])
+  guard verify.has_prefix("MOD4,verify,") && verify.has_suffix(",0,0") else {
+    fail("incomplete LunaCake verification")
+  }
+  guard @json.parse(@fs.read_file(manifest).text())
+    is { "model_id": "Qwen3-0.6B", "files": Array(files), .. } &&
+    files.length() == 3 else {
+    fail("expected Qwen3-0.6B BF16 deployment")
+  }
+  guard !@fs.exists(output) else { fail("output already exists") }
+  let temp = output + ".staging"
+  ignore(command("mkdir", ["-m", "700", "--", temp]))
+  errdefer @async.protect_from_cancel(() => @fs.rmdir(temp, recursive=true))
+  // Only the fixed runtime names may enter the published tree. Copy out
+  // before hashing so neither eviction nor writes can change the snapshot.
+  for name in ["config.json", "tokenizer.json", "qwen.numeric"] {
+    let matches = files.filter(f => f is { "path": String(p), .. } && p == name)
+    guard matches is [{ "sha256": String(hash), .. }] &&
+      hash.length() == 64 &&
+      hash[:].all(c => c.is_ascii_digit() || (c >= 'a' && c <= 'f')) else {
+      fail("missing or ambiguous " + name)
+    }
+    let dest = temp + "/" + name
+    ignore(command("cp", ["--reflink=auto", "--", store + "/" + hash, dest]))
+    guard digest(dest) == hash else {
+      fail("snapshot digest mismatch for " + name)
+    }
+    ignore(command("chmod", ["400", dest]))
+  }
+  guard "sha256:" + digest(manifest) == approved &&
+    command(worker, ["verify", root, store]) == verify else {
+    fail("assignment changed")
+  }
+  @fs.rename(temp, output, replace=false)
+  println(verify)
+}
