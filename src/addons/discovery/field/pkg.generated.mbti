@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/addons/discovery/field"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn advance(Habitat, Array[Entry], Int32) -> (Array[Entry], @json.Json)
+
+pub async fn station(String, Int32, Int32, Bool, async (Int32, Bool) -> Habitat) -> Array[Entry]
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Entry {
+  id : String
+  owner : String
+  version : String
+  plan : Plan
+  evidence : @json.Json
+  answer : @json.Json
+  checks : @json.Json
+}
+
+pub(all) struct Habitat {
+  members : Array[(String, String)]
+  rules : String
+  catalog : @json.Json
+  version : String
+  schema : String
+  ask : async (String, String) -> @json.Json
+  read : (Plan) -> @json.Json raise
+  assess : (Plan, @json.Json, @json.Json) -> @json.Json raise
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Plan {
+  action : String
+  parent : String
+  question : String
+  query : String
+  feed : String
+  source : String
+  falsifier : String
+}
+
+// Type aliases
+
+// Traits

@@ -321,6 +321,9 @@ pub fn addon() -> @town_host.Addon {
 
 ///|
 pub async fn command(args : Array[String]) -> String {
+  if args is ["field", .. rest] {
+    return field_command(rest.to_owned())
+  }
   let snapshot = @storage.default_snapshot_path()
   let root = @storage.artifact_for_snapshot(snapshot, "discovery")
   match args {

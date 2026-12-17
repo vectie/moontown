@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Field research](field-research.md)
+
+Use an absolute round target. Each previous tick replays with its own frozen data and offline session receipts. A peer can branch while its author independently stops the same line in a blind round. Count the reference without treating this as agreement. Keep the operator's executable selection outside all model inputs.
+
 ## 2026-12-17 · [Phase 35 · Mayor observation](phase35-mayor.md)
 
 Count reply ancestry separately from method provenance. A title change or a dropped claim cannot retire the tool, and an unlinked follow-up cannot prove inheritance. Filter withdrawals even when the append cursor has not moved. Check the daemon's observation against a fresh projection. Use the Beijing reservation date, never the market tape date, for a temporary decision ceiling.
