@@ -82,6 +82,58 @@ priv struct Gateway {
 }
 
 ///|
+/// A dedicated MoonGate listener must be bound to a single local upstream.
+/// A local slug sent to the ordinary gateway could otherwise be remapped.
+fn task_gateway(
+  cloud : Gateway,
+  slug : String,
+  local_gateway : String?,
+) -> Gateway raise {
+  guard !slug.is_empty() &&
+    slug
+    .iter()
+    .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '.' | '-' | '_')) else {
+    fail("Invalid task model")
+  }
+  let url = match local_gateway {
+    None => {
+      guard slug.has_prefix("gpt-") && slug.length() > 4 else {
+        fail("Invalid task model")
+      }
+      cloud.url
+    }
+    Some(url) => {
+      guard url.strip_prefix("http://127.0.0.1:") is Some(raw) else {
+        fail("Expected a dedicated local MoonGate listener")
+      }
+      let port = raw.to_owned()
+      let number = @string.parse_int(port)
+      guard number is (1..<=65535) &&
+        number.to_string() == port &&
+        !slug.to_lower().has_prefix("gpt-") &&
+        !cloud.url.contains(":" + port + "/") &&
+        !cloud.url.has_suffix(":" + port) else {
+        fail("Expected a dedicated local MoonGate listener")
+      }
+      url
+    }
+  }
+  { url, model: "moongate/" + slug, }
+}
+
+///|
+pub async fn validate_local_route(
+  home : String,
+  model : String,
+  endpoint : String,
+) -> Unit {
+  guard configured_gateway(home) is Some(cloud) else {
+    fail("Missing MoonGate")
+  }
+  ignore(task_gateway(cloud, model, Some(endpoint)))
+}
+
+///|
 async fn gateway_endpoint(home : String) -> String? {
   let file = @moonsuite.state_dir(home) + "/suite-status.json"
   if !@fs.exists(file) {

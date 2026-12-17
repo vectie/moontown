@@ -49,7 +49,7 @@ async fn reserve_wake(h : Habitat, s : Life) -> Bool {
     } &&
     prior == s.folder &&
     !prior.is_empty()
-  guard resumed || charge_decision(h, s.folder) else { return false }
+  guard reserve_research(h, s, resumed) else { return false }
   save_life(h.root, s)
   true
 }
@@ -80,8 +80,8 @@ async fn charge_decision(h : Habitat, key : String) -> Bool {
     []
   }
   if !used.contains(key) {
-    if used.length() >= h.limit &&
-      used.length() >= decision_ceiling(h.root, day, h.limit) {
+    if used.length() >=
+      research_limit(h.root, day, h.limit, local_research(h.roles) is Some(_)) {
       return false
     }
     used.push(key)
@@ -427,6 +427,18 @@ async fn live_station(root : String) -> Json {
     } else {
     fail("Missing MoonGate roles")
   }
+  let pool = local_research(roles)
+  if pool is Some(runtime) {
+    guard roles is { "emergence": String(cloud), .. } &&
+      cloud.has_prefix("gpt-") else {
+      fail("Missing strategic Codex model")
+    }
+    @discovery.validate_local_route(
+      configured("MOONTOWN_DISCOVERY_HOME"),
+      runtime.model,
+      runtime.endpoint,
+    )
+  }
   let h : Habitat = {
     root,
     updates: [],
@@ -439,7 +451,7 @@ async fn live_station(root : String) -> Json {
   }
   let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
-    group.spawn_bg(() => watch_commons(root, h.log, h.limit))
+    group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
     start_residents(group, i => {
       let who = study_voice(i)
       let mut s = read_life(root, who)

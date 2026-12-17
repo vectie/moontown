@@ -62,11 +62,13 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
   persist(dir + "/question.txt", prompt)
   let file = dir + "/answer.json"
   let roles = root + "/roles.json"
-  let coding = id.has_prefix("implement-") ||
-    id.has_prefix("fix-score-") ||
-    id.has_prefix("repair-")
-  let task_model = if @fs.exists(roles) {
-    guard read_daily(roles)
+  let coding = coding_task(id)
+  let assigned = @fs.exists(roles)
+  let policy = if assigned { read_daily(roles) } else { Json::null() }
+  let strategic = id.has_prefix("choice-") ||
+    (id.has_prefix("pick-") && local_research(policy) is Some(_))
+  let task_model = if assigned {
+    guard policy
       is {
         "coding": String(code),
         "emergence": String(idea),
@@ -75,15 +77,7 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       } else {
       fail("Invalid MoonGate roles")
     }
-    Some(
-      if coding {
-        code
-      } else if id.has_prefix("choice-") {
-        idea
-      } else {
-        thought
-      },
-    )
+    Some(if coding { code } else if strategic { idea } else { thought })
   } else {
     None
   }
@@ -91,7 +85,7 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
     (if task_model is Some(_) {
       if coding {
         "/coding-route.json"
-      } else if id.has_prefix("choice-") {
+      } else if strategic {
         "/emergence-route.json"
       } else {
         "/thinking-route.json"
@@ -102,12 +96,17 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
   let answer = if @fs.exists(file) {
     read_daily(file)
   } else {
+    let local_gateway = match task_model {
+      Some(selected) => local_listener(policy, selected)
+      None => None
+    }
     let result = @discovery.independent_question(
       configured("MOONTOWN_DISCOVERY_HOME"),
       dir,
       prompt,
       lock,
       task_model?,
+      local_gateway?,
       coding=coding && task_model is Some(_),
     )
     persist(file, result.stringify())

@@ -18,6 +18,7 @@ pub async fn session_reply(
   workspace : String,
   request : String,
   trace_dir? : String,
+  local_gateway? : String,
 ) -> Json {
   let text = @fs.read_file(request).text()
   let key = digest(text)
@@ -37,8 +38,21 @@ pub async fn session_reply(
     guard configured_gateway(home) is Some(service) else {
       fail("Missing MoonGate")
     }
-    let gate = { ..service, model, }
-    let binding = workspace + "/route.json"
+    let gate = if local_gateway is Some(_) {
+      task_gateway(
+        service,
+        model.strip_prefix("moongate/").unwrap().to_owned(),
+        local_gateway,
+      )
+    } else {
+      { ..service, model, }
+    }
+    let binding = workspace +
+      (if local_gateway is Some(_) {
+        "/local-route.json"
+      } else {
+        "/route.json"
+      })
     if @fs.exists(binding) {
       guard @json.parse(@fs.read_file(binding).text()) == ToJson::to_json(gate) else {
         fail("Session route changed")

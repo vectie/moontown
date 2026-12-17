@@ -325,6 +325,7 @@ async fn snapshot_commons(
   log : Array[Json],
   base : Int32,
   cursor : ObservationCursor,
+  hybrid~ : Bool = false,
 ) -> Unit {
   let day = daily_clock().0
   let file = root + "/commons/withdrawals.json"
@@ -335,7 +336,7 @@ async fn snapshot_commons(
   } else {
     0
   }
-  let limit = decision_ceiling(root, day, base)
+  let limit = research_limit(root, day, base, hybrid)
   if cursor.seen != log.length() || cursor.revoked != revoked {
     let hidden : Array[String] = @json.from_json(@json.parse(revoked))
     let size = log.length()
@@ -344,6 +345,11 @@ async fn snapshot_commons(
     cursor.revoked = revoked
   }
   let snapshot : Json = {
+    "budget_scope": if hybrid {
+      "cloud_decisions"
+    } else {
+      "all_decisions"
+    },
     "day": day,
     "decisions": used,
     "limit": limit,
@@ -356,12 +362,17 @@ async fn snapshot_commons(
 ///|
 /// A failed observer may report an error, never hold the resident write
 /// lock, wake a resident, cancel its task or consume a decision.
-async fn watch_commons(root : String, log : Array[Json], base : Int32) -> Unit {
+async fn watch_commons(
+  root : String,
+  log : Array[Json],
+  base : Int32,
+  hybrid : Bool,
+) -> Unit {
   let cursor = observation_cursor()
   let issue = root + "/commons/live/observation-error.txt"
   while true {
     try {
-      snapshot_commons(root, log, base, cursor)
+      snapshot_commons(root, log, base, cursor, hybrid~)
       if @fs.exists(issue) {
         @fs.remove(issue)
       }

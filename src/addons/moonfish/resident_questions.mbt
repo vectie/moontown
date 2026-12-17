@@ -233,6 +233,7 @@ async fn available_history(
   root : String,
   who : String,
   head : ResearchHead,
+  model? : String,
 ) -> Bool {
   let home = thread_home(root, who)
   let file = home +
@@ -245,7 +246,13 @@ async fn available_history(
   }
   // An interrupted job may have an uncommitted tail. Only an exact prefix
   // may be resumed. Recover a new conversation from the last Book entry.
-  let count = if read_daily(receipt) is { "events": Number(n, ..), .. } {
+  let prior = read_daily(receipt)
+  if model is Some(selected) &&
+    !(prior is { "model": String(previous), .. } &&
+    previous == "moongate/" + selected) {
+    return false
+  }
+  let count = if prior is { "events": Number(n, ..), .. } {
     n.to_int()
   } else {
     -1

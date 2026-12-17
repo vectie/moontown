@@ -21,22 +21,15 @@ pub async fn independent_question(
   task_model? : String,
   coding~ : Bool = false,
   trace_dir? : String,
+  local_gateway? : String,
 ) -> Json {
   guard configured_gateway(home) is Some(default_gate) else {
     fail("Configure a MoonGate model in the discovery home")
   }
   let gate : Gateway = match task_model {
-    None => default_gate
-    Some(slug) => {
-      guard slug.has_prefix("gpt-") &&
-        slug.length() > 4 &&
-        slug
-        .iter()
-        .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '.' | '-' | '_')) else {
-        fail("Invalid task model")
-      }
-      { url: default_gate.url, model: "moongate/" + slug, }
-    }
+    None if local_gateway is None => default_gate
+    None => fail("Missing local model")
+    Some(slug) => task_gateway(default_gate, slug, local_gateway)
   }
   let binding = ToJson::to_json(gate).stringify()
   if @fs.exists(route_lock) {

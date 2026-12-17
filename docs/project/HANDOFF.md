@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [Local research routing, inactive](spark-research-routing.md)
+
+The Spark service name still says LunaFlux but the listener is TensorFold. Verify the serving process and LunaCake receipts before enabling split routing. Keep the existing station unchanged until then. Model changes need a new native conversation from the Book question. Count strategic decisions separately from transport requests.
+
 ## 2026-12-17 · [Field research](field-research.md)
 
 Use an absolute round target. Each previous tick replays with its own frozen data and offline session receipts. A peer can branch while its author independently stops the same line in a blind round. Count the reference without treating this as agreement. Keep the operator's executable selection outside all model inputs.

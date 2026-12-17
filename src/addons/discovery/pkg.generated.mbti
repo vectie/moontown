@@ -12,11 +12,13 @@ pub fn addon() -> @town_host.Addon
 
 pub async fn command(Array[String]) -> String
 
-pub async fn independent_question(String, String, String, String, task_model? : String, coding? : Bool, trace_dir? : String) -> @json.Json
+pub async fn independent_question(String, String, String, String, task_model? : String, coding? : Bool, trace_dir? : String, local_gateway? : String) -> @json.Json
 
-pub async fn session_reply(String, String, String, String, trace_dir? : String) -> @json.Json
+pub async fn session_reply(String, String, String, String, trace_dir? : String, local_gateway? : String) -> @json.Json
 
 pub fn trace_join(@json.Json, Array[@json.Json], String, @set.Set[String]) -> @json.Json raise
+
+pub async fn validate_local_route(String, String, String) -> Unit
 
 // Errors
 

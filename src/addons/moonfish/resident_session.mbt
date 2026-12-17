@@ -214,7 +214,7 @@ async fn thread_context(
     None
   }
   let base = if reopening is Some(_) { reopening } else { selected }
-  let mode = if base is Some(old) && !available_history(h.root, s.name, old) {
+  let mode = if base is Some(old) && !compatible_history(h.root, s, old) {
     "open"
   } else {
     requested
@@ -332,6 +332,11 @@ async fn session_choice(
   let home = thread_home(root, who)
   daily_dir(home)
   let path = dir + "/session-request.json"
+  let roles = read_daily(dir + "/roles.json")
+  guard roles is { "emergence": String(model), .. } else {
+    fail("Missing session model")
+  }
+  let local_gateway = local_listener(roles, model)
   if !@fs.exists(path) {
     let state = threads(root, who)
     let anchor = if public is { "active": String(a), .. } { a } else { "" }
@@ -340,8 +345,7 @@ async fn session_choice(
       anchor,
       public is { "wake": { "reason": "followup", .. }, .. },
     )
-    guard read_daily(dir + "/roles.json") is { "emergence": String(model), .. } &&
-      public is { "thread": { "mode": String(operation), .. }, .. } &&
+    guard public is { "thread": { "mode": String(operation), .. }, .. } &&
       (mode == operation || operation == "open") else {
       fail("Changed research thread")
     }
@@ -357,6 +361,10 @@ async fn session_choice(
       "prompt": task,
     }
     persist(path, packet.stringify())
+  }
+  guard read_daily(path) is { "model": String(pinned), .. } &&
+    pinned == "moongate/" + model else {
+    fail("Changed session model")
   }
   guard session_binary(root) is Some(bin) else {
     fail("Missing MoonClaw session worker")
@@ -374,6 +382,7 @@ async fn session_choice(
     home,
     path,
     trace_dir?,
+    local_gateway?,
   )
   persist(dir + "/session-reply.json", reply.stringify())
   guard reply is { "text": String(text), .. } else {
