@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-17 · [GLM replay](spark-pilot/glm-speed.md)
+
+Separate sampler timing, identical-request latency, prompt changes and batch wall time. SSE first visible content excludes hidden reasoning. Fixed seeds produced different answers under concurrent load. Recheck correctness and integer overflow before adopting a faster setting.
+
 ## 2026-12-17 · [GLM Spark pair](spark-pilot/glm-pair.md)
 
 LunaCake's publication marker uses the ordered shard digest, distinct from the approved source JSON digest. Verify both before pinning the named view. Keep its hard links read only. Check the actual model owner, authenticated answer and usage after a cold start. Count empty or truncated answers as failures even on HTTP 200. The shared GLM backend and the nine residents' routing are separate changes.

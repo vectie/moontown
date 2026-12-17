@@ -1,0 +1,209 @@
+----
+import {
+  "moonbitlang/async@0.21.3",
+  "moonbitlang/async@0.21.3/http",
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+/// Generic guidance only. Never include answers, example values or topic names.
+fn guidance(code : Bool) -> String {
+  if code {
+    "Return only the requested MoonBit function. Check boundary cases and types silently. Keep reasoning short."
+  } else {
+    "简短推理，直接作答。核对分母、单位与约束是否一致。区分充分、必要和已证事实，不补充未经证明的推断。严格遵守字数。"
+  }
+}
+
+///|
+fn stamp(value : Int64?) -> Json {
+  match value {
+    Some(t) => Json(t.to_double())
+    None => null
+  }
+}
+
+///|
+fn payload(prompt : String, variant : String, seed : Int32) -> Json {
+  let messages : Array[Json] = []
+  if variant != "base" {
+    messages.push({
+      "role": "system",
+      "content": if prompt.has_prefix("MoonBit.") {
+        guidance(true)
+      } else if variant == "evidence" {
+        "逐问作答，简短推理。先在心中把每条事实与原文的对象和条件一一对应，严禁串用。只用原词引用直接依据，缺证据时指出缺哪一步，不猜方向。每问一句，遵守总字数。"
+      } else if variant == "compact" {
+        "核对条件和分母，简短推理。用一行极简短句按顺序作答，只写关键算式和必要依据。不得复述题干、推测未证关系或额外给出范围。标点数字均计入字数。"
+      } else {
+        guidance(false)
+      },
+    })
+  }
+  messages.push({ "role": "user", "content": prompt })
+  {
+    "messages": messages,
+    "seed": seed,
+    "model": "glm-5.3",
+    "stream": true,
+    "max_tokens": 1024,
+  }
+}
+
+///|
+test "the control has no extra instruction and every variant keeps the question and budget" {
+  for question in ["MoonBit. Preserve the function.", "判断是否可行。"] {
+    for variant in ["base", "brief", "compact", "evidence"] {
+      let body = payload(question, variant, 18)
+      guard body
+        is {
+          "messages": Array(messages),
+          "max_tokens": 1024,
+          "seed": 18,
+          "stream": True,
+          ..
+        } else {
+        fail("changed sampling contract")
+      }
+      assert_eq(messages.length(), if variant == "base" { 1 } else { 2 })
+      assert_true(
+        messages.last() is Some({ "role": "user", "content": String(s), .. }) &&
+        s == question,
+      )
+    }
+  }
+  assert_eq(stamp(None), null)
+}
+
+///|
+async fn request(
+  auth : String,
+  task : Json,
+  variant : String,
+  seed : Int32,
+  output : String,
+) -> Unit {
+  guard task is { "key": String(key), "prompt": String(prompt), .. } else {
+    fail("bad task")
+  }
+  guard !key.is_empty() &&
+    key.iter().all(c => c is ('a'..<='z' | '-' | '0'..<='9')) else {
+    fail("unsafe task key")
+  }
+  let encoded = payload(prompt, variant, seed).stringify()
+  let client = @http.Client("http://192.168.2.178:18889")
+  defer client.close()
+  let start = @async.now()
+  let response = client.post("/v1/chat/completions", encoded, extra_headers={
+    "Content-Type": "application/json",
+    "Content-Length": @utf8.encode(encoded).length().to_string(),
+    "Authorization": "Bearer " + auth,
+  })
+  let answer = StringBuilder()
+  let mut first = None
+  let mut usage : Json = null
+  let mut finish : Json = null
+  let mut done = false
+  while client.read_until("\n") is Some(line) {
+    let s = line.trim()
+    if s == "data: [DONE]" {
+      done = true
+      break
+    }
+    if s.has_prefix("data: {") {
+      let event = @json.parse(s[6:])
+      if event is Object(fields) && fields.get("usage") is Some(Object(_) as u) {
+        usage = u
+      }
+      if event is { "choices": Array(choices), .. } {
+        for choice in choices {
+          if choice is { "delta": { "content": String(text), .. }, .. } &&
+            !text.is_empty() {
+            if first is None {
+              first = Some(@async.now() - start)
+            }
+            answer.write_string(text)
+          }
+          if choice is { "finish_reason": String(reason), .. } {
+            finish = Json(reason)
+          }
+        }
+      }
+    }
+  }
+  let elapsed = @async.now() - start
+  let label = "\{seed}-\{variant}-\{key}"
+  let report : Json = {
+    "task": key,
+    "seed": seed,
+    "variant": variant,
+    "http": response.code,
+    "elapsed_ms": Json(elapsed.to_double()),
+    "visible_ms": stamp(first),
+    "finish": finish,
+    "done": done,
+    "usage": usage,
+    "answer": answer.to_string(),
+  }
+  @fs.write_file(
+    output + "/" + label + ".json",
+    report.stringify(),
+    create_mode=CreateNew,
+  )
+  println("\{label} \{elapsed} ms")
+  guard response.code == 200 && done && usage is Object(_) else {
+    fail("incomplete response")
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, input, output, mode] else {
+    fail("tasks.json OUTPUT paired|batch|holdout|compact|repeat|evidence|check")
+  }
+  let auth = @fs.read_file("backend.credential").text().trim().to_owned()
+  guard @json.parse(@fs.read_file(input).text()) is Array(tasks) else {
+    fail("missing tasks")
+  }
+  let seeds = match mode {
+    "paired" | "compact" | "evidence" => [17, 18, 19]
+    "repeat" => [17]
+    "holdout" | "check" => [20]
+    "batch" => [17, 18, 19]
+    _ => fail("unknown mode")
+  }
+  for seed in seeds {
+    let order = if mode == "evidence" || mode == "check" {
+      ["evidence"]
+    } else if mode == "compact" {
+      ["compact"]
+    } else if mode == "holdout" {
+      ["compact", "base"]
+    } else if mode == "repeat" {
+      ["base"]
+    } else if seed % 2 == 0 {
+      ["brief", "base"]
+    } else {
+      ["base", "brief"]
+    }
+    if mode == "batch" {
+      let start = @async.now()
+      @async.with_task_group(group => {
+        for task in tasks {
+          group.spawn_bg(() => request(auth, task, "compact", seed, output))
+        }
+      })
+      println("batch \{seed} elapsed_ms=\{@async.now()-start}")
+    } else {
+      for v in order {
+        for task in tasks {
+          request(auth, task, v, seed, output)
+        }
+      }
+    }
+  }
+}
