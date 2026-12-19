@@ -186,6 +186,7 @@ priv struct Journal {
   epoch : String
   completed : Int32
   notes : Array[Note]
+  product : Product?
 }
 
 ///|
@@ -232,10 +233,15 @@ async fn run(args : Array[String]) -> Unit {
       "semiconductors ATLAS.json PRIVATE_ROOT DATASET_BIN YYYY-MM-DD HOME SESSION TARGET",
     )
   }
-  let follow = count == "follow"
-  let watch = count == "watch" || follow
-  let target = if watch { 0 } else { @string.parse_int(count) }
-  guard watch || target > 0 else {
+  let focus = count.has_prefix("product:")
+  let mode = if focus { count[8:].to_owned() } else { count }
+  if focus && mode == "watch" {
+    fail("Use product:follow or product:<round>")
+  }
+  let follow = mode == "follow"
+  let watch = mode == "watch" || follow
+  let target = if watch { 0 } else { @string.parse_int(mode) }
+  guard watch || target > 0 || (focus && target == 0) else {
     fail("Use a positive absolute target, watch or follow")
   }
   let g = graph(@json.parse(@fs.read_file(atlas).text()))
@@ -259,7 +265,7 @@ async fn run(args : Array[String]) -> Unit {
   let journal : Journal = if @fs.exists(seed) {
     @json.from_json(@json.parse(@fs.read_file(seed).text()))
   } else {
-    { baseline: g.baseline, epoch, completed: 0, notes: [], }
+    { baseline: g.baseline, epoch, completed: 0, notes: [], product: None, }
   }
   guard g.baseline == journal.baseline && epoch >= journal.epoch else {
     fail("Check baseline and cache date")
@@ -267,11 +273,17 @@ async fn run(args : Array[String]) -> Unit {
   for n in journal.notes {
     expand(g, n)
   }
-  if !watch && target <= journal.completed {
-    if @fs.exists(path) {
-      project(path)
+  let reached = if focus {
+    journal.product.map(p => p.rounds).unwrap_or(-1)
+  } else {
+    journal.completed
+  }
+  if !watch && target <= reached {
+    if !@fs.exists(path) {
+      save(path, journal, g)
     }
-    println("已完成 \{journal.completed} 轮")
+    project(path)
+    println("已完成 \{reached} 轮")
     return
   }
   guard @json.parse(
@@ -300,6 +312,27 @@ async fn run(args : Array[String]) -> Unit {
       @fs.read_file(origin_seed).text(),
       permission=0o600,
     )
+  }
+  if focus {
+    let h : Host = { root, find, epoch, home, session, model, }
+    if @fs.exists(root + "/pause") {
+      return
+    }
+    let product = if journal.product is Some(p) {
+      p
+    } else {
+      let selection = choose(h, g, journal.notes)
+      println(Json(selection).stringify())
+      let p : Product = { selection, steps: [], rounds: 0, links: None, }
+      save(path, { ..journal, epoch, product: Some(p), }, g)
+      p
+    }
+    println("产品 " + product.selection.model)
+    for i, t in product.steps {
+      product.steps[i] = qualify(product, t)
+    }
+    follow_product(h, path, g, journal, product, target, follow)
+    return
   }
   let mut day = epoch
   let all = journal.notes
@@ -364,7 +397,13 @@ async fn run(args : Array[String]) -> Unit {
         }
         save(
           path,
-          { baseline: g.baseline, epoch: day, completed: wave, notes: all, },
+          {
+            baseline: g.baseline,
+            epoch: day,
+            completed: wave,
+            notes: all,
+            product: journal.product,
+          },
           g,
         )
         project(path)

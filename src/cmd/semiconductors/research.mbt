@@ -182,10 +182,25 @@ async fn read_packet(
     request.unwrap_or(Json(query)).stringify(),
   ]).output(timeout_ms=150000, max_output_bytes=100000)
   r.check()
-  let p : Packet = @json.from_json(@json.parse(r.stdout()))
+  unpack(@json.from_json(@json.parse(r.stdout())), query, found, request)
+}
+
+///|
+fn unpack(
+  p : Packet,
+  query : Search,
+  found : Array[Source],
+  request : Json?,
+) -> Check {
   for d in p.documents {
     for s in d.passages {
-      if !found.any(f => f.digest == d.digest && f.page == s.page) {
+      if found.search_by(f => f.digest == d.digest && f.page == s.page)
+        is Some(idx) {
+        if s.text.length() > found[idx].text.length() &&
+          s.text.contains(found[idx].text) {
+          found[idx] = { ..found[idx], text: s.text, }
+        }
+      } else {
         found.push({
           kind: if request is Some(_) {
             Some(query.form)

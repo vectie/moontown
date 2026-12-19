@@ -58,6 +58,21 @@ MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
 
 follow 通常等 30 分钟再查。整轮没有记录或连续三轮没有新引用时，改为等 6 小时。有新引用后恢复。用 `touch .moontown/semiconductors/pause` 请求退出，删除 pause 后重启命令可继续。断电或重启后需要重新启动。检查本地记录后用 `moon -C "$P" run tools/datasets -- semiconductors project "$R/research.json"` 更新发布版，再执行 build。
 
+## 单品模式
+
+先按上文构建，准备变量和预览目录。在同一个 R 下停掉全图任务后运行以下命令。保留全图的轮次与笔记，单品调查另计轮次。
+
+```sh
+MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
+  "$T" "$P/raw/domains/industry/cn-semiconductors/v1/data.json" "$R" "$F" "$(date +%F)" \
+  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" product:follow
+```
+
+- 首次选品需要已有全图研究。MoonFind 从曾引用的披露提取候选型号，缓存为空时回查至多五家企业的招股书。MoonTown 根据原文和已有上下游自主选一个具体产品，随后固定型号。已有发布快照会直接续接。用 `product:0` 仅选品，`product:9` 追到累计第九轮。需要独立重复选品时，将保留全图的 `jq 'del(.product)' "$R/research.json"` 输出写到新工作目录的 research.json，勿覆盖原件。
+- 第一次并行追查材料、设备、工厂、工艺、验证和下游应用。以后每轮根据原文里出现的伙伴和未解问题选至多三个方向。MoonFind 尝试资料目录、企业披露、跨公司检索和缓存原文邻页。失败与空结果分别保存，命中只表示取得材料。
+- 每轮通常有一次规划、每个问题一次判读，出现新原文时再用会话核对关系。引用页按正文摘要和页码去重计算活跃程度。间隔和暂停方法同上。模型调用和网络检索持续消耗额度。打开[单品地图](http://127.0.0.1:18769/semiconductors/index.html#product)刷新查看结果。
+- 2026-12-20 快照保留全图 27 轮和单品 10 轮。自主选出的天德钰 JD79657 共追问 29 次、检索 114 次。首选读取失败且零命中的 21 次均有其他途径提供材料，其中 12 次留下企业或品类证据。8 次引用了当次替代检索返回的文件，另 4 次依据此前已读的原文。16 条关系中仅 2 条明确涉及型号，均来自天德钰。4 个旁证问题留在追查记录中。详见[原文与未解问题](../../../moonprop/wiki/queries/cn-semiconductors.md)。
+
 ## 怎样沿产业链走
 
 `field.explore` 让四名居民并行阅读最近 14 条记录。完整记录用于重建线索和标记已追查的关系。各自优先回访相关邻居，轮换探索其他分支。按层从全部历史找出还有问题、尚未查到对应资料或已有新来源的主体对，最多把五个旧问题补回对话。模型选择关系、拟定可查问题、文件类型、正文词与跨公司检索词。模型可指定两条资料路线和查哪一方，程序最多再补一条历次覆盖较少的路线。MoonFind 只接收结构化检索条件。复核会话可以使用之前引用过的相关页面，仍可能与提问使用同一个模型。
