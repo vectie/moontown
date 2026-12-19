@@ -220,7 +220,9 @@ async fn product_wave(h : Host, g : Graph, j : Journal, p : Product) -> Product 
       t.scope != "旁证" &&
       t.evidence.any(s => {
         !p.steps.any(old => {
-          old.evidence.any(o => o.page == s.page && o.digest == s.digest)
+          old.evidence.any(o => {
+            o.page == s.page && o.digest == s.digest && o.text.contains(s.text)
+          })
         })
       })
     }) {

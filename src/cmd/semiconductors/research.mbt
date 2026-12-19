@@ -160,6 +160,7 @@ priv struct Packet {
   attempts : Int32
   failures : Array[String]
   documents : Array[Document]
+  trials : Array[Json]?
   reused : Array[String]?
   query : String?
 }
@@ -230,6 +231,7 @@ fn unpack(
       Some({
         "request": req,
         "search": p.query.unwrap_or(""),
+        "trials": p.trials.unwrap_or([]),
         "reused": p.reused.unwrap_or([]),
         "documents": p.documents.map(d => {
           (

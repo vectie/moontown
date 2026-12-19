@@ -106,3 +106,72 @@ test "a newly cited counterparty can be followed, an unrelated machine cannot be
     shelf([], linked.steps, "688004", stage="设备") is [{ "near": 3, .. }],
   )
 }
+
+///|
+test "diagnose repetitive pages, follow a module reference, and do not promote OCR" {
+  let file = { ..source(), issuer: "甲方", text: "驱动芯片AX300", }
+  let page = {
+    ..file,
+    issuer: "www.vendor.example",
+    kind: Some("跨站查证"),
+    title: "M312.pdf",
+    url: "https://www.vendor.example/M312.pdf",
+    text: "M312 Driver AX300",
+  }
+  let q : Search = { issuer: "688001", form: "产品目录", terms: ["AX300"], }
+  let c = { ..empty_check(q), failures: 0, hits: [file.url], }
+  let d : Direction = {
+    stage: "下游应用",
+    question: "模组",
+    kind: "产品目录",
+    target: q.issuer,
+    terms: q.terms,
+    topic: "",
+    form: "年报",
+  }
+  let t : Trace = {
+    round: 1,
+    plan: d,
+    scope: "型号",
+    finding: "图纸",
+    state: "单方",
+    lead: "M312",
+    gap: "工厂",
+    evidence: [page],
+    checks: [c, c],
+  }
+  let p : Product = {
+    selection: {
+      model: "AX300",
+      product: "驱动芯片",
+      reason: "原文",
+      evidence: [file],
+    },
+    steps: [t],
+    links: None,
+    rounds: 1,
+  }
+  assert_true(acquisition_gaps(p).contains("整批重复1次"))
+  assert_true(acquisition_gaps(p).contains("跨站查证"))
+  assert_true(paired_file(p, "M312") is Some(_))
+  assert_true(paired_file(p, "M399") is None)
+  let row : Json = {
+    "from": "AX300",
+    "to": "M312",
+    "stage": "下游应用",
+    "scope": "型号",
+    "item": "型号",
+    "state": "单方",
+    "refs": [0],
+  }
+  let link = link_from(row, [page], "AX300").unwrap()
+  assert_true(
+    link_from(row, [{ ..page, kind: Some("页眉识别"), }], "AX300") is None,
+  )
+  let list = [{ ..link, state: "互证", }]
+  merge_link(list, link)
+  assert_eq(list[0].state, "互证")
+  merge_link(list, { ..link, state: "冲突", })
+  assert_eq(list[0].state, "冲突")
+  assert_eq(list.length(), 1)
+}
