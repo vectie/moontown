@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Keep the archive review independent of the planner
+
+Do not seed an archive trial with the published references, a product question or a previous page number. Pass the model alone to MoonFind. Packet coverage is a post-run comparison. The original table, project progress and company procedures have different scopes. Only the resulting open question should guide the next wave.
+
 ## 2026-12-20 · [Phase 36 · 真实反馈与收盘观察](phase36-market.md)
 
 确认居民真的用过行情要看 `wake-*` 中的 `replayed` 和复算回执。讨论报告、工具执行和独立收盘任务混在总数里，曾把自主因子回放为零的状态掩盖了。复用公式要保留成交额口径，旧的日线表达式默认万元，提名表达式可显式使用元。前瞻只认冻结之后的新结果，停机漏掉的信号不能补零。

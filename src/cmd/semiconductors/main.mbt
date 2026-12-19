@@ -240,7 +240,8 @@ async fn run(args : Array[String]) -> Unit {
   }
   let follow = mode == "follow"
   let watch = mode == "watch" || follow
-  let target = if watch { 0 } else { @string.parse_int(mode) }
+  let archive = focus && mode == "inventory"
+  let target = if watch || archive { 0 } else { @string.parse_int(mode) }
   guard watch || target > 0 || (focus && target == 0) else {
     fail("Use a positive absolute target, watch or follow")
   }
@@ -278,7 +279,7 @@ async fn run(args : Array[String]) -> Unit {
   } else {
     journal.completed
   }
-  if !watch && target <= reached {
+  if !archive && !watch && target <= reached {
     if !@fs.exists(path) {
       save(path, journal, g)
     }
@@ -303,7 +304,8 @@ async fn run(args : Array[String]) -> Unit {
   }
   let origin_seed = published + "/docs/project/cn-semiconductors/origins.json"
   let cache = root + "/find/origins"
-  if !published.is_blank() &&
+  if !archive &&
+    !published.is_blank() &&
     @fs.exists(origin_seed) &&
     !@fs.exists(cache + "/catalog.json") {
     @fs.mkdir(cache, recursive=true, allow_exist=true, permission=0o700)
@@ -314,7 +316,8 @@ async fn run(args : Array[String]) -> Unit {
     )
   }
   let references = published + "/docs/project/cn-semiconductors/references.json"
-  if !published.is_blank() &&
+  if !archive &&
+    !published.is_blank() &&
     @fs.exists(references) &&
     !@fs.exists(cache + "/references.json") {
     @fs.mkdir(cache, recursive=true, allow_exist=true, permission=0o700)
@@ -334,11 +337,23 @@ async fn run(args : Array[String]) -> Unit {
     } else {
       let selection = choose(h, g, journal.notes)
       println(Json(selection).stringify())
-      let p : Product = { selection, steps: [], rounds: 0, links: None, }
+      let p : Product = {
+        selection,
+        steps: [],
+        rounds: 0,
+        links: None,
+        inventory: None,
+      }
       save(path, { ..journal, epoch, product: Some(p), }, g)
       p
     }
     println("产品 " + product.selection.model)
+    if archive {
+      let revised = inventory(h, product)
+      save(path, { ..journal, epoch, product: Some(revised), }, g)
+      project(path)
+      return
+    }
     for i, t in product.steps {
       product.steps[i] = qualify(product, t)
     }

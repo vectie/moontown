@@ -88,6 +88,14 @@ MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
 
 MoonFind 在独立会话中复核原件、选取正反例、自拟修复任务，用 MoonClaw 生成读取与自检代码。可复查 [接口、测试规则和运行依赖](../../../moonfind/docs/DISCLOSURES.md#项目查证)。`checks[].details.inspection` 留下候选规模、附件和待核 OCR，`history` 记录失败、复测和选用情况。批复、规划、开工与投产分别核对。不同批复和同一企业不同年份的机台不能直接合并，型号对应仍须原件直接支持。
 
+## 单品存量复查
+
+沿用单品命令的参数，把最后一项改为 `product:inventory`，对已选型号执行一次[存量复查](../../../moonfind/docs/DISCLOSURES.md#存量复查)。有原件的 `product:follow` 每个研究日尝试一次，保留上次成功结果，失败时仍继续常规研究。复查不增加波次，不修改关系或升级任何型号证据。
+
+MoonTown 只传 `kind` 与选中的 `subject`，不传研究笔记、关键词、批复、网址、页码或期望数量。复查模式也跳过人工来源清单的初始化。MoonFind 负责自查、请 MoonClaw 编程、核对总数和跨版复用，独立补查进展与工序。结果保存在 `product.inventory`，最新未决问题带着实施主体和项目名返回下一轮规划。MoonProp 的[设备明细](http://127.0.0.1:18769/semiconductors/index.html#product/inventory)可按组核对出处。
+
+2026 年 12 月 20 日第 32 轮后的复查中，独立资料目录和正式工作区读回的 24 行设备预算逐行一致。历史摘录对同一清单各版本合并命中 11 行。同一检索词重放旧窗口的成绩随词表变化，不能当作历史命中。[复查记录与限制](../../../moonprop/wiki/queries/cn-semiconductors.md#jd79657-存量复查)列明工程进度和实际装机的分界。
+
 ## 站内查证
 
 从单品第 26 轮起，MoonTown 选问题和已取得的企业网页，把入口摘要、主体、主题、提问词交给 MoonFind 的 `discover`。MoonFind 自行决定直接读取、复用或开发，调用 MoonClaw 写 MoonBit，测试、试读并保留更好的版本。MoonTown 只接收原文和过程记录，判断证据对应型号、品类还是企业。站内查证每轮最多一项，空回时仍可转向其他资料。同一企业的中英文站按同一披露方处理。

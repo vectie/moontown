@@ -43,6 +43,7 @@ priv struct Trace {
 priv struct Product {
   selection : Selection
   steps : Array[Trace]
+  inventory : Json?
   links : Array[Link]?
   rounds : Int32
 }
@@ -262,6 +263,11 @@ async fn follow_product(
     project(path)
     return
   }
+  let mut reviewed = if p.inventory is Some({ "day": String(day), .. }) {
+    day
+  } else {
+    ""
+  }
   while follow || p.rounds < target {
     if @fs.exists(h.root + "/pause") {
       break
@@ -272,6 +278,23 @@ async fn follow_product(
       let stamp = clock.stdout().trim().to_owned()
       if stamp > day && stamp.length() == 10 {
         day = stamp
+      }
+    }
+    if follow &&
+      reviewed != day &&
+      @fs.exists(h.root + "/find/origins/attachments") {
+      reviewed = day
+      try inventory({ ..h, epoch: day, }, p) catch {
+        e => @stdio.stderr.write("存量复查未完成 \{e}\n")
+      } noraise {
+        revised => {
+          p = revised
+          save(path, { ..j, epoch: day, product: Some(p), }, g)
+          project(path)
+        }
+      }
+      if @fs.exists(h.root + "/pause") {
+        break
       }
     }
     let next = product_wave({ ..h, epoch: day, }, g, j, p) catch {

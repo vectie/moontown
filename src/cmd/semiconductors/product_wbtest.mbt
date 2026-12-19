@@ -67,7 +67,34 @@ test "a newly cited counterparty can be followed, an unrelated machine cannot be
     reason: "具名",
     evidence: [page],
   }
-  let p : Product = { selection: choice, steps: [], rounds: 0, links: None, }
+  let p : Product = {
+    selection: choice,
+    steps: [],
+    rounds: 0,
+    links: None,
+    inventory: None,
+  }
+  assert_eq(
+    inventory_request(choice.model),
+    ({ "kind": "存量复查", "subject": "XY987" } : Json),
+  )
+  let packet = fn(model : String) -> Json {
+    { "profile": { "model": model }, "status": { "next": "复查工序" } }
+  }
+  assert_eq(inventory_gap({ ..p, inventory: Some(packet("ZZ111")), }), "")
+  assert_eq(
+    inventory_gap({ ..p, inventory: Some(packet(choice.model)), }),
+    "复查工序",
+  )
+  let follow : Json = {
+    "profile": { "model": choice.model },
+    "plan": { "subject": "甲厂", "project": "一期工程" },
+    "reread": { "review": { "next": "查投运" } },
+  }
+  assert_eq(
+    inventory_gap({ ..p, inventory: Some(follow), }),
+    "甲厂 一期工程 查投运",
+  )
   let plan : Direction = {
     stage: "设备",
     question: "哪家",
@@ -148,6 +175,7 @@ test "diagnose repetitive pages, follow a module reference, and do not promote O
       evidence: [file],
     },
     steps: [t],
+    inventory: None,
     links: None,
     rounds: 1,
   }
@@ -212,7 +240,13 @@ test "site evidence retains the MoonFind receipt and treats aliases as one witne
     checks: [empty_check(q)],
     lead: "",
   }
-  let initial : Product = { steps: [t], selection: s, links: None, rounds: 1, }
+  let initial : Product = {
+    steps: [t],
+    selection: s,
+    links: None,
+    inventory: None,
+    rounds: 1,
+  }
   assert_true(site_targets(initial).contains("Example"))
   assert_true(
     html_origins({ ..initial, steps: [{ ..t, scope: "旁证", }], }).is_empty(),
