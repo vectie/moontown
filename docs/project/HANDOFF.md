@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · 国内半导体研究续跑
+
+仅靠最近 14 条对话会反复查同一厂区，较早的缺口和新收到的资料容易被遗漏。用完整研究记录计算未查路线和可复用来源，只把少量候选发回会话。持续运行用 MOONTOWN_CHIPS_PREVIEW 指向独立地图副本，发布前对照本地与仓库轮次。
+
 ## 2026-12-19 · [Semiconductor research](semiconductor-research.md)
 
 A name on the same filing page is a question with unknown direction. Rebuild followed names from the complete journal on restart. Share untried names across residents to avoid spending four searches on the same lead. A new local run with MOONTOWN_MOONPROP_ROOT reads the published journal first.

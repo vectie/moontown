@@ -8,7 +8,9 @@
 flowchart LR
  P[MoonProp 产业链底图] --> T[MoonTown 选择上游或下游的缺口]
  T --> R[产品 / 工厂 / 协作 / 技术演化]
- R --> F[MoonFind 查双方披露和跨公司关键词]
+ R --> F[MoonFind 检索双方披露、跨公司关键词及六类公开资料]
+ F --> C[按企业和类型保存可复查来源]
+ C --> T
  F --> D[索引、公告、正文页、未命中和读取失败]
  D --> V[另开会话对照主体、时间和原文]
  V --> J[研究记录、待查项和同页新主体]
@@ -30,23 +32,45 @@ F="$(cd ../moonfind && pwd)/_build/native/debug/build/cmd/dataset/dataset.exe"
 T="$PWD/_build/native/debug/build/vectie/moontown/cmd/semiconductors/semiconductors.exe"
 R="$PWD/.moontown/semiconductors"
 "$T" "$P/raw/domains/industry/cn-semiconductors/v1/data.json" "$R" "$F" "$(date +%F)" \
-  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" 15
+  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" 27
 moon -C "$P" run tools/datasets -- semiconductors validate
 "$P/tools/water-map/run.sh" build
 ```
 
-- 15 是累计目标。已有 14 轮时只补一轮，目标已达不再调用模型。一次指定目标最多追加 32 轮。日期是索引缓存批次，不能早于上次运行日期。
+- 27 是累计目标。已有 26 轮时只补一轮，目标已达不再调用模型。日期是索引缓存批次，不能早于上次运行日期。
 - 设置 MOONTOWN_MOONPROP_ROOT 后，首次运行从 MoonProp 发布版续接。以后以 R/research.json 为准，每轮先落盘再更新 MoonProp 的研究记录及 public 页面。使用同一工作目录续跑。单独试验请取消该变量并另选空目录，避免覆盖发布版。发布失败可用已完成的目标重试。
-- 用 watch 替换 15 可在前台循环，轮间等五分钟。连续三轮没有引用新文件、整轮无人发言或出现 R/pause 时停止。用 `touch "$R/pause"` 暂停，在途查询可能仍会完成。移除该文件后重新运行可续接。不会自动注册系统任务。每轮最多四次选题和四次复核会话，实时调用会消耗模型额度和网络流量。
+- 用 watch 替换 27 可在前台循环，轮间等五分钟。连续三轮没有引用新文件、整轮无人发言或出现 R/pause 时停止。用 `touch "$R/pause"` 暂停，在途查询可能仍会完成。移除该文件后重新运行可续接。不会自动注册系统任务。每轮最多四次选题和四次复核会话，实时调用会消耗模型额度和网络流量。
 - R/find 放检索缓存，R/sessions 放会话。只发布研究记录，保留问题、检索参数、错误数、页码和短摘录。换机可续接问题，离线重放仍需原缓存。
+
+## 持续探索
+
+使用上面的构建和变量，以下命令可以代替指定轮数的调用。每个 R 只启动一个进程。首次从 MoonProp 装入研究记录和可复查目录，随后按本机日期更新查询批次。每轮写入独立预览，保留仓库的发布快照。
+
+```sh
+mkdir -p "$R/live"
+cp -R "$P/dist/." "$R/live/"
+MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
+  "$T" "$P/raw/domains/industry/cn-semiconductors/v1/data.json" "$R" "$F" "$(date +%F)" \
+  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" follow
+```
+
+另一个终端可用 `python3 -m http.server 18769 --bind 127.0.0.1 --directory "$PWD/.moontown/semiconductors/live"` 提供[实时地图](http://127.0.0.1:18769/semiconductors/index.html#research/sources)。刷新查看最近完成的一轮。不要把会话和缓存目录作为网站根目录。
+
+follow 通常等 30 分钟再查。整轮没有记录或连续三轮没有新引用时，改为等 6 小时。有新引用后恢复。用 `touch .moontown/semiconductors/pause` 请求退出，删除 pause 后重启命令可继续。断电或重启后需要重新启动。检查本地记录后用 `moon -C "$P" run tools/datasets -- semiconductors project "$R/research.json"` 更新发布版，再执行 build。
 
 ## 怎样沿产业链走
 
-`field.explore` 让四名居民并行阅读最近 14 条记录。完整记录用于重建线索和标记已追查的关系。各自优先回访相关邻居，轮换探索其他分支。模型选择关系、拟定可查问题、文件类型、正文词与跨公司检索词。MoonFind 只接收结构化检索条件。复核会话可以使用之前引用过的相关页面，仍可能与提问使用同一个模型。
+`field.explore` 让四名居民并行阅读最近 14 条记录。完整记录用于重建线索和标记已追查的关系。各自优先回访相关邻居，轮换探索其他分支。按层从全部历史找出还有问题、尚未查到对应资料或已有新来源的主体对，最多把五个旧问题补回对话。模型选择关系、拟定可查问题、文件类型、正文词与跨公司检索词。模型可指定两条资料路线和查哪一方，程序最多再补一条历次覆盖较少的路线。MoonFind 只接收结构化检索条件。复核会话可以使用之前引用过的相关页面，仍可能与提问使用同一个模型。
 
 当新企业名称逐字出现在相关主体引用的原文中，下一轮可调查这对主体，先不假定方向。多人分头追查。重启时从已有页面重建线索。互证要求不同披露主体和不同正文共同支持同一件事。各自说明不同部分为互补。模型判断仍需回到原文复查，只有另行核对的关系加入地图路径。
 
-## 2026-12-19 实跑
+## 2026-12-19 第 15 至 26 轮
+
+48 个问题涉及 26 对主体，235 次检索中有 86 次来自六类扩展资料。33 次取得材料（其中 31 次有材料通过后续筛选），3 次空回，50 次有读取问题且无材料。13 个问题引用了扩展资料。全部新问题中有 2 项同一事实互证、6 项互补、37 项单方、2 项未找到、1 项读取不全。互证来自双方披露，扩展资料另补工厂位置、技术主题和接下来应查的问题。详见[来源及结论](../../../moonprop/wiki/queries/cn-semiconductors.md)。
+
+有验证码时暂停该批次的搜索入口。直接目录和已知页面仍可查。材料的类型说明查询用途，找到客户认证相关页面不一定能确认具名客户。对企业简称、作者单位、设备型号和项目阶段仍需逐一复查。
+
+## 2026-12-19 前 14 轮
 
 分段运行至 14 轮，共 56 个问题，涉及 31 对主体。179 次检索中有 17 次存在读取失败。正文命中 97 个不同 PDF 链接，最终引用 14 个披露主体的 28 份不同正文、53 个不同文件页。12 条新组合均有后续调查，共 21 个问题。跨站转载按正文摘要去重。
 

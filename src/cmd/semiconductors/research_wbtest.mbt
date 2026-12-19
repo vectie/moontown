@@ -2,6 +2,7 @@
 fn source() -> Source {
   {
     code: "688001",
+    kind: None,
     issuer: "甲",
     title: "甲年报",
     date: "2026-04-20",
@@ -46,6 +47,7 @@ test "next question uses named mentions without adding a sale or repeating work"
   })
   let plan : Plan = {
     edge: 0,
+    routes: None,
     left: "年报",
     right: "问询",
     topic: "处理器",
@@ -79,4 +81,34 @@ test "next question uses named mentions without adding a sale or repeating work"
   assert_eq(q[q.length() - 1].issuer, "")
   expand(g, { ..n, wave: 2, b: g.trails[0].b, lead: "", })
   assert_true(!frontier(g, [], "工厂", 0).contains(1))
+}
+
+///|
+test "follow slows down when quiet without stopping research" {
+  assert_eq(interval_minutes(true, false, 0), 30)
+  assert_eq(interval_minutes(true, false, 3), 360)
+  assert_eq(interval_minutes(true, true, 0), 360)
+  assert_eq(interval_minutes(false, false, 0), 5)
+}
+
+///|
+test "research reporting and a different issuer do not alone establish a supply contract" {
+  let a = { ..source(), kind: Some("专利"), }
+  let b = {
+    ..source(),
+    code: "600002",
+    issuer: "乙",
+    digest: "b",
+    url: "other",
+    text: "乙披露了自己的方案",
+  }
+  let r : Review = {
+    state: "互证",
+    finding: "互补",
+    refs: [0, 1],
+    gap: "产品",
+    lead: "",
+  }
+  assert_eq(assess(r, [a, b]).0, "互补")
+  assert_eq(assess(r, [{ ..a, kind: Some("论文"), }, b]).0, "互补")
 }

@@ -84,6 +84,14 @@ fn listed(id : String) -> Bool {
 
 ///|
 #derive(FromJson, ToJson)
+priv struct Route {
+  side : String
+  kind : String
+  keyword : String
+}
+
+///|
+#derive(FromJson, ToJson)
 priv struct Plan {
   edge : Int32
   question : String
@@ -91,6 +99,7 @@ priv struct Plan {
   right : String
   topic : String
   terms : Array[String]
+  routes : Array[Route]?
 }
 
 ///|
@@ -104,6 +113,7 @@ priv struct Source {
   digest : String
   page : Int32
   text : String
+  kind : String?
 }
 
 ///|
@@ -123,6 +133,7 @@ priv struct Check {
   attempts : Int32
   failures : Int32
   hits : Array[String]
+  details : Json?
 }
 
 ///|
@@ -148,7 +159,17 @@ fn summary(n : Note, g : Graph) -> Json {
     "layer": n.layer,
     "relationship": g.names[n.a] + separator(g, n.a, n.b) + g.names[n.b],
     "question": n.plan.question,
-    "tried": n.checks.map(c => c.query.issuer + c.query.form),
+    "tried": n.checks.map(c => {
+      c.query.issuer +
+      " " +
+      c.query.form +
+      " 命中" +
+      c.hits.length().to_string()
+    }),
+    "discovered": n.checks
+    .filter(c => c.details is Some(_) && !c.hits.is_empty())
+    .map(c => c.query.form + " " + c.hits[0]),
+    "sources": n.evidence.map(s => s.kind.unwrap_or("公告") + " " + s.title),
     "state": n.state,
     "finding": n.finding,
     "gap": n.gap,
@@ -230,6 +251,18 @@ fn frontier(
     }
   }
   let choices = leads.rev()[:leads.length().min(10)].to_owned()
+  // With a different source type, revisit an unresolved link even if a
+  // previous filing search was exhausted. Pair indices are local to a run.
+  for n in history {
+    if !n.gap.is_blank() &&
+      n.state != "互证" &&
+      !n.checks.any(c => c.details is Some(_) && n.layer == layer) &&
+      g.pairs.search_by(p => p.a == n.a && p.b == n.b) is Some(i) &&
+      !choices.contains(i) &&
+      g.pairs[i].hint.contains("同页提及") == false {
+      choices.push(i)
+    }
+  }
   for
     i in adjacent[:adjacent.length().min(28)].to_owned() +
     misc[:misc.length().min(36)].to_owned() {
@@ -249,7 +282,9 @@ fn frontier(
 ///|
 fn describe(g : Graph, i : Int32) -> String {
   let p = g.pairs[i]
-  "\{i} \{g.names[p.a]}\{separator(g,p.a,p.b)}\{g.names[p.b]}　\{p.hint}"
+  let a = if listed(p.a) { "[上市]" } else { "" }
+  let b = if listed(p.b) { "[上市]" } else { "" }
+  "\{i} \{g.names[p.a]}\{a}\{separator(g,p.a,p.b)}\{g.names[p.b]}\{b}　\{p.hint}"
 }
 
 ///|
