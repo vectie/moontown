@@ -283,6 +283,27 @@ priv struct Review {
 }
 
 ///|
+/// Locale mirrors and their publisher are a single witness.
+fn different_publisher(a : Source, b : Source) -> Bool {
+  if a.code == b.code ||
+    a.issuer == b.issuer ||
+    a.digest == b.digest ||
+    a.url == b.url ||
+    a.text == b.text {
+    return false
+  }
+  if a.code.has_prefix("web-") &&
+    b.code.has_prefix("web-") &&
+    (a.kind is Some("自编采集") || b.kind is Some("自编采集")) {
+    let name = fn(host : String) {
+      host.strip_prefix("www.").unwrap_or(host[:]).split(".").to_array()[0].to_owned()
+    }
+    return name(a.issuer) != name(b.issuer)
+  }
+  true
+}
+
+///|
 fn assess(
   review : Review,
   found : Array[Source],
@@ -301,15 +322,7 @@ fn assess(
     review.refs.length() != sel.length() {
     return ("未找到", [], "")
   }
-  let independent = sel.any(s => {
-    sel.any(t => {
-      s.code != t.code &&
-      s.issuer != t.issuer &&
-      s.digest != t.digest &&
-      s.url != t.url &&
-      s.text != t.text
-    })
-  })
+  let independent = sel.any(s => sel.any(t => different_publisher(s, t)))
   let status = match review.state {
     "互证" if independent && sel.any(s => s.kind is Some("专利" | "论文")) =>
       "互补"

@@ -216,6 +216,7 @@ async fn product_wave(h : Host, g : Graph, j : Journal, p : Product) -> Product 
   }
   let next = { ..p, steps: p.steps + batch, rounds: p.rounds + 1, }
   if p.links is None ||
+    !unlinked_pages(next).is_empty() ||
     batch.any(t => {
       t.scope != "旁证" &&
       t.evidence.any(s => {

@@ -175,3 +175,86 @@ test "diagnose repetitive pages, follow a module reference, and do not promote O
   assert_eq(list[0].state, "冲突")
   assert_eq(list.length(), 1)
 }
+
+///|
+test "acquisition gaps follow the source across aliases and retain the last verified version" {
+  let seed = {
+    ..source(),
+    code: "web-www.example.com",
+    issuer: "www.example.com",
+    url: "https://www.example.com/start",
+    kind: Some("跨站查证"),
+  }
+  let s : Selection = {
+    model: "AX301",
+    product: "驱动",
+    reason: "案例",
+    evidence: [source()],
+  }
+  let d : Direction = {
+    kind: "跨站查证",
+    question: "哪里",
+    target: "Example",
+    stage: "工厂",
+    terms: ["厂区"],
+    topic: "",
+    form: "",
+  }
+  let q : Search = { issuer: d.target, terms: d.terms, form: d.kind, }
+  let t : Trace = {
+    round: 1,
+    plan: d,
+    scope: "企业",
+    finding: "生产",
+    gap: "厂址",
+    state: "单方",
+    evidence: [seed],
+    checks: [empty_check(q)],
+    lead: "",
+  }
+  let initial : Product = { steps: [t], selection: s, links: None, rounds: 1, }
+  assert_true(collector_gaps(initial).contains("Example"))
+  assert_true(
+    html_origins({ ..initial, steps: [{ ..t, scope: "旁证", }], }).is_empty(),
+  )
+  let verified : Json = {
+    "verified": true,
+    "revision": "v1",
+    "program": { "code": ["source"] },
+  }
+  let ok : Json = {
+    "collector": verified,
+    "request": { "issuer": seed.digest },
+  }
+  let failed : Json = {
+    "collector": { "verified": false, "revision": "v2", "program": {} },
+    "request": { "issuer": seed.digest },
+  }
+  let history = {
+    ..initial,
+    steps: [
+      t,
+      { ..t, round: 2, checks: [{ ..empty_check(q), details: Some(ok), }], },
+      { ..t, round: 3, checks: [{ ..empty_check(q), details: Some(failed), }], },
+    ],
+  }
+  assert_true(
+    previous_reader(history, seed.digest) is Some({ "revision": "v1", .. }),
+  )
+  assert_true(previous_reader(history, "wrong") is None)
+  let sibling = {
+    ..seed,
+    issuer: "www.example.cn",
+    code: "web-www.example.cn",
+    text: "厂区",
+    url: "https://www.example.cn/",
+    digest: "zz",
+    kind: Some("自编采集"),
+  }
+  assert_true(!different_publisher(seed, sibling))
+  let better : Json = {
+    "collector": verified,
+    "documents": [{ "digest": "zz", "passages": [{ "text": "厂区" }] }],
+  }
+  assert_true(gain(history, better, d.terms) > gain(history, failed, d.terms))
+}
