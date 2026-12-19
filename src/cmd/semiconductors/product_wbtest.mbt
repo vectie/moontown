@@ -73,10 +73,24 @@ test "a newly cited counterparty can be followed, an unrelated machine cannot be
     rounds: 0,
     links: None,
     inventory: None,
+    study: None,
   }
   assert_eq(
     inventory_request(choice.model),
     ({ "kind": "存量复查", "subject": "XY987" } : Json),
+  )
+  assert_eq(
+    inventory_request(choice.model, study=true),
+    ({ "kind": "自主研读", "subject": "XY987" } : Json),
+  )
+  let studied : Json = {
+    "model": choice.model,
+    "plan": { "subject": "甲厂", "project": "扩建" },
+    "observed": { "next": "现场证据" },
+  }
+  assert_eq(
+    inventory_gap({ ..p, study: Some(studied), }),
+    "甲厂 扩建 现场证据",
   )
   let packet = fn(model : String) -> Json {
     { "profile": { "model": model }, "status": { "next": "复查工序" } }
@@ -176,6 +190,7 @@ test "diagnose repetitive pages, follow a module reference, and do not promote O
     },
     steps: [t],
     inventory: None,
+    study: None,
     links: None,
     rounds: 1,
   }
@@ -245,6 +260,7 @@ test "site evidence retains the MoonFind receipt and treats aliases as one witne
     selection: s,
     links: None,
     inventory: None,
+    study: None,
     rounds: 1,
   }
   assert_true(site_targets(initial).contains("Example"))

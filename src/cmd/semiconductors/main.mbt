@@ -240,7 +240,7 @@ async fn run(args : Array[String]) -> Unit {
   }
   let follow = mode == "follow"
   let watch = mode == "watch" || follow
-  let archive = focus && mode == "inventory"
+  let archive = focus && (mode == "inventory" || mode == "study")
   let target = if watch || archive { 0 } else { @string.parse_int(mode) }
   guard watch || target > 0 || (focus && target == 0) else {
     fail("Use a positive absolute target, watch or follow")
@@ -343,13 +343,14 @@ async fn run(args : Array[String]) -> Unit {
         rounds: 0,
         links: None,
         inventory: None,
+        study: None,
       }
       save(path, { ..journal, epoch, product: Some(p), }, g)
       p
     }
     println("产品 " + product.selection.model)
     if archive {
-      let revised = inventory(h, product)
+      let revised = inventory(h, product, study=mode == "study")
       save(path, { ..journal, epoch, product: Some(revised), }, g)
       project(path)
       return

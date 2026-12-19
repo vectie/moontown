@@ -88,9 +88,15 @@ MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
 
 MoonFind 在独立会话中复核原件、选取正反例、自拟修复任务，用 MoonClaw 生成读取与自检代码。可复查 [接口、测试规则和运行依赖](../../../moonfind/docs/DISCLOSURES.md#项目查证)。`checks[].details.inspection` 留下候选规模、附件和待核 OCR，`history` 记录失败、复测和选用情况。批复、规划、开工与投产分别核对。不同批复和同一企业不同年份的机台不能直接合并，型号对应仍须原件直接支持。
 
+## 自主研读
+
+用 `product:study` 立即发起一次[自主研读](../../../moonfind/docs/DISCLOSURES.md#自主研读)。有存量附件时，`product:follow` 每个研究日尝试一次，失败后继续常规研究。两种方式都只发送选定型号和任务类型。MoonFind 承接自己保留的问题，选择替代检索渠道、打开原件、独立核读并委托 MoonClaw 写阅读程序。MoonTown 保留 `product.study`，优先把新问题交给下一轮规划。研究目录中的 `pause` 对单次命令也有效。
+
+[项目对照](../../../moonprop/wiki/queries/cn-semiconductors.md#jd79657-项目环评与实装核对)沿用之前的设备预算，和 MoonFind 从新来源独立读到的记录逐项核对。项目原件、设备实装和特定芯片批次是三个不同的证据层次。复查不会修改协作关系或增加产品轮次。
+
 ## 单品存量复查
 
-沿用单品命令的参数，把最后一项改为 `product:inventory`，对已选型号执行一次[存量复查](../../../moonfind/docs/DISCLOSURES.md#存量复查)。有原件的 `product:follow` 每个研究日尝试一次，保留上次成功结果，失败时仍继续常规研究。复查不增加波次，不修改关系或升级任何型号证据。
+沿用单品命令的参数，把最后一项改为 `product:inventory`，对已选型号执行一次[存量复查](../../../moonfind/docs/DISCLOSURES.md#存量复查)。需要重建预算基线时可单独运行。复查不增加波次，不修改关系或升级任何型号证据。
 
 MoonTown 只传 `kind` 与选中的 `subject`，不传研究笔记、关键词、批复、网址、页码或期望数量。复查模式也跳过人工来源清单的初始化。MoonFind 负责自查、请 MoonClaw 编程、核对总数和跨版复用，独立补查进展与工序。结果保存在 `product.inventory`，最新未决问题带着实施主体和项目名返回下一轮规划。MoonProp 的[设备明细](http://127.0.0.1:18769/semiconductors/index.html#product/inventory)可按组核对出处。
 

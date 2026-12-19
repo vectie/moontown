@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Resume the unresolved question between product studies
+
+`product:study` sends the selected model to MoonFind. Use the new study day for `product:follow`, since an older inventory from the same day is only a comparison baseline. The research folder’s `pause` file stops even the single-run command before it can save a report. Check the journal and the output count, not only the exit status.
+
 ## 2026-12-20 · Keep the archive review independent of the planner
 
 Do not seed an archive trial with the published references, a product question or a previous page number. Pass the model alone to MoonFind. Packet coverage is a post-run comparison. The original table, project progress and company procedures have different scopes. Only the resulting open question should guide the next wave.

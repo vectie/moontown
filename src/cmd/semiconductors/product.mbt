@@ -44,6 +44,7 @@ priv struct Product {
   selection : Selection
   steps : Array[Trace]
   inventory : Json?
+  study : Json?
   links : Array[Link]?
   rounds : Int32
 }
@@ -263,7 +264,7 @@ async fn follow_product(
     project(path)
     return
   }
-  let mut reviewed = if p.inventory is Some({ "day": String(day), .. }) {
+  let mut reviewed = if p.study is Some({ "day": String(day), .. }) {
     day
   } else {
     ""
@@ -284,8 +285,8 @@ async fn follow_product(
       reviewed != day &&
       @fs.exists(h.root + "/find/origins/attachments") {
       reviewed = day
-      try inventory({ ..h, epoch: day, }, p) catch {
-        e => @stdio.stderr.write("存量复查未完成 \{e}\n")
+      try inventory({ ..h, epoch: day, }, p, study=true) catch {
+        e => @stdio.stderr.write("自主研读未完成 \{e}\n")
       } noraise {
         revised => {
           p = revised

@@ -1,12 +1,32 @@
 ///|
 /// Keep this boundary intentionally small. No previous plan, term, document,
 /// entity, page or expected answer crosses into MoonFind's archive search.
-fn inventory_request(model : String) -> Json {
-  { "kind": "存量复查", "subject": model }
+fn inventory_request(model : String, study~ : Bool = false) -> Json {
+  {
+    "kind": if study {
+      "自主研读"
+    } else {
+      "存量复查"
+    },
+    "subject": model,
+  }
 }
 
 ///|
 fn inventory_gap(p : Product) -> String {
+  if p.study
+    is Some(
+      {
+        "model": String(model),
+        "plan": { "subject": String(subject), "project": String(project), .. },
+        "observed": { "next": String(next), .. },
+        ..
+      },
+    ) &&
+    model == p.selection.model &&
+    !next.is_blank() {
+    return subject + " " + project + " " + next
+  }
   if p.inventory
     is Some(
       {
@@ -36,7 +56,7 @@ fn inventory_gap(p : Product) -> String {
 }
 
 ///|
-async fn inventory(h : Host, p : Product) -> Product {
+async fn inventory(h : Host, p : Product, study~ : Bool = false) -> Product {
   let model = p.selection.model
   let env = Map([])
   env["MOONFIND_SUITE_HOME"] = @env.get_env_var("MOONFIND_SUITE_HOME").unwrap_or(
@@ -51,7 +71,7 @@ async fn inventory(h : Host, p : Product) -> Product {
       h.root + "/find",
       "discover",
       h.epoch,
-      inventory_request(model).stringify(),
+      inventory_request(model, study~).stringify(),
     ],
     env~,
   ).output(timeout_ms=1500000, max_output_bytes=1000000)
@@ -59,6 +79,21 @@ async fn inventory(h : Host, p : Product) -> Product {
     fail(result.stderr()[:result.stderr().length().min(480)].to_owned())
   }
   let report = @json.parse(result.stdout())
+  if study {
+    guard report
+      is {
+        "model": String(part),
+        "observed": { "observations": Array(records), .. },
+        ..
+      } &&
+      model == part else {
+      fail("Mismatched independent reading")
+    }
+    println(
+      "自主研读 \{model} 找到 \{records.length()} 条可回查记录",
+    )
+    return { ..p, study: Some(report), }
+  }
   guard report
     is {
       "profile": { "model": String(subject), .. },
