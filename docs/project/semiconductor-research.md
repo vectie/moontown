@@ -42,6 +42,23 @@ moon -C "$P" run tools/datasets -- semiconductors validate
 - 用 watch 替换 27 可在前台循环，轮间等五分钟。连续三轮没有引用新文件、整轮无人发言或出现 R/pause 时停止。用 `touch "$R/pause"` 暂停，在途查询可能仍会完成。移除该文件后重新运行可续接。不会自动注册系统任务。每轮最多四次选题和四次复核会话，实时调用会消耗模型额度和网络流量。
 - R/find 放检索缓存，R/sessions 放会话。只发布研究记录，保留问题、检索参数、错误数、页码和短摘录。换机可续接问题，离线重放仍需原缓存。
 
+## 晶圆厂地图核实
+
+本模式读取 [MoonProp 晶圆厂样本](../../../moonprop/raw/domains/industry/cn-wafer-fabs/v1/data.json)和既有供需图。沿用上面的 P、T、F 和 MOONTOWN_MOONPROP_ROOT。使用独立的工作目录，避开单品研究的锁和缓存。下列示例从发布版接续至第 4 轮。已有 4 轮时不新增模型调用。要继续一轮，把目标改成 5。
+
+```sh
+R="$PWD/.moontown/wafer-fabs"
+"$T" "$P/raw/domains/industry/cn-semiconductors/v1/data.json" "$R" "$F" "$(date +%F)" \
+  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" fabs:4
+node "$P/docs/project/cn-semiconductors/verify.mjs"
+```
+
+- `fabs:scan` 仅通过 MoonFind 查询全图和相邻企业，可预热当天缓存。按图中行号保留城市、尺寸、分期和产品。同名行共享一次名称检索，互不继承地址和状态。
+- 首轮按原图、晶圆制造角色及相邻企业取证。后续轮次从披露中新出现的项目和企业出发，分别检查上游供应商、下游客户和环评。厂址缺失时重读本地项目材料。环评获得新字段后，回到同页核对选址，再查询仍缺地址的项目。缺口、检索失败及新线索保存在每轮记录中。
+- MoonClaw 分批阅读，再用独立会话对照其他页面。只接收能在原文中逐字定位的摘录。多份文件可能来自同一披露方。进度、实际产能、计划、投片量分别列出。地图缺项保留候选，不推断订单或已投产。
+- 私有目录保存 `find/`、`reads-*/`、`sessions/` 和逐轮落盘的 `fabs.json`。同一目录同时只跑一个研究；创建 `pause` 可暂停。网络读取和模型会话分别最多三个并行。目标为累计轮数，未注册常驻任务。正文取回、模型调用和复核会消耗网络与模型额度。
+- 目标达成后调用 MoonProp 的 `build-fabs.mjs --publish` 发布新轮次，核对序号与实际页。不覆盖 JD79657 的研究快照。保留完整原缓存的机器可另跑 `node "$P/docs/project/cn-semiconductors/build-fabs.mjs" --audit "$R/fabs.json"` 复查所有轮次。新机器从已发布的记录续跑，只需要为新增轮次提供本地原文。
+
 ## 持续探索
 
 使用上面的构建和变量，以下命令可以代替指定轮数的调用。每个 R 只启动一个进程。首次从 MoonProp 装入研究记录和可复查目录，随后按本机日期更新查询批次。每轮写入独立预览，保留仓库的发布快照。

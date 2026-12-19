@@ -227,11 +227,51 @@ async fn save(file : String, j : Journal, g : Graph) -> Unit {
 }
 
 ///|
+async fn primary_model(home : String) -> String {
+  guard @json.parse(
+      @fs.read_file(home + "/.moonsuite/products/moonclaw/moonclaw.json").text(),
+    )
+    is {
+      "agents": {
+        "defaults": { "model": { "primary": String(model), .. }, .. },
+        ..
+      },
+      ..
+    } else {
+    fail("Missing MoonClaw session configuration")
+  }
+  model
+}
+
+///|
 async fn run(args : Array[String]) -> Unit {
   guard args is [atlas, root, find, epoch, home, session, count] else {
     fail(
       "semiconductors ATLAS.json PRIVATE_ROOT DATASET_BIN YYYY-MM-DD HOME SESSION TARGET",
     )
+  }
+  if count.strip_prefix("fabs:") is Some(mode) {
+    let prop = @env.get_env_var("MOONTOWN_MOONPROP_ROOT").unwrap_or("")
+    guard !prop.is_blank() && @fs.exists(find) else {
+      fail("Expected MoonProp root and MoonFind")
+    }
+    @fs.mkdir(root, recursive=true, allow_exist=true, permission=0o700)
+    let lock = @fs.open(
+      root + "/fabs.lock",
+      mode=ReadWrite,
+      create_mode=OpenOrCreate,
+      permission=0o600,
+    )
+    defer lock.close()
+    guard lock.try_lock(Exclusive) else { fail("Fab study already running") }
+    let model = if mode == "scan" { "" } else { primary_model(home) }
+    fab_run(
+      { root, find, epoch, home, session, model, },
+      @json.parse(@fs.read_file(atlas).text()),
+      prop,
+      mode.to_owned(),
+    )
+    return
   }
   let focus = count.has_prefix("product:")
   let mode = if focus { count[8:].to_owned() } else { count }
@@ -287,18 +327,7 @@ async fn run(args : Array[String]) -> Unit {
     println("已完成 \{reached} 轮")
     return
   }
-  guard @json.parse(
-      @fs.read_file(home + "/.moonsuite/products/moonclaw/moonclaw.json").text(),
-    )
-    is {
-      "agents": {
-        "defaults": { "model": { "primary": String(model), .. }, .. },
-        ..
-      },
-      ..
-    } else {
-    fail("Missing MoonClaw session configuration")
-  }
+  let model = primary_model(home)
   guard @fs.exists(find) && @fs.exists(session) else {
     fail("Missing MoonFind or session executable")
   }

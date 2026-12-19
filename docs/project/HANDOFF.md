@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Keep wafer plant studies independent of the product station
+
+Use a separate private root for `fabs:<round>`. A city row may group multiple factories or split one plant into phases. Compare the actual passage and other pages from the filing against the row before connecting it. A regional fab can share its name with a registered office or a different process. A first wafer, installed capacity, shipments and risk production answer different questions. Preserve both the observation date and each document date. Publication replays new disclosure excerpts from the corresponding MoonFind cache.
+
 ## 2026-12-20 · Resume the unresolved question between product studies
 
 `product:study` sends the selected model to MoonFind. Use the new study day for `product:follow`, since an older inventory from the same day is only a comparison baseline. The research folder’s `pause` file stops even the single-run command before it can save a report. Check the journal and the output count, not only the exit status.
