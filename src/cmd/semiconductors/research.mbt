@@ -160,6 +160,11 @@ priv struct Packet {
   attempts : Int32
   failures : Array[String]
   documents : Array[Document]
+  strategy : String?
+  collector : Json?
+  history : Array[Json]?
+  task : Json?
+  error : String?
   trials : Array[Json]?
   reused : Array[String]?
   query : String?
@@ -172,16 +177,36 @@ async fn read_packet(
   found : Array[Source],
   request : Json?,
 ) -> Check {
-  let r = @shell.Cmd(h.find, [
-    h.root + "/find",
-    if request is Some(_) {
-      "discover"
-    } else {
-      "disclosures"
-    },
-    h.epoch,
-    request.unwrap_or(Json(query)).stringify(),
-  ]).output(timeout_ms=150000, max_output_bytes=100000)
+  let site = query.form == "站内查证"
+  let env = Map([])
+  if site {
+    env["MOONFIND_SUITE_HOME"] = @env.get_env_var("MOONFIND_SUITE_HOME").unwrap_or(
+      h.home,
+    )
+    env["MOONFIND_MOONCLAW_SESSION"] = @env.get_env_var(
+      "MOONFIND_MOONCLAW_SESSION",
+    ).unwrap_or(h.session)
+  }
+  let r = @shell.Cmd(
+    h.find,
+    [
+      h.root + "/find",
+      if request is Some(_) {
+        "discover"
+      } else {
+        "disclosures"
+      },
+      h.epoch,
+      request.unwrap_or(Json(query)).stringify(),
+    ],
+    env~,
+  ).output(
+    timeout_ms=if site { 900000 } else { 150000 },
+    max_output_bytes=200000,
+  )
+  if site && r.exit_code() != 0 {
+    fail(r.stderr()[:r.stderr().length().min(500)].to_owned())
+  }
   r.check()
   unpack(@json.from_json(@json.parse(r.stdout())), query, found, request)
 }
@@ -228,7 +253,7 @@ fn unpack(
     failures: p.failures.length(),
     hits: p.documents.map(d => d.url),
     details: if request is Some(req) {
-      Some({
+      let details : Json = {
         "request": req,
         "search": p.query.unwrap_or(""),
         "trials": p.trials.unwrap_or([]),
@@ -242,7 +267,25 @@ fn unpack(
               "title": d.title,
             } : Json)
         }),
-      })
+      }
+      if details is Object(o) {
+        if p.strategy is Some(strategy) {
+          o["strategy"] = Json(strategy)
+        }
+        if p.collector is Some(reader) {
+          o["collector"] = reader
+        }
+        if p.history is Some(attempts) {
+          o["history"] = Json(attempts)
+        }
+        if p.task is Some(job) {
+          o["task"] = job
+        }
+        if p.error is Some(err) {
+          o["error"] = Json(err)
+        }
+      }
+      Some(details)
     } else {
       None
     },
@@ -294,7 +337,10 @@ fn different_publisher(a : Source, b : Source) -> Bool {
   }
   if a.code.has_prefix("web-") &&
     b.code.has_prefix("web-") &&
-    (a.kind is Some("自编采集") || b.kind is Some("自编采集")) {
+    (
+      a.kind is Some("自编采集" | "站内查证") ||
+      b.kind is Some("自编采集" | "站内查证")
+    ) {
     let name = fn(host : String) {
       host.strip_prefix("www.").unwrap_or(host[:]).split(".").to_array()[0].to_owned()
     }

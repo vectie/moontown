@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Product research and site readers
+
+A successful site read can miss relevant linked pages. Send the original HTML digest and question to MoonFind via 站内查证, keep its task and execution receipts and let it choose the version. A development run may exceed the normal search timeout. Historical 自编采集 traces and multilingual mirrors still need the original evidence rules.
+
 ## 2026-12-20 · 网页采集器的现场验证
 
 JD79657 第 22 轮候选程序通过正反例却没有读出子页。保留旧版本和失败原因，按已取得的原件复用程序，不按企业英文简称匹配。第 23 轮抽出现场报道后，五个构图位置被历史采购额占满。未入图的近期现场证据应带到下轮复核。
