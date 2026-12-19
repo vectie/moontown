@@ -87,7 +87,7 @@ fn unlinked_pages(p : Product) -> Array[Source] {
       continue
     }
     for s in t.evidence {
-      if s.kind is Some("自编采集" | "站内查证") &&
+      if s.kind is Some("自编采集" | "站内查证" | "项目查证") &&
         !prior.any(l => l.evidence.any(old => old.digest == s.digest)) &&
         !out.any(old => old.digest == s.digest) &&
         out.length() < 6 {

@@ -237,6 +237,7 @@ test "site evidence retains the MoonFind receipt and treats aliases as one witne
     "attempts": 1,
     "failures": [],
     "documents": [],
+    "inspection": { "scans": [{ "page": 9 }], "routes": [] },
     "task": { "owner": "MoonFind" },
     "history": [{ "action": "复用" }],
     "collector": { "revision": "v1" },
@@ -251,6 +252,7 @@ test "site evidence retains the MoonFind receipt and treats aliases as one witne
     check.details
     is Some(
       {
+        "inspection": { "scans": [{ "page": 9, .. }], .. },
         "task": { "owner": "MoonFind", .. },
         "history": [{ "action": "复用", .. }],
         "collector": { "revision": "v1", .. },

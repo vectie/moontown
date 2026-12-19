@@ -313,6 +313,17 @@ async fn run(args : Array[String]) -> Unit {
       permission=0o600,
     )
   }
+  let references = published + "/docs/project/cn-semiconductors/references.json"
+  if !published.is_blank() &&
+    @fs.exists(references) &&
+    !@fs.exists(cache + "/references.json") {
+    @fs.mkdir(cache, recursive=true, allow_exist=true, permission=0o700)
+    @fs.write_file(
+      cache + "/references.json",
+      @fs.read_file(references).text(),
+      permission=0o600,
+    )
+  }
   if focus {
     let h : Host = { root, find, epoch, home, session, model, }
     if @fs.exists(root + "/pause") {

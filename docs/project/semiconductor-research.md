@@ -82,6 +82,12 @@ MOONTOWN_CHIPS_PREVIEW="$R/live/semiconductors" \
 3. 使用 curl 和 pdftotext 获取正文。根据已引用的文档摘要在本地追读其他章节和表注，保留页码。扉页署名为图片时，另需 pdftoppm、Tesseract 及 eng 模型。识别结果仅供追问。独立工作区缺少 MoonFind 原件缓存时，须先重新取得来源才能复查全文。
 4. 新证据增量更新[单品网络](http://127.0.0.1:18769/semiconductors/index.html#product)。第 20 轮累计 58 个问题、202 次检索、41 条关系，其中 3 条直接具名 JD79657。[模组图纸](http://127.0.0.1:18769/semiconductors/index.html#product/5)明确指定了驱动，随后的验证方法和测量仪器属于模组。尚无批次与生产厂区的对应证据。
 
+## 从批复追项目
+
+`product:follow` 续跑同一型号。可用 `MOONTOWN_PRODUCT_FOCUS` 临时限定本轮问题，规划时同时提供以往引用的批复原文与披露主体。每轮最多一个「项目查证」。MoonTown 提问、判读和维护关系，不指定编写任务或决定哪个采集器上线。首次运行将 MoonProp 的人工入口清单复制到 `find/origins/references.json`，已有工作区保留本地文件。
+
+MoonFind 在独立会话中复核原件、选取正反例、自拟修复任务，用 MoonClaw 生成读取与自检代码。可复查 [接口、测试规则和运行依赖](../../../moonfind/docs/DISCLOSURES.md#项目查证)。`checks[].details.inspection` 留下候选规模、附件和待核 OCR，`history` 记录失败、复测和选用情况。批复、规划、开工与投产分别核对。不同批复和同一企业不同年份的机台不能直接合并，型号对应仍须原件直接支持。
+
 ## 站内查证
 
 从单品第 26 轮起，MoonTown 选问题和已取得的企业网页，把入口摘要、主体、主题、提问词交给 MoonFind 的 `discover`。MoonFind 自行决定直接读取、复用或开发，调用 MoonClaw 写 MoonBit，测试、试读并保留更好的版本。MoonTown 只接收原文和过程记录，判断证据对应型号、品类还是企业。站内查证每轮最多一项，空回时仍可转向其他资料。同一企业的中英文站按同一披露方处理。

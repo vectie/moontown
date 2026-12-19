@@ -160,6 +160,7 @@ priv struct Packet {
   attempts : Int32
   failures : Array[String]
   documents : Array[Document]
+  inspection : Json?
   strategy : String?
   collector : Json?
   history : Array[Json]?
@@ -177,7 +178,7 @@ async fn read_packet(
   found : Array[Source],
   request : Json?,
 ) -> Check {
-  let site = query.form == "站内查证"
+  let site = query.form is ("站内查证" | "项目查证")
   let env = Map([])
   if site {
     env["MOONFIND_SUITE_HOME"] = @env.get_env_var("MOONFIND_SUITE_HOME").unwrap_or(
@@ -201,7 +202,7 @@ async fn read_packet(
     ],
     env~,
   ).output(
-    timeout_ms=if site { 900000 } else { 150000 },
+    timeout_ms=if site { 1200000 } else { 150000 },
     max_output_bytes=200000,
   )
   if site && r.exit_code() != 0 {
@@ -269,6 +270,9 @@ fn unpack(
         }),
       }
       if details is Object(o) {
+        if p.inspection is Some(info) {
+          o["inspection"] = info
+        }
         if p.strategy is Some(strategy) {
           o["strategy"] = Json(strategy)
         }

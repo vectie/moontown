@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Keep approval references tied to the issuer
+
+A project number can sit beside several other rows, and a single PDF page can describe both Hefei and Yangzhou. Retain the original permit lines and ask for the six-digit issuer. Give MoonFind the question, keep its inspection record, and review the selected text separately. A project address or equipment list alone cannot identify a chip model.
+
 ## 2026-12-20 · Resident recovery and the 17:00 decision window
 
 Upgrade the station's MoonClaw `bin/session` and MoonBook `bin/book` before
