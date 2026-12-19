@@ -4,11 +4,11 @@
 async fn field_command(args : Array[String]) -> String {
   guard args is [mode, root, ..] && root.has_prefix("/") && root != "/" else {
     fail(
-      "discovery field explore|industry|run|verify|status|pause|resume ABS_STATION ...",
+      "discovery field experiment|explore|industry|run|verify|status|pause|resume ABS_STATION ...",
     )
   }
   if args is [_, _, worker, target, ..] &&
-    mode is ("run" | "verify" | "industry" | "explore") {
+    mode is ("run" | "verify" | "industry" | "explore" | "experiment") {
     guard worker.has_prefix("/") &&
       @fs.exists(worker) &&
       @string.parse_int(target) is n &&
@@ -17,6 +17,8 @@ async fn field_command(args : Array[String]) -> String {
       fail("Provide a trusted native field host and a positive wave target")
     }
     let options = match args {
+      ["experiment", _, _, _, home, session, brief] if brief.has_prefix("/") &&
+        @fs.exists(brief) => ["experiment", root, target, home, session, brief]
       ["explore", _, _, _, home, session, cards, focus] if cards.has_prefix("/") &&
         @fs.exists(cards) =>
         ["explore", root, target, home, session, cards, focus]
@@ -34,7 +36,7 @@ async fn field_command(args : Array[String]) -> String {
         ["station", root, target, home, session, delay]
       _ =>
         fail(
-          "field explore ROOT HOST TARGET HOME SESSION ABS_CARDS | field industry ROOT HOST TARGET HOME SESSION FOCUS ABS_CARDS | field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
+          "field experiment ROOT HOST TARGET HOME SESSION ABS_BRIEF | field explore ROOT HOST TARGET HOME SESSION ABS_CARDS | field industry ROOT HOST TARGET HOME SESSION FOCUS ABS_CARDS | field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
         )
     }
     return @integration.run_checked(worker, options).stdout.trim().to_owned()
@@ -152,6 +154,11 @@ fn exploration_status(board : Json, paused : Bool) -> Json raise {
   }
   {
     "mode": "explore",
+    "experiments": if board is { "cycles": Array(cycles), .. } {
+      cycles.length()
+    } else {
+      0
+    },
     "completed": wave,
     "observations": notes.length(),
     "peer_references": links,

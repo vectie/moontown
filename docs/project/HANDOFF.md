@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-19 · [Autonomous experiments](venture-exploration.md)
+
+A study can have several experiment cycles between two exploration waves. Keep their targets separate. Include the experiment history when reusing a wave's resident request directory. A pause or an inconclusive sample should never compel an extra round. The host saves the observation before exposing it to later research.
+
 ## 2026-12-19 · [Open business exploration](venture-exploration.md)
 
 Use a separate root for open studies. Count cross-resident replies separately from self-follow-ups. Seven linked observations in the pilot contained three cross-resident replies. Keep the current wave out of every participant's input. An absolute target resumes across processes and a silent wave ends the current request.
