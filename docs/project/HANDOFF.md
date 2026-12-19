@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-19 · [Changping industry station](industry-research.md)
+
+Use a separate station root for each sector. Check distinct sources and suppliers as well as probes. In three live rounds, 12 probes used two notices from one supplier. A peer reference does not establish independent demand. Status only checks the chain. Use field verify for offline re-execution.
+
 ## 2026-12-17 · [GLM fixed-length replay](spark-pilot/glm-cdf.md)
 
 Keep 64-token throughput probes out of answer scores. They intentionally stop inside reasoning. The historical brief control predates both sampling changes. Only the immediate before/after replay isolates the checkpoint change, and cumulative port counts cannot resolve synchronization stalls.

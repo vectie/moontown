@@ -3,15 +3,23 @@
 /// executable is obtained from the public board or a model response.
 async fn field_command(args : Array[String]) -> String {
   guard args is [mode, root, ..] && root.has_prefix("/") && root != "/" else {
-    fail("discovery field run|verify|status|pause|resume ABS_STATION ...")
+    fail(
+      "discovery field industry|run|verify|status|pause|resume ABS_STATION ...",
+    )
   }
-  if args is [_, _, worker, target, ..] && mode is ("run" | "verify") {
+  if args is [_, _, worker, target, ..] &&
+    mode is ("run" | "verify" | "industry") {
     guard worker.has_prefix("/") &&
       @fs.exists(worker) &&
       @string.parse_int(target) is (1..<=32) else {
       fail("Provide a trusted native field host and 1..32 rounds")
     }
     let options = match args {
+      ["industry", _, _, _, home, session, focus, cards] if cards.has_prefix(
+          "/",
+        ) &&
+        @fs.exists(cards) =>
+        ["station-industry", root, target, home, session, focus, cards]
       ["verify", _, _, _] => ["station-verify", root, target]
       ["run", _, _, _, home, session] =>
         ["station", root, target, home, session]
@@ -19,7 +27,7 @@ async fn field_command(args : Array[String]) -> String {
         ["station", root, target, home, session, delay]
       _ =>
         fail(
-          "field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
+          "field industry ROOT HOST TARGET HOME SESSION FOCUS ABS_CARDS | field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
         )
     }
     return @integration.run_checked(worker, options).stdout.trim().to_owned()
