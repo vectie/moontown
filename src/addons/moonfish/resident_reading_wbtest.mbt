@@ -152,6 +152,7 @@ async test "a saved reading decision can finish without the quote feed or a new 
     writes: @async.Mutex(),
     inputs: @async.Mutex(),
     limit: 1,
+    close_team: [],
     roles: {},
     updates: [],
     day: "",

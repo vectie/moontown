@@ -252,6 +252,7 @@ async test "decision 720 can resume after restart and decision 721 waits" {
     inputs: @async.Mutex(),
     day: "day",
     limit: research_budget(None),
+    close_team: [],
   }
   let ledger = root + "/commons/live/budget-" + decision_day(root) + ".json"
   let used : Array[String] = Array::makei(719, i => "previous-" + i.to_string())

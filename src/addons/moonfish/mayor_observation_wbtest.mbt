@@ -182,6 +182,7 @@ async test "a dated extension admits decision 810 exactly once and never 811" {
     inputs: @async.Mutex(),
     day: "previous market close",
     limit: 720,
+    close_team: [],
   }
   let today = decision_day(root)
   let ledger = root + "/commons/live/budget-" + today + ".json"

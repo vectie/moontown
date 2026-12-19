@@ -150,7 +150,7 @@ async fn open_track(
     fail("Observation window expired")
   }
   let previous = elapsed
-  let measured_before = marks.length()
+  let additions : Array[Json] = []
   elapsed += days.length() - 1 - i
   let unresolved : Array[Json] = []
   let ledger = dir + "/forward"
@@ -183,6 +183,7 @@ async fn open_track(
     if open_mark(basis, signal, outcome) is Some(mark) &&
       marks.length() < rule.minimum {
       marks.push(mark)
+      additions.push(mark)
     }
   }
   if basis == "scheduled" {
@@ -190,11 +191,13 @@ async fn open_track(
       if rule.due(skip) &&
         marks.length() + unresolved.length() < rule.minimum &&
         days[i + skip - previous] is { "day": String(missing), .. } {
-        marks.push({
+        let gap : Json = {
           "signal": missing,
           "missing": true,
           "reason": "no_live_freeze",
-        })
+        }
+        marks.push(gap)
+        additions.push(gap)
       }
     }
   }
@@ -239,7 +242,8 @@ async fn open_track(
     "elapsed": elapsed,
     "plan": rule,
     "basis": basis,
-    "new_outcomes": marks.length() - measured_before,
+    "new_outcomes": additions.length(),
+    "changes": additions,
     "pending": unresolved,
     "marks": marks,
     "status": state,

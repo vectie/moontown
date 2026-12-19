@@ -106,35 +106,81 @@ async fn publish_nomination(close : NominationDay, result : Json) -> Unit {
 ///|
 /// The absence of an eligible name is a real outcome. Do not issue a
 /// summary until every decision is known, or when a name was published.
+async fn closing_focus(close : NominationDay) -> (Int32, Json)? {
+  let mut rejected = 0
+  let candidates = []
+  for name in research_residents {
+    let dir = nomination_home(close.folder, name)
+    let path = dir + "/result.json"
+    if !@fs.exists(path) || !@fs.exists(dir + "/memory.json") {
+      return None
+    }
+    let row = read_daily(path)
+    guard row
+      is {
+        "day": String(day),
+        "by": String(by),
+        "basis": String(basis),
+        "definition": String(plan),
+        ..
+      } &&
+      day == close.day &&
+      by == name &&
+      basis == close.proof &&
+      plan == sha(read_daily(dir + "/definition.json").stringify()) &&
+      read_daily(dir + "/memory.json") is { "reviewed_result": String(key), .. } &&
+      key == sha(row.stringify()) else {
+      fail("Changed close receipt")
+    }
+    match row {
+      { "status": "rejected", "review": review, .. } => {
+        rejected += 1
+        if review_lead(row, close.day, close.proof, name) is Some(lead) {
+          guard read_daily(dir + "/review.json") == review &&
+            row is { "decision": decision, .. } &&
+            read_daily(dir + "/decision.json") == decision else {
+            fail("Changed review receipt")
+          }
+          candidates.push(lead)
+        }
+      }
+      { "status": "abstained", .. } => ()
+      _ => return None
+    }
+  }
+  Some((rejected, best_lead(candidates)))
+}
+
+///|
 async fn empty_close(close : NominationDay) -> Unit {
   let file = close.folder + "/summary.json"
-  if @fs.exists(file) || daily_clock().0 != close.day {
+  guard !@fs.exists(file) &&
+    daily_clock().0 == close.day &&
+    closing_focus(close) is Some((rejected, lead)) else {
     return
   }
-  let mut rejected = 0
-  for name in research_residents {
-    let path = nomination_home(close.folder, name) + "/result.json"
-    if !@fs.exists(path) {
-      return
-    }
-    match read_daily(path) {
-      { "status": "rejected", .. } => rejected += 1
-      { "status": "abstained", .. } => ()
-      _ => return
-    }
+  let (title, body) = watch_summary(lead).unwrap_or(
+    (
+      "主板研究 · 暂无通过项",
+      close.day +
+      " · " +
+      rejected.to_string() +
+      " 项提名未通过分段回放，" +
+      (research_residents.length() - rejected).to_string() +
+      " 位未提名。仅研究，无交易指令。",
+    ),
+  )
+  if daily_clock().0 != close.day {
+    return
   }
+  persist(close.folder + "/watch.json", lead.stringify())
   let message = @bus.publish(
     configured("MOONTOWN_CHANNEL"),
     "market",
     "MoonTown",
     "screen-" + close.day,
-    "主板研究 · 暂无通过项",
-    close.day +
-    " · " +
-    rejected.to_string() +
-    " 项提名未通过分段回放，" +
-    (research_residents.length() - rejected).to_string() +
-    " 位未提名。仅研究，无交易指令。",
+    title,
+    body,
     close.proof,
     alert=true,
   )

@@ -10,6 +10,25 @@ fn exchange_card(card : Json) -> Json {
   guard card is Object(fields) else { return card }
   let summary = fields.copy()
   summary.remove("measurement")
+  if card
+    is {
+      "status": "replayed",
+      "measurement": {
+        "early": early,
+        "late": late,
+        "h": h,
+        "units": units,
+        ..
+      },
+      ..
+    } {
+    summary["history"] = {
+      "early": early,
+      "late": late,
+      "h": h,
+      "units": units,
+    }
+  }
   if card is { "status": "idea", "measurement": Object(data), .. } {
     let hypothesis = data.copy()
     if data.get("source") is Some(Object(source)) {

@@ -624,7 +624,12 @@ async fn open_choose(
   let question = contract +
     "\n" +
     (if session { thread_contract + "\n" } else { "" }) +
-    material.stringify()
+    material.stringify() +
+    (if public is { "market": Object(_), .. } {
+      "\n" + field_contract
+    } else {
+      ""
+    })
   let frozen = dir + "/decision.txt"
   if !@fs.exists(frozen) {
     persist(frozen, question)

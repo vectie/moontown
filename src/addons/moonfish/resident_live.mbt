@@ -5,6 +5,7 @@ priv struct Habitat {
   writes : @async.Mutex
   inputs : @async.Mutex
   limit : Int32
+  close_team : Array[String]
   roles : Json
   mut updates : Array[Json]
   mut day : String
@@ -88,8 +89,12 @@ async fn decision_day(
 ///|
 /// Called while holding writes. A daily nomination has its own immutable
 /// key, never a second copy of the resident's ordinary research cursor.
-async fn charge_decision(h : Habitat, key : String) -> Bool {
-  let day = decision_day(h.root)
+async fn charge_decision(
+  h : Habitat,
+  key : String,
+  now~ : Int64 = @env.now().reinterpret_as_int64() / 1000L,
+) -> Bool {
+  let day = decision_day(h.root, now~)
   let ledger = h.root + "/commons/live/budget-" + day + ".json"
   let used : Array[String] = if @fs.exists(ledger) {
     @json.from_json(read_daily(ledger))
@@ -97,9 +102,20 @@ async fn charge_decision(h : Habitat, key : String) -> Bool {
     []
   }
   if !used.contains(key) {
-    if used.length() >=
-      research_limit(h.root, day, h.limit, local_research(h.roles) is Some(_)) {
+    let limit = research_limit(
+      h.root,
+      day,
+      h.limit,
+      local_research(h.roles) is Some(_),
+    )
+    if used.length() >= limit {
       return false
+    }
+    if used.length() + h.close_team.length() * 2 >= limit {
+      let held = close_reservations(h.root, h.close_team, used, now)
+      if !held.contains(key) && used.length() + held.length() >= limit {
+        return false
+      }
     }
     used.push(key)
     resident_write(ledger, ToJson::to_json(used).stringify())
@@ -171,6 +187,7 @@ async fn wake_context(
     with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
   let context = thread_context(h, s, before, input)
+  attach_field(h.root, s, before, context)
   attach_methods(h.root, s, before, context)
   persist(path, context.stringify())
   context
@@ -286,12 +303,33 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
     !(reason == "resume" && s.reason is ("browse" | "read")) {
     return state
   }
-  if quiet_once(s, reason, visible) is Some(hash) {
+  if reason == "followup" &&
+    s.day == day &&
+    s.status == "sleeping" &&
+    (s.due == 0 || s.due > now) {
+    let state = threads(h.root, s.name)
+    if state.heads.get(state.active) is Some({ next: "follow", anchor, .. }) &&
+      anchor == agenda_for(s, visible).active &&
+      quiet_chain(visible, s.name, anchor, day) is Some(key) {
+      if key != s.held {
+        let paused = {
+          ..s,
+          held: key,
+          pause_until: Some(now + MAYOR_PAUSE_MINUTES),
+        }
+        save_life(h.root, paused)
+        return paused
+      }
+      if s.pause_until is Some(until) && now < until {
+        return s
+      }
+    }
+  }
+  if day == s.day && quiet_once(s, reason, visible) is Some(hash) {
     let delayed = {
       ..s,
       held: hash,
-      due: now + 10,
-      seen: h.log.length(),
+      due: now + MAYOR_PAUSE_MINUTES,
       reason: "mayor_pause",
     }
     save_life(h.root, delayed)
@@ -465,6 +503,7 @@ async fn live_station(root : String) -> Json {
     inputs: @async.Mutex(),
     day: "",
     limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
+    close_team: research_residents,
   }
   let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
@@ -482,6 +521,11 @@ async fn live_station(root : String) -> Json {
           s.status != "working" {
           try {
             let result = nomination_result(h, close, i)
+            if result is { "status": "budget", .. } {
+              // Leave the stage unfinished. An operator grant may arrive
+              // before midnight. Never turn a denial into an abstention.
+              fail("Waiting for a close decision slot")
+            }
             publish_nomination(close, result)
             let issue = nomination_home(close.folder, who) + "/issue.txt"
             if @fs.exists(issue) {
@@ -547,7 +591,7 @@ fn incoming_updates(
       is { "by": String(author), "public": { "id": String(id), .. }, .. } else {
       continue
     }
-    if observations.any(r => {
+    if observations.search_by(r => {
         r
         is {
           "id": String(parent),
@@ -558,8 +602,34 @@ fn incoming_updates(
         id == parent &&
         date == day &&
         n > 0
-      }) {
-      arrivals.push({ "by": author, "parent": id, "kind": "settlement" })
+      })
+      is Some(index) {
+      let update : Json = { "by": author, "parent": id, "kind": "settlement" }
+      if observations[index]
+        is { "changes": Array(changes), "status": status, .. } &&
+        update is Object(fields) {
+        let actual = changes.filter(m => !(m is { "missing": true, .. }))
+        let data : Json = {
+          "at": day,
+          "experiment": id,
+          "status": status,
+          "marks": actual,
+          "missing": changes.length() - actual.length(),
+          "scored": false,
+          "orders_enabled": false,
+        }
+        fields["feedback"] = data
+        if row
+          is {
+            "folder": String(path),
+            "public": { "status": "replayed", .. },
+            ..
+          } &&
+          path.has_prefix("nomination-") {
+          fields["from_close"] = true
+        }
+      }
+      arrivals.push(update)
     }
     if watch.any(r => {
         r

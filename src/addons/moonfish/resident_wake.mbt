@@ -24,6 +24,7 @@ priv struct Life {
   failures : Int32
   issue : String
   held : String
+  pause_until : Int32?
   sought : String?
   read_at : Int32?
   agenda : Agenda?
@@ -45,6 +46,7 @@ fn initial_life(name : String) -> Life {
     failures: 0,
     issue: "",
     held: "",
+    pause_until: None,
     sought: None,
     read_at: None,
     agenda: None,
@@ -267,6 +269,7 @@ fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
       s.sought
     },
     status: "working",
+    pause_until: None,
     due: if reason is ("exchange" | "explore" | "scout") {
       s.due
     } else {

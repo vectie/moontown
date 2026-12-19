@@ -8,6 +8,7 @@ fn split_fixture(root : String) -> Habitat {
     updates: [],
     day: "",
     limit: 1,
+    close_team: [],
     roles: {
       "emergence": "gpt-test",
       "coding": "fixture",

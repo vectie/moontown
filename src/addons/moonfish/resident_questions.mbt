@@ -134,10 +134,23 @@ async fn collect_inbox(h : Habitat, s : Life, state : Threads) -> Inbox {
         "kind": String(kind),
         ..
       } &&
-      who == s.name &&
-      state.anchors.get(parent) is Some(link) &&
-      state.heads.get(link) is Some(head) &&
-      head.watch.unwrap_or(s.wake.on).any(k => k is ("reply" | "result")) else {
+      who == s.name else {
+      continue
+    }
+    // A previously frozen close may predate thread indexing. Return its
+    // actual outcome to its author without resuming an unrelated question.
+    if state.anchors.get(parent) is Some(link) {
+      guard state.heads.get(link) is Some(head) &&
+        head.watch.unwrap_or(s.wake.on).any(k => k is ("reply" | "result")) else {
+        continue
+      }
+    } else if !(change
+      is {
+        "from_close": true,
+        "kind": "settlement",
+        "feedback": { "marks": [_, ..], .. },
+        ..
+      }) {
       continue
     }
     let id = "update-" + sha(h.day + "/" + kind + "/" + parent)
@@ -149,6 +162,28 @@ async fn collect_inbox(h : Habitat, s : Life, state : Threads) -> Inbox {
         "status": kind,
         "parent": parent,
         "date": h.day,
+      }
+      if change
+        is {
+          "feedback": {
+            "experiment": String(key),
+            "at": String(at),
+            "marks": Array(marks),
+            ..
+          } as data,
+          ..
+        } &&
+        key == parent &&
+        at == h.day &&
+        kind == "settlement" &&
+        note is Object(fields) {
+        fields["forward"] = data
+        if !marks.is_empty() {
+          fields["observed"] = {
+            "audit": data,
+            "result": sha(data.stringify()),
+          }
+        }
       }
       next.queued.push({
         anchor: parent,
@@ -168,7 +203,20 @@ async fn collect_inbox(h : Habitat, s : Life, state : Threads) -> Inbox {
     key == x.event &&
     parent == x.anchor
   })
-  let ready = { ..next, queued: valid, }
+  // Preserve order within each stream. A busy public discussion should
+  // not bury a matured forecast in an ever-growing queue of peer replies.
+  let settlements = valid.filter(x => {
+    x.notice is Some({ "status": "settlement", .. })
+  })
+  let ordered = if settlements.is_empty() {
+    valid
+  } else {
+    [
+      ..settlements,
+      ..valid.filter(x => !(x.notice is Some({ "status": "settlement", .. }))),
+    ]
+  }
+  let ready = { ..next, queued: ordered, }
   if ToJson::to_json(state.inbox) != ToJson::to_json(ready) {
     daily_dir(thread_home(h.root, s.name))
     resident_write(

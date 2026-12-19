@@ -237,6 +237,7 @@ async test "nine residents can all start before any finishes and recover without
     inputs: @async.Mutex(),
     day: "day",
     limit: research_budget(None),
+    close_team: [],
   }
   let ledger = root + "/commons/live/budget-" + decision_day(root) + ".json"
   let used = Array::makei(711, i => "previous-" + i.to_string())
@@ -352,6 +353,7 @@ async test "idle polling after a skipped search consumes no budget, even after r
     inputs: @async.Mutex(),
     day: "day",
     limit: 1,
+    close_team: [],
   }
   let wake : Wake = {
     on: ["reply"],

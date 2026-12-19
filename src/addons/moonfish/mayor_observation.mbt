@@ -50,6 +50,9 @@ fn observe_commons(rows : Array[Json]) -> CommonsView {
   let mut replies = 0
   let mut peer_replies = 0
   let mut measurements = 0
+  let mut factors = 0
+  let mut linked_factors = 0
+  let mut cross_author = 0
   for row in rows {
     guard row is { "public": post, .. } &&
       post
@@ -93,6 +96,15 @@ fn observe_commons(rows : Array[Json]) -> CommonsView {
       0
     }
     measurements += measured
+    if status == "replayed" {
+      factors += 1
+      if index.get(parent) is Some(source) {
+        linked_factors += 1
+        if source.by != by {
+          cross_author += 1
+        }
+      }
+    }
     let point : DiscussionPoint = {
       id,
       by,
@@ -293,6 +305,9 @@ fn observe_commons(rows : Array[Json]) -> CommonsView {
     "peer_replies": peer_replies,
     "tip_status": tips,
     "measurements": measurements,
+    "factor_replays": factors,
+    "linked_factor_replays": linked_factors,
+    "peer_linked_factor_replays": cross_author,
     "method_edges": edges.length(),
     "cross_root_methods": bridges,
     "cross_author_methods": peer_methods,
@@ -303,6 +318,67 @@ fn observe_commons(rows : Array[Json]) -> CommonsView {
     },
   }
   { summary, lines, nodes, relations, }
+}
+
+///|
+const MAYOR_PAUSE_MINUTES : Int32 = 10
+
+///|
+/// Follow only a public, uninterrupted chain of the author's own unanswered
+/// questions on one tape. A sibling, a result or an external reply to the
+/// branch invalidates the pause. One stable key covers the entire chain.
+fn quiet_chain(
+  log : Array[Json],
+  who : String,
+  anchor : String,
+  day : String,
+) -> String? {
+  if anchor.is_empty() {
+    return None
+  }
+  let mut link = anchor
+  let mut oldest = ""
+  let mut count = 0
+  let answered = Set([])
+  for i = log.length() - 1; i >= 0 && link != ""; i = i - 1 {
+    guard log[i]
+      is {
+        "public": {
+          "by": String(by),
+          "day": String(date),
+          "status": String(status),
+          "parent": String(parent),
+          "id": String(id),
+          ..
+        },
+        ..
+      } else {
+      continue
+    }
+    if id != link {
+      if parent != "" {
+        answered.insert(parent)
+      }
+      if by == who {
+        break
+      }
+      continue
+    }
+    if answered.contains(id) {
+      return None
+    }
+    if status != "ask" || date != day || by != who {
+      break
+    }
+    oldest = id
+    link = parent
+    count += 1
+  }
+  if count >= 3 {
+    Some(sha("self-questions/" + oldest))
+  } else {
+    None
+  }
 }
 
 ///|
@@ -327,15 +403,18 @@ async fn snapshot_commons(
   cursor : ObservationCursor,
   hybrid~ : Bool = false,
 ) -> Unit {
-  let day = decision_day(root)
+  let now = @env.now().reinterpret_as_int64() / 1000L
+  let day = decision_day(root, now~)
   let file = root + "/commons/withdrawals.json"
   let revoked = if @fs.exists(file) { @fs.read_file(file).text() } else { "[]" }
   let ledger = root + "/commons/live/budget-" + day + ".json"
-  let used = if @fs.exists(ledger) && read_daily(ledger) is Array(keys) {
-    keys.length()
+  let keys : Array[String] = if @fs.exists(ledger) {
+    @json.from_json(read_daily(ledger))
   } else {
-    0
+    []
   }
+  let used = keys.length()
+  let reserved = close_reservations(root, research_residents, keys, now).length()
   let limit = research_limit(root, day, base, hybrid)
   if cursor.seen != log.length() || cursor.revoked != revoked {
     let hidden : Array[String] = @json.from_json(@json.parse(revoked))
@@ -352,6 +431,9 @@ async fn snapshot_commons(
     },
     "day": day,
     "decisions": used,
+    "close_charged": keys.filter(k => k.has_prefix("nomination-")).length(),
+    "close_reserved": reserved,
+    "research_remaining": (limit - used - reserved).max(0),
     "limit": limit,
     "observation": cursor.summary,
   }

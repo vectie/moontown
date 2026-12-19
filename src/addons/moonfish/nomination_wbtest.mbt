@@ -130,6 +130,7 @@ async test "restart charges only the new nomination step and leaves the research
     writes: @async.Mutex(),
     inputs: @async.Mutex(),
     limit: 3,
+    close_team: ["D"],
   }
   let s = begin_wake(initial_life("D"), "explore", day, 0)
   assert_true(reserve_wake(h, s))

@@ -38,6 +38,18 @@ fn valid_intent(x : Json, shared : Json) -> Bool {
   if !method_choice_valid(x, shared) {
     return false
   }
+  if shared is { "market": Object(_), .. } &&
+    x is { "action": "test" | "match", .. } {
+    guard x is { "schedule": { "basis": "scheduled" | "valid", .. } as raw, .. } else {
+      return false
+    }
+    let rule : FieldSchedule = @json.from_json(raw) catch { _ => return false }
+    if !(rule.every is (1..<=10)) ||
+      !(rule.minimum is (3..<=40)) ||
+      x is { "amount_unit": _, .. } {
+      return false
+    }
+  }
   if shared is { "wake": { "reason": "browse" | "scout", .. }, .. } {
     return x is { "action": "wiki" | "pass", .. } &&
       valid_open_proposal(x, shared)

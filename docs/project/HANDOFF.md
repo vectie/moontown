@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · [Phase 36 · 真实反馈与收盘观察](phase36-market.md)
+
+确认居民真的用过行情要看 `wake-*` 中的 `replayed` 和复算回执。讨论报告、工具执行和独立收盘任务混在总数里，曾把自主因子回放为零的状态掩盖了。复用公式要保留成交额口径，旧的日线表达式默认万元，提名表达式可显式使用元。前瞻只认冻结之后的新结果，停机漏掉的信号不能补零。
+
+原始收盘资料可能在 17:00 之后很久才到。预留从预算窗口开始，到当日结束。拒绝额度时不能写成已经交卷。切换常驻服务应先核对 MoonClaw 在途请求与回执，保留预算键、会话和 MoonBook 写入凭据。九人均未通过时只在当天汇总显示一项可复核的观察，不给旧提名补发通知。
+
 ## 2026-12-20 · Keep approval references tied to the issuer
 
 A project number can sit beside several other rows, and a single PDF page can describe both Hefei and Yangzhou. Retain the original permit lines and ask for the six-digit issuer. Give MoonFind the question, keep its inspection record, and review the selected text separately. A project address or equipment list alone cannot identify a chip model.

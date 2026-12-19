@@ -143,17 +143,21 @@ async fn thread_wake(h : Habitat, s : Life) -> String? {
   }
   let state = threads(h.root, s.name)
   let inbox = collect_inbox(h, s, state)
-  if inbox.queued is [first, ..] {
-    if first.notice is Some(_) {
-      return Some("case_update")
-    }
-    return Some("case_reply")
-  }
-  if pending_inquiry(state) {
-    return Some("followup")
+  if inbox.queued is [{ notice: Some({ "status": "settlement", .. }), .. }, ..] {
+    return Some("case_update")
   }
   if !(unread_review(h.root, s.name, h.day, state) is Null) {
     return Some("inquiry")
+  }
+  if inbox.queued is [first, ..] {
+    return if first.notice is Some(_) {
+      Some("case_update")
+    } else {
+      Some("case_reply")
+    }
+  }
+  if pending_inquiry(state) {
+    return Some("followup")
   }
   // New evidence can include a previously unavailable replay proof. An
   // unchanged proof cannot wake the same question twice.
@@ -202,11 +206,12 @@ async fn thread_context(
   guard shared is Object(fields) else { fail("Missing wake context") }
   let state = threads(h.root, s.name)
   let active = agenda_for(s, log).active
-  let (requested, selected) = thread_route(
-    state,
-    active,
-    s.reason == "followup",
-  )
+  let (requested, selected) = if s.reason == "case_update" &&
+    !state.anchors.contains(active) {
+    ("open", None)
+  } else {
+    thread_route(state, active, s.reason == "followup")
+  }
   let reopening = if s.reason is ("case_reply" | "case_update") &&
     state.anchors.get(active) is Some(id) {
     state.heads.get(id)
@@ -249,7 +254,13 @@ async fn thread_context(
   } else {
     ""
   }
-  let anchor = if base is Some(current) { current.anchor } else { active }
+  let anchor = if delivery is { "status": "settlement", .. } {
+    active
+  } else if base is Some(current) {
+    current.anchor
+  } else {
+    active
+  }
   let branch : Json = if s.reason == "followup" &&
     head is Some(child) &&
     child.next == "return" {

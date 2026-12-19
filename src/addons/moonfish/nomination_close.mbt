@@ -140,9 +140,61 @@ async fn nomination_status(root : String, day : String) -> Json {
     "day": day,
     "coverage": read_daily(market),
     "residents": outcomes,
+    "watch": if @fs.exists(folder + "/watch.json") {
+      read_daily(folder + "/watch.json")
+    } else {
+      Json::null()
+    },
     "orders_enabled": false,
     "scored": false,
   }
+}
+
+///|
+fn close_key(day : String, who : String, stage : String) -> String {
+  "nomination-" + day + "-" + who + "-" + stage
+}
+
+///|
+/// Protect the possible close even before a delayed feed arrives. A weekday
+/// holiday releases at midnight, when this station can no longer nominate.
+/// A receipt of abstention also releases an unused second decision.
+async fn close_reservations(
+  root : String,
+  team : Array[String],
+  used : Array[String],
+  now : Int64,
+) -> Array[String] {
+  let (day, minute) = shanghai_clock(now)
+  if minute < 17 * 60 || team.is_empty() {
+    return []
+  }
+  let weekday = @time.PlainDateTime::from_unix_second(
+      now + 28800L,
+      0,
+      @time.utc_offset,
+    )
+    .to_plain_date()
+    .weekday()
+  let base = close_directory(root, day)
+  if weekday is (Saturday | Sunday) && !@fs.exists(base + "/market.sha") {
+    return []
+  }
+  let pending = []
+  for name in team {
+    let first = close_key(day, name, "hypothesis")
+    let second = close_key(day, name, "pick")
+    if !used.contains(first) {
+      pending.push(first)
+    } else if !used.contains(second) &&
+      @fs.exists(base + "/" + name + "/result.json") {
+      continue
+    }
+    if !used.contains(second) {
+      pending.push(second)
+    }
+  }
+  pending
 }
 
 ///|
@@ -154,8 +206,9 @@ async fn nomination_charge(
 ) -> Bool {
   h.writes.acquire()
   defer h.writes.release()
-  day == daily_clock().0 &&
-  charge_decision(h, "nomination-" + day + "-" + who + "-" + stage)
+  let now = @env.now().reinterpret_as_int64() / 1000L
+  day == shanghai_clock(now).0 &&
+  charge_decision(h, close_key(day, who, stage), now~)
 }
 
 ///|

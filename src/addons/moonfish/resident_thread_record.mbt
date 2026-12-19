@@ -224,6 +224,17 @@ async fn finish_thread(
     before.review_day
   }
   let advanced = record_turn(before, reply, choice, anchor, day)
+  // Close nominations run outside the conversation worker. Bind later
+  // settlements to the very thread that consumed that author's review.
+  if data
+    is {
+      "review": { "experiment": String(experiment), "by": String(author), .. },
+      ..
+    } &&
+    author == s.name &&
+    !advanced.anchors.contains(experiment) {
+    advanced.anchors[experiment] = advanced.active
+  }
   let after = if data is { "input_tip": String(tip), .. } {
     { ..advanced, inputs_seen: Some(tip), }
   } else {

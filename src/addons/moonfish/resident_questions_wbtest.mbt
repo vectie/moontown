@@ -34,6 +34,7 @@ async test "parked question regains the counterexample once after unrelated work
     writes: @async.Mutex(),
     inputs: @async.Mutex(),
     limit: 720,
+    close_team: [],
     roles: Json::null(),
     day: "today",
     updates: [],
