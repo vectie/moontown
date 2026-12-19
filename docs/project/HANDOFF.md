@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-19 · [Semiconductor research](semiconductor-research.md)
+
+A name on the same filing page is a question with unknown direction. Rebuild followed names from the complete journal on restart. Share untried names across residents to avoid spending four searches on the same lead. A new local run with MOONTOWN_MOONPROP_ROOT reads the published journal first.
+
 ## 2026-12-19 · [Resident-built tools](venture-exploration.md)
 
 The prototype target counts batches per scope, independently from waves and experiment cycles. Each scope can stop early. Never infer paid demand or labor savings from a local batch below clock resolution and a networked model call.
