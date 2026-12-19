@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-19 · [Resident-built tools](venture-exploration.md)
+
+The prototype target counts batches per scope, independently from waves and experiment cycles. Each scope can stop early. Never infer paid demand or labor savings from a local batch below clock resolution and a networked model call.
+
 ## 2026-12-19 · [Autonomous experiments](venture-exploration.md)
 
 A study can have several experiment cycles between two exploration waves. Keep their targets separate. Include the experiment history when reusing a wave's resident request directory. A pause or an inconclusive sample should never compel an extra round. The host saves the observation before exposing it to later research.
