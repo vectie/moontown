@@ -1,5 +1,7 @@
 # MoonTown autonomous field research
 
+For open-ended business discovery use the [two-project exploration workspace](venture-exploration.md). The commands below describe the optional structured review path.
+
 The [Changping industry station](industry-research.md) uses a separate, pinned catalog for one-person semiconductor or compute-power work. It supports nationwide notices with a verified local supplier address.
 
 The [field station](../../src/addons/discovery/field) runs a bounded research clock. It accepts a domain host with an evidence catalog, a read capability, a typed assessment function and an isolated MoonClaw session callback. Domain dependencies stay in the host. The operator command is part of `discovery`. It does not install a background service or enroll private Books.

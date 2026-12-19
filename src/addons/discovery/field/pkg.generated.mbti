@@ -8,6 +8,8 @@ import {
 // Values
 pub async fn advance(Habitat, Array[Entry], Int32) -> (Array[Entry], @json.Json)
 
+pub async fn[T] explore(Array[String], Array[T], completed~ : Int32, target~ : Int32, paused~ : async () -> Bool, speak~ : async (Int32, String, Array[T]) -> T?, publish~ : async (Int32, Array[T]) -> Unit) -> Unit
+
 pub async fn station(String, Int32, Int32, Bool, async (Int32, Bool) -> Habitat) -> Array[Entry]
 
 // Errors

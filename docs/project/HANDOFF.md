@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-19 · [Open business exploration](venture-exploration.md)
+
+Use a separate root for open studies. Count cross-resident replies separately from self-follow-ups. Seven linked observations in the pilot contained three cross-resident replies. Keep the current wave out of every participant's input. An absolute target resumes across processes and a silent wave ends the current request.
+
 ## 2026-12-19 · [Changping industry station](industry-research.md)
 
 Use a separate station root for each sector. Check distinct sources and suppliers as well as probes. In three live rounds, 12 probes used two notices from one supplier. A peer reference does not establish independent demand. Status only checks the chain. Use field verify for offline re-execution.

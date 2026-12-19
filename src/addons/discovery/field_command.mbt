@@ -4,17 +4,24 @@
 async fn field_command(args : Array[String]) -> String {
   guard args is [mode, root, ..] && root.has_prefix("/") && root != "/" else {
     fail(
-      "discovery field industry|run|verify|status|pause|resume ABS_STATION ...",
+      "discovery field explore|industry|run|verify|status|pause|resume ABS_STATION ...",
     )
   }
   if args is [_, _, worker, target, ..] &&
-    mode is ("run" | "verify" | "industry") {
+    mode is ("run" | "verify" | "industry" | "explore") {
     guard worker.has_prefix("/") &&
       @fs.exists(worker) &&
-      @string.parse_int(target) is (1..<=32) else {
-      fail("Provide a trusted native field host and 1..32 rounds")
+      @string.parse_int(target) is n &&
+      n > 0 &&
+      (mode == "explore" || n <= 32) else {
+      fail("Provide a trusted native field host and a positive wave target")
     }
     let options = match args {
+      ["explore", _, _, _, home, session, cards, focus] if cards.has_prefix("/") &&
+        @fs.exists(cards) =>
+        ["explore", root, target, home, session, cards, focus]
+      ["explore", _, _, _, home, session, cards] if cards.has_prefix("/") &&
+        @fs.exists(cards) => ["explore", root, target, home, session, cards]
       ["industry", _, _, _, home, session, focus, cards] if cards.has_prefix(
           "/",
         ) &&
@@ -27,12 +34,13 @@ async fn field_command(args : Array[String]) -> String {
         ["station", root, target, home, session, delay]
       _ =>
         fail(
-          "field industry ROOT HOST TARGET HOME SESSION FOCUS ABS_CARDS | field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
+          "field explore ROOT HOST TARGET HOME SESSION ABS_CARDS | field industry ROOT HOST TARGET HOME SESSION FOCUS ABS_CARDS | field run ROOT HOST TARGET HOME SESSION [SECONDS] | field verify ROOT HOST TARGET",
         )
     }
     return @integration.run_checked(worker, options).stdout.trim().to_owned()
   }
-  guard args.length() == 2 && @fs.exists(root + "/station.lock") else {
+  let open_study = @fs.exists(root + "/explore.lock")
+  guard args.length() == 2 && (open_study || @fs.exists(root + "/station.lock")) else {
     fail("Expected an initialized field station")
   }
   let marker = root + "/PAUSE"
@@ -55,6 +63,15 @@ async fn field_command(args : Array[String]) -> String {
       }
     "status" => ()
     _ => fail("Unknown field command")
+  }
+  if open_study {
+    let file = root + "/ventures.json"
+    let board = if @fs.exists(file) {
+      @json.parse(@fs.read_file(file).text())
+    } else {
+      Json::object({ "wave": 0, "notes": [] })
+    }
+    return exploration_status(board, @fs.exists(marker)).stringify()
   }
   let mut prior = ""
   let mut completed = 0
@@ -110,4 +127,34 @@ async fn field_command(args : Array[String]) -> String {
     "verification": "chain_only",
   }
   result.stringify()
+}
+
+///|
+fn exploration_status(board : Json, paused : Bool) -> Json raise {
+  guard board is { "wave": wave, "notes": Array(notes), .. } else {
+    fail("Cannot read exploration board")
+  }
+  let authors : Map[String, String] = Map([])
+  let mut links = 0
+  for n in notes {
+    if n
+      is {
+        "id": String(id),
+        "resident": String(who),
+        "parent": String(parent),
+        ..
+      } {
+      if authors.get(parent) is Some(other) && other != who {
+        links += 1
+      }
+      authors[id] = who
+    }
+  }
+  {
+    "mode": "explore",
+    "completed": wave,
+    "observations": notes.length(),
+    "peer_references": links,
+    "paused": paused,
+  }
 }
