@@ -189,7 +189,7 @@ async test "a saved reading decision can finish without the quote feed or a new 
   let timer = { ..done, due: 1, }
   assert_eq(ToJson::to_json(live_tick(h, 0, timer)), ToJson::to_json(timer))
   assert_true(
-    read_daily(root + "/commons/live/budget-" + daily_clock().0 + ".json")
+    read_daily(root + "/commons/live/budget-" + decision_day(root) + ".json")
     is [_],
   )
 }

@@ -61,15 +61,19 @@ async fn study_recall(root : String, dir : String, i : Int32) -> String {
     sha(@fs.read_file(folder + "/evidence.json").text()) == proof else {
     fail("Unbound notebook")
   }
-  let result = @integration.run_checked(configured("MOONTOWN_MOONBOOK_BIN"), [
-    "wiki", "query", book, id,
-  ])
-  let text = @fs.read_file(book + "/raw/imported/" + id + ".md").text()
-  guard result.stdout.contains("wiki/sources/") &&
-    sha(text) == hash &&
-    text == @fs.read_file(folder + "/" + id + ".md").text() else {
-    fail("Changed notebook")
+  let file = id + ".md"
+  let text = @fs.read_file(folder + "/" + file).text()
+  guard sha(text) == hash else { fail("Changed notebook") }
+  let page = if text.has_prefix("# " + id) {
+    file
+  } else {
+    guard text.split("\n").next() is Some(title) &&
+      title.split(" · ").to_array() is [_, day, ..] else {
+      fail("Missing legacy notebook day")
+    }
+    study_voice(i).to_lower() + "-" + day.to_owned() + ".md"
   }
+  verify_paper(book, "wiki/sources/" + page, file, hash)
   text
 }
 

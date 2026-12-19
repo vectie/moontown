@@ -253,7 +253,7 @@ async test "decision 720 can resume after restart and decision 721 waits" {
     day: "day",
     limit: research_budget(None),
   }
-  let ledger = root + "/commons/live/budget-" + daily_clock().0 + ".json"
+  let ledger = root + "/commons/live/budget-" + decision_day(root) + ".json"
   let used : Array[String] = Array::makei(719, i => "previous-" + i.to_string())
   resident_write(ledger, ToJson::to_json(used).stringify())
   let s = { ..pending_question(), due: 900, }

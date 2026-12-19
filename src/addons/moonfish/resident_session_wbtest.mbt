@@ -266,12 +266,59 @@ test "a transport failure can hear peer work after its listening time, a failed 
   let log = [live_post("B", "q", "", "searched")]
   assert_eq(initiative(blocked, log, 29), None)
   assert_eq(initiative(blocked, log, 30), Some("exchange"))
+  let transient = "session-request.json MoonGate research HTTP 503 (transient_http)"
+  let auth = "session-request.json MoonGate research HTTP 401 (permanent_http)"
+  assert_eq(
+    initiative({ ..blocked, issue: transient, }, log, 30),
+    Some("exchange"),
+  )
+  assert_eq(initiative({ ..blocked, issue: auth, }, log, 30), None)
   assert_eq(initiative({ ..blocked, seen: 1, }, log, 30), None)
   assert_eq(
     initiative({ ..blocked, issue: "failed implementation", }, log, 30),
     None,
   )
   assert_eq(initiative({ ..blocked, reason: "mayor_pause", }, log, 30), None)
+}
+
+///|
+async test "legacy interruptions keep the original question, execution and reservation" {
+  let root = @fs.tmpdir(prefix="interrupted")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/commons/live")
+  let h = { ..split_fixture(root), roles: {}, }
+  let job = begin_wake(initial_life("A"), "explore", "date", 4)
+  assert_true(reserve_wake(h, job))
+  let s = {
+    ..job,
+    status: "blocked",
+    failures: 3,
+    issue: "session-request.json\nopenai.HttpError.HttpError",
+  }
+  save_life(root, s)
+  let dir = root + "/commons/" + job.folder
+  daily_dir(dir + "/A")
+  let packet : Json = { "action_id": job.folder, "prompt": "Q" }
+  persist(dir + "/session-request.json", packet.stringify())
+  persist(dir + "/context.json", "{}")
+  assert_eq(resume_interrupted(root, s).status, "blocked")
+  persist(dir + "/decision.txt", "Q")
+  let resumed = resume_interrupted(root, s)
+  assert_eq(resumed.status, "working")
+  assert_eq(resumed.folder, job.folder)
+  assert_eq(resumed.seen, 4)
+  assert_true(reserve_wake(h, resumed))
+  assert_false(charge_decision(h, "other"))
+  persist(dir + "/A.json", "{}")
+  assert_eq(resume_interrupted(root, s).status, "blocked")
+  let book = { ..s, issue: "FAILED: MoonBook readback failed", }
+  persist(dir + "/A/evidence.json", "{}")
+  assert_eq(resume_interrupted(root, book).status, "blocked")
+  let reply : Json = { "request": sha(packet.stringify()) }
+  persist(dir + "/session-reply.json", reply.stringify())
+  assert_eq(resume_interrupted(root, book).status, "working")
+  persist(dir + "/lifecycle.json", "{}")
+  assert_eq(resume_interrupted(root, book).status, "blocked")
 }
 
 ///|

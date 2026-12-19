@@ -1,5 +1,18 @@
 # MoonTown handoff notes
 
+## 2026-12-20 · Resident recovery and the 17:00 decision window
+
+Upgrade the station's MoonClaw `bin/session` and MoonBook `bin/book` before
+`bin/town`. Check MoonGate outcomes by round key, the immutable turn receipt,
+the exact Book source receipt and the completed lifecycle separately. A 200
+can describe a cancelled stream. A search miss can follow a successful ingest.
+Restart resumes the old transport and readback failures with their original
+reservation and frozen inputs. Keep receipts and daily ledgers intact.
+
+Budget files use the Shanghai date that opened the 17:00 window. An existing
+midnight ledger remains in use through the next day's 16:59. Market dates,
+publication times and nomination eligibility keep their own calendar.
+
 ## 2026-12-20 · Product research and site readers
 
 A successful site read can miss relevant linked pages. Send the original HTML digest and question to MoonFind via 站内查证, keep its task and execution receipts and let it choose the version. A development run may exceed the normal search timeout. Historical 自编采集 traces and multilingual mirrors still need the original evidence rules.

@@ -8,8 +8,13 @@ fn configured(key : String) -> String raise {
 
 ///|
 fn daily_clock() -> (String, Int32) raise {
+  shanghai_clock(@env.now().reinterpret_as_int64() / 1000L)
+}
+
+///|
+fn shanghai_clock(unix_seconds : Int64) -> (String, Int32) raise {
   let now = @time.PlainDateTime::from_unix_second(
-    @env.now().reinterpret_as_int64() / 1000L + 28800L,
+    unix_seconds + 28800L,
     0,
     @time.utc_offset,
   )

@@ -282,7 +282,8 @@ async fn open_status(root : String) -> Json {
   for name in research_residents {
     residents.push(ToJson::to_json(read_life(root, name)))
   }
-  let path = base + "/live/budget-" + daily_clock().0 + ".json"
+  let day = decision_day(root)
+  let path = base + "/live/budget-" + day + ".json"
   let used = if @fs.exists(path) && read_daily(path) is Array(keys) {
     keys.length()
   } else {
@@ -320,6 +321,7 @@ async fn open_status(root : String) -> Json {
   }
   {
     "residents": residents,
+    "decision_day": day,
     "decisions_today": used,
     "mayor": mayor,
     "activity": open_counts(log),

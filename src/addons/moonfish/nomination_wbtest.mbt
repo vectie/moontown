@@ -140,7 +140,8 @@ async test "restart charges only the new nomination step and leaves the research
   assert_false(nomination_charge(h, "2000-01-01", "D", "pick"))
   assert_eq(read_life(root, "D").folder, s.folder)
   assert_true(
-    read_daily(root + "/commons/live/budget-" + day + ".json") is [_, _, _],
+    read_daily(root + "/commons/live/budget-" + decision_day(root) + ".json")
+    is [_, _, _],
   )
 }
 

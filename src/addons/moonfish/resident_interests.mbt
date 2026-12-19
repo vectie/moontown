@@ -171,7 +171,15 @@ fn initiative(s : Life, log : Array[Json], now : Int32) -> String? {
     // need not hold a subscription for the full exploration interval.
     // Never retry a failed model slot or discard an execution receipt.
     if s.issue.contains("session-request.json") &&
-      s.issue.contains("HttpRetryError") &&
+      (
+        s.issue.contains("HttpRetryError") ||
+        (
+          s.issue.contains("MoonGate research HTTP ") &&
+          [
+            "transient_http", "rate_limited", "request_burst", "server_overloaded",
+          ].any(kind => s.issue.contains("(" + kind + ")"))
+        )
+      ) &&
       s.agenda is Some(a) &&
       now >= a.listen_at &&
       log[s.seen.min(log.length()):].any(row => {

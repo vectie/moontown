@@ -104,7 +104,7 @@ async test "observation survives restart and invalidates on a withdrawal without
   let root = @fs.tmpdir(prefix="mayor")
   defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/commons/live")
-  let day = daily_clock().0
+  let day = decision_day(root)
   let ledger = root + "/commons/live/budget-" + day + ".json"
   resident_write(ledger, "[\"one\"]")
   resident_write(root + "/decision-limit-" + day + ".json", "810")
@@ -183,7 +183,7 @@ async test "a dated extension admits decision 810 exactly once and never 811" {
     day: "previous market close",
     limit: 720,
   }
-  let today = daily_clock().0
+  let today = decision_day(root)
   let ledger = root + "/commons/live/budget-" + today + ".json"
   let reserved = Array::makei(809, i => "earlier-" + i.to_string())
   resident_write(ledger, ToJson::to_json(reserved).stringify())

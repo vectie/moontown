@@ -69,10 +69,27 @@ async fn decision_ceiling(root : String, day : String, base : Int32) -> Int32 {
 }
 
 ///|
+/// The ledger is named for the local date on which its 17:00 window opened.
+/// On upgrade keep an already-open midnight ledger until the next day's
+/// 17:00. No copied charges, reset markers or changes to trading dates.
+async fn decision_day(
+  root : String,
+  now~ : Int64 = @env.now().reinterpret_as_int64() / 1000L,
+) -> String {
+  let (today, minute) = shanghai_clock(now)
+  if minute >= 17 * 60 ||
+    @fs.exists(root + "/commons/live/budget-" + today + ".json") {
+    today
+  } else {
+    shanghai_clock(now - 86400L).0
+  }
+}
+
+///|
 /// Called while holding writes. A daily nomination has its own immutable
 /// key, never a second copy of the resident's ordinary research cursor.
 async fn charge_decision(h : Habitat, key : String) -> Bool {
-  let day = daily_clock().0
+  let day = decision_day(h.root)
   let ledger = h.root + "/commons/live/budget-" + day + ".json"
   let used : Array[String] = if @fs.exists(ledger) {
     @json.from_json(read_daily(ledger))
@@ -454,7 +471,7 @@ async fn live_station(root : String) -> Json {
     group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
     start_residents(group, i => {
       let who = study_voice(i)
-      let mut s = read_life(root, who)
+      let mut s = resume_interrupted(root, read_life(root, who))
       let mut finished = ""
       let mut retry = 0
       while true {

@@ -29,7 +29,7 @@ async test "hybrid budgets strategic decisions once, leaves routine work uncappe
   defer @fs.rmdir(root, recursive=true)
   daily_dir(root + "/commons/live")
   let h = split_fixture(root)
-  let day = daily_clock().0
+  let day = decision_day(root)
   let ledger = root + "/commons/live/budget-" + day + ".json"
   resident_write(root + "/decision-limit-" + day + ".json", "810")
   assert_eq(research_limit(root, day, 900, true), 720)

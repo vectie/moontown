@@ -412,6 +412,48 @@ async fn completed_study(job : String) -> Bool {
 }
 
 ///|
+/// The previous session client timed out even while MoonGate was streaming.
+/// The previous Book client used a global search to confirm one retained file.
+/// Only resume those legacy failures at their original durable checkpoint.
+async fn resume_interrupted(root : String, s : Life) -> Life {
+  guard s.status == "blocked" && !s.folder.is_empty() else { return s }
+  let interrupted = s.issue.contains("session-request.json") &&
+    s.issue.trim().has_suffix("openai.HttpError.HttpError")
+  let readback = s.issue.trim().has_suffix("MoonBook readback failed")
+  guard interrupted || readback else { return s }
+  let dir = root + "/commons/" + s.folder
+  let request = dir + "/session-request.json"
+  guard @fs.exists(request) &&
+    @fs.exists(dir + "/context.json") &&
+    @fs.exists(dir + "/decision.txt") &&
+    !@fs.exists(dir + "/lifecycle.json") &&
+    read_daily(request)
+    is { "action_id": String(id), "prompt": String(prompt), .. } &&
+    id == s.folder &&
+    prompt == @fs.read_file(dir + "/decision.txt").text() else {
+    return s
+  }
+  let reply = dir + "/session-reply.json"
+  let author = dir + "/" + s.name + ".json"
+  if interrupted {
+    guard !@fs.exists(reply) &&
+      !@fs.exists(author) &&
+      !@fs.exists(dir + "/intent.json") else {
+      return s
+    }
+  } else {
+    guard @fs.exists(reply) &&
+      @fs.exists(author) &&
+      read_daily(reply) is { "request": String(key), .. } &&
+      key == sha(@fs.read_file(request).text()) &&
+      @fs.exists(dir + "/" + s.name + "/evidence.json") else {
+      return s
+    }
+  }
+  { ..s, status: "working", failures: 0, issue: "", retry_at: None, }
+}
+
+///|
 /// Older workers retired a valid decision if its coding response was
 /// unusable. Only replay the frozen pair before the execution boundary.
 async fn resume_decline(

@@ -128,7 +128,7 @@ async fn compatible_history(
 /// that opened without a Book predecessor is a proxy for an explicit "new".
 /// Count packets separately from decisions and never read completion text.
 async fn preview_routes(root : String) -> Json {
-  let day = daily_clock().0
+  let day = decision_day(root)
   let base = root + "/commons"
   let keys : Array[String] = @json.from_json(
     read_daily(base + "/live/budget-" + day + ".json"),

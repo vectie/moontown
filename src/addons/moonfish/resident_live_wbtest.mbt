@@ -1,4 +1,22 @@
 ///|
+async test "Shanghai decision windows preserve the upgrade day and rotate at 17:00 only" {
+  let root = @fs.tmpdir(prefix="decision-days")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/commons/live")
+  let sunset = 1797757200L // 2026-12-20 17:00:00 UTC+8
+  assert_eq(decision_day(root, now=sunset - 1L), "2026-12-19")
+  assert_eq(decision_day(root, now=sunset), "2026-12-20")
+  let ledger = root + "/commons/live/budget-2026-12-20.json"
+  persist(ledger, "[\"existing\"]")
+  for offset in [-60000L, -1L, 0L, 25200L, 86399L] {
+    assert_eq(decision_day(root, now=sunset + offset), "2026-12-20")
+  }
+  assert_eq(decision_day(root, now=sunset + 86400L), "2026-12-21")
+  assert_eq(shanghai_clock(sunset + 25200L).0, "2026-12-21")
+  assert_eq(@fs.read_file(ledger).text(), "[\"existing\"]")
+}
+
+///|
 fn live_post(
   by : String,
   id : String,
@@ -220,7 +238,7 @@ async test "nine residents can all start before any finishes and recover without
     day: "day",
     limit: research_budget(None),
   }
-  let ledger = root + "/commons/live/budget-" + daily_clock().0 + ".json"
+  let ledger = root + "/commons/live/budget-" + decision_day(root) + ".json"
   let used = Array::makei(711, i => "previous-" + i.to_string())
   resident_write(ledger, ToJson::to_json(used).stringify())
   // Hold every job open until all nine have independently reserved a slot.

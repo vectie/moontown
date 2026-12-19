@@ -327,7 +327,7 @@ async fn snapshot_commons(
   cursor : ObservationCursor,
   hybrid~ : Bool = false,
 ) -> Unit {
-  let day = daily_clock().0
+  let day = decision_day(root)
   let file = root + "/commons/withdrawals.json"
   let revoked = if @fs.exists(file) { @fs.read_file(file).text() } else { "[]" }
   let ledger = root + "/commons/live/budget-" + day + ".json"

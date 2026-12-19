@@ -145,21 +145,38 @@ async fn remember_paper(
   if !@fs.exists(raw) || !@fs.exists(book + "/" + wiki) {
     ignore(@integration.run_checked(exe, ["wiki", "ingest", book, source]))
   }
-  let query = @integration.run_checked(exe, ["wiki", "query", book, id])
-  guard query.stdout.contains(wiki) &&
-    (
-      page is None ||
-      @fs.read_file(book + "/" + wiki)
-      .text()
-      .contains("../../raw/imported/" + file)
-    ) &&
-    @fs.read_file(raw).text() == text else {
-    fail("MoonBook readback failed")
-  }
+  let digest = sha(text)
+  verify_paper(book, wiki, file, digest)
   persist(
     dir + "/memory.json",
-    ({ "id": id, "source_sha256": sha(text), "reviewed_result": hash } : Json).stringify(),
+    ({ "id": id, "source_sha256": digest, "reviewed_result": hash } : Json).stringify(),
   )
+}
+
+///|
+/// A known source has an exact citation. Search results depend on the
+/// whole Book and their top three matches cannot certify a particular page.
+async fn verify_paper(
+  book : String,
+  wiki : String,
+  file : String,
+  digest : String,
+) -> Unit {
+  let receipt = @integration.run_json(configured("MOONTOWN_MOONBOOK_BIN"), [
+    "wiki", "source-receipt", book, wiki,
+  ])
+  guard receipt
+    is {
+      "citation": String(page),
+      "reference": String(raw),
+      "digest": String(value),
+      ..
+    } &&
+    page == wiki &&
+    raw == "raw/imported/" + file &&
+    value == "sha256:" + digest else {
+    fail("MoonBook source receipt mismatch for " + wiki)
+  }
 }
 
 ///|
