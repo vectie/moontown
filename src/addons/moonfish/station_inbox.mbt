@@ -10,7 +10,13 @@ async fn station_inbox(root : String) -> Json {
       handled.insert(id)
     }
   }
-  let dir = root + "/private"
+  let roles = @json.parse(
+    @env.get_env_var("MOONTOWN_TASK_MODELS").unwrap_or("{}"),
+  )
+  let dedicated = local_only(roles)
+  let dir = root +
+    "/private" +
+    (if dedicated { "/" + sha(roles.stringify()) } else { "" })
   let mut count = 0
   for row in rows {
     guard row
@@ -58,10 +64,14 @@ async fn station_inbox(root : String) -> Json {
       }
     }
     daily_dir(dir)
-    persist(
-      dir + "/route.json",
-      @fs.read_file(root + "/research/route.json").text(),
-    )
+    if dedicated {
+      persist(dir + "/roles.json", roles.stringify())
+    } else {
+      persist(
+        dir + "/route.json",
+        @fs.read_file(root + "/research/route.json").text(),
+      )
+    }
     let evidence : Json = {
       "post": body,
       "recent": recent[(recent.length() - 4).max(0):],

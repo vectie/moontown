@@ -7,6 +7,8 @@ fn local_exchanges(events : Array[Json], inherited : Int32) -> Int32 {
   for e in events {
     match e {
       { "desc": { "msg": "UserMessage", .. }, .. } => waiting = true
+      { "desc": { "msg": "AssistantMessage", "tool_calls": [_, ..], .. }, .. } =>
+        ()
       { "desc": { "msg": "AssistantMessage", .. }, .. } if waiting => {
         count += 1
         waiting = false

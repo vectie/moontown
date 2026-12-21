@@ -39,6 +39,43 @@ fn local_research(roles : Json) -> LocalResearch? raise {
 }
 
 ///|
+fn local_only(roles : Json) -> Bool raise {
+  local_research(roles) is Some(pool) &&
+  roles is { "emergence": String(model), .. } &&
+  model == pool.model
+}
+
+///|
+/// An interrupted wake already has a sealed model and may have partial
+/// outputs. Keep it for inspection, and reopen the owner's question on a
+/// separate serial. A published result must instead finish from its receipt.
+async fn cutover_wake(h : Habitat, s : Life, day : String) -> Life {
+  guard local_only(h.roles) &&
+    s.status is ("working" | "retry") &&
+    !s.folder.is_empty() else {
+    return s
+  }
+  let dir = h.root + "/commons/" + s.folder
+  guard @fs.exists(dir + "/roles.json") else { return s }
+  let old = read_daily(dir + "/roles.json")
+  if old is { "emergence": String(name), .. } &&
+    local_listener(h.roles, name) is Some(endpoint) &&
+    local_listener(old, name) == Some(endpoint) {
+    return s
+  }
+  guard !h.log.any(row => row is { "folder": String(id), .. } && id == s.folder) else {
+    fail("Finish published research before route change")
+  }
+  let next = begin_wake(s, s.reason, day, h.log.length())
+  daily_dir(h.root + "/commons/" + next.folder)
+  persist(
+    h.root + "/commons/" + next.folder + "/predecessor.json",
+    ({ "interrupted": s.folder, "reason": "model_change" } : Json).stringify(),
+  )
+  next
+}
+
+///|
 fn local_listener(roles : Json, selected : String) -> String? raise {
   match local_research(roles) {
     Some(pool) if selected == pool.model => Some(pool.endpoint)
@@ -79,7 +116,7 @@ async fn reserve_research(h : Habitat, s : Life, resumed : Bool) -> Bool {
     false
   }
   let strategic = strategic_wake(s.reason, fresh)
-  let cloud = strategic && charge_decision(h, s.folder)
+  let cloud = !local_only(h.roles) && strategic && charge_decision(h, s.folder)
   guard h.roles is Object(fields) else { fail("Missing research models") }
   let frozen = fields.copy()
   if !cloud {

@@ -1,5 +1,13 @@
 # MoonTown handoff notes
 
+## 2026-12-21 · Local research cutover
+
+A suspended wake can already have an immutable model, prompt and session.
+Switch an unpublished wake to a new serial with its predecessor recorded.
+Keep the earlier folder and Book intact. A repeated start on the same route
+uses the same serial. Distinguish tool batches from a finished exchange.
+See [local research and receipts](phase37-local-tools.md).
+
 ## 2026-12-20 · Keep wafer plant studies independent of the product station
 
 Use a separate private root for `fabs:<round>`. A city row may group multiple factories or split one plant into phases. Compare the actual passage and other pages from the filing against the row before connecting it. A regional fab can share its name with a registered office or a different process. A first wafer, installed capacity, shipments and risk production answer different questions. Preserve both the observation date and each document date. Publication replays new disclosure excerpts from the corresponding MoonFind cache.

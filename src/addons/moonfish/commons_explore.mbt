@@ -621,10 +621,18 @@ async fn open_choose(
       ""
     })
   }
+  let pages : Map[String, Json] = Map([])
+  let summary = if session &&
+    @fs.exists(dir + "/roles.json") &&
+    local_only(read_daily(dir + "/roles.json")) {
+    evidence_material(material, pages)
+  } else {
+    material
+  }
   let question = contract +
     "\n" +
     (if session { thread_contract + "\n" } else { "" }) +
-    material.stringify() +
+    summary.stringify() +
     (if public is { "market": Object(_), .. } {
       "\n" + field_contract
     } else {
@@ -637,7 +645,7 @@ async fn open_choose(
   let task = @fs.read_file(frozen).text()
   let id = "choice-" + study_voice(i) + "-" + sha(task)
   let raw_decision = if session {
-    session_choice(root, dir, study_voice(i), task, public)
+    session_choice(root, dir, study_voice(i), task, public, pages~)
   } else {
     study_cached_reply(dir, id, task).1
   }

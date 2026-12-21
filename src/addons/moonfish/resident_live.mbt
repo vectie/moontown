@@ -94,6 +94,9 @@ async fn charge_decision(
   key : String,
   now~ : Int64 = @env.now().reinterpret_as_int64() / 1000L,
 ) -> Bool {
+  if local_only(h.roles) {
+    return true
+  }
   let day = decision_day(h.root, now~)
   let ledger = h.root + "/commons/live/budget-" + day + ".json"
   let used : Array[String] = if @fs.exists(ledger) {
@@ -335,7 +338,11 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
     save_life(h.root, delayed)
     return delayed
   }
-  let current = begin_wake(s, reason, day, h.log.length())
+  let current = if reason == "resume" {
+    cutover_wake(h, s, day)
+  } else {
+    begin_wake(s, reason, day, h.log.length())
+  }
   guard reserve_wake(h, current) else { return state }
   let next = live_work(h, i, current) catch {
     e => {
@@ -484,10 +491,6 @@ async fn live_station(root : String) -> Json {
   }
   let pool = local_research(roles)
   if pool is Some(runtime) {
-    guard roles is { "emergence": String(cloud), .. } &&
-      cloud.has_prefix("gpt-") else {
-      fail("Missing strategic Codex model")
-    }
     @discovery.validate_local_route(
       configured("MOONTOWN_DISCOVERY_HOME"),
       runtime.model,

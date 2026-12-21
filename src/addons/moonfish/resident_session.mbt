@@ -339,6 +339,7 @@ async fn session_choice(
   who : String,
   task : String,
   public : Json,
+  pages~ : Map[String, Json] = Map([]),
 ) -> Json {
   let home = thread_home(root, who)
   daily_dir(home)
@@ -370,6 +371,9 @@ async fn session_choice(
       },
       "model": "moongate/" + model,
       "prompt": task,
+    }
+    if !pages.is_empty() && packet is Object(fields) {
+      fields["evidence"] = Json::object(pages)
     }
     persist(path, packet.stringify())
   }

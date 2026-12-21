@@ -15,6 +15,31 @@ async fn exec(bin : String, args : Array[String]) -> String {
 }
 
 ///|
+/// Pin all three roles to a single, tool-capable MoonGate deployment.
+/// Never reuse the ordinary catalog if a requested local route is unavailable.
+async fn pinned_roles(shared : String) -> String? {
+  guard @env.get_env_var("MOONTOWN_LOCAL_GATEWAY") is Some(url) else { return None }
+  let loopback = "http://127.0.0.1:"
+  guard url != shared && url.has_prefix(loopback) && url.length() > loopback.length() &&
+    url[loopback.length():].iter().all(c => c is '0'..='9') else {
+    fail("Expected a dedicated loopback MoonGate URL")
+  }
+  let catalog = @json.parse(exec("/usr/bin/curl", ["--max-time", "5", "-fsS", url + "/openclaw/v1/models"]))
+  guard catalog is {
+    "roles": { "emergence": String(idea), "thinking": String(thought), "coding": String(code), .. },
+    "models": [{ "slug": String(model), "supports_tool_calls": true, .. }], ..
+  } && idea == model && thought == model && code == model &&
+      !model.is_empty() && !model.to_lower().has_prefix("gpt-") else {
+    fail("Expected one local deployment with tool support")
+  }
+  let roles : Json = {
+    "emergence": model, "thinking": model, "coding": model,
+    "local": { "engine": "lunaflux", "cache": "lunacake", "fallback": false, "gateway": url, "model": model },
+  }
+  Some(roles.stringify())
+}
+
+///|
 async fn enable_commons(root:String, domain:String, label:String, plist:String) -> Unit {
   guard !@fs.exists(plist) && exec("/bin/date", ["+%z"]) == "+0800" else {
     fail("Expected unregistered Shanghai user job")
@@ -39,11 +64,15 @@ async fn enable_commons(root:String, domain:String, label:String, plist:String) 
   guard env.get("MOONTOWN_DISCOVERY_HOME") is Some(String(home)) &&
     @json.parse(@fs.read_file(home+"/.moonsuite/suite-status.json").text()) is {"service":"moongate","manifest":{"baseUrl":String(url),..},..} &&
     url.has_prefix("http://127.0.0.1:") else {fail("Missing local MoonGate")}
-  let catalog=@json.parse(exec("/usr/bin/curl",["--max-time","5","-fsS",url+"/openclaw/v1/models"]))
-  guard catalog is {"roles":roles,"models":Array(items),..} &&
-    roles is {"emergence":String(idea),"thinking":String(thought),"coding":String(code),..} &&
-    [idea,thought,code].all(m=> items.any(item=>item is {"slug":String(id),..} && m==id)) else {fail("Configure task models on MoonGate")}
-  env["MOONTOWN_TASK_MODELS"]=Json::string(roles.stringify())
+  if pinned_roles(url) is Some(pin) {
+    env["MOONTOWN_TASK_MODELS"] = Json::string(pin)
+  } else if !env.contains("MOONTOWN_TASK_MODELS") {
+    let catalog=@json.parse(exec("/usr/bin/curl",["--max-time","5","-fsS",url+"/openclaw/v1/models"]))
+    guard catalog is {"roles":roles,"models":Array(items),..} &&
+      roles is {"emergence":String(idea),"thinking":String(thought),"coding":String(code),..} &&
+      [idea,thought,code].all(m=> items.any(item=>item is {"slug":String(id),..} && m==id)) else {fail("Configure task models on MoonGate")}
+    env["MOONTOWN_TASK_MODELS"]=Json::string(roles.stringify())
+  }
   let guide=@env.get_env_var("MOONTOWN_MOONBIT_GUIDE").unwrap_or(@env.get_env_var("HOME").unwrap()+"/.codex/skills/moonbit/moonbit-agent-guide/SKILL.md")
   guard @fs.exists(guide) else {fail("Set MOONTOWN_MOONBIT_GUIDE")}
   env["MOONTOWN_MOONBIT_GUIDE"]=Json::string(guide)
@@ -193,6 +222,11 @@ async fn main {
       "MOONFISH_QUANTDB": nas,
       "MOONFISH_RESEARCH_INDEX": index,
       "MOONFISH_RESEARCH_RESULTS": results,
+  }
+  if @env.get_env_var("MOONTOWN_LOCAL_GATEWAY") is Some(_) {
+    guard @json.parse(@fs.read_file(home+"/moonsuite/.moonsuite/suite-status.json").text()) is {"service":"moongate","manifest":{"baseUrl":String(shared),..},..} &&
+      pinned_roles(shared) is Some(pin) && env is Object(vars) else { fail("Missing MoonGate") }
+    vars["MOONTOWN_TASK_MODELS"] = Json::string(pin)
   }
   let config : Json = {
     "Label": name,
