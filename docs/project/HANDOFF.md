@@ -3360,3 +3360,9 @@ intentionally leaves the account scope unset.
 The private inbox watcher still consumes local MoonChat envelopes. Network delivery is a separate per-user mirror in the sibling MoonChat repository. Do not point MoonTown at the server filesystem or re-enable the old local listener. Check both the directory watcher and the mirror's last successful sync when diagnosing a delayed reply. A Wi-Fi request to the HTTPS endpoint and an empty ADB reverse list distinguish public delivery from local forwarding.
 
 MoonChat 0.5.0 subscribes to mirror changes over HTTPS. Distinguish publication, mirror arrival, handset fetch and OS notification timestamps. A notification appearing when the user reopens the app only proves catch-up. On STEPX Neo the wait disconnected during background and screen-off tests. See the MoonChat private channel guide for the device evidence.
+
+## 2026-12-22 · [Resident evidence, close recovery and rehearsal](phase38-resident-close.md)
+
+A research tool loop could replay a large request after each interruption and occupy its owner's close window. Upgrade MoonClaw's session binary together with MoonFish's experiment worker and the station. A sealed question retains its original code guide. Keep review, daily settlement, mirror delivery and handset receipt separate.
+
+If collection returns after Shanghai midnight, settle existing paper accounts only. Never import a later filing as yesterday's or create a late ranking. A failed unscreened implementation may be rehearsed on its archived market in a private scratch Book. Do not copy rehearsal decisions into the live ledger.

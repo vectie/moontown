@@ -100,6 +100,11 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       Some(selected) => local_listener(policy, selected)
       None => None
     }
+    // A factor is a closed array language. Its coding model needs the
+    // operator grammar, not the entire MoonBit compiler guide. Keep the
+    // original guide for any packet whose identity already included it.
+    let guide = @fs.exists(dir + "/moonbit-agent-guide.md") ||
+      (coding && !prompt.contains(formula_contract))
     let result = @discovery.independent_question(
       configured("MOONTOWN_DISCOVERY_HOME"),
       dir,
@@ -107,7 +112,7 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
       lock,
       task_model?,
       local_gateway?,
-      coding=coding && task_model is Some(_),
+      coding=guide && task_model is Some(_),
     )
     persist(file, result.stringify())
     result
@@ -127,10 +132,14 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
     fail("Mismatched proposal or model")
   }
   persist(dir + "/response.sha", sha(answer.stringify()))
+  if prompt.contains(formula_contract) && text.trim() == "PASS" {
+    return { "action": "pass" }
+  }
   if id.has_prefix("implement-") && text.trim() == "PASS" {
     raise ImplementationDeclined("编码模型返回 PASS，未生成程序")
   }
   @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
+    _ if prompt.contains(formula_contract) => { "invalid_json": true }
     _ if id.has_prefix("implement-") =>
       raise ImplementationDeclined("编码模型没有返回有效的 JSON")
     err => raise err

@@ -62,6 +62,9 @@ pub async fn session_reply(
     }
     bind_gateway(gate, workspace)
     let extra_env : Map[String, String] = Map([])
+    if local_gateway is Some(_) && model.has_prefix("moongate/deepseek-") {
+      extra_env["MOONCLAW_RESEARCH_PREFIX_CACHE"] = "1"
+    }
     if trace_dir is Some(dir) {
       extra_env["MOONCLAW_TRACE_DIR"] = dir
     }

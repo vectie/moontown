@@ -122,6 +122,11 @@ async fn remember_daily(book : String, dir : String, report : Json) -> Unit {
 }
 
 ///|
+// The owner's research and closing tasks may finish at the same time.
+// Only serialize the Book transaction, never inference or market jobs.
+let paper_writes : Map[String, @async.Mutex] = Map([])
+
+///|
 async fn remember_paper(
   book : String,
   dir : String,
@@ -131,6 +136,16 @@ async fn remember_paper(
   page~ : String? = None,
 ) -> Unit {
   let exe = configured("MOONTOWN_MOONBOOK_BIN")
+  let lock = match paper_writes.get(book) {
+    Some(existing) => existing
+    None => {
+      let created = @async.Mutex()
+      paper_writes[book] = created
+      created
+    }
+  }
+  lock.acquire()
+  defer lock.release()
   let file = id + ".md"
   let wiki = "wiki/sources/" + page.unwrap_or(file)
   let source = dir + "/" + file
@@ -376,6 +391,9 @@ async fn daily_dispatch(root : String, day : String, minute : Int32) -> Json {
     fail("Wrong exchange day")
   }
   daily_dir(root)
+  if stage == "close" && day < daily_clock().0 {
+    return settle_missed(root, day)
+  }
   if stage == "freeze" {
     let (now, at) = daily_clock()
     if day != now || window(at) != "freeze" {
@@ -389,6 +407,9 @@ async fn daily_dispatch(root : String, day : String, minute : Int32) -> Json {
     return run_daily(root, dir + "/sources", day, day, true)
   }
   let brief = collect_daily(dir, day)
+  if day < daily_clock().0 || brief is { "status": "missed_window", .. } {
+    return settle_missed(root, day)
+  }
   guard brief is { "filings": Array(ids), "observed": String(asof), .. } &&
     asof == day &&
     !ids.is_empty() else {
@@ -406,12 +427,38 @@ async fn daily_dispatch(root : String, day : String, minute : Int32) -> Json {
 }
 
 ///|
+/// Release a close held over midnight without treating later disclosures
+/// as if they had been known before the cutoff. Reuse the settlement ledger.
+async fn settle_missed(root : String, day : String) -> Json {
+  guard day < daily_clock().0 &&
+    trade_date(day) is { "day": String(d), .. } &&
+    d == day else {
+    fail("Expected a completed exchange day")
+  }
+  let dir = root + "/" + day
+  guard @fs.exists(dir) else { fail("No interrupted close") }
+  recover_daily(root, day)
+  let recovered = @fs.exists(dir + "/recovery.json") &&
+    @fs.exists(dir + "/memory.json")
+  {
+    "day": day,
+    "status": if recovered {
+      "settlement_only"
+    } else {
+      "missed_window"
+    },
+    "orders_enabled": false,
+  }
+}
+
+///|
 async fn daily_command(args : Array[String]) -> String {
   let (day, minute) = daily_clock()
   let result : Json = match args {
     ["replay", feeds, first, last, root] if last <= day =>
       run_daily(root + "/replay", feeds, first, last, false)
     ["tick", root] => daily_dispatch(root + "/forward", day, minute)
+    ["settle-missed", root, date] => settle_missed(root + "/forward", date)
     ["verify", dir] => verify_daily(dir)
     ["collect", root] => collect_daily(root + "/observations/" + day, day)
     _ =>

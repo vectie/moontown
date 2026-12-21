@@ -320,6 +320,12 @@ async fn station_forward(root : String) -> Int32 {
 async fn station_tick(root : String) -> Json {
   let (day, minute) = daily_clock()
   let result = daily_dispatch(root + "/forward", day, minute)
+  if result is { "status": "settlement_only" | "missed_window", .. } {
+    return result
+  }
+  if day != daily_clock().0 {
+    return { "status": "missed_window", "day": day }
+  }
   let dir = root + "/forward/" + day
   let plan = match result {
     {

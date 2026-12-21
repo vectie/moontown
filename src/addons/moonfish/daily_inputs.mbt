@@ -65,12 +65,18 @@ async fn collect_daily(folder : String, day : String) -> Json {
   if @fs.exists(path) {
     return read_daily(path)
   }
+  if daily_clock().0 != day {
+    return { "status": "missed_window", "day": day }
+  }
   let find = configured("MOONTOWN_MOONFIND_BIN")
   let sources = folder + "/sources"
   daily_dir(sources)
   let missing = []
   let hashes = []
   for period in filing_periods(day) {
+    if daily_clock().0 != day {
+      return { "status": "missed_window", "day": day }
+    }
     if !@fs.readdir(sources).any(s => s.has_prefix(period + "-")) {
       let run = @integration.run(find, ["earnings", sources, period])
       if run.status != 0 {
@@ -83,6 +89,9 @@ async fn collect_daily(folder : String, day : String) -> Json {
       }
     }
     let (hash, records) = bound_period(sources, period)
+    if daily_clock().0 != day {
+      return { "status": "missed_window", "day": day }
+    }
     guard records is { "as_of": String(date), .. } && date == day else {
       fail("Stale filing cache")
     }
@@ -102,6 +111,9 @@ async fn collect_daily(folder : String, day : String) -> Json {
     }
   }
   let headlines : Array[Json] = []
+  if daily_clock().0 != day {
+    return { "status": "missed_window", "day": day }
+  }
   let mut news_hash = ""
   if @fs.exists(news) {
     let raw = @fs.read_file(news).text()

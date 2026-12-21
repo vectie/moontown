@@ -1,4 +1,41 @@
 ///|
+async test "a missed collection does not read today's disclosures into yesterday" {
+  let root = @fs.tmpdir(prefix="midnight")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/sources")
+  persist(root + "/sources/2000-09-30-late.json", "{}")
+  assert_true(
+    collect_daily(root, "2000-12-15") is { "status": "missed_window", .. },
+  )
+  assert_false(@fs.exists(root + "/brief.json"))
+  assert_false(@fs.exists(root + "/paper.job"))
+}
+
+///|
+async test "an observed close survives paper recovery but is never synthesized from it" {
+  let root = @fs.tmpdir(prefix="observed-close")
+  defer @fs.rmdir(root, recursive=true)
+  let day = "2026-12-21"
+  daily_dir(root + "/commons/live")
+  daily_dir(root + "/studies/market")
+  daily_dir(root + "/forward/" + day)
+  persist(root + "/forward/" + day + "/recovery.json", "{}")
+  assert_true(restore_observed_close(root, "2026-12-22") is None)
+  let events : Array[Json] = [{ "cause": "evidence" }]
+  let receipt : Json = { "day": day, "observed": true, "updates": events }
+  persist(root + "/commons/live/close-" + day + ".json", receipt.stringify())
+  let days = Array::make(85, Json::null())
+  let tape : Json = { "day": day, "adjusted": false, "days": days }
+  let path = root + "/studies/market/" + day + ".json"
+  persist(path, tape.stringify())
+  assert_true(restore_observed_close(root, "2026-12-22") is None)
+  persist(path + ".sha", sha(tape.stringify()))
+  assert_true(restore_observed_close(root, day) is None)
+  assert_eq(restore_observed_close(root, "2026-12-22"), Some((day, events)))
+  assert_false(@fs.exists(root + "/nominations"))
+}
+
+///|
 test "only two daily windows with an explicit morning cutoff" {
   assert_eq(window(539), "idle")
   assert_eq(window(540), "freeze")

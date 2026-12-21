@@ -1,0 +1,33 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Use the installed station's own references without loading its launch
+/// agent or exporting the notification destination to the rehearsal.
+async fn main {
+  guard @env.args() is [_, root, day, author] &&
+    @json.parse(@fs.read_file(root + "/explore.json").text())
+    is { "EnvironmentVariables": Object(values), .. } else {
+    fail("Expected station directory, YYYY-MM-DD, resident")
+  }
+  let env : Map[String, String] = Map([])
+  for key, value in values {
+    if value is String(s) &&
+      !(key is ("MOONTOWN_CHANNEL" | "MOONTOWN_NOTICE_BIN")) {
+      env[key] = s
+    }
+  }
+  let status = @process.run(
+    root + "/bin/town",
+    ["moonfish", "station", "rehearse", root, day, author],
+    cwd=root,
+    extra_env=env,
+  )
+  guard status == 0 else { fail("Rehearsal did not finish") }
+}

@@ -388,10 +388,47 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
 }
 
 ///|
+/// A raw tape can already have been observed while the separate paper
+/// ledger needed overnight recovery. Restoring it must never re-run the
+/// close, refresh quotes, or open yesterday's notification window.
+async fn restore_observed_close(
+  root : String,
+  today : String,
+) -> (String, Array[Json])? {
+  let live = root + "/commons/live"
+  let files = @fs.readdir(live).filter(file => {
+    file.has_prefix("close-") &&
+    file.has_suffix(".json") &&
+    file.length() == 21 &&
+    file < "close-" + today + ".json"
+  })
+  files.sort()
+  for file in files.rev_iter() {
+    let day = file[6:16].to_owned()
+    let path = root + "/studies/market/" + day + ".json"
+    if read_daily(live + "/" + file)
+      is { "day": String(d), "observed": true, "updates": Array(events), .. } &&
+      day == d &&
+      @fs.exists(path) &&
+      @fs.exists(path + ".sha") {
+      ignore(study_tape(root, day))
+      return Some((day, events))
+    }
+  }
+  None
+}
+
+///|
 /// Publish a reconciled close once. A restart after midnight can still
 /// study its frozen tape but cannot manufacture a new forward observation.
 async fn refresh_close(h : Habitat, fresh : NominationDay?) -> Unit {
   let (today, minutes) = daily_clock()
+  if h.day == "" &&
+    fresh is None &&
+    restore_observed_close(h.root, today) is Some((last, replies)) {
+    h.day = last
+    h.updates = replies
+  }
   // The close cannot change until the next publication window. Avoid
   // parsing the entire research index while the resident loops are idle.
   if h.day == today {
@@ -511,17 +548,17 @@ async fn live_station(root : String) -> Json {
   let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
     group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
+    // A long literature conversation must not occupy the owner's entire
+    // market window. The nomination uses a separate, frozen one-off packet.
     start_residents(group, i => {
       let who = study_voice(i)
-      let mut s = resume_interrupted(root, read_life(root, who))
       let mut finished = ""
       let mut retry = 0
       while true {
         if fresh.val is Some(close) &&
           close.day != finished &&
           close.day == daily_clock().0 &&
-          minute_now() >= retry &&
-          s.status != "working" {
+          minute_now() >= retry {
           try {
             let result = nomination_result(h, close, i)
             if result is { "status": "budget", .. } {
@@ -546,6 +583,12 @@ async fn live_station(root : String) -> Json {
             }
           }
         }
+        @async.sleep(5000)
+      }
+    })
+    start_residents(group, i => {
+      let mut s = resume_interrupted(root, read_life(root, study_voice(i)))
+      while true {
         s = live_tick(h, i, s)
         @async.sleep(5000)
       }

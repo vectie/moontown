@@ -222,7 +222,7 @@ async fn study_cached_reply(
   base : String,
   task : String,
 ) -> (String, Json) {
-  let retry = base + "-retry"
+  let mut retry = base + "-retry"
   let status = dir +
     "/" +
     base +
@@ -233,6 +233,13 @@ async fn study_cached_reply(
       @fs.exists(status) &&
       read_daily(status) is { "runs": [{ "status": "Failed", .. }], .. }
     ) {
+    // A busy provider did not reject the hypothesis. On the next scheduled
+    // attempt advance past terminal transport failures only, keeping all
+    // older run ids and never replacing an in-flight packet or answer.
+    while transient_study(dir + "/" + retry, task) {
+      let attempt = sha(retry)
+      retry = base + "-retry-" + attempt
+    }
     return (retry, research_reply(dir, retry, task))
   }
   (base, research_reply(dir, base, task)) catch {
@@ -244,4 +251,28 @@ async fn study_cached_reply(
       (retry, research_reply(dir, retry, task))
     }
   }
+}
+
+///|
+fn transient_failure(raw : String) -> Bool {
+  let detail = @json.parse(raw) catch { _ => return false }
+  detail is { "retryable": true, "http_status": 502 | 503 | 504 | 429, .. }
+}
+
+///|
+async fn transient_study(path : String, task : String) -> Bool {
+  let runs = path + "/store/.moonsuite/products/moonclaw/jobs/index/runs.json"
+  @fs.exists(runs) &&
+  !@fs.exists(path + "/answer.json") &&
+  @fs.read_file(path + "/question.txt").text() == task &&
+  read_daily(path + "/packet.json") is { "packet_id": String(id), .. } &&
+  read_daily(runs)
+  is {
+    "runs": [
+      { "id": String(actual), "status": "Failed", "error": String(err), .. },
+    ],
+    ..
+  } &&
+  actual == "run-oneoff-" + id &&
+  transient_failure(err)
 }

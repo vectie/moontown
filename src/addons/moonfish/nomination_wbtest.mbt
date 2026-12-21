@@ -34,6 +34,37 @@ fn sample_nomination() -> Json {
 }
 
 ///|
+async test "reviewed decisions enter a private MoonChat once and never after midnight" {
+  let root = @fs.tmpdir(prefix="nomination-channel")
+  defer @fs.rmdir(root, recursive=true)
+  let sample = sample_nomination()
+  guard sample
+    is { "decision": choice, "review": review, "day": String(day), .. } else {
+    fail("sample")
+  }
+  let close : NominationDay = {
+    day,
+    folder: root,
+    tape: {},
+    peers: {},
+    proof: "",
+    quotes: @async.Mutex(),
+  }
+  let channel = root + "/private"
+  deliver_nomination(close, sample, "2026-12-17", () => channel)
+  assert_true(@bus.timeline(channel).is_empty())
+  daily_dir(root + "/I")
+  persist(root + "/I/review.json", review.stringify())
+  persist(root + "/I/decision.json", choice.stringify())
+  deliver_nomination(close, sample, day, () => channel)
+  deliver_nomination(close, sample, day, () => channel)
+  assert_true(
+    @bus.timeline(channel) is [{ "alert": true, "room": "market", .. }],
+  )
+  assert_eq(read_daily(root + "/I/message.json"), @bus.timeline(channel)[0])
+}
+
+///|
 test "an author can pass and cannot override the score implementation or horizon" {
   assert_true(
     nomination_intent({ "action": "pass", "why": "缺数据" })

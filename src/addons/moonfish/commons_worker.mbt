@@ -263,6 +263,8 @@ async fn open_process(
       }
       persist(dir + "/error-" + attempt.to_string() + ".txt", response)
       if attempt == 1 ||
+        folder.has_prefix("nomination-") ||
+        response.contains("Worker failed:") ||
         action == "match" ||
         reuse ||
         decision is { "version": _, .. } ||

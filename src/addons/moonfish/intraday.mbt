@@ -158,6 +158,8 @@ pub async fn command(args : Array[String]) -> String {
     ["station", "sessions", root] => session_status(root).stringify()
     ["station", "nominations", root] =>
       nomination_status(root, daily_clock().0).stringify()
+    ["station", "rehearse", root, day, who] =>
+      rehearse_nomination(root, day, who).stringify()
     ["station", "factor-focus", root, day] =>
       field_priority(root, day).stringify()
     ["station", "route-preview", root] => preview_routes(root).stringify()

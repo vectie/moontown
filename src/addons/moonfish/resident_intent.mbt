@@ -117,7 +117,7 @@ fn coding_prompt(intent : Json) -> String? {
     report_contract +
     "仅返回 JSON 对象，唯一键 moonbit 为严格符合规格的源码。不要更改样例，不要为样例硬编码。"
   } else {
-    open_methods +
+    formula_contract +
     (if intent is { "amount_unit": "CNY", .. } {
       "成交额 amount 已为元，成交量 v 为股，价格为元。无需缩放。"
     } else {
@@ -148,7 +148,7 @@ async fn implementation_prompt(
     for item in @fs.readdir(dir) {
       let file = dir + "/" + item + "/question.txt"
       if item.has_prefix("implement-") &&
-        !item.has_suffix("-retry") &&
+        !item.contains("-retry") &&
         @fs.exists(file) {
         let original = @fs.read_file(file).text()
         guard item == "implement-" + sha(original) else {
@@ -238,14 +238,15 @@ async fn implement_intent(
     return intent
   }
   let path = dir + "/implement-" + sha(prompt)
-  if terminal_code_failure(path) {
+  if terminal_code_failure(path) && !transient_study(path + "-retry", prompt) {
     raise ImplementationDeclined(
       "两次编码请求均已结束且未返回实现，保留原方案",
     )
   }
   let (_, code) = study_cached_reply(dir, "implement-" + sha(prompt), prompt) catch {
     error if error.to_string().contains("MoonClaw failed study-") => {
-      if terminal_code_failure(path) {
+      if terminal_code_failure(path) &&
+        !transient_study(path + "-retry", prompt) {
         raise ImplementationDeclined(
           "两次编码请求均已结束且未返回实现，保留原方案",
         )
@@ -256,6 +257,9 @@ async fn implement_intent(
   }
   if intent is { "action": "code", .. } && code_refusal(code) is Some(reason) {
     raise ImplementationDeclined(reason)
+  }
+  if intent is { "action": "test", .. } {
+    return compile_intent(dir, intent, code)
   }
   attach_implementation(intent, code) catch {
     _ => raise ImplementationDeclined("编码回复缺少指定的实现字段")

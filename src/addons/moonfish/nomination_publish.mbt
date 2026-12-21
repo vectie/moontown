@@ -79,6 +79,16 @@ fn nomination_notice(result : Json, day : String) -> (String, String)? {
 /// The id follows the frozen trading day and author across process restarts.
 async fn publish_nomination(close : NominationDay, result : Json) -> Unit {
   let today = daily_clock().0
+  deliver_nomination(close, result, today, () => configured("MOONTOWN_CHANNEL"))
+}
+
+///|
+async fn deliver_nomination(
+  close : NominationDay,
+  result : Json,
+  today : String,
+  channel : () -> String raise,
+) -> Unit {
   guard nomination_notice(result, today) is Some((title, body)) &&
     result is { "by": String(who), .. } &&
     today == close.day else {
@@ -87,11 +97,13 @@ async fn publish_nomination(close : NominationDay, result : Json) -> Unit {
   let dir = nomination_home(close.folder, who)
   guard read_daily(dir + "/review.json") is Object(review) &&
     result is { "review": receipt, .. } &&
-    receipt == Json::object(review) else {
+    receipt == Json::object(review) &&
+    result is { "decision": decision, .. } &&
+    read_daily(dir + "/decision.json") == decision else {
     fail("Changed nomination review")
   }
   let message = @bus.publish(
-    configured("MOONTOWN_CHANNEL"),
+    channel(),
     "market",
     "MoonTown",
     "nomination-" + today + "-" + who,
