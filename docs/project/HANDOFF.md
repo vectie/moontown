@@ -1,5 +1,15 @@
 # MoonTown handoff notes
 
+## Local research input and prefix reuse
+
+An archived 65,647-character wake included 40,988 characters under
+`published_methods`. A cache hit on the conversation still requires the
+entire appended message to be processed. Keep full methods in frozen evidence
+and spend the new-input budget on the current question. Upgrade MoonBook's
+`bin/book` before `bin/town` for `wiki recall-notes`. Preserve existing
+`decision.txt` and session requests. On the updated private route, prefix
+selection belongs to the inference service and requires no resident file.
+
 ## 2026-12-21 · Local research cutover
 
 A suspended wake can already have an immutable model, prompt and session.

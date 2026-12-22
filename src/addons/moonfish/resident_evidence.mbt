@@ -1,17 +1,123 @@
 ///|
+/// Give MoonBook only this owner's index at the frozen journal boundary.
+/// open_notes still verifies the original source and receipt before reading.
+async fn question_notes(
+  root : String,
+  dir : String,
+  i : Int32,
+  log : Array[Json],
+  public : Json,
+) -> Array[String] {
+  guard public is { "thread": { "question": String(question), .. }, .. } &&
+    !question.is_blank() else {
+    return open_notes(root, i, log, brief=true)
+  }
+  let who = study_voice(i)
+  let by_id : Map[String, Json] = Map([])
+  let notes : Array[Json] = []
+  for row in log.rev_iter() {
+    guard row
+      is {
+        "by": String(owner),
+        "book": String(id),
+        "public": {
+          "id": String(event),
+          "topic": String(title),
+          "why": String(why),
+          ..
+        },
+        ..
+      } &&
+      owner == who &&
+      !by_id.contains(id) else {
+      continue
+    }
+    // The current result is already available as thread/result.
+    if public
+      is { "thread": { "result": { "id": String(current), .. }, .. }, .. } &&
+      current == event {
+      continue
+    }
+    by_id[id] = row
+    notes.push({ "id": id, "title": title, "text": why })
+  }
+  if notes.is_empty() {
+    return []
+  }
+  let file = dir + "/recall-index.tmp"
+  let request : Json = { "question": question, "notes": notes }
+  @fs.write_file(file, request.stringify(), permission=0o600)
+  defer @fs.remove(file)
+  let ranked : Array[String] = @json.from_json(
+    @integration.run_json(configured("MOONTOWN_MOONBOOK_BIN"), [
+      "wiki", "recall-notes", file,
+    ]),
+  )
+  // The existing reader traverses a chronological journal newest first.
+  let selected = ranked.iter().filter_map(id => by_id.get(id)).to_array()
+  open_notes(root, i, selected.rev(), brief=true)
+}
+
+///|
+/// Approximate the cost of newly appended text, without tokenizing the
+/// transcript or adding an inference request. Never trim a JSON instruction.
+fn research_tokens(text : String) -> Int32 {
+  let mut units = 0
+  for c in text {
+    units += if !c.is_ascii() {
+      3
+    } else if c.is_ascii_alphabetic() || c.is_ascii_digit() {
+      1
+    } else {
+      2
+    }
+  }
+  (units + 2) / 3
+}
+
+///|
+const NEW_INPUT_TARGET : Int32 = 8 * 1024
+
+///|
 /// Reuse the station's visibility-filtered, digest-checked materials. Keep
 /// the current question in view and allow the resident to pick full records.
 /// No filesystem names or tools from other workspaces enter this manifest.
-fn evidence_material(material : Json, pages : Map[String, Json]) -> Json {
+fn evidence_material(
+  material : Json,
+  pages : Map[String, Json],
+  fixed~ : Int32 = 0,
+) -> Json {
   guard material
     is { "shared": Object(shared), "your_recent_pages": Array(notes), .. } else {
     return material
   }
   let brief = shared.copy()
+  let books : Array[Json] = []
   for i, note in notes {
-    pages["book/\{i+1}"] = note
+    let key = "book/\{i+1}"
+    pages[key] = note
+    if note is String(text) {
+      let title = if text.has_prefix("# ") {
+        text
+        .split("\n")
+        .drop(1)
+        .find_first(line => !line.trim().is_empty())
+        .map(line => line.to_owned())
+      } else if (@json.parse(text) catch { _ => Json::null() })
+        is { "topic": String(topic), .. } {
+        Some(topic)
+      } else {
+        None
+      }
+      if title is Some(label) {
+        books.push({ "key": key, "topic": label })
+      }
+    }
   }
-  for section in ["board", "library"] {
+  for
+    section in [
+      "board", "library", "published_methods", "watch_updates_leads_only",
+    ] {
     guard shared.get(section) is Some(Array(items)) else { continue }
     let index : Array[Json] = []
     for i, row in items {
@@ -19,7 +125,10 @@ fn evidence_material(material : Json, pages : Map[String, Json]) -> Json {
       pages[key] = row
       let head : Map[String, Json] = { "key": Json(key) }
       if row is Object(obj) {
-        for field in ["by", "author", "id", "topic", "status", "day", "version"] {
+        for
+          field in [
+            "by", "author", "id", "topic", "status", "day", "version", "query", "parent",
+          ] {
           if obj.get(field) is Some(value) {
             head[field] = value
           }
@@ -31,19 +140,67 @@ fn evidence_material(material : Json, pages : Map[String, Json]) -> Json {
   }
   if shared.get("thread") is Some(Object(thread)) {
     let view = thread.copy()
-    for field in ["inputs", "record", "result", "execution", "review"] {
+    for
+      field in [
+        "inputs", "record", "result", "execution", "review", "delivery", "branch",
+      ] {
       guard thread.get(field) is Some(value) && !(value is Null) else {
         continue
       }
       let key = "thread/" + field
       pages[key] = value
-      view[field] = { "key": key }
+      let head : Map[String, Json] = { "key": Json(key) }
+      if value is Object(row) {
+        for name in ["id", "status", "day", "experiment", "topic"] {
+          if row.get(name) is Some(v) {
+            head[name] = v
+          }
+        }
+      }
+      view[field] = Json::object(head)
     }
     brief["thread"] = Json::object(view)
   }
-  {
+  let summary : Json = {
     "shared": Json::object(brief),
+    "book": books,
     "recent_book_count": notes.length(),
-    "evidence_access": "这是本次可见资料的目录。list_evidence 列出全部键，book/1 是最近的个人笔记。需要核对原始记录、数据或同伴方法时用 read_evidence 按 key 取阅。只根据实际读到的内容做判断。",
+    "evidence_access": "book 按当前问题相关性排列，无问题时按时间倒序。目录不代表结论。按需用 read_evidence 取阅 key 对应的目录或原文，list_evidence 列出未读键。",
   }
+  // Large directories move behind a single read. Each entry keeps the
+  // exact key it already had, including original paper and method indices.
+  let mut cost = fixed + research_tokens(summary.stringify())
+  fn defer_field(
+    view : Map[String, Json],
+    prefix : String,
+    name : String,
+  ) -> Unit {
+    guard cost > NEW_INPUT_TARGET && view.get(name) is Some(value) else {
+      return
+    }
+    let key = prefix + name
+    let pointer : Json = { "key": key }
+    let saved = research_tokens(value.stringify()) -
+      research_tokens(pointer.stringify())
+    if saved > 0 {
+      if !pages.contains(key) {
+        pages[key] = value
+      }
+      view[name] = pointer
+      cost -= saved
+    }
+  }
+  for
+    section in [
+      "historical_inputs", "prospective", "watch_updates_leads_only", "news_leads_only",
+      "published_methods", "interests", "recent_searches", "library", "board", "market",
+    ] {
+    defer_field(brief, "index/", section)
+  }
+  if cost > NEW_INPUT_TARGET && brief.get("thread") is Some(Object(view)) {
+    for field in ["circles", "parked", "result", "delivery", "previous"] {
+      defer_field(view, "thread/", field)
+    }
+  }
+  summary
 }

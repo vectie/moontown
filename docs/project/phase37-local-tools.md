@@ -8,6 +8,21 @@ MoonTown makes a directory from the owner's existing view. Full recent Book page
 
 ## Operating the route
 
+For the updated station, install MoonBook's `cmd/main` as `daily/bin/book`
+before updating Town. For a new local question, the harness passes the
+owner's visible note titles and reasons to `wiki recall-notes` in a temporary
+private file. It resolves up to three ranked references against their original
+Book receipts. With no question it retains the recent-page view. Method
+programs and watch results stay behind `read_evidence`. Large indexes are
+available under `index/` keys. The 8K soft target estimates the new user
+message including instructions. Tool responses, older history, and the
+model's tool schema are separate. A retry uses the frozen packet.
+
+The gateway and worker upgrades enable automatic prefix reuse. Preserve the
+prior conversation and append each new message. A new session process can
+reuse a live worker checkpoint. Changing the initial token sequence or
+restarting the worker can require cold prefill.
+
 1. Build the native MoonGate `cmd/local-gateway`, MoonClaw `cmd/research_session` and MoonTown `src/cmd/main` executables. Keep the live session executable at `daily/bin/session` and the town executable at `daily/bin/town`. Retain the previous binaries and launch configuration for rollback.
 2. On the trusted user host, give the gateway its own loopback port, HTTPS origin, API prefix, deployment ID and the path to a private credential file. The credential stays outside launch arguments, repositories and research folders. Check that `/openclaw/v1/models` has the single intended model and tool support. The ordinary MoonGate listener must be on a different port.
 3. For a fresh install, set `MOONTOWN_LOCAL_GATEWAY` to that loopback URL when running `scripts/daily-paper.mbtx`. An installed station reads `MOONTOWN_TASK_MODELS` from each of its three job environments. Keep the saved JSON and launch agent plists in sync. Pin thinking, emergence and coding to the same model. The local record names the gateway, model, LunaFlux engine, LunaCake cache and disabled fallback. The names describe routing intent. Use deployment logs to confirm actual inference.

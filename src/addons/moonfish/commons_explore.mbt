@@ -569,7 +569,17 @@ async fn open_choose(
   let free = public is { "wake": { "reason": "explore" | "exchange", .. }, .. }
   let session = public is { "thread": _, .. }
   let brief = reading || seeking || free || session
-  let previous = open_notes(root, i, log, brief~)
+  let local_session = session &&
+    @fs.exists(dir + "/roles.json") &&
+    local_only(read_daily(dir + "/roles.json"))
+  let previous = if session && @fs.exists(dir + "/session-request.json") {
+    // The packet already contains its exact evidence snapshot.
+    []
+  } else if local_session {
+    question_notes(root, dir, i, log, public)
+  } else {
+    open_notes(root, i, log, brief~)
+  }
   let material : Json = if brief {
     // Read the author's actual Book. Do not send embedded source, report
     // tables or repeated private history for a source-finding decision.
@@ -621,26 +631,27 @@ async fn open_choose(
       ""
     })
   }
+  let instructions = contract +
+    "\n" +
+    (if session { thread_contract + "\n" } else { "" })
+  let market = if public is { "market": Object(_), .. } {
+    "\n" + field_contract
+  } else {
+    ""
+  }
   let pages : Map[String, Json] = Map([])
-  let summary = if session &&
-    @fs.exists(dir + "/roles.json") &&
-    local_only(read_daily(dir + "/roles.json")) {
-    evidence_material(material, pages)
+  let summary = if local_session {
+    evidence_material(
+      material,
+      pages,
+      fixed=research_tokens(instructions + market),
+    )
   } else {
     material
   }
-  let question = contract +
-    "\n" +
-    (if session { thread_contract + "\n" } else { "" }) +
-    summary.stringify() +
-    (if public is { "market": Object(_), .. } {
-      "\n" + field_contract
-    } else {
-      ""
-    })
   let frozen = dir + "/decision.txt"
   if !@fs.exists(frozen) {
-    persist(frozen, question)
+    persist(frozen, instructions + summary.stringify() + market)
   }
   let task = @fs.read_file(frozen).text()
   let id = "choice-" + study_voice(i) + "-" + sha(task)
