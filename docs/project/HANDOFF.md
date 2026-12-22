@@ -34,6 +34,50 @@ these counters with the leader's `prefix` and `KV` records. The positive
 `user` field measures just the last user segment. A restored row saves
 prefill work, with no implication about provider billing.
 
+For a live rollout, separate three costs that the successful session
+receipts alone cannot explain.
+
+- A client can time out before receiving the first response even when the
+  server later publishes a checkpoint. A retry of the same input may then
+  report more reused tokens than the first attempt. Attribute reuse to the
+  original prefix and account for prefill on abandoned attempts separately.
+- Removing the tool schemas after an unproductive evidence read changes
+  the start of the encoded DeepSeek prompt. One 145,612-token tool follow-up
+  lost its entire prefix that way. Check the schema before blaming expiry.
+- A format repair runs in a separate worker. In particular, a frozen
+  pre-upgrade decision can still generate a large repair. Report this
+  separately from new resident messages and include it in server totals.
+
+### Live sample on 2026-12-22, UTC+8
+
+The two Spark ranks ran LunaFlux `daf0c7b5e` with the dedicated deployment
+prefix and MoonTown `43ace8a7`. No resident was forced awake. Compare
+Unix intervals [1797921000, 1797929537) and [1797929537, 1797934860).
+These are different autonomous workloads, so they measure reuse under
+traffic and do not establish a speedup or isolate the TTL change.
+
+| Completed calls | Before, hits/calls | After, hits/calls | After, cached/input tokens |
+| --- | ---: | ---: | ---: |
+| All resident sessions | 0/23 | 41/51 | 5,405,184/6,481,398 |
+| Follow-ups including tool cycles | 0/10 | 41/42 | 5,405,184/5,620,491 |
+| Cross-wake user follow-ups | 0/10 | 13/13 | 1,638,400/1,678,349 |
+
+All nine residents completed model calls. D, E, F and I contributed the
+13 cross-wake calls. Using their first attempts removes 9,216 rows
+attributable to retries, leaving 1,629,184 reused rows (97.1%). All 17
+new resident prompts fell between 2,549 and 5,622 user tokens, median
+2,854. Four previously frozen prompts also fit. The separate repair of
+an old decision used 25,972 user tokens.
+
+At the cutoff, charge every unmatched leader admission its full uncached
+suffix against the savings. Four attempts without a corresponding session
+receipt cost at most 6,486 + 99,618 + 3,500 + 1,454 rows, the repair
+27,402 and one unfinished request 1,563. That leaves at least 5,265,161
+prompt rows avoided versus processing the 51 completed inputs from
+scratch. This is a prefill estimate, excluding decode and transfer.
+The live window lasted 89 minutes. The 24-hour boundary and extension
+were checked with a simulated clock.
+
 ## 2026-12-21 · Local research cutover
 
 A suspended wake can already have an immutable model, prompt and session.
