@@ -10,6 +10,14 @@ and spend the new-input budget on the current question. Upgrade MoonBook's
 `decision.txt` and session requests. On the updated private route, prefix
 selection belongs to the inference service and requires no resident file.
 
+Measure new user-message tokens separately from the fraction of all prompt
+tokens restored. For cross-wake cache tests, follow each request's `previous`
+link and replay the original time gaps as well as back-to-back requests.
+In a nine-resident sample, 17 of 26 linked requests started over an hour
+apart. LunaFlux expires checkpoints an hour after publication or extension.
+Tool rounds can extend a checkpoint mid-wake, so file timestamps give a
+timing scenario only. Confirm live reuse with the service's `cached_tokens`.
+
 ## 2026-12-21 · Local research cutover
 
 A suspended wake can already have an immutable model, prompt and session.
