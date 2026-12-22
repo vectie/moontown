@@ -1,4 +1,28 @@
 ///|
+test "repair keeps the decision and visible parent without a second evidence upload" {
+  let large = "未读原文".repeat(9000)
+  let public : Json = {
+    "wake": { "reason": "read" },
+    "board": [{ "id": "visible", "record": large }],
+    "library": [{ "id": "other", "code": large }],
+  }
+  let proposal : Json = { "parent": "visible", "why": "retain reasoning" }
+  let repair = repair_intent_prompt(proposal, public, "original contract")
+  assert_true(repair.contains("original contract"))
+  assert_true(repair.contains("retain reasoning"))
+  assert_true(repair.contains("\"visible_parent\":\"visible\""))
+  assert_false(repair.contains("未读原文"))
+  let hidden = repair_intent_prompt({ "parent": "unknown" }, public, large)
+  assert_true(hidden.contains("\"visible_parent\":\"\""))
+  for value in [proposal, Json::null(), { "why": large }] {
+    assert_true(
+      research_tokens(repair_intent_prompt(value, public, large)) <=
+      NEW_INPUT_TARGET,
+    )
+  }
+}
+
+///|
 async test "all local reopens an interrupted cloud wake without rewriting it or charging another decision" {
   let root = @fs.tmpdir(prefix="local-wake")
   defer @fs.rmdir(root, recursive=true)

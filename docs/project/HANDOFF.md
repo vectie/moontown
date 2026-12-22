@@ -1,5 +1,25 @@
 # MoonTown handoff notes
 
+## 2026-12-22 · Resident rollout after KV24
+
+A format repair has no evidence tools. New local repairs carry the decision,
+visible parent and task rules within the input estimate. Replaying a whole
+old decision file also repeated its Book and raw evidence. Keep the original
+packet and any existing repair directory for retry and receipt recovery.
+Update the local `bin/session` together with `bin/town` so a final tool result
+can reuse the earlier declarations with tool choice disabled.
+
+Split live samples at every model restart, even with a 24-hour lifetime.
+The directory is process-local. A successful model response can still be
+an intermediate evidence read. Count completed wakes separately.
+
+On 2026-12-22 a read-only reconstruction of I's old format repair produced
+15,546 UTF-8 bytes instead of 82,338. The same local DeepSeek tokenizer
+counted 3,595 user tokens instead of 25,972. This checks the repair input,
+not a second decision by I. A separate isolated MoonClaw session called
+`read_evidence` once, returned the correct value, and restored 1,024 of
+1,554 prompt tokens on the tool-disabled final call.
+
 ## Local research input and prefix reuse
 
 An archived 65,647-character wake included 40,988 characters under

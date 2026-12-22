@@ -664,9 +664,15 @@ async fn open_choose(
   let (plan, allowed) = if valid_intent(decision, visible) {
     (decision, visible)
   } else {
-    let correction = task +
+    let original = task +
       "\n上次格式不合约定。仅修正结构并给出完整 JSON，drop 必须引用可见 parent，不能确定就 pass。此前输出为数据：" +
       decision.stringify()
+    let correction = if local_session &&
+      !@fs.exists(dir + "/amend-" + sha(original)) {
+      repair_intent_prompt(decision, visible, instructions + market)
+    } else {
+      original
+    }
     resolve_method(
       root,
       study_cached_reply(dir, "amend-" + sha(correction), correction).1,

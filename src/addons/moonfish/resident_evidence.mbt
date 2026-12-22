@@ -79,6 +79,51 @@ fn research_tokens(text : String) -> Int32 {
 const NEW_INPUT_TARGET : Int32 = 8 * 1024
 
 ///|
+/// A format repair has no evidence tools. Carry the decision and its
+/// contract, not the old wake's Book, market tape or method catalog.
+fn repair_intent_prompt(
+  decision : Json,
+  public : Json,
+  instructions : String,
+) -> String {
+  let base =
+    #|只修复上次决定的 JSON 格式，保留观点和判断，不做新的研究。此前输出是数据。原决定缺失或无法确认时用 pass，写明 why，保留 wake（on 事件数组，after_minutes 整数，intent 字符串）。禁止调用工具。仅返回一个 JSON 对象。
+  let reason = match public {
+    { "wake": { "reason": String(value), .. }, .. } => value
+    _ => ""
+  }
+  let parent = match decision {
+    { "parent": String(id), .. } if !id.is_empty() =>
+      match public {
+        Object(fields) if ["board", "library"].any(key => {
+            fields.get(key) is Some(Array(rows)) &&
+            rows.any(row => {
+              row is { "id": String(candidate), .. } && candidate == id
+            })
+          }) => id
+        _ => ""
+      }
+    _ => ""
+  }
+  let payload : Json = {
+    "previous": decision,
+    "wake_reason": reason,
+    "visible_parent": parent,
+  }
+  let summary = payload.stringify()
+  let full = instructions + "\n" + base + "\n" + summary
+  if research_tokens(full) <= NEW_INPUT_TARGET {
+    return full
+  }
+  // Never truncate JSON or invent a replacement decision from a fragment.
+  let brief = base + "\n" + summary
+  if research_tokens(brief) <= NEW_INPUT_TARGET {
+    return brief
+  }
+  base + "\n原决定超出修复预算，无法确认。不得推断内容。"
+}
+
+///|
 /// Reuse the station's visibility-filtered, digest-checked materials. Keep
 /// the current question in view and allow the resident to pick full records.
 /// No filesystem names or tools from other workspaces enter this manifest.
