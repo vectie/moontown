@@ -14,9 +14,16 @@ Measure new user-message tokens separately from the fraction of all prompt
 tokens restored. For cross-wake cache tests, follow each request's `previous`
 link and replay the original time gaps as well as back-to-back requests.
 In a nine-resident sample, 17 of 26 linked requests started over an hour
-apart. LunaFlux expires checkpoints an hour after publication or extension.
+apart. The old one-hour expiry missed most of these opportunities. The
+updated server keeps checkpoints for 24 hours after publication or extension,
+subject to the same per-rank disk budget and LRU eviction.
 Tool rounds can extend a checkpoint mid-wake, so file timestamps give a
 timing scenario only. Confirm live reuse with the service's `cached_tokens`.
+
+After a model rollout, a blocked MoonClaw request can still be a transient
+relay failure. On station restart, retry only against its original decision
+and packet, before any reply, author decision, intent or lifecycle receipt.
+Do not rewrite old packets to make them pass the current input budget.
 
 ## 2026-12-21 · Local research cutover
 

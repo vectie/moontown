@@ -427,13 +427,19 @@ async fn completed_study(job : String) -> Bool {
 }
 
 ///|
-/// The previous session client timed out even while MoonGate was streaming.
-/// The previous Book client used a global search to confirm one retained file.
-/// Only resume those legacy failures at their original durable checkpoint.
+/// Resume a transient relay failure at the frozen request after a restart.
+/// A saved response, decision or publication takes precedence over a retry.
 async fn resume_interrupted(root : String, s : Life) -> Life {
   guard s.status == "blocked" && !s.folder.is_empty() else { return s }
-  let interrupted = s.issue.contains("session-request.json") &&
-    s.issue.trim().has_suffix("openai.HttpError.HttpError")
+  let issue = s.issue.trim()
+  let interrupted = issue.contains("session-request.json") &&
+    (
+      issue.has_suffix("openai.HttpError.HttpError") ||
+      (
+        issue.contains("MoonGate research HTTP ") &&
+        issue.has_suffix("(transient_http)")
+      )
+    )
   let readback = s.issue.trim().has_suffix("MoonBook readback failed")
   guard interrupted || readback else { return s }
   let dir = root + "/commons/" + s.folder

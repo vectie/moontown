@@ -303,6 +303,16 @@ async test "legacy interruptions keep the original question, execution and reser
   persist(dir + "/context.json", "{}")
   assert_eq(resume_interrupted(root, s).status, "blocked")
   persist(dir + "/decision.txt", "Q")
+  let transient = {
+    ..s,
+    issue: "session-request.json\nMoonGate research HTTP 502 (transient_http)\n",
+  }
+  let denied = {
+    ..s,
+    issue: "session-request.json\nMoonGate research HTTP 401 (permanent_http)",
+  }
+  assert_eq(resume_interrupted(root, transient).status, "working")
+  assert_eq(resume_interrupted(root, denied).status, "blocked")
   let resumed = resume_interrupted(root, s)
   assert_eq(resumed.status, "working")
   assert_eq(resumed.folder, job.folder)
@@ -311,6 +321,7 @@ async test "legacy interruptions keep the original question, execution and reser
   assert_false(charge_decision(h, "other"))
   persist(dir + "/A.json", "{}")
   assert_eq(resume_interrupted(root, s).status, "blocked")
+  assert_eq(resume_interrupted(root, transient).status, "blocked")
   let book = { ..s, issue: "FAILED: MoonBook readback failed", }
   persist(dir + "/A/evidence.json", "{}")
   assert_eq(resume_interrupted(root, book).status, "blocked")
