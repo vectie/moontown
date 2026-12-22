@@ -41,6 +41,42 @@ test "snapshot tools receive only the supplied view and hide full bodies until s
 }
 
 ///|
+test "large method indexes are deferred without losing the question or full methods" {
+  let pages = Map([])
+  let methods : Array[Json] = Array::makei(100, i => {
+    "id": i,
+    "topic": Array::make(100, "变量").join(""),
+    "program": "formula",
+  })
+  let material : Json = {
+    "shared": { "published_methods": methods, "thread": { "question": "why?" } },
+    "your_recent_pages": [],
+  }
+  let fixed = 3000
+  let view = evidence_material(material, pages, fixed~)
+  assert_true(fixed + research_tokens(view.stringify()) <= NEW_INPUT_TARGET)
+  assert_true(
+    view
+    is {
+      "shared": {
+        "published_methods": { "key": "index/published_methods", .. },
+        "thread": { "question": "why?", .. },
+        ..
+      },
+      ..
+    },
+  )
+  guard pages["index/published_methods"] is Array(index) else {
+    fail("missing index")
+  }
+  assert_eq(index.length(), methods.length())
+  for i, entry in index {
+    guard entry is { "key": String(key), .. } else { fail("missing key") }
+    assert_eq(pages[key], methods[i])
+  }
+}
+
+///|
 test "a model call awaiting a tool result is not a finished exchange" {
   let events : Array[Json] = [
     { "desc": { "msg": "UserMessage" } },
