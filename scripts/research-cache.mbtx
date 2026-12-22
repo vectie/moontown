@@ -1,0 +1,148 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+/// Read committed MoonClaw usage since a worker restart. Never output
+/// transcripts, credentials, file paths or event identifiers.
+struct Counts {
+  mut requests : Int32
+  mut hits : Int32
+  mut prompt : Int64
+  mut cached : Int64
+}
+
+///|
+fn Counts::empty() -> Counts {
+  { requests: 0, hits: 0, prompt: 0L, cached: 0L, }
+}
+
+///|
+fn Counts::add(self : Counts, prompt : Int64, cached : Int64) -> Unit {
+  self.requests += 1
+  if cached > 0L {
+    self.hits += 1
+  }
+  self.prompt += prompt
+  self.cached += cached
+}
+
+///|
+fn Counts::report(self : Counts) -> Json {
+  {
+    "requests": self.requests,
+    "hits": self.hits,
+    "prompt_tokens": self.prompt.to_double(),
+    "cached_tokens": self.cached.to_double(),
+    "uncached_tokens": (self.prompt - self.cached).to_double(),
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, root, seconds, .. rest] && rest.length() <= 1 else {
+    fail(
+      "Expected station root, start and optional exclusive end in Unix seconds",
+    )
+  }
+  let start = @string.parse_int64(seconds)
+  let end = if rest is [until] {
+    @string.parse_int64(until)
+  } else {
+    @env.now().reinterpret_as_int64() / 1000L + 1L
+  }
+  guard end > start else { fail("Invalid measurement interval") }
+  let sessions = root + "/commons/sessions"
+  let all = Counts::empty()
+  let followups = Counts::empty()
+  let user_followups = Counts::empty()
+  let owners : Map[String, Json] = Map([])
+  let mut unavailable = 0
+  for owner in @fs.readdir(sessions, sort=true) {
+    let dir = sessions +
+      "/" +
+      owner +
+      "/.moonsuite/products/moonclaw/conversations"
+    if !@fs.exists(dir) {
+      continue
+    }
+    let counts = Counts::empty()
+    let seen : Set[String] = Set([])
+    for file in @fs.readdir(dir) {
+      let path = dir + "/" + file
+      guard file.has_suffix(".json") && @fs.mtime(path).0 >= start else {
+        continue
+      }
+      guard @json.parse(@fs.read_file(path).text())
+        is { "events": Array(events), .. } else {
+        fail("Missing conversation events")
+      }
+      let mut previous = false
+      let mut user = false
+      for event in events {
+        if event is { "desc": { "msg": "UserMessage", .. }, .. } {
+          user = true
+          continue
+        }
+        guard event
+          is {
+            "id": String(id),
+            "created": Number(stamp, ..),
+            "desc": { "msg": "AssistantMessage", .. } as message,
+            ..
+          } else {
+          continue
+        }
+        let from_user = user
+        user = false
+        let at = stamp.to_int64() / 1000L
+        guard at >= start && at < end else { continue }
+        // Forks copy earlier events. Count an inherited response only once,
+        // but keep it as history when classifying the next turn.
+        let follow = previous
+        previous = true
+        if seen.contains(id) {
+          continue
+        }
+        seen.insert(id)
+        guard message
+          is {
+            "usage": {
+              "prompt_tokens": Number(p, ..),
+              "prompt_tokens_details": { "cached_tokens": Number(c, ..), .. },
+              ..
+            },
+            ..
+          } &&
+          p > 0 &&
+          c >= 0 &&
+          c <= p else {
+          unavailable += 1
+          continue
+        }
+        counts.add(p.to_int64(), c.to_int64())
+        all.add(p.to_int64(), c.to_int64())
+        if follow {
+          followups.add(p.to_int64(), c.to_int64())
+          if from_user {
+            user_followups.add(p.to_int64(), c.to_int64())
+          }
+        }
+      }
+    }
+    owners[owner] = counts.report()
+  }
+  let summary : Json = {
+    "all": all.report(),
+    "followups": followups.report(),
+    "user_followups": user_followups.report(),
+    "missing_usage": unavailable,
+    "residents": Json::object(owners),
+  }
+  println(summary.stringify())
+}

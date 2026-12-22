@@ -25,6 +25,15 @@ relay failure. On station restart, retry only against its original decision
 and packet, before any reply, author decision, intent or lifecycle receipt.
 Do not rewrite old packets to make them pass the current input budget.
 
+Run `moon run scripts/research-cache.mbtx -- ROOT START [END]` with the
+station directory and Unix seconds. Use the rollout time as START. The
+exclusive END is optional. The report counts completed session events once
+per owner, including zero-hit requests. Follow-ups have a previous reply in
+the measured history. User follow-ups exclude tool continuations. Compare
+these counters with the leader's `prefix` and `KV` records. The positive
+`user` field measures just the last user segment. A restored row saves
+prefill work, with no implication about provider billing.
+
 ## 2026-12-21 · Local research cutover
 
 A suspended wake can already have an immutable model, prompt and session.
