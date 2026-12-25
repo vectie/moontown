@@ -680,7 +680,9 @@ async fn open_choose(
     }
     resolve_method(
       root,
-      study_cached_reply(dir, "amend-" + sha(correction), correction).1,
+      author_specification(
+        study_cached_reply(dir, "amend-" + sha(correction), correction).1,
+      ),
       public,
       log,
     )

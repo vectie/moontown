@@ -191,3 +191,60 @@ test "pre-signal balance and benchmark returns cannot be confused with forward e
   assert_false(view.stringify().contains("-2.16"))
   assert_eq(receipt.stringify(), original)
 }
+
+///|
+async test "a test with a draft resumes under the same id and requires independent implementation" {
+  let root = @fs.tmpdir(prefix="dual-proposal")
+  defer @fs.rmdir(root, recursive=true)
+  let state = {
+    ..pending_question(),
+    status: "blocked",
+    issue: "Invalid open proposal A",
+    failures: 3,
+  }
+  let dir = root + "/commons/" + state.folder
+  daily_dir(dir)
+  let inputs : Json = { "board": [{ "id": "original" }], "market": {} }
+  let raw : Json = {
+    "action": "test",
+    "implementation": "compare the groups",
+    "program": [["untrusted"]],
+    "cross": [],
+    "topic": "q",
+    "why": "evidence",
+    "refute": "condition",
+    "need": "input",
+    "parent": "original",
+    "schedule": { "every": 2, "minimum": 30, "basis": "scheduled" },
+    "history": 6,
+    "h": 2,
+    "wake": { "on": ["result"], "after_minutes": 0, "intent": "review" },
+  }
+  let proposal = author_specification(raw)
+  assert_false(valid_intent(raw, inputs))
+  assert_true(valid_intent(proposal, inputs))
+  assert_false(proposal is { "program": _, .. })
+  assert_false(proposal is { "cross": _, .. })
+  assert_true(
+    proposal
+    is {
+      "implementation": "compare the groups",
+      "schedule": { "minimum": 30, .. },
+      ..
+    },
+  )
+  assert_true(coding_prompt(proposal) is Some(_))
+  assert_false(valid_open_proposal(proposal, inputs))
+  let bare : Json = { "action": "test", "program": [["draft"]], "cross": [] }
+  assert_eq(author_specification(bare), bare)
+  persist(dir + "/context.json", inputs.stringify())
+  persist(
+    dir + "/session-reply.json",
+    ({ "text": raw.stringify() } : Json).stringify(),
+  )
+  let resumed = resume_decline(root, state)
+  assert_eq(resumed.status, "working")
+  assert_eq(resumed.folder, state.folder)
+  persist(dir + "/intent.json", proposal.stringify())
+  assert_eq(resume_decline(root, state).status, "blocked")
+}

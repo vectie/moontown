@@ -525,6 +525,14 @@ async fn resume_decline(
     let decision = @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
       _ => Json::null()
     }
+    // A saved draft may contain its author's executable sketch alongside
+    // a complete specification. Resume only the original, unstarted job.
+    let proposal = author_specification(decision)
+    if proposal != decision &&
+      valid_intent(proposal, inputs) &&
+      state.issue.contains("Invalid open proposal") {
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
     // Older shelves hid the program along with a rejected conclusion.
     // Only resume an unstarted, now-resolvable citation at the original
     // log boundary. The actual session receipt is verified in open_choose.

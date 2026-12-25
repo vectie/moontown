@@ -1,5 +1,14 @@
 # MoonTown handoff notes
 
+## 2026-12-25 · Independent implementation of a saved test
+
+A resident may send both a complete implementation specification and
+executable fields in one proposal. Repeating the same format repair can
+retire an otherwise useful experiment. Keep the original reply intact.
+Validate the specification without the executable fields, send it to the
+independent coder, and resume an unstarted job under its original ID.
+Do not rewrite a frozen schedule, reviewed output, or registered tool.
+
 ## 2026-12-25 · Forward return versus historical balance
 
 A real reply quoted the cohort's past five-session change as its subsequent

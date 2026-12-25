@@ -295,6 +295,21 @@ async fn terminal_code_failure(path : String) -> Bool {
 /// Keep it as an untrusted proposal for the separate coder. It cannot cross
 /// the ordinary intent, fixtures, compilation or replay gates as executable code.
 fn author_specification(raw : Json) -> Json {
+  // Some authors return both the requested prose and a draft program.
+  // Only the independent coder can supply executable fields. Do not
+  // promote an implementation-only response or alter a registered tool.
+  if raw is Object(fields) &&
+    raw is { "action": "test" | "code", "implementation": String(spec), .. } &&
+    !spec.is_blank() &&
+    !(raw is { "reuse": true, .. }) &&
+    !fields.contains("version") &&
+    ["program", "cross", "moonbit"].any(key => fields.contains(key)) {
+    let plan = fields.copy()
+    for key in ["program", "cross", "moonbit"] {
+      plan.remove(key)
+    }
+    return Json::object(plan)
+  }
   guard raw is Object(fields) &&
     raw is { "action": "code", "moonbit": String(src), .. } &&
     !fields.contains("implementation") &&
