@@ -1,5 +1,12 @@
 # MoonTown handoff notes
 
+## 2026-12-25 · [Harness evaluation](harness-20261225/README.md)
+
+Count unique tasks due in the observation window when reporting end-to-end
+success. Merge retries under the original task and report human intervention
+separately. Gateway responses and matching replay receipts use different
+denominators. A completed experiment can legitimately reject its hypothesis.
+
 ## 2026-12-25 · Independent implementation of a saved test
 
 A resident may send both a complete implementation specification and

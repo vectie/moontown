@@ -5,6 +5,8 @@ packages and should not live in the repository root.
 
 Root policy:
 
+- See the [MoonSuite harness survey](harness-20261225/README.md) for the
+  research architecture, evaluation boundaries and evidence behind each answer.
 - Keep the current feature, entry, maturity, and UI consolidation audit in
   [MoonTown feature audit](feature-audit-2026-10-26/README.md), with six
   evidence-linked chain inventories and explicit live/demo/unfinished boundaries.

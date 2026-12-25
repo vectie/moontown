@@ -1,0 +1,775 @@
+{
+  "title": "Agent 构建与治理",
+  "edition": "MoonSuite Harness",
+  "date": "2026-12-25",
+  "scope": "按 MoonSuite 自研框架回答，以 MoonTown 九位居民的真实研究记录为例。当前模型按本次常驻任务填写，历史配置和可选能力单列。痛点与优先级是根据记录给出的建议。",
+  "transcription": "第 1–6 题未提供，第 7 题只有题干。第 8–22 题保留完整题干和 120 个选项，已合并跨页重复内容，整理换行、空格和标点。各题选项从 1 起编号。",
+  "case": "研究者 H 收到旧实验的结果后，自己提出改用收盘突破位置排序。独立编码后，MoonProj 调度 MoonFish 回放与复核，两份结果一致。新方法在两个历史区间都落后于对照池。这次完成了实验，替代假设仍未获支持。",
+  "visibleOptions": 120,
+  "questions": [
+    {
+      "number": 7,
+      "question": "您目前的 AI Agent 开发状态是？",
+      "type": "单选",
+      "options": [],
+      "title": "开发阶段",
+      "recommended": null,
+      "answer": "已在内部真实业务中常驻运行，持续迭代。",
+      "reason": "九位研究 Agent 用真实行情工作。研究者 H 收到旧实验的结果，提出替代方法，交给独立编码环节，再由 MoonProj 调度 MoonFish 回放与复核。",
+      "boundary": "若表单有“内部上线”或“生产试运行”，可选最接近的一项。原选项缺失，无法提供序号。历史回放也不能证明投资有效。",
+      "refs": [
+        "example",
+        "close"
+      ]
+    },
+    {
+      "number": 8,
+      "question": "您 LLM/Agent 落地的主要业务场景属于哪类？",
+      "type": "可多选",
+      "options": [
+        "员工效能提升（如：会议纪要、代码辅助、文档起草、数据报表生成）",
+        "客户互动重塑（如：智能客服、个性化推荐、情感陪护、多语言翻译）",
+        "核心业务流重构（如：合同审查、供应链决策、财务自动化、RPA 增强）",
+        "创新与科研（如：药物研发、新材料发现、复杂逻辑推理、创意内容生成）",
+        "代码开发与工程自动化（如：代码生成、Code Review、自动化测试、CI/CD 增强）",
+        "数据分析与决策支持（如：BI 报表自动化、数据探索、异常检测）",
+        "其他"
+      ],
+      "title": "落地场景",
+      "recommended": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "answer": "员工效能、科研探索、工程自动化、分析决策。",
+      "reason": "MoonDesk 的 Wiki 和 Code 入口可用于查资料、写代码。研究者通过 MoonFind 找论文，提出假设，再把方法编译、复算并解释差异。",
+      "boundary": "若只统计九人研究站，核心是第 4、5、6 项。现有证据不足以宣称已接管客户服务或生产交易流程。",
+      "refs": [
+        "design",
+        "wiki",
+        "example"
+      ]
+    },
+    {
+      "number": 9,
+      "question": "您目前是如何使用 Agent 完成工作的？",
+      "type": "可多选",
+      "options": [
+        "在对话中逐步指挥 Agent 完成任务",
+        "交代目标后，Agent 可以独立在后台执行",
+        "通过定时任务自动运行 Agent",
+        "通过消息、工单、告警、GitHub 事件触发 Agent",
+        "Agent 可以跨会话、跨天持续推进同一任务",
+        "Agent 可以自主委派子 Agent 完成部分工作",
+        "暂未实际使用"
+      ],
+      "title": "工作方式",
+      "recommended": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "answer": "对话、后台、定时、事件、跨天续接和子任务委派。",
+      "reason": "MoonDesk 支持对话，MoonClaw 可在后台续接。居民可订阅回复、收盘、新工具及实验回执，也能自行设置下次醒来的时间。MoonCode 有 spawn_workers 与 wait_workers，先记录父子关系再启动子任务。",
+      "boundary": "第 4 项以消息和回执为例。第 6 项属于 MoonCode 的可用能力。九位研究者是独立同伴，本次没有把九人并发计作动态委派。",
+      "refs": [
+        "design",
+        "wake",
+        "town",
+        "delegation"
+      ]
+    },
+    {
+      "number": 10,
+      "question": "您开发 AI Agent 主要使用的编排框架/平台？",
+      "type": "可多选",
+      "options": [
+        "AgentScope Java/Python",
+        "Spring AI / Spring AI Alibaba",
+        "LangChain / LangGraph",
+        "Dify",
+        "阿里云百炼",
+        "OpenAI Agents SDK",
+        "Claude Agents SDK",
+        "Claude Code",
+        "Codex",
+        "PI",
+        "Qoder",
+        "Google Antigravity",
+        "OpenCode",
+        "DeepSeek Harness",
+        "OpenClaw",
+        "Hermes Agent",
+        "千问办公（QwenWork）",
+        "WorkBuddy",
+        "豆包工作",
+        "自研框架",
+        "其他"
+      ],
+      "title": "编排框架",
+      "recommended": [
+        20
+      ],
+      "answer": "自研框架。",
+      "reason": "MoonClaw 管会话、工具与恢复，MoonTown 管长期研究，MoonBook 管记忆，MoonProj 监督执行。MoonDesk 的设计资料把 DeepSeek Harness（DSH）、Pi 等列作对照。",
+      "boundary": "DeepSeek 是当前研究所用的模型。DSH 与 Codex 曾用于对照或开发，编排和会话恢复由自研组件承担。",
+      "refs": [
+        "design",
+        "dsh",
+        "spawn",
+        "gate"
+      ]
+    },
+    {
+      "number": 11,
+      "question": "您当前的 Agent 架构模式更接近以下哪种？",
+      "type": "单选",
+      "options": [
+        "单 Agent 架构（Function Calling/ReAct，单一模型完成任务）",
+        "多 Agent 协作 - 单体架构（多 Agent 在同一进程/应用内通过代码逻辑交互）",
+        "多 Agent 协作 - 分布式架构（Agent 作为独立微服务部署，通过 RPC/HTTP 跨进程通信）",
+        "层级化/混合架构（类似于 Manager-Worker 模式，存在调度层与执行层）",
+        "Agent + 人类协作架构（Human-in-the-Loop）",
+        "Agentic RAG 架构",
+        "其他"
+      ],
+      "title": "架构模式",
+      "recommended": [
+        4
+      ],
+      "answer": "层级化/混合架构，最接近其中的“混合”。",
+      "reason": "研究者自己决定做什么、何时追问或退出。Mayor 观察公开关系，有限延后重复自触发。承诺验证的任务交给 MoonProj 监督，由 MoonFish 计算。人可在需要授权的操作上介入。",
+      "boundary": "在研究站进程内，每位居民独立运行一个异步任务。跨产品的执行、复核与人工审批共同构成混合架构。",
+      "refs": [
+        "spawn",
+        "mayor",
+        "review",
+        "approval"
+      ]
+    },
+    {
+      "number": 12,
+      "question": "关于 Agent 之间的通信与互操作协议，您的现状是？",
+      "type": "单选",
+      "options": [
+        "仅使用框架内部定义的通信机制",
+        "关注并计划使用 MCP（Model Context Protocol）",
+        "已经落地了公司内部私有的 MCP Server / Registry",
+        "正在尝试 Google A2A 或其他标准化 Agent 协议",
+        "OpenAPI / REST 作为 Agent 工具接口标准",
+        "完全自研通信协议",
+        "尚未关注/无相关需求"
+      ],
+      "title": "通信与互操作",
+      "recommended": [
+        3
+      ],
+      "answer": "已落地内部私有 MCP Server。",
+      "reason": "本次用已安装的 MoonFish 在隔离空目录启动 moonfish-research。initialize 成功，tools/list 返回 research_search、research_source、research_verify，调用 research_search 成功，空库返回 0 条。",
+      "boundary": "MCP 负责发现、查看与核对工具。居民之间另用公开记录、回复和回执。这里验证的是本地私有服务，未确认公司级集中注册中心或所有 Agent 都经 MCP 通信。",
+      "refs": [
+        "mcp",
+        "cli",
+        "clawmcp",
+        "town"
+      ]
+    },
+    {
+      "number": 13,
+      "question": "在“记忆（Memory）”与上下文管理方面，您最大的痛点是？",
+      "type": "可多选",
+      "options": [
+        "长期记忆检索不准：向量检索的相关性低，经常召回无效信息。",
+        "记忆更新与遗忘：难以自动更新过时信息，或区分短期与长期记忆的边界。",
+        "上下文窗口限制：长对话导致 Token 溢出，压缩或总结丢失关键细节。",
+        "个性化记忆：难以跨会话构建精准的用户画像（User Profile）。",
+        "多模态上下文管理：图片、音频、视频等非文本信息的上下文维护",
+        "没有痛点/使用基础的对话历史即可。"
+      ],
+      "title": "记忆与上下文",
+      "recommended": [
+        2,
+        3
+      ],
+      "answer": "记忆更新与遗忘、长上下文取舍。",
+      "reason": "E 的两次迟到回执曾引用另一个实验的样本。C 的当次消息只有 2,807 token，连同历史实际送入 213,934 token。现在按作者和实验找原问题，MoonBook 排除已展示的笔记，MoonClaw 在发送前收拢历史。",
+      "boundary": "保留完整记录，按当前问题取必要证据。第 3 项指长上下文压力，本例并未证实硬性溢出。没有证据把串题归因于向量检索。",
+      "refs": [
+        "late",
+        "live",
+        "session",
+        "notes",
+        "prompt"
+      ]
+    },
+    {
+      "number": 14,
+      "question": "在工具调用（Tool Use）与规划方面，您面临的挑战？",
+      "type": "可多选",
+      "options": [
+        "幻觉调用：模型捏造参数或调用不存在的工具。",
+        "选择困难：工具数量过多时，模型无法精准选择最合适的工具。",
+        "参数对齐：复杂结构化参数（JSON Schema）生成错误率高。",
+        "缺乏安全围栏：担心 Agent 执行高风险操作（如删除数据、转账）。",
+        "多步规划失败：Agent 在复杂任务中容易在中间步骤偏离目标或陷入死循环",
+        "浏览器/桌面操控不稳定：Computer Use 类 Agent 的 UI 操作可靠性低"
+      ],
+      "title": "工具调用与规划",
+      "recommended": [
+        5
+      ],
+      "answer": "多步规划偏航和重复执行。",
+      "reason": "G 一次会话读了 38 次，只有 4 份不同正文。H 已写清算法，却同时带了草稿，旧系统对同一结果连续校验失败三次。修正后保留原提案，取出规格，交给独立编码步骤继续。",
+      "boundary": "每次重试都应有新证据或明确修正。按范围核对工具参数值得做，但这两例不足以说明通用 JSON Schema 出错率高。",
+      "refs": [
+        "close",
+        "example",
+        "prompt"
+      ]
+    },
+    {
+      "number": 15,
+      "question": "您的 Agent 在生产环境中，端到端任务完成的成功率大致是？",
+      "type": "单选",
+      "options": [
+        "90%（高度可靠）",
+        "70-90%（基本可用，但需人工兜底）",
+        "50-70%（频繁需要人工干预）",
+        "<50%（仍在调试/POC阶段）",
+        "尚未量化/没有度量"
+      ],
+      "title": "端到端成功率",
+      "recommended": [
+        5
+      ],
+      "answer": "尚未量化统一的生产端到端成功率。",
+      "reason": "升级后首 42 次网关请求全部返回 200。另有 37 对到期信号的执行和复核摘要一致，其中 35 项有有效观测，2 项缺测。两组都没有统计用户委托的完整任务，无法据此推算端到端成功率。",
+      "boundary": "建议按任务类型分别算。在同一观察窗内，用按期满足预定验收条件的唯一任务数，除以全部到期的唯一任务数。重试合并，人工兜底另列。符合约定的否定结论可算完成。",
+      "refs": [
+        "calls",
+        "late",
+        "close"
+      ]
+    },
+    {
+      "number": 16,
+      "question": "针对 Agent 应用的评估（Evaluation），您主要采用什么方式？",
+      "type": "可多选",
+      "options": [
+        "人工抽检：依赖业务专家或测试人员肉眼看。",
+        "LLM-as-a-Judge：使用更强的模型（如 GPT-4）对结果打分。",
+        "基于规则/代码：检查输出格式、关键词匹配、代码可执行性。",
+        "线上 A/B 测试：直接根据用户反馈（点赞/点踩）评估。",
+        "在上线之前，基于自定义的数据集进行离线评估",
+        "基于 Trace/Trajectory 的自动化评估",
+        "Agent Benchmark（如 SWE-bench、GAIA、AgentBench）",
+        "目前缺乏有效的评估体系"
+      ],
+      "title": "评估方式",
+      "recommended": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "answer": "人工抽检、规则与代码、自建离线集、轨迹自动评估。",
+      "reason": "人工对照回答与行情回执时，发现 B 把信号前的涨幅误认成信号后的表现。MoonProj 校验输入输出摘要。MoonClaw 用成对匿名记录自动比较任务验收、重试、缓存与耗时。",
+      "boundary": "第 6 项限于已有记录的离线回放和自动检查。现有证据没有覆盖全部线上轨迹，也没有证明更强模型打分或线上用户 A/B 是主要评估方式。",
+      "refs": [
+        "errors",
+        "review",
+        "replay",
+        "regression"
+      ]
+    },
+    {
+      "number": 17,
+      "question": "面向大模型的可观测性（Observability），您最急需解决的问题是？",
+      "type": "可多选",
+      "options": [
+        "端到端链路追踪：无法看清从 Prompt 到多步 Tool 到最终输出的全过程耗时。",
+        "成本归因：难以将 Token 消耗精确拆分到具体的业务功能或租户。",
+        "调试困难：应用卡顿或死循环时，定位问题（是模型慢还是网络慢）太难。",
+        "语义监控：无法监控模型输出的质量漂移或违规内容。",
+        "Agent 行为审计与合规：追踪 Agent 每次决策和操作，满足审计和合规要求"
+      ],
+      "title": "可观测性",
+      "recommended": [
+        1,
+        3,
+        4
+      ],
+      "answer": "串起端到端链路、定位卡顿、发现语义错误。",
+      "reason": "网关排队、推理引擎等待和工具执行会分别耗时。现场记录里的模型首字时间不含网关排队。即使请求成功、数值也来自原始记录，B 仍读错了指标所指的时间段。",
+      "boundary": "建议用任务号串起会话、实验和各段耗时。对答案另查日期、单位、样本和比较对象。部分阶段会重叠，直接相加会高估总耗时。",
+      "refs": [
+        "live",
+        "errors",
+        "metrics",
+        "queue"
+      ]
+    },
+    {
+      "number": 18,
+      "question": "在基础设施与网关层面，您有哪些强诉求？",
+      "type": "可多选",
+      "options": [
+        "模型路由与降级：多模型自动切换，兼顾成本与可用性（Fallback）。",
+        "语义缓存（Semantic Cache）：降低重复问题的推理成本和延迟。",
+        "Token 级流控：针对不同用户等级限制 Token 速率。",
+        "异步任务调度：处理长耗时推理任务的异步化与状态保持。",
+        "内容安全风控：输入/输出的合规性检测。",
+        "Prompt/Agent 版本管理与灰度发布",
+        "MCP Server 管理与注册中心"
+      ],
+      "title": "网关与基础设施",
+      "recommended": [
+        1,
+        2,
+        4
+      ],
+      "answer": "受控路由与降级、重复问题的缓存、可恢复的异步任务。",
+      "reason": "现有专用入口固定本地模型，关闭自动回退。LunaNexa 按会话顺序、空余槽位和 KV 容量放行，研究任务保存当时的输入供续接。",
+      "boundary": "本题问需求。语义缓存可用于版本明确的稳定资料。行情、日期或条件改变就应重新验证。现有前缀 KV 复用只减少重复计算，未证明能复用语义相近问题的答案。",
+      "refs": [
+        "gate",
+        "local",
+        "queue",
+        "models"
+      ]
+    },
+    {
+      "number": 19,
+      "question": "您目前如何选择和管理 Agent 使用的模型？",
+      "type": "可多选",
+      "options": [
+        "固定使用一个模型",
+        "根据不同任务人工切换模型",
+        "根据任务类型自动路由模型",
+        "在不同执行步骤使用不同模型",
+        "根据模型质量、延迟、价格动态选择",
+        "管理多个模型订阅及使用额度",
+        "设置单次任务的成本预算",
+        "由 Agent 产品自动决定，无法干预",
+        "尚未考虑成本优化"
+      ],
+      "title": "模型选择",
+      "recommended": [
+        1
+      ],
+      "answer": "当前九人常驻研究固定使用一个模型。",
+      "reason": "九人运行报告与 H-367 的任务记录一致，选题、分析、编码三个角色都绑定 deepseek-v4.1-flash-1214，自动回退关闭。专用 MoonGate 入口也会核对请求的模型名。",
+      "boundary": "历史配置曾按角色分用研究和编码模型。当前仍保留角色路由逻辑，三个角色实际使用同一模型。",
+      "refs": [
+        "live",
+        "gate",
+        "models",
+        "past",
+        "local"
+      ]
+    },
+    {
+      "number": 20,
+      "question": "您的团队目前已对实际运行的 Agent 采取哪些治理措施？",
+      "type": "可多选",
+      "options": [
+        "敏感操作需要人工审批",
+        "只允许使用经审批的模型或供应商",
+        "按用户或角色限制访问权限",
+        "对敏感数据做脱敏或遮蔽",
+        "设置预算上限或调用频率限制",
+        "尚未采取上述治理措施",
+        "不清楚/不适用",
+        "其他"
+      ],
+      "title": "治理措施",
+      "recommended": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "answer": "敏感操作审批、按权限访问、局部脱敏、预算或调用限制。",
+      "reason": "MoonCode 会等待操作人确认需要审批的调用。LunaNexa 检查访问范围，居民只读获准资料。MoonClaw 遮蔽 MCP 返回中的凭据，MoonGate 遮蔽部分配置。云端决策有额度和预留。",
+      "boundary": "这些措施分别作用于不同环节。未确认全公司统一供应商审批或所有业务数据脱敏。纯本地研究不扣云端决策额度，不能把云端日限写成本地限制。",
+      "refs": [
+        "approval",
+        "scope",
+        "privacy",
+        "clawmcp",
+        "mask",
+        "budget",
+        "local"
+      ]
+    },
+    {
+      "number": 21,
+      "question": "在编排和管理多智能体系统的过程中，您目前遇到的最大痛点是？",
+      "type": "可多选",
+      "options": [
+        "状态与上下文衰减：Agent 间通信存在信息损耗，难以保持全局目标和长期记忆的一致性",
+        "逻辑死锁与幻觉雪崩：调度逻辑复杂，Agent 之间容易陷入“无限循环”、“相互扯皮”或产生级联错误",
+        "运行成本难以把控：多个高阶模型并发交织，Token 消耗和 API 调用账单远超预期",
+        "权限边界与安全风控：跨 Agent 调用外部工具时难以精细化隔离，存在越权操作或数据泄露风险",
+        "调试与监控黑盒化：缺乏直观的可视化界面来追踪 Agent 的思维链、交互链路与任务卡点"
+      ],
+      "title": "多 Agent 痛点",
+      "recommended": [
+        1,
+        3,
+        5
+      ],
+      "answer": "长期状态一致性、资源消耗和跨环节排障。",
+      "reason": "同一长会话可能包含多项实验。一次回执接错分支就会污染后续判断。A–H 首次成功请求的输入合计曾达 1,141,319 token，精简历史后为 55,200。排查时仍需关联多个组件的记录。",
+      "boundary": "两次材料不同，降幅约 95.2% 只适用于这组输入。两边复用量均为零，降幅不能归给缓存，也不能等同账单降幅。重复阅读不能直接认定为多个 Agent 互相死锁。",
+      "refs": [
+        "live",
+        "late",
+        "book",
+        "metrics"
+      ]
+    },
+    {
+      "number": 22,
+      "question": "在使用 Agent 完成真实任务时，您最希望解决的三个问题是什么？",
+      "type": "可多选",
+      "options": [
+        "长任务容易中断，无法恢复",
+        "长期记忆不准确，上下文容易丢失",
+        "Skills 和工具难以复用和管理",
+        "Agent 执行权限和数据安全难以控制",
+        "多 Agent 协作效率低",
+        "Agent 失败后难以定位原因",
+        "Token 消耗和任务成本过高",
+        "任务执行时间过长",
+        "生成结果质量不稳定，缺乏验收机制",
+        "难以从历史失败中持续改进",
+        "难以接入企业已有业务系统",
+        "其他"
+      ],
+      "title": "最希望解决的三件事",
+      "recommended": [
+        2,
+        5,
+        9
+      ],
+      "answer": "记忆准确、协作有效、结果可靠且可验收。",
+      "reason": "先让迟到的反馈回到原问题。再让后来者知道谁已试过什么、为什么放弃。最后核对结论是否真的由证据支持。I 读到 B 的撤回后改变问题，并在独立核对未达门槛时放弃新方法。",
+      "boundary": "第 9 项还缺对结论含义的验收，已有编译与复算检查。建议追踪回执和原问题的匹配率、引用同伴结果后实际修改或撤回的比例，以及抽检中结论与证据的一致率。",
+      "refs": [
+        "session",
+        "peer",
+        "methods",
+        "errors",
+        "review"
+      ]
+    }
+  ],
+  "sources": {
+    "live": {
+      "title": "九人实测与统计口径",
+      "path": "moontown/docs/project/resident-recovery-20261225.md",
+      "line": 26,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/resident-recovery-20261225.md#L26"
+    },
+    "errors": {
+      "title": "逐笔核对与字段误判",
+      "path": "moontown/docs/project/resident-recovery-20261225.md",
+      "line": 67,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/resident-recovery-20261225.md#L67"
+    },
+    "calls": {
+      "title": "请求、决策与暂缓",
+      "path": "moontown/docs/project/resident-recovery-20261225.md",
+      "line": 55,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/resident-recovery-20261225.md#L55"
+    },
+    "example": {
+      "title": "H 的完整实验",
+      "path": "moontown/docs/project/resident-recovery-20261225.md",
+      "line": 80,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/resident-recovery-20261225.md#L80"
+    },
+    "late": {
+      "title": "迟到回执与主线错配",
+      "path": "moontown/docs/project/resident-recovery-20261225.md",
+      "line": 45,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/resident-recovery-20261225.md#L45"
+    },
+    "town": {
+      "title": "独立研究与工具登记",
+      "path": "moontown/docs/project/phase22-resident-tools.md",
+      "line": 32,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase22-resident-tools.md#L32"
+    },
+    "peer": {
+      "title": "同伴启发与撤回",
+      "path": "moontown/docs/project/phase26-peer-reading.md",
+      "line": 42,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase26-peer-reading.md#L42"
+    },
+    "wiki": {
+      "title": "MoonDesk Wiki 与 MoonFind",
+      "path": "moontown/docs/project/phase26-peer-reading.md",
+      "line": 13,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase26-peer-reading.md#L13"
+    },
+    "mayor": {
+      "title": "Mayor 的观测边界",
+      "path": "moontown/docs/project/phase35-mayor.md",
+      "line": 3,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase35-mayor.md#L3"
+    },
+    "close": {
+      "title": "跨日续接与复核",
+      "path": "moontown/docs/project/phase38-resident-close.md",
+      "line": 5,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase38-resident-close.md#L5"
+    },
+    "local": {
+      "title": "本地研究与前缀复用",
+      "path": "moontown/docs/project/phase37-local-tools.md",
+      "line": 5,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase37-local-tools.md#L5"
+    },
+    "spawn": {
+      "title": "每位居民独立运行",
+      "path": "moontown/src/addons/moonfish/resident_live.mbt",
+      "line": 558,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_live.mbt#L558"
+    },
+    "wake": {
+      "title": "定时与事件唤醒",
+      "path": "moontown/src/addons/moonfish/resident_wake.mbt",
+      "line": 64,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_wake.mbt#L64"
+    },
+    "book": {
+      "title": "按作者核对原问题",
+      "path": "moontown/src/addons/moonfish/resident_questions.mbt",
+      "line": 250,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_questions.mbt#L250"
+    },
+    "privacy": {
+      "title": "私人记录与可见历史",
+      "path": "moontown/src/addons/moonfish/resident_questions.mbt",
+      "line": 84,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_questions.mbt#L84"
+    },
+    "session": {
+      "title": "按实验恢复分支",
+      "path": "moontown/src/addons/moonfish/resident_session.mbt",
+      "line": 680,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_session.mbt#L680"
+    },
+    "evidence": {
+      "title": "结算摘要与单位",
+      "path": "moontown/src/addons/moonfish/resident_evidence.mbt",
+      "line": 279,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_evidence.mbt#L279"
+    },
+    "models": {
+      "title": "选路与重试",
+      "path": "moontown/src/addons/moonfish/resident_routing.mbt",
+      "line": 89,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_routing.mbt#L89"
+    },
+    "budget": {
+      "title": "决策额度与预留",
+      "path": "moontown/src/addons/moonfish/resident_live.mbt",
+      "line": 92,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_live.mbt#L92"
+    },
+    "methods": {
+      "title": "按问题找共享方法",
+      "path": "moontown/src/addons/moonfish/resident_methods.mbt",
+      "line": 62,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/src/addons/moonfish/resident_methods.mbt#L62"
+    },
+    "gate": {
+      "title": "MoonGate 专用入口",
+      "path": "moongate/cmd/local-gateway/main.mbt",
+      "line": 4,
+      "commit": "bc1305848f6c66495095c9415aa54f07e6051dd9",
+      "url": "https://github.com/vectie/moongate/blob/bc1305848f6c66495095c9415aa54f07e6051dd9/cmd/local-gateway/main.mbt#L4"
+    },
+    "mask": {
+      "title": "MoonGate 配置遮蔽",
+      "path": "moongate/provider_router.mbt",
+      "line": 607,
+      "commit": "bc1305848f6c66495095c9415aa54f07e6051dd9",
+      "url": "https://github.com/vectie/moongate/blob/bc1305848f6c66495095c9415aa54f07e6051dd9/provider_router.mbt#L607"
+    },
+    "mcp": {
+      "title": "MoonFish MCP 服务",
+      "path": "moonfish/cmd/moonfish_experiment/research_mcp.mbt",
+      "line": 106,
+      "commit": "ccdd6a34339816c6b35b7c82f18cd4cde9a9c150",
+      "url": "https://github.com/vectie/moonfish/blob/ccdd6a34339816c6b35b7c82f18cd4cde9a9c150/cmd/moonfish_experiment/research_mcp.mbt#L106"
+    },
+    "cli": {
+      "title": "MCP 命令入口",
+      "path": "moonfish/cmd/moonfish_experiment/main.mbt",
+      "line": 118,
+      "commit": "ccdd6a34339816c6b35b7c82f18cd4cde9a9c150",
+      "url": "https://github.com/vectie/moonfish/blob/ccdd6a34339816c6b35b7c82f18cd4cde9a9c150/cmd/moonfish_experiment/main.mbt#L118"
+    },
+    "clawmcp": {
+      "title": "MoonClaw MCP 客户端与脱敏",
+      "path": "moonclaw/internal/book_runtime/mcp.mbt",
+      "line": 90,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/internal/book_runtime/mcp.mbt#L90"
+    },
+    "delegation": {
+      "title": "创建子任务与等待结果",
+      "path": "moonclaw/cmd/daemon/mooncode_workers.mbt",
+      "line": 199,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/cmd/daemon/mooncode_workers.mbt#L199"
+    },
+    "approval": {
+      "title": "MoonClaw 操作审批",
+      "path": "moonclaw/cmd/daemon/mooncode_runtime_approvals.mbt",
+      "line": 40,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/cmd/daemon/mooncode_runtime_approvals.mbt#L40"
+    },
+    "replay": {
+      "title": "MoonClaw 离线回放",
+      "path": "moonclaw/docs/HARNESS_REPLAY.md",
+      "line": 1,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/docs/HARNESS_REPLAY.md#L1"
+    },
+    "metrics": {
+      "title": "分阶段耗时口径",
+      "path": "moonclaw/docs/HARNESS_REPLAY.md",
+      "line": 81,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/docs/HARNESS_REPLAY.md#L81"
+    },
+    "regression": {
+      "title": "自动检查与回归判定",
+      "path": "moonclaw/internal/harness_replay/replay.mbt",
+      "line": 315,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/internal/harness_replay/replay.mbt#L315"
+    },
+    "prompt": {
+      "title": "历史投影与重复工具批次",
+      "path": "moonclaw/internal/openai/research_cache.mbt",
+      "line": 26,
+      "commit": "f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837",
+      "url": "https://github.com/vectie/moonclaw/blob/f5fea1e4fbb246eaee3ce5f78afa4d0893e9c837/internal/openai/research_cache.mbt#L26"
+    },
+    "notes": {
+      "title": "MoonBook 按问题召回",
+      "path": "moonbook/wiki/note_recall.mbt",
+      "line": 36,
+      "commit": "4c5a073b095c0b38201771dde33cbfd3264143bf",
+      "url": "https://github.com/vectie/moonbook/blob/4c5a073b095c0b38201771dde33cbfd3264143bf/wiki/note_recall.mbt#L36"
+    },
+    "design": {
+      "title": "MoonCode 执行边界",
+      "path": "moondesk/docs/MOONCODE.md",
+      "line": 3,
+      "commit": "0c1957aaf20d29b98a8152d449dba9c53af1821d",
+      "url": "https://github.com/vectie/moondesk/blob/0c1957aaf20d29b98a8152d449dba9c53af1821d/docs/MOONCODE.md#L3"
+    },
+    "dsh": {
+      "title": "DSH 与其他框架的对照",
+      "path": "moondesk/docs/MOONCODE_AGENT_MACHINE_AND_DYNAMIC_GRAPH.md",
+      "line": 336,
+      "commit": "0c1957aaf20d29b98a8152d449dba9c53af1821d",
+      "url": "https://github.com/vectie/moondesk/blob/0c1957aaf20d29b98a8152d449dba9c53af1821d/docs/MOONCODE_AGENT_MACHINE_AND_DYNAMIC_GRAPH.md#L336"
+    },
+    "review": {
+      "title": "MoonProj 复核凭证",
+      "path": "moonproj/integration/worker_supervisor/supervise.mbt",
+      "line": 18,
+      "commit": "342975c5f26a401a71f50f0cf28966aaccbbac3b",
+      "url": "https://github.com/vectie/moonproj/blob/342975c5f26a401a71f50f0cf28966aaccbbac3b/integration/worker_supervisor/supervise.mbt#L18"
+    },
+    "queue": {
+      "title": "LunaNexa 会话调度",
+      "path": "lunanexa/api/chat_queue.mbt",
+      "line": 155,
+      "commit": "8268dcbbef762a0072602fec26b77d91b76a01bf",
+      "url": "https://github.com/vectie/lunanexa/blob/8268dcbbef762a0072602fec26b77d91b76a01bf/api/chat_queue.mbt#L155"
+    },
+    "scope": {
+      "title": "LunaNexa 访问范围",
+      "path": "lunanexa/api/key_access_review.mbt",
+      "line": 20,
+      "commit": "8268dcbbef762a0072602fec26b77d91b76a01bf",
+      "url": "https://github.com/vectie/lunanexa/blob/8268dcbbef762a0072602fec26b77d91b76a01bf/api/key_access_review.mbt#L20"
+    },
+    "past": {
+      "title": "历史角色分流",
+      "path": "moontown/docs/project/phase22-resident-tools.md",
+      "line": 38,
+      "commit": "2f1083d9f400676baf39d078b36cefc4bc6c5a53",
+      "url": "https://github.com/vectie/moontown/blob/2f1083d9f400676baf39d078b36cefc4bc6c5a53/docs/project/phase22-resident-tools.md#L38"
+    }
+  },
+  "position": "MoonSuite 的长期目标是让多个 Agent 保留独立经历，自主发现问题，复用同伴验证过的方法，在新证据出现时修正判断。持久会话、分工协作和跨天复核已有运行记录。要证明持续自演化，还需在新任务上验证后来者能否少走弯路，并排除模型升级、数据变化和人工提示的影响。",
+  "layers": [
+    [
+      "MoonTown",
+      "研究者决定是否行动、研究什么、如何验证。Mayor 观察公开主线和分支，只对重复自触发做有限延后。"
+    ],
+    [
+      "MoonBook",
+      "保存私人记忆、原问题与回执，按可见范围召回。"
+    ],
+    [
+      "MoonClaw",
+      "管理会话、工具调用、子任务和中断恢复。"
+    ],
+    [
+      "MoonDesk",
+      "通过 Wiki 和 Code 扩展资料与工具。"
+    ],
+    [
+      "MoonFind、MoonFish",
+      "前者查找证据，后者保存可复用的研究工具并执行计算。"
+    ],
+    [
+      "MoonProj",
+      "调度已约定的验证任务，核对执行结果与复算回执。"
+    ],
+    [
+      "MoonGate、LunaNexa",
+      "前者选择模型入口，后者校验访问范围并调度推理请求。"
+    ],
+    [
+      "LunaFlux、LunaCake",
+      "提供本地推理与 KV 缓存。"
+    ]
+  ]
+}
