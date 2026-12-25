@@ -164,6 +164,26 @@ async fn wake_context(
     "intent": s.wake.intent,
     "prior_issue": s.issue,
   }
+  let receipt = h.root + "/commons/live/close-" + s.day + ".json"
+  if s.reason == "close" &&
+    @fs.exists(receipt) &&
+    read_daily(receipt)
+    is {
+      "research_only": true,
+      "coverage": { "sessions": Array(rows), .. },
+      ..
+    } &&
+    rows.last()
+    is Some({ "day": String(as_of), "matched": Number(matched, ..), .. }) &&
+    as_of == s.day &&
+    notice is Object(fields) {
+    fields["new_evidence"] = {
+      "as_of": as_of,
+      "matched_ohlcv": matched,
+      "research_only": true,
+      "forward_observed": false,
+    }
+  }
   let input = if s.reason == "scout" {
     scout_context(s, before, notice, daily_clock().0)
   } else if s.reason is ("browse" | "read") {
@@ -184,9 +204,7 @@ async fn wake_context(
     }
     with_interests(s, before, shared)
   } else {
-    // A new day's shared Wiki refresh writes one watch per query.
-    h.inputs.acquire()
-    defer h.inputs.release()
+    // Read only published watches. No shared lock over per-owner context.
     with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
   let context = thread_context(h, s, before, input)
@@ -249,7 +267,11 @@ async fn live_work(h : Habitat, i : Int32, s : Life) -> Life {
     return restore_interests(@json.from_json(read_daily(receipt)))
   }
   let now = minute_now()
-  let next = finish_interest(s, wake, choice, published, before, now)
+  let next = coalesce_idle(
+    finish_interest(s, wake, choice, published, before, now),
+    choice,
+    now,
+  )
   persist(receipt, ToJson::to_json(next).stringify())
   next
 }
@@ -301,6 +323,9 @@ async fn live_tick(h : Habitat, i : Int32, original : Life) -> Life {
     }
   }
   guard trigger is Some(reason) else { return state }
+  if repeated_idle(state, reason, day, eligible, now) {
+    return state
+  }
   if h.day == "" &&
     !(reason is ("browse" | "read")) &&
     !(reason == "resume" && s.reason is ("browse" | "read")) {
@@ -406,8 +431,12 @@ async fn restore_observed_close(
   for file in files.rev_iter() {
     let day = file[6:16].to_owned()
     let path = root + "/studies/market/" + day + ".json"
-    if read_daily(live + "/" + file)
-      is { "day": String(d), "observed": true, "updates": Array(events), .. } &&
+    let info = read_daily(live + "/" + file)
+    if info is { "day": String(d), "updates": Array(events), .. } &&
+      (
+        info is { "observed": true, .. } ||
+        info is { "observed": false, "research_only": true, "updates": [], .. }
+      ) &&
       day == d &&
       @fs.exists(path) &&
       @fs.exists(path + ".sha") {
@@ -423,16 +452,48 @@ async fn restore_observed_close(
 /// study its frozen tape but cannot manufacture a new forward observation.
 async fn refresh_close(h : Habitat, fresh : NominationDay?) -> Unit {
   let (today, minutes) = daily_clock()
+  let mut latest = h.day
+  let mut events = h.updates
   if h.day == "" &&
     fresh is None &&
     restore_observed_close(h.root, today) is Some((last, replies)) {
-    h.day = last
-    h.updates = replies
+    latest = last
+    events = replies
   }
   // The close cannot change until the next publication window. Avoid
   // parsing the entire research index while the resident loops are idle.
   if h.day == today {
     return
+  }
+  if fresh is None &&
+    raw_close_source() is Some((last, source, db)) &&
+    last > latest &&
+    last < today {
+    let receipt = h.root + "/commons/live/close-" + last + ".json"
+    if !@fs.exists(receipt) {
+      let packet = matched_close(source, db, last)
+      archive_research_close(h.root, last, packet)
+      latest = last
+      events = []
+    } else if read_daily(receipt)
+      is { "day": String(at), "research_only": true, "observed": false, .. } &&
+      at == last {
+      // A previous attempt may already have sealed the tape before
+      // settlement failed. Resume its journal without backdating a close.
+      ignore(study_tape(h.root, last))
+      latest = last
+      events = []
+    }
+  }
+  if latest != h.day && latest < today {
+    let base = h.root + "/commons/live/"
+    if read_daily(base + "close-" + latest + ".json")
+      is { "research_only": true, "observed": false, .. } {
+      events = recovered_settlements(h.root, latest, h.log.copy())
+    }
+    // Publish the date and the inbox together, only after review succeeds.
+    h.day = latest
+    h.updates = events
   }
   let day = if fresh is Some(close) && close.day == today {
     // Same sealed raw window for the residents and their nominations.
@@ -545,6 +606,10 @@ async fn live_station(root : String) -> Json {
     limit: research_budget(@env.get_env_var("MOONTOWN_RESEARCH_BUDGET")),
     close_team: research_residents,
   }
+  // Install the latest verified research tape before starting any worker.
+  refresh_close(h, None) catch {
+    e => resident_write(base + "/live/close-error.txt", e.to_string())
+  }
   let fresh : Ref[NominationDay?] = Ref(None)
   @async.with_task_group(group => {
     group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
@@ -612,7 +677,13 @@ async fn live_station(root : String) -> Json {
       } catch {
         e => resident_write(base + "/live/nomination-error.txt", e.to_string())
       }
-      refresh_close(h, fresh.val) catch {
+      try {
+        refresh_close(h, fresh.val)
+        let issue = base + "/live/close-error.txt"
+        if @fs.exists(issue) {
+          @fs.remove(issue)
+        }
+      } catch {
         e => resident_write(base + "/live/close-error.txt", e.to_string())
       }
       @async.sleep(30000)
@@ -708,4 +779,94 @@ fn external_reply(s : Life, day : String, replies : Array[Json]) -> String? {
     }
   }
   None
+}
+
+///|
+/// Missing the market window permits retrospective research only. Never
+/// open a nomination, notify, backdate a mark or advance the paper ledger.
+async fn archive_research_close(
+  root : String,
+  day : String,
+  packet : Json,
+) -> Unit {
+  guard packet
+    is {
+      "coverage": { "day": String(d), "sessions": Array(rows), .. } as coverage,
+      "tape": { "day": String(end), "days": Array(days), "adjusted": false, .. } as tape,
+      ..
+    } &&
+    d == day &&
+    end == day &&
+    days.length() == 85 &&
+    rows.last() is Some({ "day": String(last), .. }) &&
+    last == day &&
+    rows.all(r => {
+      r
+      is {
+        "complete": true,
+        "traded": Number(n, ..),
+        "matched": Number(m, ..),
+        "missing": 0,
+        "conflicts": [],
+        ..
+      } &&
+      n >= 2800 &&
+      m == n
+    }) else {
+    fail("Unreconciled research close")
+  }
+  let base = root + "/studies/market"
+  daily_dir(base)
+  persist(base + "/" + day + ".json", tape.stringify())
+  ignore(study_tape(root, day))
+  let record : Json = {
+    "day": day,
+    "observed": false,
+    "research_only": true,
+    "updates": [],
+    "coverage": coverage,
+  }
+  persist(root + "/commons/live/close-" + day + ".json", record.stringify())
+}
+
+///|
+/// A missed close cannot produce a new forecast. Existing frozen cohorts
+/// can still mature against its verified tape. Keep this receipt separate
+/// from the live-close ledger. Inbox ids bind each outcome to its owner.
+async fn recovered_settlements(
+  root : String,
+  day : String,
+  log : Array[Json],
+) -> Array[Json] {
+  let file = root + "/commons/live/settled-" + day + ".json"
+  if !@fs.exists(file) {
+    let progress = open_follow(root, day, log, settlement_only=true)
+    let changes = incoming_updates(log, day, progress, [])
+    if progress is Array(rows) &&
+      rows.any(r => r is { "status": "blocked", .. }) {
+      fail("Pending frozen outcomes require review")
+    }
+    persist(
+      file,
+      (
+        {
+          "day": day,
+          "updates": changes,
+          "orders_enabled": false,
+          "scored": false,
+        } : Json).stringify(),
+    )
+  }
+  guard read_daily(file)
+    is {
+      "day": String(at),
+      "updates": Array(replies),
+      "orders_enabled": false,
+      "scored": false,
+      ..
+    } &&
+    day == at else {
+    fail("Changed settlement receipt")
+  }
+  replies
 }

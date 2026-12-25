@@ -299,3 +299,48 @@ test "an unrelated local result does not wake a parked measurement" {
   assert_eq(chosen.agenda.unwrap().active, "second")
   assert_eq(wake_reason(chosen, log, "day", 108), None)
 }
+
+///|
+test "expired reading clocks coalesce across restart without silencing the active question" {
+  let s = { ..pending_question(), reason: "browse", }
+  let next = coalesce_idle(
+    s,
+    { "action": "pass", "wake": { "read_minutes": 30 } },
+    100,
+  )
+  let restored : Life = @json.from_json(ToJson::to_json(next))
+  assert_eq(restored.wake.intent, s.wake.intent)
+  let log = [live_post("A", "old", "", "idea")]
+  let fresh = [..log, live_post("B", "new", "", "report")]
+  for reason in ["browse", "scout", "explore", "seek"] {
+    assert_true(repeated_idle(restored, reason, "day", log, 129))
+    assert_false(repeated_idle(restored, reason, "day", log, 130))
+    assert_false(repeated_idle(restored, reason, "day", fresh, 101))
+    assert_false(repeated_idle(restored, reason, "new", log, 101))
+  }
+  for
+    reason in [
+      "timer", "reply", "read", "case_reply", "followup", "close", "resume",
+    ] {
+    assert_false(repeated_idle(restored, reason, "day", log, 101))
+  }
+}
+
+///|
+test "a failed search does not reopen the catalog after a settlement" {
+  let quiet = coalesce_idle(
+    { ..pending_question(), reason: "case_update", },
+    { "action": "pass", "wake": {} },
+    100,
+  )
+  let rows = [
+    live_post("A", "old", "", "idea"),
+    live_post("G", "lookup", "", "empty"),
+    Json::null(),
+    live_post("C", "retry", "", "duplicate"),
+  ]
+  assert_true(repeated_idle(quiet, "seek", "day", rows, 101))
+  assert_false(repeated_idle(quiet, "case_update", "day", rows, 101))
+  rows.push(live_post("G", "next", "", "leads"))
+  assert_false(repeated_idle(quiet, "seek", "day", rows, 101))
+}

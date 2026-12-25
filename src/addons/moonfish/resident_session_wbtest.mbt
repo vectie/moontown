@@ -646,3 +646,70 @@ async test "preserve a dispatched coding prompt across contract changes for its 
   let other : Json = { "action": "code", "implementation": "different" }
   assert_eq(implementation_prompt(dir, other, []), coding_prompt(other))
 }
+
+///|
+async test "a late outcome recovers the exact publication from its owner even when its thread moved on" {
+  let root = @fs.tmpdir(prefix="old-experiment")
+  defer @fs.rmdir(root, recursive=true)
+  let state = record_turn(
+    no_threads(),
+    sample_thread("open", "one", "", "earlier", 1, 0),
+    {
+      "thread": {
+        "question": "original question",
+        "judgment": "hypothesis one",
+        "next": "wait",
+      },
+    },
+    "early",
+    "",
+  )
+  let advanced = record_turn(
+    state,
+    sample_thread("resume", "one", "earlier", "later", 2, 0),
+    {
+      "thread": {
+        "question": "different question",
+        "judgment": "hypothesis two",
+        "next": "wait",
+      },
+    },
+    "new",
+    "",
+  )
+  assert_eq(advanced.heads[advanced.anchors["early"]].anchor, "new")
+  let old = state.heads["one"]
+  let note : Json = {
+    "resident": "A",
+    "folder": "wake-A-1",
+    "published": { "id": "early" },
+    "head": ToJson::to_json(old),
+    "case": { "id": "one", "question": old.question },
+  }
+  let ledger = root + "/commons/wake-A-1"
+  daily_dir(ledger)
+  persist(ledger + "/thread.json", note.stringify())
+  let book = root + "/studies/books/A/raw/imported"
+  daily_dir(book)
+  let proof = sha(note.stringify())
+  resident_write(
+    book + "/thread" + proof[:20].to_owned() + ".md",
+    "# receipt\n" + note.stringify(),
+  )
+  let log : Array[Json] = [
+    {
+      "by": "A",
+      "folder": "wake-A-1/A",
+      "public": { "id": "early", "status": "replayed" },
+    },
+  ]
+  guard experiment_head(root, "A", "early", log) is Some(head) else {
+    fail("missing original")
+  }
+  assert_eq(head.request, "earlier")
+  assert_true(
+    book_question(root, "A", head) is { "question": "original question", .. },
+  )
+  assert_true(experiment_head(root, "B", "early", log) is None)
+  assert_true(experiment_head(root, "A", "new", log) is None)
+}

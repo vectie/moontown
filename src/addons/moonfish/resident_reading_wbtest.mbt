@@ -213,3 +213,37 @@ async test "an overnight search must not be returned as a new hit at the same da
   assert_eq(desk_watches(rows).length(), 1)
   assert_true(desk_refresh("absent", "2026-12-16", rows).is_empty())
 }
+
+///|
+async test "research-only catch-up never fetches or imports a late external watch" {
+  let root = @fs.tmpdir(prefix="published-watch")
+  defer @fs.rmdir(root, recursive=true)
+  let day = "2026-12-24"
+  let rows : Array[Json] = [
+    {
+      "by": "A",
+      "day": "2026-12-21",
+      "folder": "item",
+      "public": {
+        "by": "A",
+        "id": "event",
+        "status": "leads",
+        "measurement": { "query": "market volatility" },
+      },
+    },
+  ]
+  daily_dir(root + "/commons/item")
+  daily_dir(root + "/commons/live")
+  let file = root + "/commons/item/watch-" + day + ".json"
+  assert_eq(desk_refresh(root, day, rows, cached_only=true), [])
+  assert_false(@fs.exists(file))
+  persist(file, "{\"day\":\"2026-12-24\"}")
+  let receipt = root + "/commons/live/close-" + day + ".json"
+  resident_write(
+    receipt,
+    ({ "day": day, "observed": false, "research_only": true } : Json).stringify(),
+  )
+  assert_eq(published_watches(root, day, rows), [])
+  resident_write(receipt, ({ "day": day, "observed": true } : Json).stringify())
+  assert_eq(published_watches(root, day, rows).length(), 1)
+}

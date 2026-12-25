@@ -345,7 +345,7 @@ async fn open_inputs(
     "news_leads_only": headlines,
     "catalog_only_not_program_inputs": sources,
     "published_methods": methods,
-    "watch_updates_leads_only": desk_refresh(root, day, log),
+    "watch_updates_leads_only": published_watches(root, day, log),
     "prospective": feedback,
     "historical_inputs": historical_inputs,
     "wake": reason,
@@ -660,7 +660,12 @@ async fn open_choose(
   } else {
     study_cached_reply(dir, id, task).1
   }
-  let (decision, visible) = resolve_method(root, raw_decision, public, log)
+  let (decision, visible) = resolve_method(
+    root,
+    author_specification(raw_decision),
+    public,
+    log,
+  )
   let (plan, allowed) = if valid_intent(decision, visible) {
     (decision, visible)
   } else {
@@ -700,4 +705,21 @@ async fn open_choose(
   }
   persist(dir + "/" + study_voice(i) + ".json", complete.stringify())
   complete
+}
+
+///|
+/// Only the publisher of an actual close refreshes external watches. An
+/// overnight catch-up must not label today's search as yesterday's news.
+async fn published_watches(
+  root : String,
+  day : String,
+  log : Array[Json],
+) -> Array[Json] {
+  let receipt = root + "/commons/live/close-" + day + ".json"
+  guard @fs.exists(receipt) &&
+    read_daily(receipt) is { "day": String(d), "observed": true, .. } &&
+    d == day else {
+    return []
+  }
+  desk_refresh(root, day, log, cached_only=true)
 }

@@ -136,12 +136,13 @@ pub async fn command(args : Array[String]) -> String {
   match args {
     ["station", "inbox", root] => station_inbox(root).stringify()
     ["station", "share", root] => station_share(root).stringify()
-    ["station", "reconcile", root] =>
-      observation_board(
-        root,
-        read_daily(configured("MOONFISH_RESEARCH_INDEX")),
-        daily_clock().0,
-      ).stringify()
+    ["station", "reconcile", root] => {
+      let index = read_daily(configured("MOONFISH_RESEARCH_INDEX"))
+      guard reconciliation_day(index, daily_clock().0) is Some(day) else {
+        return "null"
+      }
+      observation_board(root, index, day).stringify()
+    }
     ["station", "coverage", root] => station_coverage(root).stringify()
     ["station", "register-tools", root] =>
       library_migrate(root, open_history(root)).stringify()

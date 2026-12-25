@@ -13,6 +13,15 @@ async fn question_notes(
     return open_notes(root, i, log, brief=true)
   }
   let who = study_voice(i)
+  let visible : Array[String] = []
+  let shown : Set[String] = Set([])
+  if public is { "board": Array(board), .. } {
+    for card in board {
+      if card is { "id": String(id), "why": String(_), .. } {
+        shown.insert(id)
+      }
+    }
+  }
   let by_id : Map[String, Json] = Map([])
   let notes : Array[Json] = []
   for row in log.rev_iter() {
@@ -38,6 +47,9 @@ async fn question_notes(
       current == event {
       continue
     }
+    if shown.contains(event) {
+      visible.push(id)
+    }
     by_id[id] = row
     notes.push({ "id": id, "title": title, "text": why })
   }
@@ -45,7 +57,11 @@ async fn question_notes(
     return []
   }
   let file = dir + "/recall-index.tmp"
-  let request : Json = { "question": question, "notes": notes }
+  let request : Json = {
+    "question": question,
+    "notes": notes,
+    "visible": visible,
+  }
   @fs.write_file(file, request.stringify(), permission=0o600)
   defer @fs.remove(file)
   let ranked : Array[String] = @json.from_json(
@@ -201,6 +217,12 @@ fn evidence_material(
             head[name] = v
           }
         }
+      }
+      // Deliver the actual marks once, without the duplicate audit copy.
+      // A title alone made residents treat a matured forecast as pending.
+      if field == "delivery" &&
+        value is { "status": "settlement", "forward": feedback, .. } {
+        head["forward"] = feedback
       }
       view[field] = Json::object(head)
     }

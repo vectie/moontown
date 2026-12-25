@@ -471,6 +471,7 @@ async fn desk_refresh(
   root : String,
   day : String,
   log : Array[Json],
+  cached_only~ : Bool = false,
 ) -> Array[Json] {
   let updates : Array[Json] = []
   for item in desk_watches(log) {
@@ -492,6 +493,9 @@ async fn desk_refresh(
     let dir = root + "/commons/" + f
     let file = dir + "/watch-" + day + ".json"
     if !@fs.exists(file) {
+      if cached_only {
+        continue
+      }
       let entry : Json = try {
         let snapshot = desk_watch(root, day, query)
         guard snapshot

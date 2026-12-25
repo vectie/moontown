@@ -175,6 +175,7 @@ async fn thread_wake(h : Habitat, s : Life) -> String? {
 let thread_contract : String =
   #|这是你自己的连续研究会话，每次自主决定下一步。无需凑轮数或选题。最新请求中的规则、可见条目和工具优先。shared.thread 中 result 是上次行动回执，review 是你当日新收到的提名复核，previous 是先前判断。inputs 由两次调度回执反查，raw_sha256 相同表示原始行情、日期和股票池同源，不能推出公式、筛选后样本或结果相同。对比预期和证据，寻找反例或更好的解释。未验证的设想、论文标题、他人的判断都不能当成实测结论。拒绝一份预测不等于已经找到原因。不得改写冻结的预测。
   #|在原 JSON 另加私有 thread 对象 {"judgment":"你目前具体的判断或不确定之处","next":"follow|fork|new|return|wait|close","question":"下一步要回答的具体问题"}。follow 收到本次结果后立即在原会话追问，fork 从这里继承上下文另开一个不同问题，new 另起独立问题，return 回到本分支的父问题。以上四种均须自己提出问题。同一问题有需要独立检验的竞争解释时可以分叉，子问题的结论可通过 return 送回父问题。若需等待新资料选 wait 并设置 wake，结束选 close。没有新问题或新证据就等待，避免重复换词。当你确实因本次新证据修正前次判断时，在 thread 内另加 revision 对象 {"evidence":"result.id、带 observed 的 delivery.id 或 review.experiment 的原值","why":"具体哪条证据推翻了此前判断的哪部分"}。遵守当前 action 和 wake 格式，研究内容只在个人会话保留。行动对外发布的字段不得含私人笔记或会话标识。
+  #|若 delivery.status 为 settlement，此次只用 delivery.forward.experiment 对应的 result 和 marks 判断该实验，其他实验的样本数和差值不得混用。missing 不是实测结果。
   #|record 是此问题上次在自己 Book 中的记录，delivery 是指向本问题的迟到证据。可据实维持、修正、重开或终止。可在 thread 中填 rival（竞争解释）、stop（停止原因），或用 merge_with 引用 parked 中确实需要合并的本人问题 id 并用 merge_reason 说明理由。
 
 ///|
@@ -218,8 +219,30 @@ async fn thread_context(
   } else {
     None
   }
-  let base = if reopening is Some(_) { reopening } else { selected }
-  let mode = if base is Some(old) && !compatible_history(h.root, s, old) {
+  let candidate = if reopening is Some(_) { reopening } else { selected }
+  // A long conversation can publish multiple experiments. If its head
+  // has moved on, read the original experiment's private Book receipt.
+  // Opening a linked continuation leaves the newer conversation intact.
+  let refocus = s.reason == "case_update" &&
+    state.inbox
+    is Some(
+      {
+        queued: [
+          { anchor: target, notice: Some({ "status": "settlement", .. }), .. },
+          ..,
+        ],
+        ..
+      },
+    ) &&
+    target == active &&
+    !(candidate is Some({ anchor: key, .. }) && key == active)
+  let base = if refocus {
+    experiment_head(h.root, s.name, active, log)
+  } else {
+    candidate
+  }
+  let mode = if refocus ||
+    (base is Some(old) && !compatible_history(h.root, s, old)) {
     "open"
   } else {
     requested
@@ -272,7 +295,8 @@ async fn thread_context(
     Json::null()
   }
   let problem = h.root + "/commons/" + state.last + "/declined.json"
-  let declined = state.last != "" &&
+  let declined = !refocus &&
+    state.last != "" &&
     base is Some(last) &&
     last.conversation == state.active &&
     @fs.exists(problem)
@@ -640,4 +664,54 @@ async fn recover_station(root : String) -> Json {
     done.push(who)
   }
   { "recovered": done, "parked": parked, "status": "not_run" }
+}
+
+///|
+/// The public event locates a wake. Its frozen private note identifies
+/// the exact turn to read through book_question, never a peer's receipt.
+async fn experiment_head(
+  root : String,
+  who : String,
+  anchor : String,
+  log : Array[Json],
+) -> ResearchHead? {
+  for row in log.rev_iter() {
+    guard row
+      is {
+        "by": String(author),
+        "folder": String(folder),
+        "public": { "id": String(id), "status": "replayed", .. },
+        ..
+      } &&
+      author == who &&
+      id == anchor &&
+      folder.has_prefix("wake-" + who + "-") &&
+      folder.has_suffix("/" + who) else {
+      continue
+    }
+    let wake = folder[:folder.length() - who.length() - 1].to_owned()
+    guard !wake.contains("/") else { continue }
+    let file = root + "/commons/" + wake + "/thread.json"
+    guard @fs.exists(file) else { return None }
+    let note = read_daily(file)
+    guard note
+      is {
+        "resident": String(owner),
+        "folder": String(origin),
+        "published": { "id": String(event), .. },
+        "head": frozen,
+        ..
+      } &&
+      owner == who &&
+      origin == wake &&
+      event == anchor else {
+      fail("Changed experiment owner")
+    }
+    let head : ResearchHead = @json.from_json(frozen)
+    guard head.anchor == anchor && !head.judgment.is_blank() else {
+      return None
+    }
+    return Some({ ..head, receipt: Some(sha(note.stringify())), })
+  }
+  None
 }

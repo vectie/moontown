@@ -130,3 +130,86 @@ async test "paper overnight replay, same freeze on restart, recover missed close
   recover_daily(root, "2026-12-14")
   assert_eq(read_daily(root + "/2026-12-14/report.json"), recovered)
 }
+
+///|
+async test "missed raw close survives restart solely as research without retroactive decisions" {
+  let root = @fs.tmpdir(prefix="research-close")
+  defer @fs.rmdir(root, recursive=true)
+  daily_dir(root + "/commons/live")
+  let day = "2026-12-24"
+  let path = root + "/commons/live/close-" + day + ".json"
+  let rows : Array[Json] = [
+    {
+      "day": day,
+      "complete": false,
+      "matched": 3183,
+      "traded": 3184,
+      "missing": 1,
+      "conflicts": [],
+    },
+  ]
+  let packet : Json = {
+    "tape": {
+      "day": day,
+      "adjusted": false,
+      "days": Array::make(85, Json::null()),
+    },
+    "coverage": { "day": day, "sessions": Json::array(rows) },
+  }
+  let rejected = try {
+    archive_research_close(root, day, packet)
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(rejected)
+  assert_false(@fs.exists(path))
+  rows[0] = {
+    "day": day,
+    "complete": true,
+    "matched": 3184,
+    "traded": 3184,
+    "missing": 0,
+    "conflicts": [],
+  }
+  archive_research_close(root, day, packet)
+  archive_research_close(root, day, packet)
+  assert_true(
+    read_daily(path) is { "observed": false, "research_only": true, .. },
+  )
+  assert_eq(restore_observed_close(root, "2026-12-25"), Some((day, [])))
+  assert_false(@fs.exists(root + "/nominations"))
+  assert_false(@fs.exists(root + "/forward"))
+}
+
+///|
+test "reconciliation uses the published day even after midnight, never a future session" {
+  let index : Json = { "as_of": "2026-12-24" }
+  assert_eq(reconciliation_day(index, "2026-12-25"), Some("2026-12-24"))
+  assert_eq(reconciliation_day(index, "2026-12-24"), Some("2026-12-24"))
+  assert_eq(reconciliation_day(index, "2026-12-23"), None)
+}
+
+///|
+test "a missed close settles only active forecasts frozen before the tape date" {
+  let prior : Json = {
+    "status": "observing",
+    "at": "2026-12-23",
+    "pending": [{ "date": "2026-12-21" }],
+    "basis": "scheduled",
+  }
+  assert_true(pending_before(prior, "2026-12-24"))
+  assert_false(pending_before(prior, "2026-12-23"))
+  assert_false(pending_before(Json::null(), "2026-12-24"))
+  assert_false(
+    pending_before(
+      {
+        "status": "observing",
+        "at": "2026-12-23",
+        "pending": [],
+        "basis": "scheduled",
+      },
+      "2026-12-24",
+    ),
+  )
+}

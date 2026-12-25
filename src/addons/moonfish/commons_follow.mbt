@@ -92,6 +92,7 @@ async fn open_track(
   tape : Json,
   day : String,
   retired : Bool,
+  settlement_only~ : Bool,
 ) -> Json {
   guard item
     is {
@@ -108,6 +109,11 @@ async fn open_track(
     fail("Unbound observation")
   }
   let dir = root + "/commons/" + folder
+  let path = dir + "/tracking.json"
+  let prior = if @fs.exists(path) { read_daily(path) } else { Json::null() }
+  if settlement_only && !pending_before(prior, day) {
+    return prior
+  }
   let source = read_daily(dir + "/evidence.json")
   guard source is { "plan": plan, "proof": String(p), .. } &&
     p == proof &&
@@ -115,10 +121,14 @@ async fn open_track(
     sha(read_daily(dir + "/experiment.json").stringify()) == p else {
     fail("Changed factor")
   }
+  // A catch-up consumes only an existing signed cohort and its original
+  // sampling contract. Never ask a model to reinterpret an old rule.
+  if settlement_only &&
+    (!@fs.exists(dir + "/cadence.json") || !@fs.exists(dir + "/basis.json")) {
+    fail("Missing frozen sampling contract")
+  }
   let rule = open_schedule(dir, plan)
   let basis = open_basis(dir, plan, rule)
-  let path = dir + "/tracking.json"
-  let prior = if @fs.exists(path) { read_daily(path) } else { Json::null() }
   if prior is { "at": String(last), "basis": String(_), .. } && last >= day {
     return prior
   }
@@ -170,7 +180,9 @@ async fn open_track(
       continue
     }
     let snapshot = read_daily(ledger + "/" + signal + ".json")
-    guard sha(snapshot.stringify()) == hash else { fail("Changed forecast") }
+    guard sha(snapshot.stringify()) == hash && signal < day else {
+      fail("Changed forecast")
+    }
     let result = open_compute(ledger, {
       "contract": "moonfish.factor.v1",
       "tape": tape,
@@ -187,7 +199,8 @@ async fn open_track(
     }
   }
   if basis == "scheduled" {
-    for skip in (previous + 1)..<elapsed {
+    let stop = if settlement_only { elapsed + 1 } else { elapsed }
+    for skip in (previous + 1)..<stop {
       if rule.due(skip) &&
         marks.length() + unresolved.length() < rule.minimum &&
         days[i + skip - previous] is { "day": String(missing), .. } {
@@ -201,7 +214,8 @@ async fn open_track(
       }
     }
   }
-  if !retired &&
+  if !settlement_only &&
+    !retired &&
     rule.due(elapsed) &&
     marks.length() + unresolved.length() < rule.minimum {
     let next = open_compute(ledger, {
@@ -294,7 +308,12 @@ fn open_retired(log : Array[Json], item : Json) -> Bool {
 }
 
 ///|
-async fn open_follow(root : String, day : String, log : Array[Json]) -> Json {
+async fn open_follow(
+  root : String,
+  day : String,
+  log : Array[Json],
+  settlement_only~ : Bool = false,
+) -> Json {
   let active = log.filter(p => {
     p is { "public": { "status": "replayed", .. }, .. }
   })
@@ -308,16 +327,27 @@ async fn open_follow(root : String, day : String, log : Array[Json]) -> Json {
       @fs.exists(root + "/commons/" + folder + "/superseded.json") {
       continue
     }
-    let observation = open_track(root, item, tape, day, open_retired(log, item)) catch {
+    let observation = open_track(
+      root,
+      item,
+      tape,
+      day,
+      open_retired(log, item),
+      settlement_only~,
+    ) catch {
       e => {
         guard item is { "public": { "id": id, .. }, .. } else { raise e }
         ({ "id": id, "status": "blocked", "error": e.to_string() } : Json)
       }
     }
-    progress.push(observation)
+    if !(observation is Null) {
+      progress.push(observation)
+    }
   }
   let result = Json::array(progress)
-  resident_write(root + "/commons/tracking.json", result.stringify())
+  if !settlement_only || !progress.any(p => p is { "status": "blocked", .. }) {
+    resident_write(root + "/commons/tracking.json", result.stringify())
+  }
   result
 }
 
@@ -361,4 +391,18 @@ async fn open_feedback(
     }
   }
   [..fresh, ..out[(out.length() - 2).max(0):].to_owned()]
+}
+
+///|
+fn pending_before(prior : Json, day : String) -> Bool {
+  prior
+  is {
+    "at": String(last),
+    "status": "observing",
+    "pending": [_, ..],
+    "basis": "scheduled"
+    | "valid",
+    ..
+  } &&
+  last < day
 }

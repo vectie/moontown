@@ -346,7 +346,17 @@ async fn finish_thread(
     return
   }
   let anchors = after.anchors.copy()
-  if data is { "record": { "id": String(stable), .. }, "mode": "open", .. } {
+  if data
+    is {
+      "delivery": { "status": "settlement", "parent": String(target), .. },
+      "mode": "open",
+      ..
+    } &&
+    target == active {
+    // A settlement reopening one experiment must not move its siblings.
+    anchors[target] = after.active
+  } else if data
+    is { "record": { "id": String(stable), .. }, "mode": "open", .. } {
     for anchor, conv in after.anchors {
       if before.heads.get(conv) is Some(old) &&
         old.question_id.unwrap_or(conv) == stable {

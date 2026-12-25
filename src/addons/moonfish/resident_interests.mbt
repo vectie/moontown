@@ -384,3 +384,47 @@ fn needs_sources(s : Life, log : Array[Json]) -> Bool {
   }
   false
 }
+
+///|
+/// A pass on a shared catalog is one observation per resident, even if
+/// many parked subjects' reading clocks expired while the station was down.
+/// Keep every topic, explicit timer, direct reply and unread result intact.
+fn coalesce_idle(next : Life, choice : Json, now : Int32) -> Life {
+  guard choice is { "action": "pass", "wake": Object(rule), .. } &&
+    next.reason
+    is ("browse"
+    | "explore"
+    | "scout"
+    | "exchange"
+    | "seek"
+    | "close"
+    | "case_update") else {
+    return next
+  }
+  let mut gap = EXPLORATION_GAP
+  for key in ["read_minutes", "explore_minutes", "source_minutes"] {
+    if rule.get(key) is Some(Number(n, ..)) &&
+      n.trunc() == n &&
+      n >= 1 &&
+      n < gap.to_double() {
+      gap = n.to_int()
+    }
+  }
+  { ..next, idle_until: Some(now + gap), }
+}
+
+///|
+fn repeated_idle(
+  s : Life,
+  reason : String,
+  day : String,
+  visible : Array[Json],
+  now : Int32,
+) -> Bool {
+  s.status == "sleeping" &&
+  s.day == day &&
+  reason is ("browse" | "explore" | "scout" | "exchange" | "seek") &&
+  s.idle_until is Some(until) &&
+  now < until &&
+  !visible[s.seen.min(visible.length()):].any(publication_has_content)
+}

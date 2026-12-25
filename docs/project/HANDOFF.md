@@ -1,5 +1,36 @@
 # MoonTown handoff notes
 
+## 2026-12-25 · Restart with expired subscriptions and a missed close
+
+A resident can have dozens of parked questions. On restart, expired
+reading clocks can replay the same catalog once per question. Persist a
+resident-wide quiet interval after an idle pass on that journal and day.
+Count only visible publications with content. Empty lookups or withdrawn
+rows can advance the cursor without changing any shared evidence.
+A new publication, direct reply, experiment result or authored timer
+can still wake the owner. Keep parked questions and MoonBook receipts.
+When testing, count completed decisions separately from evidence calls.
+
+Use the published as-of date for manual reconciliation after midnight.
+Resume from the latest fully matched raw window before starting residents.
+A missed window has an explicit research-only receipt with no updates.
+It never creates a nomination, historical notification or forward score.
+Settle only cohorts frozen before that close. Verify the original digest
+and cadence, run each settlement twice through MoonProj and MoonFish, and
+deliver the result to its subscribed question via a separate settlement
+receipt. A missing live freeze stays missing.
+
+Multiple frozen experiments can share a single conversation. For late
+marks, check the experiment anchor before resuming its head. If the head
+has moved on, read the exact private publication via its Book receipt
+and link just this experiment. Never redirect its siblings.
+
+A code-shaped proposal goes back to the independent coder as a
+specification and still needs its tests.
+The adjusted index keeps its own date. After updating the station deploy
+`bin/session`, `bin/book` and `bin/fish` with `bin/town` and verify
+`moonfish station reconcile` on the installed executable.
+
 ## 2026-12-22 · Resident rollout after KV24
 
 A format repair has no evidence tools. New local repairs carry the decision,

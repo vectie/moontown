@@ -25,6 +25,7 @@ priv struct Life {
   issue : String
   held : String
   pause_until : Int32?
+  idle_until : Int32?
   sought : String?
   read_at : Int32?
   agenda : Agenda?
@@ -47,6 +48,7 @@ fn initial_life(name : String) -> Life {
     issue: "",
     held: "",
     pause_until: None,
+    idle_until: None,
     sought: None,
     read_at: None,
     agenda: None,
@@ -119,16 +121,7 @@ fn wake_reason(
       continue
     }
     // A fruitless attempt is recorded without prompting another decision.
-    if status is ("empty" | "blocked" | "duplicate" | "unavailable") ||
-      row
-      is {
-        "public": {
-          "status": "searched",
-          "measurement": { "tools": [], .. },
-          ..
-        },
-        ..
-      } {
+    if !publication_has_content(row) {
       continue
     }
     if by == s.name {
@@ -270,6 +263,7 @@ fn begin_wake(s : Life, reason : String, day : String, seen : Int32) -> Life {
     },
     status: "working",
     pause_until: None,
+    idle_until: None,
     due: if reason is ("exchange" | "explore" | "scout") {
       s.due
     } else {
@@ -294,4 +288,17 @@ fn sleeping(s : Life, wake : Wake, now : Int32) -> Life {
       0
     },
   }
+}
+
+///|
+/// An unsuccessful lookup is a receipt for its author, not a new source
+/// for the other residents. A masked row also keeps its old log position.
+fn publication_has_content(row : Json) -> Bool {
+  row is { "public": { "status": String(status), .. }, .. } &&
+  !(status is ("empty" | "blocked" | "duplicate" | "unavailable")) &&
+  !(row
+  is {
+    "public": { "status": "searched", "measurement": { "tools": [], .. }, .. },
+    ..
+  })
 }

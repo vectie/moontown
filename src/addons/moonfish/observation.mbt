@@ -461,3 +461,16 @@ async fn observation_board(root : String, index : Json, day : String) -> Json {
   )
   result
 }
+
+///|
+/// Manual reconciliation audits the last publication. The timed close
+/// still requires today's date before updating any live decision.
+fn reconciliation_day(index : Json, today : String) -> String? {
+  if index is { "as_of": String(stamp), .. } &&
+    stamp.length() == 10 &&
+    stamp <= today {
+    Some(stamp)
+  } else {
+    None
+  }
+}

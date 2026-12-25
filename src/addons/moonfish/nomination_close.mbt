@@ -52,52 +52,10 @@ async fn prepare_nominations(root : String, day : String) -> NominationDay? {
   let folder = close_directory(root, day)
   let packet = folder + "/market.json"
   if !@fs.exists(packet) || !@fs.exists(folder + "/market.sha") {
-    let index = configured("MOONFISH_RESEARCH_INDEX")
-    guard index.has_suffix("/data/research-index.json") else {
-      fail("Missing research dataset")
-    }
-    let product = index[:index.length() - "/data/research-index.json".length()].to_owned()
-    let latest = product + "/raw/nas-refresh/research-input.json"
-    let source = if @fs.exists(latest) &&
-      read_daily(latest)
-      is {
-        "stages": {
-          "public_daily_close": {
-            "status": "complete",
-            "through": String(d),
-            ..
-          },
-          ..
-        },
-        ..
-      } &&
-      d == day {
-      latest
-    } else {
+    guard raw_close_source() is Some((latest, source, db)) && latest == day else {
       return None
     }
-    let fresh = @integration.run_json(configured("MOONPROJ_WORKER_MOONFISH"), [
-      "nomination-close",
-      source,
-      configured("MOONFISH_QUANTDB"),
-      day,
-      product + "/data/market.sqlite",
-    ])
-    guard fresh is { "coverage": { "sessions": Array(rows), .. }, .. } &&
-      rows.last()
-      is Some(
-        {
-          "day": String(d),
-          "traded": Number(n, ..),
-          "matched": Number(m, ..),
-          ..
-        },
-      ) &&
-      d == day &&
-      n >= 2800 &&
-      m >= 2800 else {
-      fail("Incomplete second-source close")
-    }
+    let fresh = matched_close(source, db, day)
     daily_dir(folder)
     let text = fresh.stringify()
     resident_write(packet, text)
@@ -233,4 +191,62 @@ async fn nomination_quotes(close : NominationDay, symbol : String) -> Json {
     fail("No history")
   }
   all[symbol]
+}
+
+///|
+/// Read only the raw publisher's small completion receipt. The adjusted
+/// index can legitimately lag behind by several sessions.
+async fn raw_close_source() -> (String, String, String)? {
+  let index = configured("MOONFISH_RESEARCH_INDEX")
+  guard index.has_suffix("/data/research-index.json") else {
+    fail("Missing research dataset")
+  }
+  let product = index[:index.length() - "/data/research-index.json".length()].to_owned()
+  let latest = product + "/raw/nas-refresh/research-input.json"
+
+  if @fs.exists(latest) &&
+    read_daily(latest)
+    is {
+      "stages": {
+        "public_daily_close": {
+          "status": "complete",
+          "through": String(day),
+          ..
+        },
+        ..
+      },
+      ..
+    } {
+    Some((day, latest, product + "/data/market.sqlite"))
+  } else {
+    None
+  }
+}
+
+///|
+async fn matched_close(source : String, db : String, day : String) -> Json {
+  let fresh = @integration.run_json(configured("MOONPROJ_WORKER_MOONFISH"), [
+    "nomination-close",
+    source,
+    configured("MOONFISH_QUANTDB"),
+    day,
+    db,
+  ])
+  guard fresh is { "coverage": { "sessions": Array(rows), .. }, .. } &&
+    rows.last()
+    is Some(
+      {
+        "day": String(d),
+        "traded": Number(n, ..),
+        "matched": Number(m, ..),
+        ..
+      },
+    ) &&
+    d == day &&
+    n >= 2800 &&
+    m >= 2800 else {
+    fail("Incomplete second-source close")
+  }
+
+  fresh
 }

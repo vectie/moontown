@@ -111,3 +111,49 @@ test "a model call awaiting a tool result is not a finished exchange" {
   events.push({ "desc": { "msg": "AssistantMessage", "tool_calls": [] } })
   assert_eq(local_exchanges(events, 0), 1)
 }
+
+///|
+test "a settlement shows the measured outcome and keeps the review behind the receipt" {
+  let forward : Json = { "experiment": "f", "marks": [{ "vs_pool": 0.17 }] }
+  let data : Json = {
+    "status": "settlement",
+    "forward": forward,
+    "observed": { "audit": forward },
+  }
+  let material : Json = {
+    "shared": { "thread": { "delivery": data } },
+    "your_recent_pages": [],
+  }
+  let pages = Map([])
+  let view = evidence_material(material, pages)
+  assert_true(
+    view
+    is {
+      "shared": { "thread": { "delivery": { "forward": f, .. }, .. }, .. },
+      ..
+    } &&
+    f == forward,
+  )
+  assert_false(view.stringify().contains("audit"))
+  assert_eq(pages["thread/delivery"], data)
+}
+
+///|
+test "a source-shaped research proposal is a specification, never an approved implementation" {
+  let plan : Json = {
+    "action": "code",
+    "moonbit": "draft",
+    "parent": "f",
+    "metrics": ["x"],
+  }
+  let intent = author_specification(plan)
+  assert_true(
+    intent
+    is { "implementation": String(t), "parent": "f", "metrics": ["x"], .. } &&
+    t.contains("draft"),
+  )
+  assert_false(intent is { "moonbit": _, .. })
+  assert_true(coding_prompt(intent) is Some(_))
+  assert_false(valid_intent(intent, { "board": [] }))
+  assert_eq(author_specification(intent), intent)
+}
