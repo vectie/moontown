@@ -1,5 +1,12 @@
 # MoonTown handoff notes
 
+## 2026-12-25 · Forward return versus historical balance
+
+A real reply quoted the cohort's past five-session change as its subsequent
+return. Keep the comparison dates, gross return, excess returns and units
+together in a settlement preview. Read the untouched historical balance and
+absolute benchmark returns through the full receipt when needed.
+
 ## 2026-12-25 · Restart with expired subscriptions and a missed close
 
 A resident can have dozens of parked questions. On restart, expired

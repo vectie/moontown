@@ -157,3 +157,37 @@ test "a source-shaped research proposal is a specification, never an approved im
   assert_false(valid_intent(intent, { "board": [] }))
   assert_eq(author_specification(intent), intent)
 }
+
+///|
+test "pre-signal balance and benchmark returns cannot be confused with forward excess" {
+  let receipt : Json = {
+    "experiment": "f",
+    "marks": [
+      {
+        "balance": [{ "ret5": 5.61 }],
+        "gross": -3.13,
+        "pool": -2.61,
+        "momentum": -2.16,
+        "vs_pool": -0.52,
+        "vs_momentum": -0.97,
+      },
+      { "delta": 1.1 },
+    ],
+  }
+  let original = receipt.stringify()
+  let view = settlement_preview(receipt)
+  assert_true(
+    view
+    is {
+      "experiment": "f",
+      "marks": [
+        { "gross": -3.13, "vs_pool": -0.52, "vs_momentum": -0.97, .. },
+        { "delta": 1.1, .. },
+      ],
+      ..
+    },
+  )
+  assert_false(view.stringify().contains("ret5"))
+  assert_false(view.stringify().contains("-2.16"))
+  assert_eq(receipt.stringify(), original)
+}

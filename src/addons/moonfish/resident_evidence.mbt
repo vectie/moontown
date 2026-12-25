@@ -222,7 +222,7 @@ fn evidence_material(
       // A title alone made residents treat a matured forecast as pending.
       if field == "delivery" &&
         value is { "status": "settlement", "forward": feedback, .. } {
-        head["forward"] = feedback
+        head["forward"] = settlement_preview(feedback)
       }
       view[field] = Json::object(head)
     }
@@ -270,4 +270,32 @@ fn evidence_material(
     }
   }
   summary
+}
+
+///|
+/// The cohort balance describes the five sessions BEFORE the forecast.
+/// Expose only outcome columns by default. The original signed record,
+/// including balance and both comparator returns, stays in thread/delivery.
+fn settlement_preview(feedback : Json) -> Json {
+  guard feedback is Object(fields) && fields.get("marks") is Some(Array(marks)) else {
+    return feedback
+  }
+  let mut grouped = false
+  let preview = marks.map(mark => {
+    guard mark is Object(row) &&
+      mark is { "gross": _, "vs_pool": _, "vs_momentum": _, "balance": _, .. } else {
+      return mark
+    }
+    grouped = true
+    let visible = row.copy()
+    for key in ["balance", "momentum", "pool"] {
+      visible.remove(key)
+    }
+    Json::object(visible)
+  })
+  guard grouped else { return feedback }
+  let summary = fields.copy()
+  summary["marks"] = Json::array(preview)
+  summary["units"] = "gross 为因子组入场到到期的毛变动（%），vs_momentum、vs_pool 为相对动量组、全池的差值（百分点）。完整回执中的 balance 是信号前的统计。"
+  Json::object(summary)
 }
