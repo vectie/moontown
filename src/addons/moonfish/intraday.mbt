@@ -160,6 +160,7 @@ pub async fn command(args : Array[String]) -> String {
     ["station", "nominations", root] =>
       nomination_status(root, daily_clock().0).stringify()
     ["station", "strategies", root] => strategy_status(root).stringify()
+    ["station", "limits", root] => limit_status(root).stringify()
     ["station", "rehearse", root, day, who] =>
       rehearse_nomination(root, day, who).stringify()
     ["station", "replay-close", root, day, who] =>

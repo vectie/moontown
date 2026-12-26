@@ -631,7 +631,12 @@ async fn open_choose(
       ""
     })
   }
-  let instructions = contract +
+  let instructions = (if public is { "research_target": "next_limit_up", .. } {
+      "本阶段唯一主线是预测沪深普通主板股票在下一交易日收盘时封住涨停。围绕这个结果自主寻找可区分的机制、变量与反例；盘中触板回落、一字板分别记录。recent_limit_outcomes 是自己的实际反馈。既有收益检验只能用于辅助诊断，绝不能把次日收益或历史回放当成封板命中。收盘提名由独立盲选任务完成。\n"
+    } else {
+      ""
+    }) +
+    contract +
     "\n" +
     (if session { thread_contract + "\n" } else { "" })
   let market = if public is { "market": Object(_), .. } {

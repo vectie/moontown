@@ -208,6 +208,14 @@ async fn wake_context(
     with_interests(s, before, open_inputs(h.root, s.day, before, notice))
   }
   let context = thread_context(h, s, before, input)
+  if limit_focus(h) && context is Object(fields) {
+    fields["research_target"] = "next_limit_up"
+    if @fs.exists(h.root + "/limit-up") {
+      fields["recent_limit_outcomes"] = Json::array(
+        limit_feedback(h.root, s.day, s.name),
+      )
+    }
+  }
   attach_field(h.root, s, before, context)
   attach_methods(h.root, s, before, context)
   persist(path, context.stringify())
@@ -611,6 +619,7 @@ async fn live_station(root : String) -> Json {
     e => resident_write(base + "/live/close-error.txt", e.to_string())
   }
   let fresh : Ref[NominationDay?] = Ref(None)
+  let focused = limit_focus(h)
   let mut registered = ""
   @async.with_task_group(group => {
     group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
@@ -621,7 +630,8 @@ async fn live_station(root : String) -> Json {
       let mut finished = ""
       let mut retry = 0
       while true {
-        if fresh.val is Some(close) &&
+        if !focused &&
+          fresh.val is Some(close) &&
           close.day != finished &&
           close.day == daily_clock().0 &&
           minute_now() >= retry {
@@ -652,6 +662,9 @@ async fn live_station(root : String) -> Json {
         @async.sleep(5000)
       }
     })
+    if focused {
+      group.spawn_bg(() => limit_station(h))
+    }
     start_residents(group, i => {
       let mut s = resume_interrupted(root, read_life(root, study_voice(i)))
       while true {
@@ -668,7 +681,7 @@ async fn live_station(root : String) -> Json {
         if minute >= 1020 && fresh.val is None {
           fresh.val = prepare_nominations(root, day)
         }
-        if fresh.val is Some(close) {
+        if !focused && fresh.val is Some(close) {
           empty_close(close)
           let issue = base + "/live/nomination-error.txt"
           if @fs.exists(issue) {
@@ -698,7 +711,7 @@ async fn live_station(root : String) -> Json {
           let issue = base + "/live/strategy-error.txt"
           try {
             let registry = refresh_strategies(root, h.day, h.log.copy())
-            if fresh.val is Some(close) && close.day == h.day {
+            if !focused && fresh.val is Some(close) && close.day == h.day {
               screen_strategies(h, close, registry)
             }
             registered = key
