@@ -69,12 +69,44 @@ fn fab_other_size(seed : FabSeed, text : String) -> Bool {
 }
 
 ///|
+/// Supplier filings can name the fab customer in the title of a utility
+/// project. Resolve a detached address against the closest project name.
+fn fab_utility_address(f : FabFact, evidence : Array[Source]) -> Bool {
+  let text = f.source.text
+  if text.contains("列为重点") &&
+    !["位于", "选址", "地块", "建设地点"].any(s => text.contains(s)) {
+    return true
+  }
+  for p in evidence {
+    guard p.digest == f.source.digest &&
+      p.page == f.source.page &&
+      p.text.split_once(text) is Some((prefix, _)) else {
+      continue
+    }
+    let near = prefix[(prefix.length() - 100).max(0):].to_owned() + text
+    let project = near.split("项目名称").to_array().last().unwrap()
+    if [
+        "气站项目", "气体供应项目", "变电站工程", "变电站项目",
+        "供气工程",
+      ].any(s => project.contains(s)) &&
+      !["晶圆厂位于", "生产基地位于", "厂址为"].any(s => {
+        text.contains(s)
+      }) {
+      return true
+    }
+  }
+  false
+}
+
+///|
 fn fab_audited(
   raw : Json,
   seeds : Array[FabSeed],
   facts : Array[FabFact],
   evidence : Array[Source],
+  all_pages? : Array[Source],
 ) -> Array[FabFact] raise {
+  let originals = all_pages.unwrap_or(evidence)
   guard raw is { "keep": Array(keep), "conflicts": Array(issues), .. } else {
     fail("Expected independent reading")
   }
@@ -123,7 +155,18 @@ fn fab_audited(
       // Adjacent cells without a separator can turn two nodes into one.
       continue
     }
-    let scope = if f.field == "进度" &&
+    let scope = if f.field == "产能" &&
+      f.scope == "实际产能" &&
+      !text.contains("实际") &&
+      originals.any(p => {
+        p.digest == f.source.digest &&
+        p.page == f.source.page &&
+        p.text.contains(text) &&
+        p.text.contains("环评验收") &&
+        p.text.contains("环评批复")
+      }) {
+      "环评或验收口径"
+    } else if f.field == "进度" &&
       f.scope != "规划" &&
       (text.contains("风险量产") || text.contains("風險量產")) {
       "风险量产"
@@ -138,6 +181,7 @@ fn fab_audited(
     }
     if f.field == "厂址" &&
       (
+        fab_utility_address(f, originals) ||
         text.contains("主要生产经营地") ||
         text.contains("公司注册地址") ||
         (
@@ -257,6 +301,7 @@ async fn fab_audit(
   let size = 32
   let count = (facts.length() + size - 1) / size
   let out : Array[Array[FabFact]] = Array::makei(count, _ => [])
+  let all_pages = reads.map(r => r.sources).flatten()
   @async.with_task_group(group => {
     for lane in 0..<3 {
       group.spawn_bg(no_wait=false, () => {
@@ -269,7 +314,7 @@ async fn fab_audit(
           let prompt = fab_audit_prompt(seeds, batch, context)
           let id = "fab-check-" + fab_key(prompt)[:18].to_owned()
           let reply = ask(h, id, prompt)
-          out[n] = fab_audited(reply, seeds, batch, context)
+          out[n] = fab_audited(reply, seeds, batch, context, all_pages~)
         }
       })
     }

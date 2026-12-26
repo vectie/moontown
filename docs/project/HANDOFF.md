@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-27 · [Wafer project attribution](semiconductor-research.md#晶圆厂地图核实)
+
+Address snippets may omit the project name that identifies a supplier's adjacent utility. Check the matching physical page even if it fell outside the short audit prompt. Official project listings identify authorities, and environmental tables may contain historical capacity rather than today's output.
+
 ## 2026-12-27 · [Wafer host comparisons](semiconductor-research.md#晶圆厂地图核实)
 
 Two host versions can send different physical pages for the same field. Keep the merged pages blind in the reader and report every supported page. The map gain, the batch contribution and the difference between host versions have different baselines. A control-only gain is still useful for the atlas.

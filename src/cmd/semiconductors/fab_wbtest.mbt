@@ -247,6 +247,44 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
     [s],
   )
   assert_eq(dated.map(f => f.scope), ["其他", "现场"])
+  let candidate = {
+    ..activity,
+    field: "厂址",
+    source: { ..s, text: "项目建设地址：甲城乙区", },
+  }
+  let utility = {
+    ..s,
+    text: "项目名称：新芯二期配套气站项目2、项目建设地址：甲城乙区",
+  }
+  assert_true(fab_utility_address(candidate, [utility]))
+  assert_false(
+    fab_utility_address(candidate, [{ ..utility, page: utility.page + 1, }]),
+  )
+  assert_true(
+    fab_utility_address(
+      {
+        ..candidate,
+        source: { ..s, text: "新芯被甲城乙区列为重点建设项目", },
+      },
+      [],
+    ),
+  )
+  let capacity = {
+    ..activity,
+    field: "产能",
+    scope: "实际产能",
+    source: { ..s, text: "该项目月产十万片", },
+  }
+  let permit = {
+    ..s,
+    text: "环评批复环评验收 该项目月产十万片",
+  }
+  assert_eq(
+    fab_audited({ "keep": [0], "conflicts": [] }, seeds, [capacity], [], all_pages=[
+      permit,
+    ])[0].scope,
+    "环评或验收口径",
+  )
   let website = {
     ..s,
     kind: Some("发布机构原文"),
