@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · [Wafer publisher attribution](semiconductor-research.md#晶圆厂地图核实)
+
+Two similarly named manufacturers in the same city can operate unrelated lines. Keep an otherwise evidenced project as a separate lead if the source cannot bind the row. A title, installation plan or issuer address alone cannot identify production. When testing with a separate resident route the suite status needs the top-level service and the manifest service. Keep the paired MoonClaw primary in that run's own suite home.
+
 ## 2026-12-26 · [Factory 01 assembly review](factory.md)
 
 Keep factory workstations outside the knowledge-building profile. Replay serials before comparing totals. A retry starts at identification and can still end on hold. An all-held alternative has an explicit JSON null conversion cost. MoonBit's derived optional number accepts an omitted key but rejects that null, so preserve both inputs and check them against acceptance counts.

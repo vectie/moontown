@@ -438,6 +438,7 @@ fn fab_question_input(
   {
     "kind": q.form,
     "issuer": "",
+    "openDiscovery": true,
     "subject": "中国大陆晶圆制造厂",
     "topic": "核实各厂址、产线、产能、制造工艺和实际投产阶段。沿上下游补查未列厂区和新线，不研究商业机会。",
     "terms": q.terms,

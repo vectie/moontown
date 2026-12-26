@@ -59,6 +59,7 @@ fn fab_prompt(seeds : Array[FabSeed], pages : Array[Source]) -> String {
     $|row必须匹配城市、厂名、尺寸和分期，不能只按企业集团相同推断。原图未列的国内晶圆厂或不同尺寸新线用-1，保留实际所在城市，城市未知留空。无法归属不写。优先发现遗漏工厂并从上下游材料里给出反查方向。leads最多3个，不论能否归属都可提出具体的待查主体，term为原文中2至16字的连续简称，避免泛称。无证据用空数组。
     $|政府材料须区分环评建设方案、验收要求、已完成验收、排污许可和实际生产。仅有批复不能证明现场建成或投产，许可限值不能证明实际产量。不能把配套气站、变电站等的地址或产能归给晶圆厂。查找生产地址、投产和工艺时保留限定词。重复标题后的正文可能有关键项目描述。
     $|同一段既有规划产能、已有产能又有验证或投产进度时，按字段分开摘录。进度优先保留完整阶段短语和限定词。风险量产只标“风险量产”，调试、试产、量产准备和拟量产都不能写成量产。切勿从同一个城市的另一家工厂借用情况。
+    $|网站以发布域名和文章标题标明出处。仅用连续原文，不能把菜单、不同条目或不同原文行并成一句。原文中确有独立厂址或生产线但原图简称、公司后缀、城市或分期不能一一对应时，用 -1 留待核实。计划与已开工分开。
     $|地图行号、城市、名称、尺寸、方向
     $|\{header}
     $|原文
@@ -68,6 +69,13 @@ fn fab_prompt(seeds : Array[FabSeed], pages : Array[Source]) -> String {
 
 ///|
 fn fab_short(source : Source, phrase : String) -> Source {
+  if source.kind == Some("发布机构原文") && source.text.contains("\n") {
+    for line in source.text.split("\n") {
+      if line.contains(phrase) {
+        return fab_short({ ..source, text: line.to_owned(), }, phrase)
+      }
+    }
+  }
   let start = source.text.find(phrase).unwrap_or(0)
   {
     ..source,
@@ -114,6 +122,7 @@ fn fab_extract(
       (p.text.contains(site) || site == p.issuer) &&
       quote.length() is (6..<=196) &&
       p.text.contains(quote) &&
+      (p.kind != Some("发布机构原文") || !quote.contains("\n")) &&
       field is ("厂址" | "产线" | "产能" | "工艺" | "进度") &&
       scope
       is ("现场"

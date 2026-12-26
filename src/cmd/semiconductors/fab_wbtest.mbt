@@ -178,6 +178,70 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
   )
   assert_eq(audited.length(), 1)
   assert_eq(audited[0].scope, "风险量产")
+  let detached = fab_audited(
+    { "keep": [], "unassigned": [0], "conflicts": [] },
+    seeds,
+    notes.facts,
+    [s],
+  )
+  assert_eq(detached[0].row, -1)
+  assert_eq(detached[0].city, "")
+  let similar = fab_audited(
+    { "keep": [0], "conflicts": [] },
+    [{ ..seeds[0], name: "甲城新芯", }],
+    [{ ..notes.facts[0], site: "甲城新科", }],
+    [s],
+  )
+  assert_eq(similar[0].row, -1)
+  let activity = { ..notes.facts[0], scope: "在建", }
+  let dated = fab_audited(
+    { "keep": [0, 1, 2, 3, 4], "conflicts": [] },
+    seeds,
+    [
+      {
+        ..activity,
+        source: { ..s, text: "新芯八英寸生产线施工总承包", },
+      },
+      {
+        ..activity,
+        field: "厂址",
+        source: {
+          ..s,
+          text: "新芯公司位于甲城乙区，计划建设制造线",
+        },
+      },
+      {
+        ..activity,
+        field: "工艺",
+        source: { ..s, text: "工艺节点90nm-65nm55nm-28nm", },
+      },
+      {
+        ..activity,
+        field: "厂址",
+        source: {
+          ..s,
+          text: "新芯公司，成立于去年，位于甲城乙区。",
+        },
+      },
+      {
+        ..activity,
+        field: "厂址",
+        scope: "现场",
+        source: {
+          ..s,
+          text: "新芯公司晶圆厂位于甲城乙区创新路12号。",
+        },
+      },
+    ],
+    [s],
+  )
+  assert_eq(dated.map(f => f.scope), ["其他", "现场"])
+  let website = {
+    ..s,
+    kind: Some("发布机构原文"),
+    text: "前一个项目\n一期厂区\n另一个项目",
+  }
+  assert_eq(fab_short(website, "一期").text, "一期厂区")
   let planned = { ..notes.facts[0], scope: "规划", }
   let plan_only = fab_audited(
     { "keep": [0], "conflicts": [] },
@@ -444,6 +508,9 @@ test "the next pass consumes the original MoonFind receipt, independent of sourc
     rejected: 0,
   }
   let req = fab_question_input(query, fab_fixture(), [prior])
+  assert_true(req is { "openDiscovery": true, .. })
+  assert_false(req is { "provider": _, .. })
+  assert_false(req is { "url": _, .. })
   assert_true(
     req
     is {
