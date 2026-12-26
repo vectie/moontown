@@ -301,7 +301,9 @@ async fn fab_batch(
             let saved : FabRead = @json.from_json(
               @json.parse(@fs.read_file(file).text()),
             )
-            if Json(saved.query) == Json(query) && !saved.index.is_empty() {
+            if Json(saved.query) == Json(query) &&
+              !saved.index.is_empty() &&
+              fab_current_read(saved, h.epoch, seeds, prior) {
               slots[i] = Some(saved)
               continue
             }
@@ -358,8 +360,25 @@ async fn fab_run(h : Host, data : Json, prop : String, mode : String) -> Unit {
 }
 
 ///|
+/// Identical unanswered rows can follow very different experiments. The
+/// session binds the complete feedback, including the independent review.
+fn fab_current_read(
+  saved : FabRead,
+  epoch : String,
+  seeds : Array[FabSeed],
+  prior : Array[FabWave],
+) -> Bool {
+  if saved.query.form != "批量查证" {
+    return true
+  }
+  saved.learning is Some({ "inspection": { "session": String(id), .. }, .. }) &&
+  id ==
+  fab_key(epoch + fab_question_input(saved.query, seeds, prior).stringify())
+}
+
+///|
 /// Submit open questions, including names shared by different map rows.
-/// MoonFind decides what to search and whether a reader needs development.
+/// MoonFind decides when to change the method.
 fn fab_question_input(
   q : FabQuery,
   seeds : Array[FabSeed],

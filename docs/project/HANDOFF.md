@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · [Wafer study resumptions](semiconductor-research.md#晶圆厂地图核实)
+
+The same target names can follow different reviews. Match the batch session digest to the full dated request before reusing a saved read. An issuer's name containing 电路 can trigger a spurious street match. Keep site visits without an address out of the address count and company totals separate from individual line capacity.
+
 ## 2026-12-26 · [Wafer publisher attribution](semiconductor-research.md#晶圆厂地图核实)
 
 Two similarly named manufacturers in the same city can operate unrelated lines. Keep an otherwise evidenced project as a separate lead if the source cannot bind the row. A title, installation plan or issuer address alone cannot identify production. When testing with a separate resident route the suite status needs the top-level service and the manifest service. Keep the paired MoonClaw primary in that run's own suite home.

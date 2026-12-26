@@ -69,6 +69,8 @@ node "$P/docs/project/cn-semiconductors/verify.mjs"
 - 私有目录保存 `find/`、`reads-*/`、`sessions/` 和逐轮落盘的 `fabs.json`。同一目录同时只跑一个研究；创建 `pause` 可暂停。网络读取和模型会话分别最多三个并行。目标为累计轮数，未注册常驻任务。正文取回、模型调用和复核会消耗网络与模型额度。
 - 目标达成后调用 MoonProp 的 `build-fabs.mjs --publish` 发布新轮次，核对序号与实际页。不覆盖 JD79657 的研究快照。保留完整原缓存的机器可另跑 `node "$P/docs/project/cn-semiconductors/build-fabs.mjs" --audit "$R/fabs.json"` 复查所有轮次。新机器从已发布的记录续跑，只需要为新增轮次提供本地原文。
 
+- [研究方法试验](../../../moonfind/docs/DISCLOSURES.md#连续零收益后的方法试验)由 MoonFind 依据独立回评发起。MoonTown 仍只提交问题和对照结果，沿供需关系查找的同期证据继续单列。重复运行中即使待核名称相同，批量回执也必须与当天的完整问题和回评历史对应。查看每次试验的程序可用 `"$F" "$R/find" collectors 版本前缀`。在 MoonProp「研究改进」展开当轮记录，对照改动设想、实际查询、原件和新增字段。
+
 ## 持续探索
 
 使用上面的构建和变量，以下命令可以代替指定轮数的调用。每个 R 只启动一个进程。首次从 MoonProp 装入研究记录和可复查目录，随后按本机日期更新查询批次。每轮写入独立预览，保留仓库的发布快照。

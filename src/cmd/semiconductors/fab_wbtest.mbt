@@ -193,9 +193,12 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
     [s],
   )
   assert_eq(similar[0].row, -1)
+  assert_true(fab_other_size(seeds[0], "新芯65nm12英寸生产线"))
+  assert_true(fab_other_size(seeds[0], "新芯8英寸和12吋合计"))
+  assert_false(fab_other_size(seeds[0], "8英寸厂12月已量产"))
   let activity = { ..notes.facts[0], scope: "在建", }
   let dated = fab_audited(
-    { "keep": [0, 1, 2, 3, 4], "conflicts": [] },
+    { "keep": [0, 1, 2, 3, 4, 5], "conflicts": [] },
     seeds,
     [
       {
@@ -230,6 +233,14 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
         source: {
           ..s,
           text: "新芯公司晶圆厂位于甲城乙区创新路12号。",
+        },
+      },
+      {
+        ..activity,
+        field: "厂址",
+        source: {
+          ..s,
+          text: "经过积体电路制造公司甲城工厂现场审核和上线测试。",
         },
       },
     ],
@@ -582,6 +593,13 @@ test "only audited observations reach MoonFind and peer evidence forms the contr
     ],
   }
   let review = fab_feedback([], wave, reads, wave.checks[0]).unwrap()
+  let request = fab_question_input(q, fab_fixture(), [wave])
+  let id = fab_key(wave.day + request.stringify())
+  let saved = { ..batch, learning: Some({ "inspection": { "session": id } }), }
+  assert_true(fab_current_read(saved, wave.day, fab_fixture(), [wave]))
+  assert_false(fab_current_read(saved, wave.day, fab_fixture(), []))
+  assert_false(fab_current_read(saved, "2026-12-27", fab_fixture(), [wave]))
+  assert_true(fab_current_read(reads[1], wave.day, fab_fixture(), []))
   assert_true(
     review
     is {

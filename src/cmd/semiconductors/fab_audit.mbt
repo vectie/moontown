@@ -43,6 +43,32 @@ fn fab_audit_prompt(
 }
 
 ///|
+/// A supplier may describe multiple facilities together. Keep a different
+/// diameter as a separate line until the original row can be reconciled.
+fn fab_other_size(seed : FabSeed, text : String) -> Bool {
+  if seed.sizes.is_empty() {
+    return false
+  }
+  let parts = text
+    .replace_all(old="吋", new="英寸")
+    .split("英寸")
+    .to_array()
+  for part in parts[:parts.length() - 1] {
+    let mut start = part.length()
+    while start > 0 && part[start - 1] >= 48 && part[start - 1] <= 57 {
+      start -= 1
+    }
+    let size = @string.parse_int(part[start:].to_owned()) catch {
+      _ => continue
+    }
+    if size is (2..<=18) && !seed.sizes.contains(size) {
+      return true
+    }
+  }
+  false
+}
+
+///|
 fn fab_audited(
   raw : Json,
   seeds : Array[FabSeed],
@@ -132,13 +158,21 @@ fn fab_audited(
           text.contains("控股子公司")
         ) ||
         !["区", "街", "路", "园", "镇", "道", "县", "号", "村", "區"].any(t => {
-            text.replace_all(old="集成电路", new="").contains(t)
+            // A company name containing 电路 or a model number supplies
+            // neither a street nor a building number.
+            text
+            .replace_all(old="电路", new="")
+            .replace_all(old="型号", new="")
+            .replace_all(old="厂区", new="")
+            .contains(t)
           },
         )
       ) {
       continue
     }
-    if separate {
+    if separate ||
+      (f.field == "产能" && text.contains("公司产能合计")) ||
+      (seeds.get(f.row) is Some(seed) && fab_other_size(seed, text)) {
       result.push({
         ..f,
         scope,
