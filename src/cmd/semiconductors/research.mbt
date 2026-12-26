@@ -142,6 +142,7 @@ priv struct Slice {
 ///|
 #derive(FromJson)
 priv struct Document {
+  channel : String?
   code : String
   issuer : String
   title : String
@@ -232,7 +233,7 @@ fn unpack(
           kind: if request is Some(_) {
             Some(query.form)
           } else {
-            None
+            d.channel
           },
           code: d.code,
           issuer: d.issuer,

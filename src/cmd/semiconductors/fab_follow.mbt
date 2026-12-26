@@ -8,6 +8,7 @@ priv struct FabCheck {
   failures : Int32
   documents : Array[String]
   pages : Int32
+  learning : Json?
 }
 
 ///|
@@ -38,6 +39,7 @@ fn fab_check(r : FabRead) -> FabCheck {
     failures: r.failures,
     documents: Set::from_array(r.sources.map(s => s.digest)).to_array(),
     pages: r.sources.length(),
+    learning: r.learning,
   }
 }
 
@@ -79,6 +81,23 @@ fn fab_next(
   // projects whose process details were found without their site.
   let prev = waves.last().unwrap()
   let gaps = fab_recovery(seeds, waves)
+  let answered = Set::from_array(
+    waves
+    .map(w => w.facts)
+    .flatten()
+    .filter(f => f.field != "差异")
+    .map(f => f.row),
+  )
+  let pending = seeds.filter(s => !answered.contains(s.row))
+  if !pending.is_empty() {
+    gaps.push({
+      via: "原图待补证 · 交叉查证",
+      issuer: "",
+      form: "批量查证",
+      terms: pending.map(s => s.name),
+      rows: pending.map(s => s.row),
+    })
+  }
   if prev.checks.any(c => c.query.form == "环评" && c.pages > 0) &&
     !prev.checks.any(c => c.query.via.has_prefix("选址复读")) {
     let known = Set::from_array(located.map(f => f.row))
@@ -348,7 +367,9 @@ fn fab_recovery(
   let extra = []
   for c in checks {
     let q = c.query
-    if !q.via.has_prefix("原图") ||
+    // Only the single-name search has a retryable disclosure index.
+    // A batch with no endorsed reader already has its own recovery path.
+    if !q.via.has_prefix("原图 · ") ||
       c.matches == 0 ||
       c.pages != 0 ||
       checks.any(p => {
@@ -474,7 +495,14 @@ async fn fab_study(
       } else {
         n.to_string()
       },
+      seeds~,
+      prior=journal.waves,
     )
+    if reads.any(r => r.query.form == "批量查证" && r.learning is None) {
+      fail(
+        "MoonFind could not complete the outstanding questions. Retry this round.",
+      )
+    }
     guard reads.any(r => !r.sources.is_empty()) ||
       reads.iter().all(r => r.failures == 0) else {
       fail("No readable sources, retry this round")

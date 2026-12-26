@@ -28,6 +28,7 @@ priv struct FabRead {
   attempts : Int32
   failures : Int32
   sources : Array[Source]
+  learning : Json?
 }
 
 ///|
@@ -197,6 +198,7 @@ async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
       attempts: check.attempts,
       failures: check.failures,
       sources,
+      learning: None,
     }
   }
   if q.form is ("环评" | "环保验收" | "排污许可") {
@@ -221,6 +223,7 @@ async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
       attempts: check.attempts,
       failures: check.failures,
       sources,
+      learning: None,
     }
   }
   let request : Json = {
@@ -257,6 +260,7 @@ async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
     attempts: packet.attempts,
     failures: packet.failures.length(),
     sources,
+    learning: None,
   }
 }
 
@@ -275,6 +279,8 @@ async fn fab_batch(
   h : Host,
   queries : Array[FabQuery],
   tag : String,
+  seeds~ : Array[FabSeed] = [],
+  prior~ : Array[FabWave] = [],
 ) -> Array[FabRead] {
   let dir = h.root + "/reads-" + h.epoch + "-" + tag
   @fs.mkdir(dir, recursive=true, allow_exist=true, permission=0o700)
@@ -300,7 +306,13 @@ async fn fab_batch(
               continue
             }
           }
-          let item = fab_acquire(h, query) catch {
+          let item = try {
+            if query.form == "批量查证" {
+              fab_questions(h, query, seeds, prior)
+            } else {
+              fab_acquire(h, query)
+            }
+          } catch {
             e => {
               @stdio.stderr.write("MoonFind \{i} \{e}\n")
               FabRead::{
@@ -310,6 +322,7 @@ async fn fab_batch(
                 attempts: 0,
                 failures: 1,
                 sources: [],
+                learning: None,
               }
             }
           }
@@ -342,4 +355,122 @@ async fn fab_run(h : Host, data : Json, prop : String, mode : String) -> Unit {
   )
   let queries = fab_queries(data, g, seeds)
   fab_study(h, prop, mode, g, seeds, queries)
+}
+
+///|
+/// Submit open questions, including names shared by different map rows.
+/// MoonFind decides what to search and whether a reader needs development.
+fn fab_question_input(
+  q : FabQuery,
+  seeds : Array[FabSeed],
+  prior : Array[FabWave],
+) -> Json {
+  let seen = Set([])
+  let tried = Set([])
+  let mut feedback = Json::null()
+  for wave in prior.rev() {
+    for c in wave.checks {
+      if c.learning
+        is Some(
+          {
+            "inspection": { "pages": Array(pages), "search": Array(words), .. },
+            ..
+          },
+        ) {
+        if feedback is Null {
+          let attributed = Set::from_array(
+            wave.facts
+            .filter(f => {
+              f.field != "差异" &&
+              c.query.rows.contains(f.row) &&
+              pages.contains(
+                Json(f.source.digest + ":" + f.source.page.to_string()),
+              )
+            })
+            .map(f => f.row),
+          )
+          feedback = {
+            "questions": c.query.rows.length(),
+            "returnedPages": c.pages,
+            "questionsWithEvidence": attributed.length(),
+            "readFailures": c.failures,
+          }
+        }
+        for p in pages {
+          if p is String(s) {
+            seen.insert(s)
+          }
+        }
+        for w in words {
+          if w is String(s) {
+            tried.insert(s)
+          }
+        }
+      }
+    }
+    for s in wave.facts.map(f => f.source) + wave.leads.map(l => l.source) {
+      seen.insert(s.digest + ":" + s.page.to_string())
+    }
+  }
+  {
+    "kind": q.form,
+    "issuer": "",
+    "subject": "中国大陆晶圆制造厂",
+    "topic": "核实各厂址、产线、产能、制造工艺和实际投产阶段。沿上下游补查未列厂区和新线，不研究商业机会。",
+    "terms": q.terms,
+    "context": q.rows.map(r => seeds[r].city),
+    "seen": seen.to_array()[:seen.length().min(1500)].to_owned(),
+    "tried": tried.to_array()[:tried.length().min(300)].to_owned(),
+    "feedback": feedback,
+  }
+}
+
+///|
+async fn fab_questions(
+  h : Host,
+  q : FabQuery,
+  seeds : Array[FabSeed],
+  prior : Array[FabWave],
+) -> FabRead {
+  let input = fab_question_input(q, seeds, prior)
+  let reply = @shell.Cmd(
+    h.find,
+    [h.root + "/find", "discover", h.epoch, input.stringify()],
+    env={
+      "MOONFIND_SUITE_HOME": h.home,
+      "MOONFIND_MOONCLAW_SESSION": h.session,
+    },
+  ).output(timeout_ms=1400000, max_output_bytes=500000)
+  if reply.exit_code() != 0 {
+    fail(reply.stderr()[:reply.stderr().length().min(800)].to_owned())
+  }
+  let p : Packet = @json.from_json(@json.parse(reply.stdout()))
+  let sources = []
+  let check = unpack(
+    p,
+    { issuer: "", form: q.form, terms: q.terms, },
+    sources,
+    None,
+  )
+  {
+    query: q,
+    index: check.index,
+    matches: check.matches,
+    attempts: check.attempts,
+    failures: check.failures,
+    sources,
+    learning: Some(fab_learning(p)),
+  }
+}
+
+///|
+fn fab_learning(p : Packet) -> Json {
+  {
+    "inspection": p.inspection.unwrap_or(Json::null()),
+    "task": p.task.unwrap_or(Json::null()),
+    "history": p.history.unwrap_or([]),
+    "collector": p.collector.unwrap_or(Json::null()),
+    "trials": p.trials.unwrap_or([]),
+    "error": p.error.unwrap_or(""),
+  }
 }

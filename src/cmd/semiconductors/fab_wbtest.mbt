@@ -48,6 +48,7 @@ test "one query can serve several cities and the graph is traversed in both dire
   assert_eq(requests.length(), 4)
   assert_eq(requests[3].rows, [0, 1])
   let first = FabCheck::{
+    learning: None,
     query: requests[0],
     documents: [],
     matches: 0,
@@ -176,6 +177,7 @@ test "a successful environmental route reopens the site gap and rotates away aft
   let s = { ..source(), kind: Some("环评"), }
   let seeds = fab_fixture()
   let check = FabCheck::{
+    learning: None,
     query: {
       issuer: "甲城新芯",
       via: "环评 · 甲城新芯",
@@ -227,6 +229,7 @@ test "a successful environmental route reopens the site gap and rotates away aft
 test "only unresolved index hits get one second pass and proposal followups rotate" {
   let seeds = fab_fixture()
   let first = FabCheck::{
+    learning: None,
     query: {
       issuer: "",
       via: "原图 · 甲城",
@@ -274,4 +277,139 @@ test "only unresolved index hits get one second pass and proposal followups rota
   assert_true(fab_recovery(seeds, [wave, done]).is_empty())
   let no_hits = { ..wave, facts: [], checks: [{ ..first, matches: 0, }], }
   assert_true(fab_recovery(seeds, [no_hits]).is_empty())
+}
+
+///|
+test "an unresolved discrepancy remains a question and shares neither city nor attribution with its namesake" {
+  let seeds = fab_fixture()
+  let prior = FabWave::{
+    checks: [],
+    day: "2026-01-01",
+    leads: [],
+    rejected: 0,
+    facts: [0, 1].map(i => FabFact::{
+      row: i,
+      city: seeds[i].city,
+      site: seeds[i].name,
+      field: if i == 0 {
+        "差异"
+      } else {
+        "工艺"
+      },
+      scope: "其他",
+      source: source(),
+      via: "原图",
+    }),
+  }
+  let q = fab_next(fab_graph(), seeds, [prior]).filter(q => {
+    q.form == "批量查证"
+  })
+  assert_eq(q.length(), 1)
+  assert_eq(q[0].rows, [0])
+  let empty = FabCheck::{
+    query: q[0],
+    index: "collection",
+    matches: 60,
+    documents: [],
+    attempts: 0,
+    failures: 0,
+    pages: 0,
+    learning: Some(Json::null()),
+  }
+  let retry = fab_next(fab_graph(), seeds, [{ ..prior, checks: [empty], }])
+  assert_eq(retry.filter(r => r.form == "批量查证").length(), 1)
+  assert_true(
+    fab_question_input(q[0], seeds, [prior])
+    is { "context": ["甲城"], "terms": ["新芯"], "seen": [_], .. },
+  )
+  let done = {
+    ..prior,
+    facts: prior.facts.map(f => { ..f, field: "进度", }),
+  }
+  assert_true(
+    !fab_next(fab_graph(), seeds, [done]).any(r => r.form == "批量查证"),
+  )
+}
+
+///|
+test "the next pass consumes the original MoonFind receipt, independent of source attribution" {
+  let raw : Json = {
+    "index": "collection",
+    "index_digest": "file",
+    "matches": 1,
+    "attempts": 1,
+    "failures": [],
+    "documents": [
+      {
+        "channel": "环评",
+        "url": "https://example.gov.cn",
+        "issuer": "某局",
+        "title": "项目",
+        "code": "web",
+        "digest": "test",
+        "date": "2026-01-01",
+        "passages": [{ "text": "新芯厂", "page": 1 }],
+      },
+    ],
+    "inspection": {
+      "pages": ["test:1"],
+      "search": ["新芯厂"],
+      "coverage": [[1, 1]],
+    },
+    "collector": { "revision": "revision" },
+    "history": [{ "action": "修订" }],
+  }
+  let p : Packet = @json.from_json(raw)
+  let receipt = fab_learning(p)
+  assert_true(
+    receipt
+    is {
+      "collector": { "revision": "revision", .. },
+      "history": [{ "action": "修订", .. }],
+      ..
+    },
+  )
+  let sources = []
+  let query = FabQuery::{
+    via: "原图",
+    issuer: "",
+    form: "批量查证",
+    terms: ["新芯"],
+    rows: [0],
+  }
+  ignore(
+    unpack(
+      p,
+      { issuer: "", form: query.form, terms: query.terms, },
+      sources,
+      None,
+    ),
+  )
+  assert_eq(sources[0].kind, Some("环评"))
+  let check = fab_check({
+    query,
+    index: p.index,
+    matches: 1,
+    attempts: 1,
+    failures: 0,
+    sources,
+    learning: Some(receipt),
+  })
+  let prior = FabWave::{
+    day: "2026-01-01",
+    checks: [check],
+    leads: [],
+    facts: [],
+    rejected: 0,
+  }
+  let req = fab_question_input(query, fab_fixture(), [prior])
+  assert_true(
+    req
+    is {
+      "seen": ["test:1"],
+      "tried": ["新芯厂"],
+      "feedback": { "returnedPages": 1, "questionsWithEvidence": 0, .. },
+      ..
+    },
+  )
 }

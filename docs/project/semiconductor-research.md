@@ -44,16 +44,22 @@ moon -C "$P" run tools/datasets -- semiconductors validate
 
 ## 晶圆厂地图核实
 
-本模式读取 [MoonProp 晶圆厂样本](../../../moonprop/raw/domains/industry/cn-wafer-fabs/v1/data.json)和既有供需图。沿用上面的 P、T、F 和 MOONTOWN_MOONPROP_ROOT。使用独立的工作目录，避开单品研究的锁和缓存。下列示例从发布版接续至第 4 轮。已有 4 轮时不新增模型调用。要继续一轮，把目标改成 5。
+本模式读取 [MoonProp 晶圆厂样本](../../../moonprop/raw/domains/industry/cn-wafer-fabs/v1/data.json)和既有供需图。沿用上面的 P、T、F 和 MOONTOWN_MOONPROP_ROOT。使用独立的工作目录，避开单品研究的锁和缓存。以下命令在本地记录或发布版基础上继续一轮。
 
 ```sh
 R="$PWD/.moontown/wafer-fabs"
+J="$R/fabs.json"
+test -f "$J" || J="$P/docs/project/cn-semiconductors/fab-research.json"
+NEXT=$(jq '.waves | length + 1' "$J")
 "$T" "$P/raw/domains/industry/cn-semiconductors/v1/data.json" "$R" "$F" "$(date +%F)" \
-  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" fabs:4
+  "$HOME/moonsuite" "$HOME/.moonsuite/products/moontown/daily/bin/session" "fabs:$NEXT"
+jq '.waves[-1].checks[] | select(.learning) | [.query.rows, .learning.history]' "$R/fabs.json"
 node "$P/docs/project/cn-semiconductors/verify.mjs"
 ```
 
 - `fabs:scan` 仅通过 MoonFind 查询全图和相邻企业，可预热当天缓存。按图中行号保留城市、尺寸、分期和产品。同名行共享一次名称检索，互不继承地址和状态。
+- 每轮把仍缺五项字段证据的全部行交给 MoonFind 批量查证。仅有差异的行继续查。MoonTown 提供问题、行名、城市、既有引用和已送审的批量页码、已试词。MoonFind 自行选词、选接口、提出采集器开发任务并调用 MoonClaw。每个研究目录保留自己的版本库。批量查证最多返回 64 页，单行命中包括同名及候选别名，只有正文经独立复核后才改变覆盖率。
+- 在[采集器记录](../../../moonprop/public/semiconductors/index.html#fabs/traces?field=采集器)查看编写、修订、复用和测试过程。按版本查看程序可用 `"$F" "$R/find" collectors 版本前缀`。留出材料由独立会话标注，净命中为找对的正例数减误选的反例数。该指标衡量选材，不衡量工厂事实的准确率。
 - 只有索引命中且原图行仍缺证据时，交给 MoonFind 按连续名称复查。对环评中已出现但尚缺量产或停产依据的项目，先追附件、环保验收和排污许可，再回读本地企业正文对照生产进度。每轮最多选 4 个索引复查词、2 个附件复查项目、3 次后续政府查询，每批进度复查最多 8 个名称。同一查询路径有记录后轮换。查到许可名录、供电工程中标或验收要求，仍需另找实际投产证据。
 - 首轮按原图、晶圆制造角色及相邻企业取证。后续轮次从披露中新出现的项目和企业出发，分别检查上游供应商、下游客户和环评。厂址缺失时重读本地项目材料。环评获得新字段后，回到同页核对选址，再查询仍缺地址的项目。缺口、检索失败及新线索保存在每轮记录中。
 - MoonClaw 分批阅读，再用独立会话对照其他页面。只接收能在原文中逐字定位的摘录。多份文件可能来自同一披露方。进度、实际产能、计划、投片量分别列出。地图缺项保留候选，不推断订单或已投产。

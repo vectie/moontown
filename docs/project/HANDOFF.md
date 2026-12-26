@@ -1,5 +1,13 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · Batch research on uncovered map rows
+
+A discrepancy alone leaves a question open. Submit unresolved row IDs in atlas order with matching names and cities, even if several entries share the name. Preserve each returned page's channel when a MoonFind batch combines government notices and filings. A route assigned to the entire batch breaks the original-page audit. Return previously used physical pages and attributed outcomes on the next pass. Development, testing and reuse of readers stay in MoonFind.
+
+Unwrap optional JSON fields when constructing the receipt. In a MoonBit JSON literal an optional value can become a singleton array. That hides the page keys from the next query and prevents publication.
+
+Only a single-name atlas query has a disclosure index to retry. An empty batch may still have inspected many candidate pages. Submitting that batch again as an index retry would make two workers compete for the same MoonClaw turn.
+
 ## 2026-12-26 · Reopen the underlying project text
 
 Changing a route label leaves the MoonFind packet key unchanged. Ask a different question when a project loses its location behind a repeated heading. A quoted design capacity may end immediately before a test or risk-production qualifier. Revisit the operating disclosures after an assessment yields a site. Keep planning, permits, actual production and the search route separate. A query for acceptance can return a contractor's notice.
