@@ -528,6 +528,16 @@ async fn resume_decline(
     // A saved draft may contain its author's executable sketch alongside
     // a complete specification. Resume only the original, unstarted job.
     let proposal = author_specification(decision)
+    if decision is { "action": "wiki", "wake": wake, .. } &&
+      !(decision is { "query": _, .. }) &&
+      valid_intent(
+        { "action": "pass", "why": "missing query", "wake": wake },
+        inputs,
+      ) &&
+      state.issue.contains("Invalid open proposal") &&
+      @fs.exists(dir + "/session-request.json") {
+      return { ..state, status: "working", failures: 0, issue: "", }
+    }
     if proposal != decision &&
       valid_intent(proposal, inputs) &&
       state.issue.contains("Invalid open proposal") {

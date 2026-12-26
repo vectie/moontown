@@ -635,7 +635,13 @@ async fn open_choose(
     "\n" +
     (if session { thread_contract + "\n" } else { "" })
   let market = if public is { "market": Object(_), .. } {
-    "\n" + field_contract
+    "\n" +
+    field_contract +
+    (if local_session {
+      "\n如需先核对某股历史，可先返回 {\"action\":\"history\",\"symbol\":\"六位代码.SH或.SZ\",\"sessions\":整数1到85,\"question\":\"要核对的问题和可见引用\"}。只读当前已冻结日线，核对后再做决定。"
+    } else {
+      ""
+    })
   } else {
     ""
   }
@@ -660,9 +666,14 @@ async fn open_choose(
   } else {
     study_cached_reply(dir, id, task).1
   }
+  let informed = if local_session && raw_decision is { "action": "history", .. } {
+    consult_daily_history(root, dir, public, raw_decision)
+  } else {
+    raw_decision
+  }
   let (decision, visible) = resolve_method(
     root,
-    author_specification(raw_decision),
+    author_specification(informed),
     public,
     log,
   )
@@ -688,11 +699,34 @@ async fn open_choose(
     )
   }
   guard valid_intent(plan, allowed) else {
+    if session && plan is { "wake": wake, "action": "wiki", .. } {
+      let declined : Json = {
+        "action": "pass",
+        "why": "检索字段未通过校验，未发出查询",
+        "wake": wake,
+      }
+      if valid_intent(declined, allowed) {
+        persist(dir + "/intent.json", declined.stringify())
+        return unexecuted(
+          dir, declined, "缺少有效的公开检索词或引用",
+        )
+      }
+    }
     fail("Invalid open proposal " + study_voice(i))
   }
   persist(dir + "/intent.json", plan.stringify())
   prepare_base(root, dir, plan)
-  let complete = implement_intent(dir, plan, log~) catch {
+  let complete = try {
+    let coded = implement_intent(dir, plan, log~)
+    if local_session &&
+      plan is { "action": "test", "implementation": String(_), .. } &&
+      !(plan is { "reuse": true, .. }) &&
+      !(plan is { "version": _, .. }) {
+      audit_score_code(dir, plan, coded)
+    } else {
+      coded
+    }
+  } catch {
     ImplementationDeclined(reason) if session =>
       return unexecuted(dir, plan, reason)
     err => raise err

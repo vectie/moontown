@@ -232,21 +232,11 @@ async fn matched_close(source : String, db : String, day : String) -> Json {
     day,
     db,
   ])
-  guard fresh is { "coverage": { "sessions": Array(rows), .. }, .. } &&
-    rows.last()
-    is Some(
-      {
-        "day": String(d),
-        "traded": Number(n, ..),
-        "matched": Number(m, ..),
-        ..
-      },
-    ) &&
-    d == day &&
-    n >= 2800 &&
-    m >= 2800 else {
+  guard fresh is { "coverage": coverage, "tape": tape, .. } &&
+    coverage is { "day": String(d), .. } &&
+    d == day else {
     fail("Incomplete second-source close")
   }
-
+  ignore(strategy_market(tape, coverage, ""))
   fresh
 }

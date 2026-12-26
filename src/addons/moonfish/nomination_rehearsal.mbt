@@ -2,7 +2,12 @@
 /// Replay an unexposed implementation failure against the archived close.
 /// The live store, Book, budget, feedback ledger and channel are never used
 /// as outputs. Each owner has a separate scratch station.
-async fn rehearse_nomination(root : String, day : String, who : String) -> Json {
+async fn rehearse_nomination(
+  root : String,
+  day : String,
+  who : String,
+  archive~ : Bool = false,
+) -> Json {
   guard day.length() == 10 &&
     day.iter().all(c => c is ('0'..<='9' | '-')) &&
     day < daily_clock().0 &&
@@ -15,12 +20,17 @@ async fn rehearse_nomination(root : String, day : String, who : String) -> Json 
   let roles = read_daily(source + "/roles.json")
   guard @fs.exists(base + "/market.sha") &&
     @fs.exists(base + "/market.json") &&
-    @fs.exists(source + "/issue.txt") &&
-    !@fs.exists(source + "/screen.json") &&
-    !@fs.exists(source + "/selection.txt") &&
-    !@fs.exists(source + "/decision.json") &&
-    !@fs.exists(source + "/result.json") &&
-    intent is { "action": "test", .. } &&
+    (
+      archive ||
+      (
+        @fs.exists(source + "/issue.txt") &&
+        !@fs.exists(source + "/screen.json") &&
+        !@fs.exists(source + "/selection.txt") &&
+        !@fs.exists(source + "/decision.json") &&
+        !@fs.exists(source + "/result.json") &&
+        intent is { "action": "test", .. }
+      )
+    ) &&
     local_only(roles) &&
     local_research(roles) is Some(_) else {
     fail("Only a local unscreened implementation may be rehearsed")
@@ -37,7 +47,22 @@ async fn rehearse_nomination(root : String, day : String, who : String) -> Json 
     d == day else {
     fail("Changed archived close")
   }
-  let trial = root + "/rehearsals/selection-context/" + day + "/" + who
+  if archive && intent is { "action": "pass", .. } {
+    return {
+      "by": who,
+      "day": day,
+      "status": "preserved_pass",
+      "simulation": true,
+      "published": false,
+      "orders_enabled": false,
+    }
+  }
+  let trial = root +
+    "/rehearsals/" +
+    (if archive { "verified-inputs/" } else { "selection-context/" }) +
+    day +
+    "/" +
+    who
   let dir = trial + "/screen"
   daily_dir(dir)
   persist(dir + "/market.sha", proof)
@@ -50,7 +75,17 @@ async fn rehearse_nomination(root : String, day : String, who : String) -> Json 
     read_daily(dir + "/definition.json")
   } else {
     try {
-      if @fs.exists(source + "/definition.json") {
+      if archive && @fs.exists(source + "/screen.json") {
+        let frozen = read_daily(source + "/definition.json")
+        guard read_daily(source + "/screen.json")
+          is { "plan_sha": String(fp), .. } &&
+          sha(frozen.stringify()) == fp else {
+          fail("Changed screened formula")
+        }
+        frozen
+      } else if archive && intent is { "action": "test", .. } {
+        audit_score_code(dir, intent, implement_intent(dir, intent))
+      } else if @fs.exists(source + "/definition.json") {
         compile_intent(dir, intent, read_daily(source + "/definition.json"))
       } else {
         implement_intent(dir, intent)
@@ -109,6 +144,11 @@ async fn rehearsal_summary(
     "day": day,
     "by": who,
     "status": status,
+    "symbol": if result is { "decision": { "symbol": s, .. }, .. } {
+      s
+    } else {
+      Json::null()
+    },
     "simulation": true,
     "reviewed": @fs.exists(dir + "/review.json"),
     "published": false,

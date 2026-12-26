@@ -62,6 +62,7 @@ async fn recent_scores(
 ) -> Array[Json] {
   let seen = Set([])
   let scores = []
+  let admitted = if owner == "" { approved_scores(root, through) } else { [] }
   for i = log.length() - 1; i >= 0; i = i - 1 {
     let row = log[i]
     guard row
@@ -80,7 +81,7 @@ async fn recent_scores(
         ..
       } &&
       (owner == "" || owner == by) &&
-      !seen.contains(by) &&
+      (!seen.contains(by) || admitted.contains(id)) &&
       day <= through &&
       !open_retired(log, row) else {
       continue
@@ -134,10 +135,12 @@ async fn recent_scores(
           "refute": stop,
           "history": history,
           "forward": forward,
+          "paper_strategy": admitted.contains(id),
         } : Json),
     )
     seen.insert(by)
-    if owner != "" || seen.length() == research_residents.length() {
+    if owner != "" ||
+      (admitted.is_empty() && seen.length() == research_residents.length()) {
       break
     }
   }

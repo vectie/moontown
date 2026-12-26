@@ -65,6 +65,10 @@ return. Keep the comparison dates, gross return, excess returns and units
 together in a settlement preview. Read the untouched historical balance and
 absolute benchmark returns through the full receipt when needed.
 
+## 2026-12-27 · [Resident strategy review](phase38-resident-close.md#原始日线与策略晋级)
+
+An executable formula may still compare a past close twice or include the event in its own prior mean. Check the dates that actually reach the two outputs before screening. Once a list was exposed, keep its definition frozen even in a rehearsal. A later replay is never a prospective observation. The daily registry and the weekly adjusted portfolio have separate clocks.
+
 ## 2026-12-25 · Restart with expired subscriptions and a missed close
 
 A resident can have dozens of parked questions. On restart, expired

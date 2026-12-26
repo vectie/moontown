@@ -126,7 +126,12 @@ fn repair_intent_prompt(
     "wake_reason": reason,
     "visible_parent": parent,
   }
-  let summary = payload.stringify()
+  let summary = payload.stringify() +
+    (if decision is { "action": "wiki", .. } {
+      "\n必须另给 query，2 至 5 个公开检索词，空格隔开，仅中英文、数字、空格和连字符，最多80字符。parent 必须使用 visible_parent 的值。不能公开则 pass。"
+    } else {
+      ""
+    })
   let full = instructions + "\n" + base + "\n" + summary
   if research_tokens(full) <= NEW_INPUT_TARGET {
     return full

@@ -11,7 +11,8 @@ import {
 /// Use the installed station's own references without loading its launch
 /// agent or exporting the notification destination to the rehearsal.
 async fn main {
-  guard @env.args() is [_, root, day, author] &&
+  guard @env.args() is [_, root, day, author, ..] &&
+    (@env.args().length() == 4 || @env.args() is [_, _, _, _, "--archive"]) &&
     @json.parse(@fs.read_file(root + "/explore.json").text())
     is { "EnvironmentVariables": Object(values), .. } else {
     fail("Expected station directory, YYYY-MM-DD, resident")
@@ -25,7 +26,18 @@ async fn main {
   }
   let status = @process.run(
     root + "/bin/town",
-    ["moonfish", "station", "rehearse", root, day, author],
+    [
+      "moonfish",
+      "station",
+      if @env.args().length() == 5 {
+        "replay-close"
+      } else {
+        "rehearse"
+      },
+      root,
+      day,
+      author,
+    ],
     cwd=root,
     extra_env=env,
   )

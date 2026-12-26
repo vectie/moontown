@@ -611,6 +611,7 @@ async fn live_station(root : String) -> Json {
     e => resident_write(base + "/live/close-error.txt", e.to_string())
   }
   let fresh : Ref[NominationDay?] = Ref(None)
+  let mut registered = ""
   @async.with_task_group(group => {
     group.spawn_bg(() => watch_commons(root, h.log, h.limit, pool is Some(_)))
     // A long literature conversation must not occupy the owner's entire
@@ -685,6 +686,29 @@ async fn live_station(root : String) -> Json {
         }
       } catch {
         e => resident_write(base + "/live/close-error.txt", e.to_string())
+      }
+      if h.day != "" && @fs.exists(close_directory(root, h.day) + "/market.sha") {
+        let key = h.day +
+          (if @fs.exists(close_directory(root, h.day) + "/summary.json") {
+            "/final"
+          } else {
+            "/close"
+          })
+        if registered != key {
+          let issue = base + "/live/strategy-error.txt"
+          try {
+            let registry = refresh_strategies(root, h.day, h.log.copy())
+            if fresh.val is Some(close) && close.day == h.day {
+              screen_strategies(h, close, registry)
+            }
+            registered = key
+            if @fs.exists(issue) {
+              @fs.remove(issue)
+            }
+          } catch {
+            e => resident_write(issue, e.to_string())
+          }
+        }
       }
       @async.sleep(30000)
     }
