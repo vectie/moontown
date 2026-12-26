@@ -1,0 +1,152 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moontown/factory"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "vectie/moontown/energy_valley_contract",
+}
+
+// Values
+pub const MAX_BYTES : Int32 = 8388608
+
+pub fn controller_line() -> Factory
+
+pub fn example() -> String
+
+pub fn review(String) -> Review raise
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Alternative {
+  id : String
+  platform : String
+  layout : String
+  wrist_mm : Double
+  units : Int32
+  accepted : Int32
+  first_pass : Int32
+  reworked : Int32
+  held : Int32
+  elapsed_s : Double
+  human_s : Double
+  adaptation_s : Double
+  cost_cny : Double
+  reason : String
+  cost_per_accepted_cny : @json.Json?
+  within_targets : Bool?
+  capability : Capability?
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Capability {
+  schema : String
+  nominal : Bool
+  shifted : Bool
+  peak_nm : Double
+  peak_applicable : Bool
+  clearance_mm : Double
+  fit_gap_mm : Double
+  nominal_reason : String
+  shift_reason : String
+  limiting_joint : String?
+  min_joint_margin_deg : Double?
+  shifted_joint : String?
+  shifted_margin_deg : Double?
+  shifted_peak_nm : Double?
+  shifted_gap_mm : Double?
+  cycle_s : Double?
+  shifted_cycle_s : Double?
+  load_ratio : Double?
+  shifted_load_ratio : Double?
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Factory {
+  id : String
+  kind : String
+  work : String
+  cells : Array[String]
+}
+pub fn Factory::place(Self, Double, Double) -> @energy_valley_contract.Place
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Finding {
+  case_id : String
+  unit : Int32
+  operation : String
+  outcome : String
+  reason : String
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Opportunity {
+  schema : String
+  id : String
+  question : String
+  sources : Array[String]
+  unknowns : Array[String]
+  demand_verified : Bool
+  next : String
+  study_sha256 : String?
+  as_of : String?
+  falsifiers : Array[String]?
+  commercial_hypothesis : String?
+  engineering_hypothesis : String?
+}
+
+pub struct Review {
+  factory : Factory
+  run : Run
+  digest : String
+  findings : Array[Finding]
+}
+pub fn Review::feedback(Self, focus? : String) -> @json.Json raise
+pub fn Review::focus_index(Self) -> Int32
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Run {
+  schema : String
+  factory_id : String
+  run_id : String
+  product_id : String
+  revision : String
+  evidence_kind : String
+  released : Bool
+  measured : Bool
+  opportunity : Opportunity
+  operations : Array[String]
+  alternatives : Array[Alternative]
+  selected : String
+  next : String
+  events : Array[Step]
+  population : String?
+  targets : Targets?
+  physical_effects : Bool?
+  kind : String?
+  selection_rule : String?
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Step {
+  case_id : String
+  unit : Int32
+  operation : String
+  outcome : String
+  reason : String
+  seconds : Double
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Targets {
+  min_yield_pct : Double
+  min_first_pass_pct : Double
+  max_cost_per_accepted_cny : Double
+  max_elapsed_s : Double
+}
+
+// Type aliases
+
+// Traits

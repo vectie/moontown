@@ -53,6 +53,10 @@ fn render_street_header(
           ),
         ),
         button(
+          on_click=dispatch(FactoryEvent(OpenFloor)),
+          town_ui_label("factory", "工厂 01 · 控制器装配"),
+        ),
+        button(
           id="street-fab",
           attrs=@html.Attrs::build().aria_haspopup("dialog"),
           town_ui_label("building", "晶圆厂"),

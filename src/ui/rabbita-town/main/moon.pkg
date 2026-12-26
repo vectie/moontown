@@ -15,6 +15,7 @@ import {
   "moonbit-community/rabbita/js",
   "vectie/moonlib/moonsuite",
   "vectie/moontown/core",
+  "vectie/moontown/factory",
   "vectie/moontown/imported_output_contract",
   "vectie/moontown/domain_catalog",
   "vectie/moontown/energy_valley_contract",

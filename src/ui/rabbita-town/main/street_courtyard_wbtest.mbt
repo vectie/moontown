@@ -14,10 +14,10 @@ test "forecourt paths extend a copy of the exact entrance edge without changing 
   let expanded = street_courtyard_graph(graph)
   assert_eq(graph.nodes.length(), 2)
   assert_eq(graph.edges.length(), 1)
-  assert_eq(expanded.nodes.length(), 8)
-  assert_eq(expanded.edges.length(), 7)
-  assert_eq(street_courtyard_graph(expanded).nodes.length(), 8)
-  for place in ["seat", "cafe", "stories", "events", "interior"] {
+  assert_eq(expanded.nodes.length(), 9)
+  assert_eq(expanded.edges.length(), 8)
+  assert_eq(street_courtyard_graph(expanded).nodes.length(), 9)
+  for place in ["seat", "cafe", "stories", "events", "interior", "factory-01"] {
     let goal = street_courtyard_point(place).unwrap()
     let path = street_road_route(expanded, street_spawn().unwrap(), goal).unwrap()
     assert_true(player_path_length(path) > 0)

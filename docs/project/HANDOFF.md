@@ -1,5 +1,11 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · [Factory 01 assembly review](factory.md)
+
+Keep factory workstations outside the knowledge-building profile. Replay serials before comparing totals. A retry starts at identification and can still end on hold. An all-held alternative has an explicit JSON null conversion cost. MoonBit's derived optional number accepts an omitted key but rejects that null, so preserve both inputs and check them against acceptance counts.
+
+Import the original run file, including its whitespace, to reproduce its digest. Open the study directory once to switch between trials. The automatic inbox consumes copies, so keep the original MoonLink study outside it.
+
 ## 2026-12-26 · [Fab research feedback](semiconductor-research.md#晶圆厂地图核实)
 
 A batch with zero evidence is useful feedback. Match the accepted pages after the second review and send concurrent evidence as part of the baseline. Site follow-up used to return early and starve peer searches. Traverse outward through previously read annual reports once direct peers run out. A longer graph path is a search trail only.

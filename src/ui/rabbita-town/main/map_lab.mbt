@@ -236,6 +236,7 @@ fn map_lab_road_class_label(kind : @energy_valley_contract.RoadClass) -> String 
 fn map_lab_place_kind_label(kind : @energy_valley_contract.PlaceKind) -> String {
   match kind {
     Building => "building"
+    Factory => "factory"
     Park => "park"
     Plaza => "plaza"
     TransitStation => "transit-station"

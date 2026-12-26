@@ -121,6 +121,7 @@ fn init_model() -> Model {
     request_composer: initial_request_composer(),
     collaboration: @collaboration.Client::new(),
     neighborhood: initial_neighborhood_state(),
+    factory_panel: initial_factory_panel(current_browser_query_param("place")),
     neighborhood_manage: initial_neighborhood_manage_state(),
     projection_snapshot,
     snapshot_version: town_snapshot_version(),

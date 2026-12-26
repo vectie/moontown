@@ -314,6 +314,7 @@ priv struct Model {
   request_composer : RequestComposerFocus
   collaboration : @collaboration.Client
   neighborhood : NeighborhoodState
+  factory_panel : FactoryPanel
   neighborhood_manage : NeighborhoodManageState
   projection_snapshot : ProjectionSnapshot?
   snapshot_version : Int32
@@ -487,6 +488,7 @@ priv enum Msg {
   StreetVisitArrived(Int32)
   OpenStreetContent(String, String)
   NeighborhoodEvent(NeighborhoodMsg)
+  FactoryEvent(FactoryMsg)
   NeighborhoodManageEvent(NeighborhoodManageMsg)
   ImportedOutputsEvent(ImportedOutputsMsg)
   ImportedDownloadReceived(

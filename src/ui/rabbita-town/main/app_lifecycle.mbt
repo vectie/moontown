@@ -196,6 +196,7 @@ fn update_non_form_message_before_imported_surface_fence(
   model : Model,
 ) -> (Cmd, Model) {
   match msg {
+    FactoryEvent(event) => update_factory(dispatch, model, event)
     StreetOverview => {
       let overview = !model.street_overview
       replace_browser_query_param(

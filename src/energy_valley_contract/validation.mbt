@@ -34,6 +34,7 @@ pub(all) enum ContractIssueCode {
   MissingPortalRoadNode
   UnreachablePortal
   InvalidBuildingProfile
+  InvalidFactory
   InvalidRuntimeBinding
   InvalidInteractionSlot
   InvalidPlaceRelation
@@ -685,6 +686,20 @@ pub fn validate_world(
       }
       None => ()
     }
+    if place.kind is Factory &&
+      (
+        !place.traits.contains(PhysicalWork) ||
+        !place.interaction_slots.any(slot => slot.kind is Workstation) ||
+        place.runtime_binding is None
+      ) {
+      report(
+        issues,
+        Error,
+        InvalidFactory,
+        Some(place.id),
+        "factory requires physical work, workcells and a runtime binding",
+      )
+    }
     match (place.kind, place.building) {
       (Building, None) =>
         report(
@@ -723,7 +738,7 @@ pub fn validate_world(
       place_trait is Accessible
     })
     let requires_primary_entrance = match place.kind {
-      Building => declared_accessible
+      Building | Factory => declared_accessible
       TransitStation => true
       _ => false
     }

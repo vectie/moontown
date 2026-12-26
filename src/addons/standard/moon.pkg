@@ -1,5 +1,6 @@
 import {
   "vectie/moontown/addons/discovery",
+  "vectie/moontown/addons/factory",
   "vectie/moontown/live_autonomy_runtime",
   "vectie/moontown/runtime_status",
   "vectie/moontown/addons/gate",
@@ -15,6 +16,7 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "vectie/moontown/core",
+  "vectie/moontown/factory" @floor,
   "vectie/moontown/storage",
   "vectie/moontown/adapters/moonbook",
   "vectie/moontown/town_runtime",

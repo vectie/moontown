@@ -1,0 +1,154 @@
+.street-world-entry#street-factory {
+  opacity:1;
+  color:var(--town-ui-paper);
+  background:var(--town-ui-ink);
+  border-radius:12px;
+}
+.factory-floor {
+  --town-ui-paper:#fff9eb;
+  --town-ui-wash:#edf0dd;
+  --town-ui-line:#d4dcc2;
+  --town-ui-ink:#304c3f;
+  --town-ui-accent:#38674e;
+  --town-ui-focus:#376a66;
+  height:100dvh;
+  overflow:auto;
+  color:var(--town-ui-ink);
+  background:var(--town-ui-wash);
+  font:400 14px/1.55 var(--font-ui,sans-serif);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.factory-sheet {
+  width:min(1120px,100% - 32px);
+  margin:0 auto;
+  padding:18px 0 96px;
+}
+.factory-floor :is(h1,h2,p,ol) {margin:0;color:inherit}
+.factory-floor h1 {font-size:clamp(20px,2.4vw,27px);font-weight:650;letter-spacing:0}
+.factory-floor h1 .town-ui-icon {width:30px;height:30px}
+.factory-floor h1 svg {width:100%;height:100%}
+.factory-floor h2 {font-size:17px;font-weight:650}
+.factory-floor p {color:#536358}
+.factory-floor p + p {margin-top:5px}
+.factory-floor .factory-alert {color:#822f24}
+.factory-row,.factory-actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.factory-row {justify-content:space-between}
+.factory-actions {gap:8px}
+.factory-title {margin:22px 0}
+.factory-floor :is(button,.factory-primary,.factory-picker,summary) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:38px;
+  padding:0 12px;
+  color:var(--town-ui-ink);
+  background:transparent;
+  font:600 14px/20px var(--font-ui,sans-serif);
+  border:1px solid #a7b59f;
+  border-radius:9px;
+  cursor:pointer;
+}
+.factory-floor :is(button,summary):hover {background:var(--town-ui-wash)}
+.factory-floor :is(button,summary):focus-visible,.factory-floor label:focus-within {outline:3px solid var(--town-ui-focus);outline-offset:3px}
+.factory-floor button:disabled {opacity:.5;cursor:default}
+.factory-archive {display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.factory-archive select {flex:1;min-width:0;height:38px;border:1px solid #a7b59f;background:var(--town-ui-paper);color:inherit;border-radius:9px;padding:0 10px;font:inherit}
+.factory-floor .factory-picker {position:relative;overflow:hidden}
+.factory-floor .factory-picker:hover {background:var(--town-ui-paper)}
+.factory-floor .factory-primary {
+  position:relative;
+  overflow:hidden;
+  background:var(--town-ui-accent);
+  color:white;
+  border-color:transparent;
+}
+.factory-floor .factory-primary:hover {background:var(--town-ui-ink)}
+.factory-floor input[type=file] {
+  position:absolute;
+  width:100%;
+  height:100%;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+}
+.factory-floor input::file-selector-button {cursor:pointer}
+.factory-floor section {
+  padding:20px 24px;
+  background:var(--town-ui-paper);
+  border-bottom:1px solid var(--town-ui-line);
+}
+.factory-floor section:first-of-type {border-radius:16px 16px 0 0}
+.factory-floor section:last-of-type {border-radius:0 0 16px 16px}
+.factory-floor section:only-of-type {border-radius:16px}
+.factory-floor section > .factory-row {margin-bottom:12px}
+.factory-floor details {margin-top:10px}
+.factory-floor summary {display:list-item;width:fit-content;min-height:32px;padding:5px 6px 5px 0;border:0}
+.factory-floor details > ol {margin:8px 0;padding-left:20px;line-height:1.9}
+.factory-grid {overflow:auto;max-height:280px;margin:10px 0}
+.factory-grid table {width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}
+.factory-grid :is(td,th) {padding:6px 12px;border-bottom:1px solid var(--town-ui-line);text-align:right}
+.factory-grid th {position:sticky;top:0;background:var(--town-ui-paper);color:#536358;font-size:13px;font-weight:500}
+.factory-grid :is(td,th):first-child {text-align:left}
+.factory-grid button {min-height:32px;padding:2px 6px;border:0;text-decoration:underline;text-underline-offset:4px}
+.factory-grid .is-focused {background:#e1ecd5;box-shadow:inset 3px 0 var(--town-ui-accent)}
+.factory-grid .factory-choice {font-size:12px;font-weight:500}
+.factory-flows {padding:10px 0}
+.factory-flow {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  padding:0;
+  list-style:none;
+}
+.factory-floor .factory-flow + .factory-flow {margin-top:20px}
+.factory-step {display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;text-align:center;color:#647365}
+.factory-step strong {font-size:15px;color:inherit}
+.factory-step > span:not(.factory-node) {font-size:13px;padding:0 6px}
+.factory-step:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  height:2px;
+  background:var(--town-ui-line);
+  width:calc(100% - 40px);
+  top:18px;
+  left:calc(50% + 20px);
+}
+.factory-node {
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  height:38px;
+  width:38px;
+  border-radius:12px;
+  background:#edf0dd;
+  border:1px solid #bfcbb4;
+  font-size:14px;
+  font-weight:600;
+}
+.factory-step.is-pass {color:#326249}
+.factory-step.is-pass .factory-node {background:#3d7052;color:white;border-color:transparent}
+.factory-step.is-rework {color:#8d500e}
+.factory-step.is-rework .factory-node {background:#ffdf9a;border-color:#cd9442}
+.factory-step.is-hold {color:#8d3527}
+.factory-step.is-hold .factory-node {background:#963f2e;color:white;border-color:transparent}
+.factory-cause {font-weight:600}
+@media(max-width:760px) {
+  .factory-floor section {padding:16px}
+  .factory-floor .factory-title {margin:18px 0}
+  .factory-flow {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+  .factory-step:nth-child(3)::after {display:none}
+  .factory-floor header {font-size:12px}
+  .factory-grid td:first-child,.factory-grid th:first-child {position:sticky;left:0;background:var(--town-ui-paper);max-width:42vw;white-space:normal}
+  .factory-grid th:first-child {z-index:1}
+  .factory-grid .is-focused td:first-child {background:#e1ecd5}
+  .factory-grid button {overflow-wrap:anywhere;flex-wrap:wrap;justify-content:flex-start;text-align:left}
+  .factory-grid :is(td,th) {padding:6px}
+  .factory-floor .factory-actions {font-size:13px}
+  .factory-floor :is(button,.factory-primary) {padding-inline:9px}
+}

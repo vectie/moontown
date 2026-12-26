@@ -1,4 +1,9 @@
 ///|
+let street_factory : @energy_valley_contract.Place = @factory.controller_line().place(
+  -55, 177,
+)
+
+///|
 /// Local, illustrative street furniture; not a merchant, account or runtime agent.
 /// The terrace shares the registered center's geographic basis and touches only
 /// its south forecourt. The accepted OSM graph is copied, never mutated.
@@ -10,6 +15,10 @@ fn street_courtyard_point(place : String) -> (Double, Double)? {
     "stories" => (55.0, 125.0)
     "events" => (100.0, 125.0)
     "interior" => (20.0, 96.0)
+    name if name == street_factory.name => {
+      let origin = street_factory.footprint.vertices[0]
+      (origin.x, origin.y)
+    }
     _ => return None
   }
   let p = town_landmark_at(center, x, z)
@@ -38,7 +47,15 @@ fn street_courtyard_graph(
       edges.push(edge)
     }
   }
-  for place in ["cafe", "seat", "stories", "events", "interior"] {
+  for
+    place in [
+      "cafe",
+      "seat",
+      "stories",
+      "events",
+      "interior",
+      street_factory.name,
+    ] {
     if street_courtyard_point(place) is Some(p) {
       nodes.push({ id: "courtyard-" + place, x: p.0, y: p.1, })
     }
@@ -47,6 +64,7 @@ fn street_courtyard_graph(
     (a, b) in [
       ("gate", "seat"),
       ("seat", "cafe"),
+      ("seat", street_factory.name),
       ("seat", "stories"),
       ("stories", "events"),
       ("stories", "interior"),
@@ -61,6 +79,7 @@ fn street_visit_allowed(model : Model) -> Bool {
   model.street_living_room &&
   model.town_spatial_layer is Outdoor &&
   !model.neighborhood.open &&
+  !model.factory_panel.open &&
   !model.energy_request_open &&
   !model.energy_intro_open &&
   model.dashboard_section is None &&
@@ -155,7 +174,9 @@ fn street_open_destination(
   next : Model,
   place : String,
 ) -> (Cmd, Model) {
-  if place == "stories" || place == "events" {
+  if place == street_factory.name {
+    update(dispatch, FactoryEvent(OpenFloor), next)
+  } else if place == "stories" || place == "events" {
     update(dispatch, OpenStreetContent(place, next.street_target_id), {
       ..next,
       street_target_id: "",

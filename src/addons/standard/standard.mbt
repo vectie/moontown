@@ -4,7 +4,7 @@ pub fn addons(optional~ : Bool = false) -> @town_host.Addons raise {
   @town_host.Addons::new(
     [
       ..if optional {
-        [@discovery.addon()]
+        [@discovery.addon(), @factory.addon()]
       } else {
         []
       },

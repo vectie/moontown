@@ -5,6 +5,9 @@ fn render_energy_valley_page(
   dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
+  if model.factory_panel.open {
+    return render_factory_panel(dispatch, model.factory_panel)
+  }
   match model.town_spatial_layer {
     Underground(_) => return render_secret_compute_room(dispatch, model)
     ReferenceInterior => return render_reference_interior(dispatch, model)

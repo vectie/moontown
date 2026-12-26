@@ -373,6 +373,7 @@ pub(all) enum ContractIssueCode {
   MissingPortalRoadNode
   UnreachablePortal
   InvalidBuildingProfile
+  InvalidFactory
   InvalidRuntimeBinding
   InvalidInteractionSlot
   InvalidPlaceRelation
@@ -677,6 +678,7 @@ pub fn PlaceExchange::is_active(Self, Int32) -> Bool
 #derive(Eq, @debug.Debug)
 pub(all) enum PlaceKind {
   Building
+  Factory
   Park
   Plaza
   TransitStation
@@ -711,6 +713,7 @@ pub(all) enum PlaceTrait {
   Waterfront
   Social
   KnowledgeWork
+  PhysicalWork
   RuntimeWork
   Quiet
   Playful

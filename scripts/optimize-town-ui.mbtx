@@ -38,19 +38,26 @@ async fn main {
     "--outfile=" + root + "/main.js",
     "--allow-overwrite",
   ]).run()
-  // Compress the complete entry before computing its ETag and gzip sidecar.
-  // Keep public properties intact for browser bindings and saved state.
-  @shell.Cmd(ui + "/node_modules/.bin/terser", [
-    root + "/main.js",
-    "--module",
-    "--ecma",
-    "2022",
-    "--compress",
-    "passes=1",
-    "--mangle",
-    "--output",
-    root + "/main.js",
-  ]).run()
+  // Apply the entry compression pass to the linked town shell and pack
+  // modules too. Keep ES module boundaries, exports and public properties
+  // intact. Hash and gzip the final bytes below.
+  for name in @fs.read_dir(root) {
+    if name.has_suffix(".js") &&
+      (
+        name.has_prefix("pack_") ||
+        name.has_prefix("runtime_snapshot") ||
+        [
+          "main.js", "bootstrap.js", "account_identity.js", "account_management.js",
+          "public-world.js",
+        ].contains(name)
+      ) {
+      let entry = root + "/" + name
+      @shell.Cmd(ui + "/node_modules/.bin/terser", [
+        entry, "--module", "--ecma", "2022", "--compress", "passes=2", "--mangle",
+        "--output", entry,
+      ]).run()
+    }
+  }
   // The offline projection signature uses the canonical compiler output below.
   // Minify only the shipped ES module; retain all geometry and public exports.
   // Equipment entries have already been compacted from the linked MoonBit AST

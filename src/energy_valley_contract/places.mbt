@@ -29,6 +29,7 @@ pub fn runtime_binding(
 #derive(Debug, Eq)
 pub(all) enum PlaceKind {
   Building
+  Factory
   Park
   Plaza
   TransitStation
@@ -46,6 +47,7 @@ pub(all) enum PlaceTrait {
   Waterfront
   Social
   KnowledgeWork
+  PhysicalWork
   RuntimeWork
   Quiet
   Playful

@@ -721,6 +721,16 @@ fn render_street_living_room(
           town_ui_icon(if model.street_seated { "forward" } else { "seat" }),
         ),
         button(
+          id="street-factory",
+          class="street-world-entry street-prop-entry",
+          title="前往工厂 01 · 控制器装配",
+          attrs=@html.Attrs::build().aria_label(
+            "前往工厂 01 · 控制器装配",
+          ),
+          on_click=dispatch(StreetVisit(street_factory.name, "")),
+          town_ui_label("factory", "工厂 01"),
+        ),
+        button(
           id="street-cafe",
           class="street-world-entry street-prop-entry",
           title="去咖啡亭看看",

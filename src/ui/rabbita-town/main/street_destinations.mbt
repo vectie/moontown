@@ -23,8 +23,15 @@ fn street_place_hit(
 
 ///|
 fn street_project_entries(width : Int32, height : Int32) -> Unit {
-  let names = ["cafe", "events", "interior", "seat", "stories"]
-  let points = FixedArray::make(10, 0.0)
+  let names = [
+    "cafe",
+    "events",
+    "interior",
+    "seat",
+    "stories",
+    street_factory.name,
+  ]
+  let points = FixedArray::make(names.length() * 2, 0.0)
   for i, name in names {
     guard street_courtyard_point(name) is Some(p) else { return }
     points[2 * i] = golden_screen_x(p.0, p.1, width)
@@ -103,6 +110,7 @@ fn street_place_entries(
           @bridge.value("street-interior"),
           @bridge.value("street-seat"),
           @bridge.value("street-stories"),
+          @bridge.value("street-factory"),
         ])
         let v_old_size : @bridge.V = @bridge.invoke(@bridge.global("Number"), [
           @bridge.get(@bridge.get(v_nav, "dataset"), "size"),
