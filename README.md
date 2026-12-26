@@ -1,3 +1,5 @@
+<img align="right" src="assets/moontown.svg" width="88" height="88" alt="MoonTown" />
+
 # MoonTown
 
 [中文文档](README_CN.md)

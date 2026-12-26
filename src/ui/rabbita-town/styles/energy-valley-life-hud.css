@@ -72,7 +72,8 @@
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  border-radius: 11px;
+  background: #faf6ee;
+  border-radius: 8px;
   object-fit: contain;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
 }
