@@ -135,9 +135,8 @@ fn fab_next(
         break
       }
     }
-    if !queue.is_empty() {
-      return gaps + queue
-    }
+    // Site follow-up must not displace independent upstream and downstream
+    // reads. They also provide the simultaneous baseline for MoonFind.
   }
   if since >= 24 && located.length() < seeds.length() {
     queue.push({
@@ -152,36 +151,7 @@ fn fab_next(
     })
   }
   for supply in [true, false] {
-    let before = queue.length()
-    for pair in g.pairs {
-      let (peer, fab) = if supply { (pair.a, pair.b) } else { (pair.b, pair.a) }
-      if !makers.contains(fab) || makers.contains(peer) || !listed(peer) {
-        continue
-      }
-      let via = (if supply { "上游" } else { "下游" }) +
-        " · " +
-        g.names[pair.a] +
-        " → " +
-        g.names[pair.b]
-      offer({
-        via,
-        issuer: peer,
-        form: "年度报告",
-        terms: [
-          g.names[fab],
-          "晶圆厂",
-          "晶圆制造",
-          "代工",
-          "产线",
-          "万片",
-          "投产",
-        ],
-        rows: [],
-      })
-      if queue.length() - before >= 2 {
-        break
-      }
-    }
+    fab_neighbors(g, makers, queries, supply, offer)
   }
   // Give a clue identified by the readers priority over a generic synonym.
   let leads = waves.rev().map(w => w.leads).flatten()
@@ -260,6 +230,84 @@ fn fab_next(
     }
   }
   gaps + queue
+}
+
+///|
+/// When a first-tier frontier is exhausted, follow edges in the same
+/// direction through peers whose filings we have actually read. The path
+/// explains a search, never an asserted relationship with the final fab.
+fn fab_neighbors(
+  g : Graph,
+  makers : Set[String],
+  checks : Array[FabCheck],
+  supply : Bool,
+  offer : (FabQuery) -> Unit,
+) -> Unit {
+  let tried = Set([])
+  let read = Set([])
+  for c in checks {
+    if c.query.form == "年度报告" {
+      tried.insert(c.query.issuer)
+      if c.pages > 0 {
+        read.insert(c.query.issuer)
+      }
+    }
+  }
+  let paths = Map([])
+  let edges : Map[String, Array[String]] = Map([])
+  let queue = makers.to_array()
+  for id in queue {
+    paths[id] = g.names[id]
+  }
+  for p in g.pairs {
+    let (from, peer) = if supply { (p.b, p.a) } else { (p.a, p.b) }
+    if listed(peer) {
+      if !edges.contains(from) {
+        edges[from] = []
+      }
+      edges[from].push(peer)
+    }
+  }
+  let mut count = 0
+  for i = 0; i < queue.length(); i = i + 1 {
+    let id = queue[i]
+    for peer in edges.get(id).unwrap_or([]) {
+      if paths.contains(peer) {
+        continue
+      }
+      let path = if supply {
+        g.names[peer] + " → " + paths[id]
+      } else {
+        paths[id] + " → " + g.names[peer]
+      }
+      paths[peer] = path
+      if read.contains(peer) {
+        queue.push(peer)
+      }
+      if tried.contains(peer) {
+        continue
+      }
+      offer({
+        via: (if supply { "上游" } else { "下游" }) + " · " + path,
+        issuer: peer,
+        form: "年度报告",
+        terms: [
+          g.names[id],
+          "晶圆厂",
+          "晶圆制造",
+          "代工",
+          "产线",
+          "万片",
+          "投产",
+        ],
+        rows: [],
+      })
+      count += 1
+      if count == 2 {
+        return
+      }
+    }
+  }
 }
 
 ///|
@@ -503,7 +551,15 @@ async fn fab_study(
         "MoonFind could not complete the outstanding questions. Retry this round.",
       )
     }
-    guard reads.any(r => !r.sources.is_empty()) ||
+    // A completed experiment with no hits still needs a zero-yield review.
+    // Unavailable transport without a decision receipt remains retryable.
+    guard reads.any(r => {
+        !r.sources.is_empty() ||
+        r.learning
+        is Some(
+          { "inspection": { "session": String(_), "route": String(_), .. }, .. },
+        )
+      }) ||
       reads.iter().all(r => r.failures == 0) else {
       fail("No readable sources, retry this round")
     }
@@ -520,6 +576,7 @@ async fn fab_study(
       reads,
       fab_merge(h.epoch, reads, notes, journal.waves),
     )
+    fab_report(h, journal.waves, wave, reads)
     journal.waves.push(wave)
     fab_write(journal_path, Json(journal))
     println(

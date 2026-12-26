@@ -368,6 +368,7 @@ fn fab_question_input(
   let seen = Set([])
   let tried = Set([])
   let mut feedback = Json::null()
+  let history : Array[Json] = []
   for wave in prior.rev() {
     for c in wave.checks {
       if c.learning
@@ -377,6 +378,28 @@ fn fab_question_input(
             ..
           },
         ) {
+        if history.length() < 5 && c.learning is Some(Object(data)) {
+          let channels = []
+          if data.get("trials") is Some(Array(trials)) {
+            for trial in trials {
+              if trial is { "rows": Number(n, ..), .. } {
+                let kind = if trial is { "kind": String(k), .. } {
+                  k
+                } else {
+                  "公告"
+                }
+                channels.push((kind, n.to_int()))
+              }
+            }
+          }
+          let mark = data.get("outcome").unwrap_or(Json::null())
+          history.push({
+            "pages": c.pages,
+            "failures": c.failures,
+            "sources": channels,
+            "outcome": mark,
+          })
+        }
         if feedback is Null {
           let attributed = Set::from_array(
             wave.facts
@@ -419,9 +442,21 @@ fn fab_question_input(
     "topic": "核实各厂址、产线、产能、制造工艺和实际投产阶段。沿上下游补查未列厂区和新线，不研究商业机会。",
     "terms": q.terms,
     "context": q.rows.map(r => seeds[r].city),
+    "targetIds": q.rows,
+    "scope": q.rows.map(r => {
+      let s = seeds[r]
+      (s.row, s.sizes, s.product, s.status)
+    }),
     "seen": seen.to_array()[:seen.length().min(1500)].to_owned(),
     "tried": tried.to_array()[:tried.length().min(300)].to_owned(),
-    "feedback": feedback,
+    "feedback": match feedback {
+      Object(obj) => {
+        obj["history"] = Json(history)
+        obj["comparisons"] = fab_peer_lessons(prior)
+        feedback
+      }
+      _ => feedback
+    },
   }
 }
 

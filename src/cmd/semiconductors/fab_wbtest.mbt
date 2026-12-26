@@ -72,6 +72,47 @@ test "one query can serve several cities and the graph is traversed in both dire
     queries.any(q => q.issuer == "600003" && q.via.has_prefix("下游")),
   )
   assert_true(queries.any(q => q.form == "隔壁晶圆厂"))
+  let with_site = {
+    ..wave,
+    checks: [
+      first,
+      {
+        ..first,
+        pages: 1,
+        query: {
+          ..requests[3],
+          form: "环评",
+          terms: ["新芯", "甲城"],
+          rows: [0],
+        },
+      },
+    ],
+  }
+  let concurrent = fab_next(graph, seeds, [with_site])
+  for prefix in ["上游", "下游", "选址复读"] {
+    assert_true(concurrent.any(r => r.via.has_prefix(prefix)))
+  }
+  graph.names["600004"] = "客户下游"
+  graph.pairs.push({ a: "600003", b: "600004", hint: "组件", })
+  graph.pairs.push({ a: "600003", b: "600001", hint: "回环", })
+  let peer = queries.iter().find_first(r => r.issuer == "600003").unwrap()
+  let reached = {
+    ..wave,
+    checks: [first, { ..first, query: peer, pages: 1, }],
+  }
+  let second = fab_next(graph, seeds, [reached])
+  assert_true(
+    second.any(q => {
+      q.via == "下游 · 制造公司 → 客户公司 → 客户下游"
+    }),
+  )
+  let blocked = {
+    ..wave,
+    checks: [first, { ..first, query: peer, pages: 0, }],
+  }
+  assert_true(
+    !fab_next(graph, seeds, [blocked]).any(q => q.via.has_prefix("下游")),
+  )
   assert_true(
     !queries.any(q => q.issuer == "600001" && q.form == "年度报告"),
   )
@@ -409,6 +450,93 @@ test "the next pass consumes the original MoonFind receipt, independent of sourc
       "seen": ["test:1"],
       "tried": ["新芯厂"],
       "feedback": { "returnedPages": 1, "questionsWithEvidence": 0, .. },
+      ..
+    },
+  )
+}
+
+///|
+test "only audited observations reach MoonFind and peer evidence forms the control" {
+  let q = FabQuery::{
+    via: "复查",
+    issuer: "",
+    form: "批量查证",
+    terms: ["新芯"],
+    rows: [0],
+  }
+  let a = source()
+  let b = { ..a, digest: "b", }
+  let c = { ..a, digest: "c", }
+  let batch = FabRead::{
+    query: q,
+    index: "x",
+    attempts: 1,
+    matches: 2,
+    failures: 0,
+    sources: [a, b],
+    learning: Some({
+      "inspection": {
+        "session": "sample",
+        "pages": ["a:3", "b:3"],
+        "search": [],
+      },
+      "outcome": { "newFields": [[0, "产线"]] },
+    }),
+  }
+  let reads = [
+    batch,
+    {
+      ..batch,
+      query: { ..q, form: "年报", },
+      learning: None,
+      sources: [b, c],
+    },
+  ]
+  let f = FabFact::{
+    row: 0,
+    city: "甲城",
+    site: "新芯",
+    field: "产线",
+    scope: "现场",
+    source: a,
+    via: "复查",
+  }
+  let wave = FabWave::{
+    day: "2026-12-26",
+    rejected: 2,
+    leads: [],
+    checks: reads.map(fab_check),
+    facts: [
+      f,
+      { ..f, field: "工艺", source: b, },
+      { ..f, field: "进度", source: c, },
+      { ..f, row: -1, },
+      { ..f, field: "差异", },
+    ],
+  }
+  let review = fab_feedback([], wave, reads, wave.checks[0]).unwrap()
+  assert_true(
+    review
+    is {
+      "shared": ["b:3"],
+      "baseline": [[0, "工艺"], [0, "进度"]],
+      "reviewed": [
+        [0, "产线", "a:3", "fact"],
+        [0, "工艺", "b:3", "fact"],
+        [-1, "产线", "a:3", "candidate"],
+        [0, "差异", "a:3", "dispute"],
+      ],
+      ..
+    },
+  )
+  assert_true(
+    fab_question_input(q, fab_fixture(), [wave])
+    is {
+      "feedback": {
+        "history": [{ "outcome": { "newFields": [[0, "产线"]], .. }, .. }],
+        "comparisons": { "otherRoutes": [[0, "进度", "复查", "甲"]], .. },
+        ..
+      },
       ..
     },
   )

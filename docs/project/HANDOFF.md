@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · [Fab research feedback](semiconductor-research.md#晶圆厂地图核实)
+
+A batch with zero evidence is useful feedback. Match the accepted pages after the second review and send concurrent evidence as part of the baseline. Site follow-up used to return early and starve peer searches. Traverse outward through previously read annual reports once direct peers run out. A longer graph path is a search trail only.
+
 ## 2026-12-26 · Batch research on uncovered map rows
 
 A discrepancy alone leaves a question open. Submit unresolved row IDs in atlas order with matching names and cities, even if several entries share the name. Preserve each returned page's channel when a MoonFind batch combines government notices and filings. A route assigned to the entire batch breaks the original-page audit. Return previously used physical pages and attributed outcomes on the next pass. Development, testing and reuse of readers stay in MoonFind.
