@@ -136,6 +136,35 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
   )
   assert_eq(audited.length(), 1)
   assert_eq(audited[0].scope, "风险量产")
+  let planned = { ..notes.facts[0], scope: "规划", }
+  let plan_only = fab_audited(
+    { "keep": [0], "conflicts": [] },
+    seeds,
+    [planned],
+    [s],
+  )
+  assert_eq(plan_only[0].scope, "规划")
+  let preparing = "新芯二期尚未量产，处于量产准备阶段"
+  let pending = fab_extract(
+    {
+      "facts": [
+        {
+          "i": 0,
+          "row": 0,
+          "site": "新芯",
+          "city": "甲城",
+          "field": "进度",
+          "scope": "量产",
+          "quote": preparing,
+        },
+      ],
+      "leads": [],
+    },
+    seeds,
+    [{ ..s, text: preparing, }],
+    ["原图"],
+  )
+  assert_true(pending.facts.is_empty())
   assert_eq(audited[0].source.page, 3)
   let wave = fab_merge("2026-02-14", [], [notes, notes], [])
   assert_eq(wave.facts.length(), 1)
@@ -179,12 +208,70 @@ test "a successful environmental route reopens the site gap and rotates away aft
   }
   let g = fab_graph()
   let next = fab_next(g, seeds, [prior])
-  assert_true(next[0].via.has_prefix("选址复读"))
-  assert_eq(next[1].rows, [1])
-  let replay = { ..prior, checks: [{ ..check, query: next[0], }], }
+  let selected = next
+    .iter()
+    .find_first(q => q.via.has_prefix("选址复读"))
+    .unwrap()
+  assert_true(selected.terms != check.query.terms)
+  assert_true(next.any(q => q.rows == [1] && q.form == "环评"))
+  assert_true(next.any(q => q.rows == [0] && q.form == "环保验收"))
+  let replay = { ..prior, checks: [{ ..check, query: selected, }], }
   assert_true(
     !fab_next(g, seeds, [prior, replay]).any(q => {
       q.via.has_prefix("选址复读")
     }),
   )
+}
+
+///|
+test "only unresolved index hits get one second pass and proposal followups rotate" {
+  let seeds = fab_fixture()
+  let first = FabCheck::{
+    query: {
+      issuer: "",
+      via: "原图 · 甲城",
+      form: "新芯",
+      terms: ["新芯", "甲城"],
+      rows: [0, 1],
+    },
+    documents: [],
+    matches: 7,
+    attempts: 3,
+    failures: 0,
+    pages: 0,
+    index: "api",
+  }
+  let fact = FabFact::{
+    row: 0,
+    city: "甲城",
+    site: "新芯",
+    field: "厂址",
+    scope: "规划",
+    source: { ..source(), kind: Some("环评"), },
+    via: "环评",
+  }
+  let wave = FabWave::{
+    day: "2026-02-01",
+    checks: [first],
+    facts: [fact],
+    leads: [],
+    rejected: 0,
+  }
+  let jobs = fab_recovery(seeds, [wave])
+  assert_eq(jobs.map(q => q.form), [
+    "环评", "环保验收", "投产复查", "新芯",
+  ])
+  assert_eq(jobs[2].terms, ["新芯"])
+  assert_true(jobs[0].via.has_prefix("附件复查"))
+  let step = {
+    ..wave,
+    checks: jobs.map(q => { ..first, query: q, }),
+    facts: [],
+  }
+  let permit = fab_recovery(seeds, [wave, step])
+  assert_eq(permit.map(q => q.form), ["排污许可"])
+  let done = { ..step, facts: [{ ..fact, field: "进度", scope: "量产", }], }
+  assert_true(fab_recovery(seeds, [wave, done]).is_empty())
+  let no_hits = { ..wave, facts: [], checks: [{ ..first, matches: 0, }], }
+  assert_true(fab_recovery(seeds, [no_hits]).is_empty())
 }

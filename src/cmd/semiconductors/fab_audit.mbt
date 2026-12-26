@@ -57,8 +57,9 @@ fn fab_audited(
       continue
     }
     let text = f.source.text
-    let scope = if text.contains("风险量产") ||
-      text.contains("風險量產") {
+    let scope = if f.field == "进度" &&
+      f.scope != "规划" &&
+      (text.contains("风险量产") || text.contains("風險量產")) {
       "风险量产"
     } else {
       f.scope

@@ -78,16 +78,15 @@ fn fab_next(
   // next wave on the remaining location gaps and re-read the specific
   // projects whose process details were found without their site.
   let prev = waves.last().unwrap()
-  let active = prev.facts.filter(f => {
-    f.source.kind is Some("环评") && f.row >= 0
-  })
-  if !active.is_empty() &&
+  let gaps = fab_recovery(seeds, waves)
+  if prev.checks.any(c => c.query.form == "环评" && c.pages > 0) &&
     !prev.checks.any(c => c.query.via.has_prefix("选址复读")) {
     let known = Set::from_array(located.map(f => f.row))
     for c in prev.checks {
       if c.query.form == "环评" &&
-        active.any(f => c.query.rows.contains(f.row) && !known.contains(f.row)) {
-        queue.push({ ..c.query, via: "选址复读 · " + c.query.issuer, })
+        c.pages > 0 &&
+        c.query.rows.any(r => !known.contains(r)) {
+        queue.push(fab_reread(c.query))
       }
     }
     let candidates = seeds.copy()
@@ -118,7 +117,7 @@ fn fab_next(
       }
     }
     if !queue.is_empty() {
-      return queue
+      return gaps + queue
     }
   }
   if since >= 24 && located.length() < seeds.length() {
@@ -241,7 +240,138 @@ fn fab_next(
       break
     }
   }
-  queue
+  gaps + queue
+}
+
+///|
+fn fab_reread(q : FabQuery) -> FabQuery {
+  // A changed question reuses the raw capture without replaying its old
+  // short excerpt. A new "via" label alone does not change the packet.
+  {
+    ..q,
+    via: "选址复读 · " + q.issuer,
+    terms: [
+      q.terms[0],
+      q.terms[1],
+      "建设地点",
+      "厂址",
+      "位于",
+      "厂区",
+      "建设规模",
+      "生产线",
+    ],
+  }
+}
+
+///|
+/// Follow a proposed plant into later filings without assigning a permit
+/// to a production line. Revisit index-only matches on a separate route.
+fn fab_recovery(
+  seeds : Array[FabSeed],
+  waves : Array[FabWave],
+) -> Array[FabQuery] {
+  let checks = waves.map(w => w.checks).flatten()
+  let facts = waves.rev().map(w => w.facts).flatten()
+  let follow : Array[FabQuery] = []
+  let attachments : Array[FabQuery] = []
+  let compare : Array[Int32] = []
+  let retried = Set([])
+  for f in facts {
+    guard f.row >= 0 &&
+      f.source.kind == Some("环评") &&
+      !retried.contains(f.row) else {
+      continue
+    }
+    retried.insert(f.row)
+    if facts.any(x => x.row == f.row && x.scope is ("量产" | "停止")) {
+      continue
+    }
+    let s = seeds[f.row]
+    let place = if s.name.has_prefix(s.city) { s.name } else { s.city + s.name }
+    if compare.length() < 8 &&
+      !checks.any(c => {
+        c.query.form == "投产复查" && c.query.rows.contains(f.row)
+      }) {
+      compare.push(f.row)
+    }
+    if attachments.length() < 2 &&
+      !checks.any(c => {
+        c.query.via.has_prefix("附件复查") && c.query.rows.contains(f.row)
+      }) &&
+      !facts.any(x => {
+        x.row == f.row &&
+        x.source.kind == Some("环评") &&
+        x.source.url.to_lower().has_suffix(".pdf")
+      }) {
+      attachments.push({
+        issuer: s.city + s.name,
+        via: "附件复查 · " + place,
+        form: "环评",
+        terms: [
+          s.name,
+          s.city,
+          "建设内容",
+          "实际建设",
+          "生产规模",
+          "生产工艺",
+          "产能",
+          "投产",
+        ],
+        rows: [s.row],
+      })
+    }
+    for kind in ["环保验收", "排污许可"] {
+      if checks.any(c => c.query.form == kind && c.query.rows.contains(f.row)) {
+        continue
+      }
+      follow.push({
+        issuer: s.city + s.name,
+        via: "投产追查 · " + place,
+        form: kind,
+        terms: [
+          s.name,
+          s.city,
+          "生产地址",
+          "生产线",
+          "验收",
+          "排污许可",
+          "投产",
+        ],
+        rows: [s.row],
+      })
+      break
+    }
+    if follow.length() >= 3 {
+      break
+    }
+  }
+  let extra = []
+  for c in checks {
+    let q = c.query
+    if !q.via.has_prefix("原图") ||
+      c.matches == 0 ||
+      c.pages != 0 ||
+      checks.any(p => {
+        p.query.via.has_prefix("索引复查") && p.query.form == q.form
+      }) ||
+      q.rows.iter().all(r => facts.any(f => f.row == r && f.field != "差异")) {
+      continue
+    }
+    extra.push({ ..q, via: "索引复查 · " + q.terms[1], })
+    if extra.length() >= 4 {
+      break
+    }
+  }
+  if !compare.is_empty() {
+    follow.push({
+      issuer: "",
+      via: "已读文档 · 对照项目进度",
+      form: "投产复查",
+      terms: compare.map(r => seeds[r].name),
+      rows: compare,
+    })
+  }
+  attachments + follow + extra
 }
 
 ///|

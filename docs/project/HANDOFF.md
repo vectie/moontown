@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-26 · Reopen the underlying project text
+
+Changing a route label leaves the MoonFind packet key unchanged. Ask a different question when a project loses its location behind a repeated heading. A quoted design capacity may end immediately before a test or risk-production qualifier. Revisit the operating disclosures after an assessment yields a site. Keep planning, permits, actual production and the search route separate. A query for acceptance can return a contractor's notice.
+
 ## 2026-12-25 · [Harness evaluation](harness-20261225/README.md)
 
 Count unique tasks due in the observation window when reporting end-to-end

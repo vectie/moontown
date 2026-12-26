@@ -167,8 +167,15 @@ fn fab_queries(
 
 ///|
 async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
-  if q.form == "厂址复查" {
-    let request : Json = { "focus": "facility-address", "terms": q.terms }
+  if q.form is ("厂址复查" | "投产复查") {
+    let request : Json = {
+      "focus": if q.form == "厂址复查" {
+        "facility-address"
+      } else {
+        "facility-operations"
+      },
+      "terms": q.terms,
+    }
     let answer = @shell.Cmd(h.find, [
       h.root + "/find",
       "revisit",
@@ -192,7 +199,7 @@ async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
       sources,
     }
   }
-  if q.form == "环评" {
+  if q.form is ("环评" | "环保验收" | "排污许可") {
     let request : Json = {
       "kind": q.form,
       "subject": q.terms[0],
@@ -220,7 +227,11 @@ async fn fab_acquire(h : Host, q : FabQuery) -> FabRead {
     "issuer": q.issuer,
     "form": q.form,
     "terms": q.terms,
-    "focus": "facility",
+    "focus": if q.via.has_prefix("索引复查") {
+      "facility-retry"
+    } else {
+      "facility"
+    },
   }
   let answer = @shell.Cmd(h.find, [
     h.root + "/find",
