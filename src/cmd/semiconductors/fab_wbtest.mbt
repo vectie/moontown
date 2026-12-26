@@ -256,12 +256,12 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
     ..s,
     text: "项目名称：新芯二期配套气站项目2、项目建设地址：甲城乙区",
   }
-  assert_true(fab_utility_address(candidate, [utility]))
+  assert_true(fab_wrong_project(candidate, [utility]))
   assert_false(
-    fab_utility_address(candidate, [{ ..utility, page: utility.page + 1, }]),
+    fab_wrong_project(candidate, [{ ..utility, page: utility.page + 1, }]),
   )
   assert_true(
-    fab_utility_address(
+    fab_wrong_project(
       {
         ..candidate,
         source: { ..s, text: "新芯被甲城乙区列为重点建设项目", },
@@ -279,6 +279,35 @@ test "a proposal cannot move a passage across cities or turn a plan into volume 
     ..s,
     text: "环评批复环评验收 该项目月产十万片",
   }
+  let supply = {
+    ..s,
+    text: "项目设计产能(Nm3/h)新芯二期逻辑芯片600002022",
+  }
+  let verified = fab_audited(
+    { "keep": [0, 1, 2, 3], "conflicts": [] },
+    seeds,
+    [
+      {
+        ..capacity,
+        source: { ..s, text: "新芯二期逻辑芯片600002022", },
+      },
+      {
+        ..activity,
+        scope: "规划",
+        site: "新芯二期气体供应项目",
+        source: { ..s, text: "合同生效后25个月", },
+      },
+      {
+        ..activity,
+        scope: "规划",
+        source: { ..s, text: "项目名称：能力提升建设项目", },
+      },
+      { ..capacity, source: { ..s, text: "新芯二期月产能6万片", }, },
+    ],
+    [],
+    all_pages=[supply],
+  )
+  assert_eq(verified.map(f => f.source.text), ["新芯二期月产能6万片"])
   assert_eq(
     fab_audited({ "keep": [0], "conflicts": [] }, seeds, [capacity], [], all_pages=[
       permit,

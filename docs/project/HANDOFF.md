@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-27 · [Supplier table units](semiconductor-research.md#晶圆厂地图核实)
+
+Flattened supplier tables can put the customer and chip category next to the supplier's flow rate. Check the original header and the subject of any project schedule before scoring capacity or progress. A standalone project name does not establish progress on another line of the same company.
+
 ## 2026-12-27 · [Wafer project attribution](semiconductor-research.md#晶圆厂地图核实)
 
 Address snippets may omit the project name that identifies a supplier's adjacent utility. Check the matching physical page even if it fell outside the short audit prompt. Official project listings identify authorities, and environmental tables may contain historical capacity rather than today's output.

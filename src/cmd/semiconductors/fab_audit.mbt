@@ -33,6 +33,7 @@ fn fab_audit_prompt(
     $|只输出 {"keep":[可保留的摘录编号整数],"conflicts":[{"i":E后的数字,"row":地图行号,"quote":"与地图城市、尺寸或状态冲突的连续完整原文","issue":"冲突点简述"}]}。没有则给空数组。宁缺毋滥。勿用地图状态或自己知道的事实来证明自己。仅相关的地点、集团汇总、未落地意向不当作现场。规划或在建若清楚标出可保留。厂址须为生产地点而非办公、注册、主要经营地或不完整地址。与该公司其他厂区不能混淆。单月投片不是月产能。风险量产只作风险量产。不能把别的城市的产线放在原图城市。非大陆工厂、纯封测、材料衬底、设备和研发中心、纯客户提名一律排除。
     $|增补候选要能识别原图未列的工厂、产线或分期，不以同厂其他简称重复计数，可保留城市待核的具名线索。没有具体企业或项目归属的一般性“6英寸生产线”等不保留。conflicts只收有明确文字依据的差异，quote逐字复制E原文，最多130字，不输出推测。
     $|重点复核公司简称相似但后缀不同、同城多工厂或多期项目。原文没有明确说明两者为同一主体和对应期次时，不能归入原图。对归属不明但确有独立项目证据的记录，将编号放进可选的 unassigned 数组，不放进 keep。若已经作为增补候选保留，同一项目同一字段只保留依据较全的一条。未来工作安排不证明已开工。
+    $|核对表头单位、建设主体和计量对象。只凭项目名称不能证明进度。配套设施的建设周期、供货量或处理能力不属于客户的晶圆线，即使表格写有客户名称也不能保留。明确指出不同工艺或产品的独立产线只作增补线索。
     $|地图行号
     $|\{table}
     $|本批摘录编号
@@ -70,11 +71,18 @@ fn fab_other_size(seed : FabSeed, text : String) -> Bool {
 
 ///|
 /// Supplier filings can name the fab customer in the title of a utility
-/// project. Resolve a detached address against the closest project name.
-fn fab_utility_address(f : FabFact, evidence : Array[Source]) -> Bool {
+/// project. Resolve detached evidence against the closest project name.
+fn fab_wrong_project(f : FabFact, evidence : Array[Source]) -> Bool {
   let text = f.source.text
-  if text.contains("列为重点") &&
+  if f.field == "厂址" &&
+    text.contains("列为重点") &&
     !["位于", "选址", "地块", "建设地点"].any(s => text.contains(s)) {
+    return true
+  }
+  let utility = [
+    "气站项目", "气体供应项目", "变电站工程", "变电站项目", "供气工程",
+  ]
+  if utility.any(s => f.site.contains(s)) {
     return true
   }
   for p in evidence {
@@ -85,13 +93,11 @@ fn fab_utility_address(f : FabFact, evidence : Array[Source]) -> Bool {
     }
     let near = prefix[(prefix.length() - 100).max(0):].to_owned() + text
     let project = near.split("项目名称").to_array().last().unwrap()
-    if [
-        "气站项目", "气体供应项目", "变电站工程", "变电站项目",
-        "供气工程",
-      ].any(s => project.contains(s)) &&
-      !["晶圆厂位于", "生产基地位于", "厂址为"].any(s => {
-        text.contains(s)
-      }) {
+    if utility.any(s => project.contains(s)) &&
+      ![
+        "晶圆厂位于", "生产基地位于", "厂址为", "晶圆厂投产",
+        "生产线投产",
+      ].any(s => text.contains(s)) {
       return true
     }
   }
@@ -140,6 +146,29 @@ fn fab_audited(
       )
     let text = f.source.text
     if f.field == "进度" &&
+      (
+        text.has_prefix("项目名称：") ||
+        text.has_prefix("项目名称:") ||
+        fab_wrong_project(f, originals)
+      ) {
+      continue
+    }
+    // Flattened supplier tables often leave units only in the header. A
+    // customer name and an unlabelled number cannot establish wafer capacity.
+    if f.field == "产能" &&
+      !["片/月", "片/年", "片/周", "万片", "月产", "年产", "WSPM"].any(s => {
+          text.contains(s)
+        },
+      ) &&
+      originals.any(p => {
+        p.digest == f.source.digest &&
+        p.page == f.source.page &&
+        p.text.contains(text) &&
+        ["m3/h", "m³/h", "立方米/小时"].any(unit => p.text.contains(unit))
+      }) {
+      continue
+    }
+    if f.field == "进度" &&
       f.scope == "在建" &&
       ![
         "建设", "施工", "开工", "动工", "在建", "推进", "封顶", "安装",
@@ -181,7 +210,7 @@ fn fab_audited(
     }
     if f.field == "厂址" &&
       (
-        fab_utility_address(f, originals) ||
+        fab_wrong_project(f, originals) ||
         text.contains("主要生产经营地") ||
         text.contains("公司注册地址") ||
         (
