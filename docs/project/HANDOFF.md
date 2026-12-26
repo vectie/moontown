@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-27 · [Wafer host comparisons](semiconductor-research.md#晶圆厂地图核实)
+
+Two host versions can send different physical pages for the same field. Keep the merged pages blind in the reader and report every supported page. The map gain, the batch contribution and the difference between host versions have different baselines. A control-only gain is still useful for the atlas.
+
 ## 2026-12-26 · [Wafer study resumptions](semiconductor-research.md#晶圆厂地图核实)
 
 The same target names can follow different reviews. Match the batch session digest to the full dated request before reusing a saved read. An issuer's name containing 电路 can trigger a spurious street match. Keep site visits without an address out of the address count and company totals separate from individual line capacity.

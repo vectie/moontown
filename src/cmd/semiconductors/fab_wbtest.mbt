@@ -519,7 +519,7 @@ test "the next pass consumes the original MoonFind receipt, independent of sourc
     rejected: 0,
   }
   let req = fab_question_input(query, fab_fixture(), [prior])
-  assert_true(req is { "openDiscovery": true, .. })
+  assert_true(req is { "openDiscovery": true, "hostTrials": true, .. })
   assert_false(req is { "provider": _, .. })
   assert_false(req is { "url": _, .. })
   assert_true(
