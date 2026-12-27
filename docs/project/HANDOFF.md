@@ -65,6 +65,10 @@ return. Keep the comparison dates, gross return, excess returns and units
 together in a settlement preview. Read the untouched historical balance and
 absolute benchmark returns through the full receipt when needed.
 
+## 2026-12-27 · [Historical limit replay](phase38-resident-close.md#三十日逐日回放)
+
+The live nominations directory covered only two of thirty usable date pairs after reference checks. Reconstruct each day independently from dated closes. Reserve enough warmup for the largest listing-age filter as well as the formula. Keep supplemental hypotheses and historical scores separate from sealed forecasts, feedback, and rewards.
+
 ## 2026-12-27 · [Next-session forecasts](phase38-resident-close.md#下一交易日收盘涨停)
 
 Freeze the author specification before scoring. The numeric compiler has neither a listing age column nor an exchange reference price. Review those filters separately and check rolling windows against the original inclusive dates. A compiled repair can still drop the low from a normalized price or shift a mean by one day. Only date directories hold forecasts. The adjacent activation file and reference cache are not sessions.

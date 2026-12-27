@@ -49,45 +49,6 @@ async fn limit_references(root : String, day : String) -> Json {
 }
 
 ///|
-/// Do not project today's names (or today's ST exclusions) backwards.
-/// Keep only dates which also have a broad independent reference feed.
-async fn limit_history(root : String, tape : Json, references : Json) -> Json {
-  guard tape is { "days": Array(days), .. } &&
-    days.length() == 85 &&
-    references is { "labels": Object(labels), .. } else {
-    fail("Missing exchange history")
-  }
-  let archive : Map[String, Json] = Map([])
-  for i in 54..<84 {
-    guard days[i] is { "day": String(d), .. } &&
-      days[i + 1] is { "day": String(next), .. } &&
-      labels.get(d) is Some(Object(first)) &&
-      first.length() >= 2800 &&
-      labels.get(next) is Some(Object(second)) &&
-      second.length() >= 2800 else {
-      continue
-    }
-    let dir = close_directory(root, d)
-    let cache = root + "/limit-up/references/" + d + ".peers.json"
-    if @fs.exists(cache) {
-      archive[d] = read_daily(cache)
-    } else if @fs.exists(dir + "/market.sha") &&
-      @fs.exists(dir + "/market.json") {
-      let bytes = @fs.read_file(dir + "/market.json").text()
-      guard sha(bytes) == @fs.read_file(dir + "/market.sha").text() &&
-        @json.parse(bytes)
-        is { "tape": { "day": String(at), .. }, "peers": Object(peers), .. } &&
-        at == d else {
-        fail("Invalid historical universe")
-      }
-      archive[d] = Json::object(peers)
-      persist(cache, archive[d].stringify())
-    }
-  }
-  Json::object(archive)
-}
-
-///|
 async fn seal_limit_forecast(root : String, w : LimitWindow) -> Json {
   let path = w.folder + "/forecast.json"
   if @fs.exists(path) {
@@ -119,7 +80,7 @@ async fn seal_limit_forecast(root : String, w : LimitWindow) -> Json {
     "tape": tape,
     "peers": peers,
     "references": refs,
-    "archive": limit_history(root, tape, refs),
+    "archive": {},
     "designs": plans,
     "target": w.target,
   })
@@ -207,6 +168,10 @@ async fn limit_station(h : Habitat) -> Unit {
               fail("Waiting for designs")
             }
           }
+          // A slow archive read must never delay or replace the live decision.
+          if replay_path(w.folder) is None {
+            ignore(replay_limits(h.root, w.target, supplement=false))
+          }
           last = day
         }
         if @fs.exists(issue) {
@@ -247,15 +212,31 @@ async fn limit_status(root : String) -> Json {
           ready.push(who)
         }
       }
+      let replay = match replay_path(dir) {
+        Some(path) => read_daily(path)
+        None => Json::null()
+      }
+      let forecast = if @fs.exists(dir + "/forecast.json") {
+        read_daily(dir + "/forecast.json")
+      } else {
+        Json::null()
+      }
+      // The old two-day summary survives in the original sealed receipt.
+      // Expose a single historical series without altering live decisions.
+      if replay is { "historical_only": true, .. } &&
+        forecast is { "results": Array(rows), .. } {
+        for row in rows {
+          if row is Object(fields) {
+            fields.remove("history")
+          }
+        }
+      }
       return {
         "window": read_daily(dir + "/window.json"),
+        "historical_replay": replay,
         "last_review": last_review,
         "ready": ready,
-        "forecast": if @fs.exists(dir + "/forecast.json") {
-          read_daily(dir + "/forecast.json")
-        } else {
-          Json::null()
-        },
+        "forecast": forecast,
         "settled": if @fs.exists(dir + "/settled.json") {
           read_daily(dir + "/settled.json")
         } else {

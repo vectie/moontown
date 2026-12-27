@@ -105,6 +105,8 @@ async fn limit_draft(
   roles : Json,
   log : Array[Json],
   i : Int32,
+  replay~ : Bool = false,
+  revision~ : String = "",
 ) -> Json {
   let who = study_voice(i)
   let dir = w.folder + "/" + who
@@ -117,10 +119,17 @@ async fn limit_draft(
   if @fs.exists(file) {
     return read_daily(file)
   }
-  guard limit_open(w.day, w.target, daily_clock()) else {
+  guard replay || limit_open(w.day, w.target, daily_clock()) else {
     fail("Closed forecast window")
   }
   let task = frozen_question(dir, "hypothesis", () => {
+    if replay {
+      return limit_question +
+        "\n你是研究员" +
+        who +
+        "。这是单独的匿名历史实验，完全独立于实盘。MoonFish 已有未复权 OHLCV 与成交额，将按交易日自动代入你给出的一套可复算公式。刻意不提供代码、日期、样本和结果，防止偷看答案。请自主拟定可反驳的假设，不用提供个股或查数据。只用加减乘除、比较、固定滞后与均值，不支持对数或可变滞后。每个窗口必须有足够历史。" +
+        revision
+    }
     let packet : Json = {
       "resident": who,
       "signal": w.day,
