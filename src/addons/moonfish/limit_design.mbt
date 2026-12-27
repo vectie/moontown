@@ -122,6 +122,7 @@ async fn limit_draft(
   guard replay || limit_open(w.day, w.target, daily_clock()) else {
     fail("Closed forecast window")
   }
+  let cohort = if replay { None } else { latest_lane_study(root, w.day) }
   let task = frozen_question(dir, "hypothesis", () => {
     if replay {
       return limit_question +
@@ -137,7 +138,14 @@ async fn limit_draft(
       "earlier_predictions": limit_feedback(root, w.day, who),
       "book": open_notes(root, i, log, brief=true),
     }
-    limit_question + "\n" + packet.stringify()
+    let scope = if cohort is Some(date) {
+      let evidence = debut_feedback(root, date, i)
+      "\n本次日常提名只预测首板。候选池已排除信号日收盘封板的股票，不得混入连板。连板和开盘可交易性由单独的冻结公式评估。以下是你自己的历史对照，未验证的优势不计分，注意退步与并列弃权，请自主选择保留、修改或放弃。\n" +
+      evidence.stringify()
+    } else {
+      ""
+    }
+    limit_question + scope + "\n" + packet.stringify()
   })
   let answer = study_cached_reply(dir, "choice-" + who + "-" + sha(task), task).1
   persist(dir + "/intent.json", answer.stringify())
@@ -189,7 +197,7 @@ async fn limit_draft(
       raise ImplementationDeclined("未能分离交易规则与排序公式")
     }
     let filters : Json = {
-      "exclude_sealed": exclude,
+      "exclude_sealed": cohort is Some(_) || exclude is true,
       "min_sessions": age,
       "min_pool": pool,
     }

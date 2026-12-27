@@ -65,6 +65,10 @@ return. Keep the comparison dates, gross return, excess returns and units
 together in a settlement preview. Read the untouched historical balance and
 absolute benchmark returns through the full receipt when needed.
 
+## 2026-12-27 · [First-board research](phase38-resident-close.md#首板连板与可交易性)
+
+Model-written flat steps sometimes named the intermediate value as the final score. Compile three explicit expressions separately and send only earlier aggregate feedback to the author. Deduplicate by target and symbol when counting unique calls. Distinct formulas can pick identical stocks for an entire month. Treat all-tied rankings as abstentions.
+
 ## 2026-12-27 · [Historical limit replay](phase38-resident-close.md#三十日逐日回放)
 
 The live nominations directory covered only two of thirty usable date pairs after reference checks. Reconstruct each day independently from dated closes. Reserve enough warmup for the largest listing-age filter as well as the formula. Keep supplemental hypotheses and historical scores separate from sealed forecasts, feedback, and rewards.

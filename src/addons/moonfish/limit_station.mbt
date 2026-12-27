@@ -172,6 +172,7 @@ async fn limit_station(h : Habitat) -> Unit {
           if replay_path(w.folder) is None {
             ignore(replay_limits(h.root, w.target, supplement=false))
           }
+          follow_lanes(h.root, w)
           last = day
         }
         if @fs.exists(issue) {
@@ -231,8 +232,21 @@ async fn limit_status(root : String) -> Json {
           }
         }
       }
+      let experiments = if latest_lane_study(root, target) is Some(date) {
+        let home = base + "/" + date + "/lanes"
+        let report = read_daily(home + "/report.json")
+        let award = if @fs.exists(home + "/reward.json") {
+          read_daily(home + "/reward.json")
+        } else {
+          Json::null()
+        }
+        ({ "report": report, "forward_reward": award } : Json)
+      } else {
+        Json::null()
+      }
       return {
         "window": read_daily(dir + "/window.json"),
+        "lanes": experiments,
         "historical_replay": replay,
         "last_review": last_review,
         "ready": ready,

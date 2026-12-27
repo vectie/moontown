@@ -139,6 +139,7 @@ async fn research_reply(root : String, id : String, prompt : String) -> Json {
     raise ImplementationDeclined("编码模型返回 PASS，未生成程序")
   }
   @json.parse(json_envelope(text), reject_duplicate_keys=true) catch {
+    _ if prompt.has_prefix(lane_question) => { "invalid_json": text }
     _ if prompt.contains(formula_contract) => { "invalid_json": true }
     _ if id.has_prefix("implement-") =>
       raise ImplementationDeclined("编码模型没有返回有效的 JSON")

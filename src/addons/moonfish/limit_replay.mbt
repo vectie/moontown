@@ -177,25 +177,7 @@ async fn replay_limits(
     }
     return saved
   }
-  guard raw_close_source() is Some((_, _, db)) &&
-    db.has_suffix("/data/market.sqlite") else {
-    fail("No verified snapshot")
-  }
-  let cache = db[:db.length() - "/data/market.sqlite".length()].to_owned() +
-    "/raw/limit-archives"
-  let source = root + "/studies/market/" + day + ".json"
-  let tape = @integration.run_json(configured("MOONPROJ_WORKER_MOONFISH"), [
-    "limit-archive",
-    source,
-    cache,
-    db,
-    replay_warmup(plans).to_string(),
-  ])
-  guard tape is { "day": String(d), "calendar_sha": String(proof), .. } &&
-    d == day &&
-    proof == @fs.read_file(source + ".sha").text() else {
-    fail("Changed calendar")
-  }
+  let tape = limit_archive(root, day, replay_warmup(plans))
   let result = open_compute(dir, {
     "contract": "moonfish.limit-replay.v1",
     "plans": plans,
@@ -215,6 +197,30 @@ async fn replay_limits(
   }
   persist(file, result.stringify())
   result
+}
+
+///|
+async fn limit_archive(root : String, day : String, extra : Int32) -> Json {
+  guard raw_close_source() is Some((_, _, db)) &&
+    db.has_suffix("/data/market.sqlite") else {
+    fail("No verified snapshot")
+  }
+  let cache = db[:db.length() - "/data/market.sqlite".length()].to_owned() +
+    "/raw/limit-archives"
+  let source = root + "/studies/market/" + day + ".json"
+  let tape = @integration.run_json(configured("MOONPROJ_WORKER_MOONFISH"), [
+    "limit-archive",
+    source,
+    cache,
+    db,
+    extra.to_string(),
+  ])
+  guard tape is { "day": String(d), "calendar_sha": String(proof), .. } &&
+    d == day &&
+    proof == @fs.read_file(source + ".sha").text() else {
+    fail("Changed calendar")
+  }
+  tape
 }
 
 ///|
