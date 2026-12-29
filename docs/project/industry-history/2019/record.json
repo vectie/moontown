@@ -1,0 +1,541 @@
+{
+  "year": 2019,
+  "previous": "42fcb48eb58c841b5349711ba01e3eb8bf8adf714167c0805e3738cf919fafcd",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "topic": "lithography",
+  "crossref": "https://api.crossref.org/works?query.title=lithography&filter=prefix:10.1117,from-pub-date:2019-01-01,until-pub-date:2019-12-31,until-created-date:2019-12-31&rows=1000&select=DOI,title,author,created,published",
+  "capture": "50900057e32f162be4e329b232ddb925a4925d1db6e052594befa0bf5d21e9b6",
+  "papers": 118,
+  "corpus": "186f465072491c9cd7355fb91ca16d6dd72e7aae9bc4c3ddc107ffe7b017e5f1",
+  "control": [
+    {
+      "term": "euv",
+      "count": 28,
+      "example": "Compatibility assessment of novel reticle absorber materials for use in EUV lithography systems."
+    },
+    {
+      "term": "nanoimprint",
+      "count": 10,
+      "example": "Half-pitch 14nm direct patterning with nanoimprint lithography"
+    },
+    {
+      "term": "beam",
+      "count": 9,
+      "example": "Prototyping Micro- and Nano-Optics with Focused Ion Beam Lithography"
+    },
+    {
+      "term": "interference",
+      "count": 5,
+      "example": "Double-beam laser interference lithography based on optical field modulation"
+    },
+    {
+      "term": "imprint",
+      "count": 4,
+      "example": "Substrate conformal imprint lithography: functional resists, overlay performance, and volume production results"
+    },
+    {
+      "term": "ultraviolet",
+      "count": 4,
+      "example": "Estimating extremely low probability of stochastic defect in extreme ultraviolet lithography from critical dimension distribution measurement (Poster presentation)"
+    },
+    {
+      "term": "laser",
+      "count": 3,
+      "example": "Multi-photon laser lithography of AR-N 4340 photoresist with a spatial resolution at nanoscale"
+    },
+    {
+      "term": "optical",
+      "count": 3,
+      "example": "Near field optical lithography using ultra-small gap bowtie apertures"
+    },
+    {
+      "term": "mask",
+      "count": 2,
+      "example": "Mask lithography of 2D fluorescent magneto-photonic microstructures for biomedical and quantum applications"
+    },
+    {
+      "term": "advanced",
+      "count": 2,
+      "example": "Aqueous materials for advanced lithography (Conference Presentation)"
+    },
+    {
+      "term": "immersion",
+      "count": 2,
+      "example": "A new tailored point-of-use filter to reduce immersion lithography downtime and defects"
+    },
+    {
+      "term": "patterning",
+      "count": 2,
+      "example": "Spacer patterning lithography as a new process to induce block copolymer alignment by chemo-epitaxy"
+    },
+    {
+      "term": "computational",
+      "count": 2,
+      "example": "Optimal feature vector design for computational lithography"
+    },
+    {
+      "term": "semiconductor",
+      "count": 2,
+      "example": "Lensless metrology for semiconductor lithography at EUV"
+    }
+  ],
+  "proposal": {
+    "terms": [
+      "euv",
+      "nanoimprint",
+      "immersion",
+      "beam"
+    ],
+    "why": "EUV题名频次最高且例子覆盖抗蚀剂、掩模、随机缺陷与系统性能，是当时最值得追查的潜在替代路线，但需核实光源功率、可用性与量产经济性；nanoimprint有14nm半间距直接图形化与模板量产就绪性研究，是另一条非光学竞争路线；immersion是已量产的ArF延伸，题名例子集中在缺陷与停机改善，应作为当前量产延伸追查；beam（电子束/离子束）例子含并行拼接与节点比较，是直写类潜在替代，但需判断其产能与拼接精度能否支撑量产。"
+  },
+  "sources": [
+    {
+      "filing": {
+        "ticker": "AMAT",
+        "issuer": "Applied Materials",
+        "fiscal": 2018,
+        "publicBy": 2019,
+        "signed": "December 13, 2018"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_AMAT_2018.pdf",
+      "sha256": "282c3b88de523b884fa2bfe80192600b4566a222b860b69c45c9a2cda0ed488c"
+    },
+    {
+      "filing": {
+        "ticker": "ASML",
+        "issuer": "ASML",
+        "fiscal": 2018,
+        "publicBy": 2019,
+        "signed": "February 5, 2019"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_ASML_2018.pdf",
+      "sha256": "003fbfbc28c3bf37678eb746648ce32a56eec1a4b09a49597c51cc33cbe3c67a"
+    },
+    {
+      "filing": {
+        "ticker": "LRCX",
+        "issuer": "Lam Research",
+        "fiscal": 2018,
+        "publicBy": 2019,
+        "signed": "August 14, 2018"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/l/NASDAQ_LRCX_2018.pdf",
+      "sha256": "dd2427b219274f99fa756c613e047966882f25430eb6f97fffc30126dad5f237"
+    }
+  ],
+  "refs": [
+    {
+      "ref": 1,
+      "id": "10.1117/12.2513887",
+      "sha256": "94e965c5054466fc459d916e2a2b621508c66fa570c2c85b3d1f37a1152194cb",
+      "orgs": []
+    },
+    {
+      "ref": 2,
+      "id": "10.1117/12.2514018",
+      "sha256": "33eea30babcf8654e62faef15f5c17e6527fcb37e31135741106db911ba18b3b",
+      "orgs": []
+    },
+    {
+      "ref": 3,
+      "id": "10.1117/12.2514952",
+      "sha256": "d00a8a1c8c45c39dd4142791bb19aa53390f535aaaacce8ad368528831a3c4d2",
+      "orgs": []
+    },
+    {
+      "ref": 4,
+      "id": "10.1117/12.2514998",
+      "sha256": "bc38f29434d5de7dc35abdc40f2933d6a2731d13b8b0da60d8857b41f86c5eb5",
+      "orgs": []
+    },
+    {
+      "ref": 5,
+      "id": "10.1117/12.2515017",
+      "sha256": "b5e484736c793aa6e02bffa9d9b99c085b81863beabaed94c96ee2b3a2cc5657",
+      "orgs": []
+    },
+    {
+      "ref": 6,
+      "id": "10.1117/12.2515079",
+      "sha256": "64866f33f33c96e869fcf71ac978ee9b595d1e0a0e7cf158413d0795bc0c7cea",
+      "orgs": []
+    },
+    {
+      "ref": 7,
+      "id": "10.1117/12.2515082",
+      "sha256": "b321c67b248693d5ee6dde90cb3e346581edec00eadaf665bae9782e3affed20",
+      "orgs": []
+    },
+    {
+      "ref": 8,
+      "id": "10.1117/12.2515084",
+      "sha256": "3308452da84c11077fd8f1d794a6133c20ae4dec57fec0129075ac71799cd8d3",
+      "orgs": []
+    },
+    {
+      "ref": 9,
+      "id": "10.1117/12.2515170",
+      "sha256": "541babd0dc989e072bd4146fed77ac0a427df667acb8a40681ce8fce9682780d",
+      "orgs": []
+    },
+    {
+      "ref": 10,
+      "id": "10.1117/12.2515205",
+      "sha256": "ba4990a70a4b69e1f0d975886754e89deec04ec19cf3900e1391f10ec4a6cce8",
+      "orgs": []
+    },
+    {
+      "ref": 11,
+      "id": "10.1117/12.2515264",
+      "sha256": "244b32a8f1646e92cc2cc042b46f19e188c168805cb7e973923e2c6a471cec07",
+      "orgs": []
+    },
+    {
+      "ref": 12,
+      "id": "10.1117/12.2515365",
+      "sha256": "01da32baf7f0bc6dcf6dbb2ffddfdd0b59399674d3159460beef3896a6c0e79f",
+      "orgs": []
+    },
+    {
+      "ref": 13,
+      "id": "10.1117/12.2514685",
+      "sha256": "482ce8be51e736332fc867734bc3bec74e7810515df3d4dd06562e0ddf795b6e",
+      "orgs": []
+    },
+    {
+      "ref": 14,
+      "id": "10.1117/12.2514790",
+      "sha256": "edf8108c37d1ed4c63899fc23dffb8b99426d31ba25ad313104343dbeee5fa89",
+      "orgs": []
+    },
+    {
+      "ref": 15,
+      "id": "10.1117/12.2514832",
+      "sha256": "ed849eb5e87e11ca8f457fe76d91da20fd51845c4b01c7c61f7e02d14ecf3fa1",
+      "orgs": []
+    },
+    {
+      "ref": 16,
+      "id": "10.1117/12.2514925",
+      "sha256": "a7319ed842cfab03ecf462fb48c57b033bcd408bb3959ca0b892b8dfc62b2dc1",
+      "orgs": []
+    },
+    {
+      "ref": 17,
+      "id": "10.1117/12.2515146",
+      "sha256": "008bad9054449605d7e18d351950963fdae520635a37ba73a4bdd03823710d5d",
+      "orgs": []
+    },
+    {
+      "ref": 18,
+      "id": "10.1117/12.2515607",
+      "sha256": "c6b69d237244ad62c2eb8967e6408f90ec16e36af601af9c1ae98430ac5a4cfe",
+      "orgs": []
+    },
+    {
+      "ref": 19,
+      "id": "10.1117/12.2532522",
+      "sha256": "ca9d259feab2a52a9aeb492d5314fd554fde1e47f213119a79e9354045f64a71",
+      "orgs": []
+    },
+    {
+      "ref": 20,
+      "id": "10.1117/12.2535683",
+      "sha256": "5b4f3b73cbacc9fad355ed8fb30629475af071fc5cafd823d86fbf9b4285ed55",
+      "orgs": []
+    },
+    {
+      "ref": 21,
+      "id": "10.1117/12.2535912",
+      "sha256": "d11bd24fdd3761d99f8cdf7f1e0b71dd4323162ff3f2027c7d873a5e11a312b0",
+      "orgs": []
+    },
+    {
+      "ref": 22,
+      "id": "10.1117/1.oe.58.5.057101",
+      "sha256": "b0c6330f5570af64fbeb2e1e23f2bbd18cb252e5a892463316944c424d667f5a",
+      "orgs": [
+        "Dalian Univ. of Technology"
+      ]
+    },
+    {
+      "ref": 23,
+      "id": "10.1117/12.2514976",
+      "sha256": "86988b96a374855a5d3ef4f8d401f6df5a2ec478b878cfb4863cb29fe14f654d",
+      "orgs": []
+    },
+    {
+      "ref": 24,
+      "id": "10.1117/12.2515653",
+      "sha256": "d1421f852558221808e38cd31df9b974d8f38444e09575c34845e49a55e9b259",
+      "orgs": []
+    },
+    {
+      "ref": 25,
+      "id": "10.1117/3.2531118",
+      "sha256": "98d9741def42dd4775bbf313f2c38ebf29eccfb0ef1f2893a970ad066799979d",
+      "orgs": [
+        "Max-Planck-Institut für Intelligente Systeme"
+      ]
+    },
+    {
+      "ref": 26,
+      "id": "10.1117/12.2509150",
+      "sha256": "04a4c21943402ace10dfd6a7f645fc17ddb56a8eaebb063166670ecec3333380",
+      "orgs": []
+    },
+    {
+      "ref": 27,
+      "id": "10.1117/12.2510947",
+      "sha256": "d3b58574494ccb10c24a50a67c3a2bc5b05b15a7886044656e53875b70dcc06f",
+      "orgs": []
+    },
+    {
+      "ref": 28,
+      "id": "10.1117/12.2514857",
+      "sha256": "0e4adb520c29dca3779fd97aed6c80fb2498c9f6c36a27e4f5c4179b74103fa8",
+      "orgs": []
+    },
+    {
+      "ref": 29,
+      "id": "10.1117/12.2522109",
+      "sha256": "9ce4fcc77b181ba5c3f48b25be01deaa87cbafe19108ea17f96cf17f44a5f645",
+      "orgs": []
+    },
+    {
+      "ref": 30,
+      "id": "10.1117/12.2524294",
+      "sha256": "921ac139f1de3042f1a04c5a3605133afd0d1a5326502850fe60b58d5a3c6b2e",
+      "orgs": []
+    },
+    {
+      "ref": 31,
+      "id": "10.1117/12.2524604",
+      "sha256": "ba6d26f5dafe5ba075ccd6cc79d86e464cada754c8f1303b0abbe22aee05a9ba",
+      "orgs": []
+    },
+    {
+      "ref": 32,
+      "id": "10.1117/12.2536531",
+      "sha256": "d6e1e35930fc8f56dd3805146f41624381d467dcae4c39d25dd0cf46d5e0b037",
+      "orgs": []
+    },
+    {
+      "ref": 33,
+      "id": "10.1117/12.2536874",
+      "sha256": "dc8d1440e4b9fc6ffe83b8cd41641c38621bdec9ac56a551a00f25ae2b6ba88c",
+      "orgs": []
+    },
+    {
+      "ref": 34,
+      "id": "10.1117/3.2531118.ch1",
+      "sha256": "98d9741def42dd4775bbf313f2c38ebf29eccfb0ef1f2893a970ad066799979d",
+      "orgs": []
+    },
+    {
+      "ref": 35,
+      "id": "10.1117/1.jmm.18.4.043501",
+      "sha256": "263f79214aa02f44d8f97c74a7cc0361f9b32d8b358291dd89441ad3f25cf1b1",
+      "orgs": [
+        "KJ Innovation"
+      ]
+    },
+    {
+      "ref": 36,
+      "id": "10.1117/1.jmm.18.4.043503",
+      "sha256": "5b8bf82ce8cc6c9afff91e97c9898cb29a970e27e246f6d7ead2fcdda1d88fa2",
+      "orgs": [
+        "Ctr. for Nano Science and Engineering (CeNSE), Indian Institute of Science, Bengaluru"
+      ]
+    },
+    {
+      "ref": 37,
+      "id": "AMAT-2018-p10",
+      "sha256": "7cb48e04f209feff78ae1976fd26e3043452859f666a6c54a787c61c68215d98",
+      "orgs": []
+    },
+    {
+      "ref": 38,
+      "id": "AMAT-2018-p11",
+      "sha256": "a1c674fa4c99baf6df249b7d0b5c778cac647aea23ed2f7092fd193b01c5eb6a",
+      "orgs": []
+    },
+    {
+      "ref": 39,
+      "id": "AMAT-2018-p13",
+      "sha256": "717db368ba9f2cf4ffed531df72eb9dfac8db9ed13d3e8e38967ac01096494f9",
+      "orgs": []
+    },
+    {
+      "ref": 40,
+      "id": "AMAT-2018-p38",
+      "sha256": "57f7079688df770dc2d4165afbdfb4783fc4a5a4a53fc19916360d11754d9511",
+      "orgs": []
+    },
+    {
+      "ref": 41,
+      "id": "ASML-2018-p7",
+      "sha256": "2fff5f3978876e8d5e503e09059c98157585a916028c1dc12cff1672a38b8903",
+      "orgs": []
+    },
+    {
+      "ref": 42,
+      "id": "ASML-2018-p24",
+      "sha256": "9dda24b8df0f75c5b0baa20e4970e53a552622983a30fbe0a59850ac98fb1730",
+      "orgs": []
+    },
+    {
+      "ref": 43,
+      "id": "ASML-2018-p8",
+      "sha256": "f5dd11d69ab4e21c4df538406e3ab12b4fecfb53521a84b27a4c8aaf7c1f6412",
+      "orgs": []
+    },
+    {
+      "ref": 44,
+      "id": "ASML-2018-p13",
+      "sha256": "eeeedd2065a3b89ca908eaaaa220a10d973a764ede30c8134393bec26ac29d13",
+      "orgs": []
+    },
+    {
+      "ref": 45,
+      "id": "ASML-2018-p25",
+      "sha256": "2a5a3d5f7a16b008ca665c46ad3f089fc8d1b4e7bc9202d1eff7852ebb812a0c",
+      "orgs": []
+    },
+    {
+      "ref": 46,
+      "id": "ASML-2018-p17",
+      "sha256": "9bd30cf7002f7505d68e45be8947be0ae27f27d28e5e305ea976cb13a8bc9a3d",
+      "orgs": []
+    },
+    {
+      "ref": 47,
+      "id": "ASML-2018-p15",
+      "sha256": "0a0610fe4e8a366e661a3cf260c78fbfb36161498063fa4ccc8b05cecb92dac3",
+      "orgs": []
+    },
+    {
+      "ref": 48,
+      "id": "ASML-2018-p41",
+      "sha256": "ef9b2b60b271264d2c49e8505f8876061a11517753435b25c46c59fe2d0f8c21",
+      "orgs": []
+    },
+    {
+      "ref": 49,
+      "id": "ASML-2018-p52",
+      "sha256": "179e661cc081b599bcd0fc57929459dfa96599baa543b09a421beb639a334352",
+      "orgs": []
+    },
+    {
+      "ref": 50,
+      "id": "ASML-2018-p16",
+      "sha256": "a85ec24c9cac8d7625d93ab38ab45ae48563f1e0bb5a7a4090f5c244d75f70e6",
+      "orgs": []
+    },
+    {
+      "ref": 51,
+      "id": "LRCX-2018-p61",
+      "sha256": "b0c46c83ddbd2e9f2346a1c1182f5dbcbb90dcdda6d36e5a0546bd898fecde2a",
+      "orgs": []
+    }
+  ],
+  "prompts": [
+    "9ac05a9f78d30937a06df71bd31181e08e5edd5856544d71b0c6a23f1284e64c",
+    "be2c2677ad692ada72f4968112cac30e22ba5c2fce199d5b65f9d29ff1da527e"
+  ],
+  "decision": {
+    "current": "EUV 是当前主线：ASML 称已把 EUV 系统推进到高量产阶段，并加速 0.33 NA、推进 High NA 计划；浸没式 ArF 仍在出货并升级，但被定位为既有技术延续。依据序号 [43,45,48,49,42]。",
+    "next": "euv",
+    "reason": "材料中 EUV 研究覆盖光源、掩模吸收体、随机缺陷、抗蚀剂、0.33 NA 图形化与 High NA 成像/曝光工具，形成从问题到下一代 NA 的连续议程 [1-12,32,43,48]。纳米压印有 14nm 半节距直写、模具缺陷、套刻与量产改进等报告，是值得跟踪的替代路线，但材料未给出与 EUV 的量产对照 [13-21]。浸没式仅见光源、过滤器和既有系统升级，属延续而非下一代 [23,24,42,45,49]。束流路线多用于原型、光栅、波导和缺陷制备，且被材料称为 EUV 无掩模的替代对象，未显示成为主线 [25-31,33,35,36]。反证是 EUV 随机缺陷、低能电子能量尾、掩模吸收体成像偏移和光源可用性/功率扩展仍是未解问题 [1,2,4,5,7,12]。",
+    "basis": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      21,
+      32,
+      35,
+      42,
+      43,
+      45,
+      48,
+      49
+    ],
+    "stage": "EUV 已到高量产系统阶段，0.33 NA 有交错柱图形化报告，High NA 处于成像研究与曝光工具进展阶段；随机缺陷、抗蚀剂、掩模吸收体和光源功率扩展仍在研究 [3,5,7,8,9,10,12,43,48]。纳米压印已报告 14nm 半节距直写及模具、套刻、吞吐与掩模寿命改进，但材料未证明下游量产 [13,14,16,17,21]。浸没式处于既有系统出货与升级 [42,45,49]。束流多处于原型与专用结构制备 [25,26,28,29,33,35]。",
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "报告 EUV 系统达到高量产规格、加速 0.33 NA 并推进 High NA；同时出货和升级浸没式 DUV",
+        "refs": [
+          43,
+          45,
+          48,
+          49
+        ]
+      },
+      {
+        "name": "KJ Innovation",
+        "role": "提出无掩模 EUV 作为电子束替代方案的研究主张",
+        "refs": [
+          35
+        ]
+      },
+      {
+        "name": "Dalian Univ. of Technology",
+        "role": "软纳米压印制备近红外双层纳米线栅偏振器阵列的研究方",
+        "refs": [
+          22
+        ]
+      },
+      {
+        "name": "Max-Planck-Institut für Intelligente Systeme",
+        "role": "聚焦离子束光刻制作微纳光学原型的研究方",
+        "refs": [
+          25
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "what": "EUV 随机缺陷与低能电子能量尾：已识别为成像/抗蚀剂问题，材料未给出解决程度",
+        "refs": [
+          2,
+          4,
+          7
+        ]
+      },
+      {
+        "what": "EUV 掩模吸收体兼容性与吸收体引起图像偏移：处于评估和调查阶段",
+        "refs": [
+          1,
+          12
+        ]
+      },
+      {
+        "what": "EUV 光源可用性与功率扩展：报告有进展和前景，但未给出量产验证结果",
+        "refs": [
+          5
+        ]
+      },
+      {
+        "what": "纳米压印的缺陷、套刻、掩模寿命与吞吐：有改进报告，但缺少与 EUV 的量产对照",
+        "refs": [
+          14,
+          17,
+          21
+        ]
+      }
+    ],
+    "unknown": "材料缺少 EUV 随机缺陷与抗蚀剂改进的量化结果、High NA 曝光工具的验证数据、EUV 光源功率扩展的实测值，以及纳米压印在半导体量产中的良率/套刻/吞吐对照；下一轮应查这些量化验证和下游量产证据，而非仅凭设备出货或目标表述。"
+  }
+}

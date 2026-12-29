@@ -1,0 +1,612 @@
+{
+  "year": 2012,
+  "previous": "9459272ea92bad52f7e2f036682c552c055d8bee5da198f59917482f113eb8eb",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "topic": "lithography",
+  "crossref": "https://api.crossref.org/works?query.title=lithography&filter=prefix:10.1117,from-pub-date:2012-01-01,until-pub-date:2012-12-31,until-created-date:2012-12-31&rows=1000&select=DOI,title,author,created,published",
+  "capture": "7af1faa5fd34d83f2ae89bf1cc379944280fe0c0c1cb3f3cc2749eb71c93c227",
+  "papers": 201,
+  "corpus": "13c8b6fd04f3aab127dc49818b589b0c5ada35427123454cfabaea0461599919",
+  "control": [
+    {
+      "term": "euv",
+      "count": 27,
+      "example": "Maskless EUV lithography: an already difficult technology made even more complicated?"
+    },
+    {
+      "term": "ultraviolet",
+      "count": 16,
+      "example": "Phase defect mitigation strategy: fiducial mark requirements on extreme ultraviolet lithography mask"
+    },
+    {
+      "term": "nanoimprint",
+      "count": 12,
+      "example": "Fabrication and characterization of Si/SiO2 high contrast grating using nanoimprint lithography"
+    },
+    {
+      "term": "beam",
+      "count": 11,
+      "example": "Combined dose and geometry correction (DMG) for low energy multi electron beam lithography (5kV): application to the 16nm node"
+    },
+    {
+      "term": "advanced",
+      "count": 7,
+      "example": "Functional resist materials for negative tone development in advanced lithography"
+    },
+    {
+      "term": "immersion",
+      "count": 6,
+      "example": "Extending 1.35 NA immersion lithography down to 1x nm production nodes"
+    },
+    {
+      "term": "laser",
+      "count": 5,
+      "example": "Performance evaluation of direct laser lithography system for rotationally symmetric diffractive optical elements"
+    },
+    {
+      "term": "maskless",
+      "count": 5,
+      "example": "Hardware implementation of &amp;lt;i&amp;gt;Corner2&amp;lt;/i&amp;gt; lossless compression algorithm for maskless lithography systems"
+    },
+    {
+      "term": "interference",
+      "count": 5,
+      "example": "Nano-structured surfaces by laser interference lithography and fs-laser direct writing as substrates for surface-enhanced Raman spectroscopy"
+    },
+    {
+      "term": "imprint",
+      "count": 4,
+      "example": "Residual layer thickness control and metrology in jet and flash imprint lithography"
+    },
+    {
+      "term": "holographic",
+      "count": 4,
+      "example": "Phase-shift at subwavelength holographic lithography (SWHL)"
+    },
+    {
+      "term": "arf",
+      "count": 3,
+      "example": "Evolution of negative tone development photoresists for ArF lithography"
+    },
+    {
+      "term": "aligner",
+      "count": 3,
+      "example": "Sub-micrometer pattern generation by diffractive mask-aligner lithography"
+    },
+    {
+      "term": "optical",
+      "count": 3,
+      "example": "The significance of rigorous electromagnetic field simulation on mask development for 20nm optical lithography technology"
+    },
+    {
+      "term": "proximity",
+      "count": 3,
+      "example": "Wafer scale fabrication of submicron chessboard gratings using phase masks in proximity lithography"
+    },
+    {
+      "term": "generation",
+      "count": 3,
+      "example": "Video: Chris Mack on next-generation lithography and the future of Moore's Law"
+    }
+  ],
+  "proposal": {
+    "terms": [
+      "euv",
+      "immersion",
+      "nanoimprint",
+      "beam"
+    ],
+    "why": "2012年末题名频次与例子显示：euv（27次）集中出现于掩模缺陷、抗蚀剂、光源等攻关议题，是当时最受关注的潜在替代路线，但尚需追查客户采用与量产成熟度；immersion（6次）与arf（3次）指向193nm浸没式及负性显影等材料改进，属于当前量产延伸，其中immersion更直接体现分辨率延伸；nanoimprint（12次）与imprint（4次）代表非光学图形化的竞争路线，需追查其在先进逻辑中的缺陷与量产证据；beam（11次）涵盖多电子束与无掩模直写，是另一条潜在替代路线，需追查吞吐量与商业化进展。四词均逐字取自当年统计。"
+  },
+  "sources": [
+    {
+      "filing": {
+        "ticker": "AMAT",
+        "issuer": "Applied Materials",
+        "fiscal": 2011,
+        "publicBy": 2012,
+        "signed": "December 6, 2011"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_AMAT_2011.pdf",
+      "sha256": "a84cf582ea2de102964bd9491f8228b80736c16a1c181d38444da18c03ce4b20"
+    },
+    {
+      "filing": {
+        "ticker": "ASML",
+        "issuer": "ASML",
+        "fiscal": 2011,
+        "publicBy": 2012,
+        "signed": "February 13, 2012"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_ASML_2011.pdf",
+      "sha256": "330ebda495c813f0b0690c666ca954e49a96fed3d83b02aa9480010ada7bf3f1"
+    },
+    {
+      "filing": {
+        "ticker": "KLAC",
+        "issuer": "KLA-Tencor",
+        "fiscal": 2011,
+        "publicBy": 2012,
+        "signed": "August 5, 2011"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/k/NASDAQ_KLAC_2011.pdf",
+      "sha256": "6cb936646d697c237f92da0f1e6b4036fe3be9ab1ed2e48054bdfa93214c0796"
+    },
+    {
+      "filing": {
+        "ticker": "LRCX",
+        "issuer": "Lam Research",
+        "fiscal": 2011,
+        "publicBy": 2012,
+        "signed": "August 19, 2011"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/l/NASDAQ_LRCX_2011.pdf",
+      "sha256": "3cf7cbd58b4eb4789c1486a16744a27cb7f10798bef2d30ffbeb93f6c8ac5161"
+    }
+  ],
+  "refs": [
+    {
+      "ref": 1,
+      "id": "10.1117/12.899967",
+      "sha256": "4cece0ea0b38c717c1727ad47561c3ae36c1bda7f8f1cbf05b19e24212de703c",
+      "orgs": []
+    },
+    {
+      "ref": 2,
+      "id": "10.1117/12.912728",
+      "sha256": "80cb745387cea08d4028470962b7f5d09799c57d8bf39e05c5268e18b36cd9bd",
+      "orgs": []
+    },
+    {
+      "ref": 3,
+      "id": "10.1117/12.915431",
+      "sha256": "97cc269147c13f6950e409731a56478ce326bcfe8b28341d06c12b8c668f0e36",
+      "orgs": []
+    },
+    {
+      "ref": 4,
+      "id": "10.1117/12.916093",
+      "sha256": "e1391d43ae65258e3cf826a6fc743f34c5477db75f0e0e678d70f0174dc306a0",
+      "orgs": []
+    },
+    {
+      "ref": 5,
+      "id": "10.1117/12.916108",
+      "sha256": "e3b1cefaaae6c8d777a014f12e92eaa70be6f6757aeab3a9dfa48f49ea436ac9",
+      "orgs": []
+    },
+    {
+      "ref": 6,
+      "id": "10.1117/12.916119",
+      "sha256": "801f4bc250212250c97f28e302e476c39b8ae0c381277b8b2f267745ee41285c",
+      "orgs": []
+    },
+    {
+      "ref": 7,
+      "id": "10.1117/12.916129",
+      "sha256": "967b200cdec759cd4d2e09d46e074e60d6e910a4c6220b38af4564c27f5fccbd",
+      "orgs": []
+    },
+    {
+      "ref": 8,
+      "id": "10.1117/12.916275",
+      "sha256": "5fbb1ec72df77ed65e1a7be7d23fbe081d4eeb5353572b67fac11263fb1bfee6",
+      "orgs": []
+    },
+    {
+      "ref": 9,
+      "id": "10.1117/12.916292",
+      "sha256": "956bc051d314996f47736f9461db167a1e9c157d9ac539d07af0178db6c9735a",
+      "orgs": []
+    },
+    {
+      "ref": 10,
+      "id": "10.1117/12.916347",
+      "sha256": "31855d39dff6dd2f1c09f548e1c8131cfda14dbe6934322aea05fd00dc03a44f",
+      "orgs": []
+    },
+    {
+      "ref": 11,
+      "id": "10.1117/12.916351",
+      "sha256": "4d55b6316aa618f8eb98940950f06181063cf1c3fb2961a714e5323835c7eca3",
+      "orgs": []
+    },
+    {
+      "ref": 12,
+      "id": "10.1117/12.916388",
+      "sha256": "d112399ce9aa05e68f32ff75a2cdb86db63470b21185c53f8ca67249e8434078",
+      "orgs": []
+    },
+    {
+      "ref": 13,
+      "id": "10.1117/12.915807",
+      "sha256": "1ad84c23d7330b2a46023efcd2cd61d50595e4e9e4981999b2af0ff7524306ad",
+      "orgs": []
+    },
+    {
+      "ref": 14,
+      "id": "10.1117/12.916271",
+      "sha256": "ab5a27790e4c9d0f1c7d6587c27fc709a9fbc265015e7d02274b755397af2015",
+      "orgs": []
+    },
+    {
+      "ref": 15,
+      "id": "10.1117/12.916295",
+      "sha256": "4d25a8d3f9691ca49e5054e690f9b7cf3d4b48303f47d6942e2cf9989a13efc0",
+      "orgs": []
+    },
+    {
+      "ref": 16,
+      "id": "10.1117/12.916324",
+      "sha256": "23e5f04fd24b34200dd713e8c7a61f3fd44aaff692d5995121283b7fa4762d93",
+      "orgs": []
+    },
+    {
+      "ref": 17,
+      "id": "10.1117/12.916344",
+      "sha256": "0482b27b0c46b4fce6a4409eb02a4e641f54ab76d131aff3b2b62ae727b7db3d",
+      "orgs": []
+    },
+    {
+      "ref": 18,
+      "id": "10.1117/12.916602",
+      "sha256": "8a1e9f613975ee342f2da09adb09eafa5bcfa38d0f33d3a86cb8beb77b987a71",
+      "orgs": []
+    },
+    {
+      "ref": 19,
+      "id": "10.1117/12.916818",
+      "sha256": "88a8b22068cb1ff51734f05f6f762efa8d48de31feb4de1109b314c5e09c417f",
+      "orgs": []
+    },
+    {
+      "ref": 20,
+      "id": "10.1117/12.910865",
+      "sha256": "28029780141a906ebe77f0392292055ac58bba531cb9a01fd98b6c311f055b76",
+      "orgs": []
+    },
+    {
+      "ref": 21,
+      "id": "10.1117/12.916287",
+      "sha256": "e35d5c083c37e24101feb2d2af44a5ca8d2fe70593f67144333b88879be68c9f",
+      "orgs": []
+    },
+    {
+      "ref": 22,
+      "id": "10.1117/12.916592",
+      "sha256": "e3064deec4f9eb956f669108a31b8938e7e58391a6e8fd214caefe5d6a9675e5",
+      "orgs": []
+    },
+    {
+      "ref": 23,
+      "id": "10.1117/12.918664",
+      "sha256": "410ec5bb08abf6634b8738b7cc47b364b6ee2b49ea56d7a00bb0bf70de5d5a0b",
+      "orgs": []
+    },
+    {
+      "ref": 24,
+      "id": "10.1117/12.921212",
+      "sha256": "aadf139b96c0dd26a12210ae84da7e21d54130029ec8dced3c60ab07b1a0d52f",
+      "orgs": []
+    },
+    {
+      "ref": 25,
+      "id": "10.1117/12.922086",
+      "sha256": "9181231d080070aca8f402da896120f7d55dc9877f6602e1848b2bbb5f109efc",
+      "orgs": []
+    },
+    {
+      "ref": 26,
+      "id": "10.1117/12.922214",
+      "sha256": "f1d46dec0e95cbe7431a377ed9096548fbd8ab24d344714560ee18bfbdeb3115",
+      "orgs": []
+    },
+    {
+      "ref": 27,
+      "id": "10.1117/12.922750",
+      "sha256": "41294130a18f857b44031bf653730edf6cd01169c4dabbcb75c4efc5986b3043",
+      "orgs": []
+    },
+    {
+      "ref": 28,
+      "id": "10.1117/12.922811",
+      "sha256": "37128fd8f812292e5f4f22db61aaa6be936598b90bef8e17f90a32fdb7ece85a",
+      "orgs": []
+    },
+    {
+      "ref": 29,
+      "id": "10.1117/12.924636",
+      "sha256": "c092cfb07e253f5f44cbe5422b0d46bcac511db5bc812164f39347fce2b42eca",
+      "orgs": []
+    },
+    {
+      "ref": 30,
+      "id": "10.1117/1.jmm.11.2.023013",
+      "sha256": "62c0d1ac2c6fc9489aaefe04ba1e419022a4c14affb9b07e9a7eca868e73a436",
+      "orgs": [
+        "Univ. of Alberta"
+      ]
+    },
+    {
+      "ref": 31,
+      "id": "10.1117/1.jmm.11.3.031405",
+      "sha256": "e3064deec4f9eb956f669108a31b8938e7e58391a6e8fd214caefe5d6a9675e5",
+      "orgs": [
+        "HGST",
+        "Univ. of Wisconsin-Madison"
+      ]
+    },
+    {
+      "ref": 32,
+      "id": "10.1117/12.916064",
+      "sha256": "7699bf60c57ab73d453d8549bd22881ece4ae320adc313e0f117d00de4bf0f74",
+      "orgs": []
+    },
+    {
+      "ref": 33,
+      "id": "10.1117/12.916090",
+      "sha256": "3ec10e16f510e2baeb83049c6fdc24c11519c23c62e4bb4586204a08b1e06d56",
+      "orgs": []
+    },
+    {
+      "ref": 34,
+      "id": "10.1117/12.916117",
+      "sha256": "67bda71e697fe53142b516d3775695a3361d0148f6200921dda52c3ba2eebba4",
+      "orgs": []
+    },
+    {
+      "ref": 35,
+      "id": "10.1117/12.916118",
+      "sha256": "5cb06895fe46a996fdc96645990b048a622fa84a95e30668a5af5ef59fdf8a66",
+      "orgs": []
+    },
+    {
+      "ref": 36,
+      "id": "10.1117/12.916386",
+      "sha256": "05ae2f3c48a0212297cd949230ae4a0a2dd1b9a9693e2d70afefec9abdfd0483",
+      "orgs": []
+    },
+    {
+      "ref": 37,
+      "id": "10.1117/12.916390",
+      "sha256": "1a8238316a953c2611b89dad6ec928c0e3f9e6ba3801d55c893f031026cbce71",
+      "orgs": []
+    },
+    {
+      "ref": 38,
+      "id": "10.1117/12.916486",
+      "sha256": "d892e03524f735b77028322fe2d5d76da3e2dccd1d3f8e2c5024d0b2fc24b4ac",
+      "orgs": []
+    },
+    {
+      "ref": 39,
+      "id": "10.1117/12.917814",
+      "sha256": "056e9cb7c193b54593d89ab2e0db94705d34cf0e8368cd9a4e420f19b95ebe9a",
+      "orgs": []
+    },
+    {
+      "ref": 40,
+      "id": "10.1117/12.917900",
+      "sha256": "9d03426d395b473206e0dbe31982654915ee94e5f2101b210cfabd040ae349c6",
+      "orgs": []
+    },
+    {
+      "ref": 41,
+      "id": "10.1117/12.919744",
+      "sha256": "7a968b6ba3038b19dc77d929c2716de54ca618c3d8b0a5587854ecbd82920dd3",
+      "orgs": []
+    },
+    {
+      "ref": 42,
+      "id": "10.1117/12.927402",
+      "sha256": "58d408c34e8966f63b4f96ba77b456b4740669188528327328f3eced6e5f533c",
+      "orgs": []
+    },
+    {
+      "ref": 43,
+      "id": "10.1117/12.929615",
+      "sha256": "b8408d4f7f34a2cf71590248d4e2e4221619a95066ba87666a2368a1fa4fe37c",
+      "orgs": []
+    },
+    {
+      "ref": 44,
+      "id": "AMAT-2011-p26",
+      "sha256": "5bd3d7f7886f259b7a1b811f920af10b08664941560e99e9acdc136fceeb8bbd",
+      "orgs": []
+    },
+    {
+      "ref": 45,
+      "id": "AMAT-2011-p15",
+      "sha256": "226b57f405a7893670d0efac3ece5c134d798e8ee9ddd76774c57a6848f66278",
+      "orgs": []
+    },
+    {
+      "ref": 46,
+      "id": "AMAT-2011-p16",
+      "sha256": "68cb371687dc274908d30851b127a4595818aa0986e815418412e5f57e233ac2",
+      "orgs": []
+    },
+    {
+      "ref": 47,
+      "id": "ASML-2011-p9",
+      "sha256": "cd9f141577b238c827d249f0fc5d9a63ed7cdd61d250271f74e1641b8d179388",
+      "orgs": []
+    },
+    {
+      "ref": 48,
+      "id": "ASML-2011-p12",
+      "sha256": "84b7498eba0261b3a8e309c0b7e34860b2760da7327040487cc28cdceb65a6ee",
+      "orgs": []
+    },
+    {
+      "ref": 49,
+      "id": "ASML-2011-p13",
+      "sha256": "14eccd095043388fd4ddc6ebf66c1f8dcaaa72f66433b2c3998c8e6a00bc8484",
+      "orgs": []
+    },
+    {
+      "ref": 50,
+      "id": "ASML-2011-p25",
+      "sha256": "a65c7cdd4bc00b4f44749341ec6ee22f515f1a6713a0cac1e6f11359f875daee",
+      "orgs": []
+    },
+    {
+      "ref": 51,
+      "id": "ASML-2011-p37",
+      "sha256": "655f1a0d1189487f5720e73bd6dccdd432ea11264fd50fd617f82059327cacb0",
+      "orgs": []
+    },
+    {
+      "ref": 52,
+      "id": "ASML-2011-p42",
+      "sha256": "fbe7fa4cda25566004324586bb08ee751bf6c0fb67c652e1c95fba60d0d1c2bc",
+      "orgs": []
+    },
+    {
+      "ref": 53,
+      "id": "ASML-2011-p39",
+      "sha256": "74295753e82c31a2cf4d8bf0678ce4276e08be8fffc7db1334a6b586ce5113c5",
+      "orgs": []
+    },
+    {
+      "ref": 54,
+      "id": "ASML-2011-p43",
+      "sha256": "8e1e524fa8346947d7e8eb10309054079a558bd58191181e171adc0bd1c50964",
+      "orgs": []
+    },
+    {
+      "ref": 55,
+      "id": "ASML-2011-p46",
+      "sha256": "d97cdba0b12d909183213bab5ed196193fe316de1bcfaa94ba16bd14832b797a",
+      "orgs": []
+    },
+    {
+      "ref": 56,
+      "id": "ASML-2011-p47",
+      "sha256": "3de54db67c3681930215dd1a0f7802f4345d9b1ce899e011cc6f602383af5ff5",
+      "orgs": []
+    },
+    {
+      "ref": 57,
+      "id": "KLAC-2011-p13",
+      "sha256": "69be7565825be70c4590bb125759abae869682bf316839c2d4758467754845e6",
+      "orgs": []
+    },
+    {
+      "ref": 58,
+      "id": "KLAC-2011-p10",
+      "sha256": "0b2f52446e071734b1d28b17ad08918c24f1598140e0af74a3da7a513b1e7f92",
+      "orgs": []
+    },
+    {
+      "ref": 59,
+      "id": "KLAC-2011-p12",
+      "sha256": "2775ef64973c5df063f9dcc0a11b37a7e0800e8222c393d5c75073ff8a39f336",
+      "orgs": []
+    },
+    {
+      "ref": 60,
+      "id": "KLAC-2011-p39",
+      "sha256": "5cc288ecb7ba7f071aef4703a19914c05c8f8eb54d521c40851db08b753d7fc1",
+      "orgs": []
+    },
+    {
+      "ref": 61,
+      "id": "KLAC-2011-p16",
+      "sha256": "a544cc074b61a30e963865bf6cf480fd79b06cfc2f25ea21ead0094711f2f597",
+      "orgs": []
+    },
+    {
+      "ref": 62,
+      "id": "KLAC-2011-p22",
+      "sha256": "39101c081aa88b5adafc632997fca3f03a3118fbe66762d61d4d4bc8aefa6cef",
+      "orgs": []
+    }
+  ],
+  "prompts": [
+    "77c67032dea6c1239006d839b0a1e111ef100ab8d678e9fbfe12b1ccb0e05a85",
+    "27076686e9f71c151256f035a0ee567805cb7b121da1f78f6a7f4a65633610cc"
+  ],
+  "decision": {
+    "current": "浸没式光刻仍是已量产主力，EUV处于预生产/导入研究阶段；依据[6][9][13][47][52][54][55][56]。",
+    "next": "euv",
+    "reason": "EUV研究覆盖光源、抗蚀剂、光学变形、掩模与导入策略，且已有预生产设备出货，显示其为下一代主攻方向；浸没式仍在延展至1x nm并承担当前量产，但材料多为改良而非换代；纳米压印材料集中于模板、位图介质、光学器件等，未见半导体量产证据；电子束材料多为互补/无掩模可行性研究，尚非主线。反证是EUV仍有掩模、抗蚀剂、热变形、功率与导入风险，且出货不等于下游量产。",
+    "basis": [
+      4,
+      6,
+      8,
+      9,
+      10,
+      13,
+      47,
+      52,
+      54
+    ],
+    "stage": "EUV已有预生产设备出货和HVM光源、导入策略研究，但未证明下游量产；浸没式已量产并继续延展；依据[4][6][9][13][47][52][54][55]。",
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "EUV预生产设备出货方，同时量产浸没式系统；依据[47][52][54][55]。",
+        "refs": [
+          47,
+          52,
+          54,
+          55
+        ]
+      },
+      {
+        "name": "10.1117/12.916093",
+        "role": "HVM EUV激光等离子体光源技术研究；依据[4]。",
+        "refs": [
+          4
+        ]
+      },
+      {
+        "name": "10.1117/12.916292",
+        "role": "EUV导入策略研究；依据[9]。",
+        "refs": [
+          9
+        ]
+      },
+      {
+        "name": "10.1117/12.916119",
+        "role": "EUV与ArF浸没双重图形在3x-nm接触孔CD均匀性上的比较研究；依据[6]。",
+        "refs": [
+          6
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "what": "EUV光源功率与HVM适用性：有激光等离子体光源研究，但未证明满足量产；依据[4][10]。",
+        "refs": [
+          4,
+          10
+        ]
+      },
+      {
+        "what": "EUV抗蚀剂与图形塌陷：有共混抗蚀剂限制、图形塌陷缓解及放气表征研究，尚未解决；依据[2][3][10]。",
+        "refs": [
+          2,
+          3,
+          10
+        ]
+      },
+      {
+        "what": "EUV投影光学热/结构变形与全芯片耀斑校正：已有分析和工具研究，未证明量产稳定；依据[7][8]。",
+        "refs": [
+          7,
+          8
+        ]
+      },
+      {
+        "what": "EUV导入与掩模/衬底缺陷：有导入策略和衬底凹坑平滑研究，量产条件未证实；依据[9][37]。",
+        "refs": [
+          9,
+          37
+        ]
+      }
+    ],
+    "unknown": "缺少EUV下游量产、良率、产能与成本证据，也缺少与浸没式多重图形、纳米压印和电子束的量化比较；下一轮应查EUV客户导入与量产验证、光源功率和抗蚀剂寿命数据，以及浸没式延展和互补电子束的产线验证。"
+  }
+}

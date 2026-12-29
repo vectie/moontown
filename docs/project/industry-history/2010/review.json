@@ -1,0 +1,26 @@
+{
+  "seal": "9459272ea92bad52f7e2f036682c552c055d8bee5da198f59917482f113eb8eb",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "prompt": "bfdb5d8ff8a63a0451e5505e767dbaee3fef1a0ec0939ca0edbf6a5d3cde18e8",
+  "reply": {
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "EUV光刻系统研发与制造方；年报明确将EUV列为三大核心研发项目之一，并称其下一代EUV系统使用极紫外光源。",
+        "ref": 51
+      },
+      {
+        "name": "Zeiss",
+        "role": "ASML的单一透镜供应商；原文仅说明其供应透镜，未明确其与EUV路线的直接业务关系，属推测。",
+        "ref": 46
+      },
+      {
+        "name": "KLAC",
+        "role": "EUV光刻建模工具提供方；年报称PROLITH 12可对EUV光刻系统进行建模。",
+        "ref": 53
+      }
+    ],
+    "gap": "缺少EUV光源供应商的具体机构名称、EUV掩模及掩模检测供应商、EUV光刻胶材料供应商，以及明确采用EUV进行研发或量产的芯片制造商；原文未提供这些角色与EUV路线的直接证据。"
+  },
+  "unmatched": []
+}

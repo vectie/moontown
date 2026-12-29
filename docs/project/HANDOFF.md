@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-30 · [Historical lithography trial](industry-history/README.md)
+
+Keep retrospective maps, archived answer keys and future metadata out of the candidate pool. Freeze the reader's first answer before running entity-specific review. A valid source number may point to a paper identifier, a generic supplier relationship or a financial consolidation entry. Check the role independently. Compare the report's physical pages to the actual passages the reader received before blaming retrieval.
+
 ## 2026-12-29 · [Pre-open expectation ledger](phase38-resident-close.md#事前预期账本与公式修订)
 
 A seven-column guard on a six-column row silently filtered every legal input. Return shape and compilation failures to the originating author before interpreting abstentions. Keep the matched pool stable across the two evaluation arms, report recall independently of ranking, and withhold the second block from formula revisions. Keep opening tools off the OHLCV-only shelf. The historical calendar has already been examined, so new results still require a genuinely forward test.

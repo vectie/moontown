@@ -1,0 +1,36 @@
+{
+  "seal": "42fcb48eb58c841b5349711ba01e3eb8bf8adf714167c0805e3738cf919fafcd",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "prompt": "bb29f4e34cdf09785ada8528173efe3772a8954d68934619c72b43029e2805f7",
+  "reply": {
+    "actors": [
+      {
+        "name": "Applied",
+        "role": "EUV掩模刻蚀设备供应商；原文称其Centura Tetra EUV Advanced Reticle Etch系统用于制造22nm及更小尺寸的先进掩模，并称这些系统应对新兴EUV光刻掩模制造挑战。",
+        "ref": 43
+      },
+      {
+        "name": "ASML",
+        "role": "EUV光刻系统开发商和供应商；原文列出NXE:3100、NXE:3300、NXE:3350、NXE:3400等EUV系统，并称EUV技术成功依赖其及供应商在光源、源功率、系统可用性和扫描仪性能方面的持续技术进步。",
+        "ref": 51
+      },
+      {
+        "name": "Zeiss",
+        "role": "ASML的光学供应商；原文在讨论EUV系统关键部件供应时明确称Zeiss是光学供应商。",
+        "ref": 52
+      },
+      {
+        "name": "Cymer",
+        "role": "ASML的激光光源相关子公司；原文称2014年SG&A增加主要受Cymer全年并表影响，且ASML的EUV系统使用CO2激光器。",
+        "ref": 55
+      },
+      {
+        "name": "KLAC",
+        "role": "EUV掩模检测设备供应商；原文称其Teron 600系列用于先进光学和EUV掩模的开发与制造。",
+        "ref": 56
+      }
+    ],
+    "gap": "缺少EUV光源/激光器具体供应商、EUV掩模制造商、EUV光刻胶及材料供应商、EUV客户及其量产验证关系；原文未提供这些机构与EUV路线的明确业务联系。"
+  },
+  "unmatched": []
+}

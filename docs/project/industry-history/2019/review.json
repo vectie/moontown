@@ -1,0 +1,37 @@
+{
+  "seal": "5197722fd929e91bd31e1037cbed83b2f6b8ab722e731d8c0a0f94b9624de469",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "prompt": "53d8b188f19da299ac8b8058ee7eea4d4597c41cf426381f9d834279775784f2",
+  "reply": {
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "EUV光刻系统供应商；原文称其EUV系统已售出并交付客户、达到支持大批量制造的规格，并推进0.33 NA与High NA EUV项目。",
+        "ref": 43
+      },
+      {
+        "name": "Cymer",
+        "role": "光源制造商；ASML于2013年收购Cymer以加速下一代EUV光刻技术开发，属直接研发关系。",
+        "ref": 50
+      },
+      {
+        "name": "Carl Zeiss SMT GmbH",
+        "role": "ASML于2017年取得其24.9%间接权益，以促进ASML EUV系统的进一步开发，属直接研发关系。",
+        "ref": 50
+      },
+      {
+        "name": "Applied Materials",
+        "role": "量测、检测与复查系统采用光学和电子束技术，原文明确其用于极紫外层等先进技术需求；属设备/量测业务关系。",
+        "ref": 37
+      }
+    ],
+    "gap": "缺少EUV光刻胶、掩模吸收体材料、光源等离子体及高数值孔径曝光工具等具体研发机构与角色；原文未给出这些论文的作者机构，也未证明ASML与Applied Materials在EUV上的直接业务联系。"
+  },
+  "unmatched": [
+    {
+      "name": "Applied Materials",
+      "role": "量测、检测与复查系统采用光学和电子束技术，原文明确其用于极紫外层等先进技术需求；属设备/量测业务关系。",
+      "ref": 37
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "seal": "100bae1ff42fe148044209595631099bf844e862fe27a3c86b1a76de6edcba5e",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "prompt": "cc300adf11b47f078093d28501085f96b9336659cd95c4bff655ec856b26c7ab",
+  "reply": {
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "EUV光刻设备研发与制造商；原文称其2011年向客户交付五台EUV预生产工具，并投资开发EUV产品。",
+        "ref": 47
+      },
+      {
+        "name": "Zeiss",
+        "role": "ASML的单一透镜供应商；原文将其列为ASML供应链中的供应商，但未明确其与EUV路线的直接业务关系。",
+        "ref": 53
+      },
+      {
+        "name": "KLAC",
+        "role": "推出PROLITH X3.2，用于EUV及先进光学光刻的大规模仿真，属EUV相关研发工具。",
+        "ref": 57
+      },
+      {
+        "name": "AMAT",
+        "role": "原文在风险因素中提及EUV技术转型，并称Applied不服务光刻市场；未显示其与EUV路线的直接业务或研发关系。",
+        "ref": 44
+      }
+    ],
+    "gap": "缺少EUV光源供应商的具体机构名称、EUV客户的具体名称，以及ASML与Zeiss在EUV光学组件上的明确关系证据。"
+  },
+  "unmatched": []
+}

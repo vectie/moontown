@@ -1,0 +1,16 @@
+{
+  "seal": "a8349f4f0d066692d1b9867b71366f5942084db8f158e809c21649949b96bf17",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "prompt": "f60da85741b49bc192cb43b9e4b5eff567f25237fb65050f1ea5b17a2fc8e7bd",
+  "reply": {
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "EUV光刻设备研发与原型机集成方；原文称其正在开展EUV研发，并处于首批原型系统集成阶段，预计2006年上半年交付研究机构。",
+        "ref": 45
+      }
+    ],
+    "gap": "缺少EUV原型机交付对象的具体机构名称（原文仅称研究机构，未点名）；缺少EUV光源、掩模、光刻胶等配套研发机构与ASML之间的明确业务或研发关系证据。"
+  },
+  "unmatched": []
+}

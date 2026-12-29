@@ -245,6 +245,18 @@ async fn primary_model(home : String) -> String {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args is ["blind-review", .. rest] {
+    blind_review(rest.to_owned())
+    return
+  }
+  if args is ["blind-verify", .. rest] {
+    blind_verify(rest.to_owned())
+    return
+  }
+  if args is ["blind", .. rest] {
+    blind_run(rest.to_owned())
+    return
+  }
   guard args is [atlas, root, find, epoch, home, session, count] else {
     fail(
       "semiconductors ATLAS.json PRIVATE_ROOT DATASET_BIN YYYY-MM-DD HOME SESSION TARGET",

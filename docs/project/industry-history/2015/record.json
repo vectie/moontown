@@ -1,0 +1,619 @@
+{
+  "year": 2015,
+  "previous": "100bae1ff42fe148044209595631099bf844e862fe27a3c86b1a76de6edcba5e",
+  "model": "moongate/deepseek-v4.1-flash-1214",
+  "topic": "lithography",
+  "crossref": "https://api.crossref.org/works?query.title=lithography&filter=prefix:10.1117,from-pub-date:2015-01-01,until-pub-date:2015-12-31,until-created-date:2015-12-31&rows=1000&select=DOI,title,author,created,published",
+  "capture": "152e1e4c8a1e812ab90e7a9947ae9a4157fe197f6704e9f3dc41a01cb0d44a9a",
+  "papers": 153,
+  "corpus": "19e9cb930bedf48257f7b4b6926c41d45c116d65a937569e304d6b591b0bd0e3",
+  "control": [
+    {
+      "term": "euv",
+      "count": 24,
+      "example": "High-sensitivity green resist material with organic solvent-free spin-coating and tetramethylammonium hydroxide-free water-developable processes for EB and EUV lithography"
+    },
+    {
+      "term": "ultraviolet",
+      "count": 11,
+      "example": "Alternative materials for high numerical aperture extreme ultraviolet lithography mask stacks"
+    },
+    {
+      "term": "beam",
+      "count": 8,
+      "example": "Contour-based kernel modeling and verification for E-Beam lithography"
+    },
+    {
+      "term": "optical",
+      "count": 8,
+      "example": "7nm logic optical lithography with OPC-Lite"
+    },
+    {
+      "term": "immersion",
+      "count": 8,
+      "example": "Study on immersion lithography defectivity improvement in memory device manufacturing"
+    },
+    {
+      "term": "nanoimprint",
+      "count": 7,
+      "example": "Fabrication of SiC membrane HCG blue reflector using nanoimprint lithography"
+    },
+    {
+      "term": "interference",
+      "count": 5,
+      "example": "Evaluation of EUV resist performance using interference lithography"
+    },
+    {
+      "term": "aligner",
+      "count": 4,
+      "example": "Mask aligner lithography for TSV-structures using a double-sided (structured) photomask"
+    },
+    {
+      "term": "laser",
+      "count": 3,
+      "example": "Mobile laser lithography station for microscopic two-photon polymerization"
+    },
+    {
+      "term": "probe",
+      "count": 3,
+      "example": "Tailored molecular glass resists for scanning probe lithography"
+    },
+    {
+      "term": "imprint",
+      "count": 3,
+      "example": "Negative e-beam resists using for nano-imprint lithography and silicone mold fabrication"
+    },
+    {
+      "term": "assembly",
+      "count": 3,
+      "example": "Directed self-assembly lithography using coordinated line epitaxy (COOL) process"
+    },
+    {
+      "term": "maskless",
+      "count": 3,
+      "example": "Fabrication of photonic crystal circuits based on GaN ultrathin membranes by maskless lithography"
+    },
+    {
+      "term": "nanosphere",
+      "count": 3,
+      "example": "Moiré nanosphere lithography: use colloidal moiré patterns as masks"
+    },
+    {
+      "term": "3d",
+      "count": 2,
+      "example": "Realization of spiral phase plates by 3D lithography"
+    },
+    {
+      "term": "write",
+      "count": 2,
+      "example": "Development of ballistic hot electron emitter and its applications to parallel processing: active-matrix massive direct-write lithography in vacuum and thin films deposition in solutions"
+    }
+  ],
+  "proposal": {
+    "terms": [
+      "euv",
+      "immersion",
+      "nanoimprint",
+      "beam"
+    ],
+    "why": "2015年末题名频次显示EUV研究最密集，覆盖光源、抗蚀剂、掩模与导入，是潜在替代主攻方向但尚处预生产/导入研究；浸没式仍是已量产主力并继续向更小节点延展，属当前量产延伸；纳米压印与电子束/无掩模直写是竞争性替代路线，但题名证据多集中于模板、器件或互补可行性，未见半导体量产验证，值得追查其产线验证与量化比较。"
+  },
+  "sources": [
+    {
+      "filing": {
+        "ticker": "AMAT",
+        "issuer": "Applied Materials",
+        "fiscal": 2014,
+        "publicBy": 2015,
+        "signed": "December 17, 2014"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_AMAT_2014.pdf",
+      "sha256": "4bb6226e0331132fd615457e7f34af1a0d0c45ca2b8b8148ad65ea771a88312e"
+    },
+    {
+      "filing": {
+        "ticker": "ASML",
+        "issuer": "ASML",
+        "fiscal": 2014,
+        "publicBy": 2015,
+        "signed": "February 10, 2015"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/a/NASDAQ_ASML_2014.pdf",
+      "sha256": "4690b84f2300edd326f2c8ee7fb362d68dd5791d0f288aa96f9a7b162c7efc0b"
+    },
+    {
+      "filing": {
+        "ticker": "KLAC",
+        "issuer": "KLA-Tencor",
+        "fiscal": 2014,
+        "publicBy": 2015,
+        "signed": "August 8, 2014"
+      },
+      "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/k/NASDAQ_KLAC_2014.pdf",
+      "sha256": "074398b731b51c05307c1c3b98dbe66bbf65e996f83717236e1464b0c9b73cda"
+    }
+  ],
+  "refs": [
+    {
+      "ref": 1,
+      "id": "10.1117/12.2081829",
+      "sha256": "be7d41b3c7b6b4b15a31a6121deb8173aa1334a4bba0792533fddd74fc275be0",
+      "orgs": []
+    },
+    {
+      "ref": 2,
+      "id": "10.1117/12.2085282",
+      "sha256": "da8d5d28cd438c00e31edbed0403616305327a4514f26938db53f4ffb9d62351",
+      "orgs": []
+    },
+    {
+      "ref": 3,
+      "id": "10.1117/12.2085691",
+      "sha256": "f5fb939f1fcc5e3eb750ea00489f8ef1567369a16c77615a4b9c089f17cb9904",
+      "orgs": []
+    },
+    {
+      "ref": 4,
+      "id": "10.1117/12.2085761",
+      "sha256": "a4056217035fe89ba132edacc47207fef4428fb0a86b8570befa77d8479a7ae8",
+      "orgs": []
+    },
+    {
+      "ref": 5,
+      "id": "10.1117/12.2085791",
+      "sha256": "5778a73b5ba5ac593a621ec4a7e0d8ce17b9305d89a704236e3ff1e2701f62f8",
+      "orgs": []
+    },
+    {
+      "ref": 6,
+      "id": "10.1117/12.2085803",
+      "sha256": "6727e38a8be3f0c1079c4d3537b4ffa5359f346b5b63d30662a260264b068561",
+      "orgs": []
+    },
+    {
+      "ref": 7,
+      "id": "10.1117/12.2085912",
+      "sha256": "d14f5e262d9f76a914c35dfc08d72160d2a8d24ee84e94e7168520d135c0d6a3",
+      "orgs": []
+    },
+    {
+      "ref": 8,
+      "id": "10.1117/12.2085934",
+      "sha256": "309d6b14de82b1f708dca99dd870454cd096e4f3f3320d4f296d2961f000c2b8",
+      "orgs": []
+    },
+    {
+      "ref": 9,
+      "id": "10.1117/12.2085936",
+      "sha256": "2a11f384a3533a5eead315f5065a6d5836b1c2d363c92f739d219359910fb43b",
+      "orgs": []
+    },
+    {
+      "ref": 10,
+      "id": "10.1117/12.2085943",
+      "sha256": "512704d7fde2bd5a927d88d42314840dc9660be9d824d3de6eb66a4bc68786b4",
+      "orgs": []
+    },
+    {
+      "ref": 11,
+      "id": "10.1117/12.2085946",
+      "sha256": "d2e9b50d50066adb3c60b5ad66749b666b67e3d89a43f0e37c10f1cd2489d293",
+      "orgs": []
+    },
+    {
+      "ref": 12,
+      "id": "10.1117/12.2086272",
+      "sha256": "51f5f60ac8272c9ec700654a572a46b4413563c9aca93c06e5c914bf2b00ad21",
+      "orgs": []
+    },
+    {
+      "ref": 13,
+      "id": "10.1117/12.2085006",
+      "sha256": "b8eafc58b5e2715036eb29a49e0acbf7143cd65f277171a96b419c067faca9bd",
+      "orgs": []
+    },
+    {
+      "ref": 14,
+      "id": "10.1117/12.2085457",
+      "sha256": "677b451d0f2e15812b39ac0beb640f787e439775ec23aa5695af015e7ffb6002",
+      "orgs": []
+    },
+    {
+      "ref": 15,
+      "id": "10.1117/12.2085500",
+      "sha256": "138287c4a59a0d626507f62ed19602af35d2bfb3333f64718801f2d4343dff62",
+      "orgs": []
+    },
+    {
+      "ref": 16,
+      "id": "10.1117/12.2085631",
+      "sha256": "709271f53b4cc1103450b73c1451c65086a64a1254d58aaef0e75730e544f8b3",
+      "orgs": []
+    },
+    {
+      "ref": 17,
+      "id": "10.1117/12.2085744",
+      "sha256": "5b7b3d1caec2c1c13a056733cfa384740c00bc2dc494c9d834f169b49c75b006",
+      "orgs": []
+    },
+    {
+      "ref": 18,
+      "id": "10.1117/12.2085850",
+      "sha256": "bc176319a87aecdf4cd44b772f70c706eb1ca7f3a1c2d9525db975a153340e22",
+      "orgs": []
+    },
+    {
+      "ref": 19,
+      "id": "10.1117/12.2175627",
+      "sha256": "a5cef5aa5ac188fa269db0855dd5e996c6d0a612036d13c4608a91516ed6cbfd",
+      "orgs": []
+    },
+    {
+      "ref": 20,
+      "id": "10.1117/12.2185599",
+      "sha256": "3bbdae324323f18409fa71da9b0dc49bb8d11602d15f1b23a11c2e276d1f6584",
+      "orgs": []
+    },
+    {
+      "ref": 21,
+      "id": "10.1117/12.2203239",
+      "sha256": "eb5c528efef70dd8e24bbb607f50d126208dc4cf18e48bbf51ab1affd80b1d36",
+      "orgs": []
+    },
+    {
+      "ref": 22,
+      "id": "10.1117/1.jmm.14.3.031214",
+      "sha256": "770a6ec474059cb17d46c78352d9172b07e42361a8355432b26503b701b5271e",
+      "orgs": [
+        "MAPPER Lithography",
+        "Altera Corp.",
+        "CEA-LETI"
+      ]
+    },
+    {
+      "ref": 23,
+      "id": "10.1117/1.jmm.14.3.031216",
+      "sha256": "6f1db4cbc17c95c27f3eadb46f76dbf0d9f0fd18676fe83c5a43191f8694ffeb",
+      "orgs": [
+        "Mentor Graphics Corp.",
+        "IMEC"
+      ]
+    },
+    {
+      "ref": 24,
+      "id": "10.1117/1.jmm.14.4.043510",
+      "sha256": "56e93a150bf1a5b238f5316784cd783d6b76e0e0cb40fe638ccd0d727dbc6860",
+      "orgs": [
+        "Univ. of Otago"
+      ]
+    },
+    {
+      "ref": 25,
+      "id": "10.1117/12.2077391",
+      "sha256": "af5ead931c63fda121c11743a0d48e7a49b9c1479f08887a499ae833020b3932",
+      "orgs": []
+    },
+    {
+      "ref": 26,
+      "id": "10.1117/12.2081820",
+      "sha256": "140d9416ad12c3528ec37ceeb415dd9de75c1d460de4890217e8e0de271c2491",
+      "orgs": []
+    },
+    {
+      "ref": 27,
+      "id": "10.1117/12.2084583",
+      "sha256": "da1c4282dc0dd69f1e5f8270856996cbef3650abd24a38973eca0fdfc8550b26",
+      "orgs": []
+    },
+    {
+      "ref": 28,
+      "id": "10.1117/12.2175483",
+      "sha256": "75cbcc2aa7e819aefa3825293bc2c6a6bc11334329b3bbd2df904bb7bd566bb0",
+      "orgs": []
+    },
+    {
+      "ref": 29,
+      "id": "10.1117/12.2178347",
+      "sha256": "2b4fa253a46ce5eef918088c83e864e1aadabd403a162ae155bac5cf36794af9",
+      "orgs": []
+    },
+    {
+      "ref": 30,
+      "id": "10.1117/12.2197371",
+      "sha256": "69183787d8ce7a1736e783c538b1c182aa78aa8bd30658d8d71ae78240728b54",
+      "orgs": []
+    },
+    {
+      "ref": 31,
+      "id": "10.1117/1.jmm.14.4.044502",
+      "sha256": "f024b3def9c2ec74abdc444d9f24501a20398ceb0b3ae41afedb777616116b8d",
+      "orgs": [
+        "The Univ. of Texas at Austin"
+      ]
+    },
+    {
+      "ref": 32,
+      "id": "10.1117/12.2075381",
+      "sha256": "956f23181b5c73e0f93af59e15c2a8b3acdf3475f40683fffac63c56095abf4a",
+      "orgs": []
+    },
+    {
+      "ref": 33,
+      "id": "10.1117/12.2079938",
+      "sha256": "b9e7c1e11881a6e9df70ee0769478854b5ff67a857d1f8542279e0dc835a82bf",
+      "orgs": []
+    },
+    {
+      "ref": 34,
+      "id": "10.1117/12.2085099",
+      "sha256": "7dcd13d75131da1e8d1d398d13cf684da02c3f2405c388969a89ac2bfc0b7560",
+      "orgs": []
+    },
+    {
+      "ref": 35,
+      "id": "10.1117/12.2085100",
+      "sha256": "046121d671725ae197677467ee3d90a66ed1d4d1e3bc5c5449b95db78ef29dbd",
+      "orgs": []
+    },
+    {
+      "ref": 36,
+      "id": "10.1117/12.2085292",
+      "sha256": "983ebb792bca1f036193542ede0cd8bcf2434b5e661c11eacbafd6a14687726d",
+      "orgs": []
+    },
+    {
+      "ref": 37,
+      "id": "10.1117/12.2182239",
+      "sha256": "9fe160f73dbc6516099ad4ab0f93dd09ee95a03c5ecf46b354942454c5eec24f",
+      "orgs": []
+    },
+    {
+      "ref": 38,
+      "id": "10.1117/12.2197838",
+      "sha256": "563b1e5034b1c062d230a9da11466bce46b3f84844fe6f6718fe4005d25d7b5a",
+      "orgs": []
+    },
+    {
+      "ref": 39,
+      "id": "10.1117/12.2200961",
+      "sha256": "9a36e6e551b30af7a6067104fb1bb17fdd426473635652a951d9059e0fa8b5d7",
+      "orgs": []
+    },
+    {
+      "ref": 40,
+      "id": "10.1117/1.jmm.14.3.031203",
+      "sha256": "983ebb792bca1f036193542ede0cd8bcf2434b5e661c11eacbafd6a14687726d",
+      "orgs": [
+        "MAPPER Lithography",
+        "Aselta Nanographics"
+      ]
+    },
+    {
+      "ref": 41,
+      "id": "10.1117/1.jmm.14.4.043505",
+      "sha256": "d1c275c6f21bbfb23ee39536cbeb20ce5506af94b7f500d9557edea3c80174ea",
+      "orgs": [
+        "National Cheng Kung Univ."
+      ]
+    },
+    {
+      "ref": 42,
+      "id": "10.1117/1.jmm.14.4.043508",
+      "sha256": "149180251db1e5a5aa2d080c1c54239f5c60825b6a35a194eb08eae83630618e",
+      "orgs": [
+        "Purdue Univ."
+      ]
+    },
+    {
+      "ref": 43,
+      "id": "AMAT-2014-p15",
+      "sha256": "7f66cc04007eb1d477c8e6cf1888bbd92372c0ff0f6e5f59e3e98cfebd4fdac0",
+      "orgs": []
+    },
+    {
+      "ref": 44,
+      "id": "AMAT-2014-p14",
+      "sha256": "b8c9789c40d1b25f69c068940c56fb20395fb03cb186139258bab61c4838c906",
+      "orgs": []
+    },
+    {
+      "ref": 45,
+      "id": "AMAT-2014-p17",
+      "sha256": "c99693bb581e3281b9ca87d07a447f3862d6e2de19d1c1aa22cff45bf84e4ebb",
+      "orgs": []
+    },
+    {
+      "ref": 46,
+      "id": "ASML-2014-p9",
+      "sha256": "6a50dbfd1acf84f8d3c795e51975eeb3446a3ae47a79e2310dd6b30f0e187555",
+      "orgs": []
+    },
+    {
+      "ref": 47,
+      "id": "ASML-2014-p14",
+      "sha256": "fa7c4170ac2d383d333b4274cefc78b6966aa2d0b3dc78d18cf0dd0223b117bd",
+      "orgs": []
+    },
+    {
+      "ref": 48,
+      "id": "ASML-2014-p12",
+      "sha256": "f7e54e00173a854f8029d4cf076374fffbc0c73302864098919f2917b528d6a6",
+      "orgs": []
+    },
+    {
+      "ref": 49,
+      "id": "ASML-2014-p24",
+      "sha256": "41cc546eae149692305b82697b53c8d7d322081c81ff906b9bf10cb59c1806a0",
+      "orgs": []
+    },
+    {
+      "ref": 50,
+      "id": "ASML-2014-p15",
+      "sha256": "84ce4a0506b164745efe9f36503413ad7b021eab8d988cf41cb1749506e63575",
+      "orgs": []
+    },
+    {
+      "ref": 51,
+      "id": "ASML-2014-p25",
+      "sha256": "4ae4a09e31799cc0a9c5be2821027edf0951313b41e0d461c768b62fe6d57ecb",
+      "orgs": []
+    },
+    {
+      "ref": 52,
+      "id": "ASML-2014-p16",
+      "sha256": "0908cc2b20f5ccf494a2d54d9bb61e662295529c65617930353a2bb2f349f362",
+      "orgs": []
+    },
+    {
+      "ref": 53,
+      "id": "ASML-2014-p33",
+      "sha256": "ad8fcfc8322206f0ed2cf879161683537f4217d90afa48a1e5da6b49117eea00",
+      "orgs": []
+    },
+    {
+      "ref": 54,
+      "id": "ASML-2014-p17",
+      "sha256": "d5e4b7154ee9faca90abf26ece9d0d99a7b441f1a98ca56ee171b2a68164ca65",
+      "orgs": []
+    },
+    {
+      "ref": 55,
+      "id": "ASML-2014-p35",
+      "sha256": "a2d6a23152fb99899a68c28da01886fb6f6677a52072e963cb9b04804ba0417d",
+      "orgs": []
+    },
+    {
+      "ref": 56,
+      "id": "KLAC-2014-p14",
+      "sha256": "751d8336df42ac3c7cc6e3d22d0c1f4274f0374bcf876444d39304735010bffb",
+      "orgs": []
+    },
+    {
+      "ref": 57,
+      "id": "KLAC-2014-p10",
+      "sha256": "699dc008eedfc275b20f7a1cfe2ed46a09f5598cbce45b553c6f96ab8991e1e8",
+      "orgs": []
+    },
+    {
+      "ref": 58,
+      "id": "KLAC-2014-p12",
+      "sha256": "bfc28fa3312c7b2b68c71e3852b80041a40639f3072e0c7f5e3620336ee70b05",
+      "orgs": []
+    },
+    {
+      "ref": 59,
+      "id": "KLAC-2014-p41",
+      "sha256": "ff90880108514323e56ee1a6f5b43631b37dfa40ee037d19cf2a2135797f5582",
+      "orgs": []
+    },
+    {
+      "ref": 60,
+      "id": "KLAC-2014-p13",
+      "sha256": "5c104cb5c0da46ebf942d6ef0548c24b0b6453b4bafb34c8f4c8a4e19642a386",
+      "orgs": []
+    },
+    {
+      "ref": 61,
+      "id": "KLAC-2014-p16",
+      "sha256": "29b0120bf49a10df6cd4b739ba382279e4f538c6e177ea89dc6655ed033ea78b",
+      "orgs": []
+    },
+    {
+      "ref": 62,
+      "id": "KLAC-2014-p22",
+      "sha256": "39101c081aa88b5adafc632997fca3f03a3118fbe66762d61d4d4bc8aefa6cef",
+      "orgs": []
+    }
+  ],
+  "prompts": [
+    "1f53bf7d49febee0df3b17f97af7f4727cf76cbf9eac2821b428ff15bc264e42",
+    "69ece17153bcb8780f037fff9f8d63437a1d418fa4d2c4023af2283f83c458f8"
+  ],
+  "decision": {
+    "current": "浸没式ArF是已出货并用于量产的主流路线，EUV仍处系统开发与验证阶段",
+    "next": "euv",
+    "reason": "EUV研究覆盖抗蚀剂、掩模多层膜、系统性能、10nm半间距与4nm邻近效应，且ASML将EUV列为关键方向并已计入NXE:3350B订单；但光源功率、可用性、扫描仪性能与量产经济性未解决。浸没式有120W光源、缺陷改善、NTD与DSA模板等延展研究，但材料多指向多重图形化而非替代EUV。纳米压印有模板HVM就绪性研究，电子束有并行拼接与20nm节点比较，均未显示成为主线。",
+    "basis": [
+      4,
+      7,
+      9,
+      10,
+      13,
+      17,
+      28,
+      40,
+      50,
+      51,
+      53
+    ],
+    "stage": "浸没式已量产出货；EUV已有NXE:3300B确认收入、NXE:3350B进入订单，并开展抗蚀剂筛选、掩模与系统性能研究，但尚未证明量产。",
+    "actors": [
+      {
+        "name": "ASML",
+        "role": "浸没式与EUV扫描仪供应商，披露EUV订单及量产依赖条件",
+        "refs": [
+          48,
+          49,
+          50,
+          51,
+          53
+        ]
+      },
+      {
+        "name": "MAPPER Lithography",
+        "role": "并行电子束直写与拼接方法研究方",
+        "refs": [
+          22,
+          40
+        ]
+      },
+      {
+        "name": "IMEC",
+        "role": "浸没式DSA模板研究参与方",
+        "refs": [
+          23
+        ]
+      },
+      {
+        "name": "Applied Materials",
+        "role": "EUV掩模刻蚀与检测设备供应商",
+        "refs": [
+          43
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "what": "EUV光源功率、系统可用性与扫描仪性能决定量产经济性，材料仅列为依赖条件，未解决",
+        "refs": [
+          50,
+          54
+        ]
+      },
+      {
+        "what": "EUV抗蚀剂性能、图形坍塌与10nm半间距筛选仍在研究",
+        "refs": [
+          6,
+          9
+        ]
+      },
+      {
+        "what": "EUV掩模多层膜与缺陷控制仍在开发，掩模刻蚀检测设备已提供",
+        "refs": [
+          8,
+          43,
+          56
+        ]
+      },
+      {
+        "what": "浸没式多重图形化依赖高功率光源与缺陷改善，已有120W光源和缺陷研究",
+        "refs": [
+          13,
+          14,
+          16
+        ]
+      }
+    ],
+    "unknown": "缺少EUV量产良率、光源功率与可用性实测数据，以及浸没式多重图形化与EUV的成本对比；下一轮应查EUV系统现场性能与客户量产验证报告。"
+  }
+}
