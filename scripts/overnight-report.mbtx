@@ -1,0 +1,318 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn csv(row : Array[String]) -> String {
+  row
+  .map(cell => {
+    let safe = if ["=", "+", "-", "@"].any(p => cell.has_prefix(p)) {
+      "'" + cell
+    } else {
+      cell
+    }
+    "\"" + safe.replace_all(old="\"", new="\"\"") + "\""
+  })
+  .join(",")
+}
+
+///|
+async fn table(path : String, rows : Array[String]) -> Unit {
+  @fs.write_file(
+    path,
+    "\uFEFF" + rows.join("\r\n") + "\r\n",
+    create_mode=CreateOrTruncate,
+    permission=0o600,
+  )
+}
+
+///|
+fn field(j : Json, key : String) -> Json raise {
+  guard j is Object(obj) && obj.get(key) is Some(x) else {
+    fail("Missing " + key)
+  }
+  x
+}
+
+///|
+fn value(j : Json) -> String {
+  match j {
+    String(s) => s
+    Null => ""
+    _ => j.stringify()
+  }
+}
+
+///|
+fn label(j : Json) -> String {
+  match j {
+    { "opening": "locked", .. } => "一字"
+    { "opening": "resealed", .. } => "开板回封"
+    { "opening": "lost", .. } => "开板未封"
+    { "opening": "below", .. } => "未中"
+    { "status": "abstain", .. } => "弃权"
+    _ => "未知"
+  }
+}
+
+///|
+fn ticker(j : Json) -> String {
+  if j is { "symbol": String(s), "name": String(n), .. } {
+    s + " " + n
+  } else {
+    ""
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, dir] else {
+    fail("Pass a completed overnight study directory")
+  }
+  async fn load(name : String) -> Json {
+    @json.parse(@fs.read_file(dir + "/" + name + ".json").text())
+  }
+  guard load("report")
+    is { "results": Array(rows), "historical_only": true, .. } &&
+    load("cases") is Array(cases) &&
+    load("diagnostics") is Array(diagnostics) &&
+    load("catalog") is { "events": Array(docs), .. } else {
+    fail("No completed study")
+  }
+  let names : Array[String] = []
+  let news : Map[String, Json] = Map([])
+  for doc in docs {
+    guard doc is { "id": String(id), .. } else { fail("Unknown article") }
+    news[id] = doc
+  }
+  let methods = [
+    "price", "after", "notices_only", "match_momentum", "latest", "day_gain", "five_day_gain",
+    "turnover",
+  ]
+  let header = [
+    "信号日", "开盘日", "研究员", "合格数", "可复核数", "真实开盘涨停数",
+    "通过事件筛选", "筛选内真实开盘涨停数",
+  ]
+  for
+    h in [
+      "原量价", "隔夜综合", "关闭快讯", "同事件池涨幅第一", "最近公告",
+      "涨幅第一", "五日涨幅第一", "成交额第一",
+    ] {
+    header.append([h, h + "结果"])
+  }
+  for h in ["仅简称直接关联", "关闭宏观央行", "关闭行业"] {
+    header.append([h, h + "结果"])
+  }
+  header.append([
+    "综合开盘价", "涨停价", "命中词", "公告标题", "平台展示时间",
+    "保守可用时间", "公告链接", "政策命中条数", "行业命中条数",
+    "直接关联词", "关联快讯", "关联快讯可用时间", "关联快讯链接",
+  ])
+  let daily = [csv(header)]
+  let totals = [
+    csv([
+      "研究员", "原量价命中", "原量价可核对", "加入隔夜命中",
+      "加入隔夜可核对", "弃权", "未知", "去掉快讯命中", "去掉快讯可核对",
+      "快讯改变选择", "实际目标进入候选池", "候选总数",
+    ]),
+  ]
+  for author in rows {
+    guard author is { "by": String(by), "daily": Array(days), .. } else {
+      fail("No author")
+    }
+    names.push(by)
+    let counts = Array::make(11, 0)
+    for d in days {
+      guard d
+        is {
+          "day": String(s),
+          "target": String(t),
+          "untouched": pool,
+          "macro": Array(policy),
+          "industry": Array(industry),
+          ..
+        } else {
+        fail("No day")
+      }
+      let line = [s, t, by]
+      for k in ["eligible", "known", "actual", "matches", "captured"] {
+        line.push(value(field(pool, k)))
+      }
+      guard diagnostics.get(daily.length() - 1) is Some(check) &&
+        check is { "by": String(who), "target": String(day), .. } &&
+        who == by &&
+        day == t else {
+        fail("Channel control mismatch")
+      }
+      for k in methods {
+        let p = field(pool, k)
+        line.append([ticker(p), label(p)])
+      }
+      for k in ["explicit", "no_policy", "no_industry"] {
+        let p = field(check, k)
+        line.append([ticker(p), label(p)])
+      }
+      for i, k in ["price", "after", "notices_only"] {
+        let n = if i == 2 { 6 } else { 2 * i }
+        let p = field(pool, k)
+        if p is { "hit": true, .. } {
+          counts[n] += 1
+        }
+        if p is { "hit": true | false, .. } {
+          counts[n + 1] += 1
+        }
+      }
+      let pick = field(pool, "after")
+      if label(pick) == "弃权" {
+        counts[4] += 1
+      }
+      if label(pick) == "未知" {
+        counts[5] += 1
+      }
+      if ticker(pick) != ticker(field(pool, "notices_only")) {
+        counts[8] += 1
+      }
+      if pool
+        is { "captured": Number(pos, ..), "matches": Number(total, ..), .. } {
+        counts[9] += pos.to_int()
+        counts[10] += total.to_int()
+      }
+      if pick is { "open": o, "upper": u, .. } {
+        line.append([value(o), value(u)])
+      } else {
+        line.append(["", ""])
+      }
+      let e = field(pool, "evidence")
+      if e
+        is {
+          "term": String(term),
+          "release": {
+            "title": title,
+            "published": published,
+            "available": a,
+            "link": url,
+            ..
+          },
+          ..
+        } {
+        line.append([term, value(title), value(published), value(a), value(url)])
+      } else {
+        line.append(["", "", "", "", ""])
+      }
+      line.append([policy.length().to_string(), industry.length().to_string()])
+      if e
+        is {
+          "association": {
+            "via": v,
+            "item": { "title": title, "available": a, "link": url, .. },
+            ..
+          },
+          ..
+        } {
+        line.append([value(v), value(title), value(a), value(url)])
+      } else {
+        line.append(["", "", "", ""])
+      }
+      guard line.length() == header.length() else { fail("Misaligned row") }
+      daily.push(csv(line))
+    }
+    totals.push(csv([by] + counts.map(n => n.to_string())))
+  }
+  let groups : Map[String, Array[Json]] = Map([])
+  for c in cases {
+    guard c
+      is { "target": String(t), "actual": { "symbol": String(stock), .. }, .. } else {
+      fail("No case")
+    }
+    let key = t + stock
+    if !groups.contains(key) {
+      groups[key] = []
+    }
+    groups[key].push(c)
+  }
+  let audit = [
+    csv(
+      [
+        "信号日", "开盘日", "股票", "开盘价", "涨停价", "开盘后",
+        "研究筛选结果", "进入候选池的研究员", "选中者", "公告数",
+        "公告及可用时间", "公告链接",
+      ] +
+      names,
+    ),
+  ]
+  let keys = groups.keys().collect()
+  keys.sort()
+  for key in keys {
+    let group = groups[key]
+    guard group[0]
+      is { "day": s, "target": t, "actual": actual, "filings": Array(ids), .. } else {
+      fail("No outcome")
+    }
+    let ranked = []
+    let selected = []
+    let by_name = Map([])
+    for item in group {
+      guard item is { "by": String(who), "reason": String(mark), .. } else {
+        fail("No reason")
+      }
+      if mark is ("rank" | "selected") {
+        ranked.push(who)
+      }
+      if mark == "selected" {
+        selected.push(who)
+      }
+      by_name[who] = match mark {
+        "selected" => "选中"
+        "rank" => "入池未选中"
+        "excluded" => "排除词"
+        "unmatched" => "未命中词"
+        "no_filing" => "未找到隔夜公告"
+        _ => "量价窗口不足"
+      }
+    }
+    let reason = if !selected.is_empty() {
+      "命中"
+    } else if !ranked.is_empty() {
+      "入池未选中"
+    } else if ids.is_empty() {
+      "未找到隔夜公告"
+    } else {
+      "有公告未入池"
+    }
+    let titles = []
+    let urls = []
+    for id in ids {
+      let doc = news[value(id)]
+      titles.push(
+        value(field(doc, "available")) + " " + value(field(doc, "title")),
+      )
+      urls.push(value(field(doc, "link")))
+    }
+    audit.push(
+      csv(
+        [
+          value(s),
+          value(t),
+          ticker(actual),
+          value(field(actual, "open")),
+          value(field(actual, "upper")),
+          label(actual),
+          reason,
+          ranked.join(" "),
+          selected.join(" "),
+          ids.length().to_string(),
+          titles.join(" / "),
+          urls.join(" / "),
+        ] +
+        names.map(n => by_name.get(n).unwrap_or("不在样本")),
+      ),
+    )
+  }
+  table(dir + "/逐日开盘回测.csv", daily)
+  table(dir + "/九人对照.csv", totals)
+  table(dir + "/实际开盘涨停归因.csv", audit)
+}

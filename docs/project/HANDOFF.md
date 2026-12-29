@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-29 · [Overnight evidence](phase38-resident-close.md#隔夜事件与首次开盘涨停)
+
+Keep the search index physically separate through the development close. One long local completion repeated exclusions until the JSON was truncated. Request a concise correction without sending the incomplete list back. Preserve the original study, flag wording versus weight disagreements and report event coverage separately from top picks.
+
 ## 2026-12-29 · [Next opening](phase38-resident-close.md#下一交易日开盘涨停)
 
 Keep opening watches and reviews under `opening/`, separate from close predictions and approved strategies. The independent archive can be available while Sina coverage is incomplete. Never treat that as a formal trading clearance. Reversing operands can reproduce a score. Retain the author's whole compiled draft when the revision repeatedly fails validation before evaluation. Compare the same 30 dates and deduplicate ticker-day selections.

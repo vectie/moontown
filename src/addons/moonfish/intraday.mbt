@@ -164,6 +164,10 @@ pub async fn command(args : Array[String]) -> String {
     ["station", "design-opening", root] => opening_seed(root).stringify()
     ["station", "study-opening", root] => study_opening(root).stringify()
     ["station", "opening", root] => opening_status(root).stringify()
+    ["station", "ask-overnight", dir] => night_questions(dir).stringify()
+    ["station", "plan-overnight", dir] => night_methods(dir).stringify()
+    ["station", "study-overnight", root, target] =>
+      replay_nights(root, target).stringify()
     ["station", "design-limits", root, target] =>
       lane_designs(root, target, Json::null()).stringify()
     ["station", "revise-limits", root, target] =>
