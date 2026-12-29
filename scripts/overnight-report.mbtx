@@ -70,6 +70,9 @@ fn ticker(j : Json) -> String {
 
 ///|
 async fn main {
+  if @env.args() is [_, "impact", folder] {
+    return impact_tables(folder)
+  }
   guard @env.args() is [_, dir] else {
     fail("Pass a completed overnight study directory")
   }
@@ -315,4 +318,230 @@ async fn main {
   table(dir + "/逐日开盘回测.csv", daily)
   table(dir + "/九人对照.csv", totals)
   table(dir + "/实际开盘涨停归因.csv", audit)
+}
+
+///|
+fn impact_row(x : Json, key : String) -> Array[Json] raise {
+  guard field(x, key) is Array(a) else { fail("Expected list " + key) }
+  a
+}
+
+///|
+fn impact_cell(x : Json, key : String) -> String {
+  if x is Object(fields) && fields.get(key) is Some(s) {
+    value(s)
+  } else {
+    ""
+  }
+}
+
+///|
+async fn impact_tables(dir : String) -> Unit {
+  async fn load(path : String) -> Json {
+    @json.parse(@fs.read_file(dir + "/" + path + ".json").text())
+  }
+  let old = impact_row(load("../overnight/report"), "results")
+  let first = impact_row(load("report"), "results")
+  let revised = impact_row(load("revision/report"), "results")
+  guard load("revision/plans") is Array(designs) &&
+    load("criteria") is Array(checks) &&
+    load("queries") is Array(questions) else {
+    fail("No frozen ballots")
+  }
+  let header = [
+    "作者", "信号日", "开盘日", "截止时间", "可核对样本", "实际目标数",
+    "新池规模", "入池真目标", "满足必要条件数",
+  ]
+  for
+    name in [
+      "上轮隔夜", "初稿评分", "修订评分", "满足必要条件", "去正文",
+      "去传播", "去快讯", "去预期差", "成交额第一",
+    ] {
+    header.append([name, name + "结果"])
+  }
+  header.append([
+    "修订开盘价", "修订涨停价", "主要依据", "来源", "可用时刻",
+    "命中词", "片段", "原文链接", "联动", "传导路径", "历史公告编号",
+    "打分输入 F B C L W S R V",
+  ])
+  let daily = [csv(header)]
+  let authors = [
+    csv([
+      "作者", "原问题", "修订假设", "必要条件", "原条件", "证伪条件",
+      "传导假设", "权重", "上轮命中", "上轮可核对", "初稿命中",
+      "初稿可核对", "修订命中", "修订可核对", "修订弃权", "修订未知",
+      "严格命中", "严格可核对", "实际目标入池",
+    ]),
+  ]
+  let links = [
+    csv([
+      "作者", "开盘日", "标的", "依据类别", "传导假设", "历史公告编号",
+      "当夜来源", "可用时刻", "事件片段", "事件链接",
+    ]),
+  ]
+  let audit = [
+    csv([
+      "方案", "研究员", "开盘日", "证券", "开盘", "涨停价", "日线结果",
+      "必要条件也选中", "主要词", "风险标记", "证据窗口", "公告链接",
+    ]),
+  ]
+  for i, row in revised {
+    let by = field(row, "by")
+    guard field(old[i], "by") == by &&
+      field(first[i], "by") == by &&
+      field(designs[i], "by") == by else {
+      fail("Unaligned authors")
+    }
+    let prev = impact_row(old[i], "daily")
+    let draft = impact_row(first[i], "daily")
+    let counts = Array::make(11, 0)
+    for j, d in impact_row(row, "daily") {
+      let target = field(d, "target")
+      guard field(prev[j], "target") == target &&
+        field(draft[j], "target") == target else {
+        fail("Unaligned sessions")
+      }
+      let one = field(field(prev[j], "untouched"), "after")
+      let two = field(draft[j], "after")
+      let after = field(d, "after")
+      let strict = field(d, "strict")
+      for stage, item in [draft[j], d] {
+        let pick = field(item, "after")
+        if pick is { "hit": true, .. } {
+          let basis = field(field(item, "proof"), "basis")
+          let excerpt = impact_cell(basis, "text")
+          let warning = if excerpt.contains("经营范围") {
+            "经营范围，不能确认新增业务"
+          } else if excerpt.contains("培训") {
+            "培训条款，核实是否真的获证"
+          } else {
+            "需核实业务是否落地"
+          }
+          audit.push(
+            csv([
+              if stage == 0 {
+                "初稿"
+              } else {
+                "修订"
+              },
+              value(by),
+              value(target),
+              ticker(pick),
+              impact_cell(pick, "open"),
+              impact_cell(pick, "upper"),
+              label(pick),
+              if ticker(pick) == ticker(field(item, "strict")) {
+                "是"
+              } else {
+                "否"
+              },
+              impact_cell(basis, "term"),
+              warning,
+              excerpt,
+              impact_cell(basis, "link"),
+            ]),
+          )
+        }
+      }
+      let alt = field(d, "without")
+      let found = impact_row(d, "captured")
+      let cells = [
+        value(by),
+        value(field(d, "day")),
+        value(target),
+        value(field(d, "cutoff")),
+        value(field(d, "known")),
+        value(field(d, "actual")),
+        impact_row(d, "matched").length().to_string(),
+        found.map(value).join(" "),
+        impact_row(d, "passed").length().to_string(),
+      ]
+      for
+        k, pick in [
+          one,
+          two,
+          after,
+          strict,
+          field(alt, "body"),
+          field(alt, "chain"),
+          field(alt, "wire"),
+          field(alt, "surprise"),
+          field(d, "turnover"),
+        ] {
+        cells.append([ticker(pick), label(pick)])
+        if k < 4 {
+          let at = if k == 3 { 8 } else { 2 * k }
+          if pick is { "hit": true, .. } {
+            counts[at] += 1
+          }
+          if pick is { "hit": true | false, .. } {
+            counts[at + 1] += 1
+          }
+        }
+      }
+      if after is { "status": "abstain", .. } {
+        counts[6] += 1
+      }
+      if after is { "status": "unknown", .. } {
+        counts[7] += 1
+      }
+      counts[10] += found.length()
+      let proof = field(d, "proof")
+      let basis = if proof is { "basis": x, .. } { x } else { Json::null() }
+      let chain = if proof is { "chain": x, .. } { x } else { Json::null() }
+      cells.append([
+        impact_cell(after, "open"),
+        impact_cell(after, "upper"),
+        impact_cell(basis, "id"),
+        impact_cell(basis, "source"),
+        impact_cell(basis, "available"),
+        impact_cell(basis, "term"),
+        impact_cell(basis, "text"),
+        impact_cell(basis, "link"),
+        impact_cell(chain, "kind"),
+        impact_cell(chain, "via"),
+        impact_cell(chain, "prior"),
+        impact_cell(proof, "inputs"),
+      ])
+      daily.push(csv(cells))
+      for r in impact_row(d, "chain_proofs") {
+        let l = field(r, "link")
+        let e = field(l, "event")
+        links.push(
+          csv([
+            value(by),
+            value(target),
+            value(field(r, "symbol")),
+            impact_cell(l, "kind"),
+            impact_cell(l, "via"),
+            impact_cell(l, "prior"),
+            impact_cell(e, "id"),
+            impact_cell(e, "available"),
+            impact_cell(e, "text"),
+            impact_cell(e, "link"),
+          ]),
+        )
+      }
+    }
+    let p = field(designs[i], "request")
+    authors.push(
+      csv(
+        [
+          value(by),
+          impact_cell(field(questions[i], "request"), "question"),
+          impact_cell(p, "idea"),
+          impact_cell(p, "choose"),
+          impact_cell(field(checks[i], "request"), "must"),
+          impact_cell(p, "refute"),
+          impact_cell(p, "edges"),
+          impact_cell(p, "weights"),
+        ] +
+        counts.map(n => n.to_string()),
+      ),
+    )
+  }
+  table(dir + "/九人假设与结果.csv", authors)
+  table(dir + "/逐日对照.csv", daily)
+  table(dir + "/产业关联证据.csv", links)
+  table(dir + "/命中逐笔核查.csv", audit)
 }

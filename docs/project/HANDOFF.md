@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-29 · [Independent impact trials](phase38-resident-close.md#隔夜信息的传播与预期差)
+
+In the first panel seven of nine authors required all eight conditions together. Count raw and locally eligible evidence before seeing outcomes. Keep the whole draft, let authors isolate one necessary condition and separate that result from the broader score. Retain independently proposed evidence requirements that the initial evaluator could not express.
+
 ## 2026-12-29 · [Overnight evidence](phase38-resident-close.md#隔夜事件与首次开盘涨停)
 
 Keep the search index physically separate through the development close. One long local completion repeated exclusions until the JSON was truncated. Request a concise correction without sending the incomplete list back. Preserve the original study, flag wording versus weight disagreements and report event coverage separately from top picks.
