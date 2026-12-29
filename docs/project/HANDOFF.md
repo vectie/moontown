@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-29 · [Pre-open expectation ledger](phase38-resident-close.md#事前预期账本与公式修订)
+
+A seven-column guard on a six-column row silently filtered every legal input. Return shape and compilation failures to the originating author before interpreting abstentions. Keep the matched pool stable across the two evaluation arms, report recall independently of ranking, and withhold the second block from formula revisions. Keep opening tools off the OHLCV-only shelf. The historical calendar has already been examined, so new results still require a genuinely forward test.
+
 ## 2026-12-29 · [Economic evidence](phase38-resident-close.md#事件经济实质与事前预期)
 
 Separate the first search, a different question from unseen passages, frozen weights and stricter within-document requirements. Different terms do not ensure different nominations. Recheck the actual overlap of stock-days and report abstentions. Keep forecasts and realized revisions in different phases, and never promote a reused historical panel as a forward test.

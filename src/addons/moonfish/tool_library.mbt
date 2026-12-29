@@ -181,6 +181,9 @@ fn published_version(inputs : Json, version : String) -> Bool {
 
 ///|
 async fn library_replay(dir : String, spec : Json, tape : Json) -> Json {
+  guard !(spec is { "entry": "opening", .. }) else {
+    fail("Opening tools require the overnight event panel")
+  }
   let report = open_compute(dir, {
     "contract": "moonfish.factor.v1",
     "diagnostic": spec,
@@ -204,7 +207,9 @@ async fn library_index(root : String) -> Array[Json] {
   guard library_command(root, "list", "") is { "tools": Array(items), .. } else {
     fail("No tool catalog")
   }
-  items
+  // The price-only resident shelf cannot supply event7x6 inputs. Event
+  // methods remain discoverable through station tools and research_search.
+  items.filter(item => !(item is { "entry": "opening", .. }))
 }
 
 ///|

@@ -3,6 +3,7 @@ import {
   "moonbitlang/async@0.22.11/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
 }
 ----
 
@@ -75,6 +76,12 @@ fn ticker(j : Json) -> String {
 
 ///|
 async fn main {
+  if @env.args() is [_, "priors", folder] {
+    return prior_tables(folder)
+  }
+  if @env.args() is [_, "expectation", folder] {
+    return expectation_tables(folder)
+  }
   if @env.args() is [_, "economics", folder] {
     return economic_tables(folder)
   }
@@ -712,4 +719,405 @@ async fn economic_tables(dir : String) -> Unit {
   table(dir + "/daily.csv", rows)
   table(dir + "/evidence.csv", evidence)
   table(dir + "/revisions.csv", revisions)
+}
+
+///|
+fn prediction_status(x : Json) -> String {
+  match impact_cell(x, "reason") {
+    "filtered" => "全部过滤"
+    "no_event" => "没有匹配"
+    "selected" => "提名"
+    "tie" => "并列弃权"
+    _ => "未知"
+  }
+}
+
+///|
+async fn expectation_tables(dir : String) -> Unit {
+  async fn load(name : String) -> Json {
+    @json.parse(@fs.read_file(dir + "/" + name + ".json").text())
+  }
+  let before = impact_row(load("../economics/report"), "results")
+  let fixed = impact_row(load("static"), "results")
+  let adaptive = impact_row(load("report"), "results")
+  let inputs = impact_row(load("inputs"), "results")
+  guard load("original") is Array(seed) else { fail("Missing versions") }
+  guard load("updated") is Array(updates) else { fail("Missing revisions") }
+  let rows = [
+    csv([
+      "收盘日", "开盘日", "研究员", "阶段", "可选", "有次日标签",
+      "实际开盘涨停", "检索候选股票数", "命中目标入围数", "市场先验",
+      "历史入围已结算", "历史命中", "上轮证券", "上轮结果", "原版状态",
+      "原版证券", "原版后验", "原版结果", "原版证据", "原版时间",
+      "实际状态", "实际证券", "实际后验", "实际结果", "实际证据",
+      "实际时间", "成交额第一", "成交额结果", "当日涨幅第一",
+      "当日涨幅结果", "五日涨幅第一", "五日涨幅结果", "实际版本",
+    ]),
+  ]
+  let versions = [
+    csv([
+      "研究员", "研究问题", "核对词", "原版", "原假设", "原版推理",
+      "前15日反馈", "修订版", "修订假设", "归因和修改", "证伪条件",
+      "原版 MoonBit", "修订 MoonBit",
+    ]),
+  ]
+  let events = [
+    csv([
+      "收盘日", "开盘日", "研究员", "证券", "证据编号", "可见时间",
+      "来源", "关键词", "市场先验", "原版事件概率", "实际事件概率",
+      "是否实际提名该股", "次日开盘涨停", "输入矩阵 event7x6.v1",
+    ]),
+  ]
+  for i, person in adaptive {
+    let by = value(field(person, "by"))
+    let q = field(inputs[i], "query")
+    let a = field(seed[i], "request")
+    let b = field(updates[i], "request")
+    let feedback = load("revision/" + by + "/feedback")
+    versions.push(
+      csv([
+        by,
+        impact_cell(q, "question"),
+        impact_row(a, "probes").map(value).join("、"),
+        impact_cell(seed[i], "version"),
+        impact_cell(a, "idea"),
+        impact_cell(a, "reason"),
+        value(field(feedback, "counts")),
+        impact_cell(updates[i], "version"),
+        impact_cell(b, "idea"),
+        impact_cell(b, "reason"),
+        impact_cell(b, "refute"),
+        impact_cell(a, "moonbit"),
+        impact_cell(b, "moonbit"),
+      ]),
+    )
+    for j, d in impact_row(person, "daily") {
+      let static_day = impact_row(fixed[i], "daily")[j]
+      let old = impact_row(before[i], "daily")[j]
+      let raw = impact_row(inputs[i], "daily")[j]
+      guard [static_day, old, raw].all(x => {
+        impact_cell(x, "target") == impact_cell(d, "target")
+      }) else {
+        fail("Mismatched day")
+      }
+      let p = field(d, "prediction")
+      let orig = field(static_day, "prediction")
+      let prefix = [impact_cell(d, "day"), impact_cell(d, "target"), by]
+      let line = prefix +
+        [
+          if j < 15 {
+            "反馈期"
+          } else {
+            "对照期"
+          },
+          impact_cell(d, "eligible"),
+          impact_cell(d, "known"),
+          impact_cell(d, "actual"),
+          impact_row(d, "matched").length().to_string(),
+          impact_row(d, "captured").length().to_string(),
+          impact_cell(p, "prior"),
+          impact_cell(p, "seen"),
+          impact_cell(p, "hits"),
+          ticker(field(old, "after")),
+          label(field(old, "after")),
+        ]
+      for row in [static_day, d] {
+        let pred = field(row, "prediction")
+        let proof = field(pred, "evidence")
+        line.append([
+          prediction_status(pred),
+          ticker(field(row, "after")),
+          impact_cell(pred, "probability"),
+          label(field(row, "after")),
+          impact_cell(proof, "id"),
+          impact_cell(proof, "at"),
+        ])
+      }
+      for k in ["turnover", "day_gain", "five_day_gain"] {
+        line.append([ticker(field(d, k)), label(field(d, k))])
+      }
+      line.push(
+        impact_cell(person, if j < 15 { "original" } else { "version" }),
+      )
+      rows.push(csv(line))
+      let old_scores = impact_row(orig, "event_probabilities")
+      let new_scores = impact_row(p, "event_probabilities")
+      for k, e in impact_row(raw, "rows") {
+        let code = field(e, "code")
+        let observed = if impact_row(d, "captured").contains(code) {
+          "是"
+        } else if field(d, "known") == field(d, "eligible") ||
+          (
+            field(p, "symbol") == code &&
+            field(d, "after") is { "hit": false, .. }
+          ) {
+          "否"
+        } else {
+          "未单独核对"
+        }
+        events.push(
+          csv(
+            prefix +
+            [
+              value(code),
+              impact_cell(e, "id"),
+              impact_cell(e, "at"),
+              impact_cell(e, "source"),
+              impact_cell(e, "term"),
+              impact_cell(p, "prior"),
+              value(old_scores[k]),
+              value(new_scores[k]),
+              if field(p, "symbol") == code {
+                "是"
+              } else {
+                "否"
+              },
+              observed,
+              value(field(e, "b")),
+            ],
+          ),
+        )
+      }
+    }
+  }
+  table(dir + "/daily.csv", rows)
+  table(dir + "/versions.csv", versions)
+  table(dir + "/events.csv", events)
+  let summary = [
+    csv([
+      "期间", "方法", "研究员", "去重提名已结算", "去重命中", "命中率",
+      "提名总次", "未知", "去重检索股票日", "目标入围", "实际目标",
+      "逐笔已知提名概率合计", "逐笔命中次数",
+    ]),
+  ]
+  for window in [(0, 15, "反馈期"), (15, 30, "对照期"), (0, 30, "全期")] {
+    let (lo, hi, period) = window
+    for
+      entry in [
+        ("上轮", before, "after"),
+        ("原版", fixed, "after"),
+        ("一次修订", adaptive, "after"),
+        ("成交额", fixed, "turnover"),
+        ("当日涨幅", fixed, "day_gain"),
+        ("五日涨幅", fixed, "five_day_gain"),
+      ] {
+      let (strategy, models, key) = entry
+      for n in 0..<(if key == "after" { models.length() + 1 } else { 1 }) {
+        let selected = if n == 0 { models } else { [models[n - 1]] }
+        let by = if n == 0 {
+          "合计"
+        } else {
+          impact_cell(models[n - 1], "by")
+        }
+        summary.push(
+          csv([period, strategy, by] + opening_metrics(selected, lo, hi, key)),
+        )
+      }
+    }
+  }
+  table(dir + "/summary.csv", summary)
+}
+
+///|
+/// Independent price-free audit of the opening ledger. Reconstruct the
+/// latest unambiguous forecast from each broker at the signal close.
+async fn prior_tables(dir : String) -> Unit {
+  let panel = @json.parse(@fs.read_file(dir + "/panel.json").text())
+  let inputs = @json.parse(@fs.read_file(dir + "/inputs.json").text())
+  let reports : Map[String, Array[Json]] = Map([])
+  for r in impact_row(panel, "reports") {
+    let code = value(field(r, "code"))
+    if !reports.contains(code) {
+      reports[code] = []
+    }
+    reports[code].push(r)
+  }
+  let seen = Set([])
+  let book = [
+    csv([
+      "收盘日", "开盘日", "证券", "近20日市场先验", "预测年度",
+      "有效机构", "次年EPS中位数", "报告编号", "报告可用时刻",
+      "机构编号", "EPS估计值",
+    ]),
+  ]
+  for author in impact_row(inputs, "results") {
+    for day in impact_row(author, "daily") {
+      let cutoff = value(field(day, "day"))
+      let target = value(field(day, "target"))
+      let close = cutoff + " 15:00:00"
+      for e in impact_row(day, "rows") {
+        guard e
+          is { "code": String(code), "at": String(at), "b": Array(matrix), .. } &&
+          at > close &&
+          at < target + " 09:15:00" else {
+          fail("Event outside overnight window")
+        }
+        let key = target + "/" + code
+        if seen.contains(key) {
+          continue
+        }
+        seen.insert(key)
+        let latest : Map[String, String] = Map([])
+        let candidates = reports.get(code).unwrap_or([])
+        for r in candidates {
+          let org = value(field(r, "org"))
+          let stamp = value(field(r, "at"))
+          if stamp <= close && stamp > latest.get(org).unwrap_or("") {
+            latest[org] = stamp
+          }
+        }
+        let accepted = Map([])
+        let conflict = Set([])
+        for r in candidates {
+          let org = value(field(r, "org"))
+          let stamp = value(field(r, "at"))
+          if latest.get(org) != Some(stamp) {
+            continue
+          }
+          if accepted.get(org) is Some(old) &&
+            field(r, "next") != field(old, "next") {
+            conflict.insert(org)
+          } else if !accepted.contains(org) {
+            accepted[org] = r
+          }
+        }
+        for org in conflict {
+          accepted.remove(org)
+        }
+        let values = []
+        let ids = []
+        let times = []
+        let firms = []
+        let estimates = []
+        for org, r in accepted {
+          guard field(r, "next") is Number(eps, ..) else { fail("Bad EPS") }
+          ids.push(value(field(r, "id")))
+          times.push(value(field(r, "at")))
+          firms.push(org)
+          values.push(eps)
+          estimates.push(eps.to_string())
+        }
+        values.sort()
+        let n = values.length()
+        let median = if n >= 2 {
+          (values[(n - 1) / 2] + values[n / 2]) / 2.0
+        } else {
+          0.0
+        }
+        guard matrix[4] is [Number(count, ..), Number(has, ..), ..] &&
+          count == n.to_double() &&
+          (has == 1) == (median > 0) else {
+          fail("Mismatch in frozen estimates for " + key)
+        }
+        let year = @string.parse_int(cutoff[:4].to_owned()) + 1
+        book.push(
+          csv([
+            cutoff,
+            target,
+            code,
+            value(field(day, "prior")),
+            year.to_string(),
+            n.to_string(),
+            if median > 0 {
+              median.to_string()
+            } else {
+              ""
+            },
+            ids.join("、"),
+            times.join("、"),
+            firms.join("、"),
+            estimates.join("、"),
+          ]),
+        )
+      }
+    }
+  }
+  table(dir + "/priors.csv", book)
+}
+
+///|
+/// One opening of the same instrument counts only once across researchers.
+fn opening_metrics(
+  models : Array[Json],
+  lo : Int32,
+  hi : Int32,
+  key : String,
+) -> Array[String] raise {
+  let labeled = Set([])
+  let wins = Set([])
+  let pool = Set([])
+  let found = Set([])
+  let mut actual = 0
+  let mut proposed = 0
+  let mut unknown = 0
+  let mut expected = 0.0
+  let mut counted = 0
+  let mut correct = 0
+  for i, model in models {
+    let daily = impact_row(model, "daily")
+    for day in daily[lo:hi] {
+      guard day is { "target": String(t), "actual": Number(total, ..), .. } else {
+        fail("Incomplete result")
+      }
+      if i == 0 {
+        actual += total.to_int()
+      }
+      let pick = field(day, key)
+      if pick is { "symbol": String(s), .. } {
+        proposed += 1
+        if pick is { "hit": true | false, .. } {
+          labeled.insert(t + "/" + s)
+          if key == "after" &&
+            day is { "prediction": { "probability": Number(p, ..), .. }, .. } {
+            expected += p
+            counted += 1
+          }
+          if pick is { "hit": true, .. } {
+            correct += 1
+            wins.insert(t + "/" + s)
+          }
+        } else {
+          unknown += 1
+        }
+      }
+      if key == "after" {
+        for s in impact_row(day, "matched") {
+          pool.insert(t + "/" + value(s))
+        }
+        for s in impact_row(day, "captured") {
+          found.insert(t + "/" + value(s))
+        }
+      }
+    }
+  }
+  let n = labeled.length()
+  let h = wins.length()
+  [
+    n.to_string(),
+    h.to_string(),
+    if n == 0 {
+      ""
+    } else {
+      (h.to_double() / n.to_double()).to_string()
+    },
+    proposed.to_string(),
+    unknown.to_string(),
+    if key == "after" {
+      pool.length().to_string()
+    } else {
+      ""
+    },
+    if key == "after" {
+      found.length().to_string()
+    } else {
+      ""
+    },
+    actual.to_string(),
+    if counted > 0 {
+      expected.to_string()
+    } else {
+      ""
+    },
+    correct.to_string(),
+  ]
 }
