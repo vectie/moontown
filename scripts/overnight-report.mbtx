@@ -10,7 +10,12 @@ import {
 fn csv(row : Array[String]) -> String {
   row
   .map(cell => {
-    let safe = if ["=", "+", "-", "@"].any(p => cell.has_prefix(p)) {
+    let negative_number = cell.has_prefix("-") &&
+      (try @json.parse(cell) is Number(v, ..) && v.is_finite() catch {
+        _ => false
+      })
+    let safe = if !negative_number &&
+      ["=", "+", "-", "@"].any(p => cell.has_prefix(p)) {
       "'" + cell
     } else {
       cell
@@ -70,6 +75,9 @@ fn ticker(j : Json) -> String {
 
 ///|
 async fn main {
+  if @env.args() is [_, "economics", folder] {
+    return economic_tables(folder)
+  }
   if @env.args() is [_, "impact", folder] {
     return impact_tables(folder)
   }
@@ -544,4 +552,164 @@ async fn impact_tables(dir : String) -> Unit {
   table(dir + "/逐日对照.csv", daily)
   table(dir + "/产业关联证据.csv", links)
   table(dir + "/命中逐笔核查.csv", audit)
+}
+
+///|
+fn econ_stage(v : String) -> String {
+  match v {
+    "signed" => "已签约"
+    "recognized" => "已确认收入"
+    "delivered" => "已交付或验收"
+    "conditional" => "意向或附条件"
+    "cancelled" => "终止或取消"
+    "awarded" => "中标"
+    "other" => "其他"
+    _ => v
+  }
+}
+
+///|
+async fn economic_tables(dir : String) -> Unit {
+  async fn load(path : String) -> Json {
+    @json.parse(@fs.read_file(dir + "/" + path + ".json").text())
+  }
+  let old = impact_row(load("../impact/revision/report"), "results")
+  let report = load("report")
+  let models = impact_row(report, "results")
+  guard report
+    is { "historical_only": true, "orders_enabled": false, "sessions": 30, .. } &&
+    models.length() == 9 &&
+    old.length() == 9 else {
+    fail("Incomplete experiment")
+  }
+  let header = [
+    "信号日", "开盘日", "研究员", "合格数", "可复核数", "实际开盘涨停数",
+    "候选数", "严格候选数",
+  ]
+  for
+    title in [
+      "上版", "本版", "严格", "实测单位收入", "只用词和涨幅", "去掉交易关系",
+      "去掉盈利预测", "去掉单位收入", "去掉合同状态和金额",
+      "成交额", "当日涨幅", "五日涨幅",
+    ] {
+    header.push(title)
+    header.push("结果")
+  }
+  header.append([
+    "本版首选证据编号", "可用时间", "标题原文", "正文摘录", "快讯摘录",
+    "事件阶段", "披露名义金额元", "占收入比", "券商预测中位数",
+    "已有预测分歧", "每头销售收入变化率", "严格版证据编号",
+  ])
+  let rows = [csv(header)]
+  let evidence = [
+    csv([
+      "开盘日", "证券", "公告", "可见时间", "阶段", "条件", "交易对手",
+      "识别为供方", "名义金额元", "占营收比", "预期EPS中位数",
+      "前期每头收入", "当期每头收入", "环比变化率", "研究员是否覆盖",
+    ]),
+  ]
+  let revisions = [
+    csv([
+      "开盘日", "证券", "核对截至", "机构", "事前报告", "事前可用时间",
+      "事前次年EPS", "后续报告", "后续可用时间", "后续次年EPS",
+      "调整额",
+    ]),
+  ]
+  for i, model in models {
+    let by = value(field(model, "by"))
+    guard field(model, "by") == field(old[i], "by") else {
+      fail("Different author")
+    }
+    let prior = impact_row(old[i], "daily")
+    let days = impact_row(model, "daily")
+    guard prior.length() == 30 && days.length() == 30 else {
+      fail("Short window")
+    }
+    for j, d in days {
+      guard field(d, "target") == field(prior[j], "target") else {
+        fail("Different day")
+      }
+      let ab = field(d, "without")
+      let line = [
+        value(field(d, "day")),
+        value(field(d, "target")),
+        by,
+        value(field(d, "eligible")),
+        value(field(d, "known")),
+        value(field(d, "actual")),
+        impact_row(d, "matched").length().to_string(),
+        impact_row(d, "passed").length().to_string(),
+      ]
+      for
+        pick in [
+          field(prior[j], "after"),
+          field(d, "after"),
+          field(d, "strict"),
+          field(ab, "measured"),
+          field(ab, "terms"),
+          field(ab, "no_chain"),
+          field(ab, "no_eps"),
+          field(ab, "no_unit"),
+          field(ab, "no_contract"),
+          field(d, "turnover"),
+          field(d, "day_gain"),
+          field(d, "five_day_gain"),
+        ] {
+        line.push(ticker(pick))
+        line.push(label(pick))
+      }
+      let p = field(d, "proof")
+      line.append([impact_cell(p, "id"), impact_cell(p, "at")])
+      for key in ["title", "body", "wire"] {
+        line.push(
+          if p is Object(obj) && obj.get(key) is Some(c) {
+            impact_cell(c, "text")
+          } else {
+            ""
+          },
+        )
+      }
+      line.push(econ_stage(impact_cell(p, "stage")))
+      for key in ["amount", "M", "median", "D", "U"] {
+        line.push(impact_cell(p, key))
+      }
+      line.push(impact_cell(field(d, "strict_proof"), "id"))
+      rows.push(csv(line))
+    }
+  }
+  for d in impact_row(report, "observations") {
+    let cols = [
+      "target", "code", "id", "at", "stage", "conditions", "party", "seller", "amount",
+      "ratio", "baseline",
+    ].map(k => impact_cell(d, k))
+    cols[4] = econ_stage(cols[4])
+    cols[5] = impact_row(d, "conditions").map(value).join("、")
+    cols[7] = if cols[7] == "true" { "是" } else { "未确认" }
+    if d is { "unit": [delta, proof], .. } {
+      cols.append([
+        impact_cell(proof, "forecast"),
+        impact_cell(proof, "realized"),
+        value(delta),
+      ])
+    } else {
+      cols.append(["", "", ""])
+    }
+    cols.push(if impact_cell(d, "matched") == "true" { "是" } else { "否" })
+    evidence.push(csv(cols))
+  }
+  for d in impact_row(report, "revisions") {
+    for u in impact_row(d, "updates") {
+      revisions.push(
+        csv(
+          ["target", "code", "through"].map(k => impact_cell(d, k)) +
+          ["org", "old", "from", "before", "new", "to", "after", "delta"].map(k => {
+            impact_cell(u, k)
+          }),
+        ),
+      )
+    }
+  }
+  table(dir + "/daily.csv", rows)
+  table(dir + "/evidence.csv", evidence)
+  table(dir + "/revisions.csv", revisions)
 }

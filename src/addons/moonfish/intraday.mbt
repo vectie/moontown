@@ -166,6 +166,11 @@ pub async fn command(args : Array[String]) -> String {
     ["station", "opening", root] => opening_status(root).stringify()
     ["station", "ask-overnight", dir] => night_questions(dir).stringify()
     ["station", "ask-impact", dir] => impact_questions(dir).stringify()
+    ["station", "ask-economics", dir] => econ_questions(dir).stringify()
+    ["station", "plan-economics", dir] => econ_methods(dir).stringify()
+    ["station", "register-economics", dir] => econ_conditions(dir).stringify()
+    ["station", "study-economics", root, target] =>
+      replay_economics(root, target).stringify()
     ["station", "plan-impact", dir] => impact_methods(dir).stringify()
     ["station", "register-impact", dir] => impact_freeze(dir).stringify()
     ["station", "revise-impact", dir] => impact_revise(dir).stringify()

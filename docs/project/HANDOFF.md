@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-29 · [Economic evidence](phase38-resident-close.md#事件经济实质与事前预期)
+
+Separate the first search, a different question from unseen passages, frozen weights and stricter within-document requirements. Different terms do not ensure different nominations. Recheck the actual overlap of stock-days and report abstentions. Keep forecasts and realized revisions in different phases, and never promote a reused historical panel as a forward test.
+
 ## 2026-12-29 · [Independent impact trials](phase38-resident-close.md#隔夜信息的传播与预期差)
 
 In the first panel seven of nine authors required all eight conditions together. Count raw and locally eligible evidence before seeing outcomes. Keep the whole draft, let authors isolate one necessary condition and separate that result from the broader score. Retain independently proposed evidence requirements that the initial evaluator could not express.
