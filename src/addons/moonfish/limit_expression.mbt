@@ -1,10 +1,13 @@
 ///|
 /// Parse numeric expressions into the existing bounded MoonFish graph. No
 /// eval, external calls, or model-selected data columns enter the worker.
-fn lane_expressions(answer : Json) -> Json raise {
+fn lane_expressions(
+  answer : Json,
+  lanes~ : ReadOnlyArray[String] = limit_lanes,
+) -> Json raise {
   guard answer is Object(fields) else { fail("Expected an object") }
   let rows : Array[Json] = []
-  for lane in limit_lanes {
+  for lane in lanes {
     guard fields.get(lane) is Some(String(formula)) else {
       fail("Missing " + lane)
     }
@@ -19,6 +22,11 @@ fn lane_expressions(answer : Json) -> Json raise {
       guard i > start else { fail("Empty expression") }
       let atom = text[start:i].to_owned()
       if i == text.length() || text[i] != 40 {
+        // In OHLCV expressions H means high. The holding horizon h is a
+        // separate plan field and is never exposed to the formula VM.
+        if atom == "h" {
+          return Json::string("hp")
+        }
         if atom is ("o" | "hp" | "l" | "c" | "v" | "amount") {
           return Json::string(atom)
         }

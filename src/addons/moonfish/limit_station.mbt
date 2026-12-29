@@ -3,7 +3,15 @@ async fn limit_focus(h : Habitat) -> Bool {
   let file = h.root + "/limit-up/active.json"
   local_only(h.roles) &&
   @fs.exists(file) &&
-  read_daily(file) is { "objective": "next_close_at_limit", .. }
+  read_daily(file)
+  is { "objective": "next_close_at_limit" | "next_open_at_limit", .. }
+}
+
+///|
+async fn opening_focus(root : String) -> Bool {
+  let file = root + "/limit-up/active.json"
+  @fs.exists(file) &&
+  read_daily(file) is { "objective": "next_open_at_limit", .. }
 }
 
 ///|
@@ -135,7 +143,36 @@ async fn settle_limit_forecasts(root : String, day : String) -> Unit {
 async fn limit_station(h : Habitat) -> Unit {
   let issue = h.root + "/commons/live/limit-error.txt"
   let mut last = ""
+  let mut reviewed = ""
   while true {
+    if opening_focus(h.root) {
+      try {
+        if raw_close_source() is Some((day, path, _)) &&
+          day != last &&
+          next_exchange_day(read_daily(path), day) is Some(target) &&
+          limit_open(day, target, daily_clock()) {
+          ignore(study_opening(h.root))
+          last = day
+        }
+        // Outstanding close forecasts still require their original feed.
+        if h.day != "" &&
+          reviewed != h.day &&
+          @fs.exists(h.root + "/strategies/market/" + h.day + ".json") {
+          settle_limit_forecasts(h.root, h.day)
+          reviewed = h.day
+        }
+        if @fs.exists(issue) {
+          @fs.remove(issue)
+        }
+      } catch {
+        e => {
+          resident_write(issue, e.to_string())
+          @async.sleep(270000)
+        }
+      }
+      @async.sleep(30000)
+      continue
+    }
     let day = h.day
     if day != "" &&
       day != last &&
@@ -246,6 +283,7 @@ async fn limit_status(root : String) -> Json {
       }
       return {
         "window": read_daily(dir + "/window.json"),
+        "opening": opening_status(root),
         "lanes": experiments,
         "historical_replay": replay,
         "last_review": last_review,

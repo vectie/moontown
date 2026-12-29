@@ -40,7 +40,9 @@ async fn lane_evaluate(
       "forecast_sha": key,
       ..
     } &&
-    (historical is true) == (stage != "forward") &&
+    (historical is true) == !(stage is ("forward" | "prospect")) &&
+    (plans is { "objective": "next_open_at_limit", .. }) ==
+    (result is { "objective": "next_open_at_limit", .. }) &&
     plans is { "forecast_sha": f, .. } &&
     key == f &&
     s == stage &&
@@ -97,10 +99,17 @@ fn lane_summary(report : Json) -> Json raise {
 }
 
 ///|
-async fn previous_lanes(root : String, target : String) -> Set[String] {
+async fn previous_lanes(
+  root : String,
+  target : String,
+  opening~ : Bool = false,
+) -> Set[String] {
   let seen : Set[String] = Set([])
   for date in limit_dates(root) {
-    let file = root + "/limit-up/" + date + "/lanes/report.json"
+    let file = root +
+      "/limit-up/" +
+      date +
+      (if opening { "/opening/report.json" } else { "/lanes/report.json" })
     if date < target &&
       @fs.exists(file) &&
       read_daily(file) is { "audit": { "tests": Array(tests), .. }, .. } {
@@ -117,15 +126,37 @@ async fn previous_lanes(root : String, target : String) -> Set[String] {
 ///|
 async fn study_lanes(root : String, target : String) -> Json {
   let prior = lane_baseline(root, target)
+  finish_study(root, target, prior)
+}
+
+///|
+async fn finish_study(root : String, target : String, prior : Json) -> Json {
   guard prior is { "day": String(day), "forecast_sha": proof, .. } else {
     fail("Invalid baseline")
   }
-  let dir = root + "/limit-up/" + target + "/lanes"
+  let opening = prior is { "objective": "next_open_at_limit", .. }
+  let dir = root +
+    "/limit-up/" +
+    target +
+    (if opening { "/opening" } else { "/lanes" })
   let file = dir + "/report.json"
   if @fs.exists(file) {
     return read_daily(file)
   }
-  let revised = revise_lanes(root, target)
+  let revised = if opening {
+    let seed = lane_designs(root, target, Json::null(), opening_base=prior)
+    let tape = limit_archive(root, day, 5)
+    guard tape is { "calendar_sha": k, .. } &&
+      k == proof &&
+      seed is { "forecast_sha": d, .. } &&
+      d == proof else {
+      fail("Changed opening calendar")
+    }
+    let dev = lane_evaluate(dir, "development", seed, development_tape(tape))
+    lane_designs(root, target, dev, opening_base=prior)
+  } else {
+    revise_lanes(root, target)
+  }
   let draft = read_daily(dir + "/seed/methods.json")
   let now = daily_clock()
   let frozen = dir + "/freeze.json"
@@ -160,6 +191,17 @@ async fn study_lanes(root : String, target : String) -> Json {
     fail("Methods changed after freeze")
   }
   let tape = limit_archive(root, day, replay_warmup(prior).max(5))
+  if opening {
+    guard tape is { "calendar_sha": k, .. } &&
+      k == proof &&
+      revised is { "forecast_sha": d, "objective": "next_open_at_limit", .. } &&
+      d == proof else {
+      fail("Changed opening methods")
+    }
+    if limit_open(day, target, daily_clock()) {
+      opening_prospect(dir, day, target, revised, tape)
+    }
+  }
   let original = lane_evaluate(dir, "legacy", prior, tape)
   let initial = lane_evaluate(dir, "draft", draft, tape)
   let latest = lane_evaluate(dir, "revision", revised, tape)
@@ -174,7 +216,7 @@ async fn study_lanes(root : String, target : String) -> Json {
     latest,
     prior,
     original,
-    previous_lanes(root, target),
+    previous_lanes(root, target, opening~),
   )
   let report : Json = {
     "day": day,
@@ -190,6 +232,9 @@ async fn study_lanes(root : String, target : String) -> Json {
     "frozen": read_daily(frozen),
     "historical_only": true,
     "orders_enabled": false,
+  }
+  if opening && report is Object(fields) {
+    fields["objective"] = "next_open_at_limit"
   }
   persist(file, report.stringify())
   report

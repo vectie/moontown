@@ -20,7 +20,7 @@ let lane_rules : ReadOnlyArray[String] = [
 ]
 
 ///|
-fn lane_gate(rows : Array[Json]) -> Json raise {
+fn lane_gate(rows : Array[Json], lane~ : String = "") -> Json raise {
   guard rows.length() == 30 else { fail("Expected thirty outcomes") }
   let mut worst = 0.0
   let mut halves = true
@@ -42,7 +42,11 @@ fn lane_gate(rows : Array[Json]) -> Json raise {
       complete = false
     }
   }
-  for rule in lane_rules {
+  let rules = lane_rules.iter().collect()
+  if lane == "repeatopen" {
+    rules.push("locked_volume")
+  }
+  for rule in rules {
     let mut wins = 0
     let mut losses = 0
     let mut pairs = 0
@@ -135,10 +139,19 @@ fn lane_gate_report(
     results.length() == research_residents.length() else {
     fail("Missing lane results")
   }
+  let keys = if plans is { "objective": "next_open_at_limit", .. } {
+    opening_lanes
+  } else {
+    limit_lanes
+  }
   for d in base {
     if d is { "plan": { "action": "test", .. } as plan, .. } {
-      for lane in limit_lanes {
+      for lane in keys {
         seen.insert(lane_signature(plan, lane))
+      }
+    } else if d is { "lanes": Object(programs), .. } {
+      for lane in keys {
+        seen.insert(lane_signature(programs[lane], lane))
       }
     }
   }
@@ -160,7 +173,7 @@ fn lane_gate_report(
       who == author else {
       fail("Unbound author")
     }
-    for lane in limit_lanes {
+    for lane in keys {
       let plan = methods[lane]
       guard lanes[lane] is { "daily": Array(days), "plan_sha": String(key), .. } &&
         key == sha(plan.stringify()) else {
@@ -169,7 +182,7 @@ fn lane_gate_report(
       let signature = lane_signature(plan, lane)
       let behavior = lane_path_key(days, lane)
       let fresh = !seen.contains(signature) && !paths.contains(behavior)
-      let gate = lane_gate(days)
+      let gate = lane_gate(days, lane~)
       let candidate = fresh && gate is { "verdict": "replicated", .. }
       reports.push({
         "by": who,

@@ -1,5 +1,9 @@
 # MoonTown handoff notes
 
+## 2026-12-29 · [Next opening](phase38-resident-close.md#下一交易日开盘涨停)
+
+Keep opening watches and reviews under `opening/`, separate from close predictions and approved strategies. The independent archive can be available while Sina coverage is incomplete. Never treat that as a formal trading clearance. Reversing operands can reproduce a score. Retain the author's whole compiled draft when the revision repeatedly fails validation before evaluation. Compare the same 30 dates and deduplicate ticker-day selections.
+
 ## 2026-12-27 · [Supplier table units](semiconductor-research.md#晶圆厂地图核实)
 
 Flattened supplier tables can put the customer and chip category next to the supplier's flow rate. Check the original header and the subject of any project schedule before scoring capacity or progress. A standalone project name does not establish progress on another line of the same company.

@@ -631,7 +631,10 @@ async fn open_choose(
       ""
     })
   }
-  let instructions = (if public is { "research_target": "next_limit_up", .. } {
+  let instructions = (if public
+      is { "research_target": "next_open_at_limit", .. } {
+      "本阶段聚焦预测沪深普通主板次日开盘第一笔成交价等于涨停价。分信号日已封板、未封板研究，另看开盘和收盘同时涨停。盘中才涨停不算。只能使用信号日收盘已知信息。recent_openings 是你此前已结算的观察。自行提出机制和反例，注意一字板缩量基准。命中不代表可成交或收益。\n"
+    } else if public is { "research_target": "next_limit_up", .. } {
       "本阶段唯一主线是预测沪深普通主板股票在下一交易日收盘时封住涨停。围绕这个结果自主寻找可区分的机制、变量与反例；盘中触板回落、一字板分别记录。recent_limit_outcomes 是自己的实际反馈。既有收益检验只能用于辅助诊断，绝不能把次日收益或历史回放当成封板命中。收盘提名由独立盲选任务完成。\n"
     } else {
       ""

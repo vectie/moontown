@@ -209,8 +209,11 @@ async fn wake_context(
   }
   let context = thread_context(h, s, before, input)
   if limit_focus(h) && context is Object(fields) {
-    fields["research_target"] = "next_limit_up"
-    if @fs.exists(h.root + "/limit-up") {
+    if opening_focus(h.root) {
+      fields["research_target"] = "next_open_at_limit"
+      fields["recent_openings"] = opening_feedback(h.root, s.day, s.name)
+    } else {
+      fields["research_target"] = "next_limit_up"
       fields["recent_limit_outcomes"] = Json::array(
         limit_feedback(h.root, s.day, s.name),
       )

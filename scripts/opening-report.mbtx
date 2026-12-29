@@ -1,0 +1,251 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn csv(cells : Array[String]) -> String {
+  cells
+  .map(s => {
+    let value = if s.has_prefix("=") ||
+      s.has_prefix("+") ||
+      s.has_prefix("-") ||
+      s.has_prefix("@") {
+      "'" + s
+    } else {
+      s
+    }
+    "\"" + value.replace_all(old="\"", new="\"\"") + "\""
+  })
+  .join(",")
+}
+
+///|
+fn lane_name(key : String) -> String {
+  match key {
+    "firstopen" => "未封板→开盘涨停"
+    "repeatopen" => "已封板→开盘涨停"
+    _ => "全池→开收盘均涨停"
+  }
+}
+
+///|
+fn pick(p : Json) -> Array[String] {
+  match p {
+    {
+      "symbol": String(s),
+      "name": String(n),
+      "open": o,
+      "upper": u,
+      "opening": String(mark),
+      "hit": hit,
+      ..
+    } => {
+      let event = match mark {
+        "locked" => "一字板"
+        "resealed" => "开板回封"
+        "lost" => "开板未封"
+        _ => "开盘低于涨停"
+      }
+      [
+        s,
+        n,
+        o.stringify(),
+        u.stringify(),
+        event,
+        if hit is true {
+          "1"
+        } else {
+          "0"
+        },
+      ]
+    }
+    { "symbol": String(s), "name": String(n), .. } =>
+      [s, n, "", "", "未知", ""]
+    { "status": "abstain", .. } => ["", "", "", "", "弃权", ""]
+    _ => ["", "", "", "", "", ""]
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, dir] else {
+    fail("Pass the opening study directory")
+  }
+  let head = [
+    "信号日", "目标日", "研究员", "课题", "版本", "合格", "已核对",
+    "目标事件数",
+  ]
+  for
+    title in [
+      "研究员", "当日涨幅第一", "五日涨幅第一", "成交额第一",
+      "优先一字板再缩量",
+    ] {
+    for
+      key in [
+        "代码", "名称", "开盘价", "涨停价", "开盘结果", "命中该课题",
+      ] {
+      head.push(title + "·" + key)
+    }
+  }
+  let table = ["\uFEFF" + csv(head)]
+  let keys = ["firstopen", "repeatopen", "bothlimit"]
+  for stage in ["legacy", "draft", "revision"] {
+    let label = match stage {
+      "legacy" => "旧公式重排"
+      "draft" => "初稿"
+      _ => "修订后"
+    }
+    guard @json.parse(@fs.read_file(dir + "/" + stage + ".json").text())
+      is {
+        "objective": "next_open_at_limit",
+        "historical_only": true,
+        "results": Array(rows),
+        ..
+      } &&
+      rows.length() == 9 else {
+      fail(stage)
+    }
+    for row in rows {
+      guard row is { "by": String(who), "lanes": Object(lanes), .. } else {
+        fail("author")
+      }
+      for lane in keys {
+        guard lanes[lane] is { "daily": Array(days), .. } && days.length() == 30 else {
+          fail(lane)
+        }
+        for day in days {
+          guard day
+            is {
+              "signal": String(d),
+              "target": String(t),
+              "eligible": e,
+              "known": n,
+              "pool_hits": h,
+              "pick": p,
+              "controls": Object(c),
+              ..
+            } &&
+            d < t else {
+            fail("dates")
+          }
+          let cells = [
+            d,
+            t,
+            who,
+            lane_name(lane),
+            label,
+            e.stringify(),
+            n.stringify(),
+            h.stringify(),
+          ]
+          cells.append(pick(p))
+          for k in ["day_gain", "five_day_gain", "turnover", "locked_volume"] {
+            cells.append(pick(c.get(k).unwrap_or(Json::null())))
+          }
+          table.push(csv(cells))
+        }
+      }
+    }
+  }
+  @fs.write_file(
+    dir + "/逐日对照.csv",
+    table.join("\r\n") + "\r\n",
+    create_mode=CreateOrTruncate,
+    permission=0o600,
+  )
+  guard @json.parse(@fs.read_file(dir + "/watch.json").text())
+    is {
+      "day": String(day),
+      "target": String(target),
+      "results": Array(watch),
+      "orders_enabled": false,
+      "mode": "research_only",
+      ..
+    } &&
+    @json.parse(@fs.read_file(dir + "/revision/methods.json").text())
+    is { "designs": Array(designs), .. } &&
+    @json.parse(@fs.read_file(dir + "/revision.json").text())
+    is { "results": Array(stats), .. } else {
+    fail("Watch unavailable")
+  }
+  let list = [
+    "\uFEFF" +
+    csv([
+      "信号日", "目标日", "课题", "作者", "研究观察代码", "名称",
+      "信号日收盘", "历史命中", "历史有效", "历史一字板", "历史开板回封",
+      "历史开板未封", "历史同池日均命中率（%）", "公式", "作者的失效条件（原文）",
+      "版本", "状态",
+    ]),
+  ]
+  for key in keys {
+    for i, row in watch {
+      guard row is { "by": String(who), "lanes": Object(lanes), .. } &&
+        designs[i] is { "by": String(author), "answer": Object(answer), .. } &&
+        author == who &&
+        answer.get(key) is Some(String(formula)) &&
+        answer.get("refute") is Some(String(refute)) &&
+        stats[i] is { "by": String(owner), "lanes": Object(history), .. } &&
+        owner == who &&
+        history[key]
+        is {
+          "hits": h,
+          "evaluated": n,
+          "one_price": lock,
+          "resealed": back,
+          "lost": lost,
+          "pool_pct": rate,
+          ..
+        } else {
+        fail("Mismatched author")
+      }
+      let (symbol, name, price) = match lanes[key] {
+        { "symbol": String(s), "name": String(n), "close": c, .. } =>
+          (s, n, c.stringify())
+        _ => ("", "", "")
+      }
+      list.push(
+        csv([
+          day,
+          target,
+          lane_name(key),
+          who,
+          symbol,
+          name,
+          price,
+          h.stringify(),
+          n.stringify(),
+          lock.stringify(),
+          back.stringify(),
+          lost.stringify(),
+          if rate is Null {
+            ""
+          } else {
+            rate.stringify()
+          },
+          formula,
+          refute,
+          if designs[i] is { "revision_rejected": _, .. } {
+            "退回初稿"
+          } else {
+            "修订后"
+          },
+          if symbol == "" {
+            "弃权"
+          } else {
+            "仅研究，未下单"
+          },
+        ]),
+      )
+    }
+  }
+  @fs.write_file(
+    dir + "/开盘观察.csv",
+    list.join("\r\n") + "\r\n",
+    create_mode=CreateOrTruncate,
+    permission=0o600,
+  )
+}

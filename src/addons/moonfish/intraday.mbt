@@ -161,6 +161,9 @@ pub async fn command(args : Array[String]) -> String {
       nomination_status(root, daily_clock().0).stringify()
     ["station", "strategies", root] => strategy_status(root).stringify()
     ["station", "limits", root] => limit_status(root).stringify()
+    ["station", "design-opening", root] => opening_seed(root).stringify()
+    ["station", "study-opening", root] => study_opening(root).stringify()
+    ["station", "opening", root] => opening_status(root).stringify()
     ["station", "design-limits", root, target] =>
       lane_designs(root, target, Json::null()).stringify()
     ["station", "revise-limits", root, target] =>

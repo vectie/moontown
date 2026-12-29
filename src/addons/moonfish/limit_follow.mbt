@@ -75,13 +75,18 @@ fn lane_awards(
     fail("Missing prospective freeze")
   }
   let entries : Array[Json] = []
+  let opening = methods is { "objective": "next_open_at_limit", .. }
+  guard opening == (forward is { "objective": "next_open_at_limit", .. }) else {
+    fail("Different forward objective")
+  }
+  let keys = if opening { opening_lanes } else { limit_lanes }
   for i, d in designs {
     guard d is { "by": String(who), "lanes": Object(programs), .. } &&
       rows[i] is { "by": String(name), "lanes": Object(lanes), .. } &&
       name == who else {
       fail("Changed author")
     }
-    for lane in limit_lanes {
+    for lane in keys {
       let plan = programs[lane]
       let signature = lane_signature(plan, lane)
       let eligible = tests.any(t => {
@@ -105,7 +110,7 @@ fn lane_awards(
         t == target else {
         fail("Different prospective method")
       }
-      let gate = lane_gate(days)
+      let gate = lane_gate(days, lane~)
       let qualifies = eligible &&
         gate is { "verdict": "replicated", .. } &&
         !seen.contains(signature)
